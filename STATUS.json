@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Define how locally saved PCM audit records can be rechecked against original report and resource identities."
+    "nextAction": "Specify optional audit evidence completeness checks by comparing listed IDs against the selected observation scope."
   }
 }

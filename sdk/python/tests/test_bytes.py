@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
+from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_pcm_audit_record
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1614,6 +1614,19 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(audit["externallySuppliedResourceIds"], [external_id])
             self.assertEqual(audit["reportedStatus"], "met")
             self.assertNotIn("computedValue", audit)
+            audit_report = failure.verified_evidence["report"].copy_bytes()
+            audit_inputs = {local_id: audio[local_id], external_id: data}
+            rechecked = verify_pcm_audit_record(audit, audit_report, 65536, audit_inputs, 65536, budget)
+            self.assertEqual(rechecked["scope"], "pcm-audit-listed-identities")
+            self.assertEqual([dict(resourceId=row["resourceId"], identity=row["identity"].as_dict())
+                              for row in rechecked["verifiedResources"]], audit["verifiedResources"])
+            with self.assertRaises(SdkError) as stale_audit:
+                verify_pcm_audit_record({**audit, "reportedStatus": "unmet"}, audit_report, 65536, audit_inputs, 65536, budget)
+            self.assertEqual(stale_audit.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+            del audit_inputs[external_id]
+            with self.assertRaises(SdkError) as missing_audit:
+                verify_pcm_audit_record(audit, audit_report, 65536, audit_inputs, 65536, budget)
+            self.assertEqual(missing_audit.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")

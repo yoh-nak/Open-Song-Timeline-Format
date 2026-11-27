@@ -867,6 +867,56 @@ class PcmComparisonUnavailableError(SdkError):
         }
 
 
+def verify_pcm_audit_record(
+    audit: object, report_source: bytes | bytearray, max_report_bytes: int,
+    supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int,
+) -> dict[str, object]:
+    """Recheck the report and the resources explicitly listed in a version 1 local audit."""
+    if any(type(limit) is not int or not 0 <= limit <= MAX_SAFE_INTEGER
+           for limit in (max_resource_bytes, max_total_resource_bytes)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+    record = _object(audit, "/audit")
+    if (record.get("kind") != "ostf-sdk-pcm-comparison-audit" or type(record.get("version")) not in (int, float)
+            or record["version"] != 1 or record.get("comparison") != "unavailable"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a version 1 PCM comparison audit.")
+    report = ByteSequence.capture(report_source, max_report_bytes)
+    report_identity = report.identify()
+    pin = _object(record.get("reportIdentity"), "/audit/reportIdentity")
+    if pin.get("sha256") != report_identity.sha256 or pin.get("byteLength") != report_identity.byte_length:
+        raise SdkError("SDK.STALE_ARTIFACT", "Report bytes differ from the audit identity.")
+    value = _object(parse_json(report.copy_bytes(), require_number_round_trip=True), "/report")
+    if value.get("profile") != "OSTF-Reproducibility" or value.get("profileVersion") != "1.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0.")
+    observation_id = _id(record.get("observationId"), "/audit/observationId")
+    claim_id = _id(record.get("claimId"), "/audit/claimId")
+    observations = [_object(row, "/report/observations") for row in _list(value.get("observations"), "/report/observations")]
+    matches = [row for row in observations if row.get("id") == observation_id]
+    if (len(matches) != 1 or matches[0].get("claimId") != claim_id
+            or matches[0].get("status") != record.get("reportedStatus") or matches[0].get("basis") != record.get("reportedBasis")):
+        raise SdkError("SDK.STALE_ARTIFACT", "Audit observation metadata differs from the pinned report.")
+    resources = [_object(row, "/report/resources") for row in _list(value.get("resources"), "/report/resources")]
+    registry = dict(zip(_unique((_id(row.get("id"), "/report/resources") for row in resources), "/report/resources"), resources))
+    path = "/audit/verifiedResources"
+    listed = [_object(row, path) for row in _list(record.get("verifiedResources"), path, 1)]
+    keys = _unique((_id(row.get("resourceId"), path) for row in listed), path)
+    remaining = max_total_resource_bytes
+    verified_resources = []
+    for resource_id, row in zip(keys, listed):
+        declared, supplied = registry.get(resource_id), supplied_resources.get(resource_id)
+        if declared is None or supplied is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Audit resource {resource_id} is unavailable.")
+        expected = _object(row.get("identity"), path + "/identity")
+        original = ByteSequence.capture(supplied, min(remaining, max_resource_bytes))
+        remaining -= original.byte_length
+        identity = original.identify()
+        if (any(identity.sha256 != pin.get("sha256") or identity.byte_length != pin.get("byteLength")
+                for pin in (expected, declared))):
+            raise SdkError("SDK.STALE_ARTIFACT", f"Audit resource {resource_id} identity does not match.")
+        verified_resources.append({"resourceId": resource_id, "identity": identity})
+    return {"scope": "pcm-audit-listed-identities", "reportIdentity": report_identity, "observationId": observation_id,
+            "claimId": claim_id, "verifiedResources": tuple(verified_resources)}
+
+
 def recompute_implementation_observation_pcm(
     source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
     report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],

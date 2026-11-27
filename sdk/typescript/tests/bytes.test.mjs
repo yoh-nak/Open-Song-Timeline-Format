@@ -15,7 +15,7 @@ import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, read
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
   inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
-  validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
+  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPcmAuditRecord } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -1089,6 +1089,8 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const descriptor = offsetReport.resources.find(row => row.id === mixed.externalResourceId);
     Object.assign(descriptor, await identifyBytes(bytes, 65536));
     Object.assign(descriptor.decodedAudio, { sampleRateHz: incompatible.sampleRateHz, audioChannels: incompatible.audioChannels });
+    let savedAudit;
+    let auditReport;
     await assert.rejects(recomputeVariant(bytes), error => {
       assert.ok(error instanceof PcmComparisonUnavailableError);
       assert.equal(error.diagnostic.code, "SDK.UNSUPPORTED_FORMAT");
@@ -1099,6 +1101,8 @@ test("Implementation Profile evidence preserves the exact report and distinguish
       assert.equal(error.verifiedEvidence.observedStatus, "met");
       assert.equal("computedStatus" in error.verifiedEvidence, false);
       const audit = JSON.parse(JSON.stringify(error.toAuditRecord()));
+      savedAudit = audit;
+      auditReport = error.verifiedEvidence.report.copyBytes();
       assert.equal(audit.kind, "ostf-sdk-pcm-comparison-audit");
       assert.equal(audit.comparison, "unavailable");
       assert.equal(audit.observationId, "expected-retention");
@@ -1110,6 +1114,15 @@ test("Implementation Profile evidence preserves the exact report and distinguish
       assert.equal("computedValue" in audit, false);
       return true;
     });
+    const inputs = new Map([[mixed.localResourceId, audio.get(mixed.localResourceId)], [mixed.externalResourceId, bytes]]);
+    const rechecked = await verifyPcmAuditRecord(savedAudit, auditReport, 65536, inputs, 65536, mixed.totalByteLength);
+    assert.equal(rechecked.scope, "pcm-audit-listed-identities");
+    assert.deepEqual(rechecked.verifiedResources, savedAudit.verifiedResources);
+    await assert.rejects(verifyPcmAuditRecord({ ...savedAudit, reportedStatus: "unmet" }, auditReport, 65536,
+      inputs, 65536, mixed.totalByteLength), errorCode("SDK.STALE_ARTIFACT"));
+    inputs.delete(mixed.externalResourceId);
+    await assert.rejects(verifyPcmAuditRecord(savedAudit, auditReport, 65536, inputs, 65536,
+      mixed.totalByteLength), errorCode("SDK.UNRESOLVED_RESOURCE"));
   }
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };

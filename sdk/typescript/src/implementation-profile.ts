@@ -817,6 +817,64 @@ export class PcmComparisonUnavailableError extends SdkError {
   }
 }
 
+/** Recheck the report and the resources explicitly listed in a version 1 local audit. */
+export async function verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Array, maxReportBytes: number,
+  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+) {
+  if ([maxResourceBytes, maxTotalResourceBytes].some(limit => !Number.isSafeInteger(limit) || limit < 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const record = object(audit, "/audit");
+  if (record.kind !== "ostf-sdk-pcm-comparison-audit" || record.version !== 1 || record.comparison !== "unavailable") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a version 1 PCM comparison audit.");
+  }
+  const report = ByteSequence.capture(reportSource, maxReportBytes);
+  const reportIdentity = await report.identify();
+  const pin = object(record.reportIdentity, "/audit/reportIdentity");
+  if (pin.sha256 !== reportIdentity.sha256 || pin.byteLength !== reportIdentity.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Report bytes differ from the audit identity.");
+  }
+  const value = object(parseJson(report.copyBytes(), "round-trip"), "/report");
+  if (value.profile !== "OSTF-Reproducibility" || value.profileVersion !== "1.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0.");
+  }
+  const observationId = id(record.observationId, "/audit/observationId");
+  const claimId = id(record.claimId, "/audit/claimId");
+  const observations = list(value.observations, "/report/observations").map(row => object(row, "/report/observations"));
+  const matching = observations.filter(row => row.id === observationId);
+  if (matching.length !== 1 || matching[0].claimId !== claimId ||
+      matching[0].status !== record.reportedStatus || matching[0].basis !== record.reportedBasis) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Audit observation metadata differs from the pinned report.");
+  }
+  const resources = list(value.resources, "/report/resources").map(row => object(row, "/report/resources"));
+  const registry = new Map(unique(resources.map(row => id(row.id, "/report/resources")), "/report/resources")
+    .map((key, i) => [key, resources[i]]));
+  const listed = list(record.verifiedResources, "/audit/verifiedResources", 1)
+    .map(row => object(row, "/audit/verifiedResources"));
+  unique(listed.map(row => id(row.resourceId, "/audit/verifiedResources")), "/audit/verifiedResources");
+  let remaining = maxTotalResourceBytes;
+  const verifiedResources = [];
+  for (const row of listed) {
+    const resourceId = row.resourceId as string;
+    const declared = registry.get(resourceId);
+    const supplied = suppliedResources.get(resourceId);
+    if (!declared || supplied === undefined) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Audit resource ${resourceId} is unavailable.`);
+    }
+    const expected = object(row.identity, "/audit/verifiedResources/identity");
+    const bytes = ByteSequence.capture(supplied, Math.min(remaining, maxResourceBytes));
+    remaining -= bytes.byteLength;
+    const identity = await bytes.identify();
+    if (identity.sha256 !== expected.sha256 || identity.sha256 !== declared.sha256 ||
+        identity.byteLength !== expected.byteLength || identity.byteLength !== declared.byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", `Audit resource ${resourceId} identity does not match.`);
+    }
+    verifiedResources.push(Object.freeze({ resourceId, identity }));
+  }
+  return Object.freeze({ scope: "pcm-audit-listed-identities" as const, reportIdentity, observationId, claimId,
+    verifiedResources: Object.freeze(verifiedResources) });
+}
+
 /** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */
 export async function recomputeImplementationObservationPcm(source: Uint8Array, maxProfileBytes: number,
   claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
