@@ -145,6 +145,19 @@ const implicitDirectory = writeStoredOstfp(nestedPath, mime, nestedManifest, sco
 const explicitDirectory = writeStoredOstfp(nestedPath, mime, nestedManifest, score,
   [["music/", ByteSequence.capture(new Uint8Array(), 0)]], limits);
 const conflictingParent = writeStoredOstfp(nestedPath, mime, nestedManifest, score, [["MUSIC", wrap(null)]], limits);
+const assetBytes = wrap({ label: "original" });
+const asset = { id: "asset", path: "media/data.json", purpose: "other", mediaType: "application/json",
+  sizeBytes: assetBytes.byteLength, sha256: (await assetBytes.identify()).sha256 };
+function packAsset(descriptor, payload = assetBytes, bindings = []) {
+  return writeStoredOstfp("score.json", mime, wrap({ ...bareManifest, assets: [descriptor], bindings }), score,
+    [[asset.path, payload]], limits);
+}
+const wrongAssetPath = { ...asset, path: "media/Data.json" };
+const wrongAssetSize = { ...asset, sizeBytes: asset.sizeBytes + 1 };
+const undeclaredResource = { documentPath: "score.json", resourceKind: "coreResource", resourceId: "missing", assetId: asset.id };
+for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetPath], ["wrong size", wrongAssetSize]]) {
+  check(manifestSchema, { ...bareManifest, assets: [descriptor] }, `Asset descriptor shape: ${label}`);
+}
 for (const [label, archive, expectedCode, expectedPath = ""] of [
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
@@ -154,6 +167,11 @@ for (const [label, archive, expectedCode, expectedPath = ""] of [
   ["implicit directory", implicitDirectory, "", nestedPath],
   ["explicit directory", explicitDirectory, "", nestedPath],
   ["file in place of parent directory", conflictingParent, "SDK.INVALID_PACKAGE_HEADER"],
+  ["asset identity matches", packAsset(asset), "", "score.json"],
+  ["asset path is not exact", packAsset(wrongAssetPath), "SDK.INVALID_MANIFEST"],
+  ["asset length disagrees", packAsset(wrongAssetSize), "SDK.INVALID_MANIFEST"],
+  ["asset SHA-256 disagrees at identical length", packAsset(asset, wrap({ label: "modified" })), "SDK.INVALID_MANIFEST"],
+  ["asset binding points to an undeclared resource", packAsset(asset, assetBytes, [undeclaredResource]), "SDK.INVALID_MANIFEST"],
 ]) {
   const input = archive.copyBytes();
   try {

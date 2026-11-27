@@ -68,6 +68,10 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 `tools/check_native_draft_schemas.mjs` は固定ファイルの長さとSHA-256を照合し、生成結果の差分と台帳を検査する。差分台帳は列挙した位置の変更を記録する。位置配下の意味、参照先の一致、素材の完全バイト、履歴の独立した読み込み上限はSDK検査と適合性事例で評価する。
 
+## 素材の完全性と束縛
+
+素材の完全性検査は、Manifestのパスに対応するZIPメンバーを特定し、その実バイトの長さとSHA-256を宣言に照合する。例えば素材を同じ長さの別内容に差し替え、ZIP側の整合性を保っていても、宣言のハッシュが旧内容のままなら両SDKは `SDK.INVALID_MANIFEST` を返す。素材自体が一致していても、束縛の `resourceId` が対象文書に宣言されていなければ同じ診断を返す。
+
 ## 任意補足文書
 
 固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` とManifest 1.4では、補足文書の役割と識別子を区別する。試作版のアクティブなManifestが受理する補足文書は、任意の `OSTF-Authored-DSP-Example` 1.0.0に限る。例えば `required: false` の文書で、本文の `authorship` が `authored-fixture`、`executed` と `verificationPerformed` がともに `false` なら、移行と5.4への投影で補足文書のバイトとダイジェストを保持する。本文の識別子も宣言と一致させる。

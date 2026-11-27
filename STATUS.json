@@ -314,6 +314,7 @@
     "draftMemberPathReference": "Ajv accepted the declaration shape. Both SDKs rejected a shared OSTFP whose Manifest Score path differed in case from the actual ZIP member.",
     "draftUnicodeMemberNames": "Both SDKs accepted an exact NFC ZIP member name and rejected decomposed spelling and a Unicode case-fold collision on shared inputs.",
     "draftZipDirectoryNames": "Both SDKs read explicit and implicit ZIP directories and rejected a regular file colliding with the parent directory after case folding.",
-    "nextAction": "Verify asset binding paths and byte identity mismatches with shared draft package inputs."
+    "draftAssetIdentity": "Both SDKs accepted matching asset metadata and rejected path, length, same-length digest and undeclared resource binding mismatches.",
+    "nextAction": "Verify successful Core binding resolution and document-side media type, digest and length mismatches on shared draft OSTFP inputs."
   }
 }
