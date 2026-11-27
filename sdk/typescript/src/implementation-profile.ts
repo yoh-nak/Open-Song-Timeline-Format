@@ -808,6 +808,11 @@ export class PcmComparisonUnavailableError extends SdkError {
       claimId: evidence.linkedClaimId,
       reportedStatus: evidence.observedStatus,
       reportedBasis: evidence.basis,
+      evidenceScope: Object.freeze({
+        includeDependencies: evidence.directResourceIds !== undefined,
+        includeProcessResources: evidence.processResourceIds !== undefined,
+        includeObservationEnvironmentResources: evidence.observationEnvironmentResourceIds !== undefined,
+      }),
       diagnostic: this.diagnostic,
       mismatch: this.mismatch,
       verifiedResources: Object.freeze(evidence.bindings.map(({ resourceId, identity }) =>
@@ -881,9 +886,29 @@ export async function verifyPcmAuditScope(audit: unknown, source: Uint8Array, ma
   suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
   evidence: ObservationEvidenceOptions = {},
 ) {
+  const record = object(audit, "/audit");
+  const declared = record.evidenceScope === undefined ? undefined : object(record.evidenceScope, "/audit/evidenceScope");
+  const option = (key: keyof ObservationEvidenceOptions): boolean => {
+    const requested = evidence[key];
+    if (requested !== undefined && typeof requested !== "boolean") {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.");
+    }
+    if (declared === undefined) return requested ?? false;
+    const saved = declared[key];
+    if (typeof saved !== "boolean") invalid(`/audit/evidenceScope/${key}`);
+    if (requested !== undefined && requested !== saved) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", `Requested scope differs from audit evidenceScope.${key}.`);
+    }
+    return saved;
+  };
+  const evidenceScope = Object.freeze({
+    includeDependencies: option("includeDependencies"),
+    includeProcessResources: option("includeProcessResources"),
+    includeObservationEnvironmentResources: option("includeObservationEnvironmentResources"),
+  });
   const { ids, result, criterionKind } = await selectObservationResources(source, maxProfileBytes, claimId, evidenceIndex,
-    reportSource, maxReportBytes, evidence.includeDependencies ?? false, evidence.includeProcessResources ?? false,
-    evidence.includeObservationEnvironmentResources ?? false);
+    reportSource, maxReportBytes, evidenceScope.includeDependencies, evidenceScope.includeProcessResources,
+    evidenceScope.includeObservationEnvironmentResources);
   if (criterionKind !== "pcm-max-absolute-error" && criterionKind !== "pcm-root-mean-square-error") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a selected PCM observation.");
   }
@@ -899,7 +924,7 @@ export async function verifyPcmAuditScope(audit: unknown, source: Uint8Array, ma
   for (const resourceId of audited) {
     if (!ids.has(resourceId)) throw new SdkError("SDK.INVALID_STRUCTURE", `Audit includes out-of-scope resource ${resourceId}.`);
   }
-  return Object.freeze({ ...verified, scope: "pcm-audit-selected-identities" as const });
+  return Object.freeze({ ...verified, scope: "pcm-audit-selected-identities" as const, evidenceScope });
 }
 
 /** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */

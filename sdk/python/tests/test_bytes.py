@@ -1622,11 +1622,23 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(rechecked["scope"], "pcm-audit-listed-identities")
             self.assertEqual([dict(resourceId=row["resourceId"], identity=row["identity"].as_dict())
                               for row in rechecked["verifiedResources"]], audit["verifiedResources"])
-            def check_scope(entry):
+            def check_scope(entry, **options):
                 return verify_pcm_audit_scope(entry, json.dumps(profile).encode(), 16384, claim["id"], 0,
-                    audit_report, 65536, audit_inputs, 65536, 65536, include_dependencies=True)
+                    audit_report, 65536, audit_inputs, 65536, 65536, **options)
 
-            self.assertEqual(check_scope(audit)["scope"], "pcm-audit-selected-identities")
+            scoped_audit = check_scope(audit)
+            self.assertEqual(scoped_audit["scope"], "pcm-audit-selected-identities")
+            self.assertEqual(scoped_audit["evidenceScope"], dict(includeDependencies=True, includeProcessResources=False,
+                                                               includeObservationEnvironmentResources=False))
+            self.assertEqual(scoped_audit["evidenceScope"], audit["evidenceScope"])
+            legacy_audit = {key: value for key, value in audit.items() if key != "evidenceScope"}
+            self.assertEqual(check_scope(legacy_audit, include_dependencies=True)["scope"], scoped_audit["scope"])
+            with self.assertRaises(SdkError) as conflicting_scope:
+                check_scope(audit, include_dependencies=False)
+            self.assertEqual(conflicting_scope.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+            with self.assertRaises(SdkError) as invalid_scope:
+                check_scope({**audit, "evidenceScope": {**audit["evidenceScope"], "includeDependencies": 1}})
+            self.assertEqual(invalid_scope.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
             incomplete = {**audit, "verifiedResources": audit["verifiedResources"][:1]}
             self.assertEqual(len(verify_pcm_audit_record(incomplete, audit_report, 65536, audit_inputs, 65536,
                                                         65536)["verifiedResources"]), 1)

@@ -859,6 +859,11 @@ class PcmComparisonUnavailableError(SdkError):
             "claimId": evidence["linkedClaimId"],
             "reportedStatus": evidence["observedStatus"],
             "reportedBasis": evidence["basis"],
+            "evidenceScope": {
+                "includeDependencies": "directResourceIds" in evidence,
+                "includeProcessResources": "processResourceIds" in evidence,
+                "includeObservationEnvironmentResources": "observationEnvironmentResourceIds" in evidence,
+            },
             "diagnostic": {"code": self.diagnostic.code, "message": self.diagnostic.message},
             "mismatch": dict(self.mismatch),
             "verifiedResources": [{"resourceId": row["resourceId"], "identity": row["identity"].as_dict()}
@@ -920,13 +925,33 @@ def verify_pcm_audit_record(
 def verify_pcm_audit_scope(
     audit: object, source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
     report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
-    max_resource_bytes: int, max_total_resource_bytes: int, *, include_dependencies: bool = False,
-    include_process_resources: bool = False, include_observation_environment_resources: bool = False,
+    max_resource_bytes: int, max_total_resource_bytes: int, *, include_dependencies: bool | None = None,
+    include_process_resources: bool | None = None, include_observation_environment_resources: bool | None = None,
 ) -> dict[str, object]:
     """Recheck all evidence required by the caller's selected observation scope."""
+    record = _object(audit, "/audit")
+    declared = _object(record["evidenceScope"], "/audit/evidenceScope") if "evidenceScope" in record else None
+
+    def option(key, requested):
+        if requested is not None and type(requested) is not bool:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.")
+        if declared is None:
+            return requested if requested is not None else False
+        saved = declared.get(key)
+        if type(saved) is not bool:
+            _invalid("/audit/evidenceScope/" + key)
+        if requested is not None and requested != saved:
+            raise SdkError("SDK.INVALID_ARGUMENT", f"Requested scope differs from audit evidenceScope.{key}.")
+        return saved
+
+    evidence_scope = {
+        "includeDependencies": option("includeDependencies", include_dependencies),
+        "includeProcessResources": option("includeProcessResources", include_process_resources),
+        "includeObservationEnvironmentResources": option("includeObservationEnvironmentResources",
+                                                        include_observation_environment_resources),
+    }
     ids, _, selected, criterion_kind = _select_observation_resources(
-        source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, include_dependencies,
-        include_process_resources, include_observation_environment_resources,
+        source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, *evidence_scope.values(),
     )
     if criterion_kind not in ("pcm-max-absolute-error", "pcm-root-mean-square-error"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a selected PCM observation.")
@@ -942,7 +967,7 @@ def verify_pcm_audit_scope(
     for resource_id in audited:
         if resource_id not in ids:
             raise SdkError("SDK.INVALID_STRUCTURE", f"Audit includes out-of-scope resource {resource_id}.")
-    return {**verified, "scope": "pcm-audit-selected-identities"}
+    return {**verified, "scope": "pcm-audit-selected-identities", "evidenceScope": evidence_scope}
 
 
 def recompute_implementation_observation_pcm(

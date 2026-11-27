@@ -1119,9 +1119,19 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const rechecked = await verifyPcmAuditRecord(savedAudit, auditReport, 65536, inputs, 65536, mixed.totalByteLength);
     assert.equal(rechecked.scope, "pcm-audit-listed-identities");
     assert.deepEqual(rechecked.verifiedResources, savedAudit.verifiedResources);
-    const checkScope = audit => verifyPcmAuditScope(audit, encode(profile), 16384, claim.id, 0,
-      auditReport, 65536, inputs, 65536, 65536, { includeDependencies: true });
-    assert.equal((await checkScope(savedAudit)).scope, "pcm-audit-selected-identities");
+    const checkScope = (audit, options) => verifyPcmAuditScope(audit, encode(profile), 16384, claim.id, 0,
+      auditReport, 65536, inputs, 65536, 65536, options);
+    const scopedAudit = await checkScope(savedAudit);
+    assert.equal(scopedAudit.scope, "pcm-audit-selected-identities");
+    assert.deepEqual(scopedAudit.evidenceScope, {
+      includeDependencies: true, includeProcessResources: false, includeObservationEnvironmentResources: false,
+    });
+    assert.deepEqual(scopedAudit.evidenceScope, savedAudit.evidenceScope);
+    const { evidenceScope, ...legacyAudit } = savedAudit;
+    assert.equal((await checkScope(legacyAudit, { includeDependencies: true })).scope, scopedAudit.scope);
+    await assert.rejects(checkScope(savedAudit, { includeDependencies: false }), errorCode("SDK.INVALID_ARGUMENT"));
+    await assert.rejects(checkScope({ ...savedAudit, evidenceScope: { ...evidenceScope, includeDependencies: 1 } }),
+      errorCode("SDK.INVALID_STRUCTURE"));
     const incomplete = { ...savedAudit, verifiedResources: savedAudit.verifiedResources.slice(0, 1) };
     assert.equal((await verifyPcmAuditRecord(incomplete, auditReport, 65536, inputs, 65536, 65536)).verifiedResources.length, 1);
     await assert.rejects(checkScope(incomplete), errorCode("SDK.UNRESOLVED_RESOURCE"));
