@@ -74,6 +74,8 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 Generation Exchange 1.1のSubmit検査では、挿入アンカーが最初のVisitを指していても、後続Visitを含めたPlan全体の序数を検査する。例えば2 Visitの序数が `[1, 0]` なら最初のVisitの起点を解決できるが、`[2, 0]` では同じ起点を `unresolved` と報告する。
 
+固定 `ostf-generative-music-1.1.schema.json#/$defs/PerformanceTickRange` の半開区間と単一Visitの制約を継承する。境界が960 Tickの場合、前のVisitの `[959, 960)` と次のVisitの `[960, 961)` は範囲を解決してOfferの時間上限と比較できる。前のVisitを指定した `[959, 961)` では境界をまたぐため、Offer照合は時間上限の判定を `unconfirmed` と報告する。検査例では1 Tickより短い上限を提示して、解決できた場合の `incompatible` と区別する。
+
 固定5.4.0のCore `#/$defs/performanceVisit` と `COMPLETE_MANUAL.md` の順序規則を継承する。試作セッション準備と固定0.7イベントの位置検査では、Visitの `ordinal` が0から連続し、重複しないことを確認してから、その順序でPerformance Tickを計算する。例えば配列が `[ordinal: 1, ordinal: 0]` の順でも、最初に再生されるのは `ordinal: 0` のVisitである。欠落、重複、範囲外は `SDK.INVALID_STRUCTURE` を返す。Scoreの原本は保持する。
 
 ## 素材の完全性と束縛

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Generation Exchangeの半開区間とVisit境界の検証
+
+固定5.4.0の `schema/ostf-generative-music-1.1.schema.json#/$defs/PerformanceTickRange` の半開区間を参照した。公開SubmitとOffer照合の共通入力に境界の3件を追加した。Node 24.19.0とPython 3.13.9の両SDKで、Visit終端に接する範囲と次のVisitの始端から始まる範囲は、1 Tickより短い時間上限に対して `incompatible` となった。Visit境界をまたぐ範囲は `unconfirmed` と報告した。Ajv 8.17.1を含む共通検査が通過した。SDK本体と配布物に変更はない。
+
+次はVisit内の複数セグメントとテンポ切り替えを含む範囲で、実時間の積算とOffer上限の境界を照合する。
+
 ## 2026-11-28 — D6-104の継承条項と両SDKのVisit検査を整理
 
 固定5.4.0のCore有限Visit、文書別資源束縛、Generation Exchange 1.1のアンカーについて、継承元・検証済み挙動・残作業をD6-104に対応付けた。両SDKでは有限Visitの序数チェックを共通の検証コードに移し、試作セッション準備、固定0.7イベント位置検査、Generation Exchange範囲解決から利用するようにした。ファイルの構造と公開APIは変更していない。

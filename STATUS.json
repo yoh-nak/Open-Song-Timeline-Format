@@ -324,6 +324,7 @@
     "generationSubmitVisitAnchor": "Shared public Submit inspection resolved the first Visit anchor for ordinals [1,0] and reported unresolved for [2,0] in both SDKs.",
     "visitOrdinalDistribution": "Offline npm and Python wheel builds, isolated installations and all installed CLI smoke checks passed after the Visit ordinal fixes.",
     "d6TimeReferenceEvidence": "D6-104 maps inherited Visit, resource binding and Generation Exchange clauses to verified behavior. Both SDKs share one ordinal check per language. TypeScript build, 45 TypeScript tests, 36 Python tests and shared schema checks passed.",
-    "nextAction": "Verify nonzero Performance Tick ranges at and across Visit boundaries against fixed Generation Exchange rules."
+    "generationVisitRangeBoundaries": "Both SDK Offer correlation APIs checked duration limits for ranges touching either side of a Visit boundary and reported unconfirmed for a range crossing it.",
+    "nextAction": "Verify Offer duration accumulation across source segments and tempo changes within a single Visit."
   }
 }

@@ -4,7 +4,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
+import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome,
+  authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline,
@@ -410,8 +411,15 @@ const baselineSessionScore = wrap({ ...sessionScore, version: "5.4.0" }).copyByt
 const generationParent = await inspectOstfp(await readFile(new URL(
   "../reference/ostf-5.4.0/examples/10-generative-portable-project.ostfp", import.meta.url)), limits);
 const submitTemplate = await readRepositoryJson("reference/ostf-5.4.0/examples/11-generation-submit.json");
+const discoveryTemplate = (await readRepositoryJson("reference/ostf-5.4.0/examples/13-generation-exchange.json")).scenarios[0].messages;
 const generationJson = path => JSON.parse(Buffer.from(generationParent.readMember(path).copyBytes()).toString("utf8"));
-for (const [ordinal, expected] of [[1, "resolved"], [2, "unresolved"]]) {
+for (const [label, ordinal, expected, startTick, durationTicks, visitId] of [
+  ["contiguous ordinal anchor", 1, "resolved", 0, 0, "start"],
+  ["missing ordinal anchor", 2, "unresolved", 0, 0, "start"],
+  ["range ending at Visit boundary", 1, "incompatible", 959, 1, "start"],
+  ["range crossing Visit boundary", 1, "unconfirmed", 959, 2, "start"],
+  ["range starting at next Visit boundary", 1, "incompatible", 960, 1, "next"],
+]) {
   const root = structuredClone(sessionScore);
   root.version = "5.4.0";
   root.performancePlans[0].visits[0].ordinal = ordinal;
@@ -423,9 +431,9 @@ for (const [ordinal, expected] of [[1, "resolved"], [2, "unresolved"]]) {
   const generation = generationJson("generation.json");
   const submit = structuredClone(submitTemplate);
   const request = submit.payload.request;
-  request.operation = "insert";
+  request.operation = durationTicks ? "transform" : "insert";
   request.scope.target = { contextId: request.baseContextId, ranges: [
-    { domain: "performance-ticks", startTick: 0, durationTicks: 0, performancePlanId: "plan", visitId: "start" },
+    { domain: "performance-ticks", startTick, durationTicks, performancePlanId: "plan", visitId },
   ] };
   const frozenRequest = wrap(request);
   const requestPin = await frozenRequest.identify();
@@ -435,6 +443,12 @@ for (const [ordinal, expected] of [[1, "resolved"], [2, "unresolved"]]) {
   Object.assign(generation.resources.find(row => row.id === context.projectResourceId), snapshotPin);
   Object.assign(generation.resources.find(row => row.id === "request-original-bytes"), requestPin);
   generation.requests[generation.requests.findIndex(row => row.id === request.id)] = request;
+  const [query, reply] = structuredClone(discoveryTemplate.slice(0, 2));
+  if (durationTicks) {
+    const capability = generation.engines.find(row => row.id === request.engineCapabilityId);
+    capability.offers.find(row => row.id === request.offerId).maxDurationSeconds = 0.0001;
+    reply.payload.capabilities = [capability];
+  }
   const replacements = new Map([
     ["generation.json", wrap(generation)], ["contexts/base.ostfp", snapshot], ["resources/request.json", frozenRequest],
   ]);
@@ -455,26 +469,36 @@ for (const [ordinal, expected] of [[1, "resolved"], [2, "unresolved"]]) {
   submit.payload.requestBytesBase64 = Buffer.from(frozenRequest.copyBytes()).toString("base64");
   const message = wrap(submit).copyBytes();
   const inspected = await inspectGenerationSubmitBinding(message, 100000, 100000, archive.copyBytes(), limits, "resources/request.json");
-  if (inspected.scopeAnchors.length !== 1 || inspected.scopeAnchors[0].status !== expected) {
-    throw new Error(`TypeScript Submit did not return the expected anchor status: ${expected}`);
+  const findings = durationTicks
+    ? correlateGenerationOffer(inspectGenerationCapabilities(wrap(query).copyBytes(), wrap(reply).copyBytes(), 100000), inspected)
+      .findings.filter(item => item.pointer === "/scope/target")
+    : inspected.scopeAnchors;
+  if (findings.length !== 1 || findings[0].status !== expected) {
+    throw new Error(`TypeScript Generation Exchange did not return ${expected}: ${label}`);
   }
   if (python) {
     const result = spawnSync(python, ["-c", `
 import base64
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_generation_submit_binding
+from ostf_sdk import OstfpLimits, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
 message = base64.b64decode(sys.argv[2])
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = inspect_generation_submit_binding(message, 100000, 100000, sys.stdin.buffer.read(), limits, "resources/request.json")
-if len(result.scope_anchors) != 1 or result.scope_anchors[0].status != sys.argv[3]:
-    raise RuntimeError("Python Submit returned an unexpected anchor status")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected],
+findings = result.scope_anchors
+if len(sys.argv) > 4:
+    query, reply = [base64.b64decode(value) for value in sys.argv[4:]]
+    correlation = correlate_generation_offer(inspect_generation_capabilities(query, reply, 100000), result)
+    findings = [item for item in correlation.findings if item.pointer == "/scope/target"]
+if len(findings) != 1 or findings[0].status != sys.argv[3]:
+    raise RuntimeError("Python Generation Exchange returned an unexpected status")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
+    ...(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : [])],
     { input: archive.copyBytes(), encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python Submit anchor check failed: ${result.stderr}`);
   }
-  console.log(`PASS Generation Exchange anchor with Visit ordinal ${ordinal}: ${expected}`);
+  console.log(`PASS Generation Exchange ${label}: ${expected}`);
 }
 const migratedSessionScore = await migrateCoreToNativeDraft(baselineSessionScore, limits.maxExpandedBytes);
 const projectedSessionScore = await projectDraftCoreToBaseline(migratedSessionScore.output.copyBytes(), limits.maxExpandedBytes);
