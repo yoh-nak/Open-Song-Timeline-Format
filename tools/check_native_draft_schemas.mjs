@@ -170,29 +170,34 @@ const mismatchedCore = await packBoundCore({ ...resource, sha256: "0".repeat(64)
 const expressionPath = document.path;
 const expression = JSON.parse(Buffer.from(inspection.readMember(expressionPath).copyBytes()).toString("utf8"));
 const expressionResource = { ...resource, mediaType: asset.mediaType, byteLength: asset.sizeBytes };
-async function packBoundExpression(declaration) {
-  const root = { ...expression, resources: [...expression.resources, declaration] };
+async function packBoundExpression(declarations, bindingIds = declarations.map(entry => entry.id)) {
+  const root = { ...expression, resources: [...expression.resources, ...declarations] };
   check(roleSchemas.get("expression"), root, "Expression resource declaration has valid shape");
   const body = wrap(root);
   const manifest = structuredClone(candidate);
   manifest.documents.find(row => row.path === expressionPath).sha256 = (await body.identify()).sha256;
   manifest.assets.push(asset);
-  manifest.bindings.push({ ...binding, documentPath: expressionPath, resourceKind: "expressionResource" });
+  for (const resourceId of bindingIds) {
+    manifest.bindings.push({ ...binding, documentPath: expressionPath, resourceKind: "expressionResource", resourceId });
+  }
   const members = inspection.memberPaths
     .filter(path => !["mimetype", "manifest.json", inspection.scorePath, expressionPath].includes(path))
     .map(path => [path, inspection.readMember(path)]);
   return writeStoredOstfp(inspection.scorePath, mime, wrap(manifest), inspection.readMember(inspection.scorePath),
     [...members, [expressionPath, body], [asset.path, assetBytes]], limits);
 }
-const boundExpression = await packBoundExpression(expressionResource);
-const wrongExpressionType = await packBoundExpression({ ...expressionResource, mediaType: "text/plain" });
-const wrongExpressionLength = await packBoundExpression({ ...expressionResource, byteLength: asset.sizeBytes + 1 });
+const boundExpression = await packBoundExpression([expressionResource]);
+const wrongExpressionType = await packBoundExpression([{ ...expressionResource, mediaType: "text/plain" }]);
+const wrongExpressionLength = await packBoundExpression([{ ...expressionResource, byteLength: asset.sizeBytes + 1 }]);
+const alias = { ...expressionResource, id: "alias-resource", uri: "another-logical-source.json" };
+const sharedExpression = await packBoundExpression([expressionResource, alias]);
+const duplicateExpression = await packBoundExpression([expressionResource], [expressionResource.id, expressionResource.id]);
 const assetHex = Buffer.from(assetBytes.copyBytes()).toString("hex");
 for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetPath], ["wrong size", wrongAssetSize]]) {
   check(manifestSchema, { ...bareManifest, assets: [descriptor] }, `Asset descriptor shape: ${label}`);
 }
 for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = "",
-  ownerPath = expectedPath, ownerKind = "coreResource"] of [
+  ownerPath = expectedPath, ownerKind = "coreResource", resourceIds = [resource.id]] of [
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
   ["exact NFC member path", unicodePackage, "", unicodeScorePath],
@@ -211,13 +216,16 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
   ["Expression binding resolves exact asset bytes", boundExpression, "", inspection.scorePath, assetHex, expressionPath, "expressionResource"],
   ["Expression resource media type disagrees", wrongExpressionType, "SDK.INVALID_MANIFEST"],
   ["Expression resource length disagrees", wrongExpressionLength, "SDK.INVALID_MANIFEST"],
+  ["distinct Expression resources share one asset", sharedExpression, "", inspection.scorePath, assetHex,
+    expressionPath, "expressionResource", [expressionResource.id, alias.id]],
+  ["duplicate Expression binding is rejected", duplicateExpression, "SDK.INVALID_MANIFEST"],
 ]) {
   const input = archive.copyBytes();
   try {
     const inspected = await inspectNativeOstfpDraft(input, limits);
     if (expectedCode || inspected.scorePath !== expectedPath) throw new Error(`Unexpected acceptance: ${label}`);
-    if (expectedResourceHex) {
-      const resolved = inspected.resolveResource(ownerPath, ownerKind, resource.id);
+    for (const resourceId of expectedResourceHex ? resourceIds : []) {
+      const resolved = inspected.resolveResource(ownerPath, ownerKind, resourceId);
       if (Buffer.from(resolved.copyBytes()).toString("hex") !== expectedResourceHex) throw new Error("Incorrect binding bytes");
     }
   } catch (error) {
@@ -225,10 +233,11 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
   }
   if (python) {
     const result = spawnSync(python, ["-c", `
+import json
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
-expected_code, expected_path, resource_id, expected_resource, owner_path, owner_kind = sys.argv[2:]
+expected_code, expected_path, resource_ids, expected_resource, owner_path, owner_kind = sys.argv[2:]
 try:
     limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
     inspection = inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
@@ -238,11 +247,11 @@ except SdkError as error:
 else:
     if expected_code or inspection.score_path != expected_path:
         raise RuntimeError("Unexpected ZIP member reference acceptance")
-    if expected_resource:
+    for resource_id in json.loads(resource_ids) if expected_resource else []:
         resolved = inspection.resolve_resource(owner_path, owner_kind, resource_id)
         if resolved.copy_bytes().hex() != expected_resource:
             raise RuntimeError("Incorrect binding bytes")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath, resource.id,
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath, JSON.stringify(resourceIds),
     expectedResourceHex, ownerPath, ownerKind],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
