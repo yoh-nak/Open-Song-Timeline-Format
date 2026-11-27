@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Offerの実時間をVisit内の複数ソース区間で照合
+
+固定5.4.0の `docs/COMPLETE_MANUAL.md` のVisit連結・区間ごとのテンポ再評価と、Generation 1.1の半開区間を参照した。ソース順と逆の2区間を連結し、片方にテンポ変更を含めた例を公開Submit・Offer照合に追加した。Node 24.19.0とPython 3.13.9の両SDKで全体の1.375秒と部分範囲の0.75秒が上限と等しい場合に時間上限の指摘がなく、全体の上限を1.3749秒へ下げると `incompatible` となった。Ajv 8.17.1で試作Coreの構造を含む共通検査が通過した。SDK本体と配布物の変更はない。
+
+次はソース区間の先頭でテンポを解決できない場合の判定を、固定規格と公開Offer照合で確認する。
+
 ## 2026-11-28 — Generation Exchangeの半開区間とVisit境界の検証
 
 固定5.4.0の `schema/ostf-generative-music-1.1.schema.json#/$defs/PerformanceTickRange` の半開区間を参照した。公開SubmitとOffer照合の共通入力に境界の3件を追加した。Node 24.19.0とPython 3.13.9の両SDKで、Visit終端に接する範囲と次のVisitの始端から始まる範囲は、1 Tickより短い時間上限に対して `incompatible` となった。Visit境界をまたぐ範囲は `unconfirmed` と報告した。Ajv 8.17.1を含む共通検査が通過した。SDK本体と配布物に変更はない。

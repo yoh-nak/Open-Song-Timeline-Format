@@ -413,16 +413,30 @@ const generationParent = await inspectOstfp(await readFile(new URL(
 const submitTemplate = await readRepositoryJson("reference/ostf-5.4.0/examples/11-generation-submit.json");
 const discoveryTemplate = (await readRepositoryJson("reference/ostf-5.4.0/examples/13-generation-exchange.json")).scenarios[0].messages;
 const generationJson = path => JSON.parse(Buffer.from(generationParent.readMember(path).copyBytes()).toString("utf8"));
-for (const [label, ordinal, expected, startTick, durationTicks, visitId] of [
+for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLimit = 0.0001, segmented = false] of [
   ["contiguous ordinal anchor", 1, "resolved", 0, 0, "start"],
   ["missing ordinal anchor", 2, "unresolved", 0, 0, "start"],
   ["range ending at Visit boundary", 1, "incompatible", 959, 1, "start"],
   ["range crossing Visit boundary", 1, "unconfirmed", 959, 2, "start"],
   ["range starting at next Visit boundary", 1, "incompatible", 960, 1, "next"],
+  ["segmented range at the exact duration limit", 1, "within-limit", 0, 1920, "start", 1.375, true],
+  ["segmented range above the duration limit", 1, "incompatible", 0, 1920, "start", 1.3749, true],
+  ["partial segmented range at the exact duration limit", 1, "within-limit", 480, 960, "start", 0.75, true],
 ]) {
   const root = structuredClone(sessionScore);
   root.version = "5.4.0";
   root.performancePlans[0].visits[0].ordinal = ordinal;
+  if (segmented) {
+    root.timeline.sections = [
+      { id: "early", name: "Early", start: 0, duration: 960 },
+      { id: "late", name: "Late", start: 1920, duration: 960 },
+    ];
+    root.timeline.tempoChanges = [{ at: 0, bpm: 120 }, { at: 480, bpm: 240 }, { at: 1920, bpm: 60 }];
+    const visit = root.performancePlans[0].visits.find(row => row.id === visitId);
+    delete visit.sourceRange;
+    visit.sourceSectionIds = ["late", "early"];
+    check("native-core.draft-1.schema.json", { ...root, version: "6.0.0-draft.1" }, "Segmented Score has valid Core shape");
+  }
   const contextScore = wrap(root);
   const scorePin = await contextScore.identify();
   const snapshot = writeStoredOstfp("score.json", mime, wrap({ ...bareManifest, packageVersion: "1.4.0",
@@ -446,7 +460,7 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId] of [
   const [query, reply] = structuredClone(discoveryTemplate.slice(0, 2));
   if (durationTicks) {
     const capability = generation.engines.find(row => row.id === request.engineCapabilityId);
-    capability.offers.find(row => row.id === request.offerId).maxDurationSeconds = 0.0001;
+    capability.offers.find(row => row.id === request.offerId).maxDurationSeconds = offerLimit;
     reply.payload.capabilities = [capability];
   }
   const replacements = new Map([
@@ -473,7 +487,7 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId] of [
     ? correlateGenerationOffer(inspectGenerationCapabilities(wrap(query).copyBytes(), wrap(reply).copyBytes(), 100000), inspected)
       .findings.filter(item => item.pointer === "/scope/target")
     : inspected.scopeAnchors;
-  if (findings.length !== 1 || findings[0].status !== expected) {
+  if (expected === "within-limit" ? findings.length !== 0 : findings.length !== 1 || findings[0].status !== expected) {
     throw new Error(`TypeScript Generation Exchange did not return ${expected}: ${label}`);
   }
   if (python) {
@@ -490,7 +504,8 @@ if len(sys.argv) > 4:
     query, reply = [base64.b64decode(value) for value in sys.argv[4:]]
     correlation = correlate_generation_offer(inspect_generation_capabilities(query, reply, 100000), result)
     findings = [item for item in correlation.findings if item.pointer == "/scope/target"]
-if len(findings) != 1 or findings[0].status != sys.argv[3]:
+expected = sys.argv[3]
+if (bool(findings) if expected == "within-limit" else len(findings) != 1 or findings[0].status != expected):
     raise RuntimeError("Python Generation Exchange returned an unexpected status")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
     ...(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : [])],

@@ -76,6 +76,8 @@ Generation Exchange 1.1のSubmit検査では、挿入アンカーが最初のVis
 
 固定 `ostf-generative-music-1.1.schema.json#/$defs/PerformanceTickRange` の半開区間と単一Visitの制約を継承する。境界が960 Tickの場合、前のVisitの `[959, 960)` と次のVisitの `[960, 961)` は範囲を解決してOfferの時間上限と比較できる。前のVisitを指定した `[959, 961)` では境界をまたぐため、Offer照合は時間上限の判定を `unconfirmed` と報告する。検査例では1 Tickより短い上限を提示して、解決できた場合の `incompatible` と区別する。
 
+同じVisit内の区間を連結する場合は、選択範囲と重なる部分をソース区間ごとに戻し、各位置で有効なテンポで実時間を積算する。例えば960 PPQで、60 BPMの後方Sectionを先に960 Tick、前方Sectionを120 BPMで480 Tick、240 BPMで480 Tick再生すると、全体は1.375秒になる。上限が1.375秒なら時間上限の指摘はなく、1.3749秒なら `incompatible` となる。このVisitの `[480, 1440)` は0.75秒となる。
+
 固定5.4.0のCore `#/$defs/performanceVisit` と `COMPLETE_MANUAL.md` の順序規則を継承する。試作セッション準備と固定0.7イベントの位置検査では、Visitの `ordinal` が0から連続し、重複しないことを確認してから、その順序でPerformance Tickを計算する。例えば配列が `[ordinal: 1, ordinal: 0]` の順でも、最初に再生されるのは `ordinal: 0` のVisitである。欠落、重複、範囲外は `SDK.INVALID_STRUCTURE` を返す。Scoreの原本は保持する。
 
 ## 素材の完全性と束縛

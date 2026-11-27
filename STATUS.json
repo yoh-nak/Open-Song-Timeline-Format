@@ -325,6 +325,7 @@
     "visitOrdinalDistribution": "Offline npm and Python wheel builds, isolated installations and all installed CLI smoke checks passed after the Visit ordinal fixes.",
     "d6TimeReferenceEvidence": "D6-104 maps inherited Visit, resource binding and Generation Exchange clauses to verified behavior. Both SDKs share one ordinal check per language. TypeScript build, 45 TypeScript tests, 36 Python tests and shared schema checks passed.",
     "generationVisitRangeBoundaries": "Both SDK Offer correlation APIs checked duration limits for ranges touching either side of a Visit boundary and reported unconfirmed for a range crossing it.",
-    "nextAction": "Verify Offer duration accumulation across source segments and tempo changes within a single Visit."
+    "generationSegmentedOfferDuration": "Both SDK Offer APIs confirmed exact limits of 1.375 s and 0.75 s across reversed source segments and tempo changes, and rejected a 1.3749 s limit for the full range.",
+    "nextAction": "Verify Offer duration fallback when source tempo cannot be established at the start of a selected segment."
   }
 }
