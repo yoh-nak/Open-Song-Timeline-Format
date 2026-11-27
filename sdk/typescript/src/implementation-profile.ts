@@ -674,11 +674,15 @@ export interface ObservationEvidenceOptions {
   readonly includeObservationEnvironmentResources?: boolean;
 }
 
-/** Recompute a native comparison using only verified package member bindings. */
+export interface PackagedObservationEvidenceOptions extends ObservationEvidenceOptions {
+  readonly externalResources?: ReadonlyMap<string, Uint8Array>;
+}
+
+/** Recompute a native comparison using package bindings and explicitly supplied external evidence. */
 export async function recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimId: string,
   evidenceIndex: number, project: OstfpInspection, memberPath: string, maxReportBytes: number,
   maxResourceBytes: number, maxTotalResourceBytes: number, maxComparedFrames?: number,
-  evidence: ObservationEvidenceOptions = {},
+  evidence: PackagedObservationEvidenceOptions = {},
 ) {
   if ([maxResourceBytes, maxTotalResourceBytes].some(limit => !Number.isSafeInteger(limit) || limit < 0)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
@@ -692,17 +696,37 @@ export async function recomputePackagedObservation(source: Uint8Array, maxProfil
   if (pcm && (maxComparedFrames === undefined || !Number.isSafeInteger(maxComparedFrames) || maxComparedFrames < 1)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.");
   }
+  const external = evidence.externalResources;
+  if (external) {
+    const unbound = new Set(selected.resources.filter(row => row.status === "unbound").map(row => row.resourceId));
+    for (const resourceId of external.keys()) {
+      if (!unbound.has(resourceId)) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", `External resource ${resourceId} is not selected and unbound.`);
+      }
+    }
+  }
   const resources = new Map<string, Uint8Array>();
+  const externallySuppliedResourceIds: string[] = [];
   let remaining = maxTotalResourceBytes;
-  for (const { resourceId } of selected.resources) {
-    const bytes = project.resolveResource(memberPath, "reproducibilityResource", resourceId);
-    resources.set(resourceId, bytes.copyRange(0, bytes.byteLength, Math.min(maxResourceBytes, remaining)));
-    remaining -= bytes.byteLength;
+  for (const { resourceId, status } of selected.resources) {
+    const limit = Math.min(maxResourceBytes, remaining);
+    const supplied = status === "unbound" ? external?.get(resourceId) : undefined;
+    if (supplied !== undefined) {
+      const bytes = ByteSequence.capture(supplied, limit);
+      resources.set(resourceId, bytes.copyBytes());
+      externallySuppliedResourceIds.push(resourceId);
+      remaining -= bytes.byteLength;
+    } else {
+      const bytes = project.resolveResource(memberPath, "reproducibilityResource", resourceId);
+      resources.set(resourceId, bytes.copyRange(0, bytes.byteLength, limit));
+      remaining -= bytes.byteLength;
+    }
   }
   const args = [source, maxProfileBytes, claimId, evidenceIndex, selected.report.copyBytes(), maxReportBytes,
     resources, maxResourceBytes, maxTotalResourceBytes] as const;
-  return equality ? recomputeImplementationObservationEquality(...args, options)
-    : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options);
+  const result = await (equality ? recomputeImplementationObservationEquality(...args, options)
+    : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options));
+  return Object.freeze({ ...result, externallySuppliedResourceIds: Object.freeze(externallySuppliedResourceIds) });
 }
 
 export async function recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: number,

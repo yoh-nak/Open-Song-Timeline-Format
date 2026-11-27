@@ -1378,6 +1378,21 @@ class ByteContractTests(unittest.TestCase):
         packaged_comparison = recompute_packaged_observation(*args, 65536, 65536, include_dependencies=False)
         self.assertEqual(packaged_comparison["computedStatus"], "unmet")
         self.assertEqual([row["resourceId"] for row in packaged_comparison["bindings"]], ["reference-a", "reference-b"])
+        state_bytes = supplied["reference-a"]
+        combined_limit = len(state_bytes) * 2 + len(supplied["reference-b"])
+        combined = recompute_packaged_observation(*args, 65536, combined_limit,
+                                                   external_resources={"needed-state": state_bytes})
+        self.assertEqual(combined["computedStatus"], packaged_comparison["computedStatus"])
+        self.assertEqual(combined["externallySuppliedResourceIds"], ("needed-state",))
+        for resource_map, budget, code in (
+            ({"needed-state": state_bytes}, combined_limit - 1, "SDK.RESOURCE_LIMIT"),
+            ({"needed-state": bytes(len(state_bytes))}, combined_limit, "SDK.STALE_ARTIFACT"),
+            ({"reference-a": state_bytes}, combined_limit, "SDK.INVALID_ARGUMENT"),
+            ({"unrelated": state_bytes}, combined_limit, "SDK.INVALID_ARGUMENT"),
+        ):
+            with self.assertRaises(SdkError) as rejected_external:
+                recompute_packaged_observation(*args, 65536, budget, external_resources=resource_map)
+            self.assertEqual(rejected_external.exception.diagnostic.code, code)
         claim["evidence"][0] = reference(executed_bytes, "observation", "expected-retention")
         self.assertEqual(bindings["observedStatus"], "met")
         self.assertEqual([row["resourceId"] for row in bindings["bindings"]], ["reference-a", "reference-b"])

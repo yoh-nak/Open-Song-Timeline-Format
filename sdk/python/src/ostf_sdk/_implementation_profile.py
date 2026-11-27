@@ -332,8 +332,9 @@ def recompute_packaged_observation(
     max_total_resource_bytes: int, max_compared_frames: int | None = None, *,
     include_dependencies: bool = True, include_process_resources: bool = False,
     include_observation_environment_resources: bool = False,
+    external_resources: dict[str, bytes | bytearray] | None = None,
 ) -> dict[str, object]:
-    """Recompute a native comparison using only verified package member bindings."""
+    """Recompute using package bindings and explicitly supplied external evidence."""
     if any(type(limit) is not int or not 0 <= limit <= MAX_SAFE_INTEGER
            for limit in (max_resource_bytes, max_total_resource_bytes)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
@@ -348,18 +349,33 @@ def recompute_packaged_observation(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native equality or PCM comparison.")
     if pcm and (type(max_compared_frames) is not int or not 1 <= max_compared_frames <= MAX_SAFE_INTEGER):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.")
+    external = {} if external_resources is None else external_resources
+    if external:
+        unbound = {row["resourceId"] for row in selected["resources"] if row["status"] == "unbound"}
+        for resource_id in external:
+            if resource_id not in unbound:
+                raise SdkError("SDK.INVALID_ARGUMENT", f"External resource {resource_id} is not selected and unbound.")
     resources = {}
+    externally_supplied = []
     remaining = max_total_resource_bytes
     for row in selected["resources"]:
         resource_id = row["resourceId"]
-        artifact = project.resolve_resource(member_path, "reproducibilityResource", resource_id)
-        resources[resource_id] = artifact.copy_range(0, artifact.byte_length, min(max_resource_bytes, remaining))
+        limit = min(max_resource_bytes, remaining)
+        if row["status"] == "unbound" and resource_id in external:
+            artifact = ByteSequence.capture(external[resource_id], limit)
+            resources[resource_id] = artifact.copy_bytes()
+            externally_supplied.append(resource_id)
+        else:
+            artifact = project.resolve_resource(member_path, "reproducibilityResource", resource_id)
+            resources[resource_id] = artifact.copy_range(0, artifact.byte_length, limit)
         remaining -= artifact.byte_length
     args = (source, max_profile_bytes, claim_id, evidence_index, selected["report"].copy_bytes(), max_report_bytes,
             resources, max_resource_bytes, max_total_resource_bytes)
     if equality:
-        return recompute_implementation_observation_equality(*args, **options)
-    return recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
+        result = recompute_implementation_observation_equality(*args, **options)
+    else:
+        result = recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
+    return {**result, "externallySuppliedResourceIds": tuple(externally_supplied)}
 
 
 def _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes,

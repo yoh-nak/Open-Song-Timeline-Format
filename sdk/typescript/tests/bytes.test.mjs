@@ -866,6 +866,17 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const packagedComparison = await recomputePackagedObservation(...packagedArgs, 65536, undefined, { includeDependencies: false });
   assert.equal(packagedComparison.computedStatus, "unmet");
   assert.deepEqual(packagedComparison.bindings.map(row => row.resourceId), ["reference-a", "reference-b"]);
+  const stateBytes = supplied.get("reference-a");
+  const combinedLimit = stateBytes.length * 2 + supplied.get("reference-b").length;
+  const useExternal = (entries, budget = combinedLimit) => recomputePackagedObservation(...packagedArgs, budget,
+    undefined, { externalResources: new Map(entries) });
+  const mixedEvidence = await useExternal([["needed-state", stateBytes]]);
+  assert.equal(mixedEvidence.computedStatus, packagedComparison.computedStatus);
+  assert.deepEqual(mixedEvidence.externallySuppliedResourceIds, ["needed-state"]);
+  await assert.rejects(useExternal([["needed-state", stateBytes]], combinedLimit - 1), errorCode("SDK.RESOURCE_LIMIT"));
+  await assert.rejects(useExternal([["needed-state", Buffer.alloc(stateBytes.length)]]), errorCode("SDK.STALE_ARTIFACT"));
+  await assert.rejects(useExternal([["reference-a", stateBytes]]), errorCode("SDK.INVALID_ARGUMENT"));
+  await assert.rejects(useExternal([["unrelated", stateBytes]]), errorCode("SDK.INVALID_ARGUMENT"));
   claim.evidence[0] = await reference(executedBytes, "observation", "expected-retention");
   assert.equal(bindings.observedStatus, "met");
   assert.deepEqual(bindings.bindings.map(row => row.resourceId), ["reference-a", "reference-b"]);
