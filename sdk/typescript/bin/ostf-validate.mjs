@@ -50,8 +50,11 @@ export async function main(args) {
     console.log(JSON.stringify({ reportVersion: 1, stage: "input", diagnostics: [], error: diagnostic }));
     return 2;
   }
-  const { stage, diagnostics, error } = core ? validateCore(source) : await validateOstfp(source, limits);
-  console.log(JSON.stringify({ reportVersion: 1, stage, diagnostics, error }));
+  const result = core ? validateCore(source) : await validateOstfp(source, limits);
+  const { stage, diagnostics, error } = result;
+  const availability = result.evidenceAvailability;
+  console.log(JSON.stringify({ reportVersion: 1, stage, diagnostics, error,
+    ...(availability?.unbound.length ? { evidenceAvailability: availability } : {}) }));
   return error || diagnostics.length ? 1 : 0;
 }
 

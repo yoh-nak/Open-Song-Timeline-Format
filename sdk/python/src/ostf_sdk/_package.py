@@ -3024,6 +3024,8 @@ class OstfpValidationReport:
     project: OstfpInspection | None = None
     diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...] = ()
     error: Diagnostic | None = None
+    unbound_evidence: tuple[UnboundOstfpResource, ...] = ()
+    unbound_evidence_truncated: bool = False
 
 
 def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidationReport:
@@ -3108,7 +3110,9 @@ def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValid
                 diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, item.document_path)
                                     for item in context.diagnostics)
                 return OstfpValidationReport(stage, original, manifest, project, diagnostics)
-        return OstfpValidationReport(stage, original, manifest, project)
+        unbound_evidence = tuple(row for row in project.unbound_resources if row.resource_kind == "reproducibilityResource")
+        return OstfpValidationReport(stage, original, manifest, project, unbound_evidence=unbound_evidence[:32],
+                                     unbound_evidence_truncated=len(unbound_evidence) > 32)
     except SdkError as error:
         if error.diagnostic.code == "SDK.INVALID_ARGUMENT":
             raise

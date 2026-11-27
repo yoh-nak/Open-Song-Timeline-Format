@@ -1275,6 +1275,21 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as strict_rejection:
             inspect_ostfp(cyclic_zip, limits)
         self.assertEqual(strict_rejection.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
+        external_graph = json.loads(report)
+        for i in range(33):
+            external_graph["resources"].append({**external_graph["resources"][0], "id": f"retained-{i}",
+                                                "uri": f"evidence/retained-{i}.json"})
+        external_member = ByteSequence.capture(json.dumps(external_graph).encode(), limits.max_expanded_bytes)
+        descriptor["sha256"] = external_member.identify().sha256
+        external_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes), project.score.original,
+            [(path, external_member if path == descriptor["path"] else member) for path, member in members], limits).copy_bytes()
+        external_result = validate_ostfp(external_zip, limits)
+        self.assertIsNone(external_result.error)
+        self.assertEqual(external_result.diagnostics, ())
+        self.assertEqual(len(external_result.unbound_evidence), 32)
+        self.assertTrue(external_result.unbound_evidence_truncated)
+        self.assertEqual(external_result.unbound_evidence[0].resource_id, "retained-0")
 
         def reference(report_bytes, record_type, record_id):
             identity = ByteSequence.capture(report_bytes, 65536).identify()

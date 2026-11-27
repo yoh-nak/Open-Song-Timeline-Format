@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     except OSError:
         error = {"code": "CLI.IO", "message": "Could not read the input file."}
     else:
+        availability = {}
         if core:
             stage, diagnostics, error = _validate_core(source)
         else:
@@ -63,7 +64,13 @@ def main(argv: list[str] | None = None) -> int:
             diagnostics = [{"memberPath": item.member_path, "pointer": item.pointer, "keyword": item.keyword}
                            for item in report.diagnostics]
             error = asdict(report.error) if report.error is not None else None
-        print(json.dumps({"reportVersion": 1, "stage": stage, "diagnostics": diagnostics, "error": error}))
+            if report.unbound_evidence:
+                availability["evidenceAvailability"] = {
+                    "unbound": [{"documentPath": row.document_path, "resourceKind": row.resource_kind,
+                                 "resourceId": row.resource_id} for row in report.unbound_evidence],
+                    "truncated": report.unbound_evidence_truncated,
+                }
+        print(json.dumps({"reportVersion": 1, "stage": stage, "diagnostics": diagnostics, "error": error, **availability}))
         return 1 if error or diagnostics else 0
     print(json.dumps({"reportVersion": 1, "stage": "input", "diagnostics": [], "error": error}))
     return 2

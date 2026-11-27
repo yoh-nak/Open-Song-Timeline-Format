@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Manifestで束縛されていない証拠素材
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3・10節と `docs/PACKAGE_AND_MIGRATION.md` の資源束縛を確認した。両SDKのOSTFP Validatorは、パッケージ検査の成功時にManifest束縛のないReproducibility資源を最大32件返す。CLIにも同じ可用性情報を出力し、終了コードは成功のままとする。URIは保持し、取得や同一性の推定は行わない。
+
+TypeScriptの対象テストとCLIで、追加した33件のうち32件と省略フラグを返し、通常の診断は空で終了コード0となることを確認した。適合性台帳19分類の参照先も確認した。Pythonの実行検証と正式TypeScriptビルドは未実施。次は選択した観測に必要な素材とその依存に限定した可用性照合を策定する。
+
 ## 2026-11-28 — 大規模依存グラフとOSTFPの所見上限
 
 固定5.4.0の `docs/SPECIFICATION.md` と `docs/PACKAGE_AND_MIGRATION.md` を確認した。Manifest 1.4では同じ役割のアクティブ文書は最大1件なので、上限の検証には単一のReproducibility報告書を使用した。両SDKのOSTFP Validatorでは資源の依存検査を専用段階に回し、循環でメンバー検査が先に終了していた問題を修正した。通常の読み込みは従来どおり循環を拒否する。

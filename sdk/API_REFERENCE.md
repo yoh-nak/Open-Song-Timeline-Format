@@ -550,6 +550,8 @@ Pass a positive third argument to the standalone graph validator to collect that
 
 Manifest 1.4 permits one active Reproducibility report. Resource cycle findings from that report use the same package budget as other graph findings. The strict package reader rejects cyclic resource graphs during loading.
 
+On successful package validation, TypeScript returns `evidenceAvailability.unbound` and `truncated`; Python returns `unbound_evidence` and `unbound_evidence_truncated`. These fields describe up to 32 declared Reproducibility resources with no Manifest binding. The CLI emits `evidenceAvailability` when there are entries. Advisory entries keep the successful exit code. The Validator does not open the resource URIs.
+
 Collection mode reports the location of each invalid dependency entry, such as `/resources/0/dependencies/0` and `/processes/1/dependsOnProcessIds/0`. Valid edges are still checked for cycles. Each strongly connected component containing a cycle yields one finding with up to 16 member IDs. Cycle findings share the same budget as reference findings. The returned Process rows cover only entries whose local checks succeeded. A nonempty findings list still indicates an invalid graph.
 
 `inspectImplementationProfile(source, maxByteLength)` / `inspect_implementation_profile(source, max_byte_length)` returns the exact input bytes and a summary of local claims, offers and dependencies. It checks unique IDs within each collection, local links, exact family versions, bounded limitations and the presence of an observation or external-report reference for reported observations. Evidence is returned by record type. Full schema validation, evidence artifact resolution and capability negotiation are outside this API's scope.

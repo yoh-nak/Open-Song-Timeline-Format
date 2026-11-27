@@ -760,6 +760,21 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(cyclicResult.diagnostics.length, 33);
   assert.equal(cyclicResult.diagnostics.at(-1).keyword, "SDK.RESOURCE_LIMIT");
   await assert.rejects(inspectOstfp(cyclicZip, graphLimits), errorCode("SDK.INVALID_MANIFEST"));
+  const externalGraph = JSON.parse(Buffer.from(report));
+  for (let i = 0; i < 33; i++) {
+    externalGraph.resources.push({ ...externalGraph.resources[0], id: `retained-${i}`, uri: `evidence/retained-${i}.json` });
+  }
+  const externalMember = ByteSequence.capture(encode(externalGraph), graphLimits.maxExpandedBytes);
+  reportDescriptor.sha256 = (await externalMember.identify()).sha256;
+  const externalZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(graphManifest), graphLimits.maxExpandedBytes), project.score.original,
+    graphMembers.map(([path, member]) => [path, path === reportDescriptor.path ? externalMember : member]), graphLimits).copyBytes();
+  const externalResult = await validateOstfp(externalZip, graphLimits);
+  assert.equal(externalResult.error, null);
+  assert.deepEqual(externalResult.diagnostics, []);
+  assert.equal(externalResult.evidenceAvailability.unbound.length, 32);
+  assert.equal(externalResult.evidenceAvailability.truncated, true);
+  assert.equal(externalResult.evidenceAvailability.unbound[0].resourceId, "retained-0");
   const graphDirectory = await mkdtemp(join(tmpdir(), "ostf-reproducibility-"));
   const graphInput = join(graphDirectory, "broken.ostfp");
   try {
@@ -771,6 +786,10 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const cli = spawnSync(process.execPath, [...validator, graphInput], { encoding: "utf8" });
     assert.equal(cli.status, 1, cli.stderr);
     assert.deepEqual(JSON.parse(cli.stdout).diagnostics, brokenResult.diagnostics);
+    await writeFile(graphInput, externalZip);
+    const available = spawnSync(process.execPath, [...validator, graphInput], { encoding: "utf8" });
+    assert.equal(available.status, 0, available.stderr);
+    assert.deepEqual(JSON.parse(available.stdout).evidenceAvailability, externalResult.evidenceAvailability);
   } finally {
     await unlink(graphInput);
     await rmdir(graphDirectory);

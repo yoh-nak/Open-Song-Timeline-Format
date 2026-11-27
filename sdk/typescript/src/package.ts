@@ -2793,7 +2793,11 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
         return Object.freeze({ stage, original, manifest, project, diagnostics: Object.freeze(diagnostics), error: null });
       }
     }
-    return Object.freeze({ stage, original, manifest, project, diagnostics: Object.freeze([]), error: null });
+    const unboundEvidence = project.unboundResources.filter(row => row.resourceKind === "reproducibilityResource");
+    return Object.freeze({ stage, original, manifest, project, diagnostics: Object.freeze([]), error: null,
+      evidenceAvailability: Object.freeze({
+        unbound: Object.freeze(unboundEvidence.slice(0, 32)), truncated: unboundEvidence.length > 32,
+      }) });
   } catch (error) {
     if (!(error instanceof SdkError) || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
     return Object.freeze({ stage, original, manifest, project, diagnostics: Object.freeze([]), error: error.diagnostic });
