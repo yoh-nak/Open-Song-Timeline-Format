@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Visit順序修正後のオフライン配布検査
+
+`tools/check_sdk_distribution.mjs` をNode 24.19.0、TypeScript 5.9.3、Python 3.13.9、setuptools 77.0.3で実行した。npmアーカイブとPython wheelを再構築し、隔離環境にオフラインでインストールした。両CLIでValidator、PCM監査、抽出、移行、Render監査、復元、既存出力の非上書きを確認した。ローカルの `artifacts/sdk-distribution-UzNTIV/verification.json` に配布物の識別情報がある。
+
+次はD6-104の時間・参照の採用判断に向け、固定5.4.0からの継承条項と、実装・検証を終えた範囲を対応付ける。
+
 ## 2026-11-28 — Generation Exchangeの公開Submit検査でVisitの欠番を照合
 
 固定5.4.0例10・11を基に、Visitを2件持つScoreのスナップショット、Requestと親OSTFPを作り、変更したバイトの識別情報を再計算した。同じZIPとSubmitをTypeScriptとPythonの公開APIに渡した。配列順の序数が `[1, 0]` のとき、序数0のVisitの挿入アンカーは `resolved`。後続Visitだけを序数2に変更すると、同じアンカーを両SDKが `unresolved` と報告した。Node 24.19.0、Python 3.13.9、Ajv 8.17.1の共通検査が通過した。SDK本体の変更と配布物の再構築はない。
