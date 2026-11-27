@@ -139,17 +139,26 @@ const decomposedManifest = { ...bareManifest, score: { ...bareManifest.score, pa
 const decomposedPackage = writeStoredOstfp(decomposedPath, mime, wrap(decomposedManifest), score, [], limits);
 const collisionPackage = writeStoredOstfp("score.json", mime, wrap(bareManifest), score,
   [["Stra\u00dfe.bin", wrap(null)], ["STRASSE.bin", wrap(null)]], limits);
-for (const [label, archive, expectedCode] of [
+const nestedPath = "music/score.json";
+const nestedManifest = wrap({ ...bareManifest, score: { ...bareManifest.score, path: nestedPath } });
+const implicitDirectory = writeStoredOstfp(nestedPath, mime, nestedManifest, score, [], limits);
+const explicitDirectory = writeStoredOstfp(nestedPath, mime, nestedManifest, score,
+  [["music/", ByteSequence.capture(new Uint8Array(), 0)]], limits);
+const conflictingParent = writeStoredOstfp(nestedPath, mime, nestedManifest, score, [["MUSIC", wrap(null)]], limits);
+for (const [label, archive, expectedCode, expectedPath = ""] of [
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
-  ["exact NFC member path", unicodePackage, ""],
+  ["exact NFC member path", unicodePackage, "", unicodeScorePath],
   ["decomposed member path", decomposedPackage, "SDK.INVALID_PACKAGE_HEADER"],
   ["Unicode case-fold member collision", collisionPackage, "SDK.INVALID_PACKAGE_HEADER"],
+  ["implicit directory", implicitDirectory, "", nestedPath],
+  ["explicit directory", explicitDirectory, "", nestedPath],
+  ["file in place of parent directory", conflictingParent, "SDK.INVALID_PACKAGE_HEADER"],
 ]) {
   const input = archive.copyBytes();
   try {
     const inspected = await inspectNativeOstfpDraft(input, limits);
-    if (expectedCode || inspected.scorePath !== unicodeScorePath) throw new Error(`Unexpected acceptance: ${label}`);
+    if (expectedCode || inspected.scorePath !== expectedPath) throw new Error(`Unexpected acceptance: ${label}`);
   } catch (error) {
     if (!expectedCode || error.diagnostic?.code !== expectedCode) throw error;
   }
@@ -168,7 +177,7 @@ except SdkError as error:
 else:
     if expected_code or inspection.score_path != expected_path:
         raise RuntimeError("Unexpected ZIP member reference acceptance")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, unicodeScorePath], { input, encoding: "utf8" });
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath], { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);
   }

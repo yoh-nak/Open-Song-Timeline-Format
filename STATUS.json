@@ -313,6 +313,7 @@
     "draftSupplementMigration": "Ajv 8.17.1 and both SDKs checked four shared supplement inputs. Optional authored DSP bytes remain exact through migration and projection. Required, unknown and malformed supplements retain sources with path-scoped migration blockers. TypeScript build and tests (45), Python tests (36) passed.",
     "draftMemberPathReference": "Ajv accepted the declaration shape. Both SDKs rejected a shared OSTFP whose Manifest Score path differed in case from the actual ZIP member.",
     "draftUnicodeMemberNames": "Both SDKs accepted an exact NFC ZIP member name and rejected decomposed spelling and a Unicode case-fold collision on shared inputs.",
-    "nextAction": "Verify hierarchical file and directory conflicts and implicit versus explicit ZIP directories in both SDKs."
+    "draftZipDirectoryNames": "Both SDKs read explicit and implicit ZIP directories and rejected a regular file colliding with the parent directory after case folding.",
+    "nextAction": "Verify asset binding paths and byte identity mismatches with shared draft package inputs."
   }
 }
