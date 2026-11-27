@@ -2,7 +2,7 @@ import { ByteSequence } from "./index.js";
 import { SdkError, type Diagnostic } from "./errors.js";
 import { equalJson, parseJson, resolvePointer } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
-import { inspectResourceDependencies } from "./package.js";
+import { inspectResourceDependencies, type OstfpInspection } from "./package.js";
 
 type Row = Record<string, unknown>;
 const actions = "read preserve write edit render generate convert exchange".split(" ");
@@ -249,11 +249,69 @@ export async function verifyImplementationObservationBindings(source: Uint8Array
   includeProcessResources = false,
   includeObservationEnvironmentResources = false,
 ) {
-  if ([includeDependencies, includeProcessResources, includeObservationEnvironmentResources].some(value => typeof value !== "boolean")) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.");
-  }
   if ([maxResourceBytes, maxTotalResourceBytes].some(value => !Number.isSafeInteger(value) || value < 0)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const { ids, byId, result } = await selectObservationResources(source, maxProfileBytes, claimId, evidenceIndex,
+    reportSource, maxReportBytes, includeDependencies, includeProcessResources, includeObservationEnvironmentResources);
+  let remaining = maxTotalResourceBytes;
+  const retained = [];
+  for (const resourceId of ids) {
+    const descriptor = byId.get(resourceId)!;
+    const input = suppliedResources.get(resourceId);
+    if (input === undefined) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Bytes are unavailable for report resource ${resourceId}.`);
+    }
+    if (typeof descriptor.sha256 !== "string" || !/^[0-9a-f]{64}$(?![\s\S])/u.test(descriptor.sha256) ||
+        typeof descriptor.byteLength !== "number" || !Number.isSafeInteger(descriptor.byteLength) || descriptor.byteLength < 0) {
+      invalid("/report/resources");
+    }
+    const bytes = ByteSequence.capture(input, Math.min(remaining, maxResourceBytes));
+    remaining -= bytes.byteLength;
+    retained.push({ resourceId, bytes, sha256: descriptor.sha256, byteLength: descriptor.byteLength });
+  }
+  const bindings = [];
+  for (const { resourceId, bytes, sha256, byteLength } of retained) {
+    const identity = await bytes.identify();
+    if (identity.sha256 !== sha256 || identity.byteLength !== byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", `Supplied bytes differ from report resource ${resourceId}.`);
+    }
+    const dependencies = includeDependencies
+      ? Object.freeze([...(byId.get(resourceId)!.dependencies as string[] | undefined ?? [])]) : undefined;
+    bindings.push(Object.freeze({ resourceId, original: bytes, identity, ...(dependencies && { dependencies }) }));
+  }
+  return Object.freeze({ ...result, bindings: Object.freeze(bindings) });
+}
+
+/** Inspect only the selected observation's Manifest resource bindings. */
+export async function inspectPackagedObservationAvailability(source: Uint8Array, maxProfileBytes: number, claimId: string,
+  evidenceIndex: number, project: OstfpInspection, memberPath: string, maxReportBytes: number,
+  evidence: ObservationEvidenceOptions = {},
+) {
+  if (project.opaqueDocumentPaths.includes(memberPath)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native Reproducibility companion.");
+  }
+  const { ids, result } = await selectObservationResources(source, maxProfileBytes, claimId, evidenceIndex,
+    project.readMember(memberPath).copyBytes(), maxReportBytes, evidence.includeDependencies ?? true,
+    evidence.includeProcessResources ?? false, evidence.includeObservationEnvironmentResources ?? false);
+  const resources = [...ids].map(resourceId => {
+    try {
+      project.resolveResource(memberPath, "reproducibilityResource", resourceId);
+      return Object.freeze({ resourceId, status: "bound" as const });
+    } catch (error) {
+      if (!(error instanceof SdkError) || error.diagnostic.code !== "SDK.UNRESOLVED_RESOURCE") throw error;
+      return Object.freeze({ resourceId, status: "unbound" as const });
+    }
+  });
+  return Object.freeze({ ...result, scope: "packaged-observation-availability" as const, memberPath,
+    resources: Object.freeze(resources) });
+}
+
+async function selectObservationResources(source: Uint8Array, maxProfileBytes: number, claimId: string, evidenceIndex: number,
+  reportSource: Uint8Array, maxReportBytes: number, includeDependencies: boolean,
+  includeProcessResources: boolean, includeObservationEnvironmentResources: boolean) {
+  if ([includeDependencies, includeProcessResources, includeObservationEnvironmentResources].some(value => typeof value !== "boolean")) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.");
   }
   const inspected = await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes);
   if (inspected.status !== "observation-reference" || (inspected.observedStatus !== "met" && inspected.observedStatus !== "unmet")) {
@@ -327,38 +385,16 @@ export async function verifyImplementationObservationBindings(source: Uint8Array
     ? inspectReportedMethodMeasurement(observation, externalCriterion.resultUnit, externalCriterion.comparison,
       externalCriterion.threshold, inspected.observedStatus)
     : undefined;
-  let remaining = maxTotalResourceBytes;
-  const retained = [];
   for (const resourceId of ids) {
-    const descriptor = byId.get(resourceId);
-    const input = suppliedResources.get(resourceId);
-    if (descriptor === undefined || input === undefined) {
-      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Bytes are unavailable for report resource ${resourceId}.`);
-    }
-    if (typeof descriptor.sha256 !== "string" || !/^[0-9a-f]{64}$(?![\s\S])/u.test(descriptor.sha256) ||
-        typeof descriptor.byteLength !== "number" || !Number.isSafeInteger(descriptor.byteLength) || descriptor.byteLength < 0) {
-      invalid("/report/resources");
-    }
-    const bytes = ByteSequence.capture(input, Math.min(remaining, maxResourceBytes));
-    remaining -= bytes.byteLength;
-    retained.push({ resourceId, bytes, sha256: descriptor.sha256, byteLength: descriptor.byteLength });
+    if (!byId.has(resourceId)) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Report resource ${resourceId} is absent.`);
   }
-  const bindings = [];
-  for (const { resourceId, bytes, sha256, byteLength } of retained) {
-    const identity = await bytes.identify();
-    if (identity.sha256 !== sha256 || identity.byteLength !== byteLength) {
-      throw new SdkError("SDK.STALE_ARTIFACT", `Supplied bytes differ from report resource ${resourceId}.`);
-    }
-    const dependencies = includeDependencies
-      ? Object.freeze([...(byId.get(resourceId)!.dependencies as string[] | undefined ?? [])]) : undefined;
-    bindings.push(Object.freeze({ resourceId, original: bytes, identity, ...(dependencies && { dependencies }) }));
-  }
-  return Object.freeze({ ...inspected, scope: includeDependencies
+  const result = { ...inspected, scope: includeDependencies
     ? "implementation-observation-transitive-bindings" as const : "implementation-observation-direct-bindings" as const,
-    subjectId, referenceId, evidenceIds, bindings: Object.freeze(bindings),
+    subjectId, referenceId, evidenceIds,
     ...(externalCriterion && { externalCriterion }), ...(reportedMethodMeasurement && { reportedMethodMeasurement }),
     ...(directResourceIds && { directResourceIds }), ...(provenance && { provenance }),
-    ...(processResourceIds && { processResourceIds }), ...(observationEnvironmentResourceIds && { observationEnvironmentResourceIds }) });
+    ...(processResourceIds && { processResourceIds }), ...(observationEnvironmentResourceIds && { observationEnvironmentResourceIds }) };
+  return { ids, byId, result };
 }
 
 function environmentArtifactIds(environment: Row, registered: ReadonlySet<string>, path = "/report/environments") {

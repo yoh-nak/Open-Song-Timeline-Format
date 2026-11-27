@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design scoped package evidence availability for a selected Observation and its required resource closure."
+    "nextAction": "Design package-backed verification and recomputation using scoped observation evidence availability."
   }
 }

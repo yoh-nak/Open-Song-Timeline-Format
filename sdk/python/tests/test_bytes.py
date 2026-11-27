@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import validate_reproducibility_graph
+from ostf_sdk import inspect_packaged_observation_availability, validate_reproducibility_graph
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1349,6 +1349,27 @@ class ByteContractTests(unittest.TestCase):
         executed_bytes = json.dumps(executed).encode()
         claim["evidence"][0] = reference(executed_bytes, "observation", "expected-retention")
         bindings = verify(executed_bytes)
+        scoped_graph = json.loads(executed_bytes)
+        base_resource = next(row for row in scoped_graph["resources"] if row["id"] == "reference-a")
+        base_resource["dependencies"] = ["needed-state"]
+        scoped_graph["resources"].extend({**base_resource, "id": key, "dependencies": []}
+                                         for key in ("needed-state", "unrelated"))
+        scoped_member = ByteSequence.capture(json.dumps(scoped_graph).encode(), limits.max_expanded_bytes)
+        descriptor["sha256"] = scoped_member.identify().sha256
+        scoped_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes), project.score.original,
+            [(path, scoped_member if path == descriptor["path"] else data) for path, data in members], limits)
+        scoped_project = inspect_ostfp(scoped_zip.copy_bytes(), limits)
+        claim["evidence"][0] = reference(scoped_member.copy_bytes(), "observation", "expected-retention")
+        args = (json.dumps(profile).encode(), 16384, claim["id"], 0, scoped_project, descriptor["path"], 65536)
+        availability = inspect_packaged_observation_availability(*args)
+        self.assertEqual(availability["resources"], (
+            {"resourceId": "reference-a", "status": "bound"}, {"resourceId": "reference-b", "status": "bound"},
+            {"resourceId": "needed-state", "status": "unbound"},
+        ))
+        direct = inspect_packaged_observation_availability(*args, include_dependencies=False)
+        self.assertEqual(direct["resources"], availability["resources"][:2])
+        claim["evidence"][0] = reference(executed_bytes, "observation", "expected-retention")
         self.assertEqual(bindings["observedStatus"], "met")
         self.assertEqual([row["resourceId"] for row in bindings["bindings"]], ["reference-a", "reference-b"])
         self.assertEqual(bindings["bindings"][1]["original"].copy_bytes(), supplied["reference-b"])

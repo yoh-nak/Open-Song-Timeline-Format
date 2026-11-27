@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 選択した観測のパッケージ内素材可用性
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3・5・8節に沿い、両SDKでImplementation Profileがピン留めした観測を選び、必要な素材のManifest束縛の有無を確認するAPIを追加した。既存の完全バイト照合と素材の選択処理を共有する。初期設定で依存をたどり、Processと観測環境の素材はオプションで含める。URIは取得しない。
+
+TypeScriptのソーステスト45件が成功した。束縛済み素材2件と未束縛の依存素材1件を返し、無関係の宣言を除外すること、および直接素材だけを選ぶ場合を確認した。Pythonの実行検証と正式TypeScriptビルドは未実施。次は、この結果からパッケージ内の供給済み素材を使って再計算へ進めるAPIを策定する。
+
 ## 2026-11-28 — Manifestで束縛されていない証拠素材
 
 固定5.4.0の `docs/REPRODUCIBILITY.md` 第3・10節と `docs/PACKAGE_AND_MIGRATION.md` の資源束縛を確認した。両SDKのOSTFP Validatorは、パッケージ検査の成功時にManifest束縛のないReproducibility資源を最大32件返す。CLIにも同じ可用性情報を出力し、終了コードは成功のままとする。URIは保持し、取得や同一性の推定は行わない。

@@ -7,7 +7,7 @@ from struct import iter_unpack
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._generation_exchange import _inspect_pcm_wave
 from ._json import _equal_json, _resolve_pointer, parse_json
-from ._package import _inspect_resource_dependencies
+from ._package import OstfpInspection, _inspect_resource_dependencies
 
 _ACTIONS = "read preserve write edit render generate convert exchange".split()
 _MODULES = "basic midi notation vocal audio production generative expression portable-dsp reproducibility lite efficient-exchange".split()
@@ -271,12 +271,65 @@ def verify_implementation_observation_bindings(
     include_observation_environment_resources: bool = False,
 ) -> dict[str, object]:
     """Verify artifact bindings of an observation reported as met or unmet."""
-    if any(type(option) is not bool for option in
-           (include_dependencies, include_process_resources, include_observation_environment_resources)):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.")
     if any(type(value) is not int or not 0 <= value <= MAX_SAFE_INTEGER
            for value in (max_resource_bytes, max_total_resource_bytes)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+
+    ids, by_id, result = _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index,
+        report_source, max_report_bytes, include_dependencies, include_process_resources,
+        include_observation_environment_resources)
+    remaining = max_total_resource_bytes
+    bindings = []
+    for resource_id in ids:
+        descriptor, supplied = by_id[resource_id], supplied_resources.get(resource_id)
+        if supplied is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Bytes are unavailable for report resource {resource_id}.")
+        digest, length = descriptor.get("sha256"), descriptor.get("byteLength")
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or type(length) is not float or not length.is_integer() or not 0 <= length <= MAX_SAFE_INTEGER):
+            _invalid("/report/resources")
+        original = ByteSequence.capture(supplied, min(remaining, max_resource_bytes))
+        remaining -= original.byte_length
+        identity = original.identify()
+        if identity.sha256 != digest or identity.byte_length != length:
+            raise SdkError("SDK.STALE_ARTIFACT", f"Supplied bytes differ from report resource {resource_id}.")
+        binding = {"resourceId": resource_id, "original": original, "identity": identity}
+        if include_dependencies:
+            binding["dependencies"] = tuple(descriptor.get("dependencies", []))
+        bindings.append(binding)
+    return {**result, "bindings": tuple(bindings)}
+
+
+def inspect_packaged_observation_availability(
+    source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    project: OstfpInspection, member_path: str, max_report_bytes: int, *, include_dependencies: bool = True,
+    include_process_resources: bool = False, include_observation_environment_resources: bool = False,
+) -> dict[str, object]:
+    """Inspect the selected observation's Manifest resource bindings."""
+    if member_path in project.opaque_document_paths:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native Reproducibility companion.")
+    ids, _, result = _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index,
+        project.read_member(member_path).copy_bytes(), max_report_bytes, include_dependencies,
+        include_process_resources, include_observation_environment_resources)
+    resources = []
+    for resource_id in ids:
+        try:
+            project.resolve_resource(member_path, "reproducibilityResource", resource_id)
+            status = "bound"
+        except SdkError as error:
+            if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                raise
+            status = "unbound"
+        resources.append({"resourceId": resource_id, "status": status})
+    return {**result, "scope": "packaged-observation-availability", "memberPath": member_path,
+            "resources": tuple(resources)}
+
+
+def _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes,
+                                  include_dependencies, include_process_resources, include_observation_environment_resources):
+    if any(type(option) is not bool for option in
+           (include_dependencies, include_process_resources, include_observation_environment_resources)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.")
     inspected = inspect_implementation_profile_evidence(source, max_profile_bytes, claim_id, evidence_index,
                                                         report_source, max_report_bytes)
     if inspected["status"] != "observation-reference" or inspected["observedStatus"] not in ("met", "unmet"):
@@ -358,29 +411,13 @@ def verify_implementation_observation_bindings(
         _inspect_resource_dependencies(reachable, "SDK.INVALID_STRUCTURE")
     method_measurement = (_inspect_reported_method_measurement(observation, external, inspected["observedStatus"])
                           if kind == "identified-method" else None)
-    remaining = max_total_resource_bytes
-    bindings = []
     for resource_id in ids:
-        descriptor, supplied = by_id.get(resource_id), supplied_resources.get(resource_id)
-        if descriptor is None or supplied is None:
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Bytes are unavailable for report resource {resource_id}.")
-        digest, length = descriptor.get("sha256"), descriptor.get("byteLength")
-        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
-                or type(length) is not float or not length.is_integer() or not 0 <= length <= MAX_SAFE_INTEGER):
-            _invalid("/report/resources")
-        original = ByteSequence.capture(supplied, min(remaining, max_resource_bytes))
-        remaining -= original.byte_length
-        identity = original.identify()
-        if identity.sha256 != digest or identity.byte_length != length:
-            raise SdkError("SDK.STALE_ARTIFACT", f"Supplied bytes differ from report resource {resource_id}.")
-        binding = {"resourceId": resource_id, "original": original, "identity": identity}
-        if include_dependencies:
-            binding["dependencies"] = tuple(descriptor.get("dependencies", []))
-        bindings.append(binding)
+        if resource_id not in by_id:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Report resource {resource_id} is absent.")
     scope = ("implementation-observation-transitive-bindings" if include_dependencies
              else "implementation-observation-direct-bindings")
-    return {**inspected, "scope": scope, "subjectId": subject_id,
-            "referenceId": reference_id, "evidenceIds": evidence_ids, "bindings": tuple(bindings),
+    result = {**inspected, "scope": scope, "subjectId": subject_id,
+            "referenceId": reference_id, "evidenceIds": evidence_ids,
             **({"externalCriterion": external} if external is not None else {}),
             **({"reportedMethodMeasurement": method_measurement} if method_measurement is not None else {}),
             **({"directResourceIds": direct_resource_ids} if include_dependencies else {}),
@@ -388,6 +425,7 @@ def verify_implementation_observation_bindings(
             **({"processResourceIds": process_resource_ids} if include_process_resources else {}),
             **({"observationEnvironmentResourceIds": observation_environment_ids}
                if include_observation_environment_resources else {})}
+    return ids, by_id, result
 
 
 def _environment_artifact_ids(environment, registered, path="/report/environments"):

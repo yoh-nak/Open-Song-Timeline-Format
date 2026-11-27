@@ -14,7 +14,7 @@ import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaselin
 import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
-  validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
+  inspectPackagedObservationAvailability, validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -837,6 +837,29 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const executedBytes = encode(executed);
   claim.evidence[0] = await reference(executedBytes, "observation", "expected-retention");
   const bindings = await verify(executedBytes);
+  const scopedGraph = JSON.parse(Buffer.from(executedBytes));
+  const baseResource = scopedGraph.resources.find(row => row.id === "reference-a");
+  baseResource.dependencies = ["needed-state"];
+  scopedGraph.resources.push({ ...baseResource, id: "needed-state", dependencies: [] },
+    { ...baseResource, id: "unrelated", dependencies: [] });
+  const scopedMember = ByteSequence.capture(encode(scopedGraph), graphLimits.maxExpandedBytes);
+  reportDescriptor.sha256 = (await scopedMember.identify()).sha256;
+  const scopedZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(graphManifest), graphLimits.maxExpandedBytes), project.score.original,
+    graphMembers.map(([path, data]) => [path, path === reportDescriptor.path ? scopedMember : data]), graphLimits);
+  const scopedProject = await inspectOstfp(scopedZip.copyBytes(), graphLimits);
+  const scopedReference = await reference(scopedMember.copyBytes(), "observation", "expected-retention");
+  claim.evidence[0] = scopedReference;
+  const availability = await inspectPackagedObservationAvailability(encode(profile), 16384, claim.id, 0,
+    scopedProject, reportDescriptor.path, 65536);
+  assert.deepEqual(availability.resources, [
+    { resourceId: "reference-a", status: "bound" }, { resourceId: "reference-b", status: "bound" },
+    { resourceId: "needed-state", status: "unbound" },
+  ]);
+  const direct = await inspectPackagedObservationAvailability(encode(profile), 16384, claim.id, 0,
+    scopedProject, reportDescriptor.path, 65536, { includeDependencies: false });
+  assert.deepEqual(direct.resources, availability.resources.slice(0, 2));
+  claim.evidence[0] = await reference(executedBytes, "observation", "expected-retention");
   assert.equal(bindings.observedStatus, "met");
   assert.deepEqual(bindings.bindings.map(row => row.resourceId), ["reference-a", "reference-b"]);
   assert.deepEqual(bindings.bindings[1].original.copyBytes(), supplied.get("reference-b"));
