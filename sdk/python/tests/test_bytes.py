@@ -1217,6 +1217,13 @@ class ByteContractTests(unittest.TestCase):
             limited = validate_reproducibility_graph(encoded, 65536, 1)
             self.assertEqual(limited["findings"], complete["findings"][:1])
             self.assertTrue(limited["truncated"])
+        resources = [dict(id=f"row-{i}", dependencies=[f"row-{min(i + 1, 11999)}"]) for i in range(12000)]
+        large = json.dumps({"profile": "OSTF-Reproducibility", "profileVersion": "1.0.0",
+                            "resources": resources}).encode()
+        result = validate_reproducibility_graph(large, 2000000, 1)
+        self.assertEqual(len(result["findings"]), 1)
+        self.assertIn('"row-11999"', result["findings"][0]["message"])
+        self.assertFalse(result["truncated"])
 
     def test_implementation_profile_evidence_resolves_exact_report_records(self):
         root = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
@@ -1252,6 +1259,22 @@ class ByteContractTests(unittest.TestCase):
         self.assertFalse(validate_reproducibility_graph(member.copy_bytes(), limits.max_expanded_bytes, 2)["truncated"])
         self.assertEqual(rejected.error.code, "SDK.UNRESOLVED_RESOURCE")
         self.assertEqual(rejected.original.copy_bytes(), broken_zip)
+        cyclic_graph = json.loads(report)
+        for i in range(33):
+            key = f"loop-{i}"
+            cyclic_graph["resources"].append({**cyclic_graph["resources"][0], "id": key, "dependencies": [key]})
+        cyclic_member = ByteSequence.capture(json.dumps(cyclic_graph).encode(), limits.max_expanded_bytes)
+        descriptor["sha256"] = cyclic_member.identify().sha256
+        cyclic_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes), project.score.original,
+            [(path, cyclic_member if path == descriptor["path"] else member) for path, member in members], limits).copy_bytes()
+        cyclic_result = validate_ostfp(cyclic_zip, limits)
+        self.assertEqual(cyclic_result.stage, "reproducibility-graph")
+        self.assertEqual(len(cyclic_result.diagnostics), 33)
+        self.assertEqual(cyclic_result.diagnostics[-1].keyword, "SDK.RESOURCE_LIMIT")
+        with self.assertRaises(SdkError) as strict_rejection:
+            inspect_ostfp(cyclic_zip, limits)
+        self.assertEqual(strict_rejection.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
 
         def reference(report_bytes, record_type, record_id):
             identity = ByteSequence.capture(report_bytes, 65536).identify()

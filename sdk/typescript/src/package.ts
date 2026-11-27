@@ -503,7 +503,7 @@ export function matchesAssetDeclaration(resource: RecordValue, asset: RecordValu
     (resource.purpose === undefined || resource.purpose === asset.purpose);
 }
 
-function indexResources(kind: string, values: unknown): Map<string, RecordValue> {
+function indexResources(kind: string, values: unknown, deferReproducibilityGraph = false): Map<string, RecordValue> {
   const index = new Map<string, RecordValue>();
   const allowed = resourceKinds.get(kind)!;
   for (const resource of records(values)) {
@@ -523,7 +523,7 @@ function indexResources(kind: string, values: unknown): Map<string, RecordValue>
     index.set(id, resource);
   }
   if (kind === "generationResource" && index.size === 0) invalid("Generation requires a resource declaration.");
-  if (kind === "reproducibilityResource") inspectResourceDependencies(index);
+  if (kind === "reproducibilityResource" && !deferReproducibilityGraph) inspectResourceDependencies(index);
   return index;
 }
 
@@ -2724,7 +2724,7 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
       return Object.freeze({ stage, original, manifest, project, diagnostics, error: null });
     }
     stage = "members";
-    project = await inspectOstfpMembers(original, members, "5.4.0");
+    project = await inspectOstfpMembers(original, members, "5.4.0", undefined, true);
     stage = "resources";
     const resources = inspectOstfpResourceStructure(project, value);
     if (resources.length) {
@@ -3070,7 +3070,7 @@ async function editDraftMetadataAndReissueEvidence(
 
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, scoreVersion: Version,
-  reportAudioAudit?: DraftAudioModelAudit,
+  reportAudioAudit?: DraftAudioModelAudit, deferReproducibilityGraph = false,
 ): Promise<OstfpInspection<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
@@ -3205,7 +3205,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       const values = role === "productionSession"
         ? (doc.assets === undefined ? [] : doc.assets)
         : doc.resources;
-      registries.set(path, { kind: resourceKind, resources: indexResources(resourceKind, values) });
+      registries.set(path, { kind: resourceKind, resources: indexResources(resourceKind, values, deferReproducibilityGraph) });
     }
   }
   if (productionPins.some((pin) => typeof pin !== "string" || pin !== seenRoles.get("productionSession"))) {

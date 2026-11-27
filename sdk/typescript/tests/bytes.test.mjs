@@ -701,6 +701,14 @@ test("Reproducibility graph reports independent cycle components within the find
     assert.deepEqual(limited.findings, all.findings.slice(0, 1));
     assert.equal(limited.truncated, true);
   }
+  const resources = Array.from({ length: 12000 }, (_, i) => ({
+    id: `row-${i}`, dependencies: [`row-${Math.min(i + 1, 11999)}`],
+  }));
+  const large = Buffer.from(JSON.stringify({ profile: "OSTF-Reproducibility", profileVersion: "1.0.0", resources }));
+  const result = validateReproducibilityGraph(large, 2000000, 1);
+  assert.equal(result.findings.length, 1);
+  assert.match(result.findings[0].message, /"row-11999"/);
+  assert.equal(result.truncated, false);
 });
 
 test("Implementation Profile evidence preserves the exact report and distinguishes record types", async () => {
@@ -737,6 +745,21 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(capped.truncated, true);
   assert.equal(validateReproducibilityGraph(brokenMember.copyBytes(), graphLimits.maxExpandedBytes, 2).truncated, false);
   assert.deepEqual(brokenResult.original.copyBytes(), brokenZip);
+  const cyclicGraph = JSON.parse(Buffer.from(report));
+  for (let i = 0; i < 33; i++) {
+    const id = `loop-${i}`;
+    cyclicGraph.resources.push({ ...cyclicGraph.resources[0], id, dependencies: [id] });
+  }
+  const cyclicMember = ByteSequence.capture(encode(cyclicGraph), graphLimits.maxExpandedBytes);
+  reportDescriptor.sha256 = (await cyclicMember.identify()).sha256;
+  const cyclicZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(graphManifest), graphLimits.maxExpandedBytes), project.score.original,
+    graphMembers.map(([path, member]) => [path, path === reportDescriptor.path ? cyclicMember : member]), graphLimits).copyBytes();
+  const cyclicResult = await validateOstfp(cyclicZip, graphLimits);
+  assert.equal(cyclicResult.stage, "reproducibility-graph");
+  assert.equal(cyclicResult.diagnostics.length, 33);
+  assert.equal(cyclicResult.diagnostics.at(-1).keyword, "SDK.RESOURCE_LIMIT");
+  await assert.rejects(inspectOstfp(cyclicZip, graphLimits), errorCode("SDK.INVALID_MANIFEST"));
   const graphDirectory = await mkdtemp(join(tmpdir(), "ostf-reproducibility-"));
   const graphInput = join(graphDirectory, "broken.ostfp");
   try {

@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Exercise diagnostic bounds on large dependency graphs and packages with multiple reports."
+    "nextAction": "Define package evidence binding diagnostics for Reproducibility resources without available Manifest bindings."
   }
 }

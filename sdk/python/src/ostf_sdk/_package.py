@@ -695,7 +695,7 @@ def _matches_asset_declaration(resource: dict, asset: dict, byte_length: int | f
             and ("purpose" not in resource or resource["purpose"] == asset.get("purpose")))
 
 
-def _index_resources(kind: str, values: object) -> dict[str, dict[str, object]]:
+def _index_resources(kind: str, values: object, defer_reproducibility_graph: bool = False) -> dict[str, dict[str, object]]:
     index = {}
     allowed = _RESOURCE_KINDS[kind]
     for resource in _records(values):
@@ -717,7 +717,7 @@ def _index_resources(kind: str, values: object) -> dict[str, dict[str, object]]:
         index[identifier] = resource
     if kind == "generationResource" and not index:
         raise _invalid("Generation requires a resource declaration.")
-    if kind == "reproducibilityResource":
+    if kind == "reproducibilityResource" and not defer_reproducibility_graph:
         _inspect_resource_dependencies(index)
     return index
 
@@ -3041,7 +3041,7 @@ def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValid
         if diagnostics:
             return OstfpValidationReport(stage, original, manifest, diagnostics=diagnostics)
         stage = "members"
-        project = _inspect_ostfp_members(original, members)
+        project = _inspect_ostfp_members(original, members, defer_reproducibility_graph=True)
         stage = "resources"
         resources = _inspect_ostfp_resource_structure(project, value)
         if resources:
@@ -3398,6 +3398,7 @@ def _inspect_ostfp_members(
     original: ByteSequence, members: dict[str, ByteSequence], score_version: str = "5.4.0",
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
+    defer_reproducibility_graph: bool = False,
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
@@ -3532,7 +3533,7 @@ def _inspect_ostfp_members(
             dependency_documents.append((path, role, doc))
         if resource_kind is not None:
             values = doc.get("assets", []) if role == "productionSession" else doc.get("resources")
-            registries[path] = (resource_kind, _index_resources(resource_kind, values))
+            registries[path] = (resource_kind, _index_resources(resource_kind, values, defer_reproducibility_graph))
     if any(not isinstance(pin, str) or pin != seen_roles.get("productionSession") for pin in production_pins):
         raise _invalid("Companion Production pin disagrees with actual Production bytes.")
 
