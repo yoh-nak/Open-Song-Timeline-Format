@@ -68,10 +68,24 @@ const visitDecimalCases = [
   [1440, 960, '{"limit":0.605}', "within-limit"],
   [959, 1920, '{"limit":10}', "SDK.UNRESOLVED_RESOURCE"],
 ];
-for (const [start, length, offer, expected] of visitDecimalCases) {
+const tempoChangeScore = JSON.parse(visitDecimalScore);
+tempoChangeScore.timeline.tempoChanges.splice(1, 0, { at: 480, bpm: 125 });
+const missingTempoScore = structuredClone(tempoChangeScore);
+missingTempoScore.timeline.tempoChanges.shift();
+const denseTempoScore = JSON.parse(visitDecimalScore);
+denseTempoScore.timeline.tempoChanges = Array.from({ length: 129 }, (_, at) => ({ at, bpm: 240 }));
+visitDecimalCases.push(
+  [960, 1920, '{"limit":0.97}', "within-limit", JSON.stringify(tempoChangeScore)],
+  [960, 1920, '{"limit":0.9699999999999999}', "incompatible", JSON.stringify(tempoChangeScore)],
+  [960, 1920, '{"limit":0.1}', "SDK.UNRESOLVED_RESOURCE", JSON.stringify(missingTempoScore)],
+  [2400, 480, '{"limit":0.24}', "within-limit", JSON.stringify(missingTempoScore)],
+  [1920, 128, '{"limit":1}', "within-limit", JSON.stringify(denseTempoScore)],
+  [1920, 129, '{"limit":1}', "SDK.RESOURCE_LIMIT", JSON.stringify(denseTempoScore)],
+);
+for (const [start, length, offer, expected, scoreText = visitDecimalScore] of visitDecimalCases) {
   let actual;
   try {
-    actual = compareDraftDecimalVisitDuration(Buffer.from(visitDecimalScore), "plan", "selected", start, length, Buffer.from(offer), ["limit"]);
+    actual = compareDraftDecimalVisitDuration(Buffer.from(scoreText), "plan", "selected", start, length, Buffer.from(offer), ["limit"]);
   } catch (error) {
     if (!error.diagnostic?.code) throw error;
     actual = error.diagnostic.code;
@@ -126,9 +140,10 @@ for score, intervals, offer, expected in comparison_cases:
         actual = error.diagnostic.code
     if actual != expected:
         raise RuntimeError(f"Unexpected Python accumulated comparison: {actual}, expected {expected}")
-for start, length, offer, expected in visit_cases:
+for start, length, offer, expected, *override_score in visit_cases:
     try:
-        actual = _compare_draft_decimal_visit_duration(visit_score.encode(), "plan", "selected", start, length, offer.encode(), ("limit",))
+        score = override_score[0] if override_score else visit_score
+        actual = _compare_draft_decimal_visit_duration(score.encode(), "plan", "selected", start, length, offer.encode(), ("limit",))
     except SdkError as error:
         actual = error.diagnostic.code
     if actual != expected:

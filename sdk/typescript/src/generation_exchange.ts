@@ -1387,7 +1387,14 @@ export function compareDraftDecimalVisitDuration(
       const first = sourceStart + (from - offset);
       const last = sourceStart + (to - offset);
       if (tempos[0]!.at > first) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
-      for (const [tempoIndex, tempo] of tempos.entries()) {
+      let low = 0, high = tempos.length;
+      while (low + 1 < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (tempos[middle]!.at <= first) low = middle;
+        else high = middle;
+      }
+      for (let tempoIndex = low; tempoIndex < tempos.length; tempoIndex++) {
+        const tempo = tempos[tempoIndex]!;
         if (tempo.at >= last) break;
         const tickCount = Math.min(tempos[tempoIndex + 1]?.at ?? last, last) - Math.max(tempo.at, first);
         if (tickCount > 0) {
