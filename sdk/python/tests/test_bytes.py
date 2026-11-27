@@ -1569,7 +1569,7 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as bounded_offset:
             recompute_packaged_observation(*offset_args, budget - 1, 1, external_resources={external_id: offset_wave})
         self.assertEqual(bounded_offset.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
-        def recompute_variant(external_bytes):
+        def recompute_variant(external_bytes, byte_limit=budget, **evidence):
             rejected_member = ByteSequence.capture(json.dumps(offset_report).encode(), 65536)
             pcm_descriptor["sha256"] = rejected_member.identify().sha256
             rejected_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
@@ -1577,8 +1577,9 @@ class ByteContractTests(unittest.TestCase):
                 [(path, rejected_member if path == pcm_descriptor["path"] else data) for path, data in pcm_members], limits)
             rejected_project = inspect_ostfp(rejected_zip.copy_bytes(), limits)
             claim["evidence"][0] = reference(rejected_member.copy_bytes(), "observation", "expected-retention")
+            options = {"external_resources": {external_id: external_bytes}, **evidence}
             return recompute_packaged_observation(json.dumps(profile).encode(), 16384, claim["id"], 0, rejected_project,
-                pcm_descriptor["path"], 65536, 65536, budget, 2, external_resources={external_id: external_bytes})
+                pcm_descriptor["path"], 65536, 65536, byte_limit, 2, **options)
 
         for invalid_window in offset["invalidReferenceWindows"]:
             offset_claim["reference"]["selector"]["window"] = invalid_window["window"]
@@ -1657,6 +1658,47 @@ class ByteContractTests(unittest.TestCase):
             with self.assertRaises(SdkError) as missing_audit:
                 verify_pcm_audit_record(audit, audit_report, 65536, audit_inputs, 65536, budget)
             self.assertEqual(missing_audit.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        audit_fixture = mixed["auditScope"]
+        pcm_observation = offset_report["observations"][0]
+        observed_environment = next(row for row in offset_report["environments"] if row["id"] == pcm_observation["environmentId"])
+        observed_environment["configurationResourceIds"] = [audit_fixture["environmentResourceId"]]
+        process_environment = {**observed_environment, "id": "audit-processing-env", "configurationResourceIds": []}
+        offset_report["environments"].append(process_environment)
+        offset_report["processes"] = [dict(id="audit-comparison-step", kind="comparison", recordKind="recipe", limitations=[],
+            environmentId=process_environment["id"], softwareId=process_environment["software"][0]["id"],
+            inputResourceIds=[local_id], outputResourceIds=[], parameterResourceId=audit_fixture["processResourceId"])]
+        pcm_observation["processId"] = "audit-comparison-step"
+        external_scope_bytes = {key: payload.encode() for key, payload in audit_fixture["payloads"].items()}
+        for resource_id, data in external_scope_bytes.items():
+            resource = {"id": resource_id, "kind": "state", "uri": f"evidence/{resource_id}.json",
+                        "mediaType": "application/json", **ByteSequence.capture(data, 65536).identify().as_dict()}
+            if resource_id == audit_fixture["processResourceId"]:
+                resource["dependencies"] = [audit_fixture["dependencyResourceId"]]
+            offset_report["resources"].append(resource)
+        incompatible = offset["incompatibleReferences"][1]
+        reference_wave = wave(incompatible["samples"], incompatible["sampleRateHz"], incompatible["audioChannels"])
+        external_scope_bytes[external_id] = reference_wave
+        with self.assertRaises(PcmComparisonUnavailableError) as scoped_failure:
+            recompute_variant(reference_wave, 65536, include_dependencies=True, include_process_resources=True,
+                              include_observation_environment_resources=True, external_resources=external_scope_bytes)
+        persisted = json.loads(json.dumps(scoped_failure.exception.to_audit_record()))
+        persisted_report = scoped_failure.exception.verified_evidence["report"].copy_bytes()
+        audit_inputs = {**external_scope_bytes, local_id: audio[local_id]}
+
+        def verify_persisted(audit):
+            return verify_pcm_audit_scope(audit, json.dumps(profile).encode(), 16384, claim["id"], 0,
+                                          persisted_report, 65536, audit_inputs, 65536, 65536)
+
+        verified_scope = verify_persisted(persisted)
+        self.assertEqual(verified_scope["evidenceScope"], dict(includeDependencies=True, includeProcessResources=True,
+                                                              includeObservationEnvironmentResources=True))
+        self.assertEqual({row["resourceId"] for row in verified_scope["verifiedResources"]}, set(audit_inputs))
+        for omitted_id in audit_fixture["payloads"]:
+            incomplete = {**persisted, "verifiedResources": [row for row in persisted["verifiedResources"]
+                                                             if row["resourceId"] != omitted_id]}
+            with self.assertRaises(SdkError) as missing_scoped:
+                verify_persisted(incomplete)
+            self.assertEqual(missing_scoped.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")

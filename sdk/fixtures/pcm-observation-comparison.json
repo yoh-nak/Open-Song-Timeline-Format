@@ -10,6 +10,16 @@
     "externalResourceId": "reference-b",
     "frameCount": 2,
     "totalByteLength": 104,
+    "auditScope": {
+      "processResourceId": "audit-process-parameters",
+      "environmentResourceId": "audit-environment-config",
+      "dependencyResourceId": "audit-dependent-state",
+      "payloads": {
+        "audit-process-parameters": "{}",
+        "audit-environment-config": "{\"numeric\":\"fixture\"}",
+        "audit-dependent-state": "{\"state\":1}"
+      }
+    },
     "offsetRms": {
       "referenceSamples": [4096, -4096, 16384, -16384],
       "subjectWindow": {"startFrame": 1, "frameCount": 1},

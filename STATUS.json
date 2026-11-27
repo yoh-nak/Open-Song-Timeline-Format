@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Exercise persisted audit scope with actual Process and observation environment assets in a shared fixture."
+    "nextAction": "Specify rechecking recorded external resource IDs against the original OSTFP Manifest bindings."
   }
 }

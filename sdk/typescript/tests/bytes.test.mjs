@@ -1059,7 +1059,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(offsetResult.measurementConsistency.status, "match");
   await assert.rejects(recomputePackagedObservation(...offsetArgs, mixed.totalByteLength - 1, 1, offsetOptions),
     errorCode("SDK.RESOURCE_LIMIT"));
-  const recomputeVariant = async bytes => {
+  const recomputeVariant = async (bytes, evidence = {}, byteLimit = mixed.totalByteLength) => {
     const rejectedMember = ByteSequence.capture(encode(offsetReport), 65536);
     pcmManifest.documents.find(row => row.path === reportDescriptor.path).sha256 = (await rejectedMember.identify()).sha256;
     pcmMembers.set(reportDescriptor.path, rejectedMember);
@@ -1070,8 +1070,8 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const rejected = await inspectOstfp(rejectedZip.copyBytes(), graphLimits);
     claim.evidence[0] = await reference(rejectedMember.copyBytes(), "observation", "expected-retention");
     return recomputePackagedObservation(encode(profile), 16384, claim.id, 0, rejected,
-      reportDescriptor.path, 65536, 65536, mixed.totalByteLength, 2,
-      { externalResources: new Map([[mixed.externalResourceId, bytes]]) });
+      reportDescriptor.path, 65536, 65536, byteLimit, 2,
+      { externalResources: new Map([[mixed.externalResourceId, bytes]]), ...evidence });
   };
   for (const invalidWindow of offset.invalidReferenceWindows) {
     offsetClaim.reference.selector.window = invalidWindow.window;
@@ -1143,6 +1143,49 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     inputs.delete(mixed.externalResourceId);
     await assert.rejects(verifyPcmAuditRecord(savedAudit, auditReport, 65536, inputs, 65536,
       mixed.totalByteLength), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  }
+  const auditFixture = mixed.auditScope;
+  const pcmObservation = offsetReport.observations[0];
+  const observedEnvironment = offsetReport.environments.find(row => row.id === pcmObservation.environmentId);
+  observedEnvironment.configurationResourceIds = [auditFixture.environmentResourceId];
+  const processEnvironment = { ...observedEnvironment, id: "audit-processing-env", configurationResourceIds: [] };
+  offsetReport.environments.push(processEnvironment);
+  offsetReport.processes = [{
+    id: "audit-comparison-step", kind: "comparison", recordKind: "recipe", limitations: [],
+    environmentId: processEnvironment.id, softwareId: processEnvironment.software[0].id,
+    inputResourceIds: [mixed.localResourceId], outputResourceIds: [], parameterResourceId: auditFixture.processResourceId,
+  }];
+  pcmObservation.processId = offsetReport.processes[0].id;
+  const externalScopeBytes = new Map(Object.entries(auditFixture.payloads).map(([id, value]) => [id, Buffer.from(value)]));
+  for (const [resourceId, bytes] of externalScopeBytes) {
+    offsetReport.resources.push({ id: resourceId, kind: "state", uri: `evidence/${resourceId}.json`,
+      mediaType: "application/json", ...await identifyBytes(bytes, 65536),
+      ...(resourceId === auditFixture.processResourceId && { dependencies: [auditFixture.dependencyResourceId] }) });
+  }
+  const incompatible = offset.incompatibleReferences[1];
+  const referenceWave = wave(incompatible.samples, incompatible.sampleRateHz, incompatible.audioChannels);
+  externalScopeBytes.set(mixed.externalResourceId, referenceWave);
+  let persistedAudit, persistedReport;
+  await assert.rejects(recomputeVariant(referenceWave, {
+    includeDependencies: true, includeProcessResources: true, includeObservationEnvironmentResources: true,
+    externalResources: externalScopeBytes,
+  }, 65536), error => {
+    assert.ok(error instanceof PcmComparisonUnavailableError);
+    persistedAudit = JSON.parse(JSON.stringify(error.toAuditRecord()));
+    persistedReport = error.verifiedEvidence.report.copyBytes();
+    return true;
+  });
+  const auditInputs = new Map([...externalScopeBytes, [mixed.localResourceId, audio.get(mixed.localResourceId)]]);
+  const verifyPersisted = audit => verifyPcmAuditScope(audit, encode(profile), 16384, claim.id, 0,
+    persistedReport, 65536, auditInputs, 65536, 65536);
+  const verifiedScope = await verifyPersisted(persistedAudit);
+  assert.deepEqual(verifiedScope.evidenceScope, {
+    includeDependencies: true, includeProcessResources: true, includeObservationEnvironmentResources: true,
+  });
+  assert.deepEqual(new Set(verifiedScope.verifiedResources.map(row => row.resourceId)), new Set(auditInputs.keys()));
+  for (const omittedId of Object.keys(auditFixture.payloads)) {
+    const incomplete = { ...persistedAudit, verifiedResources: persistedAudit.verifiedResources.filter(row => row.resourceId !== omittedId) };
+    await assert.rejects(verifyPersisted(incomplete), errorCode("SDK.UNRESOLVED_RESOURCE"));
   }
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };
