@@ -1755,6 +1755,17 @@ def _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path
     return "incompatible" if elapsed_product > limit_product else "within-limit"
 
 
+def compare_draft_visit_duration_limit(
+    score: bytes | bytearray, offer: bytes | bytearray, max_document_bytes: int, *,
+    performance_plan_id: str, visit_id: str, start_tick: int, duration_ticks: int,
+) -> str:
+    """Compare a draft finite Visit range to an Offer's literal decimal duration limit."""
+    score_bytes = ByteSequence.capture(score, max_document_bytes)
+    offer_bytes = ByteSequence.capture(offer, max_document_bytes)
+    return _compare_draft_decimal_visit_duration(score_bytes.copy_bytes(), performance_plan_id, visit_id,
+                                                start_tick, duration_ticks, offer_bytes.copy_bytes(), ("maxDurationSeconds",))
+
+
 def _compare_draft_decimal_visit_duration(source, plan_id, visit_id, start, length, offer, limit_path):
     """Resolve one finite Visit's Performance Tick range for the draft decimal comparison."""
     if not _count(start) or not _count(length) or not length or not _count(start + length):

@@ -1360,6 +1360,17 @@ function compareSelectedDecimalIntervals(
   return elapsedProduct > limitProduct ? "incompatible" : "within-limit";
 }
 
+/** Compare a draft finite Visit range to an Offer's literal decimal duration limit. */
+export function compareDraftVisitDurationLimit(
+  score: Uint8Array, offer: Uint8Array, maxDocumentBytes: number,
+  selection: { performancePlanId: string; visitId: string; startTick: number; durationTicks: number },
+): "within-limit" | "incompatible" {
+  const scoreBytes = ByteSequence.capture(score, maxDocumentBytes);
+  const offerBytes = ByteSequence.capture(offer, maxDocumentBytes);
+  return compareDraftDecimalVisitDuration(scoreBytes.copyBytes(), selection.performancePlanId, selection.visitId,
+    selection.startTick, selection.durationTicks, offerBytes.copyBytes(), ["maxDurationSeconds"]);
+}
+
 /** Resolve one finite Visit's Performance Tick range for the draft decimal comparison. */
 export function compareDraftDecimalVisitDuration(
   source: Uint8Array, planId: string, visitId: string, start: number, length: number,

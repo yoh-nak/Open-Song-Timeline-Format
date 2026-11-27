@@ -178,3 +178,4 @@ export type { EfficientCommitReceipt } from "./efficient_commit.js";
 export { inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult } from "./efficient_exchange.js";
 export { saveEfficientCheckpoint } from "./efficient_checkpoint_storage.js";
 export type { EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCheckpointWrite } from "./efficient_checkpoint_storage.js";
+export { compareDraftVisitDurationLimit } from "./generation_exchange.js";

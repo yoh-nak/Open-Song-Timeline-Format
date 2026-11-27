@@ -334,6 +334,7 @@
     "draftAccumulatedDecimalDuration": "Both SDKs sum up to 128 selected intervals using exact ratios and reject arithmetic beyond 2048 bits. Shared tests cover equality, the lower limit, cumulative overflow and interval count.",
     "draftDecimalVisitSelection": "Both SDK prototypes validate Score JSON once and split a finite Visit range by source segments and tempo boundaries. Shared cases cover exact full and partial durations and Visit crossing refusal.",
     "draftDecimalVisitBoundaries": "Both SDKs matched for tempo transitions, missing start tempo, a start at the first effective tempo and the 128/129 split count boundary.",
-    "nextAction": "Define an explicit opt-in draft decimal comparison contract and implement its caller-facing entry point."
+    "publicDraftDecimalVisitDuration": "Both SDKs export a bounded draft decimal Visit duration comparison. Existing Generation Exchange 1.1 Offer correlation behavior is unchanged. Offline npm and wheel installations passed public API and CLI checks.",
+    "nextAction": "Document adoption and compatibility conditions for the public draft decimal comparison under D6-104."
   }
 }

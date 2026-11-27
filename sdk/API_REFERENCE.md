@@ -303,6 +303,23 @@ Supported Score and Audio dependency links are traversed in both directions. Vis
 
 `inspectGenerationCapabilities` / `inspect_generation_capabilities` retains and correlates discovery envelopes. `correlateGenerationOffer` / `correlate_generation_offer` compares the advertised capability with the frozen Submit and checks the selected offer's operation, mode and count. Filtered omissions are unconfirmed. Advertising is separate from job acceptance.
 
+`compareDraftVisitDurationLimit` / `compare_draft_visit_duration_limit` explicitly selects the draft decimal comparison. Supply the original Score JSON bytes and the original JSON bytes of a selected Offer object containing `maxDurationSeconds`. The byte ceiling applies separately to both documents. The selected half-open range must lie inside a single finite Visit. The result is `within-limit` or `incompatible`. This API evaluates duration only. Discovery, capability identity and Submit corroboration use the Generation Exchange inspection APIs above.
+
+```ts
+const status = compareDraftVisitDurationLimit(scoreBytes, offerBytes, 100_000, {
+  performancePlanId: "plan", visitId: "visit", startTick: 0, durationTicks: 960,
+});
+```
+
+```python
+status = compare_draft_visit_duration_limit(
+    score_bytes, offer_bytes, 100_000,
+    performance_plan_id="plan", visit_id="visit", start_tick=0, duration_ticks=960,
+)
+```
+
+An unresolved Visit range or missing starting tempo raises `SDK.UNRESOLVED_RESOURCE`. A missing or invalid limit raises `SDK.INVALID_STRUCTURE`. Exceeding the byte or interval count limit raises `SDK.RESOURCE_LIMIT`, and exceeding the exact arithmetic limit raises `SDK.NUMBER_RANGE`. Use the original numeric tokens to preserve their decimal meanings.
+
 `inspectGenerationDiagnostic` / `inspect_generation_diagnostic` reads a Generation Exchange diagnostic notice. `inspectGenerationClientJob` / `inspect_generation_client_job` returns reconciled history and supplied diagnostic notices while preserving original bytes. A notice without a job ID remains unscoped to any job, and state advancements require supplied snapshots.
 
 Offer correlation includes JSON Pointer findings for mismatching conditioning kinds, output kinds, granularity, exact audio formats, edit methods and feature versions, and constraint kinds. Required findings yield `incompatible`; preferences remain visible independently. This checks declared features, not fulfillment by an engine.

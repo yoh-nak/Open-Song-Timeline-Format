@@ -15,12 +15,31 @@ const packageDirectory = resolve(npmDirectory);
 const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
-const { ByteSequence, inspectNativeOstfpDraft, inspectOstfp, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
+const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   recomputePackagedObservation } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
 const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
 const bytes = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
+const decimalScore = JSON.stringify({ ...fixture.core, timeline: { ...fixture.core.timeline, tempoChanges: [{ at: 0, bpm: 62.5 }] },
+  performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
+    visits: [{ id: "visit", ordinal: 0, parts: [], sourceRange: { start: 0, duration: 960 } }] }] });
+const decimalOffer = '{"maxDurationSeconds":0.96}';
+assert.equal(compareDraftVisitDurationLimit(Buffer.from(decimalScore), Buffer.from(decimalOffer), limits.maxExpandedBytes,
+  { performancePlanId: "plan", visitId: "visit", startTick: 0, durationTicks: 960 }), "within-limit");
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+site, score, offer = sys.argv[1:]
+if site:
+    sys.path.insert(0, site)
+from ostf_sdk import compare_draft_visit_duration_limit
+assert compare_draft_visit_duration_limit(score.encode(), offer.encode(), 65536,
+    performance_plan_id="plan", visit_id="visit", start_tick=0, duration_ticks=960) == "within-limit"
+`, pythonSite ? resolve(pythonSite) : "", decimalScore, decimalOffer], { encoding: "utf8", timeout: 30000 });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log("Installed draft decimal duration API verified");
 const original = bytes("<score-partwise/>");
 const identity = await original.identify();
 const core = bytes(JSON.stringify({ ...fixture.core, resources: [

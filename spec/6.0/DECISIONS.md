@@ -106,6 +106,8 @@
 
 **Visit分割の境界：** ソース区間の開始Tickと同じ位置にテンポ変更があれば、そのテンポを使う。選択範囲の後半だけに開始時点のテンポがない場合も、比較全体を解決不能とする。件数上限は入力のVisit数ではなく、選択範囲をテンポ境界で分割した後の区間数に適用する。1つのVisitから生じる128区間を処理し、129区間は `SDK.RESOURCE_LIMIT` とする。
 
+**SDKでの選択：** `compareDraftVisitDurationLimit` / `compare_draft_visit_duration_limit` はScoreと選択済みOfferのJSON原本、各文書のバイト上限、単一Visit内の範囲を受け取る。Offer内の `maxDurationSeconds` を元の十進数として評価する。公開APIのこの呼び出しは比較方式の明示選択で、固定1.1の照合経路は従来の比較を使用する。Offerの発行者・能力・Submitとの対応付けには既存のGeneration Exchange検査を使う。
+
 ## 9. D6-105 — 拡張の名前空間
 
 **問い：** 第三者が独自データを加えた際、名称衝突、必須意味、依存、将来の標準採用をどう管理するか。

@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome,
+import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
@@ -12,7 +12,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
-import { compareDraftDecimalIntervals, compareDraftDecimalVisitDuration } from "../sdk/typescript/dist/generation_exchange.js";
+import { compareDraftDecimalIntervals } from "../sdk/typescript/dist/generation_exchange.js";
 
 const [directory, validatorModule, python] = process.argv.slice(2);
 if (!directory || !validatorModule) {
@@ -67,6 +67,8 @@ const visitDecimalCases = [
   [960, 1920, '{"limit":1.2099999999999997}', "incompatible"],
   [1440, 960, '{"limit":0.605}', "within-limit"],
   [959, 1920, '{"limit":10}', "SDK.UNRESOLVED_RESOURCE"],
+  [960, 1920, '{}', "SDK.INVALID_STRUCTURE"],
+  [960, 1920, '{"limit":1.21}', "SDK.RESOURCE_LIMIT", visitDecimalScore, 32],
 ];
 const tempoChangeScore = JSON.parse(visitDecimalScore);
 tempoChangeScore.timeline.tempoChanges.splice(1, 0, { at: 480, bpm: 125 });
@@ -82,10 +84,11 @@ visitDecimalCases.push(
   [1920, 128, '{"limit":1}', "within-limit", JSON.stringify(denseTempoScore)],
   [1920, 129, '{"limit":1}', "SDK.RESOURCE_LIMIT", JSON.stringify(denseTempoScore)],
 );
-for (const [start, length, offer, expected, scoreText = visitDecimalScore] of visitDecimalCases) {
+for (const [start, length, offer, expected, scoreText = visitDecimalScore, maxBytes = 100000] of visitDecimalCases) {
   let actual;
   try {
-    actual = compareDraftDecimalVisitDuration(Buffer.from(scoreText), "plan", "selected", start, length, Buffer.from(offer), ["limit"]);
+    actual = compareDraftVisitDurationLimit(Buffer.from(scoreText), Buffer.from(offer.replace('"limit"', '"maxDurationSeconds"')),
+      maxBytes, { performancePlanId: "plan", visitId: "selected", startTick: start, durationTicks: length });
   } catch (error) {
     if (!error.diagnostic?.code) throw error;
     actual = error.diagnostic.code;
@@ -115,9 +118,9 @@ if (python) {
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import SdkError
+from ostf_sdk import SdkError, compare_draft_visit_duration_limit
 from ostf_sdk._json import _scoped_decimal_ratio
-from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals, _compare_draft_decimal_visit_duration
+from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals
 cases, extreme_tempo, extreme_limit, comparison_cases, visit_score, visit_cases = json.load(sys.stdin)
 for source, path, expected in cases:
     try:
@@ -140,10 +143,12 @@ for score, intervals, offer, expected in comparison_cases:
         actual = error.diagnostic.code
     if actual != expected:
         raise RuntimeError(f"Unexpected Python accumulated comparison: {actual}, expected {expected}")
-for start, length, offer, expected, *override_score in visit_cases:
+for start, length, offer, expected, *options in visit_cases:
     try:
-        score = override_score[0] if override_score else visit_score
-        actual = _compare_draft_decimal_visit_duration(score.encode(), "plan", "selected", start, length, offer.encode(), ("limit",))
+        score = options[0] if options else visit_score
+        max_bytes = options[1] if len(options) > 1 else 100000
+        actual = compare_draft_visit_duration_limit(score.encode(), offer.replace('"limit"', '"maxDurationSeconds"').encode(),
+            max_bytes, performance_plan_id="plan", visit_id="selected", start_tick=start, duration_ticks=length)
     except SdkError as error:
         actual = error.diagnostic.code
     if actual != expected:
@@ -641,8 +646,14 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
     throw new Error(`TypeScript Generation Exchange did not return ${expected}: ${label}`);
   }
   const limitPath = ["payload", "capabilities", 0, "offers", 0, "maxDurationSeconds"];
-  if (decimalExpected && compareDraftDecimalIntervals(contextScore.copyBytes(), [{ tempoIndex: 0, tickCount: durationTicks }], wrap(reply).copyBytes(),
-    limitPath) !== decimalExpected) throw new Error(`TypeScript exact duration differs from the decimal expectation: ${label}`);
+  if (decimalExpected) {
+    const selectedOffer = reply.payload.capabilities[0].offers[0];
+    if (compareDraftDecimalIntervals(contextScore.copyBytes(), [{ tempoIndex: 0, tickCount: durationTicks }], wrap(reply).copyBytes(),
+      limitPath) !== decimalExpected || compareDraftVisitDurationLimit(contextScore.copyBytes(), wrap(selectedOffer).copyBytes(), 100000,
+      { performancePlanId: "plan", visitId, startTick, durationTicks }) !== decimalExpected) {
+      throw new Error(`TypeScript exact duration differs from the decimal expectation: ${label}`);
+    }
+  }
   if (python) {
     const result = spawnSync(python, ["-c", `
 import base64
@@ -650,7 +661,7 @@ import json
 import sys
 from fractions import Fraction
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
+from ostf_sdk import OstfpLimits, compare_draft_visit_duration_limit, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
 from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals
 message = base64.b64decode(sys.argv[2])
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
@@ -665,7 +676,7 @@ expected = sys.argv[3]
 if (bool(findings) if expected == "within-limit" else len(findings) != 1 or findings[0].status != expected):
     raise RuntimeError("Python Generation Exchange returned an unexpected status")
 if len(sys.argv) > 5:
-    expected_decimal, ticks, ppq, bpm = sys.argv[5:]
+    expected_decimal, ticks, ppq, bpm, start, visit_id, selected_offer = sys.argv[5:]
     response = json.loads(reply, parse_float=Fraction)
     offer = response["payload"]["capabilities"][0]["offers"][0]
     elapsed = Fraction(60 * int(ticks), int(ppq)) / Fraction(bpm)
@@ -676,9 +687,13 @@ if len(sys.argv) > 5:
     if _compare_draft_decimal_intervals(score, [(0, int(ticks))], reply,
             ("payload", "capabilities", 0, "offers", 0, "maxDurationSeconds")) != decimal_status:
         raise RuntimeError("Python exact duration differs from the decimal oracle")
+    if compare_draft_visit_duration_limit(score, base64.b64decode(selected_offer), 100000,
+            performance_plan_id="plan", visit_id=visit_id, start_tick=int(start), duration_ticks=int(ticks)) != decimal_status:
+        raise RuntimeError("Python public draft duration differs from the decimal oracle")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
     JSON.stringify(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : []),
-    ...(decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq), String(root.timeline.tempoChanges[0].bpm)] : [])],
+    ...(decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq), String(root.timeline.tempoChanges[0].bpm),
+      String(startTick), visitId, Buffer.from(wrap(reply.payload.capabilities[0].offers[0]).copyBytes()).toString("base64")] : [])],
     { input: archive.copyBytes(), encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python Submit anchor check failed: ${result.stderr}`);
