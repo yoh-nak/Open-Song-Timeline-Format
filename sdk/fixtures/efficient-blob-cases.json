@@ -1,0 +1,13 @@
+{
+  "format": "ostf-sdk-development-efficient-blob-vectors",
+  "version": "1",
+  "executionStatusAtAuthoring": "not-run",
+  "cases": [
+    {"id":"out-of-order-overlap","whole":"abcdef","pieces":[[3,"def"],[0,"abcd"]],"expected":"abcdef"},
+    {"id":"overlap-conflict","whole":"abcdef","pieces":[[3,"xef"],[0,"abcd"]],"error":"overlap"},
+    {"id":"coverage-gap","whole":"abcdef","pieces":[[3,"def"],[0,"ab"]],"error":"coverage"},
+    {"id":"resume-with-retained-pieces","whole":"abcdef","pieces":[[4,"ef"],[0,"ab"],[2,"cd"]],"incompletePrefix":2,"expected":"abcdef"},
+    {"id":"empty","whole":"","pieces":[[0,""]],"expected":""},
+    {"id":"whole-digest-mismatch","whole":"abcdef","pieces":[[0,"abc"],[3,"deg"]],"error":"whole-digest"}
+  ]
+}

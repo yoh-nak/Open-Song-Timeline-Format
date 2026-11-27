@@ -1,0 +1,38 @@
+{
+  "name": "ostf-sdk-development",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "description": "Development OSTF SDK with bounded Core and OSTFP prefix inspection.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "ostf-validate": "./bin/ostf-validate.mjs",
+    "ostf-convert": "./bin/ostf-convert.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./storage/sqlite": "./storage/sqlite.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "storage",
+    "README.md",
+    "LICENSE",
+    "UNICODE-LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/bytes.test.mjs tests/generation-exchange.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

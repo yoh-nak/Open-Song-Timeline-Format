@@ -1,0 +1,77 @@
+# OSTF 6.0 試作スキーマと5.4継承状況
+
+リポジトリのルートから、基準版を展開済みの状態で新しいディレクトリに出力する。
+
+```text
+node tools/build_native_draft_schemas.mjs native-draft-schemas
+```
+
+入力は `baseline.lock.json` に記録された5.4.0のメンバーと `registry/native-migration-draft-1.json`。入力メンバーの長さとSHA-256を確認し、ローカル試作スキーマ、参照先の5.4スキーマ、ライセンスを出力する。元版の参照先スキーマは完全バイトでコピーする。出力には試作版の公開 `$id` を設定しない。参照先はバンドル内の名前または継承した既存の `$id` で解決できるよう、検証器へバンドルを登録する。
+
+| 継承対象 | 構造の根拠 | SDKの現状と残作業 |
+|---|---|---|
+| Core、MIDI、Timeline、歌詞、Voice、Special Tracks | Core 5.4.0の全プロパティと `$defs`。最上位の版定数だけを試作版に変更する。 | 限定読み込み・移行と元バイト保持。全参照、MIDI／歌詞／歌唱の意味検証と処理は未完了。 |
+| 楽譜、Musical Model、Interchange | Coreの参照先スキーマとその依存先を継承する。 | 元バイト保持。すべての記譜・交換操作、外部形式の往復は未完了。 |
+| OSTFP・素材・履歴 | Manifest 1.4.0のメンバー構造に試作の版・役割の組み合わせと履歴構造を適用する。 | 両SDKで物理ZIP・ハッシュと限定束縛を検査する。スキーマ検証は完全なZIP・依存関係の検査を含まない。 |
+| Production、Expression、Portable DSP | 5.4側の構造を継承し、版とScore pinを変更する。 | 限定移行と静的な座標・依存検査。一部のレポート・拡張、Audio Model、リアルタイム処理や音響比較は残る。 |
+| Distributed Session、生成・再現性 | 追加した試作文書のスキーマを同梱する。 | スナップショット、Visit切替、生成要求・結果・採用、限定束縛の機能がある。5.4の全イベント、生成・観測記録のアクティブ移行は未完了。 |
+| Lite、Generation Exchange、Efficient Exchange | 5.4の独立版を基準とする。 | 5.4側の処理は個別に実装中。新しいCoreと併用する契約は未完了。 |
+| プラグイン、C++、Rust、Studio | Plugin Context、SDK Contract、実際のStudio利用要件を参照する。 | 共通インターフェースと実環境での統合、正式リリースに必要な検証が残る。 |
+
+Manifestスキーマの役割・版制約は生成時点の試作レジストリに従う。試作の6つのアクティブな役割は各1件を上限とする。束縛種別は coreResource、productionAsset、expressionResource、dspResource を許可する。後者3種は対応する文書の存在を要求する。例えば生成証拠に generationResource を指定すると試作スキーマは拒否する。試作証拠はManifest射影を対象とし、5.4の独立した生成・再現性素材レジストリは継承した5.4 Readerで扱う。宣言パスと実際の所有文書、素材の対応はReaderで照合する。構造上許容されるコンパニオンでも、SDKの移行・再編集では別の前提条件がある。SDKの実装状況は `docs/SDK_COVERAGE_PLAN.md` を参照する。
+
+試作Productionの空でない `hostExtensions`、Expressionの拡張と実装レポート・証拠付きレポート、DSPの文書・グラフ拡張と `unassessed`／`authored-fixture` 以外の保存済みレンダーを、SDKの読み込み範囲に合わせて試作スキーマでも拒否する。5.4のスキーマと元ZIPはそのまま保持する。識別子の解決や素材のSHA-256など、文書をまたぐ制約はSDKで検査する。
+
+試作Audio Modelスキーマは1.0.0のSource、Object、waveform・curve・stft-mask・opaque Representationを継承する。試作リーダーは、素材の完全バイト束縛とSHA-256、Productionのフレーム数・チャンネル、フレーム区間、親ソースの循環を検査する。例えば `startFrame = frameCount - 1` は1フレームを選べる。Analysisの入力区間を照合し、同一Analysis内のグループで選択できるHypothesisを最大1件とする。readyのEditPlanはgain、pitch-shift、formant-shift、reverse、time-warp、replace、pitch-curve、gain-curve、spectral-mask、engine-operationの宣言を扱う。対象Objectの仮説を計画に含め、座標を元素材のフレームで表す。同じ対象の時刻変更は1件までとする。例えば元のフレーム区間が [10, 14) の場合、time-warpの最初と最後の元アンカーは10と14になる。置換波形のサンプルレートを対象と照合し、保存Renderの入力pinに操作の素材を含める。pre-channel replacement Renderの記録について、現行Score、計画から到達する音声素材、別の出力素材、Productionリージョンの束縛を照合する。解析とレンダーの設定素材はManifest束縛と宣言SHA-256を照合する。計画が参照する解析およびレンダー自身の設定素材をRenderの `dataInputs` に含める。解析プロキシは、変換元を直接の親に持つanalysis-proxy素材として検査する。オフセットと正の傾きは既約有理数とし、最後のプロキシフレームの位置を変換元の半開区間内に求める。行列はプロキシのチャンネル数を行数、変換元のチャンネル数を列数とする。保存Renderの入力pinに両素材を含める。曲線は対象と同じ元素材上に置き、ピッチ編集はHzまたはセント差、ゲイン編集はdBとする。終端境界の点とnullを保持する。STFTマスクは対象の元フレーム区間と照合し、次元、実バイト長、係数の有限性と [0,1] の範囲を検査する。保存Renderではマスクと窓素材をデータ入力として束縛する。音源分解は構成波形とObjectの対応、サンプルレート、選択チャンネルの行列、残差を照合する。例えば2チャンネルの入力に1チャンネルの波形を寄与させるなら2行1列の行列を要求する。sample-consistentの宣言はlinear-sumおよび入力と同じ比較フレーム数を持つ証拠を必要とする。非線形処理素材はManifestで束縛する。engine-operationの設定・パラメーター素材はManifestで束縛し、保存Renderのデータ入力に含める。例えば独自機能のrender要件を記録した計画は保存できる。試作リーダーが対応しないread要件を読む場合、preserve指定で原データを保持し、rejectまたはrenderedFallback指定では対応外とする。プロセッサの機能宣言は申告として保存する。opaque表現は素材束縛と形式ID・版を照合し、内容を解釈せず保持する。未解決計画では明示した欠落対象のIDを保持する。保存Renderを伴う未解決計画の出力はミュートされた通常リージョンとし、ミュート自動化を許容しない。例えば置換リージョンを保存選択した場合、同じ選択で元の対象リージョンを再生する指定は拒否する。deltaではチャンネル・開始Tick・長さが一致する元と出力を一対一に対応付ける。元と出力をnative配置とし、フレーム数、サンプルレート、チャンネル数を照合する。差分出力は0 dBでフェードを持たず、有効な差分出力には元リージョンも選択される。通常再生とVisitの指定位置で選択を再検査する。信号の位相・加算、Visit全域の検証、編集の実行、PCMのデコード、再構成の実測、代替再生とレンダリングは残作業。
+
+試作リーダーは、継承した3コンパニオンのルートとScore pinの必須・許可フィールド、Productionの最低1チャンネル、ExpressionとDSPの文書IDを検査する。例えば、空のProduction `channels` に対して正しいSHA-256を宣言してもリーダーは拒否する。ネストしたすべてのフィールドに対する構造検証は、この検査とは別に実行する。
+
+Coreの `timeline`、`tempo`、`meter`、`section` とProductionの `channel`、`send` について、対応する5.4の定義を試作リーダーで部分検査する。範囲の例はテンポ `0 < bpm ≤ 1000`、チャンネルゲイン `-120 ≤ gainDb ≤ 24`。拍子の `beatGroups` があるときは合計と分子を照合する。Productionの `kind: "track"` はCore Track IDを一意に解決し、他の種類には `trackId` を指定できない。検査対象外の補助フィールドと他のネスト型については、生成スキーマも用いて検査する。
+
+CoreのTrack、Clip、Noteは継承したフィールド名を検査し、Noteの `pitch` と `soundSlotId` の排他、Sound Slotの存在、MIDI値とベロシティ変化後の範囲を検査する。ClipがTick 240から始まり、Noteのローカル開始位置が−120の場合、Score絶対位置はTick 120となり、そのオフセットを維持する。絶対位置が負になる入力は拒否する。
+
+論理MIDIバス、歌詞の文書・句・単位、Voiceの文書・Track、Alignmentの単位とNoteを照合する。Voiceを明示するAlignmentでは、同じ文書の単位とVoiceのTrack上のピッチNoteを要求する。例えば固定トリガーをVoiceの歌唱Noteとして指定すると拒否する。VocalPerformanceは所属ClipのTrackとVoiceを照合し、明示された `noteIds` はそのClipの参照だけを許容する。
+
+MIDIイベントの種類と `clip.start + midiEvent.start` を検査し、非負の整数となる負のClip内オフセットは保持する。音素の歌詞単位をVoiceの文書に、音素・曲線・奏法のNote参照を同じClipのピッチNoteに解決する。特殊Trackのコーラスは同一プロファイル内のVocal宣言を参照する。MIDIの全メッセージ値や歌唱曲線の補間と出力検証は別途行う。
+
+Notationでは共通IDの重複、PartとStaff・Voice・Measure・Eventの所有関係、Instrument、Musical Model Object、歌詞EventとCore Performance Planへの参照を検査する。Interchangeでは参照元レコードの親子関係と循環、保存資源の宣言SHA-256を照合する。`originalPreserved: true` の元ファイルと保存断片が試作OSTFPにある場合は実バイトへの素材束縛を要求する。例えば元MusicXMLを保持する作例では、URIとSHA-256をScoreへ記録し、`coreResource` の束縛を追加する。この検証はURIやセレクターを評価せず、Typed EntityRefの全対象や楽譜の有理数時間検査は別に実装する。
+
+NotationのLayout、Interchangeの `mapped`／`estimated`、Musical Model Relationの `proposed`／`confirmed` の参照は、Core・Model・Notationの型別IDおよびOSTFP内のProductionの型別IDで解決する。Core Noteを指す場合は `ownerId` を実際のClip IDと照合する。非アクティブな対応は元データとして保持する。NotationのMeasure内アンカーとEventの終了位置は有理数を整数の交差積で比較し、小節末尾の一致を許容する。例えば長さ4の小節で `11/3 + 1/3` は受理され、`11/3 + 2/3` は拒否される。装飾音は長さ `0/1` とし、同一Partのアンカーと一意な順序を検査し、アンカーの循環を拒否する。Audio Modelの参照とTime Map自体の意味検査は残作業とする。
+
+Musical ModelではScore・PerformanceのTick時計が実ScoreのPPQと一致すること、有限計画を所有者とするPerformance時計とそのVisitを指すOccurrence、小節を所有者とする四分音符時計を検査する。試作OSTFPでは音声時計の所有者をProductionの音声素材に解決し、サンプルフレーム時計を素材のサンプルレートに照合する。Time Mapでは異なる時計、2点以上のアンカー、既約有理数と両軸の厳密な増加を検査する。たとえばターゲットが `1/3` から `1/2` へ進む場合は受理し、`1/4` へ戻る場合は拒否する。検査は補間や外挿を実行しない。
+
+評価APIでは、呼び出し側が選択した `valid` のTime Mapだけを、最初と最後のアンカーを含む閉区間で線形補間する。例えばソース `0 → 1`、ターゲット `1/3 → 1/2` の場合、ソース `1/2` はターゲット `5/12` となる。出力は約分された任意精度の有理数で、フレームやTickへの整数丸めは行わない。音声時計を含む評価には、Productionの所有関係を検査できるOSTFPを使用する。
+
+## 固定例による構造検証
+
+TypeScript SDKのビルド後、利用環境にあるAjv 8.17.1のDraft 2020-12モジュールを指定する。この検証用スクリプトはSDKの配布依存を追加しない。
+
+```text
+node tools/check_native_draft_schemas.mjs native-draft-schemas PATH_TO_AJV/dist/2020.js
+```
+
+固定例03〜05を移行し、生成したManifest、Scoreと各対象コンパニオンを検査する。JSON Schemaの構造制約が対象となり、`format` の外部検証器と実行時の音楽・素材の意味検証は含まない。
+
+Audio Modelの試作Validatorは読取時と同じ検査を行い、ProductionメンバーのパスとJSON Pointerを付ける。プロキシ、分解、編集操作は個別に検査して独立した問題をまとめて報告する。ソース系譜、解析、Object、Representation、計画の不整合はID単位で追跡し、依存するRenderを保留しながら独立したRenderを検査する。保留結果にはRenderのIDと文書上の位置、および最初に到達した原因診断を含める。例えば親ソースが欠落していれば、その親IDが書かれた配列要素を原因として示す。通常の読取は最初のエラーで停止する。例えば、最初の波形表現で素材の末尾を超えた場合は、Production内の /audioModel/representations/0/waveform/frameCount を指す。個別位置を付けていない検査は /audioModel を指す。ZIP・Manifest等のAudio Model検査に入る前のエラーは通常の読取エラーとして返す。
+
+Audio Model Objectの関連は同じScoreとProductionの型付きIDで解決する。例えばAudio操作の参照に ownerId を指定し、別の計画の同名操作から区別する。音楽的な関連付けは編集の伝播を発生させない。parentObjectIds と supersedesObjectIds は併せて循環を検査し、前任記録が無効な場合は依存するRenderを保留する。
+
+Analysisの supersedesAnalysisIds とEditPlanの supersedesPlanIds は各コレクション内の前任記録を参照する。各グラフは非循環で、前任が無効な場合は後続の保存Renderを保留する。例えば計画AがBを置換しBがAを置換する宣言は拒否する。前任の音声素材を現行計画の入力に追加する場合は、現行計画の入力として明示する。
+
+試作パッケージ証拠のsubjectは生成Manifestスキーマを参照し、証拠ファミリーの記述子を許可しない。例えば元Manifestをそのままsubjectに入れて自己の記述子を含める形は拒否する。順序を含む親Manifestとの差分や実バイトの照合はReaderの責務。検証ツールには、SDKが発行した証拠・preparedスナップショットと、自己記述子、誤った束縛型、非ゼロprepared改訂などの拒否例を含める。
+
+試作のManifest・履歴・セッション・証拠は同じIDとSHA-256の定義を参照する。IDは最大128文字、バイト長は安全整数範囲とする。例えば空の素材のsizeBytesには0を使えるが、履歴や証拠の完全バイト識別子のbyteLengthには1以上を要求する。試作Manifestと履歴のメンバーパスでは空・ドットセグメント、パーセントやコロン、制御文字を拒否する。例えば a/.. と a%2fb は不適合。NFC、Unicodeレパートリ、実メンバーの存在とハッシュはReaderが照合する。継承元の5.4スキーマは変更しない。
+
+外部証拠の歴史参照、生成要求のbaseContext、生成結果のrequest・baseContext・outputContextは、IDと完全バイト識別子から成る同じ束縛定義を参照する。生成要求のinstructionとtrackIdは孤立サロゲートを許さない。例えば旋律記号のUnicodeスカラー値は許容する。要求範囲の終端、対象Track解決、結果と元の成果物の違い、完全バイトの照合はSDKの検査対象。
+
+生成要求の書き込み範囲は半開区間。開始が9,007,199,254,740,990で長さ1の場合は終端が安全整数範囲内に収まり、長さ2は拒否する。ワイヤの小数・真偽値のTickは構造エラー。生成結果は要求文書の完全バイトを束縛するため、同じJSON値でも末尾空白が加われば鮮度照合に失敗する。共通確認データは sdk/fixtures/draft-generation-scope-cases.json。
+
+Noteの変更前後の区間は要求の半開区間内に収まる必要がある。例えばNoteの区間が [320, 560) なら、同じ範囲の要求では境界が一致する。開始を321または終端を559に狭めると拒否する。対応範囲内のNote更新ではProductionのScore pinを再束縛できるが、素材の変更は許可されない。素材差し替え後にManifestとProductionのハッシュを整合させても、元の素材を保持する条件を満たさない。
+
+生成候補の作成APIは、呼び出し側が与えた改善案Scoreを既存の要求へ束縛する。例えばNoteのピッチだけを変更した場合、ProductionのScoreハッシュを更新し、Expression・DSPが持つScore・Productionの参照とManifestの該当ハッシュを再計算する。出力候補、Context、Outcomeは既存の候補範囲検査を通過してから返る。採用は別の手続きで行う。
+
+候補作成でScoreが変わる場合、保存Renderやレポートには別途再発行が必要となる。現在の候補Writerは該当文書パス付きで拒否する。採用は検査済み候補・Context・Outcomeを既存のローカル採用APIに渡し、現在のZIPと元ZIPの識別子を比較する。同じ採用IDの完全一致は同じ受領記録を返し、更新済みチェックポイントに古い元ZIPから別IDで採用する場合は競合となる。
+
+preparedセッションを含むNote候補では、対応するScoreの完全バイト識別子だけを更新した構造値からスナップショットを再生成する。元の文書・改訂ID、有限計画、全Visitの開始情報、選択Visit、セッションIDと権限者を保持する。例えば元と権限者が異なる候補は、候補ZIPの束縛自体が成立していても変更範囲外として拒否する。Noteの追加・削除を伴う候補は既存の同梱文書制約に従う。
+
+同梱の生成・再現性証拠は、Note更新候補で各役割の新規IDを明示した場合に再発行できる。元の証拠文書のパス、役割、版を維持し、更新した音楽状態と依存文書のManifest射影を対象とする。例えば生成と再現性の両方を持つ候補では両方に異なる新規IDが必要であり、再現性の主張はunknownのまま。元の証拠は元プロジェクトに残る。

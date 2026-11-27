@@ -1,0 +1,183 @@
+import { readdir, readFile } from "node:fs/promises";
+import { resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
+  migrateOstfpToNativeDraft, projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
+import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
+
+const [directory, validatorModule] = process.argv.slice(2);
+if (!directory || !validatorModule) {
+  throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH");
+}
+
+const { default: Ajv2020 } = await import(pathToFileURL(resolve(validatorModule)).href);
+const validator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
+const base = pathToFileURL(resolve(directory) + sep);
+const uri = name => new URL(name, base).href;
+for (const name of await readdir(base)) {
+  if (name.endsWith(".schema.json")) validator.addSchema(JSON.parse(await readFile(new URL(name, base))), uri(name));
+}
+
+const roleSchemas = new Map([
+  ["productionSession", "native-production.draft-1.schema.json"],
+  ["expression", "native-expression.draft-1.schema.json"],
+  ["dsp", "native-portable-dsp.draft-1.schema.json"],
+]);
+const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
+let failures = 0;
+function check(schema, value, label, expectedValid = true, engine = validator) {
+  const validate = engine.getSchema(uri(schema));
+  if (!validate) throw new Error(`Missing schema: ${schema}`);
+  if (validate(value) === expectedValid) console.log(`PASS ${label}`);
+  else {
+    failures++;
+    console.error(`FAIL ${label}\n${JSON.stringify(validate.errors, null, 2)}`);
+  }
+}
+
+for (const name of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
+  const fixture = new URL(`../reference/ostf-5.4.0/examples/${name}.ostfp`, import.meta.url);
+  const { inspection } = await migrateOstfpToNativeDraft(await readFile(fixture), limits);
+  const member = path => JSON.parse(new TextDecoder().decode(inspection.readMember(path).copyBytes()));
+  const manifest = member("manifest.json");
+  check("native-ostfp-manifest.draft-1.schema.json", manifest, `${name}/manifest.json`);
+  check("native-core.draft-1.schema.json", member(inspection.scorePath), `${name}/${inspection.scorePath}`);
+  for (const { role, path } of manifest.documents) {
+    const schema = roleSchemas.get(role);
+    if (schema) check(schema, member(path), `${name}/${path}`);
+  }
+}
+const { inspection } = await migrateOstfpToNativeDraft(
+  await readFile(new URL("../reference/ostf-5.4.0/examples/03-musical-expression.ostfp", import.meta.url)), limits);
+const candidate = JSON.parse(new TextDecoder().decode(inspection.readMember("manifest.json").copyBytes()));
+const manifestSchema = "native-ostfp-manifest.draft-1.schema.json";
+for (const kind of ["generationResource", "reproducibilityResource"]) {
+  const invalid = structuredClone(candidate);
+  invalid.bindings.push({ documentPath: "evidence.json", resourceKind: kind, resourceId: "source", assetId: "asset" });
+  check(manifestSchema, invalid, `draft manifest rejects ${kind}`, false);
+}
+const duplicated = structuredClone(candidate);
+const document = duplicated.documents.find(row => row.role === "expression");
+duplicated.documents.push({ ...document, id: "second-expression", path: "second-expression.json" });
+check(manifestSchema, duplicated, "draft manifest rejects multiple active Expression documents", false);
+const missingOwner = structuredClone(candidate);
+missingOwner.documents = missingOwner.documents.filter(row => row.role !== "expression");
+missingOwner.bindings.push({ documentPath: "expression.json", resourceKind: "expressionResource",
+  resourceId: "source", assetId: "asset" });
+check(manifestSchema, missingOwner, "draft manifest requires Expression for expressionResource binding", false);
+const wrap = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limits.maxExpandedBytes);
+const core = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url))).core;
+const score = wrap({ ...core, version: "6.0.0-draft.1", document: { id: "song", revisionId: "r1" },
+  performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
+    visits: [{ id: "start", sourceRange: { start: 0, duration: 960 }, parts: [] }] }] });
+const scoreIdentity = await score.identify();
+const bareManifest = { packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "schema-check",
+  title: "Schema check", score: { path: "score.json", format: "OSTF", version: "6.0.0-draft.1", sha256: scoreIdentity.sha256 },
+  documents: [], assets: [], bindings: [] };
+const bare = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
+  wrap(bareManifest), score, [], limits);
+const session = await authorDraftSessionSnapshot(bare.copyBytes(), limits,
+  { sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "start" }, 4096);
+const sessionSchema = "native-session-snapshot.draft-1.schema.json";
+check(manifestSchema, { ...bareManifest, projectId: "a".repeat(128) }, "Manifest accepts 128-character ID");
+check(manifestSchema, { ...bareManifest, projectId: "a".repeat(129) }, "Manifest rejects 129-character ID", false);
+check(sessionSchema, { ...session, sessionId: "a".repeat(128) }, "session accepts 128-character ID");
+check(sessionSchema, { ...session, sessionId: "a".repeat(129) }, "session rejects 129-character ID", false);
+check(sessionSchema, { ...session, score: { ...session.score, byteLength: 9007199254740992 } },
+  "session rejects byte length above safe integer range", false);
+check(manifestSchema, { ...bareManifest, assets: [{ id: "asset", path: "asset.bin", purpose: "other",
+  sha256: "a".repeat(64), mediaType: "application/octet-stream", sizeBytes: 9007199254740992 }] },
+  "Manifest rejects asset size above safe integer range", false);
+for (const path of ["a/..", "a//b", "a%2fb", "C:a"]) {
+  check(manifestSchema, { ...bareManifest, score: { ...bareManifest.score, path } }, "Manifest rejects unsafe path " + path, false);
+}
+check(sessionSchema, session, "authored prepared snapshot");
+check(sessionSchema, { ...session, stateRevision: 1 }, "prepared snapshot rejects nonzero revision", false);
+check(sessionSchema, { ...session, score: { ...session.score, byteLength: 0 } }, "prepared snapshot rejects empty Score identity", false);
+const eventSchema = "native-session-event.draft-1.schema.json";
+const event = { profile: session.profile, profileVersion: session.profileVersion, recordType: "event",
+  sessionId: session.sessionId, issuerParticipantId: "host", eventId: "assignment", prior: await wrap(session).identify(),
+  baseStateRevision: 1, resultStateRevision: 2, kind: "assignmentChanged", participantId: "host", assignedTrackIds: [] };
+const position = { visitId: "start", sourceTick: 0, performanceTick: 0, clockId: "clock", utcEpochMs: 42 };
+const { participantId, assignedTrackIds, ...eventBase } = event;
+check(eventSchema, event, "assignment event can clear Track assignments");
+check(eventSchema, { ...event, position }, "assignment event rejects a position", false);
+check(eventSchema, { ...event, assignedTrackIds: ["track", "track"] }, "assignment event rejects duplicate Track IDs", false);
+check(eventSchema, { ...eventBase, kind: "visitChanged", position, targetVisitId: "start" }, "Visit event includes a target and anchor");
+check(eventSchema, { ...eventBase, kind: "visitChanged", position }, "Visit event rejects an absent target", false);
+check(eventSchema, { ...eventBase, kind: "sessionStarted", position }, "start event includes an anchor");
+check(eventSchema, { ...eventBase, kind: "sessionStopped" }, "stop event has no anchor");
+const locked = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url)));
+const distributedMember = "schema/ostf-distributed-session-0.7.schema.json";
+const fixedBytes = await readFile(new URL(`../${locked.extractTo}/${distributedMember}`, import.meta.url));
+if (createHash("sha256").update(fixedBytes).digest("hex") !== locked.members.find(row => row.path === distributedMember)?.sha256) {
+  throw new Error("Distributed Session 0.7 schema does not match its baseline pin");
+}
+const fixedSessionSchema = "ostf-distributed-session-0.7.schema.json";
+const fixedValidator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
+fixedValidator.addSchema(JSON.parse(fixedBytes), uri(fixedSessionSchema));
+const rosterSnapshot = wrap(await authorDraftSessionSnapshot(bare.copyBytes(), limits, {
+  sessionId: "draft-session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "start",
+  participants: [{ participantId: "host", kind: "human", assignedTrackIds: [] }],
+}, 4096));
+// A second Visit makes the fixture exercise every projected lifecycle payload.
+const sessionScore = JSON.parse(Buffer.from(score.copyBytes()));
+sessionScore.performancePlans[0].visits.push({ id: "next", sourceRange: { start: 0, duration: 960 }, parts: [] });
+const scoreWithNext = wrap(sessionScore);
+const sessionProject = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
+  wrap({ ...bareManifest, score: { ...bareManifest.score, sha256: (await scoreWithNext.identify()).sha256 } }), scoreWithNext, [], limits);
+const pinnedSnapshot = wrap(await authorDraftSessionSnapshot(sessionProject.copyBytes(), limits,
+  JSON.parse(Buffer.from(rosterSnapshot.copyBytes())), 4096));
+const sessionEvents = [];
+let prior = pinnedSnapshot;
+for (const fields of [
+  { eventId: "start", kind: "sessionStarted", position },
+  { eventId: "assign", kind: "assignmentChanged", participantId: "host", assignedTrackIds: [core.tracks[0].id] },
+  { eventId: "change", kind: "visitChanged", targetVisitId: "next",
+    position: { ...position, visitId: "next", performanceTick: 960, utcEpochMs: 43 } },
+  { eventId: "stop", kind: "sessionStopped" },
+]) {
+  const next = wrap({ ...eventBase, sessionId: "draft-session", prior: await prior.identify(), baseStateRevision: sessionEvents.length,
+    resultStateRevision: sessionEvents.length + 1, ...fields });
+  sessionEvents.push(next.copyBytes());
+  prior = next;
+}
+const fixedOutput = await projectDraftSessionLifecycleToBaseline(sessionProject.copyBytes(), limits, pinnedSnapshot.copyBytes(),
+  sessionEvents, wrap({ ...sessionScore, version: "5.4.0" }).copyBytes(), 4096, "host", "fixed-session", [
+    { eventId: "start", uncertaintyMs: 1 }, { eventId: "assign", effectivePerformanceTick: 0 },
+    { eventId: "change", uncertaintyMs: 2 }, { eventId: "stop", effectivePerformanceTick: 960 },
+  ]);
+check(fixedSessionSchema, JSON.parse(Buffer.from(fixedOutput.output.copyBytes())), "reissued 0.7 snapshot", true, fixedValidator);
+for (const row of fixedOutput.events) {
+  const value = JSON.parse(Buffer.from(row.output.copyBytes()));
+  check(fixedSessionSchema, value, `reissued 0.7 ${value.payload.changeKind}`, true, fixedValidator);
+}
+const evidenced = await attachDraftPackageEvidence(inspection.original.copyBytes(), limits,
+  "generation", "schema-evidence", "evidence.json", limits.maxExpandedBytes);
+const evidenceProject = await inspectNativeOstfpDraft(evidenced.copyBytes(), limits);
+const evidence = JSON.parse(new TextDecoder().decode(evidenceProject.readMember("evidence.json").copyBytes()));
+const evidenceSchema = "native-package-evidence.draft-1.schema.json";
+check(evidenceSchema, evidence, "authored embedded evidence");
+const withEvidence = JSON.parse(new TextDecoder().decode(evidenceProject.readMember("manifest.json").copyBytes()));
+check(evidenceSchema, { ...evidence, subject: withEvidence }, "evidence rejects an unprojected Manifest containing its own descriptor", false);
+check(evidenceSchema, { ...evidence, subject: { ...evidence.subject, bindings: {} } }, "evidence rejects malformed subject bindings", false);
+const baseProject = bare.copyBytes();
+const resultProject = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap({ ...bareManifest, title: "Distinct result" }), score, [], limits).copyBytes();
+const baseContext = await authorDraftEvidence(baseProject, limits, { kind: "generation-context", id: "base" });
+const resultContext = await authorDraftEvidence(resultProject, limits, { kind: "generation-context", id: "result" });
+check("native-evidence.draft-1.schema.json", baseContext, "authored external generation evidence");
+check("native-evidence.draft-1.schema.json", { ...baseContext, assertion: "unknown" }, "generation evidence rejects an assertion", false);
+const request = await authorDraftGenerationRequest(baseProject, limits, wrap(baseContext).copyBytes(), 4096,
+  { id: "request", trackId: core.tracks[0].id, startTick: 0, durationTicks: 480, instruction: "Propose a phrase 🎼" });
+const requestSchema = "native-generation-request.draft-1.schema.json";
+check(requestSchema, request, "authored generation request");
+check(requestSchema, { ...request, instruction: "bad" + String.fromCharCode(0xd800) }, "request rejects an unpaired surrogate", false);
+const outcome = await authorDraftGenerationOutcome(
+  { project: baseProject, context: wrap(baseContext).copyBytes() },
+  { project: resultProject, context: wrap(resultContext).copyBytes() }, limits, wrap(request).copyBytes(), 4096, "outcome");
+const outcomeSchema = "native-generation-outcome.draft-1.schema.json";
+check(outcomeSchema, outcome, "authored generation outcome");
+check(outcomeSchema, { ...outcome, outputContext: { ...outcome.outputContext, artifact: { sha256: "0".repeat(64), byteLength: 0 } } },
+  "outcome rejects zero-length output context", false);
+if (failures) process.exitCode = 1;

@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, readFile, unlink, rmdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const [npmDirectory, python] = process.argv.slice(2);
+if (!npmDirectory || process.argv.length > 4) {
+  console.error("Usage: node tools/check_installed_sdk_clis.mjs INSTALLED_NPM_PACKAGE_DIR [VENV_PYTHON]");
+  process.exit(2);
+}
+const packageDirectory = resolve(npmDirectory);
+const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
+assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
+assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
+const { ByteSequence, inspectNativeOstfpDraft } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
+const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
+const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
+const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
+const bytes = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
+const original = bytes("<score-partwise/>");
+const identity = await original.identify();
+const core = bytes(JSON.stringify({ ...fixture.core, resources: [
+  { id: "original", kind: "text", uri: "materials/source.xml", sha256: identity.sha256 },
+], interchange: { profileVersion: "1.0.0", id: "map", bindings: [], fragments: [], conversions: [],
+  sources: [{ id: "import", resourceId: "original", format: "musicxml", sha256: identity.sha256,
+    mediaType: "application/xml", importMethod: "attached", originalPreserved: true }] } }));
+const scorePath = "score.ostf";
+const manifest = bytes(JSON.stringify({
+  packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "cli-smoke", title: "CLI smoke",
+  score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await core.identify()).sha256 },
+  documents: [],
+  assets: [{ id: "asset", path: "materials/source.xml", purpose: "scoreAttachment", mediaType: "application/xml",
+    sha256: identity.sha256, sizeBytes: identity.byteLength }],
+  bindings: [{ documentPath: scorePath, resourceId: "original", assetId: "asset", resourceKind: "coreResource" }],
+}));
+const archive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), manifest, core,
+  [["materials/source.xml", original]], limits);
+const sourceIdentity = await archive.identify();
+const interop = JSON.parse(await readFile(new URL("../sdk/fixtures/draft-interop-cases.json", import.meta.url), "utf8"));
+const prior = await inspectNativeOstfpDraft(Buffer.from(interop.replacement.base.project, "base64"), limits);
+const parse = member => JSON.parse(Buffer.from(member.copyBytes()).toString("utf8"));
+const draftManifest = parse(prior.readMember("manifest.json"));
+const productionDescriptor = draftManifest.documents.find(row => row.role === "productionSession");
+const production = parse(prior.readMember(productionDescriptor.path));
+const migrationNamespace = "org.ostf.render-migration";
+production.audioModel.renders[0].extensions = { [migrationNamespace]: { version: "1.0.0", data: {
+  sourceHistoryId: "missing-history", productionPath: productionDescriptor.path,
+  renderId: "historic-render", scoreSha256: draftManifest.score.sha256,
+} } };
+const productionBytes = bytes(JSON.stringify(production));
+productionDescriptor.sha256 = (await productionBytes.identify()).sha256;
+const reserved = new Set(["mimetype", "manifest.json", prior.scorePath]);
+const trailing = prior.memberPaths.filter(path => !reserved.has(path))
+  .map(path => [path, path === productionDescriptor.path ? productionBytes : prior.readMember(path)]);
+const snapshotIdentity = await prior.original.identify();
+const snapshotPath = "history/pre-edit.ostfp";
+draftManifest.history = [{ id: "pre-edit", path: snapshotPath, kind: "project",
+  formatVersion: "2.0.0-draft.1", ...snapshotIdentity }];
+trailing.push([snapshotPath, prior.original]);
+const invalidProvenance = writeStoredOstfp(prior.scorePath, prior.readMember("mimetype"), bytes(JSON.stringify(draftManifest)),
+  prior.score.original, trailing, limits);
+
+const directory = await mkdtemp(join(tmpdir(), "ostf-installed-cli-"));
+const source = join(directory, "source.ostfp");
+const output = join(directory, "original.xml");
+const draft = join(directory, "draft.ostfp");
+const restored = join(directory, "restored.ostfp");
+const blocked = join(directory, "reproducibility.ostfp");
+const invalidRender = join(directory, "invalid-render.ostfp");
+try {
+  await writeFile(source, archive.copyBytes());
+  await writeFile(blocked, await readFile(new URL("../reference/ostf-5.4.0/examples/09-reproducibility.ostfp", import.meta.url)));
+  await writeFile(invalidRender, invalidProvenance.copyBytes());
+  const targets = [["npm", process.execPath, name => [join(packageDirectory, metadata.bin[name])]]];
+  if (python) {
+    targets.push(["Python", resolve(python), name => [
+      "-I", "-c",
+      "import importlib.metadata as m, sys; entry = next(e for e in m.distribution('ostf-sdk-development').entry_points if e.group == 'console_scripts' and e.name == sys.argv[1]); sys.exit(entry.load()(sys.argv[2:]))",
+      name,
+    ]]);
+  }
+  for (const [label, executable, launcher] of targets) {
+    const run = (name, ...args) => spawnSync(executable, [...launcher(name), ...args], {
+      cwd: directory, encoding: "utf8", timeout: 30000,
+    });
+    const validated = run("ostf-validate", source);
+    assert.equal(validated.status, 0, validated.error?.message ?? validated.stderr);
+    assert.deepEqual(JSON.parse(validated.stdout), { reportVersion: 1, stage: "interchange", diagnostics: [], error: null });
+    const converted = run("ostf-convert", "extract-original", source, "import", output);
+    assert.equal(converted.status, 0, converted.error?.message ?? converted.stderr);
+    assert.deepEqual(JSON.parse(converted.stdout).identity, identity);
+    assert.deepEqual(new Uint8Array(await readFile(output)), original.copyBytes());
+    const occupied = run("ostf-convert", "extract-original", source, "import", output);
+    assert.equal(occupied.status, 1, occupied.error?.message ?? occupied.stderr);
+    assert.match(occupied.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(new Uint8Array(await readFile(output)), original.copyBytes());
+    await unlink(output);
+    const plan = run("ostf-convert", "plan-migration", source);
+    assert.equal(plan.status, 0, plan.error?.message ?? plan.stderr);
+    assert.deepEqual(JSON.parse(plan.stdout).sourceIdentity, sourceIdentity);
+    const refused = run("ostf-convert", "migrate-draft", blocked, draft);
+    assert.equal(refused.status, 1, refused.error?.message ?? refused.stderr);
+    assert.deepEqual(JSON.parse(refused.stdout).blockers, [
+      { code: "draft-evidence-reissue-required", path: "reproducibility.json" },
+    ]);
+    await assert.rejects(readFile(draft), { code: "ENOENT" });
+    const staged = run("ostf-convert", "migrate-draft", source, draft);
+    assert.equal(staged.status, 0, staged.error?.message ?? staged.stderr);
+    assert.deepEqual(JSON.parse(staged.stdout).identity, await bytes(await readFile(draft)).identify());
+    const absent = run("ostf-convert", "verify-render-migrations", draft);
+    assert.equal(absent.status, 1, absent.error?.message ?? absent.stderr);
+    assert.deepEqual(JSON.parse(absent.stdout), { reportVersion: 1, operation: "verify-render-migrations",
+      status: "absent", verified: [], diagnostics: [] });
+    const invalid = run("ostf-convert", "verify-render-migrations", invalidRender);
+    assert.equal(invalid.status, 1, invalid.error?.message ?? invalid.stderr);
+    const audit = JSON.parse(invalid.stdout);
+    assert.equal(audit.status, "invalid");
+    assert.deepEqual(audit.verified, []);
+    assert.deepEqual(audit.diagnostics.map(({ code, documentPath, pointer }) => [code, documentPath, pointer]), [
+      ["SDK.INVALID_MANIFEST", productionDescriptor.path, `/audioModel/renders/0/extensions/${migrationNamespace}/data/sourceHistoryId`],
+    ]);
+    assert.deepEqual(new Uint8Array(await readFile(invalidRender)), invalidProvenance.copyBytes());
+    const trace = run("ostf-convert", "trace-render", invalidRender, production.audioModel.renders[0].id);
+    assert.equal(trace.status, 1, trace.error?.message ?? trace.stderr);
+    const traced = JSON.parse(trace.stdout);
+    assert.equal(traced.status, "incomplete");
+    assert.deepEqual(traced.hops, []);
+    assert.equal(traced.diagnostic.pointer, audit.diagnostics[0].pointer);
+    const unlinked = run("ostf-convert", "restore-snapshot", invalidRender, "missing-history", output);
+    assert.equal(unlinked.status, 1);
+    assert.match(unlinked.stderr, /SDK\.UNRESOLVED_RESOURCE/u);
+    await assert.rejects(readFile(output), { code: "ENOENT" });
+    const snapshot = run("ostf-convert", "restore-snapshot", invalidRender, "pre-edit", output);
+    assert.equal(snapshot.status, 0, snapshot.error?.message ?? snapshot.stderr);
+    assert.deepEqual(JSON.parse(snapshot.stdout), { reportVersion: 1, operation: "restore-snapshot", historyId: "pre-edit",
+      identity: snapshotIdentity });
+    assert.deepEqual(new Uint8Array(await readFile(output)), prior.original.copyBytes());
+    const occupiedSnapshot = run("ostf-convert", "restore-snapshot", invalidRender, "pre-edit", output);
+    assert.equal(occupiedSnapshot.status, 1);
+    assert.match(occupiedSnapshot.stderr, /CLI\.OUTPUT_EXISTS/u);
+    await unlink(output);
+    const wrongVersion = run("ostf-convert", "verify-render-migrations", source);
+    assert.equal(wrongVersion.status, 1, wrongVersion.error?.message ?? wrongVersion.stderr);
+    const wrongVersionAudit = JSON.parse(wrongVersion.stdout);
+    assert.equal(wrongVersionAudit.status, "invalid");
+    assert.equal(wrongVersionAudit.diagnostics.length, 1);
+    assert.equal(wrongVersionAudit.diagnostics[0].code, "SDK.UNSUPPORTED_FORMAT");
+    assert.equal(wrongVersionAudit.diagnostics[0].documentPath, null);
+    const restore = run("ostf-convert", "restore-source", draft, restored);
+    assert.equal(restore.status, 0, restore.error?.message ?? restore.stderr);
+    assert.deepEqual(JSON.parse(restore.stdout), { reportVersion: 1, operation: "restore-source", historyId: "source",
+      identity: sourceIdentity });
+    assert.deepEqual(new Uint8Array(await readFile(restored)), archive.copyBytes());
+    const occupiedRestore = run("ostf-convert", "restore-source", draft, restored);
+    assert.equal(occupiedRestore.status, 1);
+    assert.match(occupiedRestore.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(new Uint8Array(await readFile(restored)), archive.copyBytes());
+    await unlink(restored);
+    await unlink(draft);
+    console.log(`${label}: Validator, extraction, migration, Render audit, restoration and non-overwrite verified`);
+  }
+} finally {
+  for (const item of [output, source, draft, restored, blocked, invalidRender]) {
+    await unlink(item).catch(error => { if (error.code !== "ENOENT") throw error; });
+  }
+  await rmdir(directory);
+}

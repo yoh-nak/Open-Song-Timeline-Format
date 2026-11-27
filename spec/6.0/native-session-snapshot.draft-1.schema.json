@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF prepared draft Distributed Session snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "profileVersion", "recordType", "sessionId", "authorityParticipantId", "performancePlanId", "visitId", "documentId", "revisionId", "score", "sessionStatus", "stateRevision"],
+  "properties": {
+    "profile": {"const": "OSTF-Draft-Distributed-Session"},
+    "profileVersion": {"const": "0.1.0-draft.1"},
+    "recordType": {"const": "snapshot"},
+    "sessionId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "authorityParticipantId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "performancePlanId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "visitId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "documentId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "revisionId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "score": {"$ref": "native-evidence.draft-1.schema.json#/$defs/identity"},
+    "sessionStatus": {"const": "prepared"},
+    "stateRevision": {"const": 0},
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["participantId", "kind", "assignedTrackIds"],
+        "properties": {
+          "participantId": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+          "kind": {"enum": ["human", "softwareAgent", "physicalRobot"]},
+          "assignedTrackIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"}
+          }
+        }
+      }
+    }
+  }
+}

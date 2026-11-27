@@ -1,0 +1,2344 @@
+"""Authored tests for later execution; no run is claimed in this starter."""
+
+from base64 import b64decode, b64encode
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from io import BytesIO, StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+import struct
+import sys
+import unittest
+from zipfile import ZIP_STORED, ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from ostf_sdk import (
+    inspect_efficient_fragment_request, inspect_efficient_fragment_response, reconstruct_efficient_blob_recipe, resolve_efficient_fragment,
+    ByteSequence, LiteCollapseError, LiteConversionLocations, OstfpLimits, SdkError,
+    convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, identify_bytes, assemble_efficient_blob, restore_efficient_blob_chunk, inspect_efficient_blob_request, inspect_efficient_blob_chunk, inspect_efficient_inventory_response, project_core_to_lite,
+)
+from ostf_sdk import (
+    inspect_core_migration_source, inspect_native_core_draft, inspect_ostfp_migration_source,
+    inspect_ostfp, migrate_core_to_native_draft, migrate_ostfp_to_native_draft,
+    author_migrated_generation_context, author_migrated_generation_request, extract_ostfp_migration_evidence,
+    author_migrated_reproducibility_subject, restore_draft_migration_source,
+    inspect_migrated_generation_lineage,
+    plan_ostfp_generation_reissue, project_draft_core_to_baseline,
+    project_draft_ostfp_to_baseline, verify_baseline_audio_render_projection,
+    preview_ostfp_score_title_edit, replace_ostfp_score_title,
+    validate_core_resource_structure, validate_ostfp_core_resource_structure, validate_ostfp_resource_structure,
+    extract_ostfp_interchange_original, validate_core_interchange, validate_ostfp, validate_ostfp_manifest_asset_structure,
+    validate_ostfp_manifest_structure, validate_baseline_active_generation_context,
+)
+from ostf_sdk import (
+    SqliteEfficientCheckpointStorage, initialize_draft_adoption, adopt_draft_generation_candidate,
+    adopt_draft_render_replacement_candidate, read_draft_adoption,
+    DraftGenerationArtifacts, author_draft_generation_candidate, author_draft_evidence, author_draft_generation_request, author_draft_generation_outcome,
+    DraftCandidateReportReissueError,
+    verify_draft_generation_request, verify_draft_generation_outcome, verify_draft_generation_package_scope,
+    verify_draft_evidence,
+)
+from ostf_sdk._zip import _write_stored_ostfp
+from ostf_sdk import validate_core_special_track_references
+from ostf_sdk import author_draft_session_snapshot, verify_draft_session_snapshot, verify_draft_session_lifecycle
+from ostf_sdk import inspect_baseline_session_state_event, project_draft_session_lifecycle_to_baseline, verify_baseline_session_state_history
+from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
+from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
+from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
+from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
+from ostf_sdk.convert_cli import main as convert_main
+
+VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-cases.json").read_text(encoding="utf-8"))
+
+
+class ByteContractTests(unittest.TestCase):
+    def test_core_resource_structure_preserves_bytes_and_reports_pointers(self):
+        fixture = Path(__file__).resolve().parents[2] / "fixtures" / "lite-collapse-cases.json"
+        core = json.loads(fixture.read_text(encoding="utf-8"))["core"]
+        valid = {"id": "audio:1", "kind": "audio", "uri": "local.wav", "name": "", "sha256": "a" * 64}
+        invalid = {**valid, "id": "bad\n", "a/b~": True, "byteLength": 3, "mediaType": "audio/wav"}
+        source = json.dumps({**core, "resources": [valid, invalid, {}]}).encode()
+        result = validate_core_resource_structure(source, 100000)
+        self.assertEqual(result.core.original.copy_bytes(), source)
+        self.assertEqual([(item.pointer, item.keyword) for item in result.diagnostics], [
+            ("/resources/1/a~1b~0", "additionalProperties"),
+            ("/resources/1/byteLength", "additionalProperties"),
+            ("/resources/1/mediaType", "additionalProperties"),
+            ("/resources/1/id", "pattern"),
+            *((f"/resources/2/{key}", "required") for key in ("id", "kind", "uri")),
+        ])
+        clean = json.dumps({**core, "resources": [valid]}).encode()
+        self.assertEqual(validate_core_resource_structure(clean, 100000).diagnostics, ())
+
+    def test_ostfp_resource_structure_locates_score_member_and_preserves_archive(self):
+        fixture = Path(__file__).resolve().parents[2] / "fixtures" / "lite-collapse-cases.json"
+        core = json.loads(fixture.read_text(encoding="utf-8"))["core"]
+        limits = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=10)
+        score = ByteSequence.capture(json.dumps({**core, "resources": [
+            {"id": "source", "kind": "other", "uri": "source.bin", "byteLength": 1},
+        ]}).encode(), limits.max_expanded_bytes)
+        path = "music/main.ostf"
+        manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "resource-check",
+                    "title": "Resource check", "score": {"path": path, "format": "OSTF", "version": "5.4.0",
+                                                       "sha256": score.identify().sha256},
+                    "assets": [], "documents": [], "bindings": []}
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
+        source = _write_stored_ostfp(path, mime, manifest_bytes, score, [], limits).copy_bytes()
+        report = validate_ostfp_core_resource_structure(source, limits)
+        self.assertEqual(report.project.original.copy_bytes(), source)
+        self.assertEqual(report.project.score.original.copy_bytes(), score.copy_bytes())
+        self.assertEqual([(item.member_path, item.pointer, item.keyword) for item in report.diagnostics],
+                         [(path, "/resources/0/byteLength", "additionalProperties")])
+        self.assertEqual(validate_ostfp_manifest_asset_structure(source, limits).diagnostics, ())
+        self.assertEqual(validate_ostfp_manifest_structure(source, limits).diagnostics, ())
+        manifest.update(
+            title="", metadata=[],
+            documents=[{"id": "session", "role": "productionSession", "path": "production.json",
+                        "family": "OSTF-Production-Session", "version": "0.6.0", "required": "yes"},
+                       *({"id": name, "role": "generation", "path": f"{name}.json",
+                          "family": "OSTF-Generative-Music", "version": "1.0.0", "sha256": "a" * 64}
+                         for name in ("generation-a", "generation-b"))],
+            assets=[{"id": "bad", "path": "a/../b", "purpose": "other", "sha256": "a" * 64,
+                     "mediaType": "x", "sizeBytes": -1, "extra/key": True}],
+            bindings=[{"documentPath": path, "resourceId": "source", "resourceKind": "foreign"},
+                      {"documentPath": "dsp.json", "resourceId": "graph", "resourceKind": "dspResource", "assetId": "bad"}],
+            externalAssets=[{"id": "external", "uri": "http://example.invalid", "purpose": "other",
+                             "onMissing": "fail", "authorizationRequired": False}],
+        )
+        malformed = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        invalid_archive = _write_stored_ostfp(path, mime, malformed, score, [], limits).copy_bytes()
+        findings = validate_ostfp_manifest_asset_structure(invalid_archive, limits)
+        self.assertEqual(findings.original.copy_bytes(), invalid_archive)
+        self.assertEqual(findings.manifest.copy_bytes(), malformed.copy_bytes())
+        self.assertEqual([(item.member_path, item.pointer, item.keyword) for item in findings.diagnostics], [
+            ("manifest.json", pointer, keyword) for pointer, keyword in [
+                ("/assets/0/extra~1key", "additionalProperties"), ("/assets/0/path", "pattern"),
+                ("/assets/0/mediaType", "minLength"), ("/assets/0/sizeBytes", "minimum"),
+                ("/bindings/0/assetId", "required"), ("/bindings/0/resourceKind", "enum"),
+                ("/externalAssets/0/uri", "pattern"), ("/externalAssets/0/authorizationRequired", "const"),
+            ]
+        ])
+        report_all = validate_ostfp_manifest_structure(invalid_archive, limits)
+        self.assertEqual([(row.pointer, row.keyword) for row in report_all.diagnostics], [
+            ("/metadata", "type"), ("/title", "minLength"), ("/documents/0/sha256", "required"),
+            ("/documents/0/required", "type"), ("/documents/0/version", "const"),
+            ("/documents/1/version", "const"), ("/documents/2/role", "maxContains"),
+            ("/documents/2/version", "const"), ("/bindings/1/resourceKind", "contains"),
+            *((row.pointer, row.keyword) for row in findings.diagnostics),
+        ])
+        manifest_stage = validate_ostfp(invalid_archive, limits)
+        self.assertEqual(manifest_stage.stage, "manifest")
+        self.assertIsNone(manifest_stage.project)
+        self.assertEqual(manifest_stage.diagnostics, report_all.diagnostics)
+        resources = validate_ostfp(source, limits)
+        self.assertEqual(resources.stage, "resources")
+        self.assertIsNone(resources.error)
+        self.assertEqual(resources.diagnostics, report.diagnostics)
+        changed = json.loads(manifest_bytes.copy_bytes())
+        changed["score"]["sha256"] = "0" * 64
+        changed_bytes = ByteSequence.capture(json.dumps(changed).encode(), limits.max_expanded_bytes)
+        bad_digest = _write_stored_ostfp(path, mime, changed_bytes, score, [], limits).copy_bytes()
+        members = validate_ostfp(bad_digest, limits)
+        self.assertEqual(members.stage, "members")
+        self.assertEqual(members.error.code, "SDK.INVALID_MANIFEST")
+        self.assertEqual(members.original.copy_bytes(), bad_digest)
+        archive = validate_ostfp(b"\x01\x02", limits)
+        self.assertEqual(archive.stage, "zip")
+        self.assertEqual(archive.error.code, "SDK.INVALID_PACKAGE_HEADER")
+        take_score = ByteSequence.capture(json.dumps({**core, "takeGroups": [{
+            "id": "group", "trackId": "missing-track", "startTick": 0, "durationTicks": 1,
+            "activeCompId": None, "takes": [], "comps": [],
+        }]}).encode(), limits.max_expanded_bytes)
+        changed["score"]["sha256"] = take_score.identify().sha256
+        changed_bytes = ByteSequence.capture(json.dumps(changed).encode(), limits.max_expanded_bytes)
+        take_source = _write_stored_ostfp(path, mime, changed_bytes, take_score, [], limits).copy_bytes()
+        takes = validate_ostfp(take_source, limits)
+        self.assertEqual(takes.stage, "take-groups")
+        self.assertIsNone(takes.error)
+        self.assertTrue(any(item.member_path == path and item.pointer == "/takeGroups/0/trackId"
+                            and item.keyword == "unresolved-track" for item in takes.diagnostics))
+        asset = ByteSequence.capture(b"fixture source", limits.max_expanded_bytes)
+        identity = asset.identify()
+        value = {**core, "resources": [{"id": "source", "kind": "other", "uri": "source.xml", "sha256": identity.sha256}],
+                 "interchange": {"profileVersion": "1.0.0", "id": "interchange", "sources": [{
+                     "id": "import", "resourceId": "source", "format": "musicxml", "sha256": identity.sha256,
+                     "mediaType": "application/xml", "importMethod": "attached", "originalPreserved": True,
+                 }], "bindings": [], "fragments": [], "conversions": []}}
+        interchange_score = ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+        self.assertEqual(validate_core_interchange(interchange_score.copy_bytes(), limits.max_expanded_bytes)
+                         .required_resource_ids, ("source",))
+        changed["score"]["sha256"] = interchange_score.identify().sha256
+
+        def make(members):
+            descriptor = ByteSequence.capture(json.dumps(changed).encode(), limits.max_expanded_bytes)
+            return _write_stored_ostfp(path, mime, descriptor, interchange_score, members, limits).copy_bytes()
+
+        unbound = validate_ostfp(make([]), limits)
+        self.assertEqual(unbound.stage, "interchange")
+        self.assertEqual(unbound.error.code, "SDK.UNRESOLVED_RESOURCE")
+        changed["assets"].append({"id": "original", "path": "source.xml", "purpose": "scoreAttachment",
+                                  "sha256": identity.sha256, "sizeBytes": identity.byte_length, "mediaType": "application/xml"})
+        changed["bindings"].append({"documentPath": path, "resourceId": "source", "resourceKind": "coreResource",
+                                    "assetId": "original"})
+        bound = validate_ostfp(make([("source.xml", asset)]), limits)
+        self.assertEqual(bound.stage, "interchange")
+        self.assertIsNone(bound.error)
+        self.assertEqual(bound.project.resolve_resource(path, "coreResource", "source").copy_bytes(), asset.copy_bytes())
+        extracted = extract_ostfp_interchange_original(bound.original.copy_bytes(), limits, "import")
+        self.assertEqual(extracted.identity, identity)
+        self.assertEqual(extracted.output.copy_bytes(), asset.copy_bytes())
+        with TemporaryDirectory() as directory:
+            source_path = Path(directory) / "source.ostfp"
+            output_path = Path(directory) / "original.xml"
+            source_path.write_bytes(bound.original.copy_bytes())
+            args = ["extract-original", str(source_path), "import", str(output_path)]
+            with redirect_stdout(StringIO()) as report:
+                self.assertEqual(convert_main(args), 0)
+            self.assertEqual(json.loads(report.getvalue())["identity"], identity.as_dict())
+            self.assertEqual(output_path.read_bytes(), asset.copy_bytes())
+            output_path.write_bytes(b"existing")
+            with redirect_stderr(StringIO()) as error:
+                self.assertEqual(convert_main(args), 1)
+            self.assertIn("CLI.OUTPUT_EXISTS", error.getvalue())
+            self.assertEqual(output_path.read_bytes(), b"existing")
+        with self.assertRaises(SdkError) as unknown_original:
+            extract_ostfp_interchange_original(bound.original.copy_bytes(), limits, "unknown")
+        self.assertEqual(unknown_original.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        target = {"domain": "core", "type": "track", "id": core["tracks"][0]["id"]}
+        link = {"id": "link", "sourceId": "import", "locator": {"kind": "byteRange", "value": "0:0"},
+                "status": "mapped", "targets": [target]}
+        value["interchange"]["bindings"].append(link)
+
+        def check_interchange():
+            return validate_core_interchange(json.dumps(value).encode(), limits.max_expanded_bytes)
+
+        def check_packaged_locator():
+            nonlocal interchange_score
+            interchange_score = ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+            changed["score"]["sha256"] = interchange_score.identify().sha256
+            return validate_ostfp(make([("source.xml", asset)]), limits)
+
+        with self.assertRaises(SdkError):
+            check_interchange()
+        link["locator"]["value"] = f"1:{identity.byte_length}"
+        self.assertEqual(check_packaged_locator().error.code, "SDK.INVALID_STRUCTURE")
+        link["status"] = "stale"
+        self.assertIsNone(check_packaged_locator().error)
+        link["status"] = "mapped"
+        link["locator"]["value"] = f"1:{identity.byte_length - 1}"
+        self.assertIsNone(check_packaged_locator().error)
+        self.assertEqual(check_interchange().deferred_targets, ())
+        target["ownerId"] = "wrong-owner"
+        with self.assertRaises(SdkError) as wrong_owner:
+            check_interchange()
+        self.assertEqual(wrong_owner.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        link["status"] = "stale"
+        self.assertEqual(check_interchange().deferred_targets, ())
+        link["status"] = "estimated"
+        link["targets"] = [{"domain": "production", "type": "channel", "id": "unavailable"}]
+        self.assertEqual(check_interchange().deferred_targets, ("/interchange/bindings/0/targets/0",))
+        interchange_score = ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+        changed["score"]["sha256"] = interchange_score.identify().sha256
+        missing_target = validate_ostfp(make([("source.xml", asset)]), limits)
+        self.assertEqual(missing_target.stage, "interchange")
+        self.assertEqual(missing_target.error.code, "SDK.UNRESOLVED_RESOURCE")
+        value["interchange"]["bindings"].clear()
+        fragment = ByteSequence.capture(b"<opaque/>", limits.max_expanded_bytes)
+        fragment_identity = fragment.identify()
+        value["interchange"]["sources"][0]["originalPreserved"] = False
+        value["resources"].append({"id": "fragment", "kind": "other", "uri": "fragment.xml",
+                                   "sha256": fragment_identity.sha256})
+        value["interchange"]["fragments"].append({
+            "id": "extract", "sourceId": "import", "resourceId": "fragment", "sha256": fragment_identity.sha256,
+            "mediaType": "application/xml", "reinsertion": "never", "status": "stale", "reason": "Preserve unparsed bytes",
+        })
+        interchange_score = ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+        changed["score"]["sha256"] = interchange_score.identify().sha256
+        self.assertEqual(validate_core_interchange(interchange_score.copy_bytes(), limits.max_expanded_bytes)
+                         .required_resource_ids, ("fragment",))
+        changed["assets"] = []
+        changed["bindings"] = []
+        missing_fragment = validate_ostfp(make([]), limits)
+        self.assertIn("fragment in music/main.ostf", missing_fragment.error.message)
+        changed["assets"].append({"id": "opaque", "path": "fragment.xml", "purpose": "scoreAttachment",
+                                  "sha256": fragment_identity.sha256, "sizeBytes": fragment_identity.byte_length,
+                                  "mediaType": "application/xml"})
+        changed["bindings"].append({"documentPath": path, "resourceId": "fragment", "resourceKind": "coreResource",
+                                    "assetId": "opaque"})
+        fragments = [("fragment.xml", fragment)]
+        retained = validate_ostfp(make(fragments), limits)
+        self.assertIsNone(retained.error)
+        self.assertEqual(retained.project.resolve_resource(path, "coreResource", "fragment").copy_bytes(),
+                         fragment.copy_bytes())
+        value["interchange"]["fragments"][0]["sha256"] = "0" * 64
+        interchange_score = ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+        changed["score"]["sha256"] = interchange_score.identify().sha256
+        mismatch = validate_ostfp(make(fragments), limits)
+        self.assertEqual(mismatch.stage, "interchange")
+        self.assertEqual(mismatch.error.code, "SDK.STALE_ARTIFACT")
+        value["interchange"]["fragments"][0]["sha256"] = fragment_identity.sha256
+        decision = {"code": "mapped", "feature": "notes", "disposition": "mapped", "severity": "info",
+                    "message": "Authored case"}
+        conversion = {"id": "conversion", "direction": "export", "sourceIds": ["import"], "targetFormat": "musicxml",
+                      "status": "complete", "fidelity": "semanticSubset", "implementation": "Manual fixture",
+                      "outputResourceId": "source", "featureScope": ["notes"], "decisions": [decision]}
+        value["interchange"]["conversions"].append(conversion)
+        self.assertEqual(check_interchange().required_resource_ids, ("fragment", "source"))
+        interchange_score = ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+        changed["score"]["sha256"] = interchange_score.identify().sha256
+        missing_output = validate_ostfp(make(fragments), limits)
+        self.assertEqual(missing_output.error.code, "SDK.UNRESOLVED_RESOURCE")
+        self.assertIn("binding for source", missing_output.error.message)
+        conversion["featureScope"].append("lyrics")
+        with self.assertRaises(SdkError) as lost_scope:
+            check_interchange()
+        self.assertEqual(lost_scope.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        conversion["featureScope"].pop()
+        decision["sourceId"] = "unknown-source"
+        with self.assertRaises(SdkError) as missing_decision_source:
+            check_interchange()
+        self.assertEqual(missing_decision_source.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        del decision["sourceId"]
+        decision["targets"] = [{"domain": "core", "type": "track", "id": "missing-track"}]
+        with self.assertRaises(SdkError) as missing_loss_target:
+            check_interchange()
+        self.assertEqual(missing_loss_target.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        decision["disposition"] = "omitted"
+        self.assertEqual(check_interchange().required_resource_ids, ("fragment", "source"))
+        value["interchange"]["sources"][0]["originalPreserved"] = True
+        conversion["fidelity"] = "byteIdentical"
+        self.assertEqual(check_interchange().required_resource_ids, ("fragment", "source"))
+        conversion["outputResourceId"] = "fragment"
+        with self.assertRaises(SdkError) as stale_output:
+            check_interchange()
+        self.assertEqual(stale_output.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
+    def test_title_edit_rebinds_manifest_and_companions(self):
+        root = Path(__file__).resolve().parents[3]
+        fixed = (root / "reference" / "ostf-5.4.0" / "examples" / "04-portable-dsp.ostfp").read_bytes()
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        title = "Rebound Score"
+        self.assertEqual(preview_ostfp_score_title_edit(fixed, title, limits).review_paths, ("example.json",))
+        baseline = inspect_ostfp(fixed, limits)
+        manifest = json.loads(baseline.read_member("manifest.json").copy_bytes())
+        manifest["documents"] = [item for item in manifest["documents"] if item["path"] != "example.json"]
+        members = [(item["path"], baseline.read_member(item["path"]))
+                   for item in manifest["documents"] + manifest["assets"]]
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        source = _write_stored_ostfp(baseline.score_path, baseline.read_member("mimetype"), manifest_bytes,
+                                     baseline.score.original, members, limits).copy_bytes()
+        preview = preview_ostfp_score_title_edit(source, title, limits)
+        self.assertEqual(preview.review_paths, ())
+        self.assertTrue(any(binding.kind == "production-digest" for binding in preview.affected_bindings))
+        output = replace_ostfp_score_title(source, preview.package_identity, title, limits)
+        self.assertEqual(output.byte_length, preview.stored_zip32_byte_length)
+        project = inspect_ostfp(output.copy_bytes(), limits)
+        for binding in preview.affected_bindings:
+            value = json.loads(project.read_member(binding.document_path).copy_bytes())
+            for key in binding.pointer[1:].split("/"):
+                value = value[int(key)] if isinstance(value, list) else value[key]
+            self.assertNotEqual(value, binding.current_sha256)
+            self.assertEqual(value, binding.resulting_sha256)
+            self.assertEqual(value, project.read_member(binding.target_path).identify().sha256)
+        for asset in manifest["assets"]:
+            path = asset["path"]
+            self.assertEqual(project.read_member(path).copy_bytes(), baseline.read_member(path).copy_bytes())
+
+    def test_ostfp_resource_structure_checks_portable_dsp(self):
+        self._check_companion_resource_structure("dsp", "04-portable-dsp")
+
+    def test_ostfp_resource_structure_checks_musical_expression(self):
+        self._check_companion_resource_structure("expression", "03-musical-expression")
+
+    def test_ostfp_resource_structure_checks_reproducibility(self):
+        self._check_companion_resource_structure("reproducibility", "09-reproducibility")
+
+    def test_ostfp_resource_structure_checks_generation(self):
+        self._check_companion_resource_structure("generation", "10-generative-portable-project")
+
+    def _check_companion_resource_structure(self, role, example):
+        root = Path(__file__).resolve().parents[3]
+        fixed = (root / "reference" / "ostf-5.4.0" / "examples" / f"{example}.ostfp").read_bytes()
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        clean = validate_ostfp_resource_structure(fixed, limits)
+        self.assertEqual(clean.diagnostics, ())
+        project = clean.project
+
+        def wrap(value):
+            return ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        descriptor = next(item for item in manifest["documents"] if item["role"] == role)
+        path = descriptor["path"]
+        document = json.loads(project.read_member(path).copy_bytes())
+        if role == "expression":
+            document["resources"].append({"id": "mapping", "kind": "mapping", "sha256": "a" * 64,
+                                          "uri": "mapping.json", "byteLength": 2, "mediaType": "application/json"})
+        requires_description_text = role in ("reproducibility", "generation")
+        document["resources"][0].update(name="undeclared", description="" if requires_description_text else False)
+        nested = []
+        if requires_description_text:
+            document["resources"][0]["extensions"] = {
+                "bad/key~": {"version": "", "data": []},
+                "org.example": {"version": "1", "data": {"unknown": ["preserve"]}},
+            }
+            nested.extend([("extensions/bad~1key~0", "propertyNames"), ("extensions/bad~1key~0/version", "minLength"),
+                           ("extensions/bad~1key~0/data", "type")])
+        if role == "reproducibility":
+            document["resources"][0]["decodedAudio"] = {
+                "sampleRateHz": 768001, "audioChannels": True, "frameCount": 0, "decoderDescription": "test",
+            }
+            nested.extend([("decodedAudio/sampleConvention", "required"), ("decodedAudio/sampleRateHz", "maximum"),
+                           ("decodedAudio/frameCount", "minimum"), ("decodedAudio/audioChannels", "enum")])
+        member = wrap(document)
+        descriptor["sha256"] = member.identify().sha256
+        members = [(item["path"], member if item["path"] == path else project.read_member(item["path"]))
+                   for item in manifest["documents"] + manifest["assets"]]
+        source = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), wrap(manifest),
+                                    project.score.original, members, limits).copy_bytes()
+        result = validate_ostfp_resource_structure(source, limits)
+        self.assertEqual(result.project.original.copy_bytes(), source)
+        self.assertEqual([(row.member_path, row.pointer, row.keyword) for row in result.diagnostics], [
+            (path, "/resources/0/name", "additionalProperties"),
+            (path, "/resources/0/description", "minLength" if requires_description_text else "type"),
+            *((path, f"/resources/0/{field}", keyword) for field, keyword in nested),
+        ])
+
+    def test_staged_ostfp_rejects_stale_expression_and_dsp_dependencies(self):
+        root = Path(__file__).resolve().parents[3]
+        fixed = root / "reference" / "ostf-5.4.0" / "examples" / "10-generative-portable-project.ostfp"
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        clean = validate_ostfp(fixed.read_bytes(), limits)
+        self.assertEqual(clean.stage, "generation-context")
+        self.assertEqual(clean.diagnostics, ())
+        self.assertIsNone(clean.error)
+        project = clean.project
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        expression = next(row for row in manifest["documents"] if row["role"] == "expression")
+        generation = next(row for row in manifest["documents"] if row["role"] == "generation")
+        path = expression["path"]
+        changed = ByteSequence.capture(project.read_member(path).copy_bytes() + b"\n", limits.max_expanded_bytes)
+        expression["sha256"] = changed.identify().sha256
+        members = [(row["path"], changed if row["path"] == path else project.read_member(row["path"]))
+                   for row in manifest["documents"] + manifest["assets"]]
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        derivative = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest_bytes,
+                                        project.score.original, members, limits).copy_bytes()
+        report = validate_ostfp(derivative, limits)
+        self.assertEqual(report.stage, "generation-context")
+        self.assertEqual([(row.member_path, row.pointer, row.keyword) for row in report.diagnostics],
+                         [(generation["path"], "/contexts/0/projectResourceId", "SDK.STALE_ARTIFACT")])
+        self.assertEqual(report.original.copy_bytes(), derivative)
+
+        dsp = next(row for row in manifest["documents"] if row["role"] == "dsp")
+        asset = next(row for row in manifest["assets"] if row["id"] == "package-two-tap-coefficients")
+        first, second = struct.unpack("<dd", project.read_member(asset["path"]).copy_bytes())
+        edited_asset = ByteSequence.capture(struct.pack("<dd", first + 0.25, second), limits.max_expanded_bytes)
+        asset["sha256"] = edited_asset.identify().sha256
+        dsp_document = json.loads(project.read_member(dsp["path"]).copy_bytes())
+        resource = next(row for row in dsp_document["resources"] if row["id"] == "two-tap-coefficients")
+        resource["sha256"] = asset["sha256"]
+        edited_dsp = ByteSequence.capture(json.dumps(dsp_document).encode(), limits.max_expanded_bytes)
+        dsp["sha256"] = edited_dsp.identify().sha256
+        expression["sha256"] = project.read_member(path).identify().sha256
+        replacements = {asset["path"]: edited_asset, dsp["path"]: edited_dsp}
+        dsp_members = [(row["path"], replacements.get(row["path"]) or project.read_member(row["path"]))
+                       for row in manifest["documents"] + manifest["assets"]]
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        dsp_derivative = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest_bytes,
+                                            project.score.original, dsp_members, limits).copy_bytes()
+        dsp_report = validate_ostfp(dsp_derivative, limits)
+        self.assertEqual(dsp_report.stage, "generation-context")
+        self.assertEqual(dsp_report.diagnostics, report.diagnostics)
+        self.assertEqual(dsp_report.original.copy_bytes(), dsp_derivative)
+        current = dsp_report.project.resolve_resource(dsp["path"], "dspResource", "two-tap-coefficients")
+        self.assertEqual(current.copy_bytes(), edited_asset.copy_bytes())
+        snapshot = inspect_ostfp(project.read_member("contexts/base.ostfp").copy_bytes(), limits)
+        previous = snapshot.resolve_resource(dsp["path"], "dspResource", "two-tap-coefficients")
+        self.assertNotEqual(previous.copy_bytes(), edited_asset.copy_bytes())
+
+        with_external = json.loads(project.read_member("manifest.json").copy_bytes())
+        with_external["externalAssets"] = [{
+            "id": "remote-history", "uri": "https://example.invalid/history.json",
+            "purpose": "other", "onMissing": "warn", "authorizationRequired": True,
+        }]
+
+        def repack_parent():
+            descriptors = with_external["documents"] + with_external["assets"]
+            members = [(row["path"], project.read_member(row["path"])) for row in descriptors]
+            manifest_bytes = ByteSequence.capture(json.dumps(with_external).encode(), limits.max_expanded_bytes)
+            return _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest_bytes,
+                                       project.score.original, members, limits).copy_bytes()
+
+        parent = validate_ostfp(repack_parent(), limits)
+        self.assertEqual(parent.stage, "generation-context")
+        self.assertIsNone(parent.error)
+        self.assertEqual(parent.diagnostics, ())
+        self.assertEqual(parent.project.unresolved_external_asset_ids, ("remote-history",))
+        with_external["bindings"] = [row for row in with_external["bindings"]
+                                     if row["resourceId"] != "two-tap-coefficients"]
+        missing = validate_baseline_active_generation_context(repack_parent(), limits, limits)
+        self.assertEqual(missing.diagnostics[0].code, "SDK.UNRESOLVED_RESOURCE")
+
+        nested_manifest = json.loads(snapshot.read_member("manifest.json").copy_bytes())
+        nested_manifest["externalAssets"] = with_external["externalAssets"]
+        nested_members = [(row["path"], snapshot.read_member(row["path"]))
+                          for row in nested_manifest["documents"] + nested_manifest["assets"]]
+        nested_manifest_bytes = ByteSequence.capture(json.dumps(nested_manifest).encode(), limits.max_expanded_bytes)
+        nested_bytes = _write_stored_ostfp(snapshot.score_path, snapshot.read_member("mimetype"), nested_manifest_bytes,
+                                          snapshot.score.original, nested_members, limits)
+        parent_manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        snapshot_asset = next(row for row in parent_manifest["assets"] if row["path"] == "contexts/base.ostfp")
+        gen_descriptor = next(row for row in parent_manifest["documents"] if row["role"] == "generation")
+        gen_document = json.loads(project.read_member(gen_descriptor["path"]).copy_bytes())
+        active = next(row for row in gen_document["contexts"] if row["id"] == gen_document["activeContextId"])
+        resource = next(row for row in gen_document["resources"] if row["id"] == active["projectResourceId"])
+        identity = nested_bytes.identify()
+        snapshot_asset.update(sha256=identity.sha256, sizeBytes=identity.byte_length)
+        resource.update(sha256=identity.sha256, byteLength=identity.byte_length)
+        gen_member = ByteSequence.capture(json.dumps(gen_document).encode(), limits.max_expanded_bytes)
+        gen_descriptor["sha256"] = gen_member.identify().sha256
+        nested_replacements = {snapshot_asset["path"]: nested_bytes, gen_descriptor["path"]: gen_member}
+        parent_members = [(row["path"], nested_replacements.get(row["path"]) or project.read_member(row["path"]))
+                          for row in parent_manifest["documents"] + parent_manifest["assets"]]
+        parent_manifest_bytes = ByteSequence.capture(json.dumps(parent_manifest).encode(), limits.max_expanded_bytes)
+        derivative = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), parent_manifest_bytes,
+                                        project.score.original, parent_members, limits).copy_bytes()
+        unresolved = validate_ostfp(derivative, limits)
+        self.assertEqual(unresolved.stage, "generation-context")
+        self.assertEqual([(row.member_path, row.pointer, row.keyword) for row in unresolved.diagnostics],
+                         [(gen_descriptor["path"], "/contexts/0/projectResourceId", "SDK.UNRESOLVED_RESOURCE")])
+        self.assertEqual(unresolved.original.copy_bytes(), derivative)
+
+    def test_manifest_resolves_shared_bytes_with_document_scope(self):
+        root = Path(__file__).resolve().parents[3]
+        fixed = (root / "reference" / "ostf-5.4.0" / "examples" / "04-portable-dsp.ostfp").read_bytes()
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        baseline = inspect_ostfp(fixed, limits)
+
+        def wrap(value):
+            return ByteSequence.capture(json.dumps(value).encode(), limits.max_expanded_bytes)
+
+        manifest = json.loads(baseline.read_member("manifest.json").copy_bytes())
+        dsp_binding = next(row for row in manifest["bindings"] if row["resourceKind"] == "dspResource")
+        asset = next(row for row in manifest["assets"] if row["id"] == dsp_binding["assetId"])
+        core_binding = {**dsp_binding, "resourceKind": "coreResource", "documentPath": baseline.score_path}
+        core = json.loads(baseline.score.original.copy_bytes())
+        core["resources"].append({"id": core_binding["resourceId"], "kind": "other", "uri": "alternate/location.bin",
+                                  "sha256": asset["sha256"]})
+        score = wrap(core)
+        manifest["score"]["sha256"] = score.identify().sha256
+        updated = {}
+        production_sha256 = None
+        for role in ("productionSession", "dsp"):
+            descriptor = next(row for row in manifest["documents"] if row["role"] == role)
+            path = descriptor["path"]
+            document = json.loads(baseline.read_member(path).copy_bytes())
+            document["score"]["sha256"] = manifest["score"]["sha256"]
+            if role == "productionSession":
+                document["assets"][0]["unknown/key"] = True
+                document["assets"].append({"id": "retained-state", "purpose": "other", "uri": "state.bin",
+                                           "sha256": "a" * 64, "audioChannels": 1})
+            if "productionSha256" in document:
+                document["productionSha256"] = production_sha256
+            updated[path] = wrap(document)
+            descriptor["sha256"] = updated[path].identify().sha256
+            if role == "productionSession":
+                production_sha256 = descriptor["sha256"]
+        members = [(row["path"], updated.get(row["path"]) or baseline.read_member(row["path"]))
+                   for row in manifest["documents"] + manifest["assets"]]
+
+        def inspect(*bindings):
+            manifest_bytes = wrap({**manifest, "bindings": [*manifest["bindings"], *bindings]})
+            output = _write_stored_ostfp(baseline.score_path, baseline.read_member("mimetype"),
+                                        manifest_bytes, score, members, limits)
+            return inspect_ostfp(output.copy_bytes(), limits)
+
+        project = inspect(core_binding)
+        report = validate_ostfp_resource_structure(project.original.copy_bytes(), limits)
+        self.assertEqual([(row.member_path, row.pointer, row.keyword) for row in report.diagnostics], [
+            ("production.json", "/assets/0/unknown~1key", "additionalProperties"),
+            ("production.json", "/assets/1/audioChannels", "not"),
+        ])
+        for binding in (core_binding, dsp_binding):
+            data = project.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
+            self.assertEqual(data.copy_bytes(), baseline.read_member(asset["path"]).copy_bytes())
+        with self.assertRaisesRegex(SdkError, "ambiguous Manifest binding"):
+            inspect(core_binding, core_binding)
+        with self.assertRaisesRegex(SdkError, "disagrees with the packaged asset"):
+            inspect({**core_binding, "assetId": "package-source-audio"})
+
+    def test_shared_migration_baseline_projection_and_render_adoption(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk" / "fixtures" / "draft-interop-cases.json").read_text(encoding="utf-8"))
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        examples = root / "reference" / "ostf-5.4.0" / "examples"
+        standalone = fixture["standaloneMigration"]
+        core_bytes = (examples / (standalone["name"] + ".ostf")).read_bytes()
+        draft_core = migrate_core_to_native_draft(core_bytes, limits.max_expanded_bytes)
+        self.assertEqual(draft_core.original_identity.as_dict(), standalone["source"])
+        self.assertEqual(draft_core.output_identity.as_dict(), standalone["output"])
+        baseline_core = project_draft_core_to_baseline(draft_core.output.copy_bytes(), limits.max_expanded_bytes)
+        self.assertEqual(baseline_core.output.copy_bytes(), core_bytes)
+        for vector in fixture["blockedMigration"]:
+            with self.subTest(case=vector["name"]):
+                input_bytes = (examples / (vector["name"] + ".ostfp")).read_bytes()
+                extraction = extract_ostfp_migration_evidence(input_bytes, limits)
+                plan = extraction.plan
+                self.assertFalse(plan.eligible)
+                self.assertEqual(plan.history_identity.as_dict(), vector["source"])
+                self.assertEqual(plan.original.copy_bytes(), input_bytes)
+                self.assertEqual([(item.code, item.path) for item in plan.blockers],
+                                 [("draft-evidence-reissue-required", vector["path"])])
+                self.assertEqual(len(extraction.evidence), 1)
+                evidence = extraction.evidence[0]
+                project = inspect_ostfp(input_bytes, limits)
+                member = project.read_member(vector["path"])
+                self.assertEqual(evidence.path, vector["path"])
+                self.assertEqual(evidence.identity, member.identify())
+                self.assertEqual(evidence.original.copy_bytes(), member.copy_bytes())
+                bound = [resource for resource in evidence.resources if resource.binding is not None]
+                self.assertEqual(sorted(resource.resource_id for resource in bound), vector["boundResourceIds"])
+                for resource in bound:
+                    self.assertEqual(resource.identity, resource.binding.original.identify())
+                    self.assertEqual(resource.binding.original.copy_bytes(),
+                                     project.read_member(resource.binding.asset_path).copy_bytes())
+                reissue = plan_ostfp_generation_reissue(input_bytes, limits, limits)
+                if vector["name"] == "09-reproducibility":
+                    fresh_subject = author_migrated_reproducibility_subject(
+                        input_bytes, limits, document_path=vector["path"], claim_id="new-claim", max_document_bytes=4096)
+                    subject = verify_draft_evidence(fresh_subject.migration.output.copy_bytes(), limits,
+                                                     fresh_subject.evidence.copy_bytes(), 4096)
+                    self.assertEqual(subject.binding["assertion"], "unknown")
+                    self.assertEqual(subject.binding["id"], "new-claim")
+                    self.assertEqual(fresh_subject.historical_document_identity, evidence.identity)
+                    self.assertEqual(subject.binding["historicalSource"]["artifact"], vector["source"])
+                    self.assertNotIn(vector["path"], subject.project.member_paths)
+                    for item in bound:
+                        self.assertNotIn(item.binding.asset_path, subject.project.member_paths)
+                    history = next(row for row in subject.project.history.entries if row.id == "source")
+                    self.assertEqual(subject.project.read_member(history.path).copy_bytes(), input_bytes)
+                    restored = restore_draft_migration_source(fresh_subject.migration.output.copy_bytes(), limits, limits)
+                    self.assertEqual(restored.output_identity.as_dict(), vector["source"])
+                    self.assertEqual(restored.output.copy_bytes(), input_bytes)
+                    with TemporaryDirectory() as directory:
+                        draft_path = Path(directory) / "draft.ostfp"
+                        restored_path = Path(directory) / "restored.ostfp"
+                        input_path = Path(directory) / "input.ostfp"
+                        input_path.write_bytes(input_bytes)
+                        with redirect_stdout(StringIO()) as blocked_plan:
+                            self.assertEqual(convert_main(["plan-migration", str(input_path)]), 1)
+                        self.assertEqual(json.loads(blocked_plan.getvalue())["blockers"],
+                                         [{"code": "draft-evidence-reissue-required", "path": vector["path"]}])
+                        with redirect_stdout(StringIO()) as explicit_plan:
+                            self.assertEqual(convert_main(["plan-migration", str(input_path), "--reissue-audio-renders",
+                                                           "--archive-reproducibility", vector["path"]]), 0)
+                        self.assertTrue(json.loads(explicit_plan.getvalue())["reissueAudioRenders"])
+                        with redirect_stderr(StringIO()):
+                            self.assertEqual(convert_main(["plan-migration", str(input_path),
+                                                           "--reissue-audio-renders", "--reissue-audio-renders"]), 2)
+                        with redirect_stdout(StringIO()) as staged:
+                            self.assertEqual(convert_main(["migrate-draft", str(input_path), str(draft_path),
+                                                           "--archive-reproducibility", vector["path"]]), 0)
+                        self.assertEqual(json.loads(staged.getvalue())["identity"], fresh_subject.migration.output_identity.as_dict())
+                        with redirect_stdout(StringIO()) as audit:
+                            self.assertEqual(convert_main(["verify-render-migrations", str(draft_path)]), 1)
+                        self.assertEqual(json.loads(audit.getvalue()), {"reportVersion": 1,
+                                         "operation": "verify-render-migrations", "status": "absent",
+                                         "verified": [], "diagnostics": []})
+                        with redirect_stdout(StringIO()) as trace:
+                            self.assertEqual(convert_main(["trace-render", str(draft_path), "missing-render", "--max-hops", "1"]), 1)
+                        trace_report = json.loads(trace.getvalue())
+                        self.assertEqual(trace_report["status"], "incomplete")
+                        self.assertEqual(trace_report["diagnostic"]["code"], "SDK.UNRESOLVED_RESOURCE")
+                        self.assertEqual(trace_report["hops"], [])
+                        args = ["restore-source", str(draft_path), str(restored_path)]
+                        with redirect_stdout(StringIO()) as report:
+                            self.assertEqual(convert_main(args), 0)
+                        self.assertEqual(json.loads(report.getvalue()), {
+                            "reportVersion": 1, "operation": "restore-source", "historyId": "source",
+                            "identity": vector["source"],
+                        })
+                        with redirect_stderr(StringIO()) as error:
+                            self.assertEqual(convert_main(args), 1)
+                        self.assertIn("CLI.OUTPUT_EXISTS", error.getvalue())
+                        self.assertEqual(restored_path.read_bytes(), input_bytes)
+                    small_history = OstfpLimits(max_archive_bytes=1, max_expanded_bytes=2000000, max_members=100)
+                    with self.assertRaises(SdkError) as bounded:
+                        restore_draft_migration_source(fresh_subject.migration.output.copy_bytes(), limits, small_history)
+                    self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+                    shared = bound[0]
+
+                    def fixture_bytes(value):
+                        return ByteSequence.capture(json.dumps(value, separators=(",", ":")).encode(), limits.max_expanded_bytes)
+
+                    shared_score = json.loads(project.score.original.copy_bytes())
+                    shared_score["resources"].append({"id": "shared-ref", "kind": "other", "uri": "shared.json",
+                                                      "sha256": shared.identity.sha256})
+                    score = fixture_bytes(shared_score)
+                    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+                    manifest["score"]["sha256"] = score.identify().sha256
+                    manifest["bindings"].append({"documentPath": project.score_path, "resourceKind": "coreResource",
+                                                 "resourceId": "shared-ref", "assetId": shared.binding.asset_id})
+                    document = json.loads(member.copy_bytes())
+                    document["score"]["sha256"] = manifest["score"]["sha256"]
+                    updated_document = fixture_bytes(document)
+                    descriptor = next(row for row in manifest["documents"] if row["path"] == vector["path"])
+                    descriptor["sha256"] = updated_document.identify().sha256
+                    fixed_paths = {"mimetype", "manifest.json", project.score_path}
+                    members = [(path, updated_document if path == vector["path"] else project.read_member(path))
+                               for path in project.member_paths if path not in fixed_paths]
+                    shared_input = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                                                       fixture_bytes(manifest), score, members, limits).copy_bytes()
+                    archived = migrate_ostfp_to_native_draft(shared_input, limits, archive_reproducibility_path=vector["path"])
+                    active = archived.inspection
+                    self.assertEqual(active.resolve_resource(active.score_path, "coreResource", "shared-ref").copy_bytes(),
+                                     shared.binding.original.copy_bytes())
+                    self.assertNotIn(bound[1].binding.asset_path, active.member_paths)
+                    self.assertEqual(restore_draft_migration_source(archived.output.copy_bytes(), limits, limits).output.copy_bytes(),
+                                     shared_input)
+                self.assertFalse(reissue.plan.eligible)
+                self.assertEqual([row.project_resource_id for row in reissue.contexts],
+                                 [identifier for identifier in vector["boundResourceIds"] if identifier.startswith("snapshot-")])
+                for context in reissue.contexts:
+                    self.assertIsNone(context.diagnostic)
+                    self.assertEqual(context.snapshot_identity,
+                                     next(item.identity for item in bound if item.resource_id == context.project_resource_id))
+                if reissue.contexts:
+                    small = OstfpLimits(max_archive_bytes=1, max_expanded_bytes=2000000, max_members=100)
+                    limited = plan_ostfp_generation_reissue(input_bytes, limits, small)
+                    self.assertTrue(all(row.diagnostic.code == "SDK.RESOURCE_LIMIT" for row in limited.contexts))
+                    self.assertEqual(reissue.requests[0].request_id, "request-structured-transform")
+                    self.assertEqual(reissue.requests[0].base.project_resource_id, "snapshot-current")
+                    self.assertIsNone(reissue.requests[0].diagnostic)
+                    self.assertEqual(limited.requests[0].diagnostic.code, "SDK.RESOURCE_LIMIT")
+                if vector["name"] == "12-generation-candidate":
+                    candidate, = reissue.candidates
+                    self.assertEqual(candidate.candidate_id, "candidate-structured-transform")
+                    self.assertEqual(candidate.request_id, reissue.requests[0].request_id)
+                    self.assertIs(candidate.base, reissue.requests[0].base)
+                    self.assertEqual(candidate.output.project_resource_id, "snapshot-output")
+                    self.assertIsNone(candidate.diagnostic)
+                    fresh = author_migrated_generation_context(
+                        input_bytes, limits, limits, source_context_id=candidate.output.context_id,
+                        context_id="fresh-output", max_document_bytes=4096)
+                    self.assertEqual(fresh.migration.plan.history_identity, candidate.output.snapshot_identity)
+                    verified = verify_draft_evidence(fresh.migration.output.copy_bytes(), limits,
+                                                     fresh.context.copy_bytes(), 4096)
+                    self.assertEqual(verified.binding["id"], "fresh-output")
+                    self.assertEqual(verified.binding["historicalSource"]["artifact"], candidate.output.snapshot_identity.as_dict())
+                    retained = next(item.binding.original for item in bound if item.resource_id == candidate.output.project_resource_id)
+                    self.assertEqual(verified.project.read_member(verified.project.history.entries[0].path).copy_bytes(),
+                                     retained.copy_bytes())
+                    def inspect_lineage(role):
+                        return inspect_migrated_generation_lineage(
+                            input_bytes, limits, fresh.migration.output.copy_bytes(), limits, fresh.context.copy_bytes(),
+                            4096, candidate_id=candidate.candidate_id, context_role=role, snapshot_limits=limits)
+
+                    lineage = inspect_lineage("output")
+                    self.assertEqual(lineage["historical"]["packageIdentity"], vector["source"])
+                    self.assertEqual(lineage["historical"]["documentIdentity"], evidence.identity.as_dict())
+                    self.assertEqual(lineage["historical"]["requestId"], candidate.request_id)
+                    self.assertEqual(lineage["fresh"]["contextIdentity"], fresh.context_identity.as_dict())
+                    with self.assertRaises(SdkError) as stale_lineage:
+                        inspect_lineage("base")
+                    self.assertEqual(stale_lineage.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+                    revised = json.loads(verified.project.score.original.copy_bytes())
+                    track = revised["tracks"][0]
+                    clip = track["clips"][0]
+                    note = clip["notes"][0]
+
+                    def author_request(identifier):
+                        return author_migrated_generation_request(
+                            input_bytes, limits, fresh.migration.output.copy_bytes(), limits, fresh.context.copy_bytes(),
+                            4096, candidate_id=candidate.candidate_id, context_role="output", snapshot_limits=limits,
+                            identifier=identifier, track_id=track["id"], start_tick=clip["start"] + note["start"],
+                            duration_ticks=note["duration"],
+                            instruction="New instruction.")
+
+                    fresh_request = author_request("fresh-request")
+                    self.assertEqual(fresh_request.lineage, lineage)
+                    request_check = verify_draft_generation_request(
+                        fresh.migration.output.copy_bytes(), limits, fresh.context.copy_bytes(),
+                        fresh_request.request.copy_bytes(), 4096)
+                    self.assertEqual(request_check.binding["instruction"], "New instruction.")
+                    self.assertEqual(request_check.binding["baseContext"]["artifact"], fresh.context_identity.as_dict())
+                    base = DraftGenerationArtifacts(fresh.migration.output.copy_bytes(), fresh.context.copy_bytes())
+                    note["pitch"] += 1
+                    with TemporaryDirectory() as directory:
+                        capacity = 2000000
+                        storage = SqliteEfficientCheckpointStorage(Path(directory) / "checkpoint.sqlite", capacity)
+                        try:
+                            initialize_draft_adoption(storage, "migrated", base.project, limits, capacity)
+                            with self.assertRaises(DraftCandidateReportReissueError) as report_review:
+                                author_draft_generation_candidate(base, limits, fresh_request.request.copy_bytes(),
+                                    json.dumps(revised).encode(), context_id="fresh-candidate",
+                                    outcome_id="fresh-outcome", max_document_bytes=4096)
+                            self.assertEqual(report_review.exception.document_path, "expression.json")
+                            self.assertEqual(report_review.exception.fields, ("reports",))
+                            retained = read_draft_adoption(storage, "migrated", capacity)
+                            self.assertEqual(retained.project.copy_bytes(), base.project)
+                            self.assertEqual(len(retained.receipts), 0)
+                            authored = author_draft_generation_candidate(base, limits, fresh_request.request.copy_bytes(),
+                                json.dumps(revised).encode(), context_id="fresh-candidate", outcome_id="fresh-outcome",
+                                max_document_bytes=4096, archive_expression_reports=("expression.json",))
+                            self.assertEqual(authored.verification["archived_expression_report_paths"], ("expression.json",))
+                            self.assertEqual(len(authored.verification["changes"]), 1)
+                            output = DraftGenerationArtifacts(authored.candidate.copy_bytes(), authored.context.copy_bytes())
+                            accepted_project = inspect_native_ostfp_draft(output.project, limits)
+                            history_entry = next(row for row in verified.project.history.entries if row.id == "source")
+                            original_history = verified.project.read_member(history_entry.path)
+                            self.assertEqual(accepted_project.read_member(history_entry.path).copy_bytes(),
+                                             original_history.copy_bytes())
+                            historical_project = inspect_ostfp(original_history.copy_bytes(), limits)
+
+                            def read(member):
+                                return json.loads(member.copy_bytes())
+
+                            def encode(value):
+                                return ByteSequence.capture(json.dumps(value, separators=(",", ":")).encode(),
+                                                            limits.max_expanded_bytes)
+
+                            def repack(project, manifest, replacement_path, replacement):
+                                fixed = {"mimetype", "manifest.json", project.score_path}
+                                members = [(path, replacement if path == replacement_path else project.read_member(path))
+                                           for path in project.member_paths if path not in fixed]
+                                return _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                                                            encode(manifest), project.score.original, members, limits)
+
+                            for variant in ("missing", "changed"):
+                                expression = read(historical_project.read_member("expression.json"))
+                                if variant == "missing":
+                                    del expression["reports"]
+                                else:
+                                    expression["reports"][0]["id"] = "different-report"
+                                expression_bytes = encode(expression)
+                                baseline_manifest = read(historical_project.read_member("manifest.json"))
+                                descriptor = next(row for row in baseline_manifest["documents"] if row["path"] == "expression.json")
+                                descriptor["sha256"] = expression_bytes.identify().sha256
+                                wrong_history = repack(historical_project, baseline_manifest, "expression.json", expression_bytes)
+                                draft_manifest = read(verified.project.read_member("manifest.json"))
+                                entry = next(row for row in draft_manifest["history"] if row["id"] == history_entry.id)
+                                entry.update(wrong_history.identify().as_dict())
+                                wrong_base = repack(verified.project, draft_manifest, history_entry.path, wrong_history).copy_bytes()
+                                wrong_context = encode(author_draft_evidence(wrong_base, limits, kind="generation-context",
+                                                                            identifier="wrong-history")).copy_bytes()
+                                wrong_request = encode(author_draft_generation_request(
+                                    wrong_base, limits, wrong_context, 4096, identifier="fresh-request", track_id=track["id"],
+                                    start_tick=clip["start"] + note["start"], duration_ticks=note["duration"],
+                                    instruction="New instruction.")).copy_bytes()
+                                with self.assertRaises(DraftCandidateReportReissueError) as invalid_history:
+                                    author_draft_generation_candidate(
+                                        DraftGenerationArtifacts(wrong_base, wrong_context), limits, wrong_request,
+                                        encode(revised).copy_bytes(), context_id="fresh-candidate", outcome_id="fresh-outcome",
+                                        max_document_bytes=4096, archive_expression_reports=("expression.json",))
+                                self.assertEqual(invalid_history.exception.document_path, "expression.json", variant)
+                            adopted = adopt_draft_generation_candidate(storage, "migrated", capacity, "accept",
+                                base, output, limits, fresh_request.request.copy_bytes(), authored.outcome.copy_bytes(), 4096)
+                            self.assertEqual(adopted["state"], "adopted")
+                            self.assertEqual(read_draft_adoption(storage, "migrated", capacity).project.copy_bytes(), output.project)
+                            followup = encode(author_draft_generation_request(
+                                output.project, limits, output.context, 4096, identifier="followup-request", track_id=track["id"],
+                                start_tick=clip["start"] + note["start"], duration_ticks=note["duration"],
+                                instruction="New instruction."))
+                            note["pitch"] += 1
+                            second = author_draft_generation_candidate(
+                                output, limits, followup.copy_bytes(), encode(revised).copy_bytes(), context_id="followup-context",
+                                outcome_id="followup-outcome", max_document_bytes=4096)
+                            self.assertEqual(second.verification["archived_expression_report_paths"], ())
+                            second_project = inspect_native_ostfp_draft(second.candidate.copy_bytes(), limits)
+                            self.assertEqual(second_project.read_member(history_entry.path).copy_bytes(),
+                                             original_history.copy_bytes())
+                        finally:
+                            storage.close()
+                    with self.assertRaises(SdkError) as duplicate_request:
+                        author_request(candidate.request_id)
+                    self.assertEqual(duplicate_request.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+                    with self.assertRaises(SdkError) as duplicate_context:
+                        author_migrated_generation_context(
+                            input_bytes, limits, limits, source_context_id=candidate.output.context_id,
+                            context_id=candidate.output.context_id, max_document_bytes=4096)
+                    self.assertEqual(duplicate_context.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+                else:
+                    self.assertEqual(reissue.candidates, ())
+                with self.assertRaises(SdkError) as blocked:
+                    migrate_ostfp_to_native_draft(input_bytes, limits)
+                self.assertEqual(blocked.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        for vector in fixture["migration"]:
+            with self.subTest(case=vector["name"]):
+                source = (root / "reference" / "ostf-5.4.0" / "examples" / (vector["name"] + ".ostfp")).read_bytes()
+                result = migrate_ostfp_to_native_draft(source, limits)
+                self.assertEqual(result.plan.history_identity.as_dict(), vector["source"])
+                self.assertEqual(result.output_identity.as_dict(), vector["output"])
+                entry = result.inspection.history.entries[0]
+                self.assertEqual(result.inspection.read_member(entry.path).copy_bytes(), source)
+                projection = project_draft_ostfp_to_baseline(result.output.copy_bytes(), limits)
+                self.assertEqual(projection.output_identity.as_dict(), vector["projection"]["identity"])
+                self.assertEqual(projection.omitted_history_ids, tuple(vector["projection"]["omittedHistoryIds"]))
+                self.assertEqual(projection.original.copy_bytes(), result.output.copy_bytes())
+                baseline = inspect_ostfp(source, limits)
+                manifest = json.loads(baseline.read_member("manifest.json").copy_bytes())
+                for asset in manifest["assets"]:
+                    self.assertEqual(projection.inspection.read_member(asset["path"]).copy_bytes(),
+                                     baseline.read_member(asset["path"]).copy_bytes())
+
+        vector = fixture["replacement"]
+        expected = vector["expected"]
+        base, output = (DraftGenerationArtifacts(b64decode(vector[key]["project"], validate=True),
+                                                b64decode(vector[key]["context"], validate=True))
+                        for key in ("base", "output"))
+        projection = project_draft_ostfp_to_baseline(output.project, limits)
+        self.assertEqual(projection.output_identity.as_dict(), vector["projection"]["identity"])
+        replay = verify_baseline_audio_render_projection(projection.output.copy_bytes(), limits,
+            vector["projection"]["renderId"], output.project, limits)
+        self.assertEqual(replay.source_render_id, vector["projection"]["sourceRenderId"])
+        request = b64decode(vector["request"], validate=True)
+        outcome = b64decode(vector["outcome"], validate=True)
+        cap = 65536
+        with TemporaryDirectory() as directory:
+            storage = SqliteEfficientCheckpointStorage(Path(directory) / "interop.sqlite", cap)
+            try:
+                self.assertEqual(initialize_draft_adoption(storage, "interop", base.project, limits, cap).state, "saved")
+
+                def adopt(identifier):
+                    return adopt_draft_render_replacement_candidate(
+                        storage, "interop", cap, identifier, base, output, limits, request, outcome, 4096,
+                        expected["previousRenderId"], expected["replacementRenderId"],
+                    )
+
+                saved = adopt("interop.accept")
+                self.assertEqual(saved["state"], "adopted")
+                self.assertEqual(saved["receipt"], {"id": "interop.accept", "base": expected["base"],
+                    "candidate": expected["candidate"], "outcome": expected["outcome"],
+                    "renderReplacement": {key: expected[key] for key in ("previousRenderId", "replacementRenderId")}})
+                self.assertTrue(adopt("interop.accept")["replayed"])
+                self.assertEqual(adopt("interop.stale")["state"], "conflict")
+                self.assertEqual(read_draft_adoption(storage, "interop", cap).project.copy_bytes(), output.project)
+            finally:
+                storage.close()
+
+    def test_draft_generation_shared_scope_and_freshness(self):
+        fixtures = Path(__file__).resolve().parents[2] / "fixtures"
+        cases = json.loads((fixtures / "draft-generation-scope-cases.json").read_text(encoding="utf-8"))
+        core = json.loads((fixtures / "lite-collapse-cases.json").read_text(encoding="utf-8"))["core"]
+        core["version"] = "6.0.0-draft.1"
+        limits = OstfpLimits(max_archive_bytes=65536, max_members=16, max_expanded_bytes=65536)
+
+        def encode(value):
+            return json.dumps(value, separators=(",", ":")).encode("utf-8")
+
+        def capture(value):
+            return ByteSequence.capture(value, limits.max_expanded_bytes)
+
+        score = capture(encode(core))
+        mime = capture(b"application/vnd.ostf-project+zip")
+
+        def project(title, score_member=score, notes=None, asset_byte=None, external_assets=None):
+            manifest = {"packageFormat": "OSTFP", "packageVersion": "2.0.0-draft.1", "projectId": "scope",
+                        "title": title, "documents": [], "assets": [], "bindings": [],
+                        "score": {"path": "score.json", "format": "OSTF", "version": "6.0.0-draft.1",
+                                  "sha256": score_member.identify().sha256}}
+            if external_assets is not None:
+                manifest["externalAssets"] = external_assets
+            trailing = []
+            if notes is not None:
+                data = capture(asset_byte.encode("ascii"))
+                identity = data.identify()
+                asset = {"id": "settings", "purpose": "other", "uri": "settings.bin",
+                         "mediaType": "application/octet-stream", **identity.as_dict()}
+                production = capture(encode({"profile": "OSTF-Production-Session", "profileVersion": "0.8.0-draft.1",
+                    "score": {"formatVersion": "6.0.0-draft.1", "sha256": manifest["score"]["sha256"]},
+                    "notes": notes, "assets": [asset],
+                    "channels": [{"id": "master", "kind": "master", "audioChannels": 2, "gainDb": 0,
+                                  "pan": 0, "mute": False, "solo": False, "soloSafe": False, "deviceIds": []}]}))
+                manifest["documents"].append({"id": "mix", "path": "production.json", "role": "productionSession",
+                    "family": "OSTF-Production-Session", "version": "0.8.0-draft.1", "sha256": production.identify().sha256})
+                manifest["assets"].append({"id": "settings", "path": "settings.bin", "purpose": "other",
+                    "mediaType": "application/octet-stream", "sha256": identity.sha256, "sizeBytes": identity.byte_length})
+                manifest["bindings"].append({"documentPath": "production.json", "resourceKind": "productionAsset",
+                    "resourceId": "settings", "assetId": "settings"})
+                trailing.extend([("production.json", production), ("settings.bin", data)])
+            return _write_stored_ostfp("score.json", mime, capture(encode(manifest)), score_member, trailing, limits).copy_bytes()
+
+        base = project("Base")
+        output = project("Result")
+        context = encode(author_draft_evidence(base, limits, identifier="base", kind="generation-context"))
+        output_context = encode(author_draft_evidence(output, limits, identifier="result", kind="generation-context"))
+
+        def author(start, duration):
+            return author_draft_generation_request(base, limits, context, 4096, identifier="request",
+                                                   track_id=core["tracks"][0]["id"], start_tick=start,
+                                                   duration_ticks=duration, instruction="Propose melody")
+
+        for case in cases["author"]:
+            with self.subTest(case=case["name"]):
+                if case["code"] is None:
+                    scope = author(case["startTick"], case["durationTicks"])["scope"]
+                    self.assertEqual(scope["startTick"] + scope["durationTicks"], 9007199254740991)
+                else:
+                    with self.assertRaises(SdkError) as failure:
+                        author(case["startTick"], case["durationTicks"])
+                    self.assertEqual(failure.exception.diagnostic.code, case["code"])
+        request = author(0, 480)
+        request_bytes = encode(request)
+        for case in cases["request"]:
+            with self.subTest(case=case["name"]):
+                malformed = encode({**request, "scope": {**request["scope"], "startTick": case["startTick"]}})
+                with self.assertRaises(SdkError) as failure:
+                    verify_draft_generation_request(base, limits, context, malformed, 4096)
+                self.assertEqual(failure.exception.diagnostic.code, case["code"])
+        before, after = DraftGenerationArtifacts(base, context), DraftGenerationArtifacts(output, output_context)
+        open_project = project("Open", external_assets=[{
+            "id": "remote", "uri": "https://example.invalid/asset", "purpose": "other",
+            "onMissing": "warn", "authorizationRequired": True,
+        }])
+        open_context = encode(author_draft_evidence(open_project, limits, identifier="open", kind="generation-context"))
+        verified_open = verify_draft_evidence(open_project, limits, open_context, 4096)
+        self.assertEqual(verified_open.project.unresolved_external_asset_ids, ("remote",))
+        with self.assertRaises(SdkError) as request_failure:
+            author_draft_generation_request(open_project, limits, open_context, 4096, identifier="request",
+                                            track_id=core["tracks"][0]["id"], start_tick=0,
+                                            duration_ticks=480, instruction="Propose melody")
+        self.assertEqual(request_failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        with self.assertRaises(SdkError) as outcome_failure:
+            author_draft_generation_outcome(before, DraftGenerationArtifacts(open_project, open_context),
+                                            limits, request_bytes, 4096, "outcome.open")
+        self.assertEqual(outcome_failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        outcome = author_draft_generation_outcome(before, after, limits, request_bytes, 4096, "outcome")
+        unresolved_output = DraftGenerationArtifacts(open_project, open_context)
+        unresolved_outcome = encode({**outcome, "outputContext": {
+            "id": "open", "artifact": ByteSequence.capture(open_context, 4096).identify().as_dict(),
+        }})
+        with TemporaryDirectory() as directory:
+            checkpoint_limit = 131072
+            storage = SqliteEfficientCheckpointStorage(Path(directory) / "closure.sqlite", checkpoint_limit)
+            try:
+                initialize_draft_adoption(storage, "current", base, limits, checkpoint_limit)
+                original = read_draft_adoption(storage, "current", checkpoint_limit)
+                with self.assertRaises(SdkError) as regular:
+                    adopt_draft_generation_candidate(storage, "current", checkpoint_limit, "reject.unresolved",
+                        before, unresolved_output, limits, request_bytes, unresolved_outcome, 4096)
+                self.assertEqual(regular.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+                with self.assertRaises(SdkError) as render:
+                    adopt_draft_render_replacement_candidate(storage, "current", checkpoint_limit, "reject.render",
+                        before, unresolved_output, limits, request_bytes, unresolved_outcome, 4096, "render.old", "render.new")
+                self.assertEqual(render.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+                stored = read_draft_adoption(storage, "current", checkpoint_limit)
+                self.assertEqual(stored.revision, original.revision)
+                self.assertEqual(stored.project.copy_bytes(), original.project.copy_bytes())
+                self.assertEqual(stored.receipts, original.receipts)
+            finally:
+                storage.close()
+        for case in cases["outcome"]:
+            with self.subTest(case=case["name"]):
+                supplied = request_bytes + case["requestSuffix"].encode("ascii")
+                if case["code"] is None:
+                    verified = verify_draft_generation_outcome(before, after, limits, supplied, encode(outcome), 4096)
+                    self.assertEqual(verified.binding, outcome)
+                else:
+                    with self.assertRaises(SdkError) as failure:
+                        verify_draft_generation_outcome(before, after, limits, supplied, encode(outcome), 4096)
+                    self.assertEqual(failure.exception.diagnostic.code, case["code"])
+
+        new_core = deepcopy(core)
+        new_core["tracks"][0]["clips"][0]["notes"][0]["pitch"] = 62
+        changed_score = capture(encode(new_core))
+        scope_base = project("Scope", score, "Retained", "A")
+        scope_context = encode(author_draft_evidence(scope_base, limits, identifier="scope.base", kind="generation-context"))
+        original = DraftGenerationArtifacts(scope_base, scope_context)
+        for case in cases["package"]:
+            with self.subTest(case=case["name"]):
+                result = project("Scope", changed_score, case["productionNotes"], case["assetByte"])
+                result_context = encode(author_draft_evidence(result, limits, identifier="scope.result", kind="generation-context"))
+                candidate = DraftGenerationArtifacts(result, result_context)
+                request = encode(author_draft_generation_request(scope_base, limits, scope_context, 4096,
+                    identifier="scope.request", track_id=core["tracks"][0]["id"], start_tick=case["startTick"],
+                    duration_ticks=case["durationTicks"], instruction="Propose melody"))
+                outcome = encode(author_draft_generation_outcome(original, candidate, limits, request, 4096, "scope.outcome"))
+                if case["code"] is None:
+                    accepted = verify_draft_generation_package_scope(original, candidate, limits, request, outcome, 4096)
+                    self.assertEqual(accepted["rebound"], ("production.json",))
+                    self.assertEqual(accepted["changes"][0]["action"], "update")
+                    authored = author_draft_generation_candidate(original, limits, request, changed_score.copy_bytes(),
+                        context_id="writer.result", outcome_id="writer.outcome", max_document_bytes=4096)
+                    self.assertEqual(authored.verification["rebound"], ("production.json",))
+                    self.assertEqual(authored.verification["changes"], accepted["changes"])
+                    artifacts = DraftGenerationArtifacts(authored.candidate.copy_bytes(), authored.context.copy_bytes())
+                    with TemporaryDirectory() as directory:
+                        checkpoint_limit = 131072
+                        storage = SqliteEfficientCheckpointStorage(Path(directory) / "draft.sqlite", checkpoint_limit)
+                        try:
+                            initialize_draft_adoption(storage, "current", scope_base, limits, checkpoint_limit)
+                            def adopt(identifier):
+                                return adopt_draft_generation_candidate(storage, "current", checkpoint_limit, identifier,
+                                    original, artifacts, limits, request, authored.outcome.copy_bytes(), 4096)
+
+                            self.assertFalse(adopt("adoption.1")["replayed"])
+                            self.assertTrue(adopt("adoption.1")["replayed"])
+                            self.assertEqual(adopt("adoption.stale")["state"], "conflict")
+                            stored = read_draft_adoption(storage, "current", checkpoint_limit)
+                            self.assertEqual(stored.project.copy_bytes(), authored.candidate.copy_bytes())
+                            self.assertEqual(len(stored.receipts), 1)
+                        finally:
+                            storage.close()
+                else:
+                    with self.assertRaises(SdkError) as failure:
+                        verify_draft_generation_package_scope(original, candidate, limits, request, outcome, 4096)
+                    self.assertEqual(failure.exception.diagnostic.code, case["code"])
+
+    def test_draft_migration_preserves_authored_expression_reports(self):
+        fixture = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples" / "03-musical-expression.ostfp"
+        source = fixture.read_bytes()
+        limits = OstfpLimits(max_archive_bytes=65536, max_members=16, max_expanded_bytes=65536)
+        baseline = inspect_ostfp(source, limits)
+        moved = migrate_ostfp_to_native_draft(source, limits).inspection
+        before = json.loads(baseline.read_member("expression.json").copy_bytes())
+        after = json.loads(moved.read_member("expression.json").copy_bytes())
+        self.assertEqual(after["reports"], before["reports"])
+        self.assertEqual(after["interpretations"], before["interpretations"])
+        self.assertEqual(after["score"]["sha256"], moved.score.original.identify().sha256)
+
+    def test_implementation_profile_inspects_local_declarations(self):
+        path = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples" / "07-implementation-profile.json"
+        original = path.read_bytes()
+        parsed = inspect_implementation_profile(original, 16384)
+        self.assertEqual(parsed["original"].copy_bytes(), original)
+        self.assertEqual(parsed["claims"][0]["basis"], "authored-fixture")
+        self.assertEqual(parsed["claims"][0]["actions"], ("read", "preserve"))
+        self.assertEqual(parsed["offers"][0]["claimIds"], (parsed["claims"][0]["id"],))
+        requirement = {"module": "basic", "family": "OSTF", "version": "5.4.0", "action": "read"}
+
+        def check_offer(requirements, **limits):
+            return check_implementation_offer(original, 16384, "basic-reader-offer",
+                                              {"requirements": requirements, "limits": limits})
+
+        self.assertEqual(check_offer([requirement], maxProjectBytes=100)["status"], "declared-match")
+        self.assertEqual(check_offer([requirement, {**requirement, "action": "write"}])["status"], "unsupported")
+        self.assertEqual(check_offer([{**requirement, "version": "5.3.0"}])["findings"][0]["code"], "claim-not-in-offer")
+        self.assertEqual(check_offer([requirement], maxProjectBytes=10485761)["findings"][0]["code"], "limit-not-met")
+        self.assertEqual(check_offer([requirement], sampleRatesHz=[48000])["status"], "unknown")
+        value = json.loads(original)
+
+        def inspect():
+            return inspect_implementation_profile(json.dumps(value).encode(), 16384)
+
+        offer, claim = value["offers"][0], value["claims"][0]
+        offer["claimIds"] = ["missing"]
+        with self.assertRaises(SdkError) as unresolved:
+            inspect()
+        self.assertEqual(unresolved.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        offer["claimIds"] = [claim["id"]]
+        claim["families"][0]["versions"] = ["5.x"]
+        with self.assertRaises(SdkError) as version_range:
+            inspect()
+        self.assertEqual(version_range.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        claim["families"][0]["versions"] = ["5.4.0"]
+        claim["scope"] = "bounded"
+        with self.assertRaises(SdkError) as missing_limitation:
+            inspect()
+        self.assertEqual(missing_limitation.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        claim["limitations"] = ["Only the selected Score family."]
+        claim["basis"] = "reported-observation"
+        claim["evidence"] = [{
+            "document": {"sha256": "a" * 64, "byteLength": 1, "mediaType": "application/json"},
+            "recordId": "observation", "recordType": "claim",
+        }]
+        with self.assertRaises(SdkError) as missing_observation:
+            inspect()
+        self.assertEqual(missing_observation.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        claim["evidence"][0]["recordType"] = "observation"
+        self.assertEqual(inspect()["claims"][0]["evidenceRecordTypes"], ("observation",))
+        claim["limits"] = {"maxFrames": 100, "sampleRatesHz": [96000, 44100, 48000], "audioChannels": [1]}
+        value["claims"].append({**claim, "id": "second", "limits": {
+            "maxFrames": 80, "sampleRatesHz": [48000, 96000], "audioChannels": [2],
+        }})
+        offer["claimIds"].append("second")
+        offer["limits"] = {"maxFrames": 90, "sampleRatesHz": [44100, 48000]}
+        value["offers"].append({"id": "independent", "claimIds": ["second"], "dependencyIds": []})
+        value["dependencies"] = [{"id": "engine", "kind": "engine", "identifier": "fixture-engine", "availability": "unavailable"}]
+        claim["dependencyIds"] = ["engine"]
+        offer["dependencyIds"] = ["engine"]
+        combined, independent = inspect()["offers"]
+        self.assertEqual(combined["effectiveLimits"], {"maxFrames": 80, "sampleRatesHz": (48000,), "audioChannels": ()})
+        self.assertEqual(combined["emptyLimitIntersections"], ("audioChannels",))
+        self.assertEqual(independent["effectiveLimits"], {"maxFrames": 80, "sampleRatesHz": (48000, 96000), "audioChannels": (2,)})
+        self.assertEqual(independent["emptyLimitIntersections"], ())
+        self.assertEqual([(row["id"], row["availability"]) for row in combined["requiredDependencies"]],
+                         [("engine", "unavailable")])
+        self.assertEqual(independent["requiredDependencies"], ())
+        bounded = check_implementation_offer(json.dumps(value).encode(), 16384, "independent",
+                                             {"requirements": [requirement], "limits": {"sampleRatesHz": [48000]}})
+        self.assertEqual(bounded["findings"][0]["code"], "bounded-claim-scope")
+        combined_result = check_implementation_offer(json.dumps(value).encode(), 16384, offer["id"],
+                                                     {"requirements": [requirement]})
+        self.assertEqual(combined_result["status"], "unsupported")
+        self.assertIn("dependency-declared-unavailable", [item["code"] for item in combined_result["findings"]])
+        claim["actions"] = [*claim["actions"], "write"]
+        isolated = check_implementation_offer(json.dumps(value).encode(), 16384, "independent",
+                                              {"requirements": [{**requirement, "action": "write"}]})
+        self.assertEqual(isolated["findings"][0]["code"], "claim-not-in-offer")
+        claim["limits"]["audioChannels"] = [2]
+        blocked = check_implementation_offer(json.dumps(value).encode(), 16384, offer["id"], {"requirements": [requirement]})
+        self.assertEqual(blocked["status"], "unavailable")
+        value["claims"][1].update(module="generative", actions=["generate"])
+        generation = check_implementation_offer(json.dumps(value).encode(), 16384, "independent",
+            {"requirements": [{**requirement, "module": "generative", "action": "generate"}]})
+        self.assertIn("generation-offer-unresolved", [item["code"] for item in generation["findings"]])
+        for limits in ({"audioChannels": [2, 2]}, {"sampleRatesHz": [768001]}, {"maxFrames": 0},
+                       {"maxFrames": True}, {"audioChannels": []}, {"undeclared": 1}):
+            offer["limits"] = limits
+            with self.assertRaises(SdkError) as invalid_limits:
+                inspect()
+            self.assertEqual(invalid_limits.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
+    def test_implementation_profile_evidence_resolves_exact_report_records(self):
+        root = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
+        profile = json.loads((root / "07-implementation-profile.json").read_bytes())
+        project = inspect_ostfp((root / "09-reproducibility.ostfp").read_bytes(),
+                               OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=30))
+        report = project.read_member("reproducibility.json").copy_bytes()
+        claim = profile["claims"][0]
+
+        def reference(report_bytes, record_type, record_id):
+            identity = ByteSequence.capture(report_bytes, 65536).identify()
+            return {"document": {**identity.as_dict(), "mediaType": "application/json"},
+                    "recordType": record_type, "recordId": record_id}
+
+        def inspect(report_bytes, index=0):
+            return inspect_implementation_profile_evidence(json.dumps(profile).encode(), 16384,
+                                                           claim["id"], index, report_bytes, 65536)
+
+        claim["basis"] = "reported-observation"
+        claim["evidence"] = [reference(report, "observation", "expected-retention"), reference(report, "claim", "retain-a")]
+        observation = inspect(report)
+        self.assertEqual((observation["status"], observation["basis"], observation["observedStatus"], observation["linkedClaimId"]),
+                         ("observation-reference", "authored-fixture", "not-run", "retain-a"))
+        self.assertEqual(observation["report"].copy_bytes(), report)
+        self.assertEqual(inspect(report, 1)["status"], "claim-reference")
+        with self.assertRaises(SdkError) as stale:
+            inspect(report + b"\n")
+        self.assertEqual(stale.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
+        same_length = bytearray(report)
+        same_length[0] ^= 1
+        with self.assertRaises(SdkError) as stale_digest:
+            inspect(same_length)
+        self.assertEqual(stale_digest.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        claim["evidence"][0]["recordId"] = "retain-a"
+        with self.assertRaises(SdkError) as missing:
+            inspect(report)
+        self.assertEqual(missing.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        forged = json.loads(report)
+        forged["observations"][0]["status"] = "met"
+        forged_bytes = json.dumps(forged).encode()
+        claim["evidence"][0] = reference(forged_bytes, "observation", "expected-retention")
+        with self.assertRaises(SdkError) as forged_fixture:
+            inspect(forged_bytes)
+        self.assertEqual(forged_fixture.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        opaque = b"external report"
+        claim["evidence"][0] = reference(opaque, "external-report", "opaque-id")
+        self.assertEqual(inspect(opaque)["status"], "artifact-only")
+        supplied = {key: project.read_member(f"resources/{key}.json").copy_bytes() for key in ("reference-a", "reference-b")}
+
+        def verify(report_bytes, resources=supplied, budget=65536):
+            return verify_implementation_observation_bindings(json.dumps(profile).encode(), 16384, claim["id"], 0,
+                                                               report_bytes, 65536, resources, 65536, budget)
+
+        claim["evidence"][0] = reference(report, "observation", "expected-retention")
+        with self.assertRaises(SdkError) as fixture_only:
+            verify(report)
+        self.assertEqual(fixture_only.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        executed = json.loads(report)
+        record = executed["observations"][0]
+        record.pop("expectedOutcome", None)
+        record.update(basis="execution", status="met", observer="binding-test", observedAt="2026-11-28T00:00:00Z",
+                      environmentId=executed["environments"][0]["id"], evidenceResourceIds=["reference-b"])
+        executed["claims"][0]["reference"] = {"resourceId": "reference-b"}
+        executed_bytes = json.dumps(executed).encode()
+        claim["evidence"][0] = reference(executed_bytes, "observation", "expected-retention")
+        bindings = verify(executed_bytes)
+        self.assertEqual(bindings["observedStatus"], "met")
+        self.assertEqual([row["resourceId"] for row in bindings["bindings"]], ["reference-a", "reference-b"])
+        self.assertEqual(bindings["bindings"][1]["original"].copy_bytes(), supplied["reference-b"])
+        for resources, budget, code in (
+            ({"reference-a": supplied["reference-a"]}, 65536, "SDK.UNRESOLVED_RESOURCE"),
+            ({**supplied, "reference-b": bytes(byte ^ 1 for byte in supplied["reference-b"])}, 65536, "SDK.STALE_ARTIFACT"),
+            (supplied, 25, "SDK.RESOURCE_LIMIT"),
+        ):
+            with self.assertRaises(SdkError) as resource_failure:
+                verify(executed_bytes, resources, budget)
+            self.assertEqual(resource_failure.exception.diagnostic.code, code)
+
+        def recompute(document, resources=supplied):
+            encoded = json.dumps(document).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return recompute_implementation_observation_equality(json.dumps(profile).encode(), 16384, claim["id"], 0,
+                                                                encoded, 65536, resources, 65536, 65536)
+
+        byte_comparison = recompute(executed)
+        self.assertEqual((byte_comparison["observedStatus"], byte_comparison["computedStatus"]), ("met", "unmet"))
+        self.assertFalse(byte_comparison["matchesReportedStatus"])
+        self.assertEqual(byte_comparison["measurementConsistency"], {"status": "missing"})
+        reported = {"metric": "bytes-equal", "unit": "boolean", "value": False}
+        for measurements, expected in (
+            ([reported], {"status": "match", "reportedValue": False}),
+            ([{**reported, "value": True}], {"status": "mismatch", "reportedValue": True}),
+            ([{**reported, "unit": "bytes"}], {"status": "invalid"}),
+            ([{**reported, "value": 0}], {"status": "invalid"}),
+            ([{**reported, "metric": "json-value-equal"}], {"status": "missing"}),
+            ([reported, reported], {"status": "ambiguous"}),
+            ([], {"status": "invalid"}),
+        ):
+            record["measurements"] = measurements
+            comparison = recompute(executed)
+            self.assertEqual(comparison["measurementConsistency"], expected)
+            self.assertFalse(comparison["matchesReportedStatus"])
+        del record["measurements"]
+        target = executed["claims"][0]
+        byte_selector = {"kind": "byte-range", "range": {"offset": 0, "length": 1}}
+        target["subject"]["selector"] = target["reference"]["selector"] = byte_selector
+        self.assertEqual(recompute(executed)["computedStatus"], "met")
+        target["criterion"]["kind"] = "json-value-equal"
+        del target["subject"]["selector"]
+        del target["reference"]["selector"]
+        self.assertEqual(recompute(executed)["computedStatus"], "met")
+        target["subject"]["selector"] = {"kind": "json-pointer", "pointer": "/tempo"}
+        target["reference"]["selector"] = {"kind": "json-pointer", "pointer": "/tempo"}
+        self.assertTrue(recompute(executed)["matchesReportedStatus"])
+        target["reference"]["selector"]["pointer"] = "/missing"
+        with self.assertRaises(SdkError) as absent_value:
+            recompute(executed)
+        self.assertEqual(absent_value.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        local_resources = {"reference-a": b'{"records":[{"id":"row","value":120}]}',
+                           "reference-b": b'{"records":[{"value":120.0,"id":"row"}]}'}
+        for resource in executed["resources"]:
+            resource.update(ByteSequence.capture(local_resources[resource["id"]], 65536).identify().as_dict())
+        target["subject"]["selector"] = target["reference"]["selector"] = {
+            "kind": "local-id", "collectionPointer": "/records", "id": "row",
+        }
+        self.assertEqual(recompute(executed, local_resources)["computedStatus"], "met")
+        for raw, code in (
+            (b'{"records":[{"id":"row"},{"id":"row"}]}', "SDK.UNRESOLVED_RESOURCE"),
+            (b'{"records":[{"id":"row","value":120.000000000000000001}]}', "SDK.NUMBER_RANGE"),
+            (b'{"records":[{"id":"row","value":"\\ud800"}]}', "SDK.INVALID_JSON"),
+        ):
+            local_resources["reference-b"] = raw
+            descriptor = next(row for row in executed["resources"] if row["id"] == "reference-b")
+            descriptor.update(ByteSequence.capture(raw, 65536).identify().as_dict())
+            with self.assertRaises(SdkError) as rejected_operand:
+                recompute(executed, local_resources)
+            self.assertEqual(rejected_operand.exception.diagnostic.code, code)
+        target["criterion"]["kind"] = "bytes-equal"
+        del target["reference"]
+        del target["subject"]["selector"]
+        self.assertEqual(recompute(executed, local_resources)["computedStatus"], "met")
+
+        fixture_path = Path(__file__).resolve().parents[2] / "fixtures" / "pcm-observation-comparison.json"
+        pcm = json.loads(fixture_path.read_bytes())
+        rate, channels = pcm["sampleRateHz"], pcm["audioChannels"]
+
+        def wave(samples):
+            data = struct.pack(f"<{len(samples)}h", *samples)
+            alignment = channels * 2
+            header = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVE", b"fmt ", 16, 1,
+                                 channels, rate, rate * alignment, alignment, 16, b"data", len(data))
+            return header + data
+
+        audio = {"reference-a": wave(pcm["subjectSamples"]), "reference-b": wave(pcm["referenceSamples"])}
+        for resource in executed["resources"]:
+            resource.update(ByteSequence.capture(audio[resource["id"]], 65536).identify().as_dict())
+            resource.update(mediaType="audio/wav", decodedAudio={
+                "sampleRateHz": rate, "audioChannels": channels, "frameCount": 2,
+                "sampleConvention": "normalized-linear-amplitude", "decoderDescription": PCM_WAVE_S16LE_DECODER,
+            })
+        target["reference"] = {"resourceId": "reference-b"}
+        target["criterion"] = {"kind": "pcm-max-absolute-error", "alignment": "none", "tolerance": 0.5}
+
+        def compare_pcm(max_frames=2):
+            encoded = json.dumps(executed).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return recompute_implementation_observation_pcm(json.dumps(profile).encode(), 16384, claim["id"], 0,
+                                                           encoded, 65536, audio, 65536, 65536, max_frames)
+
+        peak = compare_pcm()
+        self.assertEqual((peak["computedValue"], peak["computedStatus"]), (pcm["expectedMaximum"], "met"))
+        with self.assertRaises(SdkError) as bounded:
+            compare_pcm(1)
+        self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        target["criterion"] = {"kind": "pcm-root-mean-square-error", "alignment": "none", "tolerance": 0.3}
+        rms = compare_pcm()
+        self.assertEqual((rms["computedValue"], rms["computedStatus"]), (pcm["expectedRms"], "unmet"))
+        measured = dict(metric=target["criterion"]["kind"], unit="normalized-linear-amplitude",
+                        value=pcm["expectedRms"], comparedFrames=2, comparedChannels=2)
+        record["measurements"] = [measured]
+        for frames, expected in ((2, "match"), (1, "mismatch"), (0, "invalid")):
+            measured["comparedFrames"] = frames
+            self.assertEqual(compare_pcm()["measurementConsistency"]["status"], expected)
+        del record["measurements"]
+        target["subject"]["selector"] = {"kind": "audio-frames", "window": {"startFrame": 1, "frameCount": 1}}
+        target["reference"]["selector"] = {"kind": "audio-frames", "window": {"startFrame": 0, "frameCount": 1}}
+        self.assertEqual(compare_pcm(1)["computedValue"], 0.5)
+        executed["resources"][1]["decodedAudio"]["frameCount"] = 3
+        with self.assertRaises(SdkError) as stale:
+            compare_pcm()
+        self.assertEqual(stale.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
+        method = b"Scoped evaluation method v1"
+        executed["resources"].append({**executed["resources"][0], "id": "method",
+                                      **ByteSequence.capture(method, 65536).identify().as_dict()})
+
+        def verify_external(resources):
+            encoded = json.dumps(executed).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return verify(encoded, resources)
+
+        target["criterion"] = dict(kind="identified-method", methodResourceId="method", resultUnit="points",
+                                   comparison="greater-or-equal", threshold=3)
+        external = {**audio, "method": method}
+        for supplied_method, diagnostic in ((audio, "SDK.UNRESOLVED_RESOURCE"),
+                                            ({**audio, "method": bytes(len(method))}, "SDK.STALE_ARTIFACT")):
+            with self.assertRaises(SdkError) as failed_method:
+                verify_external(supplied_method)
+            self.assertEqual(failed_method.exception.diagnostic.code, diagnostic)
+        evaluated = verify_external(external)
+        self.assertEqual(evaluated["externalCriterion"]["threshold"], 3)
+        self.assertEqual(evaluated["bindings"][-1]["original"].copy_bytes(), method)
+        self.assertEqual(evaluated["reportedMethodMeasurement"]["status"], "missing")
+        for value, unit, status in ((3, "points", "match"), (2, "points", "mismatch"), (3, "seconds", "invalid")):
+            record["measurements"] = [dict(metric="identified-method", unit=unit, value=value)]
+            self.assertEqual(verify_external(external)["reportedMethodMeasurement"]["status"], status)
+        del record["measurements"]
+        target["criterion"] = dict(kind="human-protocol", protocolResourceId="method", question="Was the cue audible?")
+        with self.assertRaises(SdkError) as wrong_basis:
+            verify_external(external)
+        self.assertEqual(wrong_basis.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        record["basis"] = "human-decision"
+        del record["environmentId"]
+        self.assertEqual(verify_external(external)["externalCriterion"]["question"], target["criterion"]["question"])
+        subject, evidence, protocol = executed["resources"]
+        protocol["dependencies"] = ["state"]
+        subject["dependencies"] = ["state"]
+        state = {**protocol, "id": "state", "dependencies": [evidence["id"]]}
+        executed["resources"].append(state)
+        complete = {**external, "state": method}
+
+        def verify_closure(resources=complete, budget=65536):
+            encoded = json.dumps(executed).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return verify_implementation_observation_bindings(json.dumps(profile).encode(), 16384, claim["id"], 0,
+                encoded, 65536, resources, 65536, budget, include_dependencies=True)
+
+        self.assertEqual(len(verify_external(external)["bindings"]), 3)
+        closure = verify_closure()
+        self.assertEqual(closure["scope"], "implementation-observation-transitive-bindings")
+        self.assertEqual(closure["directResourceIds"], ("reference-a", "reference-b", "method"))
+        self.assertEqual(closure["bindings"][-1]["dependencies"], (evidence["id"],))
+        self.assertEqual([row["resourceId"] for row in closure["bindings"]].count("state"), 1)
+        total = sum(map(len, complete.values()))
+        verify_closure(complete, total)
+        for resources, budget, code in ((complete, total - 1, "SDK.RESOURCE_LIMIT"),
+                                        (external, total, "SDK.UNRESOLVED_RESOURCE")):
+            with self.assertRaises(SdkError) as failed:
+                verify_closure(resources, budget)
+            self.assertEqual(failed.exception.diagnostic.code, code)
+        for target_id, code in ((protocol["id"], "SDK.INVALID_STRUCTURE"), ("absent", "SDK.UNRESOLVED_RESOURCE")):
+            state["dependencies"] = [target_id]
+            with self.assertRaises(SdkError) as failed:
+                verify_closure()
+            self.assertEqual(failed.exception.diagnostic.code, code)
+        environment = executed["environments"][0]
+        stage = dict(id="stage", environmentId=environment["id"], softwareId=environment["software"][0]["id"],
+                     inputResourceIds=[subject["id"]], outputResourceIds=[evidence["id"]])
+        comparison = {**stage, "id": "comparison", "dependsOnProcessIds": ["stage"]}
+        executed["processes"] = [stage, comparison]
+        record["processId"] = "comparison"
+        checked = verify_external(external)["provenance"]
+        self.assertEqual([row["processId"] for row in checked], ["comparison", "stage"])
+        self.assertEqual(checked[1]["resourceIds"], (subject["id"], evidence["id"]))
+        stage["dependsOnProcessIds"] = ["comparison"]
+        with self.assertRaises(SdkError) as cycle:
+            verify_external(external)
+        self.assertEqual(cycle.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        del stage["dependsOnProcessIds"]
+        stage["softwareId"] = "wrong-software"
+        with self.assertRaises(SdkError) as missing_software:
+            verify_external(external)
+        self.assertEqual(missing_software.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        stage["softwareId"] = environment["software"][0]["id"]
+        stage["randomStreamIds"] = ["rng"]
+        environment["randomStreams"] = [{"id": "rng", "seedResourceId": state["id"]}]
+        self.assertIn(state["id"], verify_external(external)["provenance"][1]["resourceIds"])
+        environment["randomStreams"][0]["seedResourceId"] = "missing-seed"
+        with self.assertRaises(SdkError) as missing_seed:
+            verify_external(external)
+        self.assertEqual(missing_seed.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        environment["randomStreams"][0]["seedResourceId"] = state["id"]
+
+        def verify_process_bytes(resources, budget=65536, follow_dependencies=False):
+            encoded = json.dumps(executed).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return verify_implementation_observation_bindings(json.dumps(profile).encode(), 16384, claim["id"], 0,
+                encoded, 65536, resources, 65536, budget, include_dependencies=follow_dependencies,
+                include_process_resources=True)
+
+        pinned = verify_process_bytes(complete, total)
+        self.assertEqual(pinned["processResourceIds"], (subject["id"], evidence["id"], state["id"]))
+        self.assertEqual([row["resourceId"] for row in pinned["bindings"]].count(state["id"]), 1)
+        corrupted = {**complete, state["id"]: bytes(len(method))}
+        for resources, budget, follow, code in (
+            (external, total, False, "SDK.UNRESOLVED_RESOURCE"),
+            (complete, total - 1, False, "SDK.RESOURCE_LIMIT"),
+            (corrupted, total, False, "SDK.STALE_ARTIFACT"),
+            (complete, total, True, "SDK.UNRESOLVED_RESOURCE"),
+        ):
+            with self.assertRaises(SdkError) as rejected:
+                verify_process_bytes(resources, budget, follow)
+            self.assertEqual(rejected.exception.diagnostic.code, code)
+
+        del subject["dependencies"]
+        del protocol["dependencies"]
+        state["dependencies"] = [evidence["id"]]
+        combined = verify_process_bytes(complete, total, True)
+        self.assertIn(state["id"], combined["directResourceIds"])
+        self.assertEqual(combined["bindings"][-1]["dependencies"], (evidence["id"],))
+
+        del record["processId"]
+
+        def verify_environment(resources, budget=65536):
+            encoded = json.dumps(executed).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return verify_implementation_observation_bindings(json.dumps(profile).encode(), 16384, claim["id"], 0,
+                encoded, 65536, resources, 65536, budget, include_dependencies=True,
+                include_observation_environment_resources=True)
+
+        self.assertEqual(verify_environment(external)["observationEnvironmentResourceIds"], ())
+        record["environmentId"] = environment["id"]
+        environment["configurationResourceIds"] = [state["id"]]
+        environment["software"][0]["artifactResourceId"] = state["id"]
+        result = verify_environment(complete, total)
+        self.assertEqual(result["observationEnvironmentResourceIds"], (state["id"],))
+        self.assertEqual(result["bindings"][-1]["dependencies"], (evidence["id"],))
+        for resources, budget, code in ((external, total, "SDK.UNRESOLVED_RESOURCE"),
+                                        (complete, total - 1, "SDK.RESOURCE_LIMIT")):
+            with self.assertRaises(SdkError) as rejected:
+                verify_environment(resources, budget)
+            self.assertEqual(rejected.exception.diagnostic.code, code)
+        environment["randomStreams"][0]["initialStateResourceId"] = "absent"
+        with self.assertRaises(SdkError) as rejected_state:
+            verify_environment(complete)
+        self.assertEqual(rejected_state.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+
+    def test_baseline_session_checkpoint_shared_vector_and_corruption(self):
+        directory = Path(__file__).resolve().parents[2] / "fixtures"
+        fixture = json.loads((directory / "baseline-session-checkpoint.json").read_bytes())
+        score, snapshot, event = (fixture[key].encode() for key in ("scoreUtf8", "snapshotUtf8", "eventUtf8"))
+        limits = OstfpLimits(max_archive_bytes=16384, max_expanded_bytes=16384, max_members=10)
+        cap = 16384
+        args = (limits, 4096, "host")
+
+        class Storage:
+            row = None
+            writes = 0
+
+            def read(self, _namespace):
+                return self.row
+
+            def replace(self, _namespace, revision, data):
+                if revision != (self.row.revision if self.row else None):
+                    return EfficientCheckpointWrite("conflict")
+                self.writes += 1
+                self.row = EfficientCheckpointRecord(str(self.writes), data)
+                return EfficientCheckpointWrite("saved", self.row.revision)
+
+        from ostf_sdk._efficient_checkpoint_storage import EfficientCheckpointRecord, EfficientCheckpointWrite
+
+        storage = Storage()
+        self.assertEqual(initialize_baseline_session_history(storage, "session", cap, score, snapshot, *args).state, "saved")
+        self.assertEqual(storage.row.bytes.identify().as_dict(), fixture["prepared"])
+        self.assertEqual(commit_baseline_session_state_event(storage, "session", cap, event, *args)["state"], "saved")
+        self.assertEqual(storage.row.bytes.identify().as_dict(), fixture["accepted"])
+        accepted = storage.row.bytes.copy_bytes()
+        event_frame = accepted[fixture["prepared"]["byteLength"]:]
+        for raw in (accepted[:-1], accepted[:8] + b"\xff" * 4 + accepted[12:],
+                    accepted[:7] + b"\x02" + accepted[8:], accepted + bytes(4), accepted + event_frame):
+            storage.row = EfficientCheckpointRecord("corrupt", ByteSequence.capture(raw, cap))
+            with self.assertRaises(SdkError) as read_failure:
+                read_baseline_session_history(storage, "session", cap, *args)
+            self.assertEqual(read_failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+            with self.assertRaises(SdkError) as commit_failure:
+                commit_baseline_session_state_event(storage, "session", cap, event, *args)
+            self.assertEqual(commit_failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        wrong_score = bytearray(accepted)
+        title = json.loads(score)["song"]["title"].encode()
+        title_offset = wrong_score.index(title, 12)
+        wrong_score[title_offset + len(title) - 1] ^= 1
+        storage.row = EfficientCheckpointRecord("wrong-score", ByteSequence.capture(wrong_score, cap))
+        with self.assertRaises(SdkError) as stale_read:
+            read_baseline_session_history(storage, "session", cap, *args)
+        self.assertEqual(stale_read.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        with self.assertRaises(SdkError) as stale_commit:
+            commit_baseline_session_state_event(storage, "session", cap, event, *args)
+        self.assertEqual(stale_commit.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        self.assertEqual(storage.writes, 2)
+
+    def test_draft_session_replays_exact_events_after_stop(self):
+        directory = Path(__file__).resolve().parents[2] / "fixtures"
+        core = json.loads((directory / "lite-collapse-cases.json").read_bytes())["core"]
+        core.update(version="6.0.0-draft.1", document={"id": "song", "revisionId": "revision.1"},
+                    performancePlans=[{"id": "play", "mode": "orderedFinite",
+                                       "visits": [{"id": "first", "sourceRange": {"start": 0, "duration": 960}},
+                                                  {"id": "second", "sourceRange": {"start": 480, "duration": 960}},
+                                                  {"id": "third", "sourceRange": {"start": 0, "duration": 480}}]}])
+        limits = OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=10)
+        score = ByteSequence.capture(json.dumps(core).encode(), limits.max_expanded_bytes)
+        manifest = {"packageFormat": "OSTFP", "packageVersion": "2.0.0-draft.1", "projectId": "session",
+                    "title": "Session", "score": {"path": "score.ostf", "format": "OSTF", "version": core["version"],
+                    "sha256": score.identify().sha256}, "documents": [], "assets": [], "bindings": []}
+        mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        project = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [], limits).copy_bytes()
+        authored = author_draft_session_snapshot(project, limits, 4096, session_id="session", authority_participant_id="host",
+                                                 performance_plan_id="play", visit_id="first")
+        snapshot = json.dumps(authored).encode()
+        checked = verify_draft_session_snapshot(project, limits, snapshot, 4096)
+        event = {"profile": authored["profile"], "profileVersion": authored["profileVersion"], "recordType": "event",
+                 "sessionId": "session", "issuerParticipantId": "host"}
+        start = {**event, "eventId": "start", "kind": "sessionStarted", "prior": checked.original.identify().as_dict(),
+                 "baseStateRevision": 0, "resultStateRevision": 1,
+                 "position": {**checked.anchor, "clockId": "clock", "utcEpochMs": 120000}}
+        start_bytes = json.dumps(start).encode()
+        stop_bytes = json.dumps({**event, "eventId": "stop", "kind": "sessionStopped",
+                                 "prior": ByteSequence.capture(start_bytes, 4096).identify().as_dict(),
+                                 "baseStateRevision": 1, "resultStateRevision": 2}).encode()
+        events = [start_bytes, start_bytes, stop_bytes, start_bytes, stop_bytes]
+        result = verify_draft_session_lifecycle(project, limits, snapshot, events, 4096, "host")
+        self.assertEqual((result["stateRevision"], result["sessionStatus"]), (2, "stopped"))
+        self.assertEqual([entry.copy_bytes() for entry in result["events"]], [start_bytes, stop_bytes])
+        roster = [{"participantId": "host", "kind": "human", "assignedTrackIds": []},
+                  {"participantId": "guest", "kind": "human", "assignedTrackIds": []}]
+        roster_snapshot = json.dumps(author_draft_session_snapshot(project, limits, 4096, session_id="session",
+            authority_participant_id="host", performance_plan_id="play", visit_id="first", participants=roster)).encode()
+        assignment = {**event, "eventId": "assign", "kind": "assignmentChanged", "participantId": "guest",
+                      "assignedTrackIds": [core["tracks"][0]["id"]],
+                      "prior": ByteSequence.capture(roster_snapshot, 4096).identify().as_dict(),
+                      "baseStateRevision": 0, "resultStateRevision": 1}
+        assigned = verify_draft_session_lifecycle(project, limits, roster_snapshot, [json.dumps(assignment).encode()], 4096, "host")
+        self.assertEqual((assigned["stateRevision"], assigned["sessionStatus"], assigned["visitId"]), (1, "prepared", "first"))
+        self.assertEqual(assigned["participants"][1]["assignedTrackIds"], assignment["assignedTrackIds"])
+        assignment_bytes = json.dumps(assignment).encode()
+        roster_start = json.dumps({**start, "prior": ByteSequence.capture(assignment_bytes, 4096).identify().as_dict(),
+                                   "baseStateRevision": 1, "resultStateRevision": 2}).encode()
+        cleared = json.dumps({**assignment, "eventId": "clear", "assignedTrackIds": [],
+                              "prior": ByteSequence.capture(roster_start, 4096).identify().as_dict(),
+                              "baseStateRevision": 2, "resultStateRevision": 3}).encode()
+        switch = {**event, "eventId": "switch-after-clear", "kind": "visitChanged", "targetVisitId": "third",
+                  "prior": ByteSequence.capture(cleared, 4096).identify().as_dict(),
+                  "baseStateRevision": 3, "resultStateRevision": 4,
+                  "position": {"visitId": "third", "sourceTick": 0, "performanceTick": 1920,
+                               "clockId": "clock", "utcEpochMs": 120001}}
+        switch_bytes = json.dumps(switch).encode()
+        sequence = [assignment_bytes, roster_start, cleared, cleared]
+        advanced = verify_draft_session_lifecycle(project, limits, roster_snapshot, [*sequence, switch_bytes], 4096, "host")
+        self.assertEqual((advanced["stateRevision"], advanced["sessionStatus"], advanced["visitId"]), (4, "playing", "third"))
+        self.assertEqual(advanced["participants"][1]["assignedTrackIds"], [])
+        self.assertEqual([row.copy_bytes() for row in advanced["events"]], [assignment_bytes, roster_start, cleared, switch_bytes])
+        baseline_score = score.copy_bytes().replace(b'"6.0.0-draft.1"', b'"5.4.0"', 1)
+        evidence = [{"eventId": "assign", "effectivePerformanceTick": 0}, {"eventId": "start", "uncertaintyMs": 2},
+                    {"eventId": "clear", "effectivePerformanceTick": 0}, {"eventId": "switch-after-clear", "uncertaintyMs": 3}]
+        projected = project_draft_session_lifecycle_to_baseline(project, limits, roster_snapshot, [*sequence, switch_bytes],
+                                                               baseline_score, 4096, "host", "baseline-reissued", evidence)
+        self.assertEqual(json.loads(projected["output"].copy_bytes())["sessionId"], "baseline-reissued")
+        baseline_events = [json.loads(row["output"].copy_bytes()) for row in projected["events"]]
+        self.assertEqual([row["resultStateRevision"] for row in baseline_events], [1, 2, 3, 4])
+        self.assertEqual(baseline_events[1]["payload"]["position"]["epochUtc"], "1970-01-01T00:02:00.000Z")
+        self.assertEqual(baseline_events[1]["payload"]["position"]["uncertaintyMs"], 2)
+        self.assertEqual(baseline_events[2]["payload"]["assignedTrackIds"], [])
+        self.assertEqual(baseline_events[3]["effectivePerformanceTick"], 1920)
+        baseline_snapshot = projected["output"].copy_bytes()
+        for revision, row in enumerate(projected["events"]):
+            original = row["output"].copy_bytes()
+            inspected = inspect_baseline_session_state_event(baseline_score, baseline_snapshot, original,
+                limits.max_expanded_bytes, 4096, "host", revision)
+            self.assertEqual(inspected["resultStateRevision"], revision + 1)
+            self.assertEqual(inspected["original"].copy_bytes(), original)
+            self.assertEqual(inspected["changeKind"], baseline_events[revision]["payload"]["changeKind"])
+        first_baseline_event = projected["events"][0]["output"].copy_bytes()
+        for supplied_score, supplied_event, authority, revision, code in (
+            (baseline_score, first_baseline_event, "guest", 0, "SDK.INVALID_ARGUMENT"),
+            (baseline_score, first_baseline_event, "host", 1, "SDK.STALE_ARTIFACT"),
+            (baseline_score + b"\n", first_baseline_event, "host", 0, "SDK.STALE_ARTIFACT"),
+            (baseline_score, json.dumps({**baseline_events[0], "issuerParticipantId": "guest"}).encode(),
+             "host", 0, "SDK.STALE_ARTIFACT"),
+        ):
+            with self.assertRaises(SdkError) as rejected_envelope:
+                inspect_baseline_session_state_event(supplied_score, baseline_snapshot, supplied_event,
+                    limits.max_expanded_bytes, 4096, authority, revision)
+            self.assertEqual(rejected_envelope.exception.diagnostic.code, code)
+        retried = json.dumps(dict(reversed(list(baseline_events[0].items()))), indent=2).encode()
+        replay = inspect_baseline_session_state_event(baseline_score, baseline_snapshot, retried,
+            limits.max_expanded_bytes, 4096, "host", 4, first_baseline_event)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(replay["resultStateRevision"], 4)
+        self.assertEqual(replay["acceptedOriginal"].copy_bytes(), first_baseline_event)
+        self.assertEqual(replay["original"].copy_bytes(), retried)
+        received_history = [row["output"].copy_bytes() for row in projected["events"]]
+        history = verify_baseline_session_state_history(baseline_score, baseline_snapshot, [*received_history, retried],
+                                                       limits, 4096, "host")
+        self.assertEqual((history["sessionStatus"], history["stateRevision"], history["position"]["visitId"]),
+                         ("playing", 4, "third"))
+        self.assertEqual(history["participants"][1]["assignedTrackIds"], [])
+        self.assertEqual([row.copy_bytes() for row in history["events"]], received_history)
+        with TemporaryDirectory() as directory:
+            database = Path(directory) / "session.sqlite"
+            storage = SqliteEfficientCheckpointStorage(database, 131072)
+            try:
+                args = ("history", 131072)
+                tail = (limits, 4096, "host")
+                initialized = initialize_baseline_session_history(storage, *args, baseline_score, baseline_snapshot, *tail)
+                self.assertEqual(initialized.state, "saved")
+                competing_event = json.dumps({**baseline_events[0], "eventId": "other-assignment"}).encode()
+
+                class CompetingWriter:
+                    def read(self, name):
+                        return storage.read(name)
+
+                    def replace(self, name, revision, data):
+                        winner = commit_baseline_session_state_event(storage, *args, first_baseline_event, *tail)
+                        self_test.assertEqual(winner["stateRevision"], 1)
+                        return storage.replace(name, revision, data)
+
+                self_test = self
+                lost = commit_baseline_session_state_event(CompetingWriter(), *args, competing_event, *tail)
+                self.assertEqual(lost["state"], "conflict")
+                stored_session = read_baseline_session_history(storage, *args, *tail)
+                self.assertEqual([row.copy_bytes() for row in stored_session["history"]["events"]], [first_baseline_event])
+                replayed_session = commit_baseline_session_state_event(storage, *args, retried, *tail)
+                self.assertEqual((replayed_session["state"], replayed_session["revision"]), ("replayed", stored_session["revision"]))
+                with self.assertRaises(SdkError) as stale_update:
+                    commit_baseline_session_state_event(storage, *args, competing_event, *tail)
+                self.assertEqual(stale_update.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+            finally:
+                storage.close()
+        wrong_clock = {**baseline_events[3], "payload": {**baseline_events[3]["payload"], "position": {
+            **baseline_events[3]["payload"]["position"], "clockDomainId": "other-clock",
+        }}}
+        with self.assertRaises(SdkError) as rejected_clock:
+            verify_baseline_session_state_history(baseline_score, baseline_snapshot,
+                [*received_history[:3], json.dumps(wrong_clock).encode()], limits, 4096, "host")
+        self.assertEqual(rejected_clock.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        for received, authority, accepted, code in (
+            (retried, "guest", first_baseline_event, "SDK.INVALID_ARGUMENT"),
+            (retried, "host", None, "SDK.STALE_ARTIFACT"),
+            (json.dumps({**baseline_events[0], "effectivePerformanceTick": 1}).encode(), "host",
+             first_baseline_event, "SDK.IDEMPOTENCY_CONFLICT"),
+        ):
+            with self.assertRaises(SdkError) as rejected_replay:
+                inspect_baseline_session_state_event(baseline_score, baseline_snapshot, received,
+                    limits.max_expanded_bytes, 4096, authority, 4, accepted)
+            self.assertEqual(rejected_replay.exception.diagnostic.code, code)
+        assignment_event, visit_event = baseline_events[0], baseline_events[3]
+        invalid_events = [
+            ({**assignment_event, "payload": {**assignment_event["payload"], "assignedTrackIds": ["absent"]}},
+             "SDK.UNRESOLVED_RESOURCE"),
+        ]
+        for fields, code in (({"sourceTick": 1}, "SDK.STALE_ARTIFACT"),
+                             ({"tempoBpm": 999}, "SDK.STALE_ARTIFACT"),
+                             ({"epochUtc": "2026-02-30T00:00:00Z"}, "SDK.INVALID_STRUCTURE")):
+            invalid_events.append(({**visit_event, "payload": {
+                **visit_event["payload"], "position": {**visit_event["payload"]["position"], **fields},
+            }}, code))
+        for invalid_event, code in invalid_events:
+            with self.assertRaises(SdkError) as rejected_payload:
+                inspect_baseline_session_state_event(baseline_score, baseline_snapshot, json.dumps(invalid_event).encode(),
+                    limits.max_expanded_bytes, 4096, "host", invalid_event["baseStateRevision"])
+            self.assertEqual(rejected_payload.exception.diagnostic.code, code)
+        with self.assertRaises(SdkError) as missing_evidence:
+            project_draft_session_lifecycle_to_baseline(project, limits, roster_snapshot, [*sequence, switch_bytes],
+                                                       baseline_score, 4096, "host", "baseline-reissued", evidence[1:])
+        self.assertEqual(missing_evidence.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        for invalid_evidence in ([*evidence, evidence[0]], [*evidence, {"eventId": "unused", "uncertaintyMs": 0}],
+                                 [{**row, "uncertaintyMs": float("inf")} if row["eventId"] == "start" else row for row in evidence],
+                                 [{**row, "effectivePerformanceTick": 0} if row["eventId"] == "start" else row for row in evidence]):
+            with self.assertRaises(SdkError) as rejected_evidence:
+                project_draft_session_lifecycle_to_baseline(project, limits, roster_snapshot, [*sequence, switch_bytes],
+                    baseline_score, 4096, "host", "baseline-reissued", invalid_evidence)
+            self.assertEqual(rejected_evidence.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        switch["position"]["utcEpochMs"] = 120000
+        with self.assertRaises(SdkError) as stale_clock:
+            verify_draft_session_lifecycle(project, limits, roster_snapshot, [*sequence, json.dumps(switch).encode()],
+                                          4096, "host")
+        self.assertEqual(stale_clock.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        for change, code in (({"participantId": "absent"}, "SDK.UNRESOLVED_RESOURCE"),
+                             ({"assignedTrackIds": ["absent"]}, "SDK.UNRESOLVED_RESOURCE"),
+                             ({"position": start["position"]}, "SDK.STALE_ARTIFACT"),
+                             ({"issuerParticipantId": "guest"}, "SDK.STALE_ARTIFACT")):
+            with self.assertRaises(SdkError) as rejected:
+                verify_draft_session_lifecycle(project, limits, roster_snapshot,
+                    [json.dumps({**assignment, **change}).encode()], 4096, "host")
+            self.assertEqual(rejected.exception.diagnostic.code, code)
+        skip = {**event, "eventId": "skip", "kind": "visitChanged", "targetVisitId": "third",
+                "prior": ByteSequence.capture(start_bytes, 4096).identify().as_dict(),
+                "baseStateRevision": 1, "resultStateRevision": 2,
+                "position": {"visitId": "third", "sourceTick": 0, "performanceTick": 1920,
+                             "clockId": "clock", "utcEpochMs": 121000}}
+        skip_bytes = json.dumps(skip).encode()
+        skipped = verify_draft_session_lifecycle(project, limits, snapshot, [start_bytes, skip_bytes], 4096, "host")
+        self.assertEqual((skipped["stateRevision"], skipped["visitId"]), (2, "third"))
+        back = {**skip, "eventId": "back", "targetVisitId": "second",
+                "prior": ByteSequence.capture(skip_bytes, 4096).identify().as_dict(),
+                "baseStateRevision": 2, "resultStateRevision": 3,
+                "position": {"visitId": "second", "sourceTick": 480, "performanceTick": 960,
+                             "clockId": "clock", "utcEpochMs": 122000}}
+        with self.assertRaises(SdkError) as backwards:
+            verify_draft_session_lifecycle(project, limits, snapshot, [start_bytes, skip_bytes, json.dumps(back).encode()],
+                                          4096, "host")
+        self.assertEqual(backwards.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        for extra, code in ((json.dumps(start, indent=2).encode(), "SDK.IDEMPOTENCY_CONFLICT"),
+                            (json.dumps({**start, "eventId": "stale-new"}).encode(), "SDK.STALE_ARTIFACT")):
+            with self.assertRaises(SdkError) as rejected:
+                verify_draft_session_lifecycle(project, limits, snapshot, [*events, extra], 4096, "host")
+            self.assertEqual(rejected.exception.diagnostic.code, code)
+
+    def test_special_tracks_resolves_scoped_targets(self):
+        directory = Path(__file__).resolve().parents[2] / "fixtures"
+        core = json.loads((directory / "lite-collapse-cases.json").read_bytes())["core"]
+        track = core["tracks"][0]
+        clip = track["clips"][0]
+        clip["vocalPerformances"] = [{"id": "phrase-performance", "voiceId": "voice", "noteIds": [clip["notes"][0]["id"]]}]
+        core["lyrics"].update(documents=[{"id": "words"}, {"id": "other"}],
+                              voices=[{"id": "voice", "documentId": "words", "trackId": track["id"]}])
+        tracks = [{"id": "group", "name": "", "kind": "chorus", "memberTrackIds": ["vocal"]},
+                  {"id": "text", "name": "", "kind": "lyrics", "documentId": "words", "voiceIds": ["voice"]},
+                  {"id": "vocal", "name": "", "kind": "vocal", "voiceId": "voice"}]
+        core["specialTracks"] = {"profileVersion": "1.0.0", "id": "parts", "tracks": tracks}
+        original = json.dumps(core).encode()
+        report = validate_core_special_track_references(original, 262144)
+        self.assertEqual(report.core.original.copy_bytes(), original)
+        limits = OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=10)
+        score = ByteSequence.capture(original, limits.max_expanded_bytes)
+        manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "special-tracks",
+                    "title": "Special Tracks", "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0",
+                    "sha256": score.identify().sha256}, "documents": [], "assets": [], "bindings": []}
+        mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [], limits)
+        opened = inspect_ostfp(packaged.copy_bytes(), limits)
+        self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")
+        extracted = validate_core_special_track_references(opened.score.original.copy_bytes(), limits.max_expanded_bytes)
+        self.assertEqual(extracted.core.original.copy_bytes(), original)
+        migrated = migrate_ostfp_to_native_draft(packaged.copy_bytes(), limits)
+        projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)
+        projected_core = validate_core_special_track_references(projected.inspection.score.original.copy_bytes(),
+                                                                limits.max_expanded_bytes)
+        self.assertEqual(projected_core.core.original.copy_bytes(), original)
+        restored = restore_draft_migration_source(migrated.output.copy_bytes(), limits, limits)
+        self.assertEqual(restored.output.copy_bytes(), packaged.copy_bytes())
+        tracks[1]["documentId"] = "other"
+        with self.assertRaises(SdkError) as voice:
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        self.assertEqual(voice.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        tracks[1]["documentId"] = "words"
+        tracks[0]["memberTrackIds"] = ["text"]
+        with self.assertRaises(SdkError) as member:
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        self.assertEqual(member.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        tracks[0]["memberTrackIds"] = ["vocal"]
+        core["specialTracks"]["id"] = clip["notes"][0]["id"]
+        with self.assertRaises(SdkError) as collision:
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        self.assertEqual(collision.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        core["specialTracks"]["id"] = "parts"
+        core["song"]["alternateTitles"] = [{"id": "parts", "title": "A title"}]
+        collision_score = ByteSequence.capture(json.dumps(core).encode(), limits.max_expanded_bytes)
+        manifest["score"]["sha256"] = collision_score.identify().sha256
+        manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        collision_archive = _write_stored_ostfp("score.ostf", mime, manifest_bytes, collision_score, [], limits).copy_bytes()
+        staged = validate_ostfp(collision_archive, limits)
+        self.assertEqual(staged.stage, "special-tracks")
+        self.assertEqual(staged.error.code, "SDK.INVALID_STRUCTURE")
+        self.assertEqual(staged.original.copy_bytes(), collision_archive)
+        preflight = inspect_ostfp_migration_source(collision_archive, limits)
+        self.assertEqual(preflight.special_track_diagnostic, staged.error)
+        standalone = inspect_core_migration_source(collision_score.copy_bytes(), limits.max_expanded_bytes)
+        self.assertEqual(standalone.special_track_diagnostic, staged.error)
+        with TemporaryDirectory() as directory:
+            source_path = Path(directory) / "collision.ostfp"
+            output_path = Path(directory) / "draft.ostfp"
+            source_path.write_bytes(collision_archive)
+            for args in (["plan-migration", str(source_path)], ["migrate-draft", str(source_path), str(output_path)]):
+                with redirect_stdout(StringIO()) as stdout:
+                    self.assertEqual(convert_main(args), 1)
+                report = json.loads(stdout.getvalue())
+                self.assertFalse(report["eligible"])
+                self.assertEqual(report["sourceIdentity"], preflight.archive_identity.as_dict())
+                self.assertEqual(report["blockers"], [{
+                    "code": "special-track-references-unverified", "path": "score.ostf", "pointer": "/specialTracks",
+                    "diagnostic": {"code": staged.error.code, "message": staged.error.message},
+                }])
+            self.assertEqual(source_path.read_bytes(), collision_archive)
+            self.assertFalse(output_path.exists())
+        with self.assertRaises(SdkError) as migration:
+            migrate_ostfp_to_native_draft(collision_archive, limits)
+        self.assertEqual(migration.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        draft_project = migrated.inspection
+        draft_score = ByteSequence.capture(json.dumps({**core, "version": "6.0.0-draft.1"}).encode(),
+                                           limits.max_expanded_bytes)
+        draft_manifest = json.loads(draft_project.read_member("manifest.json").copy_bytes())
+        draft_manifest["score"]["sha256"] = draft_score.identify().sha256
+        draft_manifest_bytes = ByteSequence.capture(json.dumps(draft_manifest).encode(), limits.max_expanded_bytes)
+        reserved = {"mimetype", "manifest.json", draft_project.score_path}
+        members = [(path, draft_project.read_member(path)) for path in draft_project.member_paths if path not in reserved]
+        draft_collision = _write_stored_ostfp(draft_project.score_path, draft_project.read_member("mimetype"),
+                                             draft_manifest_bytes, draft_score, members, limits)
+        with self.assertRaises(SdkError) as projection:
+            project_draft_ostfp_to_baseline(draft_collision.copy_bytes(), limits)
+        self.assertEqual(projection.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        del core["song"]["alternateTitles"]
+        core["phraseLibrary"] = {"templates": [{"id": "template", "notes": [{"id": "parts"}]}], "instances": []}
+        core["presentation"] = {"roleDefinitions": [], "appearance": {"objectColors": [
+            {"target": {"type": "track", "id": "parts"}},
+        ]}}
+        core["document"] = {"id": "parts"}
+        validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        core["phraseLibrary"]["templates"][0]["id"] = "parts"
+        with self.assertRaisesRegex(SdkError, "/phraseLibrary/templates/0/id"):
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        core["phraseLibrary"]["templates"][0]["id"] = "template"
+        core["presentation"]["roleDefinitions"] = [{"id": "parts"}]
+        with self.assertRaisesRegex(SdkError, "/presentation/roleDefinitions/0/id"):
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        core["presentation"]["roleDefinitions"] = []
+        core["clipChoices"] = {"groups": [{"id": "choices", "candidates": [{"id": "parts"}]}]}
+        with self.assertRaisesRegex(SdkError, "/clipChoices/groups/0/candidates/0/id"):
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        del core["clipChoices"]
+        clip["vocalPerformances"][0]["noteIds"] = ["absent-note"]
+        with self.assertRaises(SdkError) as note:
+            validate_core_special_track_references(json.dumps(core).encode(), 262144)
+        self.assertEqual(note.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+
+    def test_migration_preflight_preserves_legacy_and_missing_dependency(self):
+        directory = Path(__file__).resolve().parents[2] / "fixtures"
+        core = json.loads((directory / "lite-collapse-cases.json").read_text(encoding="utf-8"))["core"]
+        maximum = 16384
+        limits = OstfpLimits(max_archive_bytes=maximum, max_members=8, max_expanded_bytes=maximum)
+
+        def capture(value):
+            return ByteSequence.capture(json.dumps(value).encode("utf-8"), maximum)
+
+        legacy = capture({"format": "OSTF", "version": "5.3.0", "unknown": {"payload": 1}})
+        standalone = inspect_core_migration_source(legacy.copy_bytes(), maximum)
+        self.assertEqual(standalone.inventory_status, "declared-only")
+        self.assertEqual(standalone.original.copy_bytes(), legacy.copy_bytes())
+        current = capture({
+            **core, "song": {**core["song"], "primaryMelodyTrackId": "missing"},
+            "resources": [{"id": "media", "kind": "audio", "uri": "urn:media"}],
+        })
+        inspected = inspect_core_migration_source(current.copy_bytes(), maximum)
+        self.assertEqual(inspected.song_reference_diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        self.assertIn("standalone-resource-unverified", [item.code for item in inspected.blockers])
+
+        def make_package(score, package_version, version, external_assets=None):
+            manifest = {
+                "packageFormat": "OSTFP", "packageVersion": package_version, "projectId": "migration", "title": "Migration",
+                "score": {"format": "OSTF", "version": version, "path": "score.json", "sha256": score.identify().sha256},
+                "documents": [], "assets": [], "bindings": [],
+            }
+            if external_assets is not None:
+                manifest["externalAssets"] = external_assets
+            mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", maximum)
+            return _write_stored_ostfp("score.json", mime, capture(manifest), score, [], limits)
+
+        old_zip = make_package(legacy, "1.3.0", "5.3.0")
+        old_package = inspect_ostfp_migration_source(old_zip.copy_bytes(), limits)
+        self.assertEqual(old_package.inventory_status, "declared-only")
+        self.assertEqual(old_package.original.copy_bytes(), old_zip.copy_bytes())
+        missing = make_package(capture(core), "1.4.0", "5.4.0", [{
+            "id": "absent", "uri": "https://example.invalid/asset", "purpose": "audioSource",
+            "onMissing": "fail", "authorizationRequired": True,
+        }])
+        blocked = inspect_ostfp_migration_source(missing.copy_bytes(), limits)
+        self.assertEqual(blocked.package_diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        self.assertEqual(blocked.original.copy_bytes(), missing.copy_bytes())
+        original_score = capture({**core, "extensions": {"opaque": "保持"}})
+        standalone_draft = migrate_core_to_native_draft(original_score.copy_bytes(), maximum)
+        self.assertEqual(standalone_draft.original.copy_bytes(), original_score.copy_bytes())
+        self.assertEqual(standalone_draft.output.copy_bytes(),
+                         original_score.copy_bytes().replace(b'"5.4.0"', b'"6.0.0-draft.1"', 1))
+        self.assertEqual(inspect_native_core_draft(standalone_draft.output.copy_bytes(), maximum).version, "6.0.0-draft.1")
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", migrate_core_to_native_draft, current.copy_bytes(), maximum)
+        editable = make_package(original_score, "1.4.0", "5.4.0")
+        migrated = migrate_ostfp_to_native_draft(editable.copy_bytes(), limits)
+        history, = migrated.inspection.history.entries
+        self.assertEqual(migrated.inspection.read_member(history.path).copy_bytes(), editable.copy_bytes())
+        self.assertEqual(migrated.inspection.score.original.copy_bytes(),
+                         original_score.copy_bytes().replace(b'"5.4.0"', b'"6.0.0-draft.1"', 1))
+        self.assertEqual(migrated.output.identify(), migrated.output_identity)
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", migrate_ostfp_to_native_draft, missing.copy_bytes(), limits)
+
+    def assert_code(self, code, callable_, *args):
+        with self.assertRaises(SdkError) as caught:
+            callable_(*args)
+        self.assertEqual(caught.exception.diagnostic.code, code)
+
+    def test_shared_independent_vectors(self):
+        for item in VECTORS["cases"]:
+            with self.subTest(case=item["id"]):
+                raw = bytes.fromhex(item["hex"])
+                self.assertEqual(identify_bytes(raw, len(raw)).as_dict(), {
+                    "sha256": item["sha256"], "byteLength": item["byteLength"]
+                })
+
+    def test_mutable_inputs_cannot_retarget_snapshot(self):
+        source = bytearray(b"abc")
+        sequence = ByteSequence.capture(source, 3)
+        source[0] = 120
+        exported = bytearray(sequence.copy_bytes())
+        exported[1] = 121
+        self.assertEqual(sequence.copy_bytes(), b"abc")
+        self.assertEqual(sequence.identify().sha256, VECTORS["cases"][1]["sha256"])
+
+    def test_byte_identity_does_not_canonicalize_json(self):
+        a, b = b'{"tempo":120}', b'{ "tempo": 120.0 }\n'
+        self.assertEqual(json.loads(a), json.loads(b))
+        self.assertNotEqual(identify_bytes(a, 100).sha256, identify_bytes(b, 100).sha256)
+
+    def test_limits_and_invalid_counts(self):
+        self.assert_code("SDK.RESOURCE_LIMIT", ByteSequence.capture, b"abc", 2)
+        for value in (-1, 1.5, float("nan"), float("inf"), 1 << 53, True):
+            with self.subTest(value=repr(value)):
+                self.assert_code("SDK.INVALID_ARGUMENT", ByteSequence.capture, b"abc", value)
+        self.assert_code("SDK.INVALID_ARGUMENT", ByteSequence.capture, "abc", 10)
+        self.assert_code("SDK.INVALID_ARGUMENT", ByteSequence.capture, memoryview(b"abc"), 10)
+
+    def test_ranges_never_silently_clamp(self):
+        sequence = ByteSequence.capture(b"abc", 3)
+        self.assertEqual(sequence.copy_range(1, 2, 2), b"bc")
+        self.assertEqual(sequence.copy_range(3, 0, 0), b"")
+        self.assert_code("SDK.OUT_OF_BOUNDS", sequence.copy_range, 2, 2, 2)
+        self.assert_code("SDK.OUT_OF_BOUNDS", sequence.copy_range, 4, 0, 0)
+        self.assert_code("SDK.RESOURCE_LIMIT", sequence.copy_range, 0, 3, 2)
+
+
+class LiteConversionTests(unittest.TestCase):
+    def test_shared_numeric_unicode_and_byte_boundary_expectations(self):
+        cases = json.loads(
+            (Path(__file__).resolve().parents[2] / "fixtures" / "lite-cases.json").read_text(encoding="utf-8")
+        )["cases"]
+        for item in cases:
+            with self.subTest(case=item["id"]):
+                raw = item["sourceJson"].encode("utf-8")
+                if "errorCode" in item:
+                    with self.assertRaises(SdkError) as rejected:
+                        convert_lite_to_core(raw, len(raw), 4096, 16)
+                    self.assertEqual(rejected.exception.diagnostic.code, item["errorCode"])
+                    continue
+                result = convert_lite_to_core(raw, len(raw), 4096, 16)
+                output = result.output.copy_bytes()
+                text = output.decode("utf-8")
+                self.assertIn(item["title"], text)
+                core = json.loads(text)
+                self.assertEqual(core["song"]["title"], item["title"])
+                self.assertEqual(core["timeline"]["tempoChanges"][0]["bpm"], item["tempo"])
+                note = core["tracks"][0]["clips"][0]["notes"][0]
+                self.assertEqual(note["start"], item["noteStart"])
+                self.assertEqual(note["duration"], item["noteDuration"])
+                self.assertEqual(result.original.copy_bytes(), raw)
+                self.assertEqual(result.output_identity.byte_length, len(output))
+                self.assertEqual(convert_lite_to_core(raw, len(raw), len(output), 16).output.copy_bytes(), output)
+                with self.assertRaises(SdkError) as rejected:
+                    convert_lite_to_core(raw, len(raw), len(output) - 1, 16)
+                self.assertEqual(rejected.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+
+
+class LiteCollapseReportTests(unittest.TestCase):
+    def test_strict_report_and_bounded_refusals(self):
+        vectors = json.loads(
+            (Path(__file__).resolve().parents[2] / "fixtures" / "lite-collapse-cases.json").read_text(encoding="utf-8")
+        )
+        locations = LiteConversionLocations(vectors["sourceUri"], vectors["outputUri"])
+
+        def artifact(uri, data):
+            return {"uri": uri, **identify_bytes(data, len(data)).as_dict(), "mediaType": "application/json"}
+
+        def convert(raw):
+            return convert_core_to_lite(raw, len(raw), 4096, 128, locations=locations)
+
+        raw = json.dumps(vectors["core"], ensure_ascii=False).encode("utf-8")
+        result = convert(raw)
+        output = result.output.copy_bytes()
+        self.assertEqual(json.loads(output), vectors["canonicalLite"])
+        self.assertEqual(result.report["status"], "completed")
+        self.assertEqual(result.report["direction"], "collapse")
+        self.assertEqual(result.report["policy"], "strict")
+        self.assertEqual(result.report["losses"], [])
+        self.assertEqual(result.report["source"], artifact(locations.source_uri, raw))
+        self.assertEqual(result.report["output"], artifact(locations.output_uri, output))
+
+        for item in vectors["refusals"]:
+            with self.subTest(case=item["id"]):
+                core = deepcopy(vectors["core"])
+                clip = core["tracks"][0]["clips"][0]
+                note = clip["notes"][0]
+                clip["notes"] = [
+                    {**note, "id": f"authored.note.{i + 1}"} for i in range(item["replacementNotes"])
+                ]
+                raw = json.dumps(core, ensure_ascii=False).encode("utf-8")
+                with self.assertRaises(LiteCollapseError) as refused:
+                    convert(raw)
+                error = refused.exception
+                self.assertEqual(error.truncated, item["truncated"])
+                report = error.report
+                self.assertEqual(report["status"], "rejected")
+                self.assertNotIn("output", report)
+                self.assertEqual(report["source"], artifact(locations.source_uri, raw))
+                self.assertEqual(
+                    [(loss["code"], loss["pointer"], loss["documentPath"]) for loss in report["losses"]],
+                    [("identity-change", f"/tracks/0/clips/0/notes/{i}/id", locations.source_uri)
+                     for i in range(item["recordedLosses"])],
+                )
+
+
+class LiteWrapperAndProjectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.vectors = json.loads(
+            (Path(__file__).resolve().parents[2] / "fixtures" / "lite-collapse-cases.json").read_text(encoding="utf-8")
+        )
+        cls.locations = LiteConversionLocations(cls.vectors["sourceUri"], cls.vectors["outputUri"])
+
+    def test_wrapper_reports_archive_identity_and_separate_document_findings(self):
+        core, wrapper = self.vectors["core"], self.vectors["wrapper"]
+        limits = OstfpLimits(16384, 8, 16384)
+        mime = "application/vnd.ostf-project+zip"
+
+        def package_bytes(score, title):
+            score_bytes = json.dumps(score, ensure_ascii=False).encode("utf-8")
+            manifest = {
+                "packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": wrapper["projectId"], "title": title,
+                "score": {"path": wrapper["scorePath"], "format": "OSTF", "version": "5.4.0",
+                          "sha256": identify_bytes(score_bytes, len(score_bytes)).sha256},
+                "documents": [], "assets": [], "bindings": [],
+            }
+            stream = BytesIO()
+            with ZipFile(stream, "w", compression=ZIP_STORED) as archive:
+                archive.writestr("mimetype", mime)
+                archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
+                archive.writestr(wrapper["scorePath"], score_bytes)
+            return stream.getvalue()
+
+        def convert(raw):
+            return convert_ostfp_to_lite(raw, limits, wrapper["projectId"], 4096, 16, locations=self.locations)
+
+        raw = package_bytes(core, core["song"]["title"])
+        result = convert(raw)
+        self.assertEqual(json.loads(result.output.copy_bytes()), self.vectors["canonicalLite"])
+        self.assertEqual(result.original.copy_bytes(), raw)
+        self.assertEqual(result.source_identity, identify_bytes(raw, len(raw)))
+        self.assertEqual(result.report["source"]["mediaType"], mime)
+
+        changed = deepcopy(core)
+        changed["tracks"][0]["clips"][0]["notes"][0]["id"] = wrapper["differentNoteId"]
+        with self.assertRaises(LiteCollapseError) as rejected:
+            convert(package_bytes(changed, wrapper["differentTitle"]))
+        report = rejected.exception.report
+        self.assertEqual([[loss["documentPath"], loss["pointer"]] for loss in report["losses"]],
+                         wrapper["expectedRefusals"])
+        self.assertNotIn("output", report)
+
+    def test_explicit_metadata_projection_reports_each_loss_and_preserves_source(self):
+        changed = deepcopy(self.vectors["core"])
+        case = self.vectors["metadataProjection"]
+        changed["song"].update(subtitle=case["subtitle"], languages=case["languages"])
+        raw = json.dumps(changed, ensure_ascii=False).encode("utf-8")
+
+        def convert(fields):
+            return project_core_to_lite(raw, len(raw), 4096, 16, fields, self.locations)
+
+        result = convert(case["omit"])
+        self.assertEqual(json.loads(result.output.copy_bytes()), self.vectors["canonicalLite"])
+        self.assertEqual(result.original.copy_bytes(), raw)
+        self.assertEqual(result.report["policy"], "allow-loss")
+        self.assertEqual([loss["pointer"] for loss in result.report["losses"]], case["expectedPointers"])
+        with self.assertRaises(LiteCollapseError) as rejected:
+            convert(["subtitle"])
+        self.assertEqual(rejected.exception.pointer, "/song/languages")
+
+
+class EfficientInventoryResponseTests(unittest.TestCase):
+    def test_envelope_inventory_and_local_binding_evidence(self):
+        directory = Path(__file__).resolve().parents[2] / "fixtures"
+        fixture = json.loads((directory / "efficient-inventory-cases.json").read_text(encoding="utf-8"))
+        core = json.loads((directory / "lite-collapse-cases.json").read_text(encoding="utf-8"))["core"]
+        score_path, asset_path = fixture["scorePath"], fixture["assetPath"]
+
+        def encode(value):
+            return json.dumps(value, ensure_ascii=False).encode("utf-8")
+
+        def identity(raw):
+            return identify_bytes(raw, len(raw)).as_dict()
+
+        asset = fixture["assetText"].encode("utf-8")
+        asset_identity = identity(asset)
+        media_type = fixture["mediaType"]
+        core["resources"] = [{"id": fixture["resourceId"], "kind": "audio", "uri": asset_path,
+                              "mediaType": media_type, **asset_identity}]
+        score = encode(core)
+        score_identity = identity(score)
+        manifest = {
+            "packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": fixture["projectId"],
+            "title": core["song"]["title"], "documents": [],
+            "score": {"path": score_path, "format": "OSTF", "version": "5.4.0", "sha256": score_identity["sha256"]},
+            "assets": [{"id": fixture["assetId"], "path": asset_path, "purpose": "audioSource",
+                        "sha256": asset_identity["sha256"], "mediaType": media_type, "sizeBytes": len(asset)}],
+            "bindings": [{"documentPath": score_path, "resourceKind": "coreResource",
+                          "resourceId": fixture["resourceId"], "assetId": fixture["assetId"]}],
+        }
+        manifest_bytes = encode(manifest)
+        value = {
+            "format": "OSTF-Transfer-Inventory", "version": "1.0.0", "projectId": fixture["projectId"],
+            "kind": "full-project", "closure": "closed", "manifestPath": "manifest.json", "manifest": manifest,
+            "members": [
+                {"path": "manifest.json", "mediaType": "application/json", "blob": identity(manifest_bytes)},
+                {"path": score_path, "mediaType": "application/json", "blob": score_identity},
+                {"path": asset_path, "mediaType": media_type, "blob": asset_identity},
+            ],
+        }
+        inventory = (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        record = {**identity(inventory), "dataBase64": b64encode(inventory).decode("ascii"), "value": value}
+        message = {"protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0",
+                   "messageId": fixture["messageId"], "inReplyTo": fixture["inReplyTo"],
+                   "operation": "inventory", "payload": {"record": record}}
+        raw = encode(message)
+        local = {"manifest.json": ByteSequence.capture(manifest_bytes, 4096),
+                 score_path: ByteSequence.capture(score, 4096)}
+        result = inspect_efficient_inventory_response(raw, 65536, 16384, local)
+        self.assertEqual(result.message_id, fixture["messageId"])
+        self.assertEqual(result.in_reply_to, fixture["inReplyTo"])
+        self.assertEqual(result.original.copy_bytes(), raw)
+        self.assertEqual(result.inventory_bytes.copy_bytes(), inventory)
+        self.assertEqual([[entry.path, entry.status] for entry in result.availability], fixture["expectedMemberStates"])
+        self.assertEqual([entry.status for entry in result.binding_evidence], [fixture["expectedBindingStatus"]])
+        fragment = inspect_efficient_fragment_request(encode({
+            "protocol": message["protocol"], "protocolVersion": message["protocolVersion"],
+            "operation": "fragmentRequest", "messageId": "fragment.1",
+            "payload": {"inventory": result.inventory_identity.as_dict(), "maxBytes": 4096,
+                        "includeDeclaredDependencies": True, "selectors": [
+                            {"id": "title", "documentPath": score_path, "pointer": "/song/title", "purpose": "context"},
+                            {"id": "missing", "documentPath": score_path, "pointer": "/tracks/01", "purpose": "context"},
+                        ]},
+        }), 4096, 8)
+        payload = json.loads(resolve_efficient_fragment(fragment, result, local, 4096).copy_bytes())
+        self.assertEqual(payload["entries"][0]["value"], manifest["title"])
+        self.assertEqual(payload["entries"][0]["documentSha256"], score_identity["sha256"])
+        self.assertEqual(payload["omissions"][0]["reason"], "not-found")
+        self.assertFalse(payload["selectionComplete"])
+        self.assertEqual(payload["dependencyClosure"], "incomplete")
+        response = {"protocol": message["protocol"], "protocolVersion": message["protocolVersion"],
+                    "messageId": "fragment.reply", "inReplyTo": fragment.message_id,
+                    "operation": "fragment", "payload": payload}
+        inspected = inspect_efficient_fragment_response(encode(response), 4096, fragment, result)
+        self.assertEqual((inspected.entry_count, inspected.omission_count), (1, 1))
+        duplicate = {**payload, "entries": payload["entries"] * 2}
+        with self.assertRaises(SdkError):
+            inspect_efficient_fragment_response(encode({**response, "payload": duplicate}), 4096, fragment, result)
+        with self.assertRaises(SdkError) as limit:
+            resolve_efficient_fragment(fragment, result, local, 1)
+        self.assertEqual(limit.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        record["value"] = {**value, "kind": "musical-snapshot"}
+        with self.assertRaises(SdkError) as rejected:
+            inspect_efficient_inventory_response(encode(message), 65536, 16384)
+        self.assertEqual(rejected.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
+
+class EfficientBlobTests(unittest.TestCase):
+    def test_shared_blob_assembly_vectors(self):
+        cases = json.loads(
+            (Path(__file__).resolve().parents[2] / "fixtures" / "efficient-blob-cases.json").read_text(encoding="utf-8")
+        )["cases"]
+        protocol = {"protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0"}
+
+        def encode(value):
+            return json.dumps(value).encode("utf-8")
+
+        for item in cases:
+            with self.subTest(case=item["id"]):
+                whole = item["whole"].encode("utf-8")
+                identity = identify_bytes(whole, len(whole))
+                chunks = []
+                requests = []
+                for i, (offset, content) in enumerate(item["pieces"]):
+                    data = content.encode("utf-8")
+                    interval = {"blob": identity.as_dict(), "offset": offset, "byteLength": len(data)}
+                    message_id = f"request.{i}"
+                    request = inspect_efficient_blob_request(encode({
+                        **protocol, "messageId": message_id, "operation": "blobRequest", "payload": interval,
+                    }), 4096, 32)
+                    requests.append(request.original.copy_bytes())
+                    chunks.append(inspect_efficient_blob_chunk(encode({
+                        **protocol, "messageId": f"reply.{i}", "inReplyTo": message_id, "operation": "blobChunk",
+                        "payload": {**interval, "chunkSha256": identify_bytes(data, len(data)).sha256,
+                                    "dataBase64": b64encode(data).decode("ascii")},
+                    }), 4096, request))
+                if "incompletePrefix" in item:
+                    with self.assertRaises(SdkError) as incomplete:
+                        assemble_efficient_blob(identity, chunks[:item["incompletePrefix"]], 32, 8)
+                    self.assertEqual(incomplete.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+                    self.assertIn("incomplete", str(incomplete.exception))
+                    with self.assertRaises(SdkError) as mismatched:
+                        restore_efficient_blob_chunk(requests[1], chunks[0].original.copy_bytes(), 4096, 32)
+                    self.assertEqual(mismatched.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+                    self.assertIn("/inReplyTo", str(mismatched.exception))
+                    for i in range(item["incompletePrefix"]):
+                        chunks[i] = restore_efficient_blob_chunk(
+                            requests[i], chunks[i].original.copy_bytes(), 4096, 32,
+                        )
+                if "error" not in item:
+                    self.assertEqual(assemble_efficient_blob(identity, chunks, 32, 8).copy_bytes().decode("utf-8"),
+                                     item["expected"])
+                else:
+                    descriptions = {"overlap": "overlapping", "coverage": "incomplete", "whole-digest": "/blob/sha256"}
+                    with self.assertRaises(SdkError) as rejected:
+                        assemble_efficient_blob(identity, chunks, 32, 8)
+                    self.assertEqual(rejected.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+                    self.assertIn(descriptions[item["error"]], str(rejected.exception))
+
+
+class EfficientBlobRecipeTests(unittest.TestCase):
+    def test_copy_literal_and_final_digest(self):
+        source = ByteSequence.capture(b"abcdef", 6)
+        identity = source.identify()
+        recipe = {
+            "output": identify_bytes(b"bc!", 3).as_dict(),
+            "segments": [
+                {"kind": "copy", "source": identity.as_dict(), "offset": 1, "byteLength": 2},
+                {"kind": "literal", **identify_bytes(b"!", 1).as_dict(), "dataBase64": "IQ=="},
+            ],
+        }
+        inputs = {identity.sha256: source}
+
+        def reconstruct(value, blobs=inputs, limit=3):
+            return reconstruct_efficient_blob_recipe(json.dumps(value).encode("utf-8"), 4096, limit, 2, blobs)
+
+        self.assertEqual(reconstruct(recipe).copy_bytes(), b"bc!")
+        wrong_literal = deepcopy(recipe)
+        wrong_literal["segments"][1]["dataBase64"] = "Ig=="
+        wrong_result = deepcopy(recipe)
+        wrong_result["output"]["sha256"] = "0" * 64
+        wrong_source = {identity.sha256: ByteSequence.capture(b"xbcdef", 6)}
+        for args, code in (
+            ((recipe, {}), "SDK.UNRESOLVED_RESOURCE"),
+            ((recipe, inputs, 2), "SDK.RESOURCE_LIMIT"),
+            ((recipe, wrong_source), "SDK.INVALID_STRUCTURE"),
+            ((wrong_literal,), "SDK.INVALID_STRUCTURE"),
+            ((wrong_result,), "SDK.INVALID_STRUCTURE"),
+        ):
+            with self.assertRaises(SdkError) as rejected:
+                reconstruct(*args)
+            self.assertEqual(rejected.exception.diagnostic.code, code)
+
+
+if __name__ == "__main__":
+    unittest.main()

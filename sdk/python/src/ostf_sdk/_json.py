@@ -1,0 +1,310 @@
+from decimal import Decimal, InvalidOperation
+import json
+import math
+import re
+
+from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
+
+_TOKEN = re.compile(
+    r'"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"'
+    r'|[{}\[\]:,]|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?'
+    r'|true|false|null|[ \t\r\n]+'
+)
+
+
+def parse_json(source: bytes, *, require_number_round_trip: bool = False) -> object:
+    try:
+        decoded = source.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise SdkError("SDK.INVALID_JSON", "Input must be UTF-8.") from exc
+    _inspect_depth(decoded)
+    try:
+        number = _round_trip_number if require_number_round_trip else _number
+        value = json.loads(decoded, object_pairs_hook=_unique_object, parse_int=number, parse_float=number)
+    except json.JSONDecodeError as exc:
+        raise SdkError("SDK.INVALID_JSON", "Input must be one BOM-free JSON value.") from exc
+    return value
+
+
+def _round_trip_number(token: str) -> float:
+    value = _number(token)
+    if value and Decimal(token) != Decimal(str(value)):
+        raise SdkError("SDK.NUMBER_RANGE", "JSON number cannot round-trip through the Lite conversion.")
+    return value
+
+
+def _object_field_token(decoded: str, start: int, key: str) -> re.Match[str]:
+    depth = 0
+    for match in _TOKEN.finditer(decoded, start):
+        token = match[0]
+        if token in ("{", "["):
+            depth += 1
+        elif token in ("}", "]"):
+            depth -= 1
+            if depth == 0:
+                break
+        elif depth == 1 and token.startswith('"'):
+            colon = _FIELD_COLON.match(decoded, match.end())
+            if colon is not None and json.loads(token) == key:
+                value = _TOKEN.match(decoded, colon.end())
+                if value is not None:
+                    return value
+                break
+    raise SdkError("SDK.INVALID_STRUCTURE", "Missing JSON field value for scoped edit.")
+
+
+_FIELD_COLON = re.compile(r"[ \t\r\n]*:[ \t\r\n]*")
+
+
+def _append_validated_root_array_member(source: bytes, key: str, value: object, max_byte_length: int) -> ByteSequence:
+    decoded = source.decode("utf-8")
+    opening = _object_field_token(decoded, 0, key)
+    if opening[0] != "[":
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.")
+    depth = 0
+    occupied = False
+    for match in _TOKEN.finditer(decoded, opening.end()):
+        token = match[0]
+        if token == "]" and depth == 0:
+            added = ("," if occupied else "") + json.dumps(value, separators=(",", ":"))
+            return ByteSequence.capture((decoded[:match.start()] + added + decoded[match.start():]).encode("utf-8"), max_byte_length)
+        if token in ("[", "{"):
+            depth += 1
+        elif token in ("]", "}"):
+            depth -= 1
+        occupied = occupied or bool(token.strip())
+    raise SdkError("SDK.INVALID_STRUCTURE", "Missing root array close token.")
+
+
+def _array_value_tokens(decoded, opening):
+    if opening[0] != "[":
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected an array for scoped edit.")
+    depth = 0
+    expect_item = True
+    for match in _TOKEN.finditer(decoded, opening.end()):
+        token = match[0]
+        if depth == 0:
+            if token == "]":
+                break
+            if token == ",":
+                expect_item = True
+            elif expect_item and token.strip():
+                yield match
+                expect_item = False
+        if token in ("{", "["):
+            depth += 1
+        elif token in ("}", "]"):
+            depth -= 1
+
+
+def _array_item_token(decoded: str, opening: re.Match[str], index: int) -> re.Match[str]:
+    for position, match in enumerate(_array_value_tokens(decoded, opening)):
+        if position == index:
+            return match
+    raise SdkError("SDK.INVALID_STRUCTURE", "Missing array member for scoped edit.")
+
+
+def _omit_validated_root_array_items(source, field, omitted_indices, max_byte_length):
+    decoded = source.decode("utf-8")
+    opening = _object_field_token(decoded, 0, field)
+    kept = [decoded[item.start():_json_value_end(decoded, item)]
+            for index, item in enumerate(_array_value_tokens(decoded, opening)) if index not in omitted_indices]
+    text = decoded[:opening.end()] + ",".join(kept) + decoded[_json_value_end(decoded, opening) - 1:]
+    return ByteSequence.capture(text.encode("utf-8"), max_byte_length)
+
+
+def _rewrite_validated_object_array(source, owner, field, updates, max_byte_length):
+    decoded = source.decode("utf-8")
+    array = _object_field_token(decoded, _object_field_token(decoded, 0, owner).start(), field)
+    fragments = []
+    cursor = count = 0
+    for count, item in enumerate(_array_value_tokens(decoded, array), start=1):
+        if count > len(updates) or item[0] != "{":
+            raise SdkError("SDK.INVALID_STRUCTURE", "Unexpected object array in scoped edit.")
+        strings, append_after, added, *object_edits = updates[count - 1]
+        edits = []
+        for key, value in strings.items():
+            token = _object_field_token(decoded, item.start(), key)
+            if not token[0].startswith('"'):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Expected a string for scoped edit.")
+            edits.append((token.start(), token.end(), json.dumps(value, ensure_ascii=False)))
+        for key, value in (object_edits[0] if object_edits else {}).items():
+            token = _object_field_token(decoded, item.start(), key)
+            if token[0] != "{":
+                raise SdkError("SDK.INVALID_STRUCTURE", "Expected an object for scoped edit.")
+            edits.append((token.start(), _json_value_end(decoded, token),
+                          json.dumps(value, ensure_ascii=False, separators=(",", ":"))))
+        end = _object_field_token(decoded, item.start(), append_after).end()
+        edits.append((end, end, "".join("," + json.dumps(key, ensure_ascii=False) + ":"
+                                       + json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+                                       for key, value in added.items())))
+        for start, end, text in sorted(edits):
+            fragments.extend((decoded[cursor:start], text))
+            cursor = end
+    if count != len(updates):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Missing object array member in scoped edit.")
+    fragments.append(decoded[cursor:])
+    return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
+
+
+def _replace_validated_nested_string(
+    source: bytes, owner_key: str | None, field: str, value: str, max_byte_length: int, *, index: int | None = None,
+) -> ByteSequence:
+    decoded = source.decode("utf-8")
+    start = 0
+    if owner_key is not None:
+        container = _object_field_token(decoded, 0, owner_key)
+        owner = container if index is None else _array_item_token(decoded, container, index)
+        if owner[0] != "{":
+            raise SdkError("SDK.INVALID_STRUCTURE", "Expected an object for scoped edit.")
+        start = owner.start()
+    old = _object_field_token(decoded, start, field)
+    if not old[0].startswith('"'):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a string for scoped edit.")
+    next_text = decoded[:old.start()] + json.dumps(value, ensure_ascii=False) + decoded[old.end():]
+    return ByteSequence.capture(next_text.encode("utf-8"), max_byte_length)
+
+
+def _insert_validated_nested_string(
+    source: bytes, owner_key: str | None, after_key: str, key: str, value: object, max_byte_length: int,
+) -> ByteSequence:
+    """Add a member after a known string field in an already validated object."""
+    decoded = source.decode("utf-8")
+    start = 0 if owner_key is None else _object_field_token(decoded, 0, owner_key).start()
+    anchor = _object_field_token(decoded, start, after_key)
+    member = "," + json.dumps(key) + ":" + json.dumps(value, ensure_ascii=False)
+    return ByteSequence.capture((decoded[:anchor.end()] + member + decoded[anchor.end():]).encode("utf-8"), max_byte_length)
+
+
+def _remove_validated_nested_string(source: bytes, owner_key: str, key: str, max_byte_length: int) -> ByteSequence:
+    return _remove_validated_object_field(source, owner_key, key, max_byte_length)
+
+
+def _remove_validated_object_field(source: bytes, owner_key: str | None, key: str, max_byte_length: int) -> ByteSequence:
+    """Remove a field and adjacent comma from a validated non-singleton object."""
+    decoded = source.decode("utf-8")
+    owner_start = decoded.index("{") if owner_key is None else _object_field_token(decoded, 0, owner_key).start()
+    value = _object_field_token(decoded, owner_start, key)
+    value_end = _json_value_end(decoded, value)
+    depth = 0
+    preceding_comma = -1
+    following_comma = re.compile(r"[ \t\r\n]*,")
+    for match in _TOKEN.finditer(decoded, owner_start + 1):
+        token = match[0]
+        if depth == 0:
+            if token == "}":
+                break
+            if token == ",":
+                preceding_comma = match.start()
+            if token.startswith('"'):
+                colon = _FIELD_COLON.match(decoded, match.end())
+                if colon is not None and colon.end() == value.start():
+                    following = following_comma.match(decoded, value_end)
+                    if following is not None:
+                        next_text = decoded[:match.start()] + decoded[value_end:following.end() - 1] + decoded[following.end():]
+                        return ByteSequence.capture(next_text.encode("utf-8"), max_byte_length)
+                    if preceding_comma >= 0:
+                        next_text = decoded[:preceding_comma] + decoded[preceding_comma + 1:match.start()] + decoded[value_end:]
+                        return ByteSequence.capture(next_text.encode("utf-8"), max_byte_length)
+        if token in ("{", "["):
+            depth += 1
+        elif token in ("}", "]"):
+            depth -= 1
+    raise SdkError("SDK.INVALID_STRUCTURE", "Missing member separator for scoped removal.")
+
+
+def _inspect_depth(decoded: str) -> None:
+    stack: list[str] = []
+    position = 0
+    while position < len(decoded):
+        token = _TOKEN.match(decoded, position)
+        if token is None:
+            raise SdkError("SDK.INVALID_JSON", "Input must be one BOM-free JSON value.")
+        position = token.end()
+        if token[0] in ("{", "["):
+            if len(stack) == 64:
+                raise SdkError("SDK.RESOURCE_LIMIT", "JSON nesting exceeds 64 containers.")
+            stack.append("}" if token[0] == "{" else "]")
+        elif token[0] in ("}", "]"):
+            if not stack or stack.pop() != token[0]:
+                raise SdkError("SDK.INVALID_JSON", "Mismatched JSON containers.")
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise SdkError("SDK.DUPLICATE_KEY", "Duplicate decoded JSON object key.")
+        result[key] = value
+    return result
+
+
+def _number(token: str) -> float:
+    if len(token) > 128:
+        raise SdkError("SDK.RESOURCE_LIMIT", "JSON number token exceeds 128 characters.")
+    value = float(token)
+    mantissa = token.lower().split("e", 1)[0]
+    if not mantissa.strip("-0."):
+        return value
+    error = SdkError("SDK.NUMBER_RANGE", "JSON number exceeds the inspection range or rounds to an integer.")
+    if not math.isfinite(value) or value == 0 or abs(value) > MAX_SAFE_INTEGER:
+        raise error
+    if value.is_integer():
+        try:
+            exact = Decimal(token)
+        except InvalidOperation as exc:
+            raise error from exc
+        if exact != int(value):
+            raise error
+    return value
+
+
+def json_member_byte_length(source: bytes, key: str) -> int:
+    """Count the encoded bytes of a top-level member value after strict JSON parsing."""
+    text = source.decode("utf-8")
+    first = _object_field_token(text, 0, key)
+    return len(text[first.start():_json_value_end(text, first)].encode("utf-8"))
+
+
+def _json_value_end(text, first):
+    end = first.end()
+    if first[0] in ("{", "["):
+        depth = 1
+        for token in _TOKEN.finditer(text, end):
+            if token[0] in ("{", "["):
+                depth += 1
+            if token[0] in ("}", "]"):
+                depth -= 1
+            if depth == 0:
+                end = token.end()
+                break
+    return end
+
+
+def _equal_json(left: object, right: object) -> bool:
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(_equal_json(value, right[key]) for key, value in left.items())
+    if isinstance(left, list):
+        return len(left) == len(right) and all(_equal_json(a, b) for a, b in zip(left, right))
+    return left == right
+
+
+def _resolve_pointer(value: object, pointer: str, missing: object) -> object:
+    if not pointer:
+        return value
+    for token in pointer[1:].split("/"):
+        key = token.replace("~1", "/").replace("~0", "~")
+        if isinstance(value, list):
+            if len(key) > len(str(len(value))) or not re.fullmatch(r"0|[1-9][0-9]*", key):
+                return missing
+            index = int(key)
+            if index >= len(value):
+                return missing
+            value = value[index]
+        elif isinstance(value, dict) and key in value:
+            value = value[key]
+        else:
+            return missing
+    return value

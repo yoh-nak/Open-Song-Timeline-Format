@@ -1,0 +1,180 @@
+/**
+ * OSTF SDK 0.1.0-dev.0.
+ * Authored source only: no build, runtime, or conformance test was performed.
+ * Bounded Core and OSTFP inspection.
+ */
+
+export const SDK_VERSION = "0.1.0-dev.0" as const;
+
+import { SdkError } from "./errors.js";
+export { SdkError } from "./errors.js";
+export type { Diagnostic, DiagnosticCode } from "./errors.js";
+
+/** Identity describes the complete original bytes; it grants no access. */
+export interface ArtifactIdentity {
+  readonly sha256: string;
+  readonly byteLength: number;
+}
+
+function requireCount(value: number, label: string): void {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new SdkError(
+      "SDK.INVALID_ARGUMENT",
+      `${label} must be a non-negative safe integer.`,
+    );
+  }
+}
+
+/**
+ * An owned byte snapshot, with an explicit per-capture resource bound.
+ * Accepts local-realm Uint8Array views over ordinary ArrayBuffer only.
+ * No source reference or mutable internal buffer is returned.
+ */
+export class ByteSequence {
+  readonly #raw: Uint8Array<ArrayBuffer>;
+
+  private constructor(raw: Uint8Array<ArrayBuffer>) {
+    this.#raw = raw;
+    Object.freeze(this);
+  }
+
+  static capture(source: Uint8Array, maxByteLength: number): ByteSequence {
+    requireCount(maxByteLength, "maxByteLength");
+    if (!(source instanceof Uint8Array)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "source must be a Uint8Array.");
+    }
+    // Shared storage can change concurrently while a snapshot is being copied.
+    // No unsupported claim of an atomic shared-memory snapshot is made.
+    if (!(source.buffer instanceof ArrayBuffer)) {
+      throw new SdkError(
+        "SDK.UNSUPPORTED_BUFFER",
+        "source must use a local-realm ordinary ArrayBuffer, not shared storage.",
+      );
+    }
+    if (source.byteLength > maxByteLength) {
+      throw new SdkError("SDK.RESOURCE_LIMIT", "source exceeds maxByteLength.");
+    }
+    try {
+      return new ByteSequence(new Uint8Array(source));
+    } catch {
+      throw new SdkError(
+        "SDK.INVALID_ARGUMENT",
+        "source could not be copied into an owned byte snapshot.",
+      );
+    }
+  }
+
+  get byteLength(): number {
+    return this.#raw.byteLength;
+  }
+
+  /** Returns a new caller-owned buffer, never the stored buffer. */
+  copyBytes(): Uint8Array<ArrayBuffer> {
+    return new Uint8Array(this.#raw);
+  }
+
+  /**
+   * Copies [offset, offset + length) without clamping or implicit truncation.
+   * A zero-length range at the end is permitted. This is local memory access,
+   * not the ResourceResolver or Efficient Exchange readBlobRange protocol.
+   */
+  copyRange(offset: number, length: number, maxResultBytes: number): Uint8Array<ArrayBuffer> {
+    requireCount(offset, "offset");
+    requireCount(length, "length");
+    requireCount(maxResultBytes, "maxResultBytes");
+    if (length > maxResultBytes) {
+      throw new SdkError("SDK.RESOURCE_LIMIT", "range exceeds maxResultBytes.");
+    }
+    if (offset > this.byteLength || length > this.byteLength - offset) {
+      throw new SdkError("SDK.OUT_OF_BOUNDS", "range is outside the complete snapshot.");
+    }
+    return this.#raw.slice(offset, offset + length);
+  }
+
+  async identify(): Promise<Readonly<ArtifactIdentity>> {
+    const subtle = globalThis.crypto?.subtle;
+    if (subtle === undefined) {
+      throw new SdkError("SDK.CRYPTO_UNAVAILABLE", "Web Crypto SHA-256 is unavailable.");
+    }
+    let digest: ArrayBuffer;
+    try {
+      digest = await subtle.digest("SHA-256", this.#raw);
+    } catch {
+      throw new SdkError("SDK.CRYPTO_UNAVAILABLE", "Web Crypto SHA-256 did not complete.");
+    }
+    const sha256 = Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, "0")).join("");
+    return Object.freeze({ sha256, byteLength: this.byteLength });
+  }
+}
+
+/** Copies the input before awaiting a digest, so later caller mutation is isolated. */
+export async function identifyBytes(
+  source: Uint8Array,
+  maxByteLength: number,
+): Promise<Readonly<ArtifactIdentity>> {
+  return ByteSequence.capture(source, maxByteLength).identify();
+}
+
+export { addCoreSubtitle, inspectCore, previewCoreSubtitleAddition, previewCoreSubtitleEdit, previewCoreSubtitleRemoval, previewCoreTitleEdit, removeCoreSubtitle, replaceCoreSubtitle, replaceCoreTitle } from "./core.js";
+export type { CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
+export { inspectOstfpPrefix } from "./ostfp.js";
+export { attachBaselineGenerationContext, authorBaselineGenerationContext, GenerationSubmissionLedger, correlateGenerationCandidate, correlateGenerationOffer, inspectGenerationCancellationReply, inspectGenerationCandidateBinding, inspectGenerationCapabilities, inspectGenerationClientJob, inspectGenerationDiagnostic, inspectGenerationJobHistory, inspectGenerationJobState, inspectGenerationProjectArtifact, inspectGenerationStatusReply, inspectGenerationSubmission, inspectGenerationSubmitBinding, validateBaselineActiveGenerationContext, validateGenerationCandidate, verifyGenerationRequestMember } from "./generation_exchange.js";
+export type { GenerationCandidateDiagnostic, GenerationProjectArtifactInspection } from "./generation_exchange.js";
+export { commitGenerationProviderCandidate, commitGenerationProviderJobState, commitGenerationProviderSubmit, respondGenerationProviderJob, restoreGenerationProviderCheckpoint, saveGenerationProviderCheckpoint } from "./generation_exchange.js";
+export type { GenerationProviderJob } from "./generation_exchange.js";
+export type { OstfpPrefixInspection } from "./ostfp.js";
+
+export { addOstfpScoreSubtitle, inspectOstfp, previewOstfpScoreSubtitleAddition, previewOstfpScoreSubtitleEdit, previewOstfpScoreSubtitleRemoval, previewOstfpScoreTitleEdit, removeOstfpScoreSubtitle, replaceMinimalOstfpScoreTitle, replaceOstfpScoreSubtitle, replaceOstfpScoreTitle, validateOstfpAudioTakeGroups } from "./package.js";
+export type { OstfpAudioSelectionDiagnostic, OstfpScoreSubtitleEditPreview, OstfpScoreSubtitlePresenceEditPreview, OstfpScoreTitleEditPreview, OstfpScoreTitleImpact } from "./package.js";
+export type { OstfpInspection, OstfpAutomationValue, OstfpAudioVisitInspection, OstfpAudioCropCheck, OstfpAudioVisitSegment, OstfpAudioVisitSlice, OstfpNativePhase, OstfpLiveAudioOptions, OstfpLiveAudioInspection, OstfpPlaybackInspection, OstfpPlaybackAtInspection, OstfpVisitPlaybackInspection, OstfpFixedVisitEvents, OstfpMidiEntryWarning, OstfpMidiEntryOrder, OstfpMidiEntryState, OstfpMidiEntryProgram, OstfpVisitScoreTrackInspection, OstfpPlaybackRouteAt, OstfpPlaybackRoutingAt, OstfpSoloInspection, OstfpPlaybackAtRegion, OstfpPlaybackRegionInspection, OstfpStoredRenderersInspection, OstfpNativeStateInspection, OstfpRenderAlternativeInspection, OstfpPortableDeviceInspection, OstfpProductionRoute, OstfpProductionRoutingInspection, OstfpPortableRoutingInspection, OstfpSidechainInspection, OstfpResourceMetadataIssue, OstfpResourceUseInspection, UnboundOstfpResource } from "./package.js";
+export type { OstfpLimits } from "./zip.js";
+export { inspectOstfpMigrationSource } from "./package.js";
+export type { CoreTakeGroupDiagnostic } from "./validation.js";
+export { inspectCoreMigrationSource, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences, validateCoreTakeGroups } from "./validation.js";
+export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
+export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
+export { extractOstfpInterchangeOriginal } from "./package.js";
+export { authorMigratedGenerationContext, authorMigratedGenerationRequest, extractOstfpMigrationEvidence, inspectMigratedGenerationLineage, planOstfpGenerationReissue } from "./conversion.js";
+export { authorMigratedReproducibilitySubject, restoreDraftHistorySnapshot, restoreDraftMigrationSource } from "./conversion.js";
+export type { MigratedGenerationSelection } from "./conversion.js";
+export { authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftAudioRenderProvenance, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, matchesMigrationHistoryMember, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, planNativeOstfpMigration, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, projectOstfpToScore, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits, verifyBaselineAudioRenderProjection, verifyBaselinePreparedSessionProjection, verifyDraftAudioRenderMigration, verifyDraftAudioRenderScoreEdit } from "./conversion.js";
+export type { DraftAudioRenderMigrationDiagnostic, DraftAudioRenderProvenanceLimits, DraftAudioRenderProvenanceHop, DraftAudioRenderProvenanceDiagnostic } from "./conversion.js";
+export { validateNativeOstfpHistory } from "./native-history.js";
+export { AudioModelPlaybackError, attachDraftPackageEvidence, inspectNativeOstfpDraft, replaceDraftPackageTitleAndReissueEvidence, replaceDraftScoreTitleAndReissueEvidence, setDraftScoreSubtitleAndReissueEvidence, validateDraftAudioModel, validateOstfpAudioModel } from "./package.js";
+export type { BaselinePreparedSessionProjection, DraftOstfpBaselineProjectionOptions } from "./conversion.js";
+export type { DraftAudioModelDeferredRender, DraftAudioModelDiagnostic } from "./package.js";
+export type { DraftScoreMetadataEditOptions } from "./package.js";
+export type { PackageEvidenceRole } from "./package-evidence.js";
+export { authorDraftEvidence, verifyDraftEvidence, type DraftEvidenceInput } from "./native-evidence.js";
+export { authorDraftGenerationRequest, verifyDraftGenerationRequest, type DraftGenerationInput } from "./native-generation.js";
+export { inspectDraftCandidateRenderDependencies, authorDraftGenerationCandidate, authorDraftGenerationOutcome, verifyDraftGenerationOutcome, type DraftGenerationArtifacts } from "./native-generation.js";
+export { DraftCandidateReportReissueError } from "./native-generation.js";
+export { verifyDraftCandidateRenderReplacement, verifyDraftRenderReplacementPackageScope, verifyDraftGenerationNoteScope, verifyDraftGenerationPackageScope } from "./native-generation.js";
+export { adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, initializeDraftAdoption, readDraftAdoption } from "./native-adoption.js";
+export { authorBaselinePreparedSession, attachDraftSessionSnapshot, authorDraftSessionSnapshot, verifyDraftSessionSnapshot, type BaselineSessionParticipant, type DraftSessionInput } from "./native-session.js";
+export { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory, verifyDraftSessionLifecycle, type BaselineSessionEventEvidence } from "./native-session.js";
+export { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "./baseline-session-storage.js";
+export { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence, pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm, verifyImplementationObservationBindings, type ImplementationOfferRequest, type ImplementationOfferRequirement } from "./implementation-profile.js";
+export { evaluateDraftCoreTimeMap, evaluateDraftOstfpTimeMap, type DraftTimeCoordinate } from "./native-time-map.js";
+export { LiteCollapseError, collapseToLite, convertCoreToLite, convertLiteToCore, convertOstfpToLite, expandLite, expandLiteBytes, projectCoreToLite } from "./lite.js";
+export type { LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteOmittedSongField } from "./lite.js";
+export { inspectEfficientInventoryRequest } from "./efficient_exchange.js";
+export type { EfficientInventoryRequest, InventoryMemberAvailability } from "./efficient_exchange.js";
+export { assembleEfficientBlob, inspectBoundInventory, inspectEfficientBlobChunk, inspectEfficientBlobRequest, inspectEfficientInventoryResponse, makeEfficientBlobChunk } from "./efficient_exchange.js";
+export { restoreEfficientBlobChunk } from "./efficient_exchange.js";
+export { inspectEfficientFragmentRequest } from "./efficient_exchange.js";
+export { resolveEfficientFragment } from "./efficient_exchange.js";
+export { inspectEfficientFragmentResponse } from "./efficient_exchange.js";
+export { verifyEfficientFragmentValues } from "./efficient_exchange.js";
+export { reconstructEfficientBlobRecipe } from "./efficient_exchange.js";
+export { inspectEfficientProposal } from "./efficient_exchange.js";
+export { checkEfficientProposalResources } from "./efficient_exchange.js";
+export { EfficientTransactionStore, makeEfficientProposalStatus } from "./efficient_transactions.js";
+export type { EfficientTransactionSnapshot } from "./efficient_transactions.js";
+export { inspectEfficientTransactionRequest } from "./efficient_exchange.js";
+export { advanceEfficientProposalStatus, inspectEfficientProposalStatus } from "./efficient_exchange.js";
+export { EfficientCommitHost } from "./efficient_commit.js";
+export type { EfficientCommitReceipt } from "./efficient_commit.js";
+export { inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult } from "./efficient_exchange.js";
+export { saveEfficientCheckpoint } from "./efficient_checkpoint_storage.js";
+export type { EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCheckpointWrite } from "./efficient_checkpoint_storage.js";

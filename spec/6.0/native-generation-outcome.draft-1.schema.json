@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF draft generation outcome binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "profileVersion", "id", "request", "baseContext", "outputContext"],
+  "properties": {
+    "profile": {"const": "OSTF-Draft-Generation-Outcome"},
+    "profileVersion": {"const": "0.1.0-draft.1"},
+    "id": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "request": {"$ref": "native-evidence.draft-1.schema.json#/$defs/artifactBinding"},
+    "baseContext": {"$ref": "native-evidence.draft-1.schema.json#/$defs/artifactBinding"},
+    "outputContext": {"$ref": "native-evidence.draft-1.schema.json#/$defs/artifactBinding"}
+  }
+}

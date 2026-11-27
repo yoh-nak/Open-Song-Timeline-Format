@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTFP native migration history fields, local draft 1",
+  "$comment": "This validates only the new history and migration fields. ZIP, ownership and cross-field bindings require semantic validation.",
+  "type": "object",
+  "properties": {
+    "history": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/HistoryEntry"}
+    },
+    "migration": {
+      "type": "object",
+      "properties": {
+        "sourceHistoryId": {"$ref": "#/$defs/Id"}
+      },
+      "required": ["sourceHistoryId"],
+      "additionalProperties": false
+    }
+  },
+  "dependentRequired": {"migration": ["history"]},
+  "$defs": {
+    "Id": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "HistoryEntry": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"},
+        "path": {"$ref": "native-ostfp-manifest.draft-1.schema.json#/$defs/path"},
+        "kind": {"enum": ["core", "project", "generation-message", "efficient-message"]},
+        "formatVersion": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "native-evidence.draft-1.schema.json#/$defs/sha256"},
+        "byteLength": {"$ref": "native-evidence.draft-1.schema.json#/$defs/byteLength", "minimum": 1}
+      },
+      "required": ["id", "path", "kind", "formatVersion", "sha256", "byteLength"],
+      "additionalProperties": false
+    }
+  }
+}

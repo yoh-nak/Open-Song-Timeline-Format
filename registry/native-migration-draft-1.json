@@ -1,0 +1,30 @@
+{
+  "kind": "OSTF Development Migration Contract",
+  "status": "proposed",
+  "draftRevision": 1,
+  "baseline": {
+    "score": {"format": "OSTF", "version": "5.4.0"},
+    "manifest": {"packageFormat": "OSTFP", "packageVersion": "1.4.0"}
+  },
+  "target": {
+    "score": {"format": "OSTF", "version": "6.0.0-draft.1"},
+    "manifest": {"packageFormat": "OSTFP", "packageVersion": "2.0.0-draft.1"},
+    "initialActiveCompanionRoles": ["productionSession", "expression", "dsp"],
+    "authorableActiveCompanions": [
+      {"role": "distributedSession", "family": "OSTF-Draft-Distributed-Session", "version": "0.1.0-draft.1"},
+      {"role": "generation", "family": "OSTF-Draft-Package-Evidence", "version": "0.1.0-draft.1"},
+      {"role": "reproducibility", "family": "OSTF-Draft-Package-Evidence", "version": "0.1.0-draft.1"}
+    ],
+    "productionSession": {"family": "OSTF-Production-Session", "version": "0.8.0-draft.1"},
+    "expression": {"family": "OSTF-Musical-Expression", "version": "1.1.0-draft.1"},
+    "dsp": {"family": "OSTF-Portable-DSP", "version": "1.1.0-draft.1"},
+    "preservedOptionalSupplements": [{"family": "OSTF-Authored-DSP-Example", "version": "1.0.0"}]
+  },
+  "history": {
+    "entryRequired": ["id", "path", "kind", "formatVersion", "sha256", "byteLength"],
+    "kinds": ["core", "project", "generation-message", "efficient-message"],
+    "migrationSourceField": "sourceHistoryId",
+    "packageMigrationSourceKind": "project"
+  },
+  "source": "spec/6.0/NATIVE_MIGRATION_DRAFT.md"
+}

@@ -1,0 +1,48 @@
+# Schema and documentation development contract
+
+## Preserve the exact baseline
+
+The 5.4 archive contains 44 schemas, 19 of which form the current reference set. `baseline.lock.json` pins the actual files. Their identifiers and declared combinations remain the authority for implementing 5.4. No 6.0 schema is finalized or included under a misleading final identifier in this starter.
+
+The adopted master specification is `reference/ostf-5.4.0/docs/SPECIFICATION.md`; its complete manual contains earlier adopted normative bodies. The Japanese manual is an implementation guide. Examples illustrate a contract; they cannot override its normative timing, ownership, scope or state rules.
+
+## When selecting a 6.0 change
+
+Record the exact 5.4 rule, the motivating input and the intended difference in `spec/6.0/DECISIONS.md`. Identify whether the change is a clarification, optional extension, bug correction or incompatible representation change. Assign native family versions only after this distinction is clear. Do not publish guessed schema URLs as a working registry.
+
+For an adopted change update the normative rule, relevant structural constraints, cross-document semantics, SDK behavior, conversion/loss description, capability claim and example together. Keep algorithms or evidence required to realize audio distinct from representations that merely describe them.
+
+## Offline resolution
+
+Implement schema loading through an explicit version-to-local-file registry. Schema `$id` and `$ref` strings are identities; they are not authorization to fetch a network resource. Preserve base URI and fragment resolution semantics and avoid replacing unknown references with an empty accepting schema. Resolve only available pinned inputs or return an explicit diagnostic.
+
+Duplicate JSON keys, nonfinite values, numeric bounds, rational timing and bytes-versus-values identity require explicit SDK handling. JSON Schema validation covers structural constraints; package closure, reference targets, clocks, protected changes and freshness require semantic checks. A complete validator must not imply success for unimplemented semantic checks.
+
+## Generating references
+
+The baseline provides `tools/build_reference.py` and `tools/build_manual.py`. They target that release's files and section map. Read them before adapting their logic. Running an old generator in a new directory is not a 6.0 reference migration; do not overwrite the fixed reference tree or change historical text to match current implementation.
+
+A new generator should take an explicit current-family registry and document map, produce stable anchors, link every public definition/field/constraint to a source, and keep normative source text separate from generated summaries. Generated-file counts measure coverage of declarations, not correctness or runtime capability. Mark generated output with its input identities and regenerate from those inputs.
+
+## Documentation layers
+
+| Layer | Responsibility |
+|---|---|
+| Normative specification | Exact observable meaning, clocks, ownership, failure and compatibility |
+| Structural reference | Complete definitions, fields, constraints and references for selected schema versions |
+| SDK API reference | Actual implemented public APIs, input/output/errors and version scope |
+| Japanese / English manual | Tasks, integration paths, examples, limitations and migration explanations |
+| Samples | Authored input/output fixtures and separately identified actual execution outputs |
+| Evidence / status | What was run, exact environment, results and untested scope |
+
+The first useful API reference should document the actual small SDK surface. Do not generate pages suggesting that all 17 conceptual SDK operations are implemented. Add detailed API documentation with each real implementation.
+
+## Source licensing
+
+The local fixed baseline remains under its included licenses. Link to external standards and official toolchain documentation; do not copy whole external manuals into this repository. New specification prose and new code follow `LICENSE-POLICY.md`.
+
+## Comprehensive inherited materials
+
+After local baseline preparation, the pinned release provides the [complete parameter reference](../reference/ostf-5.4.0/docs/PARAMETER_REFERENCE.md), the [complete integrated manual](../reference/ostf-5.4.0/docs/COMPLETE_MANUAL.md), the [Japanese manual](../reference/ostf-5.4.0/docs/COMPLETE_MANUAL.ja.md), and the [sample guide](../reference/ostf-5.4.0/docs/EXAMPLES_GUIDE.md) with its [machine-readable catalog](../reference/ostf-5.4.0/docs/EXAMPLE_CATALOG.json). Preserve these as the inherited 5.4 references. Track draft changes in the 6.0 registry and decision log, and place new usage examples in the project-owned examples tree. Update reference, manual and examples together when a rule or supported operation changes.
+
+

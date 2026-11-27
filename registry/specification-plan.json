@@ -1,0 +1,513 @@
+{
+  "documentKind": "OSTF-Development-Specification-Plan",
+  "documentVersion": "1.0.0",
+  "purpose": "Development metadata for the OSTF 6.0 Codex starter; not an OSTF native profile, schema, capability offer or conformance result.",
+  "date": "2026-11-27",
+  "starterVersion": "0.1.0",
+  "specificationName": "Open Song Timeline Format",
+  "targetSpecificationVersion": "6.0.0",
+  "targetStatus": "working-draft",
+  "sdkDevelopmentVersion": "0.1.0-dev.0",
+  "baseline": {
+    "version": "5.4.0",
+    "archivePath": "baseline/OSTF_5.4.0_GitHub_Release.zip",
+    "byteLength": 6177555,
+    "sha256": "49e3e9dcc372a83603fc52383598c9429e90b94d8cd3d88e2c84fc2718f7d1cd",
+    "extractionPath": "reference/ostf-5.4.0",
+    "officialWrittenSpecification": true,
+    "verificationPerformedFor54Release": false
+  },
+  "native6SchemaIssued": false,
+  "native6FamilyCombinationDefined": false,
+  "implementationPolicy": {
+    "firstNativeReadWriteTarget": "5.4.0",
+    "primaryBindings": [
+      "typescript-javascript",
+      "python"
+    ],
+    "deferredBindings": [
+      "cpp",
+      "rust"
+    ],
+    "initialRepositoryLayout": "spec-and-sdk-in-one-workspace",
+    "sdkVersionIndependent": true,
+    "wireFormatChangeRequiredByToolMove": false,
+    "automaticVersionRelabelAllowed": false,
+    "allFeaturesImplemented": false
+  },
+  "families": [
+    {
+      "key": "core",
+      "title": "Core Score",
+      "baselineVersion": "5.4.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-5.4.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-5.4.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-5.4.0.schema.json",
+        "sha256": "0f4bc378481632c322e1c24ebe480d777f1d2b20f9b0c0dcfffb33b5c1ecc9e5"
+      },
+      "preservedMeaning": "Source timeline, harmony, MIDI/notes, lyrics/Voices, stable entities and existing extension ownership.",
+      "developmentTreatment": "Keep existing owners/clocks. Decide a new discriminator only after an actual native change is specified.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "production",
+      "title": "Production Session",
+      "baselineVersion": "0.7.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-production-session-0.7.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-production-session-0.7.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-production-session-0.7.schema.json",
+        "sha256": "f6f7967a9bf1bbabff1f7db4d78afd8b3f01b6ca785231d3e900ab18217c14a0"
+      },
+      "preservedMeaning": "Audio-source assets, regions, routing, devices, automation, Takes/Comps and explicit native/portable renderer selection.",
+      "developmentTreatment": "Preserve device order and one selected renderer. No automatic engine or audio-interface implementation.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "distributed",
+      "title": "Distributed Session",
+      "baselineVersion": "0.7",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-distributed-session-0.7.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-distributed-session-0.7.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-distributed-session-0.7.schema.json",
+        "sha256": "ed31ff7a142583c77e6b8a745170a664469106db67360b904ff84091503755ef"
+      },
+      "preservedMeaning": "Session authority, revisions, performance commitments and established message/state semantics.",
+      "developmentTreatment": "Transport and SDK adapters cannot replace session authority. New distributed version remains undecided.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102"
+      ]
+    },
+    {
+      "key": "manifest",
+      "title": "OSTFP Manifest",
+      "baselineVersion": "1.4.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-package-manifest-1.4.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-package-manifest-1.4.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-package-manifest-1.4.schema.json",
+        "sha256": "fcdaf5bd59f2e11e78a10a8c9d8fc60ac016577ca20622e3b16233a655183546"
+      },
+      "preservedMeaning": "Exact family combinations, native document roles, member bytes and resource bindings.",
+      "developmentTreatment": "Keep strict native ZIP member/path/binding rules for 5.4. Decide any new combination explicitly.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-103"
+      ]
+    },
+    {
+      "key": "plugin-context",
+      "title": "Plugin Context",
+      "baselineVersion": "1.4.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-plugin-context-1.4.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-plugin-context-1.4.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-plugin-context-1.4.schema.json",
+        "sha256": "3a12b88e644f7804b532d4cc9b6ac78a800988f765d78301d7cf6e887b496fe1"
+      },
+      "preservedMeaning": "Plugin context and inherited supported mutation allowlists.",
+      "developmentTreatment": "Do not broaden mutation permission through a new generic SDK operation.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102"
+      ]
+    },
+    {
+      "key": "common",
+      "title": "Common primitives",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-common-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-common-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-common-1.0.schema.json",
+        "sha256": "1c35e826bce0700e84dcfbf944d4545ce18e202ff6c0dffad72f510339805678"
+      },
+      "preservedMeaning": "Shared types, stable identifiers and EntityRef domains core/model/notation/production/audio.",
+      "developmentTreatment": "This is a schema resource, not a native profile document; do not add root discriminators.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104",
+        "D6-105"
+      ]
+    },
+    {
+      "key": "musical-model",
+      "title": "Musical Model",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-musical-model-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-musical-model-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-musical-model-1.0.schema.json",
+        "sha256": "8ce98dd9918d4967d9f131e5a703a7b01fe775be92b4c5d945f31c1dd2223b78"
+      },
+      "preservedMeaning": "Independent musical entities and relationships to their Core owners.",
+      "developmentTreatment": "Preserve current embedded placement; do not duplicate authoritative note owners.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "notation",
+      "title": "Notation",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-notation-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-notation-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-notation-1.0.schema.json",
+        "sha256": "93c2976f7b5ad626cb10e7817177f08db54cba756d8696769c873f05ca6b7e13"
+      },
+      "preservedMeaning": "Rational notation time, voices, written/sounding relationships and links to performed music.",
+      "developmentTreatment": "Do not reduce notation to MIDI ticks or claim engraving/OMR from parsing.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "interchange",
+      "title": "Interchange",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-interchange-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-interchange-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-interchange-1.0.schema.json",
+        "sha256": "c370d2dd5142448ff29d43bae37b9731cf7eb2bf2a1f4b187b49cc9b387bc54d"
+      },
+      "preservedMeaning": "Conversion provenance, mappings and declared loss between exact representations.",
+      "developmentTreatment": "Use actual existing report structures before proposing new migration metadata.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "audio-model",
+      "title": "Audio Model",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-audio-model-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-audio-model-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-audio-model-1.0.schema.json",
+        "sha256": "938057966a2896f1d2ba1174049702f78c26232e8249feeb8739332803b4db8f"
+      },
+      "preservedMeaning": "Audio representations, acoustic objects and non-destructive edit-plan semantics.",
+      "developmentTreatment": "Separate stored plan, executable editing, source isolation and actual render.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104",
+        "D6-108"
+      ]
+    },
+    {
+      "key": "special-tracks",
+      "title": "Special Tracks",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-special-tracks-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-special-tracks-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-special-tracks-1.0.schema.json",
+        "sha256": "2a3d75884706f5a64a114ab28df9bfd1b66f77115454baed9df067a2db84b634"
+      },
+      "preservedMeaning": "Lyric, vocal and chorus track references to canonical lyric/Voice owners.",
+      "developmentTreatment": "Preserve canonical ownership and explicit 4.x projections; no duplicate lyric authority.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "generative-music",
+      "title": "Generative Music",
+      "baselineVersion": "1.1.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-generative-music-1.1.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-generative-music-1.1.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-generative-music-1.1.schema.json",
+        "sha256": "02613d6112b2ca12b797ac4a7d83f2208d5888c8ba19628395b155e2c52a68d7"
+      },
+      "preservedMeaning": "Frozen requests, capabilities/offers, complete contexts, candidates, assessments and adoption history.",
+      "developmentTreatment": "Include Expression/DSP in active music closure; preserve original request and history identities.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "generation-exchange",
+      "title": "Generation Exchange",
+      "baselineVersion": "1.1.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-generation-exchange-1.1.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-generation-exchange-1.1.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-generation-exchange-1.1.schema.json",
+        "sha256": "c58f0adbbf58772ffa2331865dba2815737d2d8aadb6e16048831b8f06f40e2c"
+      },
+      "preservedMeaning": "Ten-operation job exchange with exact request/project artifacts, terminal states and cancellation rules.",
+      "developmentTreatment": "A transport client is not a model. Candidate publication remains distinct from host adoption.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-107"
+      ]
+    },
+    {
+      "key": "musical-expression",
+      "title": "Musical Expression",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-musical-expression-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-musical-expression-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-musical-expression-1.0.schema.json",
+        "sha256": "c2c9c60713f67a3e898d51970ad5361e6bbb6d66cae4f748ef2b2d9cbdb2e729"
+      },
+      "preservedMeaning": "Declared vocabularies, scales/units, scoped curves, interpretation proposals and conflict handling.",
+      "developmentTreatment": "Preserve proposal/adoption distinction and exact vocabulary meaning; no universal emotional measure.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "portable-dsp",
+      "title": "Portable DSP",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-portable-dsp-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-portable-dsp-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-portable-dsp-1.0.schema.json",
+        "sha256": "f7e041cac1a90f4ac0ef8144ef160f13c8357199b446fa1fc5da26f9af5c3b3a"
+      },
+      "preservedMeaning": "Fifteen primitives, typed processing graphs, parameters, clock/state/reset, resources and numeric semantics.",
+      "developmentTreatment": "Graph readers and processing engines have separate capabilities; reference engine is later work.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104",
+        "D6-108"
+      ]
+    },
+    {
+      "key": "reproducibility",
+      "title": "Reproducibility",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-reproducibility-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-reproducibility-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-reproducibility-1.0.schema.json",
+        "sha256": "bae8d40e182354636a136d4d7c4693a98d2356dad61e2e97608145d3bf736fdb"
+      },
+      "preservedMeaning": "Artifact/environment/process descriptions, seven independent claim types and actual or not-run observations.",
+      "developmentTreatment": "Keep declarations, expected fixtures and measurements distinct; avoid history/self-hash cycles.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "implementation-profile",
+      "title": "Implementation Profile",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-implementation-profile-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-implementation-profile-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-implementation-profile-1.0.schema.json",
+        "sha256": "1dd9880e5b68138e431c94564061b2229bf16a39c57ea049bced38084da3c761"
+      },
+      "preservedMeaning": "Seven primary modules, five extension modules, eight independent actions, exact versions and coherent offers.",
+      "developmentTreatment": "Use bounded truthful claims; a scaffold or method name does not implement an action.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-102",
+        "D6-107",
+        "D6-109"
+      ]
+    },
+    {
+      "key": "lite",
+      "title": "OSTF Lite",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-lite-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-lite-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-lite-1.0.schema.json",
+        "sha256": "eb75dce4adc421585d02ac7111cb1d22392079b91bdc694d40651697f25d3cf9"
+      },
+      "preservedMeaning": "Constrained input, exact Core expansion/defaults/IDs/time and explicit collapse loss.",
+      "developmentTreatment": "Current Lite expands to Core 5.4.0; a 6.0 expansion target needs a separately identified rule.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-104"
+      ]
+    },
+    {
+      "key": "efficient-exchange",
+      "title": "Efficient Exchange",
+      "baselineVersion": "1.0.0",
+      "baselineSchema": {
+        "archiveMember": "schema/ostf-efficient-exchange-1.0.schema.json",
+        "extractedPath": "reference/ostf-5.4.0/schema/ostf-efficient-exchange-1.0.schema.json",
+        "id": "https://yoh-nak.github.io/ostf/schema/ostf-efficient-exchange-1.0.schema.json",
+        "sha256": "cccc5197a42a5f4e280c0c07bcb787f406e85bf92f5a90cfb8af236938bf400b"
+      },
+      "preservedMeaning": "Thirteen-operation inventory/chunk/fragment/delta/stage/commit protocol with stale-base and retry semantics.",
+      "developmentTreatment": "Retain original inventory/proposal bytes and host atomicity; do not treat fragments as full projects.",
+      "proposedNativeVersion": null,
+      "native6SchemaIssued": false,
+      "sdkSupportClaim": false,
+      "decisionIds": [
+        "D6-101",
+        "D6-102",
+        "D6-107"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D6-001",
+      "status": "accepted-development",
+      "subject": "Parallel specification and SDK work"
+    },
+    {
+      "id": "D6-002",
+      "status": "accepted-development",
+      "subject": "Retain exact 5.4 baseline"
+    },
+    {
+      "id": "D6-101",
+      "status": "proposed",
+      "subject": "Need and scope of native 6.0 wire changes"
+    },
+    {
+      "id": "D6-102",
+      "status": "proposed",
+      "subject": "Exact family and normative source registry"
+    },
+    {
+      "id": "D6-103",
+      "status": "proposed",
+      "subject": "Future native package combinations"
+    },
+    {
+      "id": "D6-104",
+      "status": "proposed",
+      "subject": "Reference, clock and migration contracts"
+    },
+    {
+      "id": "D6-105",
+      "status": "proposed",
+      "subject": "Third-party extension namespace and required semantics"
+    },
+    {
+      "id": "D6-106",
+      "status": "proposed",
+      "subject": "Self-contained normative source organization"
+    },
+    {
+      "id": "D6-107",
+      "status": "proposed",
+      "subject": "Implemented SDK public surface"
+    },
+    {
+      "id": "D6-108",
+      "status": "deferred",
+      "subject": "DSP and editable-audio execution"
+    },
+    {
+      "id": "D6-109",
+      "status": "deferred",
+      "subject": "C++/Rust bindings and actual Studio integration"
+    },
+    {
+      "status": "proposed",
+      "id": "D6-110",
+      "subject": "Inspection, validation, preservation and conversion result boundaries"
+    },
+    {
+      "status": "proposed",
+      "id": "D6-111",
+      "subject": "Package reader boundaries, Unicode path comparison and compatibility"
+    }
+  ],
+  "documents": [
+    "spec/6.0/CHARTER.md",
+    "spec/6.0/ARCHITECTURE.md",
+    "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",
+    "spec/6.0/CONFORMANCE_AND_VERSIONING.md",
+    "spec/6.0/DECISIONS.md",
+    "spec/6.0/INSPECTION_AND_CONVERSION.md",
+    "spec/6.0/PACKAGE_READER_BOUNDARIES.md"
+  ],
+  "evidence": {
+    "basis": "authored-development-plan",
+    "verificationStatus": "not-run",
+    "native6Execution": false,
+    "sdkConformanceCertified": false
+  }
+}

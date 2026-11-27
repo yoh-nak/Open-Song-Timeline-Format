@@ -1,0 +1,20 @@
+{
+  "format": "ostf-sdk-development-byte-vectors",
+  "version": "1",
+  "executionStatusAtAuthoring": "not-run",
+  "scope": "Exact complete bytes; these inputs are not OSTF songs or conformance examples.",
+  "cases": [
+    {
+      "id": "empty",
+      "hex": "",
+      "byteLength": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "ascii-abc",
+      "hex": "616263",
+      "byteLength": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    }
+  ]
+}

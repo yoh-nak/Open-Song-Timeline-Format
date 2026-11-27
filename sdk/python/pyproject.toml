@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools==77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ostf-sdk-development"
+version = "0.1.0.dev0"
+description = "Development OSTF SDK with bounded Core and OSTFP prefix inspection"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "UNICODE-LICENSE"]
+dependencies = []
+classifiers = [
+  "Development Status :: 1 - Planning",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+ostf-lite = "ostf_sdk.lite_cli:main"
+ostf-validate = "ostf_sdk.validate_cli:main"
+ostf-convert = "ostf_sdk.convert_cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ostf_sdk = ["py.typed"]
+
+[tool.ostf-development]
+sdk-semantic-version = "0.1.0-dev.0"
+specification-target = "6.0.0"
+specification-target-status = "draft-not-yet-native-format"
+publication-configured = false
+implementation-status = "authored-unverified-bounded-inspection"

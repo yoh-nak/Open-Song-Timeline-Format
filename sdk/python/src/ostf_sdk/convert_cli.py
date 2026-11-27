@@ -1,0 +1,170 @@
+"""Extract retained originals without overwriting existing files."""
+
+import json
+from dataclasses import asdict
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+
+from . import (SdkError, extract_ostfp_interchange_original, inspect_ostfp_migration_source,
+               migrate_ostfp_to_native_draft, plan_native_ostfp_migration, restore_draft_history_snapshot, restore_draft_migration_source,
+               validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
+               inspect_draft_audio_render_provenance, inspect_native_ostfp_draft)
+from ._cli_input import _LIMITS, _read_bounded
+
+
+_USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
+          "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
+          "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
+          "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
+          "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]")
+
+
+def _migration_report(operation: str, data: bytearray, options: dict, output: str | None) -> tuple[dict, int]:
+    plan = plan_native_ostfp_migration(inspect_ostfp_migration_source(data, _LIMITS), **options)
+    blockers = [{key: value for key, value in (("code", item.code), ("path", item.path),
+                                               ("id", item.id), ("pointer", item.pointer),
+                                               ("diagnostic", asdict(item.diagnostic) if item.diagnostic else None)) if value is not None}
+                for item in plan.blockers]
+    report = {"reportVersion": 1, "operation": operation, "eligible": plan.eligible, "blockers": blockers,
+              "sourceIdentity": plan.history_identity.as_dict(), "targetPackageVersion": plan.target_package_version,
+              "targetScoreVersion": plan.target_score_version, "archiveReproducibilityPath": plan.archive_reproducibility_path,
+              "reissueAudioRenders": plan.reissue_audio_renders}
+    if not plan.eligible or output is None:
+        return report, 0 if plan.eligible else 1
+    result = migrate_ostfp_to_native_draft(data, _LIMITS, **options)
+    _write_new(Path(output), result.output.copy_bytes())
+    report["identity"] = result.output_identity.as_dict()
+    return report, 0
+
+
+def _read_migration_options(args: list[str]) -> dict | None:
+    options = {}
+    remaining = iter(args)
+    for flag in remaining:
+        if flag == "--reissue-audio-renders" and "reissue_audio_renders" not in options:
+            options["reissue_audio_renders"] = True
+        elif flag == "--archive-reproducibility" and "archive_reproducibility_path" not in options:
+            path = next(remaining, "")
+            if not path or path.startswith("--"):
+                return None
+            options["archive_reproducibility_path"] = path
+        else:
+            return None
+    return options
+
+
+def _render_identity(item) -> dict:
+    return {"renderId": item.render_id, "originalRenderId": item.original_render_id,
+            "sourceHistoryId": item.source_history_id, "productionPath": item.production_path,
+            "historyIdentity": item.history_identity.as_dict(), "outputIdentity": item.output_identity.as_dict()}
+
+
+def _trace_render(data: bytearray, render_id: str, max_hops: int) -> tuple[dict, int]:
+    draft = inspect_native_ostfp_draft(data, _LIMITS)
+    bounds = DraftAudioRenderProvenanceLimits(_LIMITS, max_hops, 64 * 1024 * 1024, 256 * 1024 * 1024)
+    result = inspect_draft_audio_render_provenance(draft, render_id, bounds)
+    issue = result.diagnostic
+    diagnostic = None if issue is None else {"code": issue.code, "message": issue.message, "documentPath": issue.document_path,
+                                              "pointer": issue.pointer, "hopIndex": issue.hop_index, "renderId": issue.render_id}
+    return {"reportVersion": 1, "operation": "trace-render", "status": result.status, "renderId": result.render_id,
+            "hops": [{"kind": hop.kind, **_render_identity(hop)} for hop in result.hops],
+            "historyArchiveBytes": result.history_archive_bytes, "historyExpandedBytes": result.history_expanded_bytes,
+            "diagnostic": diagnostic}, 0 if result.status == "baseline" else 1
+
+
+def _verify_render_migrations(data: bytearray) -> tuple[dict, int]:
+    try:
+        audit = validate_draft_audio_render_migrations(data, _LIMITS, _LIMITS)
+    except SdkError as error:
+        verified = []
+        diagnostics = [{"code": error.diagnostic.code, "message": error.diagnostic.message,
+                        "documentPath": None, "pointer": None}]
+    else:
+        verified = [_render_identity(item) for item in audit.verified]
+        diagnostics = [{"code": item.code, "message": item.message, "documentPath": item.document_path, "pointer": item.pointer}
+                       for item in audit.diagnostics]
+    status = "invalid" if diagnostics else "verified" if verified else "absent"
+    return {"reportVersion": 1, "operation": "verify-render-migrations", "status": status,
+            "verified": verified, "diagnostics": diagnostics}, 0 if status == "verified" else 1
+
+
+def _write_new(destination: Path, payload: bytes) -> None:
+    with TemporaryDirectory(prefix=".ostf-output-", dir=destination.parent) as staging:
+        temporary = Path(staging) / "artifact"
+        with temporary.open("xb") as stream:
+            stream.write(payload)
+        os.link(temporary, destination)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) == 1 and args[0] in ("-h", "--help"):
+        print(_USAGE)
+        return 0
+    restore = len(args) == 3 and args[0] == "restore-source"
+    operation = args[0] if args else None
+    restore_snapshot = operation == "restore-snapshot" and len(args) == 4
+    verify_renders = operation == "verify-render-migrations" and len(args) == 2
+    hop_count = None
+    if operation == "trace-render" and len(args) in (3, 5) and args[2]:
+        if len(args) == 3:
+            hop_count = 16
+        elif args[3] == "--max-hops" and re.fullmatch(r"[0-9]+", args[4]):
+            digits = args[4].lstrip("0") or "0"
+            if len(digits) <= 16 and int(digits) <= 9007199254740991:
+                hop_count = int(digits)
+    plan_only = operation == "plan-migration"
+    migrate = operation == "migrate-draft"
+    required = 2 if plan_only else 3
+    options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
+    migration_command = options is not None
+    if (not restore and not restore_snapshot and not verify_renders and hop_count is None and not migration_command
+            and (len(args) != 4 or args[0] != "extract-original")):
+        print(_USAGE, file=sys.stderr)
+        return 2
+    operation, source = args[:2]
+    try:
+        data = _read_bounded(Path(source))
+        if hop_count is not None:
+            report, status = _trace_render(data, args[2], hop_count)
+            print(json.dumps(report))
+            return status
+        if verify_renders:
+            report, status = _verify_render_migrations(data)
+            print(json.dumps(report))
+            return status
+        if migration_command:
+            report, status = _migration_report(operation, data, options, None if plan_only else args[2])
+            print(json.dumps(report))
+            return status
+        if restore or restore_snapshot:
+            restored = (restore_draft_history_snapshot(data, _LIMITS, args[2], _LIMITS) if restore_snapshot
+                        else restore_draft_migration_source(data, _LIMITS, _LIMITS))
+            _write_new(Path(args[3] if restore_snapshot else args[2]), restored.output.copy_bytes())
+            report = {"reportVersion": 1, "operation": operation, "historyId": restored.history_id,
+                      "identity": restored.output_identity.as_dict()}
+        else:
+            source_id, output = args[2:]
+            result = extract_ostfp_interchange_original(data, _LIMITS, source_id)
+            _write_new(Path(output), result.output.copy_bytes())
+            report = {"reportVersion": 1, "operation": operation, "sourceId": source_id,
+                      "resourceId": result.resource_id, "mediaType": result.media_type, "identity": result.identity.as_dict()}
+    except SdkError as exc:
+        print(f"{exc.diagnostic.code}: {exc.diagnostic.message}", file=sys.stderr)
+    except FileExistsError:
+        print("CLI.OUTPUT_EXISTS: Output already exists.", file=sys.stderr)
+    except OSError:
+        print("CLI.IO: Could not read input or create output.", file=sys.stderr)
+    else:
+        print(json.dumps(report))
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

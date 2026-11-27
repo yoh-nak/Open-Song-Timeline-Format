@@ -1,0 +1,195 @@
+{
+  "baselineVersion": "5.4.0",
+  "families": {
+    "core": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Stable note/Voice IDs after a scoped edit with active Expression dependencies"
+    },
+    "production": {
+      "normativeMembers": [
+        "docs/PACKAGE_AND_MIGRATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Ordered devices, Takes and Comps with exactly one selected renderer"
+    },
+    "distributed": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md",
+        "docs/COMPLETE_MANUAL.md"
+      ],
+      "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "tools/check_native_draft_schemas.mjs",
+        "sdk/fixtures/baseline-session-checkpoint.json"],
+      "nextWitness": "Run the shared fixed 0.7 checkpoint witnesses under Python and verify interoperable reopen"
+    },
+    "manifest": {
+      "normativeMembers": [
+        "docs/PACKAGE_AND_MIGRATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Check a shared asset bound by multiple resource scopes after changing one owner",
+      "normativeSections": [
+        "docs/PACKAGE_AND_MIGRATION.md §1 File forms and exact family combinations",
+        "docs/PACKAGE_AND_MIGRATION.md §2 Native companion descriptors",
+        "docs/PACKAGE_AND_MIGRATION.md §3 Resource resolution and reuse"
+      ]
+    },
+    "plugin-context": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Retention of opaque device state and exact external Context binding"
+    },
+    "common": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Unsafe numbers, explicit rational clocks and nested unknown properties across both SDKs"
+    },
+    "musical-model": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/generation-exchange.test.mjs",
+        "sdk/python/tests/test_generation_exchange.py"
+      ],
+      "nextWitness": "Model-to-Core references spanning voices, time bases and non-note entities"
+    },
+    "notation": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Grace and tie relationships across voices, measures and transposed parts"
+    },
+    "interchange": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "MIDI and MusicXML source round trip with explicit losses and preserved source bytes"
+    },
+    "audio-model": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Frame-exact Takes/Comps edit with render freshness and protected sources"
+    },
+    "special-tracks": {
+      "normativeMembers": [
+        "docs/SPECIFICATION.md",
+        "docs/COMPLETE_MANUAL.md"
+      ],
+      "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py"],
+      "nextWitness": "Verify Special Tracks, Voice and Alignment retention during a scoped Note edit with protected neighboring declarations"
+    },
+    "generative-music": {
+      "normativeMembers": [
+        "docs/GENERATION_INTEGRATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/generation-exchange.test.mjs",
+        "sdk/python/tests/test_generation_exchange.py"
+      ],
+      "nextWitness": "Trace a closed baseline Context through migration and verify which properties the resulting native draft evidence certifies"
+    },
+    "generation-exchange": {
+      "normativeMembers": [
+        "docs/GENERATION_INTEGRATION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/generation-exchange.test.mjs",
+        "sdk/python/tests/test_generation_exchange.py"
+      ],
+      "nextWitness": "Restart/retry and terminal Candidate correlation across both bindings"
+    },
+    "musical-expression": {
+      "normativeMembers": [
+        "docs/MUSICAL_EXPRESSION.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Scoped Expression change preserves authoritative Score and invalidates affected Render"
+    },
+    "portable-dsp": {
+      "normativeMembers": [
+        "docs/PORTABLE_DSP.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Unsupported opcode and deterministic supported graph behavior under declared profile"
+    },
+    "reproducibility": {
+      "normativeMembers": [
+        "docs/REPRODUCIBILITY.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Measured reproduction verification using pinned inputs, engine and declared tolerances"
+    },
+    "implementation-profile": {
+      "normativeMembers": [
+        "docs/IMPLEMENTATION_PROFILES.md"
+      ],
+      "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "sdk/fixtures/pcm-observation-comparison.json"],
+      "nextWitness": "Exercise combined evidence scopes with recomputation or explicit separate verification"
+    },
+    "lite": {
+      "normativeMembers": [
+        "docs/OSTF_LITE.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py"
+      ],
+      "nextWitness": "Projection loss diagnostics for inherited features excluded by Lite"
+    },
+    "efficient-exchange": {
+      "normativeMembers": [
+        "docs/EFFICIENT_EXCHANGE.md"
+      ],
+      "witnessPaths": [
+        "sdk/typescript/tests/bytes.test.mjs",
+        "sdk/python/tests/test_bytes.py",
+        "sdk/fixtures/efficient-blob-cases.json"
+      ],
+      "nextWitness": "Reinspect retained exact request and reply bytes across sessions and resume assembly with exact whole-result identity"
+    }
+  }
+}

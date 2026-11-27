@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF draft Distributed Session lifecycle event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "profileVersion", "recordType", "sessionId", "issuerParticipantId", "eventId", "prior", "baseStateRevision", "resultStateRevision", "kind"],
+  "properties": {
+    "profile": {"const": "OSTF-Draft-Distributed-Session"},
+    "profileVersion": {"const": "0.1.0-draft.1"},
+    "recordType": {"const": "event"},
+    "sessionId": {"$ref": "#/$defs/id"},
+    "issuerParticipantId": {"$ref": "#/$defs/id"},
+    "eventId": {"$ref": "#/$defs/id"},
+    "prior": {"$ref": "native-evidence.draft-1.schema.json#/$defs/identity"},
+    "baseStateRevision": {"$ref": "#/$defs/nonnegativeInteger"},
+    "resultStateRevision": {"$ref": "#/$defs/nonnegativeInteger", "minimum": 1},
+    "kind": {"enum": ["sessionStarted", "visitChanged", "assignmentChanged", "sessionStopped"]},
+    "position": {"$ref": "#/$defs/position"},
+    "targetVisitId": {"$ref": "#/$defs/id"},
+    "participantId": {"$ref": "#/$defs/id"},
+    "assignedTrackIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+  },
+  "oneOf": [
+    {
+      "properties": {"kind": {"const": "sessionStarted"}, "targetVisitId": false, "participantId": false, "assignedTrackIds": false},
+      "required": ["position"]
+    },
+    {
+      "properties": {"kind": {"const": "visitChanged"}, "participantId": false, "assignedTrackIds": false},
+      "required": ["position", "targetVisitId"]
+    },
+    {
+      "properties": {"kind": {"const": "assignmentChanged"}, "position": false, "targetVisitId": false},
+      "required": ["participantId", "assignedTrackIds"]
+    },
+    {
+      "properties": {"kind": {"const": "sessionStopped"}, "position": false, "targetVisitId": false, "participantId": false, "assignedTrackIds": false}
+    }
+  ],
+  "$defs": {
+    "id": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "nonnegativeInteger": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visitId", "sourceTick", "performanceTick", "clockId", "utcEpochMs"],
+      "properties": {
+        "visitId": {"$ref": "#/$defs/id"},
+        "sourceTick": {"$ref": "#/$defs/nonnegativeInteger"},
+        "performanceTick": {"$ref": "#/$defs/nonnegativeInteger"},
+        "clockId": {"$ref": "#/$defs/id"},
+        "utcEpochMs": {"$ref": "#/$defs/nonnegativeInteger"}
+      }
+    }
+  }
+}

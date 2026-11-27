@@ -1,0 +1,154 @@
+# OSTF SDK — 開発開始用のソース
+
+**SDK 0.1.0-dev.0 · 開発用 · 検証範囲はSTATUS.json参照**
+
+TypeScriptとPythonでCore 5.4.0の曲情報と原本を取得し、OSTFP Manifest 1.4.0のメンバーと明示素材束縛を限定検査できます。範囲と診断は [SDK API](API_REFERENCE.md)、使用手順は [開発者マニュアル](DEVELOPER_GUIDE.ja.md) を参照してください。
+
+仕様の目標は6.0.0、SDKの開発バージョンは0.1.0-dev.0です。Pythonのパッケージメタデータでは同じ開発段階をPEP 440形式の **0.1.0.dev0** で表します。規格の版、SDKの版、対応機能の範囲を別々に管理してください。
+
+## 1. 現在含まれる実装
+
+| 項目 | このスターターで作成した内容 |
+|---|---|
+| TypeScript | 入力を複製して保持する `ByteSequence`、完全バイト列のSHA-256と長さ、上限付き範囲コピー、ローカル診断 |
+| Python | 同じ意味の `ByteSequence`、SHA-256と長さ、上限付き範囲コピー、ローカル診断 |
+| 共通入力 | 空列とASCII `abc` の2個の固定ベクトル |
+| テストソース | 元バッファーの変更、取り出したコピーの変更、JSONの再整形、範囲外アクセス、上限超過などを扱う未実行ケース |
+| 使用例 | 両言語のバイト識別例と、Coreの曲名・PPQの取得および新規ファイルへの原本保存例。[OSTFP曲名編集の参照更新例](../examples/sdk/ostfp-title-rebinding.md)。 |
+| パッケージ設定 | TypeScriptは `private: true`。Pythonは開発版で、公開用の認証・アップロード手順・公開CIを設定していません。 |
+
+バイトの識別は、文書をJSONとして理解すること、OSTFPの構成を検証すること、音楽を保存・編集できることとは別です。この小さな実装を根拠に、Implementation Profileの `basic/read` や `preserve`、他の音楽モジュールへ対応済みと宣言してはいけません。
+
+[SCOPE.json](SCOPE.json) はこのフォルダーの実装範囲を機械可読で記録した開発用メタデータです。OSTFのネイティブImplementation Profileではありません。プロジェクト全体の進捗はルートの `STATUS.json` と `docs/PROGRESS.md` を正本にしてください。
+
+## 2. 5.4のSDK Contractとの関係
+
+最初にルートの手順で基準版を展開し、次を参照します。
+
+- `reference/ostf-5.4.0/docs/SDK_CONTRACT.md`
+- `reference/ostf-5.4.0/docs/IMPLEMENTATION_PROFILES.md`
+- `reference/ostf-5.4.0/docs/PACKAGE_AND_MIGRATION.md`
+
+共通型に加え、M1の `openProject` に向けた部分実装として、Coreの曲情報、OSTFPの物理構造・収録メンバーと明示素材束縛を検査します。完全な `ProjectHandle`、`ResourceResolver`、`AuthorityContext` は今後の作業です。
+
+現在の完全バイト列の識別では、改行、空白、JSONオブジェクトの順序を変更しません。内容を読み取って再出力したJSONと、最初に受け取ったバイト列を混同しないための基礎です。6.0固有のネイティブバージョンを勝手に受け入れたり、5.4ファイルのバージョン文字列を置き換えたりする処理はありません。
+
+## 3. ツールチェーンの初期選択
+
+| 対象 | 初期選択 | 理由と状態 |
+|---|---|---|
+| JavaScriptランタイム | Node.js 22以上を当面の開発対象とする | Web Cryptoと標準テストランナーを用いる設計。実行互換性は未確認。 |
+| TypeScript | **5.9.3** を開発依存に固定 | Microsoftが公開した実在する版を選択。最新版を意味しません。 |
+| Python | **3.11以上** を当面の開発対象とする | 実行コード・テストは標準ライブラリを使用。実行互換性は未確認。 |
+| Pythonビルドバックエンド | **setuptools 77.0.3** を固定 | 現行の `[project]` / SPDXライセンス記述を扱う既知の開始点。インストール・ビルド未実施。 |
+
+最初の依存インストール時にnpmのロックファイルを生成し、その実際の内容をコミットします。存在しないロックファイルや依存のハッシュを手で作成していません。上の最小バージョンは設計上の対象であり、複数OS・複数ランタイムで動作確認された対応表ではありません。
+
+TypeScriptのライブラリ本体はWeb Cryptoを用い、ファイル・ネットワーク・Node専用のI/Oを呼びません。ただし、ブラウザー向けの配布や対応環境の宣言は別途確認・整備が必要です。SHA-256の提供元が利用できない場合は、明示した診断で失敗します。
+
+## 4. 今後の開発で使用するコマンド
+
+**次のコマンドは、このセットの生成時には実行していません。** 実行を伴う開発タスクで使い、検証不要の指示がある場合は実行結果を `not-run` のまま記録します。現在のホスト権限・ユーザー指示に従い、通常のローカル作業ごとに不要な承認確認を追加しないでください。
+
+リポジトリのルートから、TypeScriptの初回セットアップとビルドは次の順序です。
+
+```sh
+npm --prefix sdk/typescript install
+npm --prefix sdk/typescript run typecheck
+npm --prefix sdk/typescript run build
+```
+
+TypeScriptのテストはビルド済みの実際の `dist/index.js` を読み込みます。未ビルドのまま成功扱いになる代替処理はありません。
+
+```sh
+npm --prefix sdk/typescript test
+node examples/sdk/byte_identity.mjs
+```
+
+Pythonのローカルソース用テストと例は、パッケージのインストールなしで実行できる構成です。
+
+```sh
+python -m unittest discover -s sdk/python/tests -p "test_*.py"
+python examples/sdk/byte_identity.py
+```
+
+Pythonを開発環境へインストールするときは、作業用の仮想環境内で `python -m pip install -e sdk/python` を使用できます。この段階では公開用のwheel/sdist、npm公開物、リリースバイナリは含めていません。
+
+## 5. 次に実装する順序
+
+1. 基準版5.4の正確な原本、スキーマ群、能力宣言を読める状態にする。
+2. 重複キー、整数精度、JSON深さ・容量制限、未対応版を扱うパーサーと、読み込んだ原本を保持するモデルを実装する。
+3. 最小のCore 5.4を読み、識別子・時間・参照の意味を保持する。パッケージでは未知の対応外データを黙って捨てない。
+4. OSTFPの原本・各メンバー・素材の結び付きを維持する。展開後の値を元ZIPのハッシュと取り違えない。
+5. 範囲を限定した編集を、両言語で同じフィクスチャーと意味に従って実装する。
+6. Lite、変換、交換、生成連携、DSPなどを、依存関係と実際の利用要求に沿って追加する。
+
+4.x・5.xの取り込みと6.0への移行は、規格側の互換性判断に結び付けます。低水準のbyte identityが書けたことだけを根拠に、移行成功や無損失を宣言しません。
+
+C++とRustについては、OSTF Studioの実コード、ビルド環境、リアルタイム処理の境界を確認してから追加します。このセットには未実装のC++/Rustライブラリや生成済み音源を並べていません。
+
+## 6. 小さな範囲での制約
+
+完全バイト列をメモリーに保持するため、大きな音声素材のストリーミング処理にはまだ対応していません。呼び出し側が渡す上限を超えるコピーは拒否しますが、呼び出し前に確保されたメモリーを制御する機能ではありません。TypeScriptは共有バックストアを拒否し、Pythonは `bytes` / `bytearray` のみを受け付けます。Python側ではcapture中の外部からの同時変更を呼び出し側で防いでください。
+
+両言語のAPI表は [API_REFERENCE.md](API_REFERENCE.md) を参照してください。内部エラーの名前は開発用SDKの名前空間に属し、Generation ExchangeやEfficient Exchangeの既定コードへ自動変換されません。
+
+## 7. 参照した一次資料
+
+以下は2026-11-26に設計上の確認に用いた資料です。SDKを実行・検証した記録ではありません。
+
+- [Microsoft TypeScript 5.9.3 release](https://github.com/microsoft/TypeScript/releases/tag/v5.9.3) — コンパイラーの固定版。
+- [Node.js Web Crypto](https://nodejs.org/api/webcrypto.html) — `globalThis.crypto.subtle` とSHA-256 digestのAPI。
+- [npm package.json](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/) — パッケージメタデータと `private` の扱い。
+- [Python Packaging: writing pyproject.toml](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/) — ビルドバックエンドとプロジェクトメタデータ。
+- [Python version specifiers](https://packaging.python.org/en/latest/specifications/version-specifiers/) — 開発版の `.devN` 表記。
+- [Python hashlib](https://docs.python.org/3/library/hashlib.html) — バイト列のSHA-256。
+- [Python dataclasses](https://docs.python.org/3/library/dataclasses.html) — 読み取り専用データの表現。
+
+コードはMIT。基準版の仕様書・スキーマ等のライセンスは、基準版およびルートのライセンス方針を維持します。
+
+Generation Exchangeの固定例回帰テストを実行する前に、`python tools/bootstrap_baseline.py` で基準ZIPを展開する。固定例が未展開の場合、該当シナリオにはスキップ理由が表示される。
+
+### TypeScriptのソース検証
+
+Node.js 24.19.0を使い、固定5.4資料を展開済みのリポジトリルートで実行する。
+
+~~~text
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs
+~~~
+
+Nodeの型変換でSDKソースを読み、両テストファイルを実行する。正式ビルドと型検査はsdk/typescriptのnpmコマンドを別途使用する。
+
+### Efficient Exchange の受信を再開する
+
+アプリケーション側で、検査した要求と応答の元バイトをペアで保存する。再開時には元のペアを復元APIに渡し、新たに検査した不足範囲のチャンクと組み立てる。完成した blob は全体のダイジェストと長さの照合後に利用する。保存先と保持期間はアプリケーションが管理する。共通サンプルは fixtures/efficient-blob-cases.json の resume-with-retained-pieces を参照。
+
+### OSTFP Validator CLI
+
+両SDKの ostf-validate FILE.ostfp は固定5.4.0 OSTFPを検査する。インストール済みPython SDKでは python -m ostf_sdk.validate_cli FILE.ostfp でも実行できる。リポジトリのTypeScriptソースでは Node 24 で node --experimental-transform-types tools/check_typescript_sdk_source.mjs --validator FILE.ostfp を使う。上限は入力16 MiB、展開64 MiB、1000メンバー。
+
+標準出力のJSONには reportVersion、stage、diagnostics、error が含まれる。終了コードは所見なしで0、検査所見またはパッケージエラーで1、引数または入力取得エラーで2。入力ファイルは読み取り専用で扱う。
+
+単体Core 5.4.0は ostf-validate --core FILE.ostf で検査する。ソースからは前述の実行コマンドの --validator の後に --core FILE.ostf を指定する。資源行の構造所見とSong参照エラーをreportVersion 1で返す。単体ファイルの診断の memberPath は null。終了コードと入力上限はOSTFPモードと共通。
+
+構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。
+
+### OSTFP保持原本の出力
+
+ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT は、検証した原本を新しいファイルに書く。成功時は原本のSHA-256とバイト長をJSONで報告する。入力と展開の制限はValidatorと共通。出力先の親ディレクトリはハードリンクをサポートする必要がある。既存の出力先への書き込みはエラーになる。ソースからは Node 24のチェックコマンドで --validator の代わりに --converter extract-original FILE.ostfp SOURCE_ID OUTPUT を指定する。
+
+ostf-convert restore-source DRAFT.ostfp OUTPUT は試作ZIPに記録された移行元を出力する。成功時のJSONには historyId と元ZIPの identity が含まれる。他のConverter操作と同じ入力上限・排他的出力を使う。TypeScriptソースからは --converter restore-source DRAFT.ostfp OUTPUT を指定する。
+
+ostf-convert plan-migration FILE.ostfp は移行元の識別子、対象版、移行可否と診断をJSONで返す。ostf-convert migrate-draft FILE.ostfp OUTPUT は移行可能な場合だけ試作ZIPを書き出し、出力識別子を追加する。両コマンドに --archive-reproducibility PATH を指定すると、その文書を元ZIPとともに履歴へ保持する。既存の出力先は上書きしない。計画の終了コードは可で0、不可で1、引数形式の誤りで2。
+
+Special Tracksの参照やIDに不整合がある場合、`blockers` に `special-track-references-unverified`、Scoreのメンバーパス、`/specialTracks`、SDK診断が入る。ID衝突の診断文は相手側の宣言箇所を示す。
+
+plan-migration と migrate-draft に --reissue-audio-renders を指定すると、既存SDKの限定条件でAudio Renderの記録を再発行する。JSONの reissueAudioRenders に指定値を返す。保存済み出力を利用し、再レンダリングは行わない。--archive-reproducibility と併用でき、重複指定は引数エラーになる。
+
+ostf-convert verify-render-migrations DRAFT.ostfp は移行由来のRender記録を照合し、元Render IDと履歴ZIP・出力バイトの識別子をJSONで返す。statusは verified、invalid、absent のいずれか。終了コードは verified のとき0、invalid・absentのとき1。出力ファイルは作成しない。
+
+verify-render-migrations で入力を読み取れた後にSDKのパッケージ検査が失敗した場合は、status invalid と診断をJSONで返す。位置を特定できないSDKエラーの documentPath と pointer は null。
+
+ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N] は保存されたRenderの来歴を遡る。既定16段、履歴ZIP累積64 MiB、展開累積256 MiBで、各ZIPにも通常上限を適用する。固定版に到達すれば baseline と終了コード0、未接続または途中終了は unlinked または incomplete と終了コード1を返す。引数形式の誤りは2。
+
+ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した試作版の履歴プロジェクトを完全バイトで新規出力する。成功時は履歴IDとidentityをJSONで返す。固定5.4.0の移行元を取り出す場合は restore-source を使用する。

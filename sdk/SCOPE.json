@@ -1,0 +1,104 @@
+{
+  "format": "ostf-sdk-development-scope",
+  "formatVersion": "1",
+  "isNativeImplementationProfile": false,
+  "sdkVersion": "0.1.0-dev.0",
+  "pythonPackageVersion": "0.1.0.dev0",
+  "specificationTarget": "6.0.0",
+  "specificationTargetStatus": "draft-not-yet-native-format",
+  "implementationBasis": "authored-source-unverified",
+  "canonicalProgressFiles": [
+    "../STATUS.json",
+    "../docs/PROGRESS.md"
+  ],
+  "bindings": [
+    {
+      "name": "typescript",
+      "path": "typescript",
+      "runtimeTarget": "Node.js >=22",
+      "compilerPin": "typescript@5.9.3"
+    },
+    {
+      "name": "python",
+      "path": "python",
+      "runtimeTarget": "Python >=3.11",
+      "buildBackendPin": "setuptools==77.0.3"
+    }
+  ],
+  "authoredPrimitives": [
+    "bounded-byte-capture",
+    "original-byte-sha256-and-length",
+    "bounded-local-range-copy",
+    "local-diagnostics",
+    "standalone Core 5.4.0 title replacement and byte-identity preview pinned to exact original bytes",
+    "OSTFP Score title edit impact preview for native digest bindings",
+    "OSTFP Score title replacement with matching Manifest digest, bounded Production 0.7, Expression 1.0 and Portable DSP 1.0 digest rebinding, unchanged local assets and bindings, and stored ZIP32 output"
+  ],
+  "nativeModuleConformanceClaims": [],
+  "unimplementedContractOperations": [
+    "describeCapabilities",
+    "selectOffer",
+    "makeInventory",
+    "readBlobRange",
+    "readFragment",
+    "makeProposal",
+    "stageProposal",
+    "queryTransaction",
+    "commitProposal",
+    "discardProposal",
+    "interpretExpression",
+    "renderPortableDsp",
+    "submitGeneration",
+    "recordObservation"
+  ],
+  "unimplementedBindings": [
+    "cpp",
+    "rust"
+  ],
+  "authoredVerificationMaterial": {
+    "sharedVectors": "fixtures/byte-cases.json",
+    "typescript": "typescript/tests/bytes.test.mjs",
+    "python": "python/tests/test_bytes.py",
+    "statusAtCreation": "not-run"
+  },
+  "installPerformed": false,
+  "buildPerformed": false,
+  "testPerformed": false,
+  "publicationPerformed": false,
+  "runtimeCompatibilityVerified": false,
+  "partialContractOperations": [
+    "openProject", "expandLite", "collapseToLite"
+  ],
+  "boundedInspections": [
+    "standalone Core 5.4.0 metadata and original bytes",
+    "OSTFP local header prefix and original bytes",
+    "bounded ZIP32 and ZIP64 with data descriptors / Manifest 1.4.0 / Core 5.4.0 local inventory and explicit bindings",
+    "Core 5.4.0 song-to-melody and song-to-lyrics references",
+    "Manifest 1.4.0 closed shapes and recognized supplement discriminator pairs, with Core 5.4.0",
+    "ZIP ASCII and UTF-8 NFC paths with pinned Unicode 15.0.0 case-fold comparison",
+    "Resource declarations, unbound local resource declarations and Reproducibility resource DAG for current OSTFP",
+    "Selected Expression and Portable DSP resource-reference sites and Manifest binding status",
+    "Portable DSP external FIR size, audioSource metadata and direct references tagged with graph IDs",
+    "Static Production portable selection, all selected-graph resource uses, output ancestry and sample-player loop declarations",
+    "Selected Portable DSP typed endpoints, required ports and acyclicity after cutting explicit delay inputs",
+    "Static Production slot membership, effect/utility width and Portable DSP sidechain input bindings",
+    "Authored Production output, send and sidechain graph and combined cycle detection",
+    "Saved Audio Region and Comp selection with direct audioSource checks",
+    "Native stateAssetId checks and retained render association checks with saved Region eligibility",
+    "Exact finite Visit Audio Comp override and bounded source Tick slicing",
+    "Free live Audio Comp selection from an explicit launch index, manual Comp or uniform draw",
+    "Finite Visit segment entry classification, relative Ticks and exact ideal Audio Region fit phase",
+    "Native Region declared phase from source tempos and frame-window exhaustion",
+    "Production automation lane evaluation, static fallback and unresolved opaque baseline at a source Tick",
+    "Saved-selection direct Audio Region and selected renderer prerequisites with Source-Tick boolean automation",
+    "Source-Tick route gates with send automation, sidechain followMute and master path reachability",
+    "Static portable Solo/SoloSafe selection, selected-source master paths and possible sidechain sources at a Tick",
+    "Finite Visit-relative Tick playback query with Comp override, original phase and Production state",
+    "Finite Visit Track-level Core input eligibility and optional Production channel routing annotations",
+    "Fixed Visit note gates and MIDI references with Core MIDI materialized Comp selection, Comp map partition, Clip overlap, Section anchor, parent Take, saved Visit override, source reference, Note link, and explicit silence checks, Production Audio saved Visit override, Section anchor, parent Take, Comp map, transition window, linear output fade, member frame bounds validation, Audio Take range ownership, saved live policy and selection history Validator paths, Take Group identity, and saved active validation including scoped Core Validator JSON Pointers and saved Visit override diagnostics and Production Audio package selection and saved Visit reference diagnostics, Section anchors, parent Take diagnostics, Take interval ownership, Comp map, materialized output, Core MIDI Note link and silence, and Audio Comp transition, member metadata, and crop correspondence Validator diagnostics, bounded crop phase, gain, fade, and fractional frame diagnostics, bounded current Clip Choice eligibility and standalone candidate and dependency-reference diagnostics for all Core 5.4 ref types, shared with finite Visit eligibility, and external MIDI entry warnings, order-key diagnostics, explicit entry values, and Bank Select pairing with logical routing"
+  ],
+  "boundedConversions": [
+    "OSTFP 1.4.0 with Core 5.4.0 to exact existing Core 5.4.0 bytes, with omitted member paths"
+  ],
+  "releaseReady": false
+}

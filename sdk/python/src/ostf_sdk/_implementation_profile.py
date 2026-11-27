@@ -1,0 +1,768 @@
+"""Bounded inspection of Implementation Profile 1.0 declarations."""
+
+import re
+from math import isfinite, sqrt
+from struct import iter_unpack
+
+from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
+from ._generation_exchange import _inspect_pcm_wave
+from ._json import _equal_json, _resolve_pointer, parse_json
+from ._package import _inspect_resource_dependencies
+
+_ACTIONS = "read preserve write edit render generate convert exchange".split()
+_MODULES = "basic midi notation vocal audio production generative expression portable-dsp reproducibility lite efficient-exchange".split()
+_UPPER_BOUNDS = set("maxProjectBytes maxAssetBytes maxJsonDepth maxTracks maxNodes maxFrames maxConcurrentJobs maxChunkBytes".split())
+_SET_BOUNDS = {"sampleRatesHz": 768000, "audioChannels": 256}
+
+
+def _invalid(path):
+    raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid Implementation Profile declaration at {path}.")
+
+
+def _object(value, path):
+    if not isinstance(value, dict):
+        _invalid(path)
+    return value
+
+
+def _list(value, path, minimum=0):
+    if not isinstance(value, list) or len(value) < minimum:
+        _invalid(path)
+    return value
+
+
+def _string(value, path):
+    if not isinstance(value, str) or not value:
+        _invalid(path)
+    return value
+
+
+def _id(value, path):
+    text = _string(value, path)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", text):
+        _invalid(path)
+    return text
+
+
+def _one_of(value, allowed, path):
+    text = _string(value, path)
+    if text not in allowed:
+        _invalid(path)
+    return text
+
+
+def _unique(values, path):
+    result = tuple(values)
+    if len(set(result)) != len(result):
+        _invalid(path)
+    return result
+
+
+def _references(value, targets, path, minimum=0):
+    ids = _unique((_id(item, path) for item in _list(value, path, minimum)), path)
+    if any(item not in targets for item in ids):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Unresolved Implementation Profile reference at {path}.")
+    return ids
+
+
+def _exact_version(value, path):
+    version = _string(value, path)
+    if version.lower() in ("latest", "x") or re.search(r"[\s*^~<>=|,]|(?:^|\.)[xX](?:\.|$)", version):
+        _invalid(path)
+    return version
+
+
+def _inspect_evidence_reference(value, path):
+    row = _object(value, path)
+    record_id = _id(row.get("recordId"), f"{path}/recordId")
+    document = _object(row.get("document"), f"{path}/document")
+    digest, length = document.get("sha256"), document.get("byteLength")
+    if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or type(length) is not float or not length.is_integer() or not 0 <= length <= MAX_SAFE_INTEGER):
+        _invalid(f"{path}/document")
+    artifact = {"sha256": digest, "byteLength": int(length),
+                "mediaType": _string(document.get("mediaType"), f"{path}/document/mediaType")}
+    if "uri" in document:
+        artifact["uri"] = _string(document["uri"], f"{path}/document/uri")
+    return {"recordId": record_id,
+            "recordType": _one_of(row.get("recordType"), ("claim", "observation", "external-report"), f"{path}/recordType"),
+            "document": artifact}
+
+
+def _limit_integer(value, maximum, path):
+    if type(value) not in (int, float) or not 1 <= value <= maximum or value != int(value):
+        _invalid(path)
+    return int(value)
+
+
+def _inspect_limits(value, path):
+    declared = {}
+    for key, value in _object(value, path).items():
+        field = f"{path}/{key}"
+        if key in _UPPER_BOUNDS:
+            declared[key] = _limit_integer(value, MAX_SAFE_INTEGER, field)
+        elif key in _SET_BOUNDS:
+            declared[key] = _unique((_limit_integer(item, _SET_BOUNDS[key], field) for item in _list(value, field, 1)), field)
+        else:
+            _invalid(field)
+    return declared
+
+
+def _intersect_limits(declarations, spend):
+    effective = {}
+    for declaration in declarations:
+        spend(1)
+        for key, limit in declaration.items():
+            prior = effective.get(key)
+            if isinstance(limit, int):
+                spend(1)
+                effective[key] = min(prior, limit) if prior is not None else limit
+            else:
+                spend(len(limit) + (len(prior) if prior is not None else 0))
+                if prior is None:
+                    effective[key] = tuple(sorted(limit))
+                else:
+                    allowed = set(limit)
+                    effective[key] = tuple(item for item in prior if item in allowed)
+    empty = tuple(sorted(key for key, limit in effective.items() if limit == ()))
+    return {"effectiveLimits": effective, "emptyLimitIntersections": empty}
+
+
+def inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) -> dict[str, object]:
+    """Inspect local declaration references and retain exact bytes without resolving evidence artifacts."""
+    original = ByteSequence.capture(source, max_byte_length)
+    profile = _object(parse_json(original.copy_bytes(), require_number_round_trip=True), "/")
+    if profile.get("profile") != "OSTF-Implementation-Profile" or profile.get("profileVersion") != "1.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF Implementation Profile 1.0.0 document.")
+    profile_id = _id(profile.get("id"), "/id")
+    implementation = _object(profile.get("implementation"), "/implementation")
+    implementation_id = _id(implementation.get("id"), "/implementation/id")
+    _string(implementation.get("name"), "/implementation/name")
+    version = _string(implementation.get("version"), "/implementation/version")
+    dependencies = []
+    for i, value in enumerate(_list(profile.get("dependencies"), "/dependencies")):
+        path = f"/dependencies/{i}"
+        row = _object(value, path)
+        dependencies.append({"id": _id(row.get("id"), path),
+                             "identifier": _string(row.get("identifier"), f"{path}/identifier"),
+                             "kind": _one_of(row.get("kind"), ("engine", "model", "plugin", "resource", "environment", "permission"),
+                                             f"{path}/kind"),
+                             "availability": _one_of(row.get("availability"), ("available", "unavailable", "unknown"), path)})
+    dependency_ids = set(_unique((row["id"] for row in dependencies), "/dependencies"))
+    dependencies_by_id = {row["id"]: row for row in dependencies}
+    claims = []
+    for i, value in enumerate(_list(profile.get("claims"), "/claims", 1)):
+        path = f"/claims/{i}"
+        row = _object(value, path)
+        if row.get("moduleVersion") != "1.0.0":
+            _invalid(f"{path}/moduleVersion")
+        scope = _one_of(row.get("scope"), ("complete", "bounded"), f"{path}/scope")
+        limitations = tuple(_string(item, f"{path}/limitations")
+                            for item in _list(row.get("limitations"), f"{path}/limitations", 1 if scope == "bounded" else 0))
+        basis = _one_of(row.get("basis"), ("self-declared", "authored-fixture", "reported-observation"), f"{path}/basis")
+        evidence = tuple(_inspect_evidence_reference(item, f"{path}/evidence/{j}")
+                         for j, item in enumerate(_list(row.get("evidence"), f"{path}/evidence")))
+        record_types = tuple(reference["recordType"] for reference in evidence)
+        if basis == "reported-observation" and not any(kind != "claim" for kind in record_types):
+            _invalid(f"{path}/evidence")
+        families = []
+        for item in _list(row.get("families"), f"{path}/families", 1):
+            family = _object(item, f"{path}/families")
+            version_path = f"{path}/families/versions"
+            versions = _unique((_exact_version(item, version_path) for item in _list(family.get("versions"), version_path, 1)),
+                               version_path)
+            families.append({"family": _string(family.get("family"), f"{path}/families/family"), "versions": versions})
+        action_path = f"{path}/actions"
+        actions = _unique((_one_of(item, _ACTIONS, action_path) for item in _list(row.get("actions"), action_path, 1)),
+                          action_path)
+        claims.append({"id": _id(row.get("id"), path), "module": _one_of(row.get("module"), _MODULES, f"{path}/module"),
+                       "basis": basis, "scope": scope, "limitations": limitations, "actions": actions, "families": tuple(families),
+                       "dependencyIds": _references(row.get("dependencyIds"), dependency_ids, f"{path}/dependencyIds"),
+                       "evidence": evidence, "evidenceRecordTypes": record_types,
+                       "limits": _inspect_limits(row.get("limits", {}), f"{path}/limits")})
+    claim_ids = set(_unique((row["id"] for row in claims), "/claims"))
+    claims_by_id = {row["id"]: row for row in claims}
+    limit_checks = 0
+
+    def spend(count):
+        nonlocal limit_checks
+        limit_checks += count
+        if limit_checks > 1_000_000:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile offer analysis budget exceeded.")
+
+    offers = []
+    for i, value in enumerate(_list(profile.get("offers"), "/offers", 1)):
+        path = f"/offers/{i}"
+        row = _object(value, path)
+        selected = _references(row.get("claimIds"), claim_ids, f"{path}/claimIds", 1)
+        selected_claims = [claims_by_id[key] for key in selected]
+        limits = _inspect_limits(row.get("limits", {}), f"{path}/limits")
+        direct_dependencies = _references(row.get("dependencyIds"), dependency_ids, f"{path}/dependencyIds")
+        spend(len(direct_dependencies))
+        required = dict.fromkeys(direct_dependencies)
+        for claim in selected_claims:
+            spend(1 + len(claim["dependencyIds"]))
+            required.update(dict.fromkeys(claim["dependencyIds"]))
+        offers.append({"id": _id(row.get("id"), path), "claimIds": selected, "limits": limits,
+                       "dependencyIds": direct_dependencies,
+                       "requiredDependencies": tuple(dependencies_by_id[key] for key in required),
+                       **_intersect_limits([*(claim["limits"] for claim in selected_claims), limits], spend)})
+    _unique((row["id"] for row in offers), "/offers")
+    return {"scope": "implementation-profile-declarations", "original": original, "profileId": profile_id,
+            "implementationId": implementation_id, "implementationVersion": version,
+            "claims": tuple(claims), "offers": tuple(offers), "dependencies": tuple(dependencies)}
+
+
+def inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_bytes: int, claim_id: str,
+                                          evidence_index: int, report_source: bytes | bytearray,
+                                          max_report_bytes: int) -> dict[str, object]:
+    """Verify a supplied artifact and resolve only supported native report record types."""
+    if type(evidence_index) is not int or not 0 <= evidence_index <= MAX_SAFE_INTEGER:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative evidence index.")
+    profile = inspect_implementation_profile(source, max_profile_bytes)
+    claim = next((row for row in profile["claims"] if row["id"] == claim_id), None)
+    if claim is None or evidence_index >= len(claim["evidence"]):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The selected Implementation Profile evidence reference does not exist.")
+    reference = claim["evidence"][evidence_index]
+    report = ByteSequence.capture(report_source, max_report_bytes)
+    identity = report.identify()
+    if identity.sha256 != reference["document"]["sha256"] or identity.byte_length != reference["document"]["byteLength"]:
+        raise SdkError("SDK.STALE_ARTIFACT", "Supplied evidence report does not match its declared byte identity.")
+    result = {"original": profile["original"], "report": report, "reportIdentity": identity, "reference": reference}
+    if reference["recordType"] == "external-report":
+        return {**result, "status": "artifact-only"}
+    value = _object(parse_json(report.copy_bytes(), require_number_round_trip=True), "/report")
+    if value.get("profile") != "OSTF-Reproducibility" or value.get("profileVersion") != "1.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a Reproducibility 1.0.0 report.")
+
+    def find_record(registry, record_id):
+        path = f"/report/{registry}"
+        records = [_object(row, path) for row in _list(value.get(registry, []), path)]
+        _unique((_id(row.get("id"), path) for row in records), path)
+        found = next((row for row in records if row["id"] == record_id), None)
+        if found is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Referenced record is missing at {path}.")
+        return found
+
+    if reference["recordType"] == "claim":
+        declared = find_record("claims", reference["recordId"])
+        assertion = _one_of(declared.get("assertion"), ("supported", "unsupported", "unknown"), "/report/claims/assertion")
+        basis = _one_of(declared.get("basis"), ("provider-declaration", "author-declaration", "authored-fixture"), "/report/claims/basis")
+        return {**result, "status": "claim-reference", "assertion": assertion, "basis": basis}
+    observation = find_record("observations", reference["recordId"])
+    linked_claim_id = _id(observation.get("claimId"), "/report/observations/claimId")
+    find_record("claims", linked_claim_id)
+    basis = _one_of(observation.get("basis"), ("execution", "independent-evaluation", "human-decision", "authored-fixture"),
+                    "/report/observations/basis")
+    status = _one_of(observation.get("status"), ("met", "unmet", "unknown", "not-run"), "/report/observations/status")
+    if basis == "authored-fixture" and (status != "not-run"
+            or any(key in observation for key in ("observedAt", "measurements", "evidenceResourceIds"))):
+        _invalid("/report/observations")
+    return {**result, "status": "observation-reference", "basis": basis, "observedStatus": status, "linkedClaimId": linked_claim_id}
+
+
+def verify_implementation_observation_bindings(
+    source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
+    max_resource_bytes: int, max_total_resource_bytes: int,
+    *, include_dependencies: bool = False, include_process_resources: bool = False,
+    include_observation_environment_resources: bool = False,
+) -> dict[str, object]:
+    """Verify artifact bindings of an observation reported as met or unmet."""
+    if any(type(option) is not bool for option in
+           (include_dependencies, include_process_resources, include_observation_environment_resources)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.")
+    if any(type(value) is not int or not 0 <= value <= MAX_SAFE_INTEGER
+           for value in (max_resource_bytes, max_total_resource_bytes)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+    inspected = inspect_implementation_profile_evidence(source, max_profile_bytes, claim_id, evidence_index,
+                                                        report_source, max_report_bytes)
+    if inspected["status"] != "observation-reference" or inspected["observedStatus"] not in ("met", "unmet"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Binding verification requires an observation reported as met or unmet.")
+    value = _object(parse_json(inspected["report"].copy_bytes(), require_number_round_trip=True), "/report")
+    observation = next(row for row in value["observations"] if row["id"] == inspected["reference"]["recordId"])
+    claim = next(row for row in value["claims"] if row["id"] == inspected["linkedClaimId"])
+    _string(observation.get("observedAt"), "/report/observations/observedAt")
+    _string(observation.get("observer"), "/report/observations/observer")
+    observation_environment = None
+    if inspected["basis"] != "human-decision" or "environmentId" in observation:
+        environment_id = _id(observation.get("environmentId"), "/report/observations/environmentId")
+        environments = [_object(row, "/report/environments") for row in _list(value.get("environments"), "/report/environments")]
+        _unique((_id(row.get("id"), "/report/environments") for row in environments), "/report/environments")
+        observation_environment = next((row for row in environments if row["id"] == environment_id), None)
+        if observation_environment is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Observation environment is absent from the report.")
+    subject = _object(claim.get("subject"), "/report/claims/subject")
+    subject_id = _id(subject.get("resourceId"), "/report/claims/subject/resourceId")
+    reference_id = None
+    if "reference" in claim:
+        reference = _object(claim["reference"], "/report/claims/reference")
+        reference_id = _id(reference.get("resourceId"), "/report/claims/reference/resourceId")
+    required_path, evidence_path = "/report/claims/requiredResourceIds", "/report/observations/evidenceResourceIds"
+    required_ids = _unique((_id(entry, required_path) for entry in _list(claim.get("requiredResourceIds"), required_path)),
+                           required_path)
+    evidence_ids = _unique((_id(entry, evidence_path) for entry in _list(observation.get("evidenceResourceIds"), evidence_path, 1)),
+                           evidence_path)
+    resources = [_object(row, "/report/resources") for row in _list(value.get("resources"), "/report/resources")]
+    _unique((_id(row.get("id"), "/report/resources") for row in resources), "/report/resources")
+    by_id = {row["id"]: row for row in resources}
+    provenance = _inspect_process_references(value, claim, observation, by_id.keys())
+    ids = dict.fromkeys((subject_id, *((reference_id,) if reference_id is not None else ()), *required_ids, *evidence_ids))
+    criterion_path = "/report/claims/criterion"
+    criterion = _object(claim.get("criterion"), criterion_path)
+    kind = criterion.get("kind")
+    external = None
+    if kind == "identified-method":
+        resource_id = _id(criterion.get("methodResourceId"), criterion_path + "/methodResourceId")
+        unit = _string(criterion.get("resultUnit"), criterion_path + "/resultUnit")
+        comparison, threshold = criterion.get("comparison"), criterion.get("threshold")
+        if (comparison not in ("less-or-equal", "greater-or-equal", "equal")
+                or type(threshold) is not float or not isfinite(threshold)):
+            _invalid(criterion_path)
+        external = {"kind": kind, "resourceId": resource_id, "resultUnit": unit,
+                    "comparison": comparison, "threshold": threshold}
+    elif kind == "human-protocol":
+        if inspected["basis"] != "human-decision":
+            _invalid("/report/observations/basis")
+        resource_id = _id(criterion.get("protocolResourceId"), criterion_path + "/protocolResourceId")
+        question = _string(criterion.get("question"), criterion_path + "/question")
+        external = {"kind": kind, "resourceId": resource_id, "question": question}
+    if external is not None:
+        ids[external["resourceId"]] = None
+    process_resource_ids = None
+    if include_process_resources:
+        process_resource_ids = tuple(dict.fromkeys(key for row in provenance or () for key in row["resourceIds"]))
+        ids.update(dict.fromkeys(process_resource_ids))
+    observation_environment_ids = None
+    if include_observation_environment_resources:
+        observation_environment_ids = (_environment_artifact_ids(observation_environment, by_id.keys())
+                                       if observation_environment is not None else ())
+        ids.update(dict.fromkeys(observation_environment_ids))
+    direct_resource_ids = tuple(ids) if include_dependencies else None
+    if include_dependencies:
+        reachable = {}
+        pending = list(ids)
+        for resource_id in pending:
+            resource = by_id.get(resource_id)
+            if resource is None:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Report resource {resource_id} is absent.")
+            reachable[resource_id] = resource
+            path = "/report/resources/dependencies"
+            for dependency in _list(resource.get("dependencies", []), path):
+                target = _id(dependency, path)
+                if target not in ids:
+                    ids[target] = None
+                    pending.append(target)
+        _inspect_resource_dependencies(reachable, "SDK.INVALID_STRUCTURE")
+    method_measurement = (_inspect_reported_method_measurement(observation, external, inspected["observedStatus"])
+                          if kind == "identified-method" else None)
+    remaining = max_total_resource_bytes
+    bindings = []
+    for resource_id in ids:
+        descriptor, supplied = by_id.get(resource_id), supplied_resources.get(resource_id)
+        if descriptor is None or supplied is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Bytes are unavailable for report resource {resource_id}.")
+        digest, length = descriptor.get("sha256"), descriptor.get("byteLength")
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or type(length) is not float or not length.is_integer() or not 0 <= length <= MAX_SAFE_INTEGER):
+            _invalid("/report/resources")
+        original = ByteSequence.capture(supplied, min(remaining, max_resource_bytes))
+        remaining -= original.byte_length
+        identity = original.identify()
+        if identity.sha256 != digest or identity.byte_length != length:
+            raise SdkError("SDK.STALE_ARTIFACT", f"Supplied bytes differ from report resource {resource_id}.")
+        binding = {"resourceId": resource_id, "original": original, "identity": identity}
+        if include_dependencies:
+            binding["dependencies"] = tuple(descriptor.get("dependencies", []))
+        bindings.append(binding)
+    scope = ("implementation-observation-transitive-bindings" if include_dependencies
+             else "implementation-observation-direct-bindings")
+    return {**inspected, "scope": scope, "subjectId": subject_id,
+            "referenceId": reference_id, "evidenceIds": evidence_ids, "bindings": tuple(bindings),
+            **({"externalCriterion": external} if external is not None else {}),
+            **({"reportedMethodMeasurement": method_measurement} if method_measurement is not None else {}),
+            **({"directResourceIds": direct_resource_ids} if include_dependencies else {}),
+            **({"provenance": provenance} if provenance is not None else {}),
+            **({"processResourceIds": process_resource_ids} if include_process_resources else {}),
+            **({"observationEnvironmentResourceIds": observation_environment_ids}
+               if include_observation_environment_resources else {})}
+
+
+def _environment_artifact_ids(environment, registered):
+    path = "/report/environments"
+    ids = dict.fromkeys(_references(environment.get("configurationResourceIds", []), registered,
+                                   path + "/configurationResourceIds"))
+    for field, artifacts in (("software", ("artifactResourceId",)),
+                             ("randomStreams", ("seedResourceId", "initialStateResourceId"))):
+        row_path = path + "/" + field
+        source = environment.get(field) if field == "software" else environment.get(field, [])
+        rows = [_object(row, row_path) for row in _list(source, row_path, int(field == "software"))]
+        _unique((_id(row.get("id"), row_path) for row in rows), row_path)
+        for row in rows:
+            if field == "software":
+                ids.update(dict.fromkeys(_references(row.get("configurationResourceIds", []), registered,
+                                                     row_path + "/configurationResourceIds")))
+            for artifact in artifacts:
+                if artifact in row:
+                    key, = _references([row[artifact]], registered, row_path + "/" + artifact)
+                    ids[key] = None
+    return tuple(ids)
+
+
+def _inspect_process_references(report, claim, observation, resource_ids):
+    if "processIds" not in claim and "processId" not in observation:
+        return None
+
+    def index(source, path):
+        rows = [_object(row, path) for row in _list(source, path)]
+        return dict(zip(_unique((_id(row.get("id"), path) for row in rows), path), rows))
+
+    path = "/report/processes"
+    processes = index(report.get("processes", []), path)
+    environments = index(report.get("environments", []), "/report/environments")
+    roots = _references(claim.get("processIds", []), processes, "/report/claims/processIds")
+    pending = dict.fromkeys(roots)
+    if "processId" in observation:
+        pending[_id(observation["processId"], "/report/observations/processId")] = None
+    queue = list(pending)
+    graph, checked = {}, []
+    for process_id in queue:
+        process = processes.get(process_id)
+        if process is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Report Process {process_id} is absent.")
+        environment_id = _id(process.get("environmentId"), path + "/environmentId")
+        environment = environments.get(environment_id)
+        if environment is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Process environment {environment_id} is absent.")
+        software = index(environment.get("software"), "/report/environments/software")
+        streams = index(environment.get("randomStreams", []), "/report/environments/randomStreams")
+        software_id, = _references([process.get("softwareId")], software, path + "/softwareId")
+        stream_ids = _references(process.get("randomStreamIds", []), streams, path + "/randomStreamIds")
+        bindings = {}
+        for field in ("inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"):
+            values = process.get(field) if field in ("inputResourceIds", "outputResourceIds") else process.get(field, [])
+            for key in _references(values, resource_ids, path + "/" + field):
+                bindings[key] = None
+        if "parameterResourceId" in process:
+            parameter, = _references([process["parameterResourceId"]], resource_ids, path + "/parameterResourceId")
+            bindings[parameter] = None
+        implementation = software[software_id]
+        for row in (environment, implementation):
+            for key in _references(row.get("configurationResourceIds", []), resource_ids,
+                                   "/report/environments/configurationResourceIds"):
+                bindings[key] = None
+        if "artifactResourceId" in implementation:
+            artifact, = _references([implementation["artifactResourceId"]], resource_ids,
+                                    "/report/environments/software/artifactResourceId")
+            bindings[artifact] = None
+        for stream_id in stream_ids:
+            stream = streams[stream_id]
+            for field in ("seedResourceId", "initialStateResourceId"):
+                if field in stream:
+                    key, = _references([stream[field]], resource_ids, "/report/environments/randomStreams/" + field)
+                    bindings[key] = None
+        dependencies = _references(process.get("dependsOnProcessIds", []), processes, path + "/dependsOnProcessIds")
+        for dependency in dependencies:
+            if dependency not in pending:
+                pending[dependency] = None
+                queue.append(dependency)
+        graph[process_id] = {"dependencies": list(dependencies)}
+        checked.append({"processId": process_id, "environmentId": environment_id, "softwareId": software_id,
+                        "streamIds": stream_ids, "dependencies": dependencies, "resourceIds": tuple(bindings)})
+    _inspect_resource_dependencies(graph, "SDK.INVALID_STRUCTURE", "Process")
+    return tuple(checked)
+
+
+def _inspect_reported_method_measurement(observation, criterion, status):
+    if "measurements" not in observation:
+        return {"status": "missing"}
+    measurements = observation["measurements"]
+    if (not isinstance(measurements, list) or not measurements
+            or any(not isinstance(row, dict) or not isinstance(row.get("metric"), str) for row in measurements)):
+        return {"status": "invalid"}
+    matches = [row for row in measurements if row["metric"] == "identified-method"]
+    if not matches:
+        return {"status": "missing"}
+    if len(matches) > 1:
+        return {"status": "ambiguous"}
+    measurement = matches[0]
+    value = measurement.get("value")
+    if measurement.get("unit") != criterion["resultUnit"] or type(value) is not float or not isfinite(value):
+        return {"status": "invalid"}
+    comparison, threshold = criterion["comparison"], criterion["threshold"]
+    if comparison == "equal":
+        meets = value == threshold
+    elif comparison == "less-or-equal":
+        meets = value <= threshold
+    else:
+        meets = value >= threshold
+    return {"status": "match" if ("met" if meets else "unmet") == status else "mismatch", "reportedValue": value}
+
+
+def _select_equality_operand(original, descriptor, criterion):
+    path = "/report/claims/selector"
+    if criterion == "bytes-equal":
+        if "selector" not in descriptor:
+            return original.copy_bytes()
+        selector = _object(descriptor["selector"], path)
+        if selector.get("kind") != "byte-range":
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Byte equality requires whole bytes or a byte range.")
+        span = _object(selector.get("range"), path)
+        offset, length = span.get("offset"), span.get("length")
+        if (type(offset) is not float or not offset.is_integer() or not 0 <= offset <= MAX_SAFE_INTEGER
+                or type(length) is not float or not length.is_integer() or not 1 <= length <= MAX_SAFE_INTEGER):
+            _invalid(path)
+        if length > original.byte_length - offset:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Byte range exceeds the bound resource.")
+        return original.copy_range(int(offset), int(length), original.byte_length)
+    value = parse_json(original.copy_bytes(), require_number_round_trip=True)
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if ((isinstance(item, str) and re.search(r"[\ud800-\udfff]", item))
+                or (type(item) is float and not isfinite(item))):
+            raise SdkError("SDK.INVALID_JSON", "JSON equality requires Unicode scalar strings and finite numbers.")
+        if isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    if "selector" not in descriptor:
+        return value
+    selector = _object(descriptor["selector"], path)
+    kind = selector.get("kind")
+    if kind not in ("json-pointer", "local-id"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "JSON equality requires a whole value, JSON Pointer or local ID.")
+    pointer = selector.get("pointer" if kind == "json-pointer" else "collectionPointer")
+    if not isinstance(pointer, str) or (pointer != "" and not pointer.startswith("/")) or re.search(r"~(?:[^01]|$)", pointer):
+        _invalid(path)
+    missing = object()
+    selected = _resolve_pointer(value, pointer, missing)
+    if kind == "json-pointer":
+        if selected is missing:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "JSON Pointer target is absent.")
+        return selected
+    record_id = _id(selector.get("id"), path)
+    matches = [row for row in selected if isinstance(row, dict) and row.get("id") == record_id] if isinstance(selected, list) else []
+    if len(matches) != 1:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Local ID must select exactly one JSON record.")
+    return matches[0]
+
+
+def _inspect_measurement(observation, criterion, computed_value, domain=None):
+    if "measurements" not in observation:
+        return {"status": "missing"}
+    measurements = observation["measurements"]
+    if (not isinstance(measurements, list) or not measurements
+            or any(not isinstance(row, dict) or not isinstance(row.get("metric"), str) for row in measurements)):
+        return {"status": "invalid"}
+    matching = [row for row in measurements if row["metric"] == criterion]
+    if not matching:
+        return {"status": "missing"}
+    if len(matching) > 1:
+        return {"status": "ambiguous"}
+    measurement = matching[0]
+    reported_value = measurement.get("value")
+    if domain is not None:
+        frames, channels = measurement.get("comparedFrames"), measurement.get("comparedChannels")
+        if (measurement.get("unit") != "normalized-linear-amplitude"
+                or type(reported_value) is not float or not isfinite(reported_value) or reported_value < 0
+                or type(frames) is not float or not 1 <= frames <= MAX_SAFE_INTEGER or not frames.is_integer()
+                or type(channels) is not float or channels not in (1, 2)):
+            return {"status": "invalid"}
+        matches = (frames, channels) == domain and reported_value == computed_value
+        return {"status": "match" if matches else "mismatch", "reportedValue": reported_value,
+                "reportedFrames": int(frames), "reportedChannels": int(channels)}
+    if measurement.get("unit") != "boolean" or type(reported_value) is not bool:
+        return {"status": "invalid"}
+    return {"status": "match" if reported_value == computed_value else "mismatch", "reportedValue": reported_value}
+
+
+def recompute_implementation_observation_equality(
+    source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
+    max_resource_bytes: int, max_total_resource_bytes: int,
+) -> dict[str, object]:
+    """Recompute a native equality criterion over verified direct resource bindings."""
+    verified = verify_implementation_observation_bindings(source, max_profile_bytes, claim_id, evidence_index,
+                                                          report_source, max_report_bytes, supplied_resources,
+                                                          max_resource_bytes, max_total_resource_bytes)
+    report = _object(parse_json(verified["report"].copy_bytes(), require_number_round_trip=True), "/report")
+    claim = next(row for row in report["claims"] if row["id"] == verified["linkedClaimId"])
+    criterion = _object(claim.get("criterion"), "/report/claims/criterion").get("kind")
+    if criterion not in ("bytes-equal", "json-value-equal"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "This operation supports native byte and JSON equality only.")
+    resources = {row["resourceId"]: row["original"] for row in verified["bindings"]}
+    left = _select_equality_operand(resources[verified["subjectId"]], _object(claim.get("subject"), "/report/claims/subject"),
+                                    criterion)
+    if verified["referenceId"] is None:
+        if criterion != "bytes-equal" or claim.get("kind") != "preserved-result":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The equality criterion requires a comparison reference.")
+        equal = True  # The complete subject identity was checked before any range selection.
+    else:
+        right = _select_equality_operand(resources[verified["referenceId"]],
+                                         _object(claim.get("reference"), "/report/claims/reference"), criterion)
+        equal = left == right if criterion == "bytes-equal" else _equal_json(left, right)
+    computed_status = "met" if equal else "unmet"
+    observation = next(row for row in report["observations"] if row["id"] == verified["reference"]["recordId"])
+    return {**verified, "scope": "implementation-observation-equality", "criterion": criterion, "equal": equal,
+            "computedStatus": computed_status, "matchesReportedStatus": computed_status == verified["observedStatus"],
+            "measurementConsistency": _inspect_measurement(observation, criterion, equal)}
+
+
+PCM_WAVE_S16LE_DECODER = "ostf-sdk-riff-wave-s16le-v1"
+
+
+def _pcm_frame_window(window, total):
+    if window is None:
+        return 0, total
+    value = _object(window, "/report/claims/window")
+    start, count = value.get("startFrame"), value.get("frameCount")
+    if (type(start) is not float or not start.is_integer() or not 0 <= start <= MAX_SAFE_INTEGER
+            or type(count) is not float or not count.is_integer() or not 1 <= count <= MAX_SAFE_INTEGER):
+        _invalid("/report/claims/window")
+    if count > total - start:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.")
+    return int(start), int(count)
+
+
+def recompute_implementation_observation_pcm(
+    source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
+    max_resource_bytes: int, max_total_resource_bytes: int, max_compared_frames: int,
+) -> dict[str, object]:
+    """Recompute native PCM metrics for the identified signed-16-bit WAVE decoder."""
+    if type(max_compared_frames) is not int or not 1 <= max_compared_frames <= MAX_SAFE_INTEGER:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.")
+    verified = verify_implementation_observation_bindings(source, max_profile_bytes, claim_id, evidence_index,
+                                                          report_source, max_report_bytes, supplied_resources,
+                                                          max_resource_bytes, max_total_resource_bytes)
+    report = _object(parse_json(verified["report"].copy_bytes(), require_number_round_trip=True), "/report")
+    claim = next(row for row in report["claims"] if row["id"] == verified["linkedClaimId"])
+    criterion = _object(claim.get("criterion"), "/report/claims/criterion")
+    kind, tolerance = criterion.get("kind"), criterion.get("tolerance")
+    if kind not in ("pcm-max-absolute-error", "pcm-root-mean-square-error"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "This operation supports native PCM error criteria only.")
+    if criterion.get("alignment") != "none" or type(tolerance) is not float or not isfinite(tolerance) or tolerance < 0:
+        _invalid("/report/claims/criterion")
+    if verified["referenceId"] is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "PCM comparison requires a reference resource.")
+    subject = _object(claim.get("subject"), "/report/claims/subject")
+    reference = _object(claim.get("reference"), "/report/claims/reference")
+    if (("selector" in subject) != ("selector" in reference)
+            or ("window" in criterion and "selector" in subject)):
+        _invalid("/report/claims/window")
+    if "window" in criterion and criterion["window"] is None:
+        _invalid("/report/claims/window")
+
+    def read(resource_id, operand):
+        original = next(row["original"] for row in verified["bindings"] if row["resourceId"] == resource_id)
+        descriptor = next(row for row in report["resources"] if row["id"] == resource_id)
+        declared = _object(descriptor.get("decodedAudio"), "/report/resources/decodedAudio")
+        wave = _inspect_pcm_wave(original)
+        if (wave is None or wave[3] != 16 or declared.get("decoderDescription") != PCM_WAVE_S16LE_DECODER
+                or declared.get("sampleConvention") != "normalized-linear-amplitude"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "PCM operand requires the identified signed-16-bit RIFF/WAVE decoder.")
+        frame_count, channels, rate, _, offset = wave
+        if (frame_count <= 0 or rate > 768000 or any(type(declared.get(key)) is not float or declared[key] != actual
+                for key, actual in (("sampleRateHz", rate), ("audioChannels", channels), ("frameCount", frame_count)))):
+            raise SdkError("SDK.STALE_ARTIFACT", "Decoded PCM metadata differs from the bound WAVE bytes.")
+        requested = criterion.get("window")
+        if "selector" in operand:
+            selector = _object(operand["selector"], "/report/claims/selector")
+            if selector.get("kind") != "audio-frames":
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an audio-frame selector.")
+            if selector.get("window") is None:
+                _invalid("/report/claims/selector/window")
+            requested = selector["window"]
+        start, selected_count = _pcm_frame_window(requested, frame_count)
+        return original, rate, channels, selected_count, offset + start * channels * 2
+
+    first, rate, channels, frames, first_offset = read(verified["subjectId"], subject)
+    second, second_rate, second_channels, second_frames, second_offset = read(verified["referenceId"], reference)
+    if (rate, channels, frames) != (second_rate, second_channels, second_frames):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "PCM comparison requires equal rates, channels and selected frame counts.")
+    if frames > max_compared_frames:
+        raise SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.")
+    size = frames * channels * 2
+    first_samples = iter_unpack("<h", first.copy_range(first_offset, size, max_resource_bytes))
+    second_samples = iter_unpack("<h", second.copy_range(second_offset, size, max_resource_bytes))
+    maximum, squares = 0.0, 0.0
+    for (a,), (b,) in zip(first_samples, second_samples, strict=True):
+        delta = abs(a - b) / 32768
+        maximum = max(maximum, delta)
+        squares += delta * delta
+    computed = maximum if kind == "pcm-max-absolute-error" else sqrt(squares / (frames * channels))
+    computed_status = "met" if computed <= tolerance else "unmet"
+    observation = next(row for row in report["observations"] if row["id"] == verified["reference"]["recordId"])
+    return {**verified, "scope": "implementation-observation-pcm", "criterion": kind,
+            "computedValue": computed, "unit": "normalized-linear-amplitude", "comparedFrames": frames,
+            "comparedChannels": channels, "sampleRateHz": rate, "computedStatus": computed_status,
+            "matchesReportedStatus": computed_status == verified["observedStatus"],
+            "measurementConsistency": _inspect_measurement(observation, kind, computed, (frames, channels))}
+
+
+def check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offer_id: str,
+                               request: dict[str, object]) -> dict[str, object]:
+    """Compare declared conditions for one explicitly named offer."""
+    profile = inspect_implementation_profile(source, max_byte_length)
+    requested_id = _id(offer_id, "/offerId")
+    offer = next((row for row in profile["offers"] if row["id"] == requested_id), None)
+    if offer is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Implementation Profile offer does not exist.")
+    request = _object(request, "/request")
+    requirements = _list(request.get("requirements"), "/request/requirements", 1)
+    requested_limits = _inspect_limits(request.get("limits", {}), "/request/limits")
+    selected = set(offer["claimIds"])
+    declared = {}
+    checks = 0
+    for claim in profile["claims"]:
+        if claim["id"] not in selected:
+            continue
+        for family in claim["families"]:
+            for version in family["versions"]:
+                for action in claim["actions"]:
+                    checks += 1
+                    if checks > 1_000_000:
+                        raise SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile matching budget exceeded.")
+                    key = claim["module"], family["family"], version, action
+                    declared[key] = declared.get(key, False) or claim["scope"] == "complete"
+    findings = []
+
+    def report(status, code, path):
+        findings.append({"status": status, "code": code, "path": path})
+
+    for i, value in enumerate(requirements):
+        path = f"/request/requirements/{i}"
+        row = _object(value, path)
+        action = _one_of(row.get("action"), _ACTIONS, f"{path}/action")
+        key = (_one_of(row.get("module"), _MODULES, f"{path}/module"), _string(row.get("family"), f"{path}/family"),
+               _exact_version(row.get("version"), f"{path}/version"), action)
+        if key not in declared:
+            report("unsupported", "claim-not-in-offer", path)
+        elif not declared[key]:
+            report("unknown", "bounded-claim-scope", path)
+        if action == "generate" and key in declared:
+            report("unknown", "generation-offer-unresolved", path)
+    empty = offer["emptyLimitIntersections"]
+    for key in empty:
+        report("unsupported", "empty-limit-intersection", f"/limits/{key}")
+    for key, requested in requested_limits.items():
+        if key in empty:
+            continue
+        effective = offer["effectiveLimits"].get(key)
+        if effective is None:
+            report("unknown", "limit-undeclared", f"/limits/{key}")
+        else:
+            unmet = requested > effective if isinstance(requested, int) else not set(requested).issubset(effective)
+            if unmet:
+                report("unsupported", "limit-not-met", f"/limits/{key}")
+    for dependency in offer["requiredDependencies"]:
+        if dependency["availability"] == "unavailable":
+            report("unavailable", "dependency-declared-unavailable", f"/dependencies/{dependency['id']}")
+        if dependency["availability"] == "unknown":
+            report("unknown", "dependency-availability-unknown", f"/dependencies/{dependency['id']}")
+    status = next((kind for kind in ("unsupported", "unavailable", "unknown")
+                   if any(row["status"] == kind for row in findings)), "declared-match")
+    return {"scope": "implementation-offer-conditions", "original": profile["original"], "offer": offer,
+            "status": status, "findings": tuple(findings)}

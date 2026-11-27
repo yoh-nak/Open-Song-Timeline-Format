@@ -1,0 +1,2157 @@
+# 開発引き継ぎ記録
+
+## 2026-11-28 — Observationが指定する環境素材の完全バイト照合
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3・4・8節と対応スキーマのEnvironment、Software、RandomStreamを確認した。両SDKでObservationの環境が宣言する構成、ソフトウェア成果物、乱数シード、初期状態を個別のオプションで完全バイト照合できるようにした。Processがない場合も利用できる。各素材IDは共通の上限内で一度だけ数え、依存追跡を併用すると環境素材も起点に加える。環境を指定しない人間評価では空のID一覧を返す。
+
+TypeScriptのソーステスト44件が成功。共有素材、依存追跡、素材バイトと宣言の欠落、合計上限を確認した。Pythonの実行検証と正式TypeScriptビルドは未実施。次は直接、Process、観測環境の各検査範囲を一度に指定する場合の利用例と、報告再計算APIへの適用範囲を整理する。
+
+## 2026-11-28 — Process由来の素材の完全バイト照合
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3〜5・8節と対応スキーマを参照し、両SDKの証拠照合にProcess由来の素材を追加するオプションを実装した。素材IDごとに重複を除き、既存の個別・合計バイト上限で長さとSHA-256を確認する。依存追跡オプションを併用すると、追加された素材も起点になる。続いて併用時の起点と依存の結果をテストした。
+
+Node 24.19.0のTypeScriptソーステスト44件が成功。乱数シードのバイト欠落・改変、合計上限、依存追跡の併用を対象テストで確認した。Python実行と正式TypeScriptビルドは未実施。次はProcessを持たないObservationの環境から直接参照される素材の独立した照合範囲を検討する。
+
+## 2026-11-28 — Processと実行環境の局所参照
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第4・5・8節と `schema/ostf-reproducibility-1.0.schema.json` に従い、両SDKでClaimとObservationが参照する到達可能なProcessを検査する。Processの依存グラフに循環がないことを確認し、ソフトウェアと乱数ストリームを指定環境内で解決する。続いて、構成、実行ファイル、乱数シードと初期状態の素材IDを資源台帳で解決する処理を追加した。参照の検査結果は `provenance` として返す。
+
+TypeScriptソーステスト44件で、到達順序、循環、ソフトウェアとシードの未解決参照を確認した。Pythonの実行検証と正式TypeScriptビルドは未実施。次工程はProcess由来の資源を呼び出し側が明示的に完全バイト照合へ含めるAPIと上限の設計・検証。
+
+## 2026-11-28 — 観測証拠の間接依存素材
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3・5・8節と `schema/ostf-reproducibility-1.0.schema.json` の `Resource.dependencies` に沿い、両SDKで直接素材から到達する依存素材の完全バイトを照合するオプションを追加した。共有依存はIDごとに一度だけ数え、既存の個別・合計バイト上限を適用する。循環判定はパッケージの資源グラフ検査を再利用した。続いて監査用に起点IDと各素材の依存先IDを返すようにした。既存の呼び出しは従来の直接照合を行う。
+
+TypeScriptの対象テストとソーステスト44件が成功。共有依存、合計上限の境界、供給バイトと宣言の欠落、循環、監査結果を確認した。適合性台帳の19分類で参照先を確認した。Python実行と正式TypeScriptビルドは未実施。次は同規格第5節の `Process` と観測環境の局所参照を照合する。
+
+## 2026-11-28 — 外部手法・評価プロトコルの証拠照合
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3・7・8節と `schema/ostf-reproducibility-1.0.schema.json` に沿い、両SDKの証拠照合に `methodResourceId` と `protocolResourceId` を追加した。該当素材は既存のバイト上限内で完全バイトを照合し、元の報告と素材を保持する。人間の判断には `human-decision` を求め、元の質問を返す。次工程として、報告された手法の測定値・単位・しきい値から報告内の整合性を確認する処理を追加した。手法の実行と測定値の再現性確認は外部に残る。
+
+TypeScriptのソーステストで、外部素材の欠落、同サイズの改変、判断根拠の不一致、報告値の欠落・一致・不一致・単位違いを確認した。Python実行と正式TypeScriptビルドは未実施。次は第5節の資源依存グラフを使い、直接素材から到達する依存の完全バイトを別の検査範囲として扱う。
+
+## 2026-11-28 — PCM誤差の再計算と測定記録の照合
+
+固定5.4.0の `reference/ostf-5.4.0/docs/REPRODUCIBILITY.md` 第6.3・6.4・8節と同版の `schema/ostf-reproducibility-1.0.schema.json` を参照した。両SDKで、明示されたデコーダを使う16-bit PCM WAVEから最大絶対誤差とRMS誤差を再計算するAPIを実装した。供給された素材の完全バイトとデコード宣言を確認し、全体・共通窓・個別フレーム窓を扱う。次工程として、Measurementの値・単位・フレーム数・チャンネル数の照合も実装した。比較単位は正規化振幅とし、再計算した状態と測定記録の照合結果を別々に返す。
+
+Node 24.19.0でTypeScriptソーステスト44件が成功した。共通ベクトル `sdk/fixtures/pcm-observation-comparison.json` で最大誤差0.5、RMS約0.3535533905932738、範囲選択、上限、メタデータ不一致を確認し、測定範囲の一致・不一致・不正値も対象テストで確認した。Pythonランタイムと正式TypeScriptビルドは未実施。次は固定規格の `identified-method` と `human-protocol` の外部成果物と報告内容を照合し、実行や人間による評価に属する情報を保持する。
+
+## 2026-11-28 — 等価比較の測定記録との照合
+
+固定5.4.0の `REPRODUCIBILITY.md` 第8節と `ostf-reproducibility-1.0.schema.json` の `Measurement` を参照し、両SDKの独立再計算で、対応する測定記録の比較種別・単位・真偽値を確認するようにした。欠落、型・単位の不備、複数候補、一致、不一致を結果に含める。報告状態との矛盾を別に返し、元の報告は変更しない。
+
+Node 24.19.0のソーステスト44件が成功。固定例09から作った検査専用の派生報告を用い、測定値は再計算と一致するが報告状態は矛盾するケース、数値0、単位違い、比較種別違い、重複測定を確認した。Pythonと正式TypeScriptビルドは未実施。次工程の調査で、既存のPCM処理は主に素材とフレーム情報の検査を扱うことを確認した。次は固定規格第6.3・6.4節のPCM誤差を再計算できる入力とデコード条件を定義する。
+
+## 2026-11-28 — Reproducibilityのバイト・JSON値比較
+
+固定5.4.0の `REPRODUCIBILITY.md` 第3・6.1・6.2節と `ostf-reproducibility-1.0.schema.json` に基づき、証拠素材を照合した後に両SDKで `bytes-equal` と `json-value-equal` を再計算するAPIを追加した。バイト範囲、JSON Pointer、局所IDを扱い、報告状態と再計算結果を分けて返す。比較参照を持たない `preserved-result` のバイト比較は、対象全体の識別子を確認する。
+
+Node 24.19.0のソーステスト44件が成功。固定例09の別表記のJSONがバイトでは不一致、JSON値では一致することを確認した。範囲と局所ID選択、重複ID、精度を失う数値、不正Unicodeも検査した。Pythonと正式TypeScriptビルドは未実施。次は報告のMeasurementに含まれる比較種別、単位、値を再計算結果と照合する。
+
+## 2026-11-28 — Observationの対象・証拠素材の直接照合
+
+固定5.4.0の `REPRODUCIBILITY.md` 第3・8節と `ostf-reproducibility-1.0.schema.json` の `Subject`、`Observation`、`Resource` に沿い、両SDKで `met`／`unmet` と報告されたObservationの対象、比較参照、必須素材、添付証拠を、供給された完全バイトのSHA-256と長さに照合した。同じ素材IDは一度だけ数え、観測者と日時の記載および環境の参照も検査する。報告の結果は再計算せず、検査範囲を直接の素材結合に限定する。
+
+Node 24.19.0のソーステスト44件が成功。固定例09から作った検査専用の派生データで、素材の重複排除、素材不足、同じ長さの改変、総バイト上限、`not-run` の拒否を確認した。Pythonと正式TypeScriptビルドは未実施。次は、固定規格のバイト比較とJSON値比較の基準を、完全な対象素材を使って再計算する。
+
+## 2026-11-28 — Implementation Profileの証拠参照照合
+
+固定5.4.0の `IMPLEMENTATION_PROFILES.md` 第9節と `REPRODUCIBILITY.md` 第8節を参照し、両SDKで供給された証拠文書のSHA-256・バイト長を照合し、Reproducibility 1.0のClaimまたはObservationをレコードIDで解決するAPIを追加した。Observationは同じ報告書のClaimへの参照を確認する。外部報告書は完全バイト照合の結果を返し、内容の解釈は行わない。
+
+Node 24.19.0のソーステスト44件が成功し、同じ長さの改変を追加した対象テストも成功した。固定例07・09で `authored-fixture` と `not-run` の保持、参照先種別の不一致と実行済みに書き換えたfixtureの拒否を確認した。Pythonと正式TypeScriptビルドは未実施。次は、実行・独立評価・人間判断の報告が持つ証拠と対象の照合を具体化する。
+
+## 2026-11-28 — Implementation Profileの単一Offer要求照合
+
+固定5.4.0の `IMPLEMENTATION_PROFILES.md` 第7〜10節に沿い、要求のmodule・family・版・actionと数値条件を指定した一つのOfferに照合するAPIを両SDKへ追加した。各要求行に対応するClaimを探し、上限と対応値の集合を照合する。限定範囲を判断できない場合、要求した上限が未宣言の場合、具体的な生成Offerが未解決の場合を不明として報告する。依存の利用不可と宣言上の一致を別々に扱う。
+
+Node 24.19.0のソーステスト43件が成功。固定例07の一致、版違い、未宣言の操作、上限違反、別Offerにしかない操作、利用不可の依存と生成Offer未解決を確認した。Pythonと正式TypeScriptビルドは未実施。次は、呼び出し側が提供した報告書の完全バイトを証拠参照と照合する処理に進む。
+
+## 2026-11-28 — Implementation ProfileのOffer条件
+
+固定5.4.0の `ostf-implementation-profile-1.0.schema.json` の `Limits` と `IMPLEMENTATION_PROFILES.md` 第7・8節に沿い、両SDKでOffer自身と参照Claimの上限・対応値を照合するようにした。数値上限の最小値と対応値の積集合を返し、空になった項目を明示する。依存は当該Offerと参照Claimの分だけをIDで重複排除し、宣言時の可用性を保持する。
+
+Node 24.19.0のソーステスト43件が成功し、より厳しい上限、48 kHzのみの積集合、チャンネルの不一致、別Offerとの分離、依存の重複排除と不正な制約の拒否を確認した。Pythonと正式TypeScriptビルドは未実施。次は要求するfamily・操作・数値条件を指定したとき、単一Offerの条件を満たせるか照合する工程に進む。
+
+## 2026-11-28 — Implementation Profile 1.0の宣言検査
+
+固定5.4.0の `ostf-implementation-profile-1.0.schema.json` と `IMPLEMENTATION_PROFILES.md` 第2・6〜9節に基づき、両SDKに読み取りAPIを追加した。入力の完全バイト、宣言された操作・範囲、Claim・Offer・依存の関係を保持する。局所IDの重複、参照切れ、familyの版範囲、制限のないbounded、claim参照だけを根拠にしたreported observationを拒否する。外部証拠の取得や実測の確認はこの検査に含めない。
+
+Node 24.19.0のソーステスト43件が成功した。固定例07のバイトと `authored-fixture` の保持、参照切れ、版範囲、範囲・根拠の不備を確認し、制限事項を結果に含めた後の対象テストも成功した。Pythonと正式TypeScriptビルドは未実施。次は同一Offer内のClaimと制約を照合し、両立しない条件を検出する。
+
+## 2026-11-28 — 固定0.7チェックポイントの共通バイト検査
+
+両SDKが同じ入力を使う `sdk/fixtures/baseline-session-checkpoint.json` を追加した。日本語を含むScore、準備スナップショット、受理イベントをUTF-8の元バイトで保持し、製品コードと独立した組み立てで準備直後・イベント受理後の長さとSHA-256を作成した。切り詰め、過大な長さ、版違い、空レコード、受理記録の重複、Scoreの改変を両バインディングの読み込みと更新テストに加えた。
+
+Node 24.19.0のソーステスト42件が成功し、Score改変ケース追加後の対象テストも成功した。共通期待値との完全バイト照合と、各破損ケースの拒否・追加書き込みなしを確認した。Pythonと正式TypeScriptビルドは未実施で、言語間の実行結果一致は未確認。
+
+次工程の基準資料を確認した。固定5.4.0の `IMPLEMENTATION_PROFILES.md` 第6〜9節は、family・版・操作・範囲・依存・証拠を個別に扱う。一方、`sdk/SCOPE.json` は独立した開発用記録で、公式Profile識別子を持たない。次は固定 `ostf-implementation-profile-1.0.schema.json` の宣言を安全に読み取る検査から開始する。
+
+## 2026-11-28 — 固定0.7履歴の条件付き保存
+
+固定5.4.0の状態改訂・再送規則と試作移行ドラフトに基づき、両SDKに既存の `EfficientCheckpointStorage` を使う履歴APIを追加した。Score、準備スナップショット、受理イベントを元バイトで一括保存し、読み出し時に再検証する。競合は保存済み履歴を保持して返し、同値再送は書き込まない。応答が失われた場合は既存の完全バイト照合で確定を確認する。
+
+Node 24.19.0のソーステスト41件が成功。SQLiteに対する競合、受理済み再送、応答喪失からの照合、再開後のバイト保持を確認した。Pythonと正式TypeScriptビルドは未実施。次は両言語の保存形式を共通テストデータで照合し、不正なフレームと台帳の拒否を検証する。
+
+## 2026-11-28 — 固定0.7の状態履歴検証
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` と継承「Event and authority」に基づき、両SDKに位置なし準備スナップショットから状態履歴を検証するAPIを追加した。既存の認証・Score pin・イベント・再送の検査を共有し、受理順に改訂、Visit、時計ドメイン、参加者のTrack割当を計算する。入力件数と総バイト数、Visit走査を制限し、受理された最初のイベントバイトを保持する。
+
+Node 24.19.0のソーステスト41件が成功。開始・割当解除・Visit切替・停止後再送と、異なる時計ドメイン、停止後の新規状態イベントの拒否を確認した。Pythonと正式TypeScriptビルドは未実施。永続化に向け、既存のストレージ版比較と一括更新を使う保存案を移行ドラフトに記載した。
+
+## 2026-11-28 — 固定0.7の受理済みイベント再送
+
+固定5.4.0の継承「Event and authority」と受理済みイベント再送の規則に沿い、両SDKの受信検査にホスト台帳の原本を渡す引数を追加した。発行者、セッション、Scoreを照合し、受理済みの改訂と同一IDのJSON値を確認してから再送扱いにする。再送は現在の改訂を維持し、両入力の完全バイトを返す。同じIDで異なる値は `SDK.IDEMPOTENCY_CONFLICT`、台帳照合なしの古い改訂は `SDK.STALE_ARTIFACT` になる。
+
+Node 24.19.0のソーステスト41件が成功し、空白と順序が変わった同値再送、認証失敗、内容の衝突、台帳を渡さない古いイベントを確認した。Pythonと正式TypeScriptビルドは未実施。次は固定0.7受信の遷移計算を追加し、権限・Visit・時計・割当の状態を複数イベントにまたがって検証する。
+
+## 2026-11-28 — 固定0.7の状態イベント内容検査
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` の `sessionStateChangedPayload` と `position`、継承「Event and authority」を参照した。両SDKの受信検査で、割当先の参加者とTrack、有限Visit上の位置、時計不確かさ、有効テンポを照合し、開始・Visit変更・割当・停止の種別を返すようにした。前工程で入ったPythonの条件式の構文誤りも修正した。
+
+Node 24.19.0でソーステスト41件が成功。不明Track、VisitのソースTick不整合、Scoreと異なるテンポ、存在しない暦日を拒否した。Pythonと正式TypeScriptビルドは未実施。次は、認証・Score pin確認後に受理済みイベントIDと完全なJSON値を照合する履歴を実装する。
+
+## 2026-11-28 — 固定0.7の状態イベント受信照合
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` と継承「Event and authority」に基づき、両SDKに0.7の状態イベントの外枠を照合するAPIを追加した。信頼済みの権限スナップショット、認証済み発行者、参加者台帳、Score完全バイト、有限計画、ホストの現在改訂を照合し、元の3入力を保持する。再発行した状態イベントを受信側で照合する例を加えた。
+
+Node 24.19.0のソーステスト41件が成功。権限不一致、古い改訂、Score末尾だけが変わった場合、偽の発行者を拒否した。Pythonと正式TypeScriptビルドは未実施。次は状態イベントのペイロード検査と、受理済みIDの再送を扱う受信側履歴の契約を整える。
+
+## 2026-11-28 — Distributed 0.7再発行のスキーマ検査経路
+
+`tools/check_native_draft_schemas.mjs` に、固定0.7スキーマのSHA-256を台帳と照合して読み込み、SDKから出力した準備スナップショットと開始・Visit変更・割当変更・停止を検査するケースを追加した。スキーマは固定版のみを別のAJVインスタンスで使う。両SDKのテストに、重複・未使用の証拠、非有限の時計不確かさ、位置付きイベントに不要なTickの拒否を加えた。
+
+Node 24.19.0の対象ソーステストが成功し、スキーマ検査スクリプトの構文を確認した。AJV 2020モジュール、Python、TypeScriptコンパイラはこの環境で利用できず、AJVによる固定0.7出力検証・Python実行・正式ビルドは未実施。次は出力された固定0.7イベントの受信・再検査に必要な権限、Score pin、重複イベントの規則を整理する。
+
+## 2026-11-28 — Distributed Sessionライフサイクルの0.7再発行
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` の `event`、`position`、`sessionStateChangedPayload` に合わせ、両SDKに試作ライフサイクルを新しい0.7セッションとして出力するAPIを追加した。認証済みの発行者、台帳、試作履歴と5.4投影Scoreを照合する。開始・Visit変更には利用側の時計不確かさ、割当・停止には利用側のPerformance Tickを要求する。停止Tickは観測文脈として出力し、再送は受理済みイベント1件に集約する。入力レコードのバイトと再発行結果を対にして返す。
+
+Node 24.19.0のソーステスト41件が成功し、停止の専用アサーションを追加した対象テストも成功した。UTC変換、割当解除とVisit切替、停止、証拠不足による拒否を確認した。Python実行、AJVによる固定0.7出力検査、正式TypeScriptビルドは未実施。次は再発行したスナップショットと全イベント種別を固定0.7スキーマで検証する。
+
+## 2026-11-28 — 再生中の割当解除とイベントスキーマ
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` の `sessionStateChangedPayload` を基に、試作イベント4種の形状を `native-session-event.draft-1.schema.json` に明記し、スキーマ生成と構造検査の対象に加えた。両SDKのテストで、再生中の割当解除と同一バイト再送の後にVisitが前方へ切り替わる履歴を作った。
+
+Node 24.19.0で対象ソーステストが成功。再送が改訂を消費せず、割当前の時計アンカーが維持されることを確認した。生成ツールが18スキーマを出力し、参照先を照合した。AJVでの構造検査、Python実行、正式TypeScriptビルドは未実施。次は固定0.7のEvent受理規則と試作イベントの照合方法を比較し、明示的に変換できる記録の範囲を定める。
+
+## 2026-11-28 — Distributed SessionのTrack割当変更
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` の `sessionStateChangedPayload` と継承「Event and authority」に基づき、両SDKと試作スナップショットのスキーマに任意の参加者台帳を追加した。権限担当者が発行した `assignmentChanged` は、準備中または再生中に固定台帳上の参加者のTrack一覧を置換する。Visitと時計を維持し、準備スナップショットの5.4投影で初期台帳を差し替える操作を拒否する。
+
+Node 24.19.0のソーステスト41件が成功し、投影時の台帳一致を追加確認した対象テストも成功した。準備状態での割当更新、未知の参加者・Track、位置付き割当、発行者不一致の拒否を確認した。Pythonと正式TypeScriptビルドは未実施。次は再生中の割当解除と後続イベントのアンカー・改訂を、一続きの試作ライフサイクルで照合する。
+
+## 2026-11-28 — Distributed Sessionの前方Visit切替
+
+固定5.4.0の `ostf-distributed-session-0.7.schema.json` の `sessionStateChangedPayload` と、継承 `COMPLETE_MANUAL.md` の「Event and authority」に基づき、両SDKで隣接Visitに限っていた試作切替を前方の任意のVisitに拡張した。固定した有限計画の順序と到達先の開始アンカーを照合する。逆行、同じVisitへの切替、未宣言の対象を拒否する。SDKとドラフトの説明を更新した。
+
+Node 24.19.0の対象テストで、ソースTickが戻る第1→第3 Visitのスキップ、累積Tickと改訂の更新、逆行と未宣言Visitの拒否を確認した。Python実行と正式TypeScriptビルドは未実施。次は固定版の `assignmentChanged` と試作の参加者台帳の差を調べ、権限と割当の契約を具体化する。
+
+## 2026-11-28 — Distributed Sessionのイベント再送
+
+固定5.4.0の `SPECIFICATION.md` 第2・10節、`schema/ostf-distributed-session-0.7.schema.json`、`COMPLETE_MANUAL.md` の継承「Event and authority」と照合した。両SDKの試作ライフサイクルで、受理済みイベントの完全バイトの再送を停止後も受理済みとして扱うよう修正した。再送は状態版や直前イベントを更新せず、同じIDでバイトが異なる場合は `SDK.IDEMPOTENCY_CONFLICT`、新しいIDで古い状態を使う場合は `SDK.STALE_ARTIFACT` を返す。受信件数・サイズ制限は再送にも適用する。
+
+Node 24.19.0で対象テスト1件が成功。停止前後の再送、元イベントの順序とバイト、空白だけが変わった同一ID、新規の古いイベントを確認した。Pythonと正式TypeScriptビルドは未実施。次は試作の隣接Visit遷移と固定版の前方スキップを照合する。
+
+## 2026-11-27 — Special Tracksの移行事前診断
+
+固定5.4.0の `COMPLETE_MANUAL.md`「Special Tracks Profile 1.0.0」第2〜5節に基づく検査を、両SDKの移行事前判定に接続した。単体Coreは専用の診断を返し、OSTFPの `plan-migration` と `migrate-draft` は同じ入力識別子、Scoreパス、`/specialTracks`、衝突先を含む診断をJSONで報告する。入力ZIPを保持し、移行不可の場合は出力ZIPを作成しない。
+
+Node 24.19.0でソーステスト41件が成功し、CLIの終了コード1、診断、入力保持、出力先の不在を確認した。Python実行と正式TypeScriptビルドは未実施。次は、Distributed Session 0.7の引き継ぎと試作ライフサイクルの境界を、台帳と固定規範に照らして確認する。
+
+## 2026-11-27 — Special Tracksの試作移行と5.4逆投影
+
+両SDKの単体Core・OSTFP試作移行と逆投影に、Special Tracksの参照とID衝突の検査を適用した。固定5.4.0の `COMPLETE_MANUAL.md`「Special Tracks Profile 1.0.0」第2〜5節と、試作移行ドラフトの保持条件が根拠。TypeScriptの派生例で、5.4→試作→5.4のScoreが完全バイトで一致し、履歴から元のOSTFPも完全バイトで復元されることを確認した。別題IDとの衝突は移行時と逆投影時の双方で拒否された。
+
+Node 24.19.0のソーステスト41件が成功した。Pythonの同等のテストは記述済みで、実行と正式TypeScriptビルドは未実施。次はConverterの事前判定でこの拒否理由を表示し、ユーザーが出力前に解決箇所を特定できるようにする。
+
+## 2026-11-27 — 任意Core機能のID宣言と局所ID
+
+固定 `schema/ostf-5.4.0.schema.json` と `COMPLETE_MANUAL.md` 継承Core第11、73〜78節を照合し、Phrase Library、Presentation、Clip Choices、Generation Process、曲のScaleを両SDKのSpecial Tracks衝突検査に追加した。衝突メッセージには宣言箇所のJSON Pointerを含める。Phrase Template内のNote、opaqueな文書ID、参照先IDは衝突として扱わない。
+
+Node 24.19.0で対象テスト1件が成功。Template、Role Definition、Candidateとの衝突、局所Note・文書ID・参照の同名許容を確認した。Pythonと正式TypeScriptビルドは未実施。次は5.4→6.0試作→5.4の経路でSpecial TracksとVoiceを保持できるか調査し、読み戻したCoreの参照を検証する。
+
+## 2026-11-27 — 段階別ValidatorのSpecial Tracks検査
+
+両SDKの段階別OSTFP Validatorと単体CoreのCLIに `special-tracks` を追加した。Take Groupの後に検査し、通過時はInterchangeへ進む。固定 `schema/ostf-5.4.0.schema.json` の宣言を棚卸しし、曲の別題やクレジット、調性変更、声の曲線や音素、来歴レコードなどをID衝突の対象に追加した。固定版の `COMPLETE_MANUAL.md`「Special Tracks Profile 1.0.0」第2節と継承Coreの「11. Global Core ID uniqueness」を根拠とした。
+
+TypeScriptの対象テストで、正常なOSTFPの通過と、曲の別題との衝突による段階別診断および入力ZIPの完全バイト保持を確認した。Pythonと正式TypeScriptビルドは未実施。次はPhrase Library、Presentation、Clip Choicesなどにある宣言を、局所IDと参照から区別する規則を確定する。
+
+## 2026-11-27 — Special Tracksの所有関係とOSTFP往復
+
+固定5.4.0の `COMPLETE_MANUAL.md`「Special Tracks Profile 1.0.0」第2・4節と継承Coreの「11. Global Core ID uniqueness」に基づき、Voice、Alignment、VocalPerformanceの参照処理を両SDKで既存の試作Coreと共有した。Special TracksのIDはNote、Clip、Direction、Voice、VisitなどのCore宣言と照合する。拡張や別プロファイル内のID、参照オブジェクト自体はこの照合対象に加えていない。
+
+Node 24.19.0でソーステスト41件が成功し、OSTFP往復ケースを追加後の対象テストも成功した。Note IDとの衝突、不明なVocalPerformanceのNote、OSTFP往復後のScore完全バイトを確認した。Pythonと正式TypeScriptビルドは未実施。次は段階別Validatorに接続し、固定スキーマからCoreのID宣言箇所を棚卸しして未対応の宣言を補う。
+
+## 2026-11-27 — Special Tracks参照検査
+
+19ファミリーの台帳から、固有のテストが未登録だったSpecial Tracksに着手した。固定5.4.0の `COMPLETE_MANUAL.md`「Special Tracks Profile 1.0.0」第3〜5節と `schema/ostf-special-tracks-1.0.schema.json` に基づき、両SDKで歌詞文書とVoiceフィルター、Vocal宣言、ChorusからVocalへの参照を検査するAPIを追加した。元のCoreバイトを保持する。
+
+Node 24.19.0で対象テスト1件が成功。前方参照、異なる歌詞文書に属するVoiceの拒否、Lyrics宣言をChorusのメンバーにできないことを確認した。Python実行と正式ビルドは未実施。次はCore全体とのID衝突とVocalPerformanceの所有関係を検査し、パッケージの往復確認に進む。
+
+## 2026-11-27 — 生成候補の採用前依存検査
+
+通常の生成候補とRender置換候補の両採用APIが、保存前に共通の結果検証へ到達することを確認した。任意の外部素材が残る候補に対し、正しいContext識別子を渡しても `SDK.UNRESOLVED_RESOURCE` が返り、SQLiteチェックポイントの版、プロジェクトの完全バイト、採用レシートが同じであることを両SDKのテストに追加した。仕様の根拠は固定5.4.0の `COMPLETE_MANUAL.md`「3.2 History-free context snapshot」と試作移行ドラフトの依存条件。
+
+Node 24.19.0で対象テスト1件が成功。Python実行と正式TypeScriptビルドは未実施。次は19ファミリーの規範継承と試作対応について、公開準備に不足する検証・文書・実装を台帳から見直す。
+
+## 2026-11-27 — 試作Context証拠と生成利用時の依存検査
+
+固定5.4.0の `COMPLETE_MANUAL.md`「3.2 History-free context snapshot」と6.0移行ドラフトを照合した。両SDKで試作Context証拠の完全バイト識別を維持し、要求の基点と結果として使用するときに外部素材・未束縛宣言・未解決の素材使用・不透明な必須文書を拒否するようにした。任意外部素材を含む派生ZIPで、証拠の照合は成功し、要求および結果の作成は `SDK.UNRESOLVED_RESOURCE` になるテストを両言語に追加した。
+
+Node 24.19.0のソーステスト40件が成功。回帰ケースの追加後は対象テスト1件が成功した。Pythonと正式TypeScriptビルドは未実施。次は試作候補の採用入口で依存検査が適用される範囲を確認し、候補への適合性台帳に反映する。
+
+## 2026-11-27 — Generation Exchangeと試作移行の閉包確認
+
+固定例10と11から、入れ子のDSPにグラフで使われない未束縛の係数宣言を加えた派生例を両言語で作成した。入れ子、親、Submitのダイジェストと長さを再計算し、既存のグラフ参照がすべて解決できることを確認するテストを加えた。固定5.4.0の `COMPLETE_MANUAL.md`「3.2 History-free context snapshot」に基づく共通検査で、TypeScriptのSubmit照合と6.0試作Context作成はいずれも `SDK.UNRESOLVED_RESOURCE` を返した。
+
+Node 24.19.0のソーステスト40件が成功。移行のアサーション追加後も対象テスト1件が成功。Pythonと正式TypeScriptビルドは未実施。次は、直接作成する6.0試作の外部Context証拠が証明する範囲を、移行元の閉じた5.4スナップショットに適用する条件と照合する。
+
+## 2026-11-27 — 組み込み生成スナップショットの閉包
+
+固定例10の入れ子Manifestに任意の外部素材記述子を追加した派生例を両言語で作成した。外側のManifestとGenerationのZIPハッシュ・長さを更新し、従来の音楽素材を維持した状態で、TypeScriptの段階別Validatorが `SDK.UNRESOLVED_RESOURCE` を返して入力を保持することを確認した。固定5.4.0の `COMPLETE_MANUAL.md`「3.2 History-free context snapshot」に従い、両SDKのGeneration ExchangeとValidatorが共有する読み取り経路で、参照箇所のない宣言済み素材にも内部バインディングを要求するようにした。
+
+Node 24.19.0のソーステスト39件が成功。Pythonと正式TypeScriptビルドは未実施。次は参照箇所のない宣言済み素材を入れ子に持つ派生例でExchange経路の拒否を直接確認し、6.0試作移行の閉包検査との対応を確認する。
+
+## 2026-11-27 — 生成コンテキスト照合と親の任意外部素材
+
+固定Manifest 1.4の外部素材記述子には所有文書の情報がない。両SDKで、親にある未解決の `onMissing: "warn"` は検査結果に残し、音楽所有者の内部バインディングから必要な素材を確認するよう修正した。外部素材を持つスナップショットの拒否は維持した。根拠は固定 `schema/ostf-package-manifest-1.4.schema.json` の `#/$defs/externalAsset`、`GENERATION_INTEGRATION.md` 第5節と `COMPLETE_MANUAL.md` の「3.2 History-free context snapshot」。
+
+固定例10で親に任意の外部記述子を加えた場合の照合成功とDSP係数の内部バインディングを除いた場合の拒否をTypeScriptで確認した。Node 24.19.0のソーステスト39件が成功。Pythonテストは記述済みで、実行と正式TypeScriptビルドは未実施。次は外部記述子をスナップショット側に置く派生例で、閉じた依存関係の要件を回帰検査する。
+
+## 2026-11-27 — 生成コンテキストのDSP素材差分
+
+固定5.4.0の例10から、親のFIR係数を一つ変更し、DSPリソース、Manifestの素材、DSP文書のSHA-256を連動更新する派生例を両SDKのテストに加えた。Score、Production、Expression、元のスナップショットを保持した。親とスナップショットの双方で同じリソースIDが異なるバイト列に解決され、段階別Validatorは `SDK.STALE_ARTIFACT` を返した。根拠は `docs/GENERATION_INTEGRATION.md` 第5節。
+
+Node 24.19.0でTypeScriptソーステスト39件が成功。Pythonと正式TypeScriptビルドは未実施。次は同節の履歴除外規則について、未解決の任意外部素材が親の履歴にだけ属する場合と、音楽依存の場合を固定Manifestのスキーマに沿って比較する。
+
+## 2026-11-27 — 固定版OSTFPの生成コンテキスト照合
+
+固定5.4.0の `docs/GENERATION_INTEGRATION.md` 第5節と `schema/ostf-generative-music-1.1.schema.json` に基づき、両SDKの段階別Validatorに generation-context を追加した。既存の専用APIと照合処理を共有し、構造・参照検査後の同じ親プロジェクトを使用する。失敗時は文書パス、JSON Pointer、SDK診断コードを返し、入力ZIPの完全バイトを保持する。継承される規範要件に変更はない。
+
+Node 24.19.0のソースCLIで固定例03・04・05・09・10・12が診断なしで通過した。10と12は generation-context まで到達した。固定例10から親のExpressionだけを変更した派生例を両言語のテストに加えた。TypeScriptソーステスト39件が成功し、派生例の `SDK.STALE_ARTIFACT` と入力バイトの保持を確認した。19ファミリーの台帳参照も確認した。Pythonの実行と正式TypeScriptビルドは未実施。次はDSPの依存素材だけが変わった派生例を使い、各バインディングが有効な場合の照合を確認する。
+
+## 2026-11-27 — 試作履歴スナップショットの復元
+
+両SDKに履歴IDで試作OSTFPを選び、個別のZIP上限と識別子を照合して元の完全バイトを返すAPIを追加した。Converterの restore-snapshot はその結果を既存の排他的な出力手順で書き出す。試作版の履歴を指定する操作であり、固定版の移行元は restore-source で扱う。
+
+Node 24.19.0の実験的トランスパイルを用いたnpmパッケージのオフライン導入後、履歴復元、存在しないID、既存出力拒否、壊れたRender来歴の追跡を確認した。Pythonと正式ビルドは未検証。次は規格各ファミリーのリリース準備を棚卸しし、優先度の高い適合性の不足に対応する。
+
+## 2026-11-27 — Render来歴の段階追跡CLI
+
+両SDKのConverterに trace-render DRAFT.ostfp RENDER_ID [--max-hops N] を追加した。既存の来歴検査でScore編集と移行を遡り、履歴ZIPの段数、累積アーカイブ長、累積展開長を制限する。固定版に到達、来歴未接続、途中までの照合を状態で分け、照合済みの段と診断をJSONで返す。
+
+TypeScriptソーステスト38件が成功。固定例05の派生例で3段の来歴、1段上限による途中結果、未接続、負の引数の拒否、入力バイトの維持を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次はインストール済み経路と試作履歴の完全バイト復元を検証する。
+
+## 2026-11-27 — 不正Render来歴の配布CLI検証
+
+既存の試作置換例から、Productionのダイジェストは有効だがRenderが存在しない履歴IDを指す派生ZIPを作り、インストール済みCLIのスモーク検証に追加した。両SDKのCLIはパッケージ版違いなどで来歴照合を開始できない場合にも、invalidとSDK診断をJSONで返す。この場合は文書パスとポインターがnullになる。
+
+Node 24.19.0の実験的トランスパイルを使ったnpmパッケージをローカルに導入し、不正履歴ID、移行記録なし、パッケージ版違いと入力維持を確認した。Pythonおよび正式TypeScriptビルドは未検証。次は複数の履歴を遡るRender来歴の読み取りCLIを追加する。
+
+## 2026-11-27 — 移行済みRenderのCLI照合
+
+両SDKのConverterに verify-render-migrations DRAFT.ostfp を追加した。移行由来のRender記録を既存の一括Validatorで照合し、検証できたRenderの元ID・履歴ZIP・保存済み出力の識別子と診断をJSONで返す。特定できる記録がない場合はabsentを返す。出力ファイルや再レンダリングは発生しない。
+
+TypeScriptソーステスト38件が成功。固定例05の派生例の再発行RenderでSDK結果とCLI結果の一致、入力ZIPの完全バイト維持、移行記録なしの場合のabsentを確認した。Pythonランタイムなし。Python、正式ビルド、異常来歴のCLI試験は未検証。次は不正な来歴の診断例と配布物の検証を拡張する。
+
+## 2026-11-27 — ConverterのAudio Render再発行オプション
+
+両SDKの plan-migration と migrate-draft に --reissue-audio-renders を追加した。計画と出力のJSONに選択値を含める。--archive-reproducibility との併用を構文上認め、同じオプションの重複指定は拒否する。既存の試作移行の可否判定を使い、再発行時は保存済み出力のバイトと元ZIPを保持する。
+
+TypeScriptのソーステスト38件が成功。固定例05をもとに作成したAudio Model派生例で、既定拒否、明示再発行、SDKとCLIの完全出力一致、重複引数拒否を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は移行済みRenderの来歴をCLIで読み取り検証する経路を追加する。
+
+## 2026-11-27 — Converter CLIでの計画確認と試作移行
+
+両SDKのConverterに plan-migration と migrate-draft を追加した。JSONに移行元識別子、対象版、移行可否、診断を含める。既定経路で証拠再発行が必要な場合は出力せず、明示したReproducibility文書だけを --archive-reproducibility で履歴化できる。作成時は既存の排他的出力処理を使う。
+
+固定例09の既定の拒否、明示的な履歴化を伴う計画・移行、元ZIPの完全バイト復元をNodeのソースCLIで実行した。実験的トランスパイルを用いたnpmパッケージのオフライン導入後も、移行・拒否・復元を確認した。正式TypeScriptビルドとPythonは未検証。次はAudio Renderの再発行を明示できるCLIと固定例を確認する。
+
+## 2026-11-27 — Converter CLIでの移行元復元
+
+両SDKの ostf-convert に restore-source DRAFT.ostfp OUTPUT を追加した。独立した既定ZIP上限を履歴に適用し、検査済みの元ZIPを出力する。既存Converterと同じ排他的出力処理を使い、成功レポートに履歴IDと元ZIPの識別子を含める。
+
+Node 24.19.0の実験的トランスパイルを使ったローカルnpmパッケージをオフラインで導入し、インストール済みValidator、原本抽出、移行元ZIPの完全バイト復元、既存出力拒否を確認した。正式TypeScriptビルド、Pythonランタイムおよびwheelの確認は未実施。次は移行計画の確認から試作ZIPを作るCLI経路を追加する。
+
+## 2026-11-27 — 共有素材の保持と移行元ZIPの復元
+
+両SDKに、試作OSTFPのmigration.sourceHistoryIdから元の1.4.0 OSTFPを特定し、別のZIP上限と識別子照合の上で完全バイトを返すAPIを追加した。固定例09の派生例でReproducibilityとScoreの資源を同じ素材に束縛し、履歴化後もScoreの素材だけは現行集合で解決できることを確認した。専用素材は履歴ZIPに残る。
+
+TypeScriptソーステスト38件が成功。固定例と派生例の復元バイト一致と、内側ZIPの上限超過を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次はConverter CLIと配布物の検証に元ZIP復元をつなぐ。
+
+## 2026-11-27 — Reproducibility履歴と新規対象の分離
+
+固定5.4.0の REPRODUCIBILITY.md と試作の履歴規則に沿って、両SDKに明示指定したReproducibility文書を元ZIPへ保持する移行選択肢を追加した。試作版の現行集合から旧文書、束縛、他文書と共有されない束縛素材を外す。新規対象に対する外部証拠は新IDとunknownを持ち、旧観測を転記しない。既定の移行拒否は継続する。
+
+TypeScriptソーステスト38件が成功。固定例09で新規証拠、元文書の識別子、元ZIPの完全バイト、専用素材の履歴化を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は共有素材の保持を追加検証し、元ZIPを明示的に取り出す経路を整える。
+
+## 2026-11-27 — Expression履歴不一致と後続候補の検証
+
+両SDKの固定例12の派生テストを追加した。履歴ZIP内のExpression報告が欠落または変更され、Manifestと履歴ダイジェストがそれぞれ整合していても、現行報告を外す候補を拒否する。固定例から明示的に履歴保持した候補では、採用した成果物から次のノート変更候補を作成し、元の履歴ZIPの完全バイトが一致することを確認した。
+
+TypeScriptソーステスト38件が成功。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は固定例09でReproducibilityの観測履歴と、新しい対象識別子を結ぶ再発行の準備を進める。
+
+## 2026-11-27 — 履歴保持を伴うExpression報告の整理と候補採用
+
+両SDKの試作候補作成に、呼び出し元が文書のパスを明示した場合に限って、旧Scoreの authored-fixture 報告を候補の現行集合から外す選択肢を追加した。移行元の固定1.4.0履歴ZIP、そのExpression文書のパスおよび報告全体の一致を要求する。候補の検証は同じ条件を再確認し、履歴ZIPや他の実バイトの変更を許容しない。新たな評価結果は作成しない。
+
+TypeScriptソーステスト38件が成功。固定例12で既定の拒否、明示的な履歴保持、ノート変更1件、候補採用を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は過去の報告が欠ける場合と内容が変わっている場合の負例を追加する。
+
+## 2026-11-27 — 移行済み要求の候補とExpression報告の再発行
+
+固定例12に対して、移行した出力Contextを基準に先頭ノート全体を対象とする新規要求を作り、ピッチだけを手作業で変更した。候補作成は expression.json の reports の再発行を要するため拒否されることを確認した。両SDKのエラーに文書パスと該当フィールドを追加し、従来のSDK診断コードを維持した。候補作成に失敗したとき、採用ストアの元ZIPと受領履歴が変更されないことを検証した。
+
+TypeScriptのソーステスト38件が成功。Pythonランタイムなし。固定例12の候補出力・採用はExpression報告の再発行が未実装のため未達。次は報告の鮮度と元証拠保持を両立させる明示的な再発行・履歴化を設計し、候補作成につなげる。
+
+## 2026-11-27 — 移行済みContextを基準とする新規要求
+
+両SDKに、試作Contextと元の候補との来歴を照合してから新規要求を作成するAPIを追加した。Track、Tick範囲、指示は呼び出し元から明示入力し、過去の要求IDの再利用を拒否する。試作ZIPと外部Contextを同じ取得バイトに固定し、要求および来歴を別々に返す。
+
+TypeScriptソーステスト38件が成功。固定例12から作成した試作要求を再検証し、新規指示、外部Contextの識別子、履歴要求IDの拒否を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次はこの要求を基準に合成の候補・結果を作り、編集範囲と採用の境界を検証する。
+
+## 2026-11-27 — 新規ContextとGeneration候補の来歴照合
+
+両SDKに新規Contextと過去の候補を明示指定して照合するAPIを追加した。選択した候補の基準／出力Contextについて、元プロジェクトとGeneration文書の識別子、要求・候補・Context ID、新規Contextと試作ZIPの識別子を返す。履歴ZIPの一致を確認し、元スナップショットから試作移行を再実行して出力識別子を照合する。要求内容の複製や候補採用は行わない。
+
+TypeScriptソーステスト38件が成功。例12の出力Contextとの一致と、同じ新規文書を基準Contextに対応付けた場合の拒否を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は新規文脈を明示的に作成する試作要求の基準として利用する経路を確認する。
+
+## 2026-11-27 — 移行スナップショットからの新規Context作成
+
+両SDKで、固定5.4.0の履歴Contextを指定し、照合済みの元スナップショットを既存の試作移行処理へ渡して新しい外部Generation Contextを作成する経路を追加した。新しいIDを要求し、元スナップショットZIPを履歴に保持する。元プロジェクトの要求と候補は履歴として扱い、新規Contextにコピーしない。
+
+TypeScriptソーステスト38件が成功。固定例12の出力Contextから作成した新規文脈を既存の証拠Validatorで照合し、履歴ZIPの完全バイトとID再利用拒否を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は新規文脈を明示入力とする再発行操作に過去の要求・候補の識別子を関連付ける。
+
+## 2026-11-27 — 過去のGeneration要求・候補とContextの対応
+
+固定5.4.0の GENERATION_INTEGRATION.md および ostf-generative-music-1.1.schema.json のRequestとCandidateを照合し、両SDKの再発行準備に要求・候補の参照台帳を追加した。要求の基準Context、候補の元要求と基準・出力Contextを対応付ける。参照欠落、基準Context不一致、スナップショット検査に由来する診断を区別して返す。
+
+TypeScriptソーステスト38件が成功。固定例10と12で要求・候補の対応、元スナップショット上限の診断伝播を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は移行済みの音楽スナップショットから新規Generation Contextを作成する手順を実装する。
+
+## 2026-11-27 — Generation文脈の再発行準備
+
+固定5.4.0の GENERATION_INTEGRATION.md に基づき、両SDKに過去のContextとスナップショットを照合する計画APIを追加した。証拠抽出結果から元のプロジェクト資源、完全バイト識別子、過去の activeContextId、Score／Productionのハッシュと個別診断を対応付ける。スナップショットに独立したZIP上限を適用する。過去のactive指定は現在の主張として採用せず、移行可否は元の計画に従う。
+
+TypeScriptソーステスト38件が成功。固定例10・12のスナップショットと上限超過を照合した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は元の要求・候補記録とContextの対応を確かめ、新規Contextの作成につなぐ。
+
+## 2026-11-27 — 移行前の証拠素材の台帳
+
+固定5.4.0の PACKAGE_AND_MIGRATION.md 第3節に従い、両SDKの証拠抽出で文書パスと資源種別・IDからManifestの束縛を照合する。資源の宣言、Reproducibilityの依存ID、束縛済み資源の素材パスと完全バイトを返す。未束縛の資源も宣言を保持し、URIの取得は行わない。
+
+TypeScriptソーステスト38件が成功。固定例09・10・12で資源ID、素材のハッシュと長さ、完全バイトを照合した。Pythonランタイムなし。Python、正式ビルド、証拠の再発行は未検証または未実装。次はGenerationの文脈を起点に、抽出した識別子を明示的な再発行計画に組み込む。
+
+## 2026-11-27 — 固定例の移行判定と証拠抽出
+
+固定5.4.0の例02を単体Coreの完全バイト往復ケースに追加し、例09・10・12を証拠再発行が必要となるケースに追加した。両SDKの新APIは移行計画に加えて、再発行が必要なReproducibility・Generation文書の元バイトと識別子を返す。出力するのは検査結果であり、試作版への移行可否は既存の規則で判定する。
+
+TypeScriptソーステスト38件が成功。例02の逆投影による完全バイト一致、例09・10・12の固定ZIP識別子、対象文書の完全バイト、未再発行の移行拒否を確認した。Pythonランタイムおよび正式TypeScriptコンパイラは利用できず、Pythonと正式ビルドは未検証。次は証拠文書から参照する素材を台帳化し、再発行手順につなぐ。
+
+## 2026-11-27 — インストール済みSDK CLIの検証手順
+
+tools/check_installed_sdk_clis.mjs を追加した。インストールされたnpmパッケージから検証用OSTFPを組み立て、別ディレクトリでValidator、Converterの原本バイトと識別子、既存出力の非上書きを照合する。Python仮想環境を渡した場合はインストール済みメタデータからconsole_scriptsを特定し、同じ入力と期待値を実行する。
+
+Node 24.19.0の実験的トランスパイルで用意した一時JSをnpm pack・npm installでオフライン導入し、インストール済みnpm経路のスモーク検証が成功した。公式TypeScript 5.9.3コンパイラは利用できず、新規オフラインキャッシュには存在しなかった。Pythonランタイムなし。正式ビルド、型検査、Python wheelは未検証。どちらの配布レジストリにも送信していない。
+
+## 2026-11-27 — 原本抽出Converter CLI
+
+両SDKに ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT を追加した。既存の原本抽出APIとValidatorの入力上限を再利用し、同じ親ディレクトリに一時出力を書いた後、ハードリンクの排他的作成で確定する。既存の出力先は保持し、新規出力の成功時に識別子をJSONで返す。
+
+Node 24.19.0ソーステスト38件が成功。Converterの子プロセスで原本のバイトと識別子、既存の出力拒否とバイト保持を確認した。Validatorの固定例04とConverterのヘルプも確認した。Pythonは実装とテストを追加したが実行環境なし。正式ビルドとインストール済みCLIは未検証。次はパッケージから両CLIを再現可能に実行する検証を整備する。
+
+## 2026-11-27 — Interchange保持原本の抽出と損失参照
+
+固定版InterchangeのSourceとLoss、および COMPLETE_MANUAL.md のInterchange第2・5節を照合した。両SDKに、OSTFPのSource IDを指定し、originalPreservedの宣言と束縛・ハッシュを照合して原本バイトを返す操作を追加した。損失記録のmapped・approximatedの変換先を型付き参照リゾルバーに接続した。omittedの参照は履歴として保持する。
+
+TypeScriptのソーステスト38件が成功。原本の完全バイトと識別子、存在しないSource、解決不能なmapped参照とomitted保持を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は保持原本の抽出を、出力先の既存ファイルを保護するConverter CLIへ接続する。
+
+## 2026-11-27 — Interchange変換記録と損失申告
+
+固定版 COMPLETE_MANUAL.md のInterchange第5節と schema/ostf-interchange-1.0.schema.json のConversion・Lossを照合した。両SDKで損失行の必須文字列、区分、重大度、元資料参照、semanticSubsetで申告した各特徴の対応記録を検査する。保存出力を宣言したOSTFPはその資源を束縛し、byteIdenticalの保存出力は保持原本のハッシュと照合する。外部出力の実バイト検査と変換の実行はこの段階の対象外。
+
+TypeScriptソーステスト38件が成功。未記録の特徴、解決不能な元資料、出力束縛の欠落、byteIdenticalのハッシュ不一致を確認した。Pythonランタイムなし。Python、正式ビルド、全規格適合は未検証。次は損失行の型付き変換先と保持原本を使った出力操作を調べる。
+
+## 2026-11-27 — Interchangeロケータの構文と元バイト範囲
+
+固定版 COMPLETE_MANUAL.md のInterchange第3〜4節および schema/ostf-interchange-1.0.schema.json のLocatorを照合した。両SDKでロケータの形状、byteRange・midiEventの十進構文、pageRegionの正規化座標、名前空間の文字列型を検査する。OSTFPから取得できる元資料のバイト長で有効な範囲を照合し、stale・unresolved・conflictedの範囲は現在のバイトに再適用しない。XPathを含むセレクターはいずれも実行しない。
+
+TypeScriptソーステスト38件が成功。長さゼロ、末尾ちょうど、範囲超過、staleとしての保持を確認した。Pythonランタイムなし。Pythonと正式ビルドは未検証。次は固定版Interchangeの変換記録と損失記録における資源参照を調べる。
+
+## 2026-11-27 — Interchangeの型付き変換先
+
+固定版 COMPLETE_MANUAL.md のDomain registryとInterchange第3節、Common 1.0 EntityRefを照合した。両SDKでmapped・estimatedの変換先を既存の型別リゾルバーに接続し、Coreの所有条件と実在する対象を検査する。stale・unresolvedでは変換先を解決せず記録を保持する。単体CoreのProduction／Audio参照は未確定のポインターを返し、OSTFPでは束縛済みProductionの実体を使って解決する。
+
+TypeScriptソーステスト38件が成功。正常なCoreの変換先、誤った所有ID、stale、Production文脈なしの単体検査とそのパッケージ内での拒否を確認。Pythonランタイムなし。Pythonと配布物は未検証。次は固定Interchangeのロケータ構文と元バイト範囲を、セレクターの実行なしで確認する。
+
+## 2026-11-27 — Interchange断片の保持とダイジェスト診断
+
+固定版 COMPLETE_MANUAL.md のInterchange第2〜4節および ostf-interchange-1.0.schema.json のFragmentを照合した。両SDKの段階別OSTFP Validatorは、欠けた束縛について資源IDとScoreパスを報告する。元資料の保持を宣言しない場合も、独立して宣言された不透明な断片のバイトは束縛を要求する。stale状態の断片保持、元資料バイトの省略、断片束縛の欠落、Manifestが正しくても断片内の宣言ハッシュが異なる場合を検証した。
+
+TypeScriptソーステスト38件が成功。Pythonランタイムなし。Python、正式ビルド、全規格適合は未検証。次はInterchange Bindingの型付き変換先とスコープを固定5.4.0に照らして調べ、stale・unresolvedの保持と解決結果を区別する。
+
+## 2026-11-27 — 固定5.4.0 Interchangeの資源参照
+
+固定版 COMPLETE_MANUAL.md のInterchangeのSourceとFragmentに関する記述および schema/ostf-interchange-1.0.schema.json を参照した。両SDKの単体Coreで元資料レジストリ、宣言ハッシュ、親参照を照合し、保持が必要な資源IDを返す。OSTFP Validatorのinterchange段階では既存のManifest検査で確認した coreResource 束縛を使って保持対象の実バイトを解決する。単体モードはURIを読み込まず、宣言を検査する。
+
+TypeScriptソーステスト38件が成功。単体宣言、束縛なしの拒否、束縛済みの同一バイトを確認し、NodeのCore CLIでinterchangeへの到達を確認した。Pythonランタイムなし。Python実行、正式ビルド、全規格検証は未実施。次は固定5.4.0のダイジェスト不一致とFragmentの保持を例で確認し、型付き変換先の規則を照合する。
+
+## 2026-11-27 — Take Group検査のValidator接続
+
+単体CoreのCLIと固定5.4.0 OSTFPの段階別Validatorに既存のTake Group検査を接続した。資源構造の所見がない場合にCore内のTake Groupの識別子、参照、選択、範囲およびClip Choiceを上限100000件で検査する。OSTFPでは実Scoreパスを返す。ProductionのAudio Take Group検査は既存の専用APIを参照。型付き参照の中心となるCoreリゾルバーは試作版用であり、固定5.4.0の経路への流用範囲は規範と別途照合する。
+
+TypeScriptソーステスト38件が成功し、未解決トラックのScoreパスとポインターを確認した。NodeソースCLIは固定例02と04でtake-groupsに到達。Pythonランタイムなし。Pythonと配布物は未検証。次は固定版のInterchange資源参照を照合する。
+
+## 2026-11-27 — 単体Core Validator CLI
+
+両SDKの ostf-validate --core に固定Core 5.4.0の資源構造とSong参照の診断を接続した。既存の reportVersion 1 と終了コードを使用する。単体の構造所見の memberPath は null。参照が解決できない場合にも先に取得した資源所見を返す。OSTFPモードは従来どおりファイル引数一つで実行する。
+
+Node 24.19.0のソースCLIで固定例02、未宣言資源フィールドと未解決Song参照の組み合わせ、不正JSON、引数欠落、OSTFP固定例04を確認した。Pythonランタイムなし。Python検証と配布物ビルドは未実施。次はCoreの既存Take Group検査と型付き参照検査をCLI・パッケージ診断へ接続する。
+
+## 2026-11-27 — OSTFP Validator CLI
+
+両SDKに ostf-validate を追加した。固定5.4.0 OSTFPの段階別SDK結果を、reportVersion 1 のJSONに整理する。終了コード0は診断なし、1は検査所見またはパッケージ検査エラー、2は引数・入力取得エラー。既定の上限は入力16 MiB、展開64 MiB、1000メンバーで、読取中も入力上限を適用する。
+
+Node 24.19.0でソースCLIを実行し、固定例04、不正ZIP、存在しないファイルのJSONと終了コード、ヘルプおよび引数欠落を確認した。Pythonランタイムなし。Python実行、配布物のインストール、正式ビルドは未実施。次は同じ出力形式で単体Core 5.4.0の診断を提供する。
+
+## 2026-11-27 — OSTFPの段階別Validator
+
+固定5.4.0のManifest 1.4.0／Score 5.4.0について、ZIP、Manifest構造、実メンバー・束縛、資源行の各検査を両SDKの公開入口に接続した。ZIPは一度読み、取得済みの元ZIP・Manifestを保持する。最初に所見またはエラーを得た段階を返し、後続の未実施検査を成功と扱わない。既存の個別診断APIも共有処理を使う。
+
+TypeScriptソーステスト38件が成功。不正ZIP、Manifest構造違反、Scoreダイジェスト不一致、資源行違反を段階別に確認した。Pythonランタイムなし。Python実行、正式ビルド、全規格への適合性検証は未実施。次は段階別の結果を機械可読形式で取得するCLIを追加する。
+
+## 2026-11-27 — Manifestの同伴文書と束縛の条件診断
+
+固定5.4.0の schema/ostf-package-manifest-1.4.schema.json のルートと document の allOf を照合し、両SDKの構造診断に役割・族・版、Score版による利用条件、同伴文書が必要な束縛を追加した。規格が上限を定める同伴文書の重複は二件目以降を特定する。5.4のManifestにGeneration 1.0.0を並べ、DSP文書なしでDSP束縛を宣言した例で集約診断を確認した。
+
+TypeScriptソーステスト38件が成功。Pythonランタイムなし。Python実行、正式ビルド、全JSON Schema検証は未実施。次はManifest構造、メンバー・参照、資源行の検査を段階別に報告するパッケージValidatorへ接続する。
+
+## 2026-11-27 — Manifestのルートと文書記述子の構造診断
+
+固定5.4.0の schema/ostf-package-manifest-1.4.schema.json に基づき、両SDKでルート、Score、同伴文書、素材・束縛の所見を集約するAPIを追加した。Score版とProduction／Distributedの組み合わせを照合する。Manifestの版選択とZIP読取を従来の素材専用APIと共有する。元のZIPとManifestを返し、参照解決は通常のパッケージ検査で扱う。
+
+TypeScriptソーステスト38件が成功。空のタイトル、型の違うメタデータ、ハッシュが欠落した記述子、対象Scoreと一致しないProduction版を他の素材所見と一緒に確認した。Pythonランタイムなし。Python実行、正式ビルド、全スキーマ検証は未実施。次は同伴文書のfamily・role・version条件と束縛に必要な同伴文書の条件を診断に加える。
+
+## 2026-11-27 — Manifestの素材・束縛の構造診断
+
+固定5.4.0の schema/ostf-package-manifest-1.4.schema.json の asset、binding、externalAsset と共有定義を参照し、両SDKに診断APIを追加した。ZIPを上限付きで検査し、Manifest 1.4.0の素材・束縛の構造所見を manifest.json 内のポインターでまとめる。参照先が解決できない入力でも所見と元ZIP・Manifestを取得できる。構造診断とは別に通常APIで参照とハッシュを照合する。
+
+TypeScriptのソーステスト38件が成功。正常な記述と、余分なキー、不正値、必須項目欠落を併せ持つ記述の診断を確認した。Python、正式ビルド、全スキーマ検証は未実施。次はManifestのルートとScore・同伴文書記述に構造診断を拡張する。
+
+## 2026-11-27 — Productionの素材行の構造診断
+
+固定5.4.0の schema/ostf-production-session-0.7.schema.json の $defs.asset、id、sha256 に沿って、両SDKのOSTFP資源Validatorを拡張した。Production 0.7.0の素材行で必須項目、音源専用項目、整数範囲、余分なフィールドを診断する。固定例04の派生例で、音源行の余分なフィールドと、非音源へのチャンネル項目の混入を文書パスとJSON Pointerで報告し、既存の素材束縛を解決できることを確認した。
+
+TypeScriptのソーステスト38件は成功。Pythonランタイムがなく、Python実行、型検査、正式ビルド、全スキーマ検証は未実施。次はManifest自身の素材・束縛記述の構造診断を確認する。
+
+## 2026-11-27 — 入れ子の資源構造診断
+
+固定5.4.0の schema/ostf-reproducibility-1.0.schema.json の $defs.DecodedAudio と schema/ostf-common-1.0.schema.json の $defs.Extensions に沿って両SDKを拡張した。decodedAudioでは必須情報、上限・下限、チャンネル値、サンプル規約を検査する。extensionsでは名前空間と各項目のversion・dataを検査し、data内の任意フィールドを保持する。固定例09・10の派生例は範囲違反、必須フィールド、名前空間と診断ポインター、元ZIP保持を検証する。
+
+TypeScriptのソーステスト38件は成功。Pythonランタイムがなく、Python実行、型検査、正式ビルド、全スキーマ検証は未実施。次はProduction 0.7の素材記述を固定スキーマと照合して診断に追加する。
+
+## 2026-11-27 — ReproducibilityとGenerative Musicの資源構造診断
+
+固定5.4.0の schema/ostf-reproducibility-1.0.schema.json と schema/ostf-generative-music-1.1.schema.json の $defs.Resource を照合した。両SDKのOSTFP資源診断に族別の許可フィールドと種別、空の説明、Reproducibilityの依存ID配列、Generationのsnapshot-projectメディア型の制約を追加した。固定例09と10および未宣言フィールドと空の説明を含む派生例で診断と元ZIP保持を照合した。decodedAudio と extensions はオブジェクト型まで検査し、内部フィールドは次工程で追加する。
+
+TypeScriptソーステストは38件成功。Pythonランタイムがなく、Python実行、型検査、正式ビルド、全スキーマ検証は未実施。
+
+## 2026-11-27 — Musical Expressionの資源構造診断
+
+固定5.4.0の schema/ostf-musical-expression-1.0.schema.json の $defs.Resource を照合し、両SDKのOSTFP資源構造ValidatorをMusical Expression 1.0.0に拡張した。DSPとは列挙値が異なるため、族別の資源種別を使用する。固定例03と、mapping資源行に未宣言nameおよび型違反descriptionを追加した派生例で、診断と元ZIP保持を確認した。
+
+TypeScriptは node --experimental-transform-types tools/check_typescript_sdk_source.mjs で36件成功。Pythonランタイムがなく、Python実行、型検査、正式ビルド、全スキーマ検証は未実施。次はReproducibilityとGenerative Musicの固定資源行を比較して対象を拡張する。
+
+## 2026-11-27 — Portable DSPの資源構造診断
+
+固定5.4.0の schema/ostf-portable-dsp-1.0.schema.json の $defs.Resource と Common 1.0 のId・Sha256を照合し、OSTFPの資源構造診断APIをTypeScriptとPythonに追加した。対象はScoreとPortable DSP 1.0.0。固定例04の正常入力、およびDSP資源行に余分な name と型違いの description を持つ派生例を検査した。派生例のZIP・記述子ダイジェストを更新してから、メンバーパスと診断ポインター、元ZIPの保持を照合した。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs は35件成功。Pythonランタイムがなく、Pythonテスト、正式ビルド、全スキーマ検証は未実施。次はMusical Expression 1.0.0の資源定義を照合して対象に追加する。
+
+## 2026-11-27 — OSTFPのScore資源行診断
+
+固定Manifest 1.4.0の docs/PACKAGE_AND_MIGRATION.md 第1〜3節と固定Core 5.4.0の schema/ostf-5.4.0.schema.json の $defs.resource に基づき、両SDKでOSTFPのScoreメンバーに資源行Validatorを適用するAPIを追加した。診断はManifestが指定した実パス、JSON Pointer、規則名を含む。元のZIPとScoreの完全バイトを結果に保持する。通常のパッケージ検査が失敗する場合は従来どおりエラーとなる。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs は34件成功。Pythonランタイムがなく、Pythonテスト、正式ビルド、全スキーマ検証は未実施。次は同伴文書の資源行スキーマを照合し、版と族ごとに診断を拡張する。
+
+## 2026-11-27 — Core資源行の構造Validator
+
+固定5.4.0の schema/ostf-5.4.0.schema.json の $defs.resource、id、sha256 をTypeScript／Pythonの専用Validatorに反映した。未知フィールド、必須フィールド、型、列挙値、形式を検査し、JSON Pointerと規則名を返す。元バイトはCore検査結果に保持し、既存の限定読取の挙動を継続する。両言語に正常行、余分なフィールド、エスケープしたポインター、欠落および完全バイト保持の回帰例を追加した。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs は33件成功。PythonランタイムがなくPython実行、正式ビルド、全スキーマ検証は未実施。次はOSTFPのValidatorでScoreのメンバーパスを添えて同じ所見を集約する。
+
+## 2026-11-27 — Manifestの文書単位の素材束縛
+
+固定5.4.0の docs/PACKAGE_AND_MIGRATION.md 第3節と schema/ostf-5.4.0.schema.json の $defs.resource を参照した。固定例04の派生例で、CoreとDSPが同じ資源IDと異なるURIを宣言し、同じ素材に束縛されることを両SDKのテストに追加した。同一キーの重複および別素材との不整合を拒否する。TypeScriptのソーステスト32件と台帳の参照確認が成功。Python、正式ビルド、スキーマ検証は未実施。
+
+派生例の作成中、閉じたCore資源スキーマに含まれない byteLength と mediaType を限定パッケージ検査が受理し得ることを発見し、正例から除いた。次は元バイトを保持したままValidatorでこの構造差を報告する。
+
+## 2026-11-27 — Manifestの従属ダイジェスト更新
+
+固定5.4.0の docs/PACKAGE_AND_MIGRATION.md 第1〜3節を適合性台帳のManifest 1.4.0に対応付けた。TypeScriptのOSTFP編集準備で欠落していたダイジェスト表の初期化を修正した。固定例04で example.json が要レビューと報告されることを確認し、その文書を明示的に除いた検証用派生パッケージで、Score、Production、DSP、Manifestの連鎖、出力ZIP長、素材バイトの保持をプレビューと実出力で照合した。Pythonにも同じ手順のテストを追加した。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs は31件成功。node tools/check_conformance_inventory.mjs で19ファミリーの参照を確認。Pythonランタイムなし。Pythonテスト、正式ビルド、スキーマ検証は未実施。次は第3節に基づいて、同じ素材バイトを共有する複数文書の束縛と曖昧・不整合な照合を調べる。
+
+## 2026-11-27 — Efficient Exchange の保存済みチャンク復元
+
+固定5.4.0の docs/EFFICIENT_EXCHANGE.md 第6節に沿って、保存した blobRequest と blobChunk の完全バイトを再検査するAPIをTypeScriptとPythonで公開した。範囲やハッシュの照合は既存の検査を再利用する。共通ケースは異なる要求への応答を拒否し、正しい応答を再検査した後、不足範囲と合わせて全体を確定する。アプリケーションの保存先と保存手順をAPIリファレンスおよびSDKガイドに記載した。
+
+node --experimental-transform-types tools/check_typescript_sdk_source.mjs で30件成功。Pythonランタイムを利用できず、Pythonテスト・正式ビルド・スキーマ検証は未実施。復元テストではコピーしたバイトを使用した。ディスクを経由するテストとプロセス再起動の実測は今後の対象。次はManifestの参照・束縛に関する継承規則を節単位で照合し、参照元を変更した場合の従属ダイジェスト更新を確認する。
+
+## 2026-11-27 — 5.4規範の適合性台帳とチャンク転送の再開
+
+registry/conformance-inventory.json に固定5.4.0の規範資料、既存SDKテストの所在、今後具体化する証拠を19ファミリー分記録した。Efficient Exchange 1.0.0 は固定版 docs/EFFICIENT_EXCHANGE.md 第6節に対応。sdk/fixtures/efficient-blob-cases.json と両SDKのバイト操作テストに、検査済みの先頭・末尾範囲だけでは拒否し、中間範囲の到着後に既存範囲を再利用するケースを追加した。
+
+node tools/check_conformance_inventory.mjs で固定ZIPと19件の参照を確認した。node --experimental-transform-types tools/check_typescript_sdk_source.mjs は30件成功。Python ランタイムは利用できず、Python テスト、正式ビルドおよびスキーマ検証は未実施。次は保持した要求・応答の完全バイトを別セッションで再検査するケースと、継承する参照規則の節単位の照合を進める。6.0の正式規範とSDKの公開範囲は確定前。
+
+## 2026-11-27 — M5の5.4逆投影の共通成果物照合
+
+- 共通interopデータに固定例03〜05の5.4逆投影ZIPの完全バイト識別子と、元ZIPに保持される履歴IDを追加した。元5.4素材とのバイト一致も両SDKのテストで比較する。代替Renderの候補を5.4に逆投影した場合の識別子と再発行Render IDも固定した。
+- Node v24.19.0で30件通過。固定例の素材保持と、再発行Renderの元候補ZIPとの照合を確認した。各ZIPの検査上限は2,000,000バイト、100メンバー。Python、型検査、AJVは未実施。
+- 次は対象を限定した検証からリリース監査を進め、未確定の規範項目に対応する適合性確認を明示する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の試作移行・採用の共通成果物
+
+- sdk/fixtures/draft-interop-cases.json に固定5.4例03〜05の元ZIPと移行結果の完全バイト識別子を追加した。同じ成果物を両SDKで照合する。単一Note更新・単一delta出力交換を含む小型の試作ZIP二つと、完全バイトを固定した要求・結果・Contextも追加した。
+- Node v24.19.0で30件通過。元ZIPの履歴保持、移行ZIPの識別子、代替Renderの採用受領記録、再試行、旧基準との競合と保存バイトの一致を確認した。固定音声は各1フレームの試作用PCMで、音響検証の入力ではない。Pythonの同一テスト、型検査とAJVは未実施。
+- 次は5.4への逆投影成果物にも共通照合を広げ、リリース監査に照合上限と未検証条件を追記する。正式リリース準備は継続中。
+
+## 2026-11-27 — 正式版準備の検証範囲とソーステストの再現
+
+- 公開方針と現状を、規格、TypeScript、Python、適合性、Studio統合で照合し、未完了条件を公開方針に記録した。手作業で渡していたTypeScriptのソース解決設定を、リポジトリ内の検証コマンドにした。
+- Node v24.19.0で29件通過。固定TypeScriptコンパイラ、Python、AJV 2020はこの環境で利用できず、ビルド・他言語・全スキーマ適合性は未検証。正式リリース判定は未達。
+- 次はネイティブ移行と代替Render採用の共通検証データを整備し、ランタイムが利用できる環境で型検査、Python、AJVを実行する。
+
+## 2026-11-27 — M5の代替Render付き候補の明示採用
+
+- 両SDKで、照合済みの単一Render交換候補を明示採用するAPIを追加した。既存のチェックポイント更新を共有し、受領記録に新旧Render IDを含める。元ZIPが現在のZIPと異なる場合は競合を返す。
+- Node v24.19.0で29件通過。SQLiteで採用バイトと受領記録を保存し、同一IDの再照会、古い候補の競合、範囲外候補で保存状態が変わらないことを確認した。Python、型検査は未実施。
+- 次は正式版の条件と試作プロファイル・SDKの実装範囲を照合し、優先度の高い適合性の欠落を実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の代替RenderでのExpression・DSP再束縛照合
+
+- 両SDKで、代替Renderを含む候補のExpression・Portable DSPについて、更新後のScoreとProductionへのpin変更を再現する。照合では再現した文書の完全バイト識別子と実際の候補を比較し、レポートや代替レンダー付きの文書は別工程に委ねる。
+- Node v24.19.0で29件通過。両文書を含む候補の正しい再束縛と、無関係なExpression ID変更の拒否を確認した。Python、型検査、音響検証は未実施。
+- 次は代替Render付き候補を明示的に採用するAPIを、既存の受領記録と古い元への競合判定に接続する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の代替Renderのパッケージ差分照合
+
+- 両SDKで、生成要求・結果の完全バイト、範囲内Note更新、単一Renderの交換を一括照合する。新しい出力素材、Source、束縛をそれぞれ1件追加し、旧素材と既存メンバーは保持する。ProductionとManifestには限定した参照更新を認める。
+- Node v24.19.0で29件通過。独立に供給した新delta出力を照合し、正しく再束縛していても無関係なProduction.notesを編集した候補を拒否することを確認した。Python、型検査、音響検証は未実施。
+- 次はExpressionとDSPに波及するハッシュ更新の照合を追加し、明示採用との接続条件を検討する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の供給済み代替Renderの束縛照合
+
+- 両SDKに別途供給された試作OSTFPの代替Render照合APIを追加した。新Scoreの完全バイト、同じProductionパス、計画・入力pin・対象region、既存と重ならないRender ID、別の出力素材とバイトを確認する。各ZIPに別の上限を適用し、参照する新旧成果物の識別子を返す。
+- Node v24.19.0で29件通過。新しいdelta出力、誤ったScore、古い出力素材を再利用した場合の拒否を確認した。Python、型検査、音響検証は未実施。
+- 次はRender交換がパッケージ全体のどこまで変更できるかを策定し、来歴とすべての影響束縛を照合する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のNote候補の保存Render依存検査
+
+- 両SDKで、変更案Scoreに対して旧pinが有効でなくなる保存Renderを事前に列挙するAPIを追加した。Render ID・Productionの位置・新旧Scoreのハッシュ・旧出力素材の識別子を返し、元ZIPを保持する。候補Writerは同じ検査を使い、根拠のない再束縛を対象Render名付きで拒否する。
+- Node v24.19.0で29件通過。同一Score、Note変更、旧delta出力素材の完全バイト識別子、候補Writerの拒否を確認した。Python、型検査と音響検証は未実施。
+- 次は新Scoreに対するRenderと出力素材を明示的に供給する契約を検討し、素材所有者と照合条件を定める。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のNote候補における同梱証拠の再発行
+
+- 両SDKで、Note更新候補の生成・再現性証拠を、明示指定された新規IDで再発行する。文書の役割とパスを維持し、変更後のManifest射影を対象とする。候補照合は元のIDの再利用、Noteの追加・削除を伴う再発行、対象射影の不一致を拒否する。
+- Node v24.19.0で29件通過。両文書の再発行、新規IDの必須性、再現性のunknown、変更後Scoreのpin、独立照合を確認した。Pythonと型検査は未実施。
+- 次は保存Audio Model Renderを伴う候補の来歴と再利用条件を点検する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のNote候補におけるpreparedセッション再束縛
+
+- 両SDKの候補Writerと範囲検査で、preparedセッションをNote変更後のScoreに再束縛できるようにした。セッションID、権限者、計画、Visit、Scoreの文書・改訂IDとVisit位置を維持する。WriterとValidatorで同じ再束縛処理を使う。
+- Node v24.19.0で29件通過。新Scoreの正しいバイト識別子と、単体では開けるが元と権限者が異なる候補の拒否を確認した。Pythonと型検査は未実施。
+- 次は同梱された試作証拠を新しいIDで再発行する条件と、変更後の対象の独立照合を策定する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の作成済み候補と採用の接続
+
+- 両SDKの候補作成は、Scoreが変わると更新が必要になる試作証拠・セッション・保存Render・レポートを検出し、文書パス付きで明示的に拒否する。既存採用契約で作成済みの候補、Context、Outcomeを使用する例を追加した。
+- Node v24.19.0で29件通過。Production・Expression・DSP付き候補のSQLite採用、同一IDの再照会、古い元に基づく別IDの拒否、保存バイトの一致、同梱証拠の拒否を確認した。Pythonの対応テストと型検査は未実施。
+- 次は未対応の依存証拠を一種類ずつ扱い、候補と採用の書き込み範囲を維持した再発行条件を定める。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のNote変更候補の作成と再束縛
+
+- 両SDKで、既存の生成要求と変更案Scoreから試作OSTFP候補を作成できるようにした。Productionを先に処理し、ScoreおよびProductionを参照するExpression・DSPを再束縛する。素材とその他のメンバーのバイトは保持する。ContextとOutcomeを発行し、既存の書き込み範囲検査に通った候補だけを返す。
+- Node v24.19.0で29件通過。Production・Expression・DSP付き候補の再束縛と、別の検査呼び出しで候補の完全バイト識別子を確認した。Pythonと型検査は未実施。
+- 次は作成した候補を採用契約につなぎ、元プロジェクトが古い場合や依存証拠が投影できない場合の拒否を確認する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の生成候補のNote境界と素材束縛検査
+
+- 共通確認データにNote区間とProductionの再束縛を追加した。開始・終端が一致するNote変更と正しいScore pin更新を受理し、どちらかが1 Tick外れる場合を拒否する。Production本文の無関係な変更と、素材を差し替えたうえで関連ハッシュを整合させた候補も拒否する。
+- Node v24.19.0で29件通過。Pythonの同じデータを使うテストは未実行。型検査も未実施。SDKの判定処理は今回変更していない。
+- 次はExpressionとPortable DSPを含む候補の再束縛を両SDKで確認し、検査可能な候補を確実に生成する経路を進める。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の生成要求の境界と成果物鮮度
+
+- 両SDKで共通のJSON確認データを追加した。安全整数上限の直前から1 Tickの要求、終端超過、空区間、非整数・真偽値のTick、要求末尾空白による結果の鮮度不一致を扱う。TypeScriptの要求ReaderをPythonと合わせ、ワイヤ上の非整数Tickを構造エラーに分類する。
+- Node v24.19.0で29件通過。Pythonの共通確認は作成済みで未実行。型検査も未実施。
+- 次は同じ共通確認をNoteの区間境界と、同梱文書・素材の再束縛に広げる。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の外部証拠・生成要求・結果のスキーマ整合
+
+- 試作の外部証拠、生成要求、結果でIDと成果物の束縛形状を共通化した。生成要求のinstructionとtrackIdを、両SDKと同じく孤立サロゲートを含まない文字列に制限した。スキーマ検証ツールにSDK発行の文書と拒否例を追加した。
+- 固定資料から17スキーマを生成し、NodeでUnicode境界と検証ツールの構文を確認した。TypeScriptのテストは29件通過。補助平面の絵文字と孤立サロゲートの扱いを確認した。AJV、Pythonと型検査は未実施。
+- 次は生成要求の書き込み範囲や成果物の鮮度を、両SDKの共通確認データで照合する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の試作ID・バイト識別子の境界
+
+- Manifest、履歴、セッション、証拠の試作スキーマでID、SHA-256、バイト長の定義を共有した。素材サイズはゼロを許容し、履歴と証拠の完全バイト識別子は正の長さを要求する。試作Manifestと履歴パスに、Readerの空セグメント、ドットセグメント、禁止文字の制約を反映した。
+- 固定5.4資料から17スキーマを生成し、パス境界とサイズ定義の参照をNodeで確認した。TypeScriptのテストは29件通過し、128文字と129文字のIDの扱いを確認した。AJV、Pythonと型検査は未実施。
+- 次は試作外部証拠と生成結果の実例でスキーマとReaderの一致を検査する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の試作証拠subjectスキーマの整合
+
+- 試作パッケージ証拠のsubjectに試作Manifest構造を適用し、試作証拠自身を含む文書記述子を除外する条件を追加した。Readerは実際のManifestから得た射影との一致を引き続き照合する。スキーマ検証ツールにSDKが作成した証拠とセッション、および拒否例を追加した。
+- 固定入力から17スキーマを生成して参照と自己参照拒否条件を確認した。Node v24.19.0で29件通過。Readerが自己の記述子を含む証拠と非ゼロ改訂のprepared状態を拒否することを確認した。AJV、Pythonと型検査は未実施。
+- 次は文書ID・バイト識別子の境界をManifest、セッション、証拠で照合する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の試作ManifestスキーマとReaderの整合
+
+- 固定5.4.0のManifestスキーマから作る試作版で、Readerが認める4種の素材束縛に制限した。アクティブな6役割は各1件まで。Production・Expression・DSPの素材束縛に対応文書を要求する。基準5.4スキーマは変更していない。
+- 固定入力から17スキーマを生成し、4種の束縛、6種の単数制約、3種の所有文書条件をNodeで確認した。TypeScriptのソーステストは29件通過。AJV 2020が環境に無いため、既存の検証ツールに追加した拒否例はAJVでは未実行。Pythonと型検査も未実施。
+- 次は試作のセッション・証拠文書の正例と反例を使い、生成スキーマとReaderの条件を引き続き照合する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の証拠保全付き逆投影の照合と生成再発行
+
+- 両SDKのRender個別・一括照合と準備済みセッション照合へ、証拠保全の上限指定を渡せるようにした。Render照合では独立に指定した参加者表も利用できる。
+- Node v24.19.0で29件通過。保全付きの両照合、旧証拠の完全バイト保持、新しいGenerative Music 1.1文書の同梱とactiveContextの一致を確認した。Pythonと型検査は未実施。
+- 次は6.0試作パッケージのスキーマとReaderの照合を行い、正式版での適合範囲を広げる。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の試作証拠を保全する5.4逆投影
+
+- 両SDKで明示したバイト上限内の試作生成・再現性証拠を、保全用の結果に移して5.4へ逆投影できるようにした。元ZIP、各証拠のバイト、識別子と元Manifest位置を結果に保持する。保全指定が無いときは拒否する。5.4用の外部来歴発行も同じ指定で照合できる。
+- Node v24.19.0で29件通過。二文書の保全、出力ZIPからの除外、準備済みセッションとの併用、1バイト不足による拒否、外部来歴の再現を確認した。Pythonと型検査は未実施。
+- 次はRenderと準備済みセッションの独立照合APIにも保全指定を渡し、5.4の生成コンテキスト再発行を組み合わせて確認する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の既存5.4生成コンテキストの独立検査
+
+- 両SDKにactiveContext Validatorを追加した。Contextとsnapshot-project資源を解決し、別上限でZIPを開いて、親のScore・Production・Expression・DSPと素材束縛を比較する。診断に文書パスと問題の参照のJSON Pointerを返す。
+- Node v24.19.0で29件通過。一致・生成文書なし・未束縛資源・古いScore pin・存在しないactiveContextIdを確認した。Pythonと型検査は未実施。
+- 次は、試作証拠の明示保全と新しい5.4証拠の発行を、安全に一つの変換経路で扱う。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の5.4生成コンテキストの同梱
+
+- 両SDKに、5.4の親OSTFPへ独立した音楽スナップショットZIPと新規Generative Music 1.1文書を同梱する経路を追加した。親とスナップショットの音楽文書・素材束縛を照合し、Manifestに文書、素材、generationResourceの束縛を追加する。再読込後に束縛を解決し、音楽状態を再照合する。
+- Node v24.19.0で29件通過。スナップショットZIPとProductionの完全バイト、古い音楽状態、パス衝突、既存の生成文書の拒否を確認した。Python、型検査、全スキーマ検証は未実施。
+- 次は既存の5.4 OSTFPを対象とした独立のactiveContext Validatorを追加する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の5.4生成コンテキストの新規発行
+
+- 固定5.4.0のGenerative Music 1.1に沿い、両SDKで履歴のない音楽状態ZIPに対して外部コンテキストを発行する。Score、任意のProduction、完全ZIPを別々に識別する。対象はScore・Production・Expression・Portable DSPの閉じた範囲とし、未束縛リソースと未所有素材を拒否する。
+- Node v24.19.0で29件通過。識別子、完全ZIP保持、固定例10の生成履歴の拒否、出力上限を確認した。Python、型検査、全スキーマ適合性は未実施。
+- 次は独立したスナップショットZIPを親OSTFPに束縛する明示的な同梱経路を実装し、Readerで音楽状態を照合する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の5.4逆投影の外部来歴文書
+
+- 固定5.4.0のReproducibility 1.0に沿い、両SDKで逆投影を再現して全メンバーを照合した後、元ZIPと5.4 ZIPの識別子・依存関係、5.4 Scoreのpinを外部文書に記録する。URIを明示し、実行・観測・再現性の主張は発行しない。
+- Node v24.19.0で29件通過。文書の版、Scoreと両ZIPの識別子、参加者表の不一致、出力上限を確認した。Python、型検査、全スキーマ適合性は未実施。
+- 次はGenerative Music 1.1のContextとsnapshot-projectに沿い、旧要求や候補を引き継がない新規の生成コンテキストの発行を実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の5.4準備済みセッションの独立照合
+
+- 両SDKで、呼び出し側が指定した元の試作ZIPと参加者表から逆投影を再実行し、5.4 ZIPの全メンバーとManifestを照合する。結果には両ZIP、両セッション文書、5.4 Scoreの識別子と元Visitの開始位置を返す。
+- Node v24.19.0で29件通過。担当Trackの異なる参加者表の拒否と、準備済みセッション1件・保存Render2件の混在パッケージを確認した。Python、型検査と全スキーマ検証は未実施。
+- 次は固定5.4のGenerative Music 1.1とReproducibility 1.0を参照し、投影後の状態に対する新規証拠の発行条件を整理する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のDistributed 0.7の5.4 OSTFP同梱
+
+- 両SDKの逆投影に準備済みセッションの明示再発行を追加した。指定された参加者を使い、元文書と同じパスに新版文書を格納する。Manifestのfamily、version、SHA-256を更新し、投影後のScoreと束縛を5.4のReaderで再検査する。元ZIPとVisit開始位置は結果に保持する。
+- Node v24.19.0で29件通過。Manifest宣言、文書ハッシュ、Readerの再読込、明示入力なしの拒否、試作証拠の阻害理由を確認した。Python、型検査と全スキーマ検証は未実施。
+- 次は元ZIPと指定参加者表を使い、準備済みスナップショットの逆投影を独立に照合する。Renderとセッションを共に持つパッケージも対象とする。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のDistributed 0.7 prepared再発行
+
+- 固定5.4.0の schema/ostf-distributed-session-0.7.schema.json の snapshot、participant、position を参照し、両SDKに独立したpreparedスナップショットの作成を追加した。呼び出し側が参加者と担当Trackを指定する。試作の権限者と有限計画、投影後Scoreの完全バイトを照合する。時計情報は生成せず、Visit開始の情報と元のZIP・文書識別子はAPI結果に保持する。
+- Node v24.19.0で29件通過。発行文書の項目、Visit位置、Scoreバイト不一致、権限者欠落と不明なTrackの拒否を確認した。Python、型検査、全スキーマ検証は未実施。
+- 次は明示的に再発行した文書を5.4 OSTFPへの逆投影に組み込み、Manifest束縛と再読込を検査する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の変換不能な同梱文書の保全
+
+- 両SDKに、5.4へ変換できない同梱文書の抽出APIを追加した。元ZIPと文書それぞれの完全バイト識別子、文書バイト、阻害理由を返す。抽出文書の合計バイト上限を別に適用する。
+- Node v24.19.0で29件通過。3文書の順序と完全バイト、識別子、コピーの独立性、上限ちょうどと1バイト超過、該当文書のない場合を確認した。Pythonと型検査は未実施。
+- 次は固定Distributed 0.7スキーマと照らし、prepared状態から旧版スナップショットを明示的に再発行するための時計・参加者の入力を確定する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の5.4同梱文書の事前検査
+
+- 両SDKで、試作のDistributed Session、生成証拠、再現性証拠について、役割・版・メンバーパス・Manifest上の位置を持つ変換阻害理由をまとめて返す。逆投影のWriterも同じ診断を利用する。
+- Node v24.19.0で29件通過。三種の文書が同じ入力にある場合の診断とWriterの拒否、対象文書のない入力を確認した。Pythonと型検査は未実施。
+- 次は、能動的な旧版文書へ再発行できない文書を、元ZIP・メンバーの識別子付きで保全する抽出結果を実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のRender逆投影の一括照合
+
+- 両SDKで、一つの元試作ZIPを使って投影来歴のある複数Renderを検査する。各来歴の診断を収集し、パッケージの逆投影とメンバー照合は最大1回。パッケージ全体に差があれば一致を認定しない。
+- Node v24.19.0で複数Renderと、PCMを差し替えてProduction・Manifestのハッシュを整合させたケースを検査した。5.4 Audio Model Validatorでは検出されない差し替えを来歴照合が検出した。Python、型検査、音響検証は未実施。
+- 次は試作の証拠文書とセッションを5.4へ変換できる条件を整理し、変換できない場合に文書単位で理由を返す。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のRender逆投影の独立照合
+
+- 両SDKに指定Renderの照合APIを追加した。元の試作ZIPのSHA-256と長さを最初に確認し、逆投影を再実行する。5.4側はZIPの格納順に依存せず、全メンバーとManifestの完全バイト識別子を照合する。差があれば最初の不一致パスを返す。
+- Node v24.19.0の型変換で29件通過。正しい根拠、別の元ZIP、メンバー並べ替え、投影後のManifest変更を確認した。Python、型検査と音響検証は未実施。
+- 次は複数Renderの照合診断へ広げ、Manifest内のハッシュを更新した素材差し替えも確認する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の保存Renderの5.4逆投影
+
+- 固定5.4.0 COMPLETE_MANUAL §9 AUDIO-RENDER-01 に沿い、両SDKでreadyの保存Renderを5.4 Scoreへ再束縛する。新しいIDとstored-output-onlyを設定し、素材は完全バイトで保持する。来歴は正確な試作ZIPの識別子とRender参照で表現する。既知の旧来歴は元ZIPに残し、未知のRender拡張は拒否する。
+- Node v24.19.0の型変換で29件通過。Score編集済みRenderの逆投影、5.4 Scoreのpin、素材の完全バイト、5.4 Audio Model Validatorの結果を確認した。Python、型検査、音響検証は未実施。
+- 次は呼び出し側から渡された試作ZIPを使い、投影済みRenderの来歴と素材束縛を独立して照合する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の試作OSTFP 5.4への逆投影
+
+- 両SDKに現在の試作OSTFPから5.4のパッケージを生成する処理を追加した。Production、Expression、Portable DSPの版とScore束縛を更新し、必要なProductionのハッシュとManifestの文書ハッシュも更新する。素材・設定ペイロードは完全バイトで保持する。履歴のIDは結果に返し、元アーカイブはそのまま保持する。
+- Node v24.19.0の型変換で29件通過。素材の保持、文書間の再束縛、履歴除外、試作生成証拠の拒否を確認した。Python、型検査、全スキーマ適合性は未検証。
+- 次は保存Audio Model Renderの旧版束縛と来歴の表現を策定し、対応できるRenderの逆投影を実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の単体Core 5.4への逆投影
+
+- 両SDKに単体試作Scoreの逆投影を追加。5.4候補を既存の順方向移行に通し、試作入力の完全バイトが再現できる場合に出力する。入力と出力の識別子を返し、未知の拡張トークンを保持する。5.4旧原本の完全復元やOSTFPの逆投影は別工程。
+- Node v24.19.0の型変換で29件通過。拡張と空白の保持、両成果物の識別子、再現できない版トークンの拒否を確認した。Python、型検査、全スキーマ・全プロファイルの適合性は未検証。
+- リリース判定は保留。STATUS.jsonの正式規格定義・スキーマ発行は未達で、M5のOSTFP逆投影とM6のStudio統合・言語展開にも残作業がある。次はProduction・Expression・Portable DSPを含む限定OSTFPについて、現在状態の旧版束縛を再構成できる条件を実装する。
+
+## 2026-11-27 — M5のVisitミュートオートメーション
+
+- 固定5.4.0 COMPLETE_MANUAL §9.1 AUDIO-PLAY-01 に沿い、両SDKで参加regionのミュート変化点を上限内で検査する。通常regionでは保存時のミュートをStep値で上書きでき、Comp出力の選択はVisitに従う。有効なRenderに参加regionのミュートレーンがあれば区間付きで報告する。
+- Node v24.19.0の型変換で29件通過。保存時にミュートの出力が [1, 2) だけ有効になる場合と、全区間でミュートのままの場合を確認した。Python、型検査と音響検証は未実施。
+- 次は正式リリース条件をプロファイルごとの実装・検証実績と照合し、旧版への変換と互換性確認の残作業を進める。
+
+## 2026-11-27 — M5のVisit区間診断と未解決計画
+
+- 固定5.4.0 COMPLETE_MANUAL §9.1 AUDIO-PLAY-01 に沿って、両SDKの試作版に Render ID、Edit Plan ID、元Score Tick、失敗したVisit相対の半開区間を含む例外を追加した。未選択Compに保存された未解決計画の出力を保持し、Visitで選択される時点に再生条件を判定する。
+- Node v24.19.0の型変換で29件通過。置換出力と原音が重複する区間 [1, 2) と、同じ区間で未解決計画の出力が選択されるケースを確認した。Python、型検査と音響検証は未実施。
+- 次は参加regionのmute automationがあるVisitについて、AUDIO-PLAY-01が禁止する有効化と、検査可能な非選択区間を扱う。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のPerformance Visit区間検査
+
+- 固定5.4.0 COMPLETE_MANUAL §9.1 AUDIO-PLAY-01 に沿い、両SDKの6.0試作OSTFPに有限Visitの保存Render選択検査を追加した。Visitの区間境界と参加regionの開始・終了で分割する。参加regionのmute automationを含むケースは未対応とし、比較数と検査区間数に上限を適用する。
+- Node v24.19.0の型変換で29件通過。Visit開始時には成立し、後続のComp出力開始時に原本が重複するケースと、区間上限の拒否を確認した。Python、型検査、音響検証は未実施。
+- 次は失敗したVisit相対区間とRender IDを診断に付け、未解決計画がVisit切替で有効にならないか検査する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の5.4 Audio Model Validator
+
+- 固定5.4.0 COMPLETE_MANUAL §4・§9に基づき、両SDKに ostfp-5.4-audio-model の検査範囲を追加した。Renderの必須依存元と追加ピンを照合し、試作で扱えないdeltaの配置を未対応として報告する。
+- Node v24.19.0 の型変換で29件が通過した。正しい5.4 Render、追加入力、素材・Scoreの古いピン、対応範囲外のdelta配置を検査した。Python、型検査、完全なスキーマ適合性と音響検証は未実施。
+- 次は有限のPerformance Visit内で保存Renderの選択が変わる境界を扱う。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のRender証拠の複数段階照合
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01と試作の保存Render再発行契約に沿い、両SDKに履歴を段階的に照合するAPIを追加した。個別ZIPの上限に加え、段数、履歴ZIPの合計バイト数、展開量の合計に上限を適用する。各段階で既存の証拠検査を再利用し、直前の履歴を一度だけ開く。5.4到達、由来リンクのない記録への到達、照合の中断を区別する。
+- TypeScriptでScore編集2回と5.4移行の3段階を照合し、段数・ZIP合計・展開量合計の制限と、途中の改変で開いた段階の診断を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音響検証は未実施。
+- 次は同じ意味検査を5.4のAudio Model Validatorで利用できるようにし、固定版の仕様と試作固有の制限を区別して診断する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のScoreメタデータ編集後のRender証拠照合
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01と試作のRender再発行契約に沿い、両SDKに個別照合APIと一括Validatorを追加した。編集前の試作OSTFPを独立した上限内で開き、Writerと同じ処理で許可されたScoreの1フィールドとProductionを再構成する。完全バイト識別子、Production素材束縛、保持した履歴を比較する。Validatorは対象文書とJSON Pointerを返す。
+- TypeScriptでタイトル・副題の正常な照合、履歴上限の超過、Scoreの第二フィールドの変更、旧Render IDのすり替えを確認した。Node v24.19.0の型変換で29件が通過した。Pythonの実行、型検査、スキーマ適合性と音響検証は未実施。
+- 次は複数のScore編集と5.4からの移行を含むRenderの証拠を、全体上限付きでたどり、どの段階で検査を打ち切ったかを報告する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のScoreメタデータ編集と保存Render再発行
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01と試作の履歴契約に沿い、両SDKの試作Scoreタイトル・副題編集に明示的なRender再発行を追加した。編集前の試作OSTFP全体を新しい履歴メンバーに保持し、既存の5.4移行履歴を維持する。保存Renderがready計画に属し、他のRender拡張の確認を要しない場合、新IDとScore pin、`stored-output-only`、編集前記録への参照を設定する。旧参照と元素材のバイトは保持し、出力ZIPを再検査する。
+- 両SDKに試作版の履歴スナップショットを独立した上限で開くAPIを追加した。TypeScriptで既存の5.4移行証拠を持つパッケージの題名編集、履歴のない試作パッケージの副題編集、新旧のScore pin、元ZIPと素材の一致、履歴の上限超過を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音響検証は未実施。
+- 次は `org.ostf.render-score-edit` の証拠を検証するAPIとValidator診断を追加し、Scoreの許可された1フィールド、Production、素材、編集前Renderとの対応を検査する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のAudio Model付きOSTFPのメタデータ編集
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01と試作の証拠・履歴契約に沿い、両SDKの試作Score編集で、保存Renderを持たないAudio Modelを保持しながらタイトル・副題と参照SHA-256を更新する。副題は追加、置換、削除を明示できる。素材、Audio Modelのトークン、元ZIPと履歴を維持して再読取する。保存Renderのある場合はScore編集を確認対象とし、別経路でManifest題名を変更できる。証拠文書がない場合は空のID指定を受け付ける。
+- TypeScriptで、Audio Model付きScoreの題名と副題の追加・空文字への置換・削除、Production・素材・履歴の保持、証拠の再発行を確認した。保存Render付きのManifest題名を変えた後も移行証拠の照合が通り、Score編集は拒否された。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性と音響検証は未実施。
+- 次は保存Render付きのScoreメタデータ変更について、現行の試作OSTFPを履歴に保持し、再発行先を明示した場合に限定して対応範囲を設計・実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の解析・編集計画の置換系譜
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §2 AUDIO-ID-02とAudio Model 1.0.0のAnalysis・EditPlanに沿い、両SDKで `supersedesAnalysisIds` と `supersedesPlanIds` の対象、重複、循環を照合する。前任記録が無効なら、後続の計画や保存Renderを保留して元の診断を返す。旧スナップショットの参照は履歴の連続性を表し、新計画の音声素材pinを自動で増やさない。試作スキーマは既存の5.4構造を継承済み。
+- TypeScriptで解析・計画それぞれの循環、欠落した前任、循環の子孫、独立したRenderの古いScore pin、5.4からの正常な系譜の保持移行を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性は未実施。
+- 次はAudio Modelを含む試作OSTFPの明示的なScoreメタデータ編集を検討し、保存Render・履歴証拠・Productionのpinを維持できる範囲を実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のAudio Model Object関連と系譜
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §2 AUDIO-ID-01・AUDIO-ID-02と§5、Audio Model 1.0.0のObject・共通EntityRefに沿い、両SDKの試作読取・移行で `relatedEntities`、`parentObjectIds`、`supersedesObjectIds` を扱う。型付き参照を同じScoreとProductionの組で解決し、Audio操作IDは所有計画を照合する。親・置換関係を合わせた循環を検査し、無効な祖先の診断を依存する保存Renderに伝える。試作スキーマの3フィールド制限を撤廃した。
+- TypeScriptでCore Note、Production素材、計画内で同じIDを持つ操作の参照、5.4からの移行、所有計画の不一致、親・置換の混在する循環と祖先欠落を確認した。Node v24.19.0の型変換で29件が通過し、試作スキーマ17件を生成した。Python、型検査、スキーマ適合性は未実施。
+- 次は解析・編集計画の置換系譜と循環を検査し、Render検査で依存する前任記録の状態を報告する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の保留Renderと原因の報告
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §3 AUDIO-SRC-01、§9 AUDIO-RENDER-01に沿い、両SDKのValidator結果に保留RenderのID、Production内の位置、原因診断を追加した。欠落した親ソースを参照する配列要素は個別の位置で報告し、循環とその子孫はソース系譜の診断を共有する。既知の依存エラーを伝播させ、Render自体の検査で見つかったエラーは通常の診断として返す。
+- TypeScriptで無効なソースとその子、Object、Representation、循環とその子、欠落した親のケースを確認した。5件の保留Renderが原因診断を指し、独立したRenderの古いScore pinは通常の診断に残った。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音声処理は未実施。
+- 次は試作読取と移行で未対応のAudio Model Objectの型付き関連、親・置換関係を扱い、保留Renderの依存追跡に接続する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の保存Render依存単位の検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §3–4、§8–9 AUDIO-RENDER-01に沿い、両SDKの試作Validatorで無効なソース系譜、解析、Object、Representation、計画をID単位で追跡する。原因の診断を保持し、既に無効と判明した依存から派生する参照欠落の重複報告を抑える。別の計画に属する保存Renderの検査は継続する。通常の読取は最初のエラーで停止する。
+- TypeScriptで、素材識別子の不一致、Objectと波形の範囲超過を報告し、影響を受ける3件の保存Renderを保留しながら独立したRenderの古いScore pinを検出した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性は未実施。
+- 次はValidator結果に保留したRenderのIDと最初の無効依存を記録し、元の診断にたどれるようにする。Audio Modelの検査全域と正式リリース準備は継続中。
+
+## 2026-11-27 — M5のAudio Model独立診断
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §4の解析プロキシ、§7 AUDIO-DEC-01、§8 AUDIO-EDIT-01・AUDIO-WARP-01に沿い、両SDKでプロキシ変換、分解の再構成証拠、編集操作の参照・アンカーに位置を付けた。Validatorはプロキシごと、分解ごと、操作ごとの独立した検査を継続する。無効なプロキシや編集操作を含む場合は依存する保存Renderの検査に進まない。通常の読取は従来どおり最初のエラーで停止する。
+- TypeScriptで同じOSTFPのプロキシ行列、分解の比較フレーム数、ゲイン操作の3件をまとめて報告し、後続のRender診断を抑止することを確認した。ワープの出力アンカーにも診断位置を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音声処理は未実施。
+- 次はエラーのあるソース・Object・Representationを依存単位で扱い、有効な枝の保存Render検査を続けられるようにする。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のネイティブAudio Model診断
+
+- 固定5.4.0のAudio Model 1.0.0、`docs/COMPLETE_MANUAL.md` §3の素材・フレーム範囲および§9 AUDIO-RENDER-01・AUDIO-PLAY-01に沿い、両SDKの試作OSTFPのAudio Model検査にProductionメンバーのパスとJSON Pointerを付けた。素材束縛とSHA-256、ソース範囲、保存RenderのScore pin・素材pin・選択にフィールド位置を付け、その他のAudio Model診断は親オブジェクトを指す。Validatorはネイティブ読取と検査を共有し、最初に検出したAudio Modelのエラーを返す。
+- TypeScriptで素材束縛の欠落、SHA-256不一致、波形範囲の超過、古いRenderのScore pin、deltaの保存選択違反の位置を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音声処理は未実施。
+- 次は解析プロキシ・分解・非破壊編集操作の診断位置を細分化し、独立した複数の問題を報告できる範囲を広げる。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の保存Render移行Validator
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01と `spec/6.0/NATIVE_MIGRATION_DRAFT.md` の証拠契約に沿い、両SDKのValidatorに保存Render移行の一括照合を追加した。明示された履歴参照を列挙し、元OSTFPは別の上限で一度だけ読み、Score・Productionと素材束縛を照合する。診断には文書パスとJSON Pointerを載せる。例えば履歴を取り違えたRenderはその参照フィールド、履歴の上限超過はManifestの履歴エントリーを指す。
+- TypeScriptで正常な照合、参照先の取り違え、履歴上限、Productionの変更、素材束縛の欠落を検証した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音響検証は未実施。
+- 次はネイティブOSTFPのAudio Model本体の検査に文書パスとJSON Pointerを加え、移行証拠以外の素材不一致や範囲違反もValidatorで追跡できるようにする。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の保存Render移行証拠の照合
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01と試作の履歴・Render拡張規則に沿い、両SDKに移行証拠の検査を追加した。指定上限で元OSTFPを開き、元から再構成したScore・Productionを現行文書の完全バイト識別子と照合する。検査済みのProduction素材束縛を元と照合し、元Render ID、履歴と出力の識別子を返す。移行処理と再構成で同じトークン編集を使い、拡張のJSON表記を両SDKでそろえた。
+- TypeScriptで正常な照合、履歴上限、履歴IDの取り違え、Manifestを更新したProduction変更の拒否を確認した。Node v24.19.0の型変換で29件が通過した。Python、言語間での照合、型検査、スキーマ適合性、音響検証は未実施。
+- 次は保存Renderの検査結果をValidatorに統合し、元文書、現行Score、依存素材の診断に文書パスとJSON Pointerを付ける。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の保存Renderの明示的な移行
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01、Audio Model 1.0.0のRender・Extensionsと試作の履歴規則に沿い、両SDKに明示指定での保存Render再発行を追加した。元のScore pin、計画、素材、リージョンを試作検査で照合し、対応範囲のready計画に限る。移行先は新IDとScore pin、`stored-output-only` を持ち、`org.ostf.render-migration` に元履歴、Productionパス、Render ID、Score pinを記録する。元の完全ZIPと音声素材は維持し、SDKは新しい音声を生成しない。既存Render拡張や未解決計画は確認対象とする。
+- TypeScriptで明示指定、ID衝突回避、元ZIPを開いての証拠照合、音声バイト一致、古いpinの拒否を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性と音響再検証は未実施。
+- 次は履歴参照を第三者が検証できるSDK経路を追加する。参照元と移行先の記録および素材を照合し、改変や履歴の取り違えを区別する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5のAudio Model移行とVisitのComp切替
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01、Audio Model 1.0.0、`spec/6.0/NATIVE_MIGRATION_DRAFT.md` の履歴規則に従い、両SDKの自動移行に保存RenderのないAudio Modelを追加した。移行前に元の素材束縛・Audio Modelを試作読取規則で検査し、移行後も同じ規則で開く。Audio ModelのJSONトークン、素材、元OSTFPの完全バイトを維持する。独立したScore SHA-256を持つRenderは確認対象のままとした。
+- TypeScriptで分解と非線形処理素材の移行、元OSTFPと音声の完全バイト一致、Render付きの移行保留を確認した。VisitのComp指定で置換が有効になり、別チャンネルの元リージョンが残る場合も拒否した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性は未実施。
+- 次は保存Render付き移行について、旧Scoreに束縛された証拠を履歴から参照したまま、移行先の新しいRender記録を明示的に発行する条件を扱う。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の差分Renderと再生位置の検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9.1 AUDIO-PLAY-01、Audio Model 1.0.0のRenderとProduction Session 0.7.0のaudioRegionに沿い、両SDKでdeltaの元・出力リージョンをチャンネル・開始Tick・長さで一対一に対応付ける。native配置、範囲・サンプルレート・チャンネル数、出力の0 dB・フェードなしを照合し、差分出力が選択される場合は元も選択する。宣言されたグリッドを検査し、信号の位相は実測しない。
+- 通常の再生位置とPerformance Plan Visitの指定位置で、同じProduction選択を使ってdeltaとreplacementの参加リージョンを検査する。TypeScriptで両経路のdelta受理と、元のミュート、ゲイン、配置不一致の拒否を確認した。Node v24.19.0の型変換で29件が通過した。Python、型検査、スキーマ適合性、音声加算、Visit全域の検証は未実施。
+- 次はVisitのComp切替で差分・置換の依存が崩れる負例を追加し、Audio Modelを含む5.4からの移行で元のRender証拠を保持する方針を実装する。正式リリース準備は継続中。
+
+## 2026-11-27 — M5の不透明表現、未解決計画と保存時の再生選択
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §6 AUDIO-REP-01、§8、§9 AUDIO-PLAY-01 とAudio Model 1.0.0のRepresentation・EditPlan・Renderを参照した。両SDKと試作スキーマでopaque素材、エンジン情報、未解決計画を保持する。未解決リストにある欠落対象は元のIDを保持する。既知の素材pinは照合し、未解決計画の保存Renderはコン管理やミュート自動化による起動を避けるため、ミュートされた通常リージョンを出力に要求する。
+- 既存のProductionの保存選択を使い、置換出力を選んだ状態で元リージョンが同時に選ばれる場合や、対象にミュート自動化がある場合を拒否する。Visit単位の再生可否、delta、実際の再生・音声演算は今後の対象。
+- TypeScriptでopaque素材の完全バイト保持、置換と元音声の同時選択の拒否、未解決計画の保存Renderの非アクティブ時の受理とアクティブ時の拒否を確認した。Node v24.19.0の型変換で29件が通過し、試作スキーマ17件を生成した。Python、型検査、スキーマ適合性は未実施。
+- 次は保存されたdeltaレンダーの区間・チャンネル・サンプルグリッドと、Performance Plan Visitにおける選択を検査する。Audio Model付き5.4の自動移行と正式リリース準備は未完了。
+
+## 2026-11-27 — M5のエンジン操作と能力宣言の検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §8–10、`schema/ostf-audio-model-1.0.schema.json` のEngine・Operation・ProcessorDeclarationと共通スキーマのCapabilityRequirementに沿い、両SDKでエンジン操作、機能・版・操作・素材ドメイン、設定とパラメーターのManifest束縛を検査する。操作の両素材を保存Renderの `dataInputs` に含める。試作リーダーでは読み取り要件に対応する機能版を照合し、未知のread要件はpreserve指定時に保存する。render要件やプロセッサの自己申告から実行可否は推定しない。
+- TypeScriptで独自render要件付き計画を読み込み、素材の欠落、Renderのpin欠落、未知のread要件のreject、素材ドメインの重複を拒否し、preserve指定を受理した。Node v24.19.0の型変換で29件が通過し、試作スキーマ17件を生成した。Python、型検査、スキーマ適合性、エンジン実行、代替再生は未実施。
+- 次はopaque Representationと未解決EditPlanを保存し、選択できる保存Renderと再生条件の検査を進める。Audio Model付き5.4の自動移行、正式リリース準備は未完了。
+
+## 2026-11-27 — M5の音源分解と再構成証拠の検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §7 AUDIO-DEC-01 と `schema/ostf-audio-model-1.0.schema.json` のDecomposition・Component・ReconstructionEvidenceに沿い、両SDKで解析と仮説、構成波形の対象とサンプルレート、選択チャンネルに対応する行列、残差の一意性、比較フレーム数、非線形処理素材のManifest束縛を検査する。試作スキーマで分解を許容した。
+- TypeScriptの試作OSTFPで未選択の仮説に属する分解と線形・非線形の記録を読み込み、複数残差、行列の寸法不一致、比較フレーム数の不一致、非線形処理素材の欠落を拒否した。Node v24.19.0の型変換で既存2ファイル29件が通過し、試作スキーマ17件を生成した。Python、型検査、スキーマ適合性、PCMによる再構成の実測は未実施。
+- 次はエンジン操作と必須処理能力の宣言、保存レンダーの追加依存を扱う。5.4のAudio Model自動移行と正式リリース準備は未完了。
+
+## 2026-11-27 — M5の曲線・STFTマスクと編集操作の参照検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §6.1 AUDIO-CURVE-01、§6.2、§8 AUDIO-EDIT-01、§9 と `schema/ostf-audio-model-1.0.schema.json` のCurve・Stft・Representationに沿い、両SDKで曲線の単位と元フレーム、STFTの変換次元、マスクの実バイト長と値域、窓素材を検査する。pitch-curve、gain-curve、spectral-maskの対象と単位・範囲を照合し、保存Renderにマスクと窓素材のpinを求める。
+- TypeScriptの試作OSTFPで曲線の終端nullとマスクの読取、単位不一致、空の無パディング変換、1を超える係数、Renderの素材pin欠落の拒否を確認した。Node v24.19.0の型変換で既存2ファイル29件が通過し、試作スキーマ17件を生成した。Pythonの実行、型検査、スキーマ適合性、音声処理は未実施。
+- 次はDecompositionの残差、素材、チャンネル行列、再構成の証拠を照合する。エンジン操作、分解の信号検証、5.4のAudio Model自動移行、正式リリース準備は残る。
+
+## 2026-11-27 — M5の非破壊編集計画の操作検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §8 AUDIO-EDIT-01、AUDIO-WARP-01、§9 と `schema/ostf-audio-model-1.0.schema.json` のOperation・WarpAnchorに沿い、両SDKと試作スキーマでgain、pitch-shift、formant-shift、reverse、time-warp、replaceの宣言を扱う。計画内ID、対象と仮説、元フレーム座標、単調な時刻アンカー、置換波形のサンプルレート、保存Renderの入力pinを照合する。
+- TypeScriptの試作OSTFPでgain・time-warp・replaceを含む計画を読み込み、置換素材のpin欠落、仮説の未指定、同じ対象へのreverseとtime-warpの併用、単調性違反を拒否した。Node v24.19.0の型変換で既存2ファイル29件が通過し、試作スキーマ17件を生成した。Pythonの実行、型検査、スキーマ適合性は未実施。
+- 次は波形以外のRepresentationと、pitch-curve、gain-curve、spectral-maskの単位・座標・依存を扱う。操作の実行、再生選択の検査、5.4のAudio Model自動移行、正式リリース準備は未完了。
+
+## 2026-11-27 — M5の解析プロキシと保存Renderの依存検査
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §4、§9 と `schema/ostf-audio-model-1.0.schema.json` のAnalysisProxyに沿い、両SDKで素材の系譜、既約有理数、フレーム位置、チャンネル行列を検査する。試作の判定は変換元が直接の親で、最後のプロキシフレームの写像が変換元の半開区間内にある場合を扱う。両素材を保存Renderの入力pinに含める。スキーマから `proxyMaps` の空配列制約を外した。
+- TypeScriptの `bytes.test.mjs` 21件がNode v24.19.0の型変換で通過した。正の半フレーム差の宣言を受理し、元音声の終端に達する変換、非既約分数、行列不整合、入力pinの欠落を拒否した。試作スキーマ17件を生成した。Pythonの実行、型検査、スキーマ適合性、信号の変換結果の確認は未実施。
+- 次は固定5.4.0のOperation定義を参照し、最初の非破壊編集操作を試作読取経路に追加する。編集処理の実行、5.4のAudio Model自動移行、正式リリース準備は未完了。
+
+## 2026-11-27 — M5の保存Renderとエンジン設定の束縛
+
+- 固定5.4.0の `docs/COMPLETE_MANUAL.md` §9 AUDIO-RENDER-01 と `schema/ostf-audio-model-1.0.schema.json` の Engine・DataBinding に沿い、両SDKで解析・レンダーの設定素材のManifest束縛と、宣言された設定SHA-256を検査する。計画が参照する解析とレンダー自身の設定素材を `dataInputs` に要求し、試作スキーマで設定素材を許容した。
+- 5.4.0の `examples/05-dsp-fallback.ostfp` のWAVを基に、別のWAV、入出力リージョン、設定JSONを持つ試作OSTFPを組み立てた。TypeScriptで保存Renderの受理、出力バイトの復元、入力や設定のpin欠落と古い設定SHA-256の拒否を確認した。Node v24.19.0の型変換で `bytes.test.mjs` 21件が通過し、試作スキーマ17件を生成した。型検査、Python、スキーマ適合性の実行は未実施。
+- 次は `AnalysisProxy` の変換座標と入出力依存を照合する。編集操作と再生選択の検証、5.4からのAudio Model自動移行、正式リリース準備は未完了。
+
+## 2026-11-27 — M5のAudio Model解析と保存レンダーの参照検査
+
+- 固定5.4.0の `schema/ostf-audio-model-1.0.schema.json` の Analysis、Hypothesis、EditPlan、Render と `COMPLETE_MANUAL.md` のAudio Model節に沿い、TypeScriptとPythonに解析の入力区間、仮説グループの選択、推定Objectの解析・仮説の対応検査を追加した。
+- 試作スキーマと両SDKで、操作が空のready計画に範囲を限定した。保存されたpre-channel replacement Renderには現行ScoreのSHA-256、計画・解析が使う素材のダイジェスト、別の出力素材、Productionの入力・出力リージョン参照を照合する。出力区間が保存出力の範囲内に収まることを検査する。
+- Node v24.19.0の型変換とソース直接読み込みで既存2ファイル計29件が通過した。フィクスチャで解析・計画の読み込み、二重選択の拒否、古いScoreピンの拒否を確認した。スキーマ組み立ては17件出力。TypeScriptの型検査、Pythonの実行、スキーマの適合検証、完全なRender受理経路の動作確認は未実施。
+- 次は実素材とProductionリージョンを含む保存Renderの受理・拒否の例を整え、プロキシ、構成依存、編集操作へ進む。レンダリング、再生判断、5.4のAudio Modelの自動移行、正式リリース準備は未完了。
+
+## 2026-11-27 — M5のAudio Model素材とフレーム範囲検査
+
+- Audio Model 1.0.0のSource、SourceRange、Object、Representationを参照し、両SDKで試作OSTFPの音声素材束縛、SHA-256、フレーム・チャンネル範囲、ソースの系譜、波形参照を検査する。スキーマ組み立てにAudio Modelの試作範囲を追加した。解析、編集プラン、Renderや5.4からの自動移行は未対応。
+- Node 24.19.0のソース実行で29件が通過した。固定例05の実WAVを使い、最終1フレームと元バイト、未束縛素材、異なるSHA-256、フレーム超過の拒否を確認した。17スキーマとライセンスを生成した。Python実行、TypeScript正式型検査、Ajv全面検証、音声デコードは未実施。
+- 次はAnalysis・Hypothesisと保存Renderの参照を検査する。
+
+## 2026-11-27 — M5のTime Map補間
+
+- Musical Model 1.0の線形補間契約に基づき、両SDKで単体Scoreと試作OSTFPの選択済みTime Mapを評価するAPIを追加した。アンカー範囲内で既約有理数を返し、整数丸めや外挿は行わない。音声時計の評価にはOSTFPの所有関係検査を用いる。
+- Node 24.19.0のソース実行で28件が通過した。`1/3` と `1/2` の中点 `5/12`、両境界、同じScoreの単体・パッケージ評価の一致、範囲外・古いMap・未約分入力の拒否を確認した。Python実行、TypeScript正式型検査、Ajv全面検証は未実施。
+- 次はAudio Modelの音声素材、セグメントと保存された結果の証拠を検査する。
+
+## 2026-11-27 — M5のMusical Model時間宣言検査
+
+- Musical Model 1.0のClock・TimeMap・OccurrenceおよびCommon 1.0のRationalを参照した。両SDKでPPQ、時計の所有者、音声時計の実素材宣言、有限計画のVisit、既約有理数と両軸の単調性を検査する。時間を補間・外挿しない。
+- Node 24.19.0のソース実行で28件が通過した。作例の元バイト保持、PPQ不一致、未定義Visit、逆行アンカーと未約分の拒否を確認した。Python実行、TypeScript正式型検査、Ajv全面検証と実際の時間投影は未実施。
+- 次は指定された有効なTime Mapの区間内だけで、正確な補間を行うAPIを追加する。
+
+## 2026-11-27 — M5の楽譜イベント範囲とModel Relation検査
+
+- Notation 1.0のEvent・GraceとMusical Model 1.0のRelationを参照し、両SDKで有理数の小節内範囲、装飾音アンカーの循環・順序、提案・確定Relationの型付き参照を検査する。古いRelationなどは元バイトを保持する。
+- Node 24.19.0のソース実行で28件が通過した。`11/3 + 1/3` が小節末尾に収まる例、超過、循環アンカー、存在しないTime Map参照、古いRelationのバイト保持を確認した。Python実行、TypeScript正式型検査、Ajv全面検証は未実施。
+- 次はMusical ModelのClock、Time Map、Occurrence自体の検査を進める。
+
+## 2026-11-27 — M5の型付き参照とNotationアンカー検査
+
+- Common 1.0のEntityRefとMusical Modelの解決表、Notation 1.0のAnchor、Interchangeの対応状態を参照した。両SDKでNotationのLayoutおよびInterchangeの有効な対応先を型・ID・所有者で照合し、Notationの記号・スパン・ナビゲーションのアンカーを検査する。
+- Node 24.19.0のソース実行で28件が通過した。Core NoteのClip所有者、範囲内の小節末尾と範囲外アンカー、古いマッピングのバイト保持を確認した。Python実行とTypeScript正式型検査、Ajv全面検証は未実施。
+- 次はNotationイベントそのものの有理数範囲とMusical Model Relationの参照を検証する。
+
+## 2026-11-27 — M5のNotationとInterchange参照検査
+
+- 基準版Notation・Interchange 1.0.0の構造と所有・素材保持の規則を参照し、両SDKにPartとStaff・Voice・Measure・Eventの関連、一部のCore・Model参照、Interchangeの元ファイルと保存断片のSHA-256と束縛検査を追加した。
+- Node 24.19.0のソース実行で28件が通過した。作例で楽譜の所有関係不一致、Interchange宣言ハッシュの不一致、保存素材の未束縛の拒否、正しい素材の完全バイトを確認した。Python実行、TypeScript正式型検査、Ajv全面検証は未実施。
+- 次はCoreの所有関係を使う共有EntityRef解決と、Notationアンカー・Interchangeのマッピング先の検査を進める。
+
+## 2026-11-27 — M5のMIDI時刻・歌唱参照・特殊Track検査
+
+- Core 5.4.0の `midiEvent` と歌唱イベントの定義、5.4 `SPECIAL_TRACKS.md` の宣言規則を参照した。両SDKでMIDIイベントの種類と絶対Tick、音素の所属文書、曲線・奏法のNote参照、歌詞・Vocal・Chorusの宣言参照を検査する。
+- Node 24.19.0のソース実行で27件が通過した。負のClip内MIDIオフセットと特殊Trackを含む作例の元バイト保持、Score開始前のイベント、存在しない音素・曲線参照、歌詞宣言をメンバーにしたChorusの拒否を確認した。Python実行、TypeScript正式型検査、Ajv全面検証は未実施。
+- 次はNotationとInterchangeの素材・音楽要素への束縛を検査する。
+
+## 2026-11-27 — M5のMIDI・歌詞・Voice参照検査
+
+- Core 5.4.0の `trackMidi`、`midiBus`、`lyricAlignment`、`vocalPerformance` と元マニュアルのVoice所有規則を参照した。両SDKで論理バス、歌詞文書・句・単位、VoiceとTrack、Alignment、VocalPerformanceの明示Note参照を検査する。固定トリガーを歌唱Noteとして解釈しない。
+- Node 24.19.0のソース実行で27件が通過した。関連が正しい作例の元バイト保持、未宣言バス、存在しない歌詞句、固定トリガーを対象とするAlignment、存在しないVocalPerformanceのNoteの拒否を確認した。Python実行、TypeScript正式型検査、Ajv全面検証は未実施。
+- 次はMIDIイベントの時刻、音素と曲線の対象、特殊Trackの参照を検査する。
+
+## 2026-11-27 — M5のTrack・Clip・Note検査
+
+- Core 5.4.0の `track`、`clip`、`note`、`soundSlot` を参照し、両SDKの試作読取で基本フィールド、Noteの対象の排他、Sound Slot参照、MIDI値とオフセットを検査する。Clip内の負のNote開始値は、Score絶対位置が非負なら保持する。
+- Node 24.19.0のソース実行で27件が通過した。混合Trackの固定トリガーと打楽器、負のClip内オフセットの完全バイト保持、Score開始前のNote、範囲外ピッチ、対象の二重指定、範囲外のベロシティ変化、未定義Sound Slotの拒否を確認した。Python実行とTypeScript正式型検査、Ajv全面検証は未実施。
+- 次はMIDI、ボーカル、歌詞の参照を検査する。演奏データは元バイトのまま扱う。
+
+## 2026-11-27 — M5の時間軸とProductionチャンネル検査
+
+- 原典Core 5.4.0の `timeline`、`tempo`、`meter`、`section`、Production 0.7の `channel`、`send` とTrack束縛の規則を参照した。両SDKの試作リーダーに、時刻と数値の範囲、拍グループの合計、チャンネルとsendの形状、Score Trackへの一意な参照を検査する処理を追加した。
+- Node 24.19.0のソース実行で27件が通過した。固定例03〜05を含む既存の経路と、空テンポ配列、テンポ0、異常な拍グループ、上限外ゲイン、存在しないTrack、send必須項目欠落の拒否を確認した。Python実行、TypeScript正式型検査、Ajv全面検証は未実施。
+- 次はTrack・Clip・Noteの構造検査を進め、特殊Trackと意図的なオフセットを維持する。
+
+## 2026-11-27 — M5のコンパニオン構造と試作リーダーの整合
+
+- 5.4.0のProduction 0.7、Expression 1.0、DSP 1.0の構造から、試作リーダーのルートとScore pinを照合した。両SDKで必須・許可フィールド、Productionの最低チャンネル数、Expression／DSPの文書IDを検査する。5.4専用リーダーの既存経路は従来のまま。
+- 固定例03〜05のルート項目を原典スキーマと照合した。Node 24.19.0のソース実行で27件が通過し、診断の箇所まで確認した再実行ではバイト契約19件が通過した。空チャンネル、文書ID欠落、Score pinの未知フィールドを、Manifestハッシュを更新した入力で拒否した。Python実行、TypeScript正式型検査、Ajvによる全面検証は未実施。
+- 次はProductionとCoreのネストした構造検証を固定例で確認する。Ajvを利用できる環境では既存の全面検証スクリプトも実行する。
+
+## 2026-11-27 — M5の試作スキーマと固定例の照合
+
+- Production、Expression、DSPの試作スキーマに、SDKが拒否する拡張、レポート、保存済みレンダーの条件を反映した。固定例03〜05の移行出力をDraft 2020-12で検証する `tools/check_native_draft_schemas.mjs` を追加した。
+- Node 24.19.0で16スキーマと基準版ライセンスを生成し、固定例03〜05の移行出力の版・役割・対象プロファイル条件を直接照合した。Ajv 8.17.1の一時導入はnpmレジストリへのアクセスが `EACCES` となったため、全面的なSchema検証は未実施。SDKの配布依存は変更していない。Python実行とTypeScript正式型検査も未実施。
+- 次は利用できるAjvで全面検証を実行し、並行して試作リーダーと継承スキーマの具体的な差を固定例で確認する。
+
+## 2026-11-27 — M5の試作スキーマ組み立てと継承照合
+
+- 5.4.0のCore、Manifest 1.4、Production 0.7、Expression・DSP 1.0のスキーマを基準に、固定ハッシュ入力から試作スキーマを組み立てる `tools/build_native_draft_schemas.mjs` を追加した。Core定義を丸ごと継承し、試作Manifestの役割・版制約は試作レジストリから生成する。構造とSDKの残範囲を継承表に記録した。
+- Node 24.19.0で一時ディレクトリに17スキーマと基準版ライセンスを生成し、ローカル参照先、Coreの `$defs` と必須項目、Manifestの履歴依存と役割組み合わせ数を検査した。Draft 2020-12検証器による実データの検証、Python実行、TypeScript正式型検査は未実施。
+- 次は試作入出力をDraft 2020-12検証器で照合し、構造とSDKの不一致を解消する。
+
+## 2026-11-27 — M5のScore題名編集と依存文書の更新
+
+- 両SDKでScoreの `song.title` のみを置き換え、Production、Expression、DSPの参照とManifestを更新してから証拠文書を再発行するAPIを追加した。セッションやレポート・レンダー等が再確認を要する場合は入力を拒否する。
+- Node 24.19.0のソース実行で27件が通過した。3つのコンパニオンのScore pinと依存先のProduction pin、再発行文書の参照先、元ZIPの一致、アクティブなセッションがある場合の拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は5.4からの継承表を規格・スキーマ・SDKの実装と照合し、リリースに不足する契約の実装を進める。
+
+## 2026-11-27 — M5のManifest題名編集と証拠文書の再発行
+
+- 両SDKでManifestの `title` を変更し、格納済みの各証拠文書を新IDと新しい対象Manifestで再発行するAPIを追加した。元ZIPと旧文書を別途返し、新ZIPを再検査する。Scoreや履歴、Distributed Session文書はそのまま保持する。
+- Node 24.19.0のソース実行で27件が通過した。題名と証拠IDの更新、旧文書とScore・履歴・セッションの元バイト、既存IDと不足するIDの拒否を確認した。Python実行、TypeScript正式型検査は未実施。
+- 次はScoreの限定編集で、依存するアクティブ文書のダイジェスト更新と証拠文書の再発行を組み合わせる。
+
+## 2026-11-27 — M5の生成・再現性文書のパッケージ内束縛
+
+- ZIP全体のダイジェストを含めず、自分と同系統の文書記述子を除いたManifestの値に束縛する試作文書を定義した。両SDKで生成コンテキストと `unknown` の再現性主張を格納・再検査する。SchemaとSDK APIリファレンスを追加・更新した。
+- Node 24.19.0のソース実行で27件が通過した。Distributed Sessionを含むパッケージに両文書を追加し、先に追加した文書のバイト維持、自分たちの記述子の除外、Manifest変更後の束縛不一致を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は対象を編集した際の明示的な再発行を定義し、元文書とパッケージの保持を検査する。
+
+## 2026-11-27 — M5のDistributed Sessionのパッケージ内束縛
+
+- Manifestの `distributedSession` に準備済みスナップショットを1件追加する両SDKのAPIを実装した。ZIPの再読み込みでもScore、有限計画、Visit、初期状態を検査する。既存Score、履歴、素材と他の文書の元バイトを保持する。
+- Node 24.19.0のソース実行で27件が通過した。格納後の再読込、スナップショット・Score・履歴のバイト維持、重複役割、パスの大文字小文字衝突の拒否を確認した。Python実行、TypeScript正式型検査は未実施。
+- 次は自己参照を避けてアクティブな生成・再現性の文書をパッケージに束縛する契約へ進む。
+
+## 2026-11-27 — M5のDistributed Session Visit切替
+
+- Distributed Session 0.7の `visitChanged` と位置規則を参照し、両SDKに計画上の次のVisitへの切替、同一時計と増加するUTC時刻、直前文書の完全バイト照合を追加した。イベント全体と個別の文書にバイト上限を適用する。
+- Node 24.19.0のソース実行で27件が通過した。Visit切替後の状態と選択Visit、ターゲット不一致、時計変更、逆行時刻の拒否を確認した。Python実行とTypeScript正式型検査は未実施。時計同期と実再生は未検証。
+- 次は検証済みsnapshotをパッケージ内のアクティブなDistributed Sessionとして束縛する方式を定め、元イベントは履歴に保持する。
+
+## 2026-11-27 — M5のDistributed Session開始・停止検証
+
+- Distributed Session 0.7の開始位置・即時停止・状態改訂を参照し、両SDKで有限計画内の全Visitのソース範囲と累積Tickを検査する。準備済みsnapshotからの開始・停止は、ホスト側で認証された権限担当者、元文書の完全バイト識別子、逐次改訂、開始時の時計と位置を照合する。
+- Node 24.19.0のソース実行で27件が通過した。2番目のVisitの開始位置、選択外のVisitの異常、開始・停止の順序、権限不一致を確認した。Python実行、TypeScript正式型検査、時計同期や再生の実測は未実施。
+- 次はVisit切替と時計の継続性の検査を進める。
+
+## 2026-11-27 — M5のDistributed Session試作スナップショット
+
+- 原典のDistributed Session 0.7のScore pinと初期状態を参照し、両SDKに外部スナップショットの作成・検証を追加した。正確なScore識別子、Score文書と改訂ID、有限計画の指定Visitとソース範囲を検査する。旧イベントの再束縛や再生の開始は行わない。
+- Node 24.19.0のソース実行で27件が通過した。作例で外部JSONのバイト保持、Score識別子の一致、存在しないVisitと改訂値の差し替えの拒否を確認した。Python実行、TypeScript正式型検査は未実施。
+- 次は有限計画全体の検査と、権限を要求する状態遷移の試作契約を進める。
+
+## 2026-11-27 — M5の採用サンプルとDistributed検討
+
+- `examples/sdk/draft-adoption.mjs` と `draft_adoption_replay.py`、実行手順を追加した。TypeScriptで作成する同一SQLiteと完全バイトの入力をPythonから再利用する。
+- Node 24.19.0のソース実行で、作例パッケージの生成、候補採用、同じIDによる再送、現在ZIPと候補ZIPの一致を確認した。ローカルでPythonランタイムを確認できず、PythonとSQLiteの言語間検証は未実施。TypeScriptの正式型検査も未実施。
+- Distributed Session 0.7のsnapshot・eventのScore識別子と状態改訂を調査した。元イベントの履歴保持と新セッションの明示的作成を試作規格案に記載した。次は新規snapshotの検証契約を実装する。
+
+## 2026-11-27 — M5の試作候補採用
+
+- 両SDKで差分検証済みの候補を明示的に採用するAPIを追加した。既存の条件付きチェックポイントストアに完全ZIPと採用記録を同時保存する。元ZIPの識別子とストア改訂を照合し、同一採用IDの再送を元・候補・結果の識別子で照合する。
+- Node 24.19.0のソース実行で27件が通過した。SQLiteで確認応答喪失後の読取照合、再接続後の再送、古い元ZIPと同一IDの異なる結果の拒否、候補ZIPの完全バイトを確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は採用ワークフローのサンプルとチェックポイントの互換性確認を整備し、残りのネイティブプロファイル移行へ進む。
+
+## 2026-11-27 — M5の生成候補パッケージ差分検証
+
+- 両SDKにNote差分、Manifestの許容変更、コンパニオンのScore／Production pinとそれ以外のバイト、素材や履歴などのメンバー同一性を検査するAPIを追加した。採用時の現在ZIPの識別子照合と原子的切替の条件を試作仕様に記載した。
+- Node 24.19.0のソース実行で27件が通過した。許容するNote変更とProduction pin更新、無関係なManifestタイトルの変更とProduction本文の変更を検査した。Python実行とTypeScript正式型検査は未実施。採用操作は未実装。
+- 次は、元ZIP識別子を比較して候補へ切り替える永続ストア契約と再送時の振る舞いを実装する。
+
+## 2026-11-27 — M5の生成候補Note差分検証
+
+- Core 5.4.0のNote構造を参照し、TypeScriptとPythonで試作結果に束縛されたScoreのNote差分を検査する。前後のTrackとClipの構造を照合し、単純なNote変更の前後を要求範囲とClip範囲で検査する。検証時に開いた前後のZIPを差分検査に再利用する。
+- Node 24.19.0のソース実行で27件が通過した。同じNoteのピッチ変更が `[0,480)` で拒否され、終点が一致する `[0,560)` で更新1件として検出されることを確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はScore以外のパッケージ差分と依存文書の再束縛を検査し、採用の前提条件を定義する。
+
+## 2026-11-27 — M5の試作生成結果束縛
+
+- 5.4 Generative Music 1.1.0の候補の元・出力コンテキストを基に、試作結果文書とスキーマを追加した。両SDKで要求、元と出力のコンテキスト、対象ZIPを照合し、結果文書を作成・検証する。採用前のNote差分検査について、Score Tick区間と変更前後の範囲を規定した。
+- Node 24.19.0のソース実行で27件が通過した。結果文書の往復と、要求の再シリアライズ、元と出力の混同、同一ZIPの拒否を確認した。Python実行とTypeScript正式型検査は未実施。Score差分検査と採用は未実装。
+- 次は両SDKにNote差分の範囲検証を追加する。
+
+## 2026-11-27 — M5の試作生成要求と書き込み範囲
+
+- 5.4 Generative Music 1.1.0の要求の `baseContextId` と半開Tick範囲を参照し、ローカル試作生成要求のSchemaを追加した。両SDKでコンテキストの完全バイト、実ScoreのPPQ、既存Track 1件、指定Tick範囲を束縛して要求を作成・検証する。
+- Node 24.19.0のソース実行で27件が通過した。要求の往復、コンテキストJSONの再シリアライズ、PPQの差し替え、存在しないTrack、Tick上限超過の拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は検証済み要求の完全バイトと別の出力コンテキストを束縛する結果文書を実装し、採用前にScore差分を検証する契約を定める。
+
+## 2026-11-27 — M5の外部証拠束縛検証
+
+- TypeScriptとPythonで、上限付きの外部試作文書を受領し、対象ZIP、Scoreと任意の履歴識別子を再計算して照合するAPIを追加した。受領時のJSONバイトを保持する。5.4 Generative Music 1.1.0の `baseContextId`、書き込み範囲、候補の出力コンテキストを基に、要求と結果の試作規格案を追記した。
+- Node 24.19.0のソース実行で27件が通過した。固定例10を履歴に持つ試作ZIPを使い、正常な受領バイトの保持、ZIP・Score・履歴の誤った識別子、未許可の主張値、文書上限超過の拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は検証済みコンテキストを使う試作生成要求を両SDKで作成・検証し、書き込み可能範囲と結果識別子の契約を具体化する。
+
+## 2026-11-27 — M5の新状態に対する生成・再現性束縛
+
+- 外部試作文書 `OSTF-Draft-Evidence` `0.1.0-draft.1` の部分契約とJSON Schemaを追加した。両SDKでパッケージとScoreの完全バイト識別子を算出し、生成コンテキストまたは再現性の主張を作る。任意の履歴参照は独立した識別子で残し、再現性の初期値は `unknown` とする。
+- Node 24.19.0のソース実行で27件が通過した。固定例10を履歴に含む試作ZIPで現在と履歴の識別子、Scoreの識別子、主張の初期値、存在しない履歴IDの拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は外部から受け取った束縛を実バイトに照合する検証器を両SDKに実装し、アクティブな要求と結果の契約を具体化する。
+
+## 2026-11-27 — M5の生成・再現性の履歴証拠
+
+- 5.4.0のGenerative Music 1.1.0、Reproducibility 1.0.0と固定例09・10・12を確認した。元コンテキストと元の主張を履歴に維持し、新状態に対する要求・証拠には再発行が必要と規定した。両SDKに専用阻害診断と履歴プロジェクトの明示的な読取APIを追加した。
+- Node 24.19.0のソース実行で27件が通過した。固定例10を履歴から開き、元Scoreのpinとアーカイブ識別子を照合した。独立したZIP上限と存在しない履歴IDの拒否、固定例09・10・12の再発行診断を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は新状態に対するコンテキストと主張を作成する試作プロファイルの構造と入力契約を定める。
+
+## 2026-11-27 — M5のExpression作例レポート移行
+
+- Expression 1.0.0の `Report` スキーマと `docs/MUSICAL_EXPRESSION.md` 第9節を参照し、証拠素材を参照しない作例レポートの移行条件を規定した。両SDKでInterpretation・Mapping・Laneの対応を検査し、ReportバイトとScoreの音楽データを維持する。拡張、実装レポート、証拠素材付きレポートは別途対応する。
+- Node 24.19.0のソース実行で27件が通過した。固定例03の作例レポートとScoreを移行前後で照合し、存在しないMappingを参照する例の阻害診断を確認した。Pythonの対応例は追加したが実行は未実施。TypeScript正式型検査とExpressionの実行は未実施。
+- 次はReproducibilityとGenerative Musicの固定例を調査し、新状態に対する束縛と元状態の証拠保持の移行条件を定める。
+
+## 2026-11-27 — M5のDSP固定例と保存済み音声
+
+- Portable DSP 1.0.0の `RenderAlternative` と固定例04・05を参照し、両SDKで任意の作例文書を完全バイト保持する経路を追加した。DSPの試作移行では、束縛と関連IDが検査済みの `unassessed`／`authored-fixture` の音声関連付けを維持する。
+- Node 24.19.0のソース実行で26件が通過した。固定例04・05を変換して再読込し、追加文書、元ZIP、保存済み選択と束縛された音声バイトを照合した。Python実行、TypeScript正式型検査、音響評価は未実施。
+- 次は固定例03のExpressionレポートと拡張の移行条件を定義し、対象範囲を広げる。
+
+## 2026-11-27 — M5のExpressionとPortable DSP移行
+
+- 原典のExpression・Portable DSP 1.0.0スキーマの `score` と `productionSha256` を継承し、両SDKに試作1.1.0-draft.1の読取と変換を実装した。Manifestで依存文書が先に並んでも、Productionの実バイトを先に確定してから依存文書を書き換える。
+- Node 24.19.0のソース実行で25件が通過した。作例で両コンパニオンから移行後のScoreとProductionへのpinを照合した。基準例03はExpressionの要確認項目、04は追加文書、05はDSPの要確認項目と追加文書が移行を阻害することを実測した。Python実行、TypeScript正式型検査、実音の比較は未実施。
+- 次は認識済み追加文書と保存済みレンダーの移行条件を決め、固定例の阻害要因を解消する。
+
+## 2026-11-27 — M5のProduction移行
+
+- Production 0.7.0の原典スキーマを参照し、試作版 `0.8.0-draft.1` を定義した。両SDKでScoreの版とSHA-256、Productionの版、ManifestのProduction記述子を更新し、出力を再検査する。audioModel、ホスト拡張、Portable DSP参照を持つProductionは引き続き移行対象外。
+- Node 24.19.0のソース実行で25件が通過した。Productionのみの作例で新しいScore pin、Manifestのダイジェストおよび元ZIPを照合し、ホスト拡張の阻害診断を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はExpressionとPortable DSPの版とProductionへの参照を実装し、固定例で確認する。
+
+## 2026-11-27 — M5の単体Core移行とコンパニオン設計
+
+- 両SDKに単体Core試作第1版の読取と変換を追加した。Core 5.4.0のSong参照が解決でき、素材宣言がない場合に版トークンを更新する。元のバイト列も別に保持する。
+- 5.4.0の `schema/ostf-production-session-0.7.schema.json`、`schema/ostf-musical-expression-1.0.schema.json`、`schema/ostf-portable-dsp-1.0.schema.json` のpinを確認し、Score、Production、依存コンパニオン、Manifestのダイジェスト更新順を移行契約案に記載した。
+- Node 24.19.0の `--experimental-transform-types` とソース解決フックで両TypeScriptテストファイルの25件が通過した。単体Scoreの完全バイト保持、変換後の再読み込み、旧版および未解決素材の拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はProductionの試作プロファイルを定義し、固定例に基づいて両SDKでScore pinの移行を実装する。
+
+## 2026-11-27 — M5の試作OSTFP移行書き出し
+
+- 5.4.0のCore／Manifest 1.4.0を、試作第1版のネイティブパッケージに変換するAPIを両SDKの変換モジュールに追加した。コンパニオンがない場合にScoreの参照を確認し、版と必要な束縛だけを更新する。元ZIPを完全バイトで履歴に保存し、書き出したZIPを再検査してから返す。
+- Node 24.19.0の `--experimental-transform-types` とソース解決フックで両TypeScriptテストファイルの25件が通過した。エスケープされた版トークン以外のScoreバイト、元ZIP、出力識別子の一致と、出力上限超過・必須素材欠落の拒否を確認した。Pythonの対応例を追加した。Python実行とTypeScript正式型検査は未実施。
+- 次は単体Coreの試作読み込みと移行を両SDKに追加し、アクティブなコンパニオンの版とpinの移行規則に進む。
+
+## 2026-11-27 — M5のネイティブ試作OSTFP読み込み
+
+- Manifest `2.0.0-draft.1` とCore `6.0.0-draft.1` の組み合わせについて、両SDKの専用読み込みAPIに、継承したZIPの上限検査、Scoreと素材の束縛、履歴検査と完全バイト保持を接続した。5.4.0用の既存読み込みAPIは従来版を要求する。ドラフト第1版は `documents` を空配列に限定する。
+- Node 24.19.0の `--experimental-transform-types` とソース解決フックで両TypeScriptテストファイルの25件が通過した。固定例10を履歴に含む試作ZIPを開き、外側のZIP、Score、履歴が元バイトに一致することと履歴未宣言時の拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はスコアの必要箇所だけを変更し、元ZIPを履歴として格納する前処理付き書き出しを両SDKに実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M5の履歴Manifest検証
+
+- 5.4.0のManifest 1.4および既存ZIPパス規則を土台に、6.0試作第1版の履歴検証を `sdk/typescript/src/native-history.ts` と `sdk/python/src/ostf_sdk/_native_history.py` に追加した。履歴ID、予約名とアクティブパスの衝突、ダイジェスト・長さ、`migration.sourceHistoryId` が指す種別を検査する。ZIPとアクティブメンバーの事前検査は呼び出し側の責務とした。
+- Node 24.19.0の `--experimental-transform-types` とソース解決フックで両TypeScriptテストファイルを実行し、25件が通過した。固定例10の元ZIPを使い、正しい履歴、パス衝突、重複ID、参照先の欠落と種別違い、メンバーの欠落、SHA-256不一致を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は両SDKでネイティブ試作パッケージの読み込みに履歴検証を接続し、アクティブメンバーの検査とバイト完全保持を揃える。正式リリース準備は未完了。
+
+## 2026-11-27 — M5の試作移行判定と履歴バイト照合
+
+- `spec/6.0/NATIVE_MIGRATION_DRAFT.md` の第1版に従い、TypeScriptの `sdk/typescript/src/conversion.ts`、Pythonの `sdk/python/src/ostf_sdk/_conversion.py` にManifest 1.4.0／Core 5.4.0の試作移行判定と単一履歴メンバーのSHA-256・長さの照合を追加した。旧版、元パッケージの検査が完了しない場合、未解決の依存、すべての追加文書宣言を阻害要因として報告する。
+- Node 24.19.0の `--experimental-transform-types` とソース解決フックで `sdk/typescript/tests/bytes.test.mjs` を実行し、16件が通過した。固定例10の履歴識別子とコンパニオンの対象外判定もソース上で照合した。Python実行とTypeScript正式型検査は未実施。
+- 次は履歴IDの一意性、アクティブメンバーと履歴のパス衝突、`migration.sourceHistoryId` の参照先と種別を両SDKで検査する。ネイティブ書き出しと正式リリース準備は未完了。
+
+## 2026-11-27 — M5のネイティブ移行契約案
+
+- 試作用ScoreとManifestの版、履歴領域の構造、プロファイルのアクティブ経路、pinの更新と元バイト保持の規則を策定案にした。機械可読の版一覧と履歴フィールド用の部分スキーマを追加した。
+- 固定例10の完全ZIP識別子を照合例に使用した。正式なネイティブスキーマ、変換器、両SDKの履歴検証、Python実行とTypeScript正式型検査は未実施。
+- 次は両SDKで試作移行の判定と履歴メンバーの検証を実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M5の単体Core移行前検査
+
+- 両SDKで単体OSTFの元JSON、SHA-256、版と素材宣言を取得する。5.4.0では既存のメタデータ検査とSong参照検査を再利用する。旧版では宣言を保持し、素材の未確認と参照の失敗を明示する。
+- Node 24.19.0のソース実行24件が通過した。回帰例で旧版Core・OSTFPの元バイト、存在しないSong参照、必須外部素材の欠落を確認した。Pythonにも対応例を追加したが未実行。TypeScript正式型検査は未実施。
+- 次はCore・OSTFPのネイティブ版と履歴・プロファイルの束縛を扱う移行契約の策定。正式リリース準備は未完了。
+
+## 2026-11-27 — M5のOSTFP移行前検査
+
+- 両SDKに元アーカイブ、SHA-256・長さ、宣言されたプロファイル・素材と阻害要因を保持する移行前検査を追加した。現在のManifest 1.4.0・Score 5.4.0ではZIP展開を共有して既存の素材束縛検査を実行し、その他の版は宣言一覧までを返す。
+- Node 24.19.0のソース実行で固定例12と、作成したManifest 1.3.0・Score 5.3.0の宣言例の元バイト保持と検査範囲を確認した。既存23テストも通過。Python実行とTypeScript正式ビルド・型検査は未実施。
+- 次は単体Coreの移行前検査と、旧版・依存欠落の回帰例を追加する。6.0のネイティブ変換は未定義で、正式リリース準備は未完了。
+
+## 2026-11-27 — M4操作監査とM5互換性の根拠
+
+- Generation Exchange全10操作をSDKの公開APIと照合し、適合文書に検証範囲と残作業を記載した。固定資料のManifest 1.3記述と、5.4の規範・固定例のManifest 1.4との相違を移行設計へ記録した。
+- 両SDKでJob Stateの返信先IDがない場合はジョブ、ダイジェスト、カーソルを照合し、明示のIDが不一致なら拒否する。Node 24.19.0のソース実行23件が通過。TypeScript 5.9.3の取得はレジストリへのアクセス拒否、Python実行は環境不足のため未検証。
+- 次は元バイトとプロファイルの正確な組み合わせ、未対応・未解決の依存を記録するM5移行前検査を実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側ワーカー状態更新
+
+- 両SDKで、信頼されたワーカーのJob Stateを永続版に照合し、開始・進捗・終端を一順序ずつ確定できる。候補一覧とキャンセルフラグは専用操作に限って更新し、同一再送はストレージ版を進めない。
+- Node 24.19.0とインメモリSQLiteの回帰例を含むソース実行23件が通過した。Pythonにも同じ基準例を追加したが実行環境にPythonがなかった。TypeScript正式型検査のコマンドは `tsc` が見つからず停止した。
+- M4にはPythonと正式ビルドの確認、トランスポート認証の実装側確認、全経路の相互運用が残る。次はM4の各操作とM5の形式判断を証拠に照らして監査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側状態照会とキャンセル
+
+- 両SDKでホストが認証した依頼者、ジョブID、要求ダイジェストを照合して永続状態に応答する。未来カーソル、キャンセル拒否、受付待ち、再送、終端を区別し、初回受付のフラグと新しい順序を原子的に確定する。
+- Node 24.19.0のソース実行22件が通過した。所有者不一致、未来カーソル、拒否、永続受付、重複と版競合を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は提供側ワーカーが明示的に状態を進める操作、両SDKでの実行確認とM4の残作業監査。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側候補公開コミット
+
+- 両SDKで、実行中ジョブの次の順序に候補通知と結果OSTFPを置き、そのIDを追加したJob Stateと原子的に保存する。確定後にだけ公開と状態のバイトを返す。同じ候補の再送を照合し、別の依頼者、古い版、公開順序の変更を拒否する。
+- Node 24.19.0のソース実行21件が通過した。固定例を用いて共同保存、元通知の復元、再送、依頼者の分離、古い版と順序変更を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は提供側の状態照会とキャンセルを永続状態に結び付ける。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側Submit応答と確定保存
+
+- 両SDKで承認済みSubmitの受理・再送を共同チェックポイントの保存と結び付けた。確定済み保存または読み直しで照合できた保存だけで応答バイトを返し、競合と結果不明は応答を返さない。
+- Node 24.19.0のソース実行20件が通過した。書き込み結果不明、応答喪失後の保存確認、古い版の競合、同じジョブの再送を確認した。Python実行とTypeScript正式型検査は未実施。
+- M4には候補公開の提供側トランザクション、ポーリング・キャンセルの提供側処理、実トランスポートと相互運用の検証が残る。次は候補とJob Stateの確定保存を実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側保存版間の遷移照合
+
+- 両SDKで、共同チェックポイントを現在の永続版と照合してから版比較で置換する。以前のキー、Request ID、失効、状態喪失、保持履歴、候補識別子を維持する。非終端ジョブの失効による削除も拒否する。
+- Node 24.19.0のソース実行で19件が通過し、追加回帰例で進行、版競合、巻き戻し、非終端の失効、失効の取り消しを確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はSubmit再送・候補公開の応答と永続トランザクションをつなぎ、M4のリリース要件を監査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側共同チェックポイント
+
+- 両SDKで冪等性台帳、元Submitと要求OSTFP、Job Snapshot、候補通知と結果OSTFPを一つの保存データにする。保存前と復元時に束縛を再検査し、現在の候補一覧と実体の欠落を検出する。既存の版比較ストレージで原子的に置き換える。
+- Node 24.19.0とSQLiteで候補欠落の拒否、版競合、再オープン、Submit再送と結果ZIPの元バイト保持を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は前回の永続版との遷移照合、失効の不可逆性と候補の不変性を検証する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側台帳チェックポイント
+
+- 両SDKで、提供側の冪等性台帳を版付きのJSONバイトに保存し、指定名前空間で復元できる。期限切れジョブのキーとRequest IDを保持し、状態喪失を設定した名前空間の受付を停止する。
+- Node 24.19.0のソース実行18件が通過した。復元後の再送、名前空間不一致、失効、状態喪失を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はJob Snapshotと候補公開の証拠を台帳と一つの原子的保存にまとめる。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提供側Submit冪等性
+
+- 固定5.4.0の提供側規則に沿い、両SDKで承認済みSubmitを、サービス名前空間内の認証済み依頼者、キー、Request ID、要求とZIPの完全バイト識別子で照合するローカル台帳を追加した。別キーでも同じRequest ID・内容なら同じジョブへ結び付ける方針を採用した。
+- Node 24.19.0のソース実行18件で、再送時の別ロケーター、依頼者分離、キーとRequest IDの競合を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は台帳、状態、候補公開の共同永続化と、失効・状態喪失。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のGeneration Exchange共通回帰検証
+
+- 固定5.4.0の例10–13を使う公開APIの回帰テストを両SDKに追加し、適合文書に入力、診断と実行範囲を記載した。正例の候補と疎な履歴、待機中キャンセル、古い応答、過去順序の競合を対象にする。
+- Node 24.19.0のソース実行で追加2件を含む17件が通過した。Python実行、TypeScript正式ビルド・型検査は未実施。
+- 次はGeneration Exchangeの提供側冪等性と公開状態の永続化、その後にリリース適合範囲を再監査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の有限Visit・PCMフレーム時間上限
+
+- 両SDKでOffer上限を、有限Visitの区間と束縛済み整数PCM WAVのフレーム範囲に照合する。Visitでは範囲をソース区間へ投影し、各区間の元テンポを使う。PCMでは確認済みのサンプルレートで正確に比較する。
+- Node 24.19.0で作成例の複数区間をまたぐVisit、Visit外の範囲、PCMの境界とメタデータ不一致を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はGeneration Exchange診断の適合表への接続と、再実行可能な両SDKの検証例。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の可変テンポとOffer上限
+
+- 両SDKで既存のテンポマップ解析を再利用し、元Scoreのプロジェクト全体または単一ソースtick区間を各テンポ点で分割する。秒数を有理数で合算し、有限の正の上限と照合する。
+- Node 24.19.0で作成例の全体、区間途中のテンポ切替、小数の上限、開始位置でテンポ未定義の場合を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は有限VisitとPCMフレームの時間上限、適合表への接続。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のOffer言語・時間上限・個別機能
+
+- 両SDKで明示言語、根拠を確定できる一定テンポのソース時刻範囲、カスタム制約の機能IDを照合する。情報不足と明示的な不適合を区別し、未確認の必須条件があればOfferの状態にも反映する。
+- Node 24.19.0で固定例13の言語未宣言と、作成例の言語タグ、時間上限の境界、複数テンポの未確認、カスタム制約の証拠不足を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は複数テンポ、有限Visitとフレームの時間根拠、適合表への接続を進める。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のCapabilityリソース照合
+
+- 固定5.4.0 Generation Exchange 1.1に沿い、両SDKで広告Capabilityの設定・環境IDを応答の素材宣言に照合する。選択時は凍結Submitの宣言・OSTFPバインディングと比較し、ロケーターが変わってもバイト識別子と型が一致すれば受け入れる。
+- Node 24.19.0で固定例の広告と、作成例の広告宣言欠落、ローカル束縛欠落、ロケーター変更、長さ衝突を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は言語、長さ、機能別のOffer制限と未確認の扱いを検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の単一Offerと要求機能の照合
+
+- 固定5.4.0 Generative Music 1.1のOffer宣言に沿い、両SDKで条件入力、出力種別・粒度・正確な音声形式、編集条件と機能版、制約種別を選択された一つのOfferと照合する。必須と希望の不一致を区別する。
+- Node 24.19.0で固定例13の正常系と、作成例の条件入力・音声形式・編集機能版の不一致、希望制約の不一致を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はCapability応答の素材宣言とSubmitの照合、言語・長さ・個別機能制限の検査を進める。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の診断通知とクライアント履歴
+
+- 固定5.4.0 Generation Exchange 1.1の診断通知を両SDKで読み、提示された要求ダイジェスト、ジョブ、返信先と診断コードを照合する。ローカルのクライアントAPIで履歴と診断をまとめ、元の通知バイトと現在の状態を保持する。
+- Node 24.19.0で固定例13の独立診断、現在状態の保持、元バイト、不一致ジョブと未知コードの拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は一つのOfferに対する必須出力、条件入力、編集要求、制約の検証。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のCapability問い合わせとOffer照合
+
+- 固定5.4.0 Generation Exchange 1.1のCapabilityメッセージを両SDKで照合し、Submitの凍結Capabilityと広告値、および選択Offerの操作・出力モード・候補数を比較する。フィルター付き応答の欠落は未確認として扱う。
+- Node 24.19.0で固定例13の広告と選択Offer、完全・フィルター付き応答の欠落、Capability改変、応答先不一致を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は診断メッセージと保持履歴のクライアント統合、Offerの必須機能検査を進める。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のGeneration Exchange保持履歴
+
+- 両SDKで、保存済みJob Snapshotを順序番号で照合し、同一の再送をまとめる。欠番は保持したまま、同一順序の競合、同じフェーズの進捗後退、候補の公開順序を検査し、素材バイトを照合していない候補IDを返す。
+- Node 24.19.0で固定例13の順不同・欠番ありの履歴と候補、再送の集約、過去順序の競合、他フェーズを挟んだ進捗後退を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はCapability Request・ResponseとOfferの照合を実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のキャンセル応答と終端競合
+
+- 固定5.4.0 Generation Exchange 1.1に沿い、両SDKでキャンセル応答を元の要求とジョブに照合する。処理待ち、終端済み、拒否を返されたスナップショットと照合し、Job Stateの現在順序の比較を共有する。
+- Node 24.19.0で固定例13の早期・後期キャンセルと待機後の終端、再送、古い応答、診断を欠く拒否の拒絶を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は保持した過去状態との順序競合、進捗と候補公開の履歴を検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のポーリングと進捗
+
+- 固定5.4.0 Generation Exchange 1.1に沿い、両SDKでStatus RequestとJob State応答の要求ID・ジョブ・ダイジェスト・カーソルを照合する。同じ進捗フェーズ内で単位・総量を保ち、完了量の後退を拒否する。
+- Node 24.19.0で固定例13のポーリング、応答先の不一致と、作成例の進捗後退、フェーズ切替、総量超過を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はキャンセル応答と終端競合、保持した過去のスナップショットの競合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の候補公開とJob State照合
+
+- 固定5.4.0 Generation Exchangeの候補公開規則に沿い、両SDKで候補をジョブと要求、公開順序、候補一覧に照合する。候補が先に届いた場合は状態待ちを返す。再送時は候補JSONと成果物のバイト識別子を比較し、同じバイトへの別ロケーターを許容する。
+- Node 24.19.0で固定例13の先行候補、後続状態、ロケーターの変更、公開順序の変更拒否、候補一覧からの欠落を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はポーリング、キャンセル、進捗と過去順序の競合検査。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のSubmissionとJob State
+
+- 固定5.4.0 Generation Exchange 1.1の `Submission` と `JobSnapshot` に沿い、両SDKで応答をSubmit、要求ダイジェスト、選択CapabilityとOfferに照合する。Job Stateは最高到達順序を保持し、古い配信、同一再送、競合、終端後の更新を区別する。
+- Node 24.19.0で固定例13の初回受理、状態進行、古い配信、同一内容の再送、終端変更の拒否を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は候補通知のIDと公開順序をJob Stateに照合し、ポーリング、キャンセル、進捗、過去順序の競合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成候補Validator診断
+
+- 両SDKで、照合済み候補から必須出力、コンテキスト、リソース、選択、カバレッジ、Audio・Score依存の診断を取得できる。未対応や未確認の範囲を警告として提示し、候補の元バイトと作成者の証拠を保持する。
+- Node 24.19.0で固定例13の候補と、作成データによる7種類の診断、元バイト保持を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はSubmitと候補照合を、Submission・Job Stateと順序番号の検証につなぐ。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のScore・Audio双方向依存
+
+- 両SDKで、Score側の型付き参照から到達したAudioにも依存検査を適用する。候補出力ごとに検査済みIDとAudioのレジストリを保持し、両側の参照が交互に続く場合も新しい参照だけを処理する。
+- Node 24.19.0の作成例でModelとAudioを交互にたどる循環と、下流の参照先欠落を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は依存と必須出力の検査結果をGeneration Exchangeの検証診断へつなぎ、候補と作成者の証拠を保持する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のAudio Model識別子証拠
+
+- 固定5.4.0 Audio Model 1.0のSource、Render、Engineに沿い、両SDKで素材・入力・設定・Scoreの宣言SHA-256を、同じコンテキストの検証済みManifest識別子と照合する。Renderの音声入力はSourceの宣言とも照合する。
+- Node 24.19.0の作成例で正常ピン、古いScoreとデータ入力、Sourceと入力の不一致、別文書に束縛された設定を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はScoreからAudioへ戻る依存を循環に対応して検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のAudio Model横断参照
+
+- 固定5.4.0 Audio Model 1.0の `Object.relatedEntities` と `musicalObjectId` を両SDKで既存のEntityRef解決につないだ。出力コンテキスト内の参照先ドメインを記録し、Audioの再参照と、到達したModel・Notationの依存をたどる。
+- Node 24.19.0の作成例でAudioからModelを経由したCoreへの解決、Notation欠落、Audio型付き参照の循環を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はAudio素材・レンダー・設定のダイジェスト証拠と、Score側から再びAudioへ至る経路を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のNotation入れ子依存
+
+- 固定5.4.0 Notation 1.0.0のScope内参照に沿い、両SDKで装飾音、非音高楽器、スパン・ナビゲーション、和声、属性の楽器、文書からPerformance Planへの参照を照合する。入れ子の参照位置を依存結果に記録する。
+- Node 24.19.0で作成例のアンカー、装飾音、欠落楽器、Coreの和声とPerformance Planの解決を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はAudioの残りの証拠とプロファイル横断参照を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のModel・Notation推移依存
+
+- 固定5.4.0 Musical ModelとNotation 1.0.0の定義に沿い、両SDKで選択されたModel・Notationエンティティの主要参照をたどる。型付き参照の解決結果をフィールド位置とともに返し、循環では検査済みのエンティティを再走査しない。
+- Node 24.19.0の作成例でNotationからModelとCoreへの多段参照、参照先欠落、プロファイルをまたぐ循環を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は残りの入れ子Notation参照とAudioの証拠・型付き参照を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のAudio Model操作と入れ子依存
+
+- 固定5.4.0 Audio Model 1.0の定義に沿い、両SDKでEdit Plan内の操作、波形・解析・レンダーの入れ子参照をたどる。操作IDは所有計画で限定し、検査結果に所有者と実際のフィールド位置を残す。
+- Node 24.19.0の作成例で同名操作の分離、波形からSourceと素材への解決、未束縛の操作パラメーターを確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はModel・Notationの依存と、残りのAudio証拠・型付き参照を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のAudio Model推移依存
+
+- 固定5.4.0のAudio Model 1.0に沿い、両SDKで選択されたAudioエンティティから既知の直接フィールドをたどり、Production素材の束縛を確認する。未解決と未束縛を分け、循環する参照先は一度だけ検査する。
+- Node 24.19.0で作成例のRenderからEdit Plan・Source・素材までの参照、欠落Region、未束縛素材、循環時の重複防止を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はAudio Modelの入れ子フィールドと選択操作、Model・Notationの推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の制約・継続状態・選択エンジン参照
+
+- 固定5.4.0 Generative Music 1.1の `Constraint`、`Continuity`、`ContinuityResult`、`EngineIdentity` に沿い、両SDKで制約パラメーター、継続状態、選択エンジンの設定と環境の明示リソースを照合する。ポインターの起点を要求・候補・コンパニオンとして記録する。
+- Node 24.19.0の作成例で、束縛・未束縛・未宣言、未選択エンジンの除外、候補の継続状態、ポインターの起点を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はModel・Notation・Audioエンティティからの推移依存を確認する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成リソース参照照合
+
+- 固定5.4.0 Generative Music 1.1に沿い、両SDKで要求の条件入力・再現性指定と、候補の出力・評価・編集可能性の明示リソース参照を照合する。参照箇所を保持し、未宣言と未束縛を区別し、束縛済みでは素材バイトを返す。
+- Node 24.19.0で固定例13の2出力の素材が出力コンテキストと同じバイト識別子を持つこと、および作成例の未宣言・未束縛を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は継続条件などの残りのリソース項目、Model・Notation・Audioの推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のSubmit PCMフレーム点アンカー
+
+- 固定5.4.0 Generative Musicの時間・編集境界と `SourceFrameRange` に沿い、両SDKでinsert・continueの書き込み対象に指定された整数PCM WAVのフレーム点を照合する。基準内のProduction素材とPCMメタデータを解決し、素材末尾を含む境界を検査する。
+- Node 24.19.0の作成例で末尾、出力選択の点の拒否、範囲外、素材メタデータ不一致、切り詰め、不一致の操作を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は明示された生成リソースと、選択エンティティからの推移依存を検証する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のModel・Notation・Audioエンティティ参照
+
+- 固定5.4.0のMusical Model、Notation、Audio Modelの参照表に沿い、両SDKで出力コンテキスト内のScoreとProductionの1.0.0プロファイルからEntityRefを解決する。Notationの文書全体でのID重複と、Audio操作のEdit Plan内のID重複を区別する。
+- Node 24.19.0で作成例のModelルートとオブジェクト、Notationの所有者と異種ID重複、Audio操作の所有者と重複、未対応版を確認した。全型の網羅実行、Python実行とTypeScript正式型検査は未実施。
+- 次は参照先からの推移依存とPCMフレームの点指定を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のCore所有者とProductionエンティティ参照
+
+- 固定5.4.0のMusical Modelの参照表と各スキーマを参照し、両SDKで候補選択のCoreとProductionの対応表を拡張した。Clip、Note、MIDI Event、Vocal Performance、Visitについては所有者を照合し、重複IDを所有者で救済しない。Productionは出力コンテキスト内のコンパニオンを使う。
+- Node 24.19.0で作成例のClip・Note、Lyric Voice、Production素材、不一致の所有者、重複Note、Production欠落を確認した。対応表の全型の実行、Python実行とTypeScript型検査は未実施。
+- 次はModel・Notation・Audioの参照型と推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のSubmit点アンカー
+
+- 固定5.4.0のGenerative MusicのScopeと時間・編集境界に沿い、両SDKで長さ0の候補点を列挙する。insert・continueの書き込み対象で基準コンテキストに属するソースtick・performance tickの点を照合する。読み取り・保護範囲と別操作の点は未解決として報告する。
+- Node 24.19.0で固定例11と、作成例でソース末尾、境界超過、Visit内、操作、範囲の役割とコンテキストIDを確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はフレーム点、追加のEntityRef、推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成候補のPCMフレーム範囲
+
+- 固定5.4.0 Generative Music 1.1の `SourceFrameRange` とProduction Session 0.7の素材宣言に沿い、両SDKで論理audioSourceを解決し、RIFF/WAVEの整数PCMデータから算出したフレーム数、チャンネル数、サンプルレートと範囲を照合する。
+- Node 24.19.0の作成例でフレーム数、対象バインディング、宣言不一致、境界超過、切り詰められたRIFFの未対応判定を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次はinsert/continueの点指定、追加のエンティティ型、推移依存、PCM WAV以外を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成候補の時間範囲
+
+- 固定5.4.0のGenerative Music 1.1の範囲定義とPerformance PlanのVisit連結に従い、両SDKでソースtickの半開区間と、特定Visit内のグローバルperformance tick区間を照合する。カバレッジでは時間ドメインとPlan・Visitを保持する。
+- Node 24.19.0で作成した範囲例を使い、ソース境界、配列順とordinal順が異なるVisit、境界をまたぐ範囲、点とフレームの未対応判定を確認した。Python実行とTypeScript正式型検査は未実施。
+- 次は素材の復号フレーム、insert/continueの点、追加のエンティティ型と推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成候補のCoreエンティティ参照
+
+- 固定5.4.0の共通スキーマ `EntityRef` に沿い、両SDKで候補のownerなしCore TrackとSectionを安定IDで照合する。欠落・重複と未対応参照を区別し、カバレッジの集合比較ではポインターと別の識別子として扱う。
+- Node 24.19.0で固定例13の既存ポインター経路を再確認し、固定例12の出力スナップショットに対して作成したTrack・Sectionの参照、欠落ID、未対応ownerを照合した。Python実行とTypeScript正式型検査は未実施。
+- 次は明示された時間ドメイン、追加のエンティティ型、推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成候補カバレッジ照合
+
+- 固定5.4.0 Generative Music 1.1の `Coverage` に沿い、両SDKで完全カバレッジ宣言の粒度とギャップを検査し、実際の出力選択、対象集合、カバー集合を解決して比較する。現時点の比較対象はプロジェクト全体と完全一致するJSON Pointer集合。
+- Node 24.19.0で固定例13のExpressionとPortable DSPの宣言を照合し、候補とSubmitの基準コンテキストの一致を確認した。その後に追加した粒度の型チェック、Python実行とTypeScript正式型検査は未実施。
+- 次はEntityRef、明示された時間ドメイン、ポインターの包含関係と推移依存を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のSubmit基準コンテキスト
+
+- 固定5.4.0の `GENERATION_INTEGRATION.md` §5・§9に沿い、両SDKでSubmitの保存要求、選択CapabilityとOffer、基準コンテキストを解決し、アクティブな音楽状態を親と照合する。候補側の基準も照合済みSubmitの基準と比較する。
+- Node 24.19.0の固定例10–13でSubmitと候補それぞれのアクティブ状態と出力選択を確認した。追加した基準同士の比較、Python実行、TypeScript型検査は未検証。
+- 次は出力カバレッジ、エンティティ、時間ドメイン、推移依存を検証する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のアクティブコンテキスト照合
+
+- 固定5.4.0の `GENERATION_INTEGRATION.md` §5に沿い、両SDKで結果プロジェクトとアクティブコンテキストのScore・Production・Expression・Portable DSP文書と、各文書の論理的な素材バインディングを比較する。ZIP内パスや素材の格納IDに依存せず、宣言ハッシュと素材メタデータを照合する。
+- Node 24.19.0で固定候補例12と通知例13の肯定ケースを確認した。後続の外部素材に関する未対応判定、負例、Python実行とTypeScript型検査は未検証。
+- 次は出力カバレッジ、エンティティと明示された時間ドメインを照合し、Submitと推移依存の検査を拡張する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の生成候補出力選択
+
+- 固定5.4.0 Generative Music 1.1の `CandidateOutput` と `PointerSelection` に沿い、両SDKで出力を要求IDに対応付け、出力コンテキスト内の文書とJSON Pointerを解決する。候補に出現しない必須要求IDと、未対応の選択形式を取得できる。
+- Node 24.19.0で固定例13のExpressionとPortable DSPのルートを解決し、両必須IDの出現を確認した。既存15テストも通過。正式なTypeScript型検査とPython実行は未実施。
+- 次はアクティブなコンテキストと親の音楽状態を照合し、カバレッジ、エンティティ、時間範囲の検証を進める。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のGeneration Exchange内包コンテキスト
+
+- 固定5.4.0の `GENERATION_INTEGRATION.md` §5とGenerative Music 1.1の `Context` に沿い、両SDKで候補の基準・出力OSTFPを開き、内部ScoreとProductionの宣言ハッシュを照合する。既知の未解決参照、外部素材、必須の不明文書とネイティブ生成・再現履歴を検出する。
+- Node 24.19.0のソース実行で固定例12の両コンテキストを読み、元バイトの一致と、検出対象となるリソース参照の解決を確認した。Python実行、TypeScript正式ビルドと型検査は未実施。
+- 次は出力選択と要求出力の照合、およびExpression、Portable DSPと関連素材を含む親プロジェクトとの音楽状態比較。推移依存関係全体の検証と正式リリース準備は未完了。
+
+## 2026-11-27 — M4のGeneration Exchange候補通知
+
+- 両SDKで固定5.4.0 Generation Exchange 1.1の `CandidatePublication` を、指定ジョブと照合済みSubmitに関連付けた。結果ZIPのGenerative Music 1.1コンパニオンから候補と要求を照合し、基準・出力コンテキストの素材バイトを解決する。
+- Node 24.19.0で固定例10–13を使用し、候補照合、両コンテキストの解決、異なるジョブと改変候補の拒否を確認した。型検査とPython実行は未実施。
+- 次はコンテキスト内のOSTFPを読み、ScoreとProductionの識別子、出力選択、推移依存を照合する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のGeneration Exchange Submit要求照合
+
+- 固定5.4.0の `schema/ostf-generation-exchange-1.1.schema.json` の `Submit` に基づき、両SDKで復号上限、要求バイトの識別子、インライン要求とのJSON値一致、要求ZIPの選択メンバーとの完全バイト一致を確認する処理を追加した。
+- Node 24.19.0で固定例11と10の照合、上限超過、インライン要求改変、Base64の不正文字の拒否を確認した。既存15テストも通過した。TypeScriptの正式ビルド・型検査とPythonの実行は未実施。
+- 次は候補通知を照合済みSubmitに関連付け、候補文書と出力・コンテキストの依存関係を解決する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のGeneration Exchange成果物識別子
+
+- 固定5.4.0のGeneration Exchange 1.1の `ProjectArtifact` に従い、両SDKに要求・候補ZIPの完全バイト照合とOSTFP検査を追加した。要求メンバーのSHA-256と長さは別のAPIで照合する。
+- Node 24.19.0のソース実行で固定例13に記録された要求・候補ZIPの一致、元バイトの保持、要求メンバーの一致、変更済みZIPと識別子の取り違えの拒否を確認した。既存15件も通過した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は `Submit` のBase64復号の上限、要求バイトの照合と厳密なJSON解析、インライン要求との値比較を実装する。その後に候補文書と依存関係の完全性を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の共同チェックポイントSQLite保存と不明結果の照合
+
+- 固定5.4.0 Efficient Exchange §11 の復旧要件に沿い、両SDKで版を照合して共同チェックポイントを置き換えるSQLiteアダプターと、不明な保存応答を読み直しで照合する機能を追加した。
+- Node 24.19.0 のソース実行テスト15件が通過した。ファイルを再オープンした後の復元、古い版での競合、応答喪失後の照合、結果不明を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は固定5.4.0のGeneration Exchange 1.1に沿い、要求と候補の成果物識別子を検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の保持取引と受領記録の共同復元
+
+- 固定5.4.0 Efficient Exchange §11 に基づき、両SDKで現在の在庫識別子、取引、受領記録をまとめて保存用データに出力する。復元時に適用済み取引と記録を相互照合し、記録がないキーの復旧結果をunknownとして扱う。
+- Node 24.19.0 のソース実行テスト14件が通過した。復元後の再送、現在在庫の不一致、適用済みの受領記録の欠落を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は原子的な保存アダプター、書き込み結果が不明な場合の調停、その後のGeneration Exchange成果物検査を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のcommit要求とcommitResultの通信処理
+
+- 固定5.4.0 Efficient Exchange §11 とスキーマに沿い、両SDKでcommitを検査し、commitResultを要求と照合して生成・受信できるようにした。結果の識別子と、結果不明時の診断を検査する。
+- Node 24.19.0 のソース実行テスト14件が通過した。適用結果、別の結果ダイジェストの拒否、結果不明と診断の条件を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は現在状態・取引・受領記録の共同保存と、障害後の不明結果の調停を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のメモリ内参照ホストとコミット
+
+- 固定5.4.0 Efficient Exchange §11 に沿い、両SDKでメモリ内参照ホストを追加した。現在と基準の音楽スナップショットを比較し、ホスト確認後に完全な結果と受領記録を更新する。適用済み状態は終端となる。
+- Node 24.19.0 のソース実行テスト14件が通過した。適用、同一キー再送、キー競合、破棄による逆戻りの防止、古い基準の拒否を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次はcommitとcommitResultの通信処理、状態と受領記録の永続的な原子性、不明結果の調停を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の取引チェックポイントと検証付き復元
+
+- 固定5.4.0 Efficient Exchange §10 の取引保持に向け、両SDKで名前空間付きチェックポイントを出力・復元できるようにした。冪等キー、正確な提案識別子、状態番号と終端状態を保持し、受理済み取引の復元時は再検査を求める。
+- Node 24.19.0 のソース実行テスト14件が通過した。名前空間不一致、重複レコード、破棄済みの再送、復元後の再受理を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次はホストによる最新状態の照合、原子的な適用および適用結果の冪等な保持を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の状態応答受信と単調性検査
+
+- 固定5.4.0 Efficient Exchange §10 に従い、両SDKでProposalStatusの受信を検査し、同じ取引・提案の状態更新を比較する。古い応答は保持状態を変更せず、同番号の矛盾と終了状態からの遷移は拒否する。
+- Node 24.19.0 のソース実行テスト14件が通過した。古い応答、同一内容の再送、同番号の矛盾と終了後の遷移拒否を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は取引スナップショットの永続保存向け出力と検証付き復元を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の取引照会・破棄要求と状態応答
+
+- 固定5.4.0 Efficient Exchange §10 に沿い、両SDKでstatusRequestとdiscardの入力検査、正確な提案ダイジェストによる照会、ProposalStatusの出力を追加した。内部の awaiting-host は通信状態に変換しない。
+- Node 24.19.0 のソース実行テスト14件が通過した。正しい照会、ダイジェスト不一致、待機中の出力拒否、破棄応答と診断を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は状態応答の受信側検査・単調性と、永続保持および原子的な適用のホスト境界を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の取引保持とホスト受理境界
+
+- 固定5.4.0 Efficient Exchange §10 に沿い、両SDKで単一の呼び出し元・サービス範囲のメモリ内取引を保持する。再送と衝突、単調な状態番号、ホストの明示受理、終了済み識別子の保持、件数上限を扱う。
+- Node 24.19.0 のソース実行テスト14件が通過した。再送、キー再利用の拒否、待機と受理の区別、破棄後の再送、保持上限を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次はstatusRequest・discardの通信エンベロープ、ProposalStatus出力、永続保持と原子的な適用のホスト接続を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の事前検査での結果blob復元
+
+- 固定5.4.0 Efficient Exchange §§8–10 に沿い、両SDKで不足する結果メンバーをcopy・literalレシピから復元する。copyに必要な未提供入力を識別子で報告し、復元後にネイティブ検査と文書範囲照合を行う。
+- Node 24.19.0 のソース実行テスト14件が通過した。copy元の不足、ScoreとManifestの復元、元のローカル入力の保持を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は取引の保持、冪等性、単調な状態番号とホスト受理境界を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提案リソース事前検査
+
+- 固定5.4.0 Efficient Exchange §§9–10 に沿い、両SDKで基準・結果在庫とローカルメンバーの不足を正確な識別子で報告する。すべてある場合は既存OSTFP読込によるネイティブバインディング照合と文書範囲の検査を行う。
+- Node 24.19.0 のソース実行テスト14件が通過した。素材未提供、ローカル検査成功、素材バイト列の不一致を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は復元可能な結果blobをレシピで供給し、取引状態保持とホスト受理の境界を実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提案文書の実値範囲検査
+
+- 固定5.4.0 Efficient Exchange §9 に沿い、両SDKで供給された基準・結果文書のバイト識別子を確認し、許可・保護範囲を実値で照合する。Manifestバインディング差分を変更宣言に対応付ける。文書が未提供なら未照合状態を返す。
+- Node 24.19.0 のソース実行テスト14件が通過した。許可範囲内の置換、文書未提供、保護値と許可範囲外の変更拒否を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次はステージングの待機・準備完了の判定と、変更したネイティブバインディングの実データ照合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の提案変更宣言と在庫差分の照合
+
+- 固定5.4.0 Efficient Exchange §9 に沿い、両SDKで文書・素材の変更宣言、ルート範囲、JSON Pointer構文、基準と結果のSHA-256、未申告のメンバー差分を検査する。
+- Node 24.19.0 のソース実行テスト14件が通過した。素材変更の宣言有無と不正なPointerの拒否を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は原本文書を用いた許可・保護範囲の実値検査とManifestバインディング変更を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のBoundProposal入力と在庫の照合
+
+- 固定5.4.0 Efficient Exchange §§3・8–9 とスキーマに沿い、両SDKでproposeエンベロープ、原本ダイジェスト、読み取り値、供給された基準・結果在庫、レシピ出力の所属を検査する。未提供在庫の状態も明示する。
+- Node 24.19.0 のソース実行テスト14件が通過した。在庫の有無と在庫外レシピ出力の拒否を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次は文書・素材の変更記述子、変更の網羅性、許可・保護JSON Pointerを検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のBlobRecipe復元
+
+- 固定5.4.0 Efficient Exchange §8 とスキーマに沿い、両SDKで独立BlobRecipeを読み、完全なローカルcopy元とliteralを照合する。出力の合計長・SHA-256が一致した場合だけ返す。
+- Node 24.19.0 のソース実行テスト14件が通過した。復元成功、入力の欠落・改変、上限超過、最終ダイジェスト不一致を確認した。正式なTypeScriptビルド・型検査とPython実行は未実施。
+- 次はBoundProposalの原本とエンベロープの検査および結果在庫とのレシピ照合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のFragment値検証と直接素材依存
+
+- 固定5.4.0 Efficient Exchange §7 に基づき、両SDKで応答値を照合済みのローカル文書と比較し、未提供・不一致・一致を区別した。Coreリソース選択で対応が確認済みの直接素材を列挙する。推移的な閉包は未実装。
+- Node 24.19.0 のソース実行テスト13件が通過した。値の改変検出、未取得素材を直接依存として記載するケースを確認した。正式なTypeScriptビルド・型検査およびPython実行は未実施。
+- 次はM4のBlobRecipeの入力検査と復元を進め、Fragmentの依存列挙を段階的に拡大する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のFragment応答とCoreエンティティ照合
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §7 と対応スキーマに従い、両SDKでFragment応答の在庫・文書・選択子を照合し、実ペイロード長と重複を検査する。ローカル選択では所有者指定のないCore TrackとSectionのID照合を追加した。
+- Node 24.19.0のソース実行テスト13件が通過し、Track選択と応答の重複拒否を確認した。正式なTypeScript型検査・ビルドとPython実行は未実施。
+- 次は受信値を固定文書と比較し、対応するリソース参照の依存列挙を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のFragment解決とTypeScriptソース実行確認
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §7 と対応スキーマに沿い、両SDKで在庫・文書識別子を照合し、JSON Pointerによる選択値と省略理由を生成する。UTF-8バイト上限を適用し、依存関係の完全性は主張しない。
+- Node 24.19.0の型構文変換とモジュール解決フックでTypeScriptテスト13件が通過した。検証中にテストの改行リテラルとSdkErrorの循環参照を修正した。コンパイル・型検査は未実施。Python実行ファイルは利用できず、Pythonテストは未実施。
+- 次はFragment応答エンベロープの検査と、対応するCoreエンティティ参照の照合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のfragmentRequest入力検査とblob共通データ接続
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §§6–7 と対応スキーマに沿い、両SDKで固定在庫へのfragmentRequestの構造を検査した。blobの共通データを既存テスト入口へ接続し、順序・重複・欠落・空blob・全体SHA-256不一致を検査対象にした。
+- ビルド・型検査・テスト・例の実行は未実施。次は固定在庫と照合済みのローカルJSONを用いて選択を解決し、省略理由を報告する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のローカルblob範囲応答
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §6 に従い、両SDKで完全なblobを照合し、要求区間だけを含むローカル応答を生成する。順不同、重複、欠落、空blob、全体SHA-256不一致の共通確認データを追加した。
+- ビルド・型検査・テスト・例の実行は未実施。次は共通データを既存テスト入口へ接続し、fragmentRequestの入力検査へ進む。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のblobチャンクのローカル組み立て
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §6 に従い、両SDKで順不同のチャンクを組み立て、重複区間・欠落・全体SHA-256を確認する処理を追加した。チャンク数・全体バイト数の上限を設定できる。
+- ビルド・型検査・テスト・例の実行は未実施。次は両SDKの転送確認用データと、ローカルblobからの範囲応答を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のblob要求とチャンク応答の検査
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §6 と対応スキーマに沿い、両SDKで要求範囲、応答の相関、正確な復号長とチャンクSHA-256を照合した。単一チャンクが全体を覆う場合は全体SHA-256も比較する。
+- ビルド・型検査・テスト・例の実行は未実施。次は重複区間の整合性、全区間の充足、組み立て後の全体SHA-256を検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の在庫応答の検査と共通データ
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §§2–5 と在庫応答スキーマに従い、両SDKでエンベロープを検査し、復号在庫と別に保持する。共通確認データで原本、照合状態、読み取り値の不一致拒否を扱う。
+- ビルド・型検査・テスト・例の実行は未実施。次はblobRequestとblobChunkの範囲・ダイジェストを検査する。正式リリース準備は未完了。
+
+## 2026-11-27 — M4の在庫バインディングのリソース側照合
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §4 および docs/PACKAGE_AND_MIGRATION.md のネイティブ規則に従い、両SDKで照合済み文書のリソース種類・ID・属性を素材宣言と比較する。素材バイト列の照合結果は別に保持する。
+- ビルド・型検査・テスト・例の実行は未実施。次は在庫応答のエンベロープと原本・バインディング診断の共通確認用データを扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のローカル在庫・Manifest原本照合
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §4 とManifestバインディングのスキーマに従い、両SDKに実メンバーの有無と識別子の照合を追加した。Manifestは読み取り値も比較し、バインディングの文書・素材の宣言先とキー重複を検査する。
+- ビルド・型検査・テスト・例の実行は未実施。次は検証済み文書のリソース宣言を使ったバインディング照合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のBoundInventory原本と宣言の照合
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §§3–4 と対応スキーマを参照し、両SDKで独立BoundInventoryのBase64・バイト長・SHA-256・読み取り値の一致を検査した。Manifestと宣言メンバーの対応も検査する。
+- 実メンバーの入手可能性、Manifest原本の照合およびネイティブ依存関係は未実装。ビルド・型検査・テスト・例の実行は未実施。次は提供されたManifest原本とローカルメンバーを扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M4のEfficient Exchange在庫要求の入力検査
+
+- 固定5.4.0の docs/EFFICIENT_EXCHANGE.md §§2・5、SDK_CONTRACT.md、ExchangeとCommonのスキーマを参照し、両SDKでinventoryRequestの構造を検査して原本を保持するAPIを追加した。要求された在庫の読み込みや公開は対象外。
+- M3の方向別検証項目を記録した。ビルド・型検査・テスト・例の実行は未実施。次はBoundInventoryのバイト照合とManifestの素材閉包を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の最小OSTFPと明示的な省略の共通確認用データ
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 と docs/PACKAGE_AND_MIGRATION.md のパッケージ識別規則を参照し、両SDKにアーカイブの原本識別子、ManifestとScoreの別々の拒否、明示した副題・言語一覧の省略と指定外項目の拒否を確認する共通データを追加した。
+- ビルド・型検査・テスト・CLI実行は未実施。次はM3の方向別範囲と検証項目を整理し、固定5.4.0のM4 Exchange入力の検査に着手する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の厳密なLite逆変換とレポートの共通データ
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 と実装プロファイルの方向別定義を参照した。独立Coreの正準Lite出力、変換元・出力識別子、拒否時の損失と64件上限を両SDKの既存テスト入口で確認できるデータを追加した。
+- ビルド・型検査・テスト・CLI実行は未実施。次は最小OSTFPと明示的なメタデータ省略の共通データを追加し、方向別のリリース範囲を点検する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のPython Lite変換CLI
+
+- 固定5.4.0のLite変換を呼び出す Python CLI を実装した。独立Liteの展開、独立Coreの厳密な逆変換、任意の変換レポートを扱う。バイト数とイベント数を制限し、出力ファイルとレポートは排他的に新規作成する。
+- TypeScriptはライブラリとして引き続き利用する。ビルド・型検査・テスト・CLI実行は未実施。次は逆変換とレポートの両SDK共通確認用データを追加し、M3の規定との差を見直す。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLite共通確認用データと残作業
+
+- 固定5.4.0の docs/OSTF_LITE.md §§1・3–5 の規則をもとに、数値字句、Unicode、重複キー、出力バイト上限の共通データを追加し、両SDKの既存テスト入口から読み込むようにした。
+- ビルド・型検査・テスト・例の実行は未実施。M3の残作業としてローカルCLI、両方向の互換性確認と拒否レポートの範囲確認を開発計画に記録した。次は既存の変換APIを用いるCLIを扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLite変換の数値検査とUTF-8出力の統一
+
+- 固定5.4.0の docs/OSTF_LITE.md §§1・3・5・9 に沿い、Liteのバイト展開にも逆変換と共通の十進値照合を適用した。BPMの精度が丸めで失われる入力を拒否する。Pythonの出力は日本語などをUTF-8で保持し、バイト上限を実際の符号化量で判断する。
+- ビルド・型検査・テスト・例の実行は未実施。次は数値字句、Unicode、出力上限に関する両言語の互換性確認用データを整える。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のSong言語一覧の損失許容変換
+
+- 固定5.4.0の Core Song スキーマと docs/OSTF_LITE.md §10 に基づき、両SDKの明示的な省略範囲にSongの languages を追加した。歌詞文書の language は再展開照合の対象に残し、失われる配列を原本上の位置で報告する。
+- SDKの対応範囲を実装に合わせて更新した。安定IDを持つジャンル・ムード、一般の音楽情報、OSTFPの損失許容変換は未実装。ビルド・型検査・テスト・例の実行は未実施。次は両SDKの入力境界と直列化の差を点検する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のSongメタデータの損失許容Lite変換
+
+- 固定5.4.0の docs/OSTF_LITE.md §10 に従い、両SDKで明示指定された副題・説明だけを省略する独立Core向け変換を追加した。項目ごとの損失と入出力の識別子を記録し、残りは厳密な再展開比較を行う。
+- ビルド・型検査・テスト・例の実行は未実施。次はLite変換のリリース範囲と残る制約を点検し、全損失を列挙できる範囲で損失許容変換を拡張する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLite逆変換候補の原本位置診断
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 に沿い、両SDKでテンポ・拍子、Section、コード、ノートの候補生成時の拒否に原本上の位置を付け、該当する損失コードに対応づけた。
+- ビルド・型検査・テスト・例の実行は未実施。次は対応する変換とすべての損失を明示できる範囲で損失許容変換に着手する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のOSTFP文書別拒否理由の集約
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 に沿い、両SDKでManifestとScoreの独立した拒否理由を同じレポートに載せる。生成したLite候補の構造検査に失敗した場合も、Scoreルートを指す拒否理由として返す。
+- ビルド・型検査・テスト・例の実行は未実施。次は候補生成時に原本上の位置をより詳しく特定し、厳密変換と明示的な損失許容変換の残作業を整理する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の厳密なLite逆変換拒否レポート
+
+- 固定5.4.0の docs/OSTF_LITE.md §10 と schema/ostf-lite-1.0.schema.json に沿い、両SDKでCoreおよびOSTFPの構造上の拒否をレポートに記録する。原本識別子と観測した理由を保持し、出力成果物の記載は省略する。
+- レポートは検出できた構造上の理由に限定する。ビルド・型検査・テスト・例の実行は未実施。次はManifestとScoreの独立理由および再展開前の拒否を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLite逆変換の複数拒否診断
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 に基づき、両SDKでCoreの再展開比較とOSTFP Manifestの独立条件から複数の拒否理由を集める。従来の最初の理由と位置を保持し、最大64件と超過フラグを返す。
+- 変換候補を作れない場合は早期に拒否する。ビルド・型検査・テスト・例の実行は未実施。次は理由を規定の損失コードに対応づけ、原本の識別子を含む拒否レポートを扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLite変換成功レポート
+
+- 固定5.4.0の docs/OSTF_LITE.md §10 と schema/ostf-lite-1.0.schema.json の ConversionReport に沿い、両SDKで厳密なバイト変換の成功レポートを実装した。指定されたURIと実際の入出力識別子を記録する。
+- ビルド・型検査・テスト・例の実行は未実施。次は独立の拒否理由を収集し、拒否レポートに反映する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の最小OSTFPからLiteへの厳密な逆変換
+
+- 固定5.4.0の docs/OSTF_LITE.md §9 と schema/ostf-package-manifest-1.4.schema.json に沿い、両SDKで最小OSTFPの厳密な逆変換を実装した。必須のprojectIdに既定値がないため、呼び出し側がラッパー専用と明示した値を照合する。意味のある同梱データやScoreと異なるManifest曲名があれば拒否する。
+- ビルド・型検査・テスト・例の実行は未実施。次は実際の変換元・出力の識別子を使う正式レポートを実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の厳密なLite逆変換の拒否診断
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 を参照し、両SDKの厳密な逆変換が構造の不一致を検出した場合に、理由と原本上のJSON Pointerを持つエラーを返すようにした。既存のSDKエラーコードは維持する。
+- 最初の不一致を報告する実装で、全損失を網羅した正式レポートは未実装。ビルド・型検査・テスト・例の実行は未実施。次は意味のある同梱文書・素材・メタデータがない範囲でOSTFPの厳密な逆変換を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の厳密なCoreからLiteへのバイト逆変換
+
+- 固定5.4.0の docs/OSTF_LITE.md §§9–10 に沿い、両SDKで独立Coreの元バイト列、Lite出力、双方のSHA-256とバイト長を取得できるようにした。等価な十進表記を許容し、読み取り時に数値が丸められる入力を拒否する。
+- ビルド・型検査・テスト・例の実行は未実施。次は厳密変換の拒否理由を構造化し、その後OSTFPのラッパーを扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3の厳密なCoreからLiteへの論理値逆変換
+
+- 固定5.4.0の docs/OSTF_LITE.md §9 に沿い、両SDKで標準のLite表記を組み立て、再展開したCoreと入力を比較する。生成ID、任意フィールドの省略と配列順を含めて一致した場合に限り返す。
+- ビルド・型検査・テスト・例の実行は未実施。次はCoreバイト入力と成果物識別子を追加し、拒否理由の構造化とOSTFPの扱いを進める。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLiteからのCoreバイト出力
+
+- 固定5.4.0の docs/OSTF_LITE.md §§1・8・10 に沿い、両SDKでLite原本とCore出力のバイト列および実際のSHA-256・バイト長を返す変換APIを追加した。入力・出力バイト数と展開イベント数に上限を設ける。
+- 正式な変換レポートと逆変換は未実装。ビルド・型検査・テスト・例の実行は未実施。次は厳密なCoreからLiteへの逆変換と再展開による論理値照合を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLiteバイト入力と時刻字句の検査
+
+- 固定5.4.0の docs/OSTF_LITE.md §§3–5、schema/ostf-lite-1.0.schema.json に沿い、両SDKでUTF-8入力を展開し、元バイト列を保持するAPIを追加した。重複キーと、浮動小数点への丸めによって時刻が有効な刻みに見える数値を拒否する。
+- ビルド・型検査・テスト・例の実行は未実施。次はCoreバイト出力と変換元・変換結果の識別子を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M3のLite論理値展開
+
+- 固定5.4.0の docs/OSTF_LITE.md §§3–8 と schema/ostf-lite-1.0.schema.json に沿い、TypeScriptとPythonでLite 1.0.0の論理値を検査し、Core 5.4.0のタイムライン、コード、旋律、未同期の歌詞を生成する。生成イベント数の上限を受け取る。
+- ビルド・型検査・テスト・例の実行は未実施。次は原バイト列からの重複キー・数値字句検査、変換成果物の識別子、厳密な縮約を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のOSTFP副題追加・削除プレビュー
+
+- 固定5.4.0の Core Song スキーマと docs/PACKAGE_AND_MIGRATION.md §2 に沿って、両SDKでOSTFPの副題追加・削除プレビューを実装した。既存の参照一覧、確認対象、更新後のSHA-256、ZIP32容量の計算を共用する。
+- ビルド・型検査・テスト・例の実行は未実施。次のM3に向け、固定5.4.0の docs/OSTF_LITE.md §§1–5 と実装プロファイルの方向別サポートを確認した。次は Lite 1.0.0 の入力検査と、既定値・小節・コード・ノート時刻の正確な展開に着手する。正式リリース準備は未完了。
+
+## 2026-11-27 — M2の独立Core副題プレビューとOSTFPでの追加・削除
+
+- 固定5.4.0の Core Song スキーマと docs/PACKAGE_AND_MIGRATION.md §2 に沿って、両SDKで独立Coreの副題追加・削除プレビューを実装した。空文字列と項目の不在を区別する。OSTFPでの追加・削除保存も実装し、既存の限定編集と同じダイジェスト更新処理を使う。
+- ビルド・型検査・テスト・例の実行は未実施。次はOSTFPでの副題追加・削除プレビューを実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M2の独立Core副題追加と削除
+
+- 固定5.4.0の schema/ostf-5.4.0.schema.json の Song 定義を参照し、両SDKで副題の追加と明示的な削除を実装した。原本を照合し、追加は曲名トークンの直後に挿入し、削除は副題メンバーとカンマ1個を取り除く。
+- 追加・削除プレビューとOSTFPへの適用は未実装。ビルド・型検査・テスト・例の実行は未実施。次は独立Coreの追加・削除プレビューを扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のOSTFP副題編集プレビュー
+
+- 固定5.4.0の Core Song スキーマと docs/PACKAGE_AND_MIGRATION.md §2 に従い、両SDKのOSTFP副題プレビューを追加した。曲名と共通の処理で参照、確認対象、更新後のSHA-256とZIP32出力容量を求める。
+- 同値なら変更対象と確認対象の一覧は空。同梱文書などに確認対象がある場合は更新後の参照ダイジェストとZIP32容量を省略する。ビルド・型検査・テスト・例の実行は未実施。次は副題が存在しない場合の挿入と明示的な削除の仕様を扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のOSTFP副題置換
+
+- 固定5.4.0の Core Song スキーマと docs/PACKAGE_AND_MIGRATION.md §2 を参照し、両SDKでOSTFP内の既存副題を置換するAPIを追加した。曲名編集と同じ処理で、対応するProduction・Expression・DSPへの参照とManifestのダイジェストを更新し、ローカル素材とバインディングを保持する。
+- 副題プレビューのパッケージ版と副題の追加・削除は未実装。ビルド・型検査・テスト・例の実行は未実施。次はパッケージ版のプレビューを実装する。正式リリース準備は未完了。
+
+## 2026-11-27 — M2の独立Core副題編集プレビュー
+
+- 固定5.4.0の schema/ostf-5.4.0.schema.json の Song 定義に従い、両SDKで既存の副題の変更前後の値、SHA-256、バイト長、変更ポインターを返す。プレビューと保存は同じ置換処理を使う。同値なら変更ポインターは空。
+- ビルド・型検査・テスト・例の実行は未実施。次は OSTFP の同梱文書依存関係を確認し、副題置換への再結合処理の適用範囲を定める。正式リリース準備は未完了。
+
+## 2026-11-27 — M2の独立Core副題置換
+
+- 固定5.4.0の schema/ostf-5.4.0.schema.json の Song 定義と COMPLETE_MANUAL.md の副題記述を参照した。TypeScriptとPythonで原本識別子を照合し、既存の /song/subtitle の文字列トークンだけを置換する操作を公開APIに追加した。値が同じ場合は原本を返す。
+- 副題が存在しない入力への追加、削除、OSTFPへの適用は未実装。ビルド・型検査・テスト・例の実行は未実施。次は副題編集のプレビューを追加する。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のOSTFP曲名編集でのZIP32出力容量
+
+- 固定5.4.0の docs/PACKAGE_AND_MIGRATION.md のパッケージ構造を踏まえ、両SDKで無圧縮ZIP32のサイズ計算を保存と共有した。変更があり確認対象がないとき、プレビューは予測バイト長と上限超過フラグを返す。ローカル素材のバイト長も計算に含める。
+- ビルド・型検査・テスト・例の実行は未実施。次は固定5.4.0スキーマと同梱文書依存関係を確認し、曲名以外のCoreメタデータの限定編集に着手する。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のOSTFP曲名編集プレビューと出力の共通化
+
+- 固定5.4.0の docs/PACKAGE_AND_MIGRATION.md §2に沿った文書更新処理を両SDKで共用し、各参照に変更後SHA-256を返す。外部素材宣言がある場合はManifestを確認対象に含める。
+- 確認対象がある場合は変更後値を省略する。ビルド・型検査・テスト・例の実行は未実施。次はZIP32のサイズと出力制限をプレビューで扱う。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のExpressionとPortable DSPを含むOSTFP曲名再結合
+
+- 固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` §2、`docs/MUSICAL_EXPRESSION.md` §9、`docs/PORTABLE_DSP.md` および両1.0スキーマを参照した。両SDKの限定出力でScore参照を先に更新し、Productionを参照するExpression・DSPのダイジェストとManifestの文書ダイジェストを連鎖更新する。
+- 履歴、Expressionのレポート、DSPの代替レンダー、ProductionのAudio Model、拡張は確認対象。ビルド・型検査・テスト・例の実行は未実施。次は出力処理を共用してプレビューに文書ごとの変更後ダイジェストを載せる。正式リリース準備は未完了。
+
+## 2026-11-27 — M2のProductionのみを持つOSTFP曲名再結合
+
+- 固定5.4.0 `docs/PACKAGE_AND_MIGRATION.md` §2を参照し、両SDKでScore・Production・Manifestのダイジェストを整合させた曲名編集出力を追加した。ローカル素材とバインディングを維持する。
+- Audio Modelの `scoreSha256` とホスト拡張は別途確認を要するため対象外とし、プレビューの確認対象に追加した。D6-111、対応範囲、API、確認例を更新した。
+- ビルド・型検査・テスト・例の実行・公開は未実施。次はExpressionとPortable DSPの再結合の適用範囲を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M2のローカル素材付きOSTFP曲名限定出力
+
+- 固定5.4.0 `docs/PACKAGE_AND_MIGRATION.md` §1・§3に沿い、両SDKでローカル素材があるOSTFPの曲名とScoreダイジェストを更新できるようにした。素材のパス・バイト列とバインディングを保持し、3メンバー専用APIの対応範囲を維持する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はProductionのみを持つパッケージの限定再結合を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M2の最小OSTFP曲名限定出力
+
+- 固定5.4.0 `docs/PACKAGE_AND_MIGRATION.md` §1に沿い、両SDKで原本識別子を照合し、3メンバーOSTFPのScoreとManifestのダイジェストを更新したZIP32を返す。原本、元のパス、変更対象外の文書バイトは保持する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は変更しないローカル素材とバインディングを持つパッケージの出力を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M2のOSTFP曲名編集影響プレビュー
+
+- 固定5.4.0 `docs/PACKAGE_AND_MIGRATION.md` §1・§2に従い、両SDKでScore変更時に影響するManifest・ネイティブ文書のダイジェスト参照を文書パスとJSON Pointer付きで報告する。履歴や不透明なデータは確認対象に載せる。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次回は最小OSTFPで整合するScore・Manifestの限定出力を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M2の独立Core曲名編集プレビュー
+
+- 固定5.4.0の `song.title` とM2方針に基づき、両SDKで編集前後の識別子と曲名、変更箇所を報告するプレビューを追加した。置換と同じバイト生成を共用し、実際の編集では原本識別子を再照合する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はOSTFP Score変更に影響されるダイジェストの参照先調査を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M2の独立Core曲名限定編集
+
+- 固定5.4.0スキーマの `song.title` とM2の限定編集方針に沿い、両SDKに原本のSHA-256・バイト長を照合する曲名編集を追加した。該当JSON文字列だけを置き換え、ほかのバイトと原本を保持する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は編集プレビューと結果識別子を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit Clip Choice依存診断
+
+- 固定5.4.0の `dependencies` と `ref` のCore Validator検査を両SDKの固定Visit照会と共用した。Clip Choiceの共有依存に矛盾があれば入力位置を返し、候補を持つ固定Trackを未対応として報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はM2の独立Coreタイトル編集の原本照合と変更範囲を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のClip Choice素材・音源・識別情報依存
+
+- 固定5.4.0のCore `ref` 列挙と各格納位置を参照した。両SDKの独立Core Validatorで、素材、音源設定、貢献者とクレジット、Phrase Library、生成・来歴など残りの型の保存IDを照会する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・外部素材の取得・公開は未実施。次は固定Visit照会での依存解決の共用を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のClip Choiceハーモニー・歌詞依存
+
+- 固定5.4.0の `ref`、`harmony`、`timeline`、`lyrics` を参照した。両SDKでcurrentのコード、スケール、調の変更、歌詞文書・フレーズ・単位・アラインメント・Voiceへの依存を保存IDで解決する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は素材、音源設定、識別情報の依存を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のClip Choice依存参照Validator診断
+
+- 固定5.4.0の `dependencies`、`ref`、`clipChoices` と継承Core §67を参照した。両SDKで依存スコープと参照の重複を検査し、currentの対応型について欠落・曖昧さをJSON Pointerで報告する。非currentの参照は保持し、未対応型を区別する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はハーモニーと歌詞の依存解決を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore Clip Choice Validator診断
+
+- 固定5.4.0のCore `clipChoices`、`clipChoiceGroup`、`clipCandidate` と継承Core §67・§77、Take／Comp §4を参照した。両SDKで選択・候補の参照切れ、重複、Take Groupとの所有競合、異なるグループ間の未解決な共有をJSON Pointerで報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はClip Choiceの依存参照と状態の扱いを検査する。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore保存済みVisit上書きValidator診断
+
+- 固定5.4.0の `takeVisitSelection51` と継承Take／Comp §9.1を参照した。両SDKの独立Core Validatorで、有限Plan・Visit、実際のソース区間、上書き組の重複とComp参照を検査する。Productionと同じ処理を使い、PlanとVisitの参照エラーを各入力フィールドで示す。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はCore Clip Choiceの候補と選択参照の診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のAudio Compクロップ対応Validator診断
+
+- 固定5.4.0の継承Take／Comp §8に基づく既存のクロップ照合を両SDKのパッケージValidatorに接続した。位相、ゲイン、フェード包絡の差異と部分フェードの表現不能を出力Regionの位置で示し、照合結果を添える。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・音声デコード・公開は未実施。次はCoreの保存済みVisit上書きの独立Validator診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のAudio Comp構成RegionメタデータValidator診断
+
+- 固定5.4.0のProduction 0.7 Region・audioSourceと継承Take／Comp §8を参照した。両SDKで候補と出力のフェード総長、素材参照、宣言フレーム範囲の不整合をRegionまたは素材フィールドのJSON Pointer付きで報告する。Audio Visitと検査を共用した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・デコード・公開は未実施。次は位相・ゲイン・フェード包絡のクロップ診断をValidatorへ接続する。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のAudio CompトランジションValidator診断
+
+- 固定5.4.0のProduction 0.7 `takeTransition51` と継承Take／Comp §8に基づき、両SDKのパッケージValidatorから、宣言窓、候補範囲、出力重複、保存フェードの診断を取得可能にした。Audio Visitの検査を共用し、Compごとに最初の不整合を報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はRegionのフェード総長と素材フレーム範囲の詳細な診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore MIDI Comp Noteリンクと無音のValidator診断
+
+- 固定5.4.0の `takeNoteLink51` と継承Take／Comp §6・§7に基づき、両SDKのCore Validatorでリンク両端、組の重複、出力Note IDの衝突と出力ゲートの明示的無音への侵入をJSON Pointer付きで報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はAudio Compのトランジション窓、出力重複、フェード長のValidator診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のComp実体化済み出力Validator診断
+
+- 固定5.4.0の継承Take／Comp §4・§6を参照した。両SDKで出力の有無・所属・区間、保存フラグ、管理対象の再利用とMIDI出力Clipの重複をJSON Pointer付きで報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はCore MIDI Compのノートリンクと明示的無音を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のComp編集マップValidator診断
+
+- 固定5.4.0の `midiCompRegion51`、Production 0.7の `audioCompRegion51` と継承Take／Comp §5を参照した。両SDKのCoreとProduction Validatorで、編集マップの隙間・重複・範囲外、候補とTakeの対応、無音区間の参照をJSON Pointer付きで報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は実体化済み出力の有無、所属、保存時フラグの診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のTake Group区間Validator診断
+
+- 固定5.4.0の継承Take／Comp §3・§4に基づき、両SDKのCoreとProduction Validatorで、同一所有者のグループ重複、同一Takeの候補重複、参照と所属範囲、未所属素材の重複をJSON Pointer付きで報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はComp編集マップの区間分割と候補参照の診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のSectionアンカーと親TakeのValidator診断
+
+- 固定5.4.0の継承Take／Comp §3・§4に基づき、CoreとProductionの両SDK ValidatorでSectionアンカーの不整合、Take IDの重複、親参照の欠落と循環をJSON Pointer付きで報告する。再生照会と検査を共用した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はグループと候補の区間・所属範囲の診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のlive選択と履歴のValidator診断
+
+- 固定5.4.0の `takeLiveSelection51`、`takeLiveCandidate51`、`takeSelectionHistory51` と継承Take／Comp §9.2・§12を参照した。両SDKのCoreとProduction Validatorで、live候補と重み、履歴順序の診断をJSON Pointer付きで報告する。再生照会と検査を共用した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はSectionアンカーと親Take参照の診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio保存済みVisit上書きValidator
+
+- 固定5.4.0の `takeVisitSelection51` と継承Take／Comp §9.1に従い、両SDKのパッケージValidatorが保存済みAudio上書きの重複、参照エラー、無効なソース選択と非交差を診断する。Productionの文書パスと参照位置を返し、既定100,000の作業上限を設けた。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はliveポリシーと履歴の発生箇所付き診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio保存時選択Validator
+
+- 固定5.4.0のProduction 0.7と継承Take／Comp §4–6の保存時選択診断を、両SDKのパッケージValidatorから取得可能にした。文書パス、JSON Pointer、対象IDを返し、従来の照会の診断コードを維持した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はAudio Visit上書きの参照診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore Take Group Validator
+
+- 固定5.4.0の継承Take／Comp §4・§5に対応する限定Validatorを両SDKに追加した。グループ・Comp ID、所有Track、保存時選択の問題を診断コードとJSON Pointerで返し、有限Visit照会と検査を共用する。
+- STATUS、D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はProduction Audioの保存時選択診断をパッケージValidatorへ接続する。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のTake Group識別子と保存時選択
+
+- 固定5.4.0の継承Take／Comp §4・§5を参照した。両SDKのCore Visit照会でTrackの実現方針にかかわらずグループID・所有Track・保存時Comp参照を検査する。Audioの既存診断に加え、グループの所有チャンネルの欠落と種別違反を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はValidatorでTake Group診断と発生箇所を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のTake Group live選択と選択履歴
+
+- 固定5.4.0の `takeLiveSelection51`、`takeLiveCandidate51`、`takeSelectionHistory51` と継承Take／Comp §9.2・§12を参照した。両SDKで現行live候補と重み、履歴の順序を検査し、履歴の削除済みIDを保持する。Audio live照会と検査を共用した。
+- 有限の候補重みの総和が数値範囲を超える場合のAudio live選択は、最大重みで比率を正規化する。D6-111、対応範囲、API、確認例を更新した。
+- ビルド・型検査・テスト・例の実行・公開は未実施。次はTake Groupの識別子と保存時選択の一貫性を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Take区間所有
+
+- 固定5.4.0のProduction 0.7 `audioTake51`、`audioTakeGroup51` と継承Take／Comp §3・§4を参照した。両SDKで、同一Take内候補、同一チャンネルのグループ、未所属Regionとグループの半開区間の重複を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はlive選択と履歴の現行・過去参照を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のAudio Compクロップのフェード包絡
+
+- 固定5.4.0のProduction 0.7 Regionフェード規則と継承Take／Comp §8を参照した。両SDKで元のフェードが出力に保持されるか、ランプの一部を切り出したため既存Regionのフェードで表現できないかを区別して報告する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・音声デコード・公開は未実施。次はAudio Take内の候補区間の重複とチャンネル内のグループ範囲を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のAudio Compクロップのゲインと端数フレーム
+
+- 固定5.4.0のProduction 0.7 Region `gainDb` と継承Take／Comp §8を参照した。両SDKは保存ゲインの一致と算出可能な理想フレーム範囲を別項目で返す。分数は正確な文字列の組で返し、丸めや保存データの更新は行わない。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・音声デコード・公開は未実施。次は元のフェード包絡の維持と表現可能性を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Compクロップ照合
+
+- 固定5.4.0のProduction 0.7と継承Take／Comp §8に基づき、両SDKで単一候補に対応するトランジションなしのRegion出力を照合する。fitは開始位置とレート、nativeはテンポ積分による開始位置と枯渇考慮後の終了位置を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・デコード・公開は未実施。次はゲインと端数フレーム近似の開示を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Comp構成Regionの素材範囲
+
+- 固定5.4.0のProduction 0.7 Region・audioSourceと継承Take／Comp §8に基づき、両SDKで候補および全出力のグループ範囲、合計フェード長、宣言フレーム範囲を点検する。既存の素材フレーム上限検査を共用した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・デコード・公開は未実施。次はnative／fitのクロップ位相とレートの検査を扱う。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Comp線形出力フェード
+
+- 固定5.4.0のProduction 0.7 Regionフェードと継承Take／Comp §8に基づき、両SDKで `regions` 出力の重複・宣言窓・フェード長の一致を点検する。音声や保存値は変更しない。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はRegion内のフェード総長とデコード済み素材の範囲を扱う。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Compトランジション窓
+
+- 固定5.4.0のProduction 0.7 `takeTransition51` と継承Take／Comp §8を参照した。両SDKでトランジション窓の接続点、両候補のソースTick範囲、窓同士の重複、出力モードとの整合を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は実体化済みRegionの重複と保存フェードの整合を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Comp編集マップ
+
+- 固定5.4.0のProduction 0.7 `audioComp51`、`audioCompRegion51` と継承Take／Comp §5・§6を参照した。両SDKのAudio Visit照会で保存済みCompの全区間被覆、候補Regionの参照と区間内包、sourceと出力の有無の整合を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はトランジション窓の接続点・候補範囲・出力モードを検査する。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction Audio Take Groupアンカーと親参照
+
+- 固定5.4.0のProduction 0.7 `audioTakeGroup51.sectionId`、`audioTake51.parentTakeId` と継承Take／Comp §3・§4を参照した。Sectionアンカーの交差、親参照のグループ内解決と循環検査を両SDKでCore MIDIと共用した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はAudio Comp編集マップの区間・候補参照とトランジション境界を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の保存済みProduction Audio Visit上書き
+
+- 固定5.4.0のProduction 0.7 `audioTakeGroup51`、`takeVisitSelection51` と継承Take／Comp §9.1を参照した。両SDKで、別の有限Plan／Visitに保存されたAudio Comp上書きも検査する。CoreとAudioで組の一意性とソース区間の検査を共用した。
+- ソース区間の共通化で外れた音声区間ヘルパーの参照を修正し、Visitの総長と照会Tickを別の変数にした。D6-111、対応範囲、API、確認例を更新した。
+- ビルド・型検査・テスト・例の実行・公開は未実施。次はAudio Take GroupのSectionアンカー、親参照とAudio Compマップを扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の保存済みCore MIDI Visit上書き
+
+- 固定5.4.0の `takeVisitSelection51` と統合マニュアルの継承Take／Comp §9.1を参照した。両SDKで、固定Trackの保存済み上書きの有限Plan／Visit、組の重複、Comp参照、ソース区間との交差を点検する。ソース区間解決は既存のAudio Visit照会と共用した。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はProduction Audio Take Groupの保存済み上書きへ同等の検査を適用する。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore MIDI Take Groupアンカーと親参照
+
+- 固定5.4.0の `midiTakeGroup51.sectionId`、`midiTake51.parentTakeId` と統合マニュアルの継承Take／Comp §3・§4を参照した。両SDKでアンカーの参照解決とソース区間の交差、グループ内の親参照と循環を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は他の有限Planも含めた保存時Visit上書き参照の検査を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore MIDI Take／Comp Clip重複
+
+- 固定5.4.0の `clip`、`midiTake51`、`midiComp51`、`midiTakeGroup51` と統合マニュアルの継承Take／Comp §3・§4・§6を参照した。
+- 両SDKの固定Visit照会で、同一Take内の候補、同一Comp内の出力、同一Trackのグループ同士、およびグループと未所属Clipの半開区間の重複を点検する。保存順序を維持する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はSectionアンカー、親Take参照と循環、および残るComp出力の意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit入口Bank Select
+
+- 固定5.4.0の `controlChangeEvent`、`programChangeEvent` と統合マニュアルの継承Core §86・§92を参照した。両SDKで入口のProgram Changeごとに、同じ論理経路の先行するCC 0・32を関連付け、欠落と順序の衝突を区別する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はTakeとCompのClip区間の重複と、残るComp出力の意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit入口MIDI値
+
+- 固定5.4.0の `controlChangeEvent`、`programChangeEvent`、`pitchBendEvent` と統合マニュアルの継承Core §86・§92を参照した。両SDKの入口照会で、論理経路とパラメーターごとの最終書き込み値を報告し、最大順序キーの衝突を未解決として扱う。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はBank SelectとProgram Changeの対応、残るComp出力の意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit入口MIDI順序キー
+
+- 固定5.4.0の対象MIDIイベント定義と統合マニュアルの継承Core §86・§92を参照した。両SDKで連続区間の入口に記録されたCC・Program Change・Pitch Bendの順序キーを報告し、同じ論理経路での衝突と経路未解決を区別する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は入口で明示された状態と残るComp出力の意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit MIDI論理経路
+
+- 固定5.4.0の `midi`、`midiBus`、`trackMidi` と統合マニュアルの継承Core §82–84、§92、§96を参照した。
+- 両SDKの初期状態警告で、論理Busの参照状態と実効チャンネルを報告する。イベントの保存値を維持し、単一チャンネルTrackの省略を補う。物理ポートと機器状態は未解決のまま扱う。
+- D6-111、対応範囲、API、確認例を更新した。SDKビルド・型検査・テスト・例の実行・公開は未実施。次は入口Tickで明示されたイベントの順序と、Comp出力の残る意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore MIDI Comp Noteリンクと明示的無音
+
+- 固定5.4.0の `takeNoteLink51` と統合マニュアルの継承Take／Comp §6・§7 に基づき、両SDKでNoteリンクの両端と組の重複、出力ゲートと無音区間の交差を点検する。
+- D6-111、対応範囲、API、確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はMIDI Busとチャンネルの解決、明示された初期状態、Comp出力の残る意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のCore MIDI Compマップ検査
+
+- 固定5.4.0の `midiCompRegion51` と統合マニュアルの継承Take／Comp §5を参照した。
+- 両SDKの固定Visit照会で、Compマップの全区間被覆、保存順、sourceのTake／Clipへの所属と区間内包、silenceの参照禁止を点検する。
+- D6-111、対応範囲、API、開発者向け確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は §6・§7 に沿ったNoteリンクと明示的無音の検査、MIDI経路と初期状態の診断を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の外部MIDI初期状態の警告
+
+- 固定5.4.0のCore `controlChangeEvent`、`programChangeEvent`、`pitchBendEvent` と統合マニュアルの固定Visitでの発音・切断規則を参照した。
+- 両SDKの固定Visit照会で、連続区間の開始より前にある対象イベントを外部MIDI初期状態の警告として別途返す。現在Tickのイベント一覧と原本は維持する。
+- D6-111、API、対応範囲、開発者向け確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次はCompマップの参照・区間検証と、明示されたMIDI経路・初期状態の照会を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit Clip Choice選択
+
+- 固定5.4.0のCore `clipChoices`、`clipChoiceGroup`、`clipCandidate` と統合マニュアルの継承Core §67、§77を参照した。
+- 両SDKでcurrentの明示候補とnullを扱い、Clipの保存時有効状態を維持する。非currentまたは同一Clipを複数グループが参照する場合、関連する固定Trackを未対応として報告する。
+- D6-111、対応範囲、API、開発者向け確認例を更新した。ビルド・型検査・テスト・例の実行・公開は未実施。次は外部MIDIの初期状態とComp出力の意味検証を扱う。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の固定Visit Core MIDI Comp選択
+
+- 固定5.4.0のCore `midiTakeGroup51`、`midiComp51`、`takeVisitSelection51` と統合マニュアルの継承Take／Comp §6、§9.1を参照した。
+- 両SDKの固定Visit照会で保存時Comp、Plan／Visit別のComp、明示的な無音を解決し、実体化済みClipのNoteゲートとMIDI参照を扱う。原本と保存フラグを維持する。
+- D6-111、SDK対応範囲、API、開発者向け確認例を更新した。ビルド、型検査、テスト、確認例の実行、音声処理、公開は未実施。
+- 次は継承Core §77によるClip Choiceの選択解決、外部MIDI初期状態、Comp出力の意味検証を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のfixed VisitノートゲートとMIDI参照
+
+- 固定5.4.0のCore Track・Clip・Note・midiEvent定義と、統合マニュアルの固定Visitでの発音・連続結合・切断を参照した。
+- 両SDKで指定TickのゲートとMIDI参照を調査し、連続区間をまたぐ継続、切断、条件付き確率、活動していない対象Noteを区別する。Core Take／CompとClip Choiceの対象Trackはこの報告の未対応一覧に載せる。
+- D6-111、API、マニュアルと例を更新。ビルド・型検査・テスト・音声やMIDI出力・例の実行・公開は未実施。
+- 次回はCore側の有限VisitのTake／Comp出力・Clip ChoiceとMIDI初期状態を扱う。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の有限Visit Core Track入力条件
+
+- 固定5.4.0のCore 5.4.0 performancePlan・visitPart・Track.enabled定義と統合マニュアルの有限Visit、Productionチャンネルおよび音源の独立性を参照。
+- 両SDKの有限Visit照会でTrackの有効状態、Part／既定の実現方針、対応チャンネルとSolo・master経路フラグを返す。Score由来入力とProduction Regionを独立に扱う。
+- D6-111、API、マニュアルと確認例を更新した。SDKビルド、型検査、テスト、例の実行、音声処理、公開は未実施。
+- 次回はfixed VisitでのClipの有効性とNote／MIDIイベントの発音・切断境界を扱う。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1の有限Visit内TickとProduction再生前提の合成
+
+- 固定5.4.0の継承Take/Comp §9.1とProduction再入場 §24.1–3を参照した。
+- 両SDKでVisit相対Tickを元ソースTickへ写し、選択Compの一Tick分の位相とその時点のProduction状態を同じ照会にまとめた。管理Regionの保存時ミュートだけを読み取り時に上書きし、普通Regionのオートメーションと保存データを維持する。
+- D6-111、API、開発者マニュアルと例を更新した。ビルド、型検査、テスト、例の実行、音声処理、公開は未実施。
+- 次回は有限VisitのScore由来Trackの入力条件をProduction Regionとは独立して追跡する。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1のSolo／SoloSafeソース選択
+
+- 固定5.4.0統合マニュアルの継承Production §22.1–3を参照し、旧portable選択候補としての位置づけを6.0草案に記録した。
+- 両SDKで指定Tickの出力・有効センドからsolo busへの到達を求め、track／audioTrackのsoloとsoloSafeを反映する。選択後のmaster経路候補とキー信号候補を報告し、実信号や可聴出力は判定しない。
+- D6-111、API、開発者マニュアル、確認例を更新。ビルド、型検査、テスト、例の実行、音声処理、公開は未実施。
+- 次回は有限Visitの選択・ソース位相と指定TickのProduction状態をひとつの有界照会で組み合わせる。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1の指定Tickの出力・センド・サイドチェーン
+
+- 固定5.4.0統合マニュアルの継承Productionのmute・Sidechain・Automation規則と§22.3の候補記述を参照した。
+- 両SDKの指定Tick報告に出力／センド／サイドチェーンの局所条件を追加。センドenabled、mute、followMute、装置enabledを照合し、音声出力経路のmaster到達を調べる。条件次第でキーが利用可能でも通常出力経路に加えない。
+- D6-111、API、開発者マニュアルと例を更新。ビルド、型検査、テスト、確認例・音声処理の実行、公開は未実施。
+- 次回はSolo/SoloSafeのソース選択と、側鎖およびホスト信号の可用性との差を扱う。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1の指定ソースTick再生前提
+
+- 固定5.4.0の継承Productionオートメーション・Take/Comp保存時選択とdocs/PORTABLE_DSP.md §2の有効／バイパス規則を参照した。
+- 両SDKに単一ソースTickの保存選択・Region／チャンネルミュート・装置制御の読み取り専用合成を追加した。普通Regionのミュート解除と、動的に有効になった装置の直接素材前提を検査する。チャンネルミュートは素材の要否から独立して報告する。
+- D6-111、API、マニュアルと確認例を更新。依存導入、ビルド、型検査、テスト、音声処理、公開は未実施。
+- 次回はセンド有効値とサイドチェーンのfollowMuteを含む実効ルーティングの条件を追跡する。正式規格・SDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のソースTick Productionオートメーション
+
+- 固定5.4.0統合マニュアルの継承Productionオートメーションと§24.3、Take/Comp管理Region規則、Production 0.7.0のautomation・automationTargetを参照。
+- 両SDKでソースTickから点・保持・線形補間・静的値を返す。最初の点より前のopaque device値やRegion区間外を明示し、対象の曖昧さ、重複レーン・点、型・値域の不一致を拒否する。
+- D6-111、API、マニュアルと使用例を更新。ビルド、型検査、テスト、例の実行、音声処理、外部公開は未実施。
+- 次回は評価済み値をチャンネル／Regionミュートや装置選択と合わせ、指定時点の再生前提を照合する。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1のnative位相とフレーム窓枯渇
+
+- 固定5.4.0のTake/Comp §9.1、統合マニュアルの旧Production §24.2、Core 5.4.0 tempo、Production 0.7.0 audioSourceを参照した。旧候補の状態をD6-111に記録した。
+- 両SDKでRegionの元の開始から原テンポを積分し、nativeモードの理想フレーム位置と宣言窓の枯渇を報告する。解析済みbinary64 BPMの有理数演算とし、テンポ不明・メタデータ不足・精度上限を明示する。
+- D6-111、API、開発者マニュアルと期待値を更新した。SDKビルド、型検査、テスト、確認例・音声処理、公開は未実施。
+- 次回はProductionオートメーションのソースTick評価と、最初の点より前の未解決デバイス値を扱う。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のVisit境界とfitモードの理想フレーム位相
+
+- 固定5.4.0のdocs/COMPLETE_MANUAL.mdでTake/Comp §9.1と継承Production「Performance Plan re-entry」§24.1–2、Production 0.7.0のaudioRegionを参照した。
+- 両SDKで元のソース区間、Visit内相対Tick、連続・切断・Visit開始を報告する。Regionの元の位置を使ってフェード評価用Tickオフセットとfitモードの理想フレーム位置の正確な分数を計算する。nativeモードは元のフレーム窓を返す。
+- D6-111、API、開発者マニュアルと期待値を更新。SDKビルド、型検査、テスト、例の実行、音声処理、外部公開は未実施。
+- 次回はnativeモードのため原ソーステンポを積分し、フレーム窓枯渇を判定する。続けてソースTickのProductionオートメーションを扱う。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1の自由ライブComp選択
+
+- 固定5.4.0のdocs/COMPLETE_MANUAL.mdの継承Take/Comp §9.2と、Production 0.7.0のtakeLiveSelection51・takeLiveCandidate51を参照した。
+- 両SDKにfixed・manual・cycle・random・weightedの選択を追加。候補ID、重み、ホスト入力を検査する。必要な起動番号・抽選値がない場合や指定Compが見つからない場合は、理由を付けて保存時選択を返す。起動、保存フラグ更新、有限Visitの変更は行わない。
+- D6-111、API、開発者マニュアルとコード例を更新。SDKビルド、型検査、テスト、例の実行、音声処理、外部公開は未実施。
+- 次回は有限Visitの結合・切断境界とソース時刻・位相の扱いを進め、再生処理の前提を明示する。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1の有限Visitと音声Compのソース区間
+
+- 固定5.4.0のdocs/COMPLETE_MANUAL.md内の継承Take/Comp §9.1–2、Core 5.4.0のperformanceVisit・performancePlan、Production 0.7.0のtakeVisitSelection51とaudioTakeGroup51を参照した。
+- 両SDKに有限Plan／Visitを指定するAPIを追加した。明示上書きと保存選択・無音を区別し、通常Regionと選択Compの実体化出力を非連続のソース区間に投影する。交差判定数に上限を設け、保存時データは変更しない。
+- D6-111、API、開発者マニュアルを更新した。SDKビルド、型検査、テスト、確認例の実行、音声処理、外部公開は未実施。
+- 次回は自由ライブ選択のポリシーを検査し、Visit境界でのソース状態・位相・オートメーションを扱う。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1のネイティブ装置状態と保持レンダー
+
+- 固定5.4.0の docs/PORTABLE_DSP.md §2・§13、docs/COMPLETE_MANUAL.md の継承装置状態規則、Production 0.7.0のstateAssetIdとPortable DSP 1.0.0のRenderAlternativeを参照した。
+- 両SDKで装置状態のpluginState用途と束縛、保存時native選択への必要性を報告する。保持レンダーはProductionピン、装置・グラフ・素材・Region・ソースチャンネルおよびTick範囲を照合し、保存時のRegion選択を併記する。
+- D6-111、API・使用例・マニュアルを更新。ビルド、型検査、テスト、使用例の実行、音声処理、公開は未実施。
+- 次回は有限Visitの選択上書きとライブ選択の規則を扱う。実際の再生、代替レンダーの配置・元信号抑止の完全検査、正式規格とSDKのリリースは未完了。
+
+## 2026-11-27 — M1の保存時Audio Region選択と素材前提
+
+- 固定5.4.0の docs/COMPLETE_MANUAL.md 内の継承Take/Comp「Materialized output, saved flags and atomicity」§6、Production 0.7.0のaudioRegion・audioTakeGroup51・audioComp51を参照した。
+- 両SDKの保存時再生前提に、普通の非ミュートRegionと選択Compの実体化出力の直接素材検査を追加した。候補・非選択Comp出力・ミュート済みの普通Regionを区別し、参照切れや保存フラグの矛盾を報告する。選択中DSPは既存デバイス別結果を併用する。
+- D6-111、API、マニュアル、例を更新。ビルド、型検査、テスト、例の実行、音声処理、GitHubへの公開は未実施。
+- 次回はネイティブレンダーの装置状態と代替レンダーの来歴を照合し、その後Visit／ライブ選択と時間条件を扱う。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProduction宣言ルーティング
+
+- 固定5.4.0の docs/COMPLETE_MANUAL.md の継承Production出力・センド・サイドチェーン規則と、schema/ostf-production-session-0.7.schema.json のchannel・send・SidechainConnectionを参照した。
+- 両SDKで出力、センド、サイドチェーンを結んだ宣言グラフを報告する。参照切れと装置所有・対象種別の不一致を記録し、無効な設定の辺も含めた5.4の宣言循環を検査する。実行時のルーティングは評価しない。
+- D6-111、APIリファレンス、開発者マニュアルと使用例を更新した。ビルド、型検査、テスト、使用例の実行、公開は未実施。
+- 次回は選択されたレンダー方式と実際のAudio Regionを手がかりに再生前提を特定し、保持されるだけの代替素材と区別する。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のProductionスロットと必須サイドチェーン
+
+- 固定5.4.0の docs/PORTABLE_DSP.md §2–3、docs/COMPLETE_MANUAL.md 内の継承Production装置・サイドチェーン規則、Production 0.7.0の channel／SidechainConnection を参照した。
+- 両SDKでdeviceIdsを使いportableデバイスのスロットを特定し、effect／utilityのグラフ幅を照合する。targetPortIdの正確な対応、音声源、幅、重複・無効設定を検査し、有効な接続を欠く必須ポートを報告する。
+- D6-111、API、開発者マニュアルに追記した。SDKビルド、型検査、テスト、例の実行、音声処理、公開は未実施。
+- 次回はProductionの出力ルート、センドとサイドチェーンの依存を統合して循環と選択時の再生要件を確認する。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のDSP型付き接続と瞬時循環
+
+- 固定5.4.0の docs/PORTABLE_DSP.md §3–4と schema/ostf-portable-dsp-1.0.schema.json のChannels・InputPort・Connection・ノード定義を参照した。
+- 両SDKで選択グラフの信号型・幅、端点と名前付きポート、必須入力、本出力の接続を検査する。正のフレーム遅延に入る辺を瞬時依存から除き、全ノードについて循環を検出する。出力祖先には元の配線を用いる。
+- D6-111とAPI・マニュアルに期待値を追加した。ソース作成・参照のみでビルド、型検査、テスト、例の実行、音声処理、外部公開は未実施。
+- 次回はProductionのチャンネルと選択デバイスのスロット幅を結び、サイドチェーンのポートID・幅と必須入力を検査する。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1のPortable DSPデバイス選択と出力依存
+
+- 固定5.4.0の docs/PORTABLE_DSP.md §2–4・§11.2、Production 0.7.0デバイスとPortable DSP 1.0.0接続・サンプルプレーヤーの定義を参照した。
+- 両SDKに静的なportable選択とグラフID・役割・Productionピンの照合、接続端点とグラフ出力の検査、出力祖先の一覧を追加した。5.4の全ノード評価に従い、選択グラフの素材参照は出力祖先で削らない。有効バイパス中も維持する。サンプルプレーヤーの宣言ループ区間も検査する。
+- D6-111、API、マニュアル、使用例を更新した。ソース確認のみ。ビルド、型検査、テスト、例の実行、音声デコード、外部公開は未実施。
+- 次回は端点の信号型・幅、必須ポートと遅延を除いた瞬時因果順を検査する。その後Productionチャンネルとサイドチェーンに範囲を広げる。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1のDSP素材メタデータとグラフ範囲
+
+- 固定5.4.0の docs/PORTABLE_DSP.md §9.3・§11.2、Portable DSP 1.0.0のKernel・SamplePlayerNode・Graph定義、Production 0.7.0のaudioSource定義を参照した。
+- 両SDKで外部FIR係数の宣言バイト長、サンプルプレーヤーと音声IRのレート・チャンネル・ソースフレーム区間を検査し、束縛状態とは独立の結果として報告する。直接素材参照にはDSPグラフIDを付け、使用例にグラフID一覧を追加した。
+- D6-111とAPI・開発者マニュアルを更新。ソース確認のみで、依存インストール、SDKビルド、型検査、テスト、例の実行、音声デコード、公開は未実施。
+- 次回はProductionデバイスのレンダー選択とグラフ内配線をたどり、操作ごとの素材閉包を調べる。サンプルプレーヤーのループ区間も検査対象に加える。正式規格とSDKのリリース準備は未完了。
+
+## 2026-11-27 — M1のExpression・Portable DSP素材参照
+
+- 固定5.4.0の docs/MUSICAL_EXPRESSION.md、docs/PORTABLE_DSP.md、docs/PACKAGE_AND_MIGRATION.md §3–5、および各1.0.0スキーマの語彙・校正・証拠・FIR・サンプルプレーヤー・代替音声を参照した。
+- 両SDKのOSTFP検査結果に、参照元JSON Pointer、対象文書、素材種別・ID、束縛状態を追加した。未宣言・種別不一致・未束縛・Productionなし・Productionピンなしを区別する。明示ピンと実体の矛盾は従来どおり拒否する。
+- D6-111に参照箇所の検査と操作別依存閉包の区別を記録。使用例で参照結果を表示し、固定DSP例を使う期待値を追記した。ビルド・型検査・テスト・例の実行・公開は未実施。
+- 次回は係数長とProductionのサンプルメタデータを参照箇所と照合し、選択中のグラフや処理に必要な素材に範囲を絞る。正式規格・SDKともリリース準備は継続中。
+
+## 2026-11-27 — M1の素材台帳とReproducibility依存関係
+
+- 固定5.4.0の docs/PACKAGE_AND_MIGRATION.md §3–5、docs/REPRODUCIBILITY.md のリソース・処理依存規則、継承パッケージの素材束縛規則、Core・Production・Generation・Expression・DSP・Reproducibilityの固定スキーマを参照した。
+- 両SDKで、Manifestに束縛がない場合も文書ごとのID重複、ロケータ、種別・用途、必須バイトメタデータを検査する。未束縛の宣言を返す。Reproducibilityのリソース依存は同じ台帳内の存在・重複・循環を検査する。
+- D6-111に用途別依存閉包の考え方とProduction renderedAudio／Manifest用途の写像課題を記録。未束縛のCore素材を持つ確認例を追加した。ビルド、型検査、テスト、例の実行、公開は未実施。
+- 次回はExpressionとPortable DSPで実際に参照される素材を追跡し、操作に必要な依存を特定する。全依存閉包、正式規格・SDKのリリース準備は継続中。
+
+## 2026-11-27 — M1のUnicode ZIPパス比較
+
+- 固定5.4.0の継承マニュアル「OSTF Project Package 1.1」§2、Manifest 1.4.0の #/$defs/path、Unicode 15.0.0 CaseFoldingとUAX #15を参照した。
+- 両SDKにbit 11付きUTF-8名、割当済みUnicode 15.0.0スカラー値とNFCの検査、固定ケースフォールドによる名前衝突と祖先ファイルの検査を追加。中央とローカルの名前は生バイトで、Manifestは完全一致で照合する。
+- バンドルのCPythonでUnicodeデータ版を確認し、tools/build_unicode_paths.pyで両言語の比較用データを生成した。Unicodeライセンスを各SDKに収録した。SDKのビルド、型検査、ユニットテスト、使用例・適合検査の実行、公開は未実施。
+- 次回はコンパニオンのリソース宣言と未解決依存を扱い、素材の依存閉包を明示する。ZIPの他の文字コード・追加フィールド・可変長ZIP64、コンパニオン完全検査、正式規格とSDKのリリース準備は継続中。
+
+## 2026-11-27 — M1のManifest構造と補助文書の照合
+
+- 固定5.4.0の schema/ostf-package-manifest-1.4.schema.json のルート・各記述子・allOf、docs/PACKAGE_AND_MIGRATION.md §1–2、継承マニュアルの補助文書の位置づけ、各補助形式のルート識別子を参照。
+- 両SDKにManifest 1.4.0の閉じたルート・記述子、必須キー、任意型と外部素材の任意SHA-256検査を追加。Generation Exchange 1.0/1.1、Efficient Exchange 1.0、Implementation Profile 1.0、Lite 1.0の補助文書は、役割・宣言版と実体の識別子を照合したうえで不透明に保持する。
+- D6-111とSDK文書を更新し、ハッシュが一致しても形式識別子が不一致になる例を著者作成の確認ケースとして追加した。依存導入、ビルド、型検査、テスト、例の実行、外部公開は未実施。6.0形式とSDKはリリース準備未完了。
+- 次はUnicodeのZIPパス比較に用いるケースフォールドの定義とデータ版を選定し、両SDKで揃える。追加フィールドとコンパニオンの意味検査、素材の依存閉包は後続。
+
+## 2026-11-27 — M1のデータディスクリプタとZIP64
+
+- 固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` §1および `docs/COMPLETE_MANUAL.md` の継承「OSTF Project Package 1.1」§2、PKWARE APPNOTE §4.3.9・§4.3.14–16・§4.5.3に基づき、両SDKで署名の有無を問わずデータディスクリプタを照合する処理を実装した。中央ディレクトリ、CRC、格納長、展開長が一致する場合のみ進む。
+- 単一ディスクで固定長のZIP64終端レコード、ロケーター、メンバーの0x0001追加フィールド、64ビットディスクリプタを追加。数値上限と展開前の範囲検査を維持する。Unicodeパス、他の追加フィールド、可変長ZIP64終端、複数ディスクは対象外。D6-111を更新した。
+- `examples/sdk/author_ostfp_descriptor.py` に小さいZIP32およびメンバー単位ZIP64の入力生成例を追加した。コード・仕様・文書の作成とソース確認のみ。SDKと生成例の実行、ビルド、型検査、テスト、適合検証、公開は未実施。
+- 次回はManifest 1.4.0の閉じたオブジェクト・フィールド型・既知の補助文書を両言語で確認する。次にUnicodeのパス比較と素材・コンパニオンの依存閉包を扱う。正式規格・SDKともリリース準備は未完了。
+
+## 2026-11-27 — M1のOSTFP読込、M2の参照検査、Score投影
+
+- 根拠は固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` §1–3、`docs/COMPLETE_MANUAL.md` 内の継承「OSTF Project Package 1.1」§2–6とCoreの曲参照規則、`docs/SDK_CONTRACT.md` §2–4・§6・§8、`schema/ostf-package-manifest-1.4.schema.json`、`schema/ostf-5.4.0.schema.json`、`schema/ostf-production-session-0.7.schema.json` と各現行コンパニオンスキーマ。
+- 両SDKにZIP32の中央ディレクトリ・ローカルヘッダー・メンバー範囲の照合、Stored／Deflate、CRC-32、明示したアーカイブ・メンバー数・展開量上限、Manifest 1.4.0とCore 5.4.0の照合を追加。SHA-256と素材長を確認し、明示束縛を文書パス・種別・IDで解決する。元ZIPおよび各メンバーの完全バイト列を保持し、不透明な文書と未解決の外部素材を明示する。
+- M2に着手し、曲メタデータからメロディトラック・歌詞文書への参照を検査。Converterの初回経路として、元OSTFPと省略メンバー一覧を残すCore 5.4.0へのScore投影を追加した。編集、Lite変換、旧版移行は未実装。
+- D6-111にUnicodeパスの比較規則とZIP機能の対応範囲を記録。現実装はASCIIパス、追加フィールドとデータディスクリプタのない単一ディスクZIP32に限定する。SDKの版とネイティブ文書の形式識別子は維持した。
+- 作業は固定資料・スキーマとローカルソースの読み取り、コード・文書・使用例の作成のみ。SDKインストール、ビルド、型検査、テスト、例の実行、スキーマ検証、相互運用、DSP・AI実行は未実施。GitHubとパッケージ公開も未実施。
+- 次回は署名あり／なしのデータディスクリプタとZIP64の小さな固定例を仕様に照合し、両SDKのトポロジー検査を拡張する。続いて完全なManifest構造、Unicodeパス、コンパニオンの意味と必須処理要件、リソース閉包を扱う。M2はCore上の参照・時間の検査を増やしてから、古いハッシュを引き継がない限定編集を実装する。C++／RustはStudioの実コードとホスト境界の確認が先行する。正式6.0・SDKのリリース準備は未完了。
+
+## 2026-11-26 — M0完了・M1の入力検査と原本保存
+
+- `python` と `py` が利用できなかったため、PowerShell の `Get-FileHash` と `Expand-Archive` を使用した。固定ZIPのSHA-256・長さと、展開した89ファイルすべてのSHA-256・長さ・総ファイル数が `baseline.lock.json` と一致した。元ZIPは変更していない。
+- 5.4.0の根拠は `reference/ostf-5.4.0/` の `docs/SPECIFICATION.md` §1–3、`docs/SDK_CONTRACT.md` §2–4・§8–9、`docs/IMPLEMENTATION_PROFILES.md` §3・§6–9、`docs/PACKAGE_AND_MIGRATION.md` §1–3、`docs/COMPLETE_MANUAL.md` の継承元OSTFP §1–2、`schema/ostf-5.4.0.schema.json` のルートと `song/timeline/harmony/lyrics` 定義。Manifestの次工程には `schema/ostf-package-manifest-1.4.schema.json` を参照する。
+- TypeScriptとPythonに、Core 5.4.0の曲名・PPQの取得、入力上限、重複キー・数値・必須コレクションの検査、原本の保存例と、OSTFP先頭ヘッダーの検査を追加した。Validator用の入力検査とConverterでも使うバイト保持の共通基盤であり、形式間変換は未実装。
+- D6-110で検査・適合判定・原本保存・変換の結果の意味を草案化した。SDK API、開発者マニュアル、5.4の全リファレンス・マニュアル・サンプルの参照経路を整備した。6.0のネイティブ形式およびスキーマ識別子は未確定。
+- 開始指示に従い、SDKインストール・ビルド・型検査・テスト・サンプル実行・スキーマ検証・DSP・AI実行は未実施。Gitコマンドは利用できず、このフォルダー直下に `.git` は確認できなかった。外部公開は未実施。
+- 次はZIP中央ディレクトリとローカルヘッダーを照合し、展開前にメンバー数・パス・圧縮方式・サイズを制限する。Manifest 1.4.0を読み、宣言と実データの一致を確認してからScoreと素材を公開する。続けてCoreの完全な構造・参照検査、Liteの明示変換を進める。C++/RustはStudioの実コードと接続条件の確認後に着手する。
+
+## 2026-11-26 — Starter 0.1.0の作成
+
+### 実際に作成したもの
+
+- 元の5.4.0 ZIPと、ZIP・89収録ファイルのバイト識別情報。
+- 6.0の開発ドラフト、19スキーマの継承・判断計画。
+- TypeScript / Pythonの小さなSDK雛形と将来実行する使用例・テスト。
+- Codexの開発ルール、初回・再開プロンプト、段階的な開発計画。
+- 基準資料を展開する補助ツール、ソース配布用ZIPの梱包ツール。
+
+### 実行の記録
+
+資料の読み取り、文書・ソースの作成、基準資料のバイト識別情報の計算、配布用のファイル一覧とZIP作成を行いました。基準ZIPの同一性は保持済みのバイト識別情報に基づきます。
+
+SDKのインストール・ビルド・テスト・型検査・スキーマ検証・DSPレンダリング・AI生成・交換サービスの実行は行っていません。基準資料の展開ツールをユーザーのCodex環境で実行した結果もまだありません。
+
+### 現在の未完了範囲
+
+ネイティブ6.0形式の確定、17種類の音楽SDK契約API、5.4 Core/OSTFPのSDK読み込み・保存、相互変換、音楽意味検証、DSP・生成の実処理、Studioへの組み込み、リモート公開は未完了です。SDKの雛形に含まれるバイト列処理は、それらの機能が完成したことを意味しません。
+
+### 次に行う具体的な作業
+
+`prompts/START_CODEX.ja.txt` を起点にM0の準備を行い、M1の5.4読み込み・保持・書き出しを実装してください。形式の一括改名や全言語への同時展開から始めないでください。
+
+## 次の作業記録の書式
+
+各作業で次を追記し、`STATUS.json` とAPI対応表を併せて更新します。
+
+- 作業日と対象のマイルストーン
+- 参照した規格の正確な版・ファイル・節
+- 変更したファイルと実装した範囲
+- 実際に実行したコマンドと結果（実行していなければ未実施）
+- 未実装・未検証・対応外・環境依存の範囲
+- 仕様上の判断と、必要であれば最小の具体例
+- 次に実装する最小のまとまり
+
+自動で日付や成功結果だけを追記する仕組みにせず、実際の作業内容を記録してください。

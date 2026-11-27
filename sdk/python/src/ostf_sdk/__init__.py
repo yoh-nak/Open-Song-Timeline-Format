@@ -1,0 +1,287 @@
+"""OSTF SDK development bindings for bounded source inspection and retention."""
+
+from dataclasses import dataclass
+from hashlib import sha256
+
+__version__ = "0.1.0.dev0"
+SDK_VERSION = "0.1.0-dev.0"
+MAX_SAFE_INTEGER = (1 << 53) - 1
+
+__all__ = [
+    "inspect_implementation_profile",
+    "inspect_implementation_profile_evidence",
+    "verify_implementation_observation_bindings",
+    "recompute_implementation_observation_equality",
+    "recompute_implementation_observation_pcm", "PCM_WAVE_S16LE_DECODER",
+    "check_implementation_offer",
+    "project_draft_session_lifecycle_to_baseline",
+    "inspect_baseline_session_state_event",
+    "verify_baseline_session_state_history",
+    "commit_baseline_session_state_event", "initialize_baseline_session_history", "read_baseline_session_history",
+    "CoreSpecialTrackReferenceInspection", "validate_core_special_track_references",
+    "DraftTimeMapEvaluation", "evaluate_draft_core_time_map", "evaluate_draft_ostfp_time_map",
+    "attach_draft_package_evidence", "replace_draft_package_title_and_reissue_evidence", "replace_draft_score_title_and_reissue_evidence",
+    "set_draft_score_subtitle_and_reissue_evidence",
+    "attach_draft_session_snapshot",
+    "DraftSessionSnapshotVerification", "author_draft_session_snapshot", "author_baseline_prepared_session", "BaselinePreparedSession", "verify_draft_session_snapshot", "verify_draft_session_lifecycle",
+    "DraftAdoptionCheckpoint", "adopt_draft_generation_candidate", "adopt_draft_render_replacement_candidate", "initialize_draft_adoption", "read_draft_adoption",
+    "verify_draft_generation_note_scope", "verify_draft_generation_package_scope",
+    "DraftGenerationArtifacts", "DraftGenerationOutcomeVerification", "author_draft_generation_outcome", "DraftGenerationCandidate", "author_draft_generation_candidate", "DraftCandidateReportReissueError", "DraftCandidateRenderDependencies", "CandidateRenderDependency", "inspect_draft_candidate_render_dependencies", "DraftCandidateRenderReplacementVerification", "verify_draft_candidate_render_replacement", "verify_draft_render_replacement_package_scope", "verify_draft_generation_outcome",
+    "DraftGenerationRequestVerification", "author_draft_generation_request", "verify_draft_generation_request",
+    "author_draft_evidence", "verify_draft_evidence", "DraftEvidenceVerification",
+    "DraftHistoryProjectInspection", "inspect_draft_history_project",
+    "DraftHistorySnapshotInspection", "inspect_draft_history_snapshot",
+    "DraftAudioRenderMigrationVerification", "verify_draft_audio_render_migration", "BaselineAudioRenderProjectionVerification", "BaselineAudioRenderProjectionValidation", "validate_baseline_audio_render_projections", "verify_baseline_audio_render_projection",
+    "DraftAudioRenderMigrationDiagnostic", "DraftAudioRenderMigrationValidation", "validate_draft_audio_render_migrations",
+    "verify_draft_audio_render_score_edit", "validate_draft_audio_render_score_edits",
+    "DraftAudioRenderProvenanceLimits", "DraftAudioRenderProvenanceHop", "DraftAudioRenderProvenanceDiagnostic",
+    "DraftAudioRenderProvenanceInspection", "inspect_draft_audio_render_provenance",
+    "NativeCoreMigration", "migrate_core_to_native_draft", "DraftCoreBaselineProjection", "project_draft_core_to_baseline", "DraftOstfpBaselineProjection", "BaselinePreparedSessionProjection", "BaselinePreparedSessionProjectionVerification", "verify_baseline_prepared_session_projection", "BaselineProjectionProvenance", "author_baseline_projection_provenance", "DraftOstfpBaselineCompanionBlocker", "DraftOstfpBaselineCompanionInspection", "DraftOstfpBlockedCompanion", "DraftOstfpBlockedCompanionExtraction", "extract_draft_ostfp_baseline_blocked_companions", "inspect_draft_ostfp_baseline_companions", "project_draft_ostfp_to_baseline", "inspect_native_core_draft",
+    "NativeOstfpMigration", "migrate_ostfp_to_native_draft",
+    "inspect_native_ostfp_draft",
+    "AudioModelPlaybackError", "DraftAudioModelDeferredRender", "DraftAudioModelDiagnostic", "DraftAudioModelValidation", "validate_draft_audio_model", "validate_ostfp_audio_model",
+    "NativeHistoryEntry", "NativeHistoryValidation", "validate_native_ostfp_history",
+    "NativeOstfpMigrationPlan", "plan_native_ostfp_migration", "extract_ostfp_migration_evidence", "plan_ostfp_generation_reissue", "author_migrated_generation_context", "author_migrated_reproducibility_subject", "restore_draft_migration_source", "restore_draft_history_snapshot", "RestoredDraftMigrationSource", "MigratedReproducibilitySubject", "author_migrated_generation_request", "MigratedGenerationRequest", "inspect_migrated_generation_lineage", "MigratedGenerationContext", "OstfpGenerationReissuePlan", "HistoricalGenerationContext", "HistoricalGenerationRequest", "HistoricalGenerationCandidate", "OstfpMigrationEvidence", "OstfpMigrationEvidenceBinding", "OstfpMigrationEvidenceResource", "OstfpMigrationEvidenceExtraction", "matches_migration_history_member",
+    "SDK_VERSION", "ArtifactIdentity", "ByteSequence", "Diagnostic", "SdkError",
+    "identify_bytes", "EfficientInventoryRequest", "EfficientFragmentRequest", "EfficientFragmentResponse", "EfficientProposalInspection", "EfficientProposalResources", "EfficientTransactionSnapshot", "EfficientTransactionStore", "EfficientCommitHost", "SqliteEfficientCheckpointStorage", "EfficientCheckpointRecord", "EfficientCheckpointStorage", "EfficientCheckpointWrite", "save_efficient_checkpoint", "EfficientCommitRequest", "EfficientCommitResult", "inspect_efficient_commit_request", "inspect_efficient_commit_result", "make_efficient_commit_result", "EfficientCommitReceipt", "EfficientTransactionRequest", "EfficientProposalStatus", "EfficientStatusDiagnostic", "inspect_efficient_proposal_status", "advance_efficient_proposal_status", "inspect_efficient_transaction_request", "make_efficient_proposal_status", "check_efficient_proposal_resources", "inspect_efficient_proposal", "inspect_efficient_fragment_response", "verify_efficient_fragment_values", "reconstruct_efficient_blob_recipe", "FragmentSelector", "inspect_efficient_fragment_request", "resolve_efficient_fragment", "EfficientBlobRequest", "EfficientBlobChunk", "assemble_efficient_blob", "restore_efficient_blob_chunk", "make_efficient_blob_chunk", "inspect_efficient_blob_request", "inspect_efficient_blob_chunk", "BoundInventoryInspection", "InventoryMember", "InventoryMemberAvailability", "InventoryBindingEvidence", "inspect_bound_inventory", "inspect_efficient_inventory_response", "inspect_efficient_inventory_request", "expand_lite", "expand_lite_bytes", "LiteExpansion", "LiteCoreConversion", "LiteConversionLocations", "LiteOmittedSongField", "project_core_to_lite", "convert_lite_to_core", "convert_core_to_lite", "convert_ostfp_to_lite", "collapse_to_lite", "LiteCollapseError", "LiteCollapseIssue", "LiteCollapseReason", "CoreInspection", "inspect_core", "replace_core_title", "replace_core_subtitle", "add_core_subtitle", "remove_core_subtitle", "CoreTitleEditPreview", "preview_core_title_edit", "CoreSubtitleEditPreview", "CoreSubtitlePresenceEditPreview", "preview_core_subtitle_addition", "preview_core_subtitle_removal", "preview_core_subtitle_edit",
+    "CoreResourceStructureDiagnostic", "CoreResourceStructureInspection", "validate_core_resource_structure", "validate_core_interchange", "extract_ostfp_interchange_original", "OstfpInterchangeOriginal", "CoreInterchangeInspection", "validate_ostfp_core_resource_structure", "validate_ostfp_resource_structure", "validate_ostfp_manifest_asset_structure", "validate_ostfp_manifest_structure", "validate_ostfp", "OstfpValidationReport", "OstfpManifestStructureInspection", "OstfpManifestAssetStructureInspection", "OstfpResourceStructureInspection", "OstfpCoreResourceStructureDiagnostic", "OstfpCoreResourceStructureInspection", "CoreSongReferenceInspection", "validate_core_song_references", "CoreTakeGroupDiagnostic", "CoreTakeGroupInspection", "validate_core_take_groups", "OstfpAudioSelectionDiagnostic", "OstfpAudioTakeGroupValidation", "validate_ostfp_audio_take_groups", "preview_ostfp_score_title_edit", "preview_ostfp_score_subtitle_edit", "OstfpScoreSubtitleEditPreview", "OstfpScoreSubtitlePresenceEditPreview", "preview_ostfp_score_subtitle_addition", "preview_ostfp_score_subtitle_removal", "replace_minimal_ostfp_score_title", "replace_ostfp_score_title", "replace_ostfp_score_subtitle", "add_ostfp_score_subtitle", "remove_ostfp_score_subtitle", "OstfpScoreTitleEditPreview", "OstfpScoreTitleImpact", "ScoreProjection", "project_ostfp_to_score",
+    "OstfpPrefixInspection", "inspect_ostfp_prefix", "OstfpInspection", "OstfpAutomationValue", "OstfpAudioVisitGroup", "OstfpAudioVisitSlice", "OstfpAudioVisitSegment", "OstfpNativePhase", "OstfpFrameFraction", "OstfpFitPhase", "OstfpAudioVisitInspection", "OstfpAudioCropCheck", "OstfpLiveAudioInspection", "OstfpPlaybackInspection", "OstfpPlaybackAtInspection", "OstfpVisitPlaybackInspection", "OstfpFixedVisitEvents", "OstfpMidiEntryWarning", "OstfpMidiEntryOrder", "OstfpMidiEntryState", "OstfpMidiEntryProgram", "OstfpFixedVisitGate", "OstfpFixedVisitMidiEvent", "OstfpVisitScoreTrackInspection", "OstfpPlaybackRouteAt", "OstfpPlaybackRoutingAt", "OstfpSoloInspection", "OstfpPlaybackAtRegion", "OstfpPlaybackDeviceState", "OstfpPlaybackNativeState", "OstfpPlaybackRegionInspection", "OstfpStoredRenderersInspection", "OstfpNativeStateInspection", "OstfpRenderAlternativeInspection", "OstfpPortableDeviceInspection", "OstfpProductionRoute", "OstfpProductionRoutingIssue", "OstfpProductionRoutingInspection", "OstfpPortableRoutingInspection", "OstfpSidechainInspection", "OstfpResourceUseInspection", "OstfpResourceMetadataIssue", "UnboundOstfpResource", "OstfpLimits", "inspect_ostfp",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class Diagnostic:
+    """Local SDK code and bounded explanation, not a wire-protocol diagnostic."""
+
+    code: str
+    message: str
+
+
+class SdkError(ValueError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.diagnostic = Diagnostic(code=code, message=message)
+
+
+@dataclass(frozen=True, slots=True)
+class ArtifactIdentity:
+    """Identity of complete original bytes. This is not authority to obtain them."""
+
+    sha256: str
+    byte_length: int
+
+    def as_dict(self) -> dict[str, str | int]:
+        """Return a new portable value with the shared byteLength spelling."""
+        return {"sha256": self.sha256, "byteLength": self.byte_length}
+
+
+def _require_count(value: int, label: str) -> None:
+    # bool is an int subclass; portable counts must not silently accept it.
+    if type(value) is not int or not 0 <= value <= MAX_SAFE_INTEGER:
+        raise SdkError(
+            "SDK.INVALID_ARGUMENT", f"{label} must be a non-negative safe integer."
+        )
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class ByteSequence:
+    """Owned immutable bytes with explicit capture and copy limits.
+
+    This bounded scaffold accepts bytes and bytearray only. A caller must not
+    mutate bytearray storage concurrently during capture. Shared memory,
+    arbitrary memoryview exporters, I/O and streaming are outside this API.
+    """
+
+    _raw: bytes
+
+    def __init__(self, source: bytes | bytearray, max_byte_length: int) -> None:
+        _require_count(max_byte_length, "max_byte_length")
+        if type(source) not in (bytes, bytearray):
+            raise SdkError("SDK.INVALID_ARGUMENT", "source must be bytes or bytearray.")
+        if len(source) > max_byte_length:
+            raise SdkError("SDK.RESOURCE_LIMIT", "source exceeds max_byte_length.")
+        # bytes is immutable; bytearray is copied. No mutable backing is retained.
+        object.__setattr__(self, "_raw", bytes(source))
+
+    @classmethod
+    def capture(cls, source: bytes | bytearray, max_byte_length: int) -> "ByteSequence":
+        return cls(source, max_byte_length)
+
+    @property
+    def byte_length(self) -> int:
+        return len(self._raw)
+
+    def copy_bytes(self) -> bytes:
+        """Return immutable bytes. Identity may be reused because bytes cannot mutate."""
+        return self._raw
+
+    def copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes:
+        """Return [offset, offset + length), rejecting bounds rather than clamping."""
+        _require_count(offset, "offset")
+        _require_count(length, "length")
+        _require_count(max_result_bytes, "max_result_bytes")
+        if length > max_result_bytes:
+            raise SdkError("SDK.RESOURCE_LIMIT", "range exceeds max_result_bytes.")
+        if offset > self.byte_length or length > self.byte_length - offset:
+            raise SdkError("SDK.OUT_OF_BOUNDS", "range is outside the complete snapshot.")
+        return self._raw[offset : offset + length]
+
+    def identify(self) -> ArtifactIdentity:
+        try:
+            digest = sha256(self._raw).hexdigest()
+        except ValueError as exc:
+            raise SdkError(
+                "SDK.CRYPTO_UNAVAILABLE", "SHA-256 is unavailable in this environment."
+            ) from exc
+        return ArtifactIdentity(sha256=digest, byte_length=self.byte_length)
+
+
+def identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdentity:
+    """Hash complete bytes without decoding, JSON parsing or normalization."""
+    return ByteSequence.capture(source, max_byte_length).identify()
+
+
+from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, inspect_core, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
+from ._ostfp import OstfpPrefixInspection, inspect_ostfp_prefix
+from ._package import OstfpInspection, OstfpAutomationValue, OstfpAudioVisitGroup, OstfpAudioVisitSlice, OstfpAudioVisitSegment, OstfpNativePhase, OstfpFrameFraction, OstfpFitPhase, OstfpAudioVisitInspection, OstfpAudioCropCheck, OstfpLiveAudioInspection, OstfpPlaybackInspection, OstfpPlaybackAtInspection, OstfpVisitPlaybackInspection, OstfpFixedVisitEvents, OstfpMidiEntryWarning, OstfpMidiEntryOrder, OstfpMidiEntryState, OstfpMidiEntryProgram, OstfpFixedVisitGate, OstfpFixedVisitMidiEvent, OstfpVisitScoreTrackInspection, OstfpPlaybackRouteAt, OstfpPlaybackRoutingAt, OstfpSoloInspection, OstfpPlaybackAtRegion, OstfpPlaybackDeviceState, OstfpPlaybackNativeState, OstfpPlaybackRegionInspection, OstfpStoredRenderersInspection, OstfpNativeStateInspection, OstfpRenderAlternativeInspection, OstfpPortableDeviceInspection, OstfpProductionRoute, OstfpProductionRoutingIssue, OstfpProductionRoutingInspection, OstfpPortableRoutingInspection, OstfpSidechainInspection, OstfpResourceMetadataIssue, OstfpResourceUseInspection, UnboundOstfpResource, inspect_ostfp
+from ._package import (
+    OstfpAudioSelectionDiagnostic, OstfpAudioTakeGroupValidation, OstfpScoreTitleEditPreview,
+    OstfpScoreTitleImpact, OstfpScoreSubtitleEditPreview, OstfpScoreSubtitlePresenceEditPreview, add_ostfp_score_subtitle, preview_ostfp_score_subtitle_addition, preview_ostfp_score_subtitle_edit, preview_ostfp_score_subtitle_removal, preview_ostfp_score_title_edit, remove_ostfp_score_subtitle, replace_minimal_ostfp_score_title, replace_ostfp_score_subtitle, replace_ostfp_score_title, validate_ostfp_audio_take_groups,
+)
+from ._zip import OstfpLimits
+from ._conversion import (
+    DraftHistoryProjectInspection, inspect_draft_history_project,
+    DraftHistorySnapshotInspection, inspect_draft_history_snapshot,
+    DraftAudioRenderMigrationVerification, verify_draft_audio_render_migration,
+    BaselineAudioRenderProjectionVerification, BaselineAudioRenderProjectionValidation,
+    validate_baseline_audio_render_projections, verify_baseline_audio_render_projection,
+    DraftAudioRenderMigrationDiagnostic, DraftAudioRenderMigrationValidation, validate_draft_audio_render_migrations,
+    verify_draft_audio_render_score_edit, validate_draft_audio_render_score_edits,
+    DraftAudioRenderProvenanceLimits, DraftAudioRenderProvenanceHop, DraftAudioRenderProvenanceDiagnostic,
+    DraftAudioRenderProvenanceInspection, inspect_draft_audio_render_provenance,
+    NativeCoreMigration, NativeOstfpMigration, NativeOstfpMigrationPlan, ScoreProjection, matches_migration_history_member,
+    DraftOstfpBlockedCompanion, DraftOstfpBlockedCompanionExtraction, extract_draft_ostfp_baseline_blocked_companions,
+    DraftOstfpBaselineCompanionBlocker, DraftOstfpBaselineCompanionInspection, inspect_draft_ostfp_baseline_companions,
+    BaselinePreparedSessionProjectionVerification, verify_baseline_prepared_session_projection,
+    BaselineProjectionProvenance, author_baseline_projection_provenance,
+    BaselinePreparedSessionProjection, migrate_core_to_native_draft, DraftCoreBaselineProjection, project_draft_core_to_baseline, DraftOstfpBaselineProjection, project_draft_ostfp_to_baseline,
+    migrate_ostfp_to_native_draft,
+    plan_native_ostfp_migration, project_ostfp_to_score,
+)
+from ._validation import inspect_native_core_draft
+from ._native_history import NativeHistoryEntry, NativeHistoryValidation, validate_native_ostfp_history
+from ._native_evidence import DraftEvidenceVerification, author_draft_evidence, verify_draft_evidence
+from ._native_adoption import (
+    DraftAdoptionCheckpoint, adopt_draft_generation_candidate, adopt_draft_render_replacement_candidate,
+    initialize_draft_adoption, read_draft_adoption,
+)
+from ._native_session import BaselinePreparedSession, author_baseline_prepared_session, DraftSessionSnapshotVerification, attach_draft_session_snapshot, author_draft_session_snapshot, verify_draft_session_lifecycle, verify_draft_session_snapshot
+from ._native_session import inspect_baseline_session_state_event, project_draft_session_lifecycle_to_baseline, verify_baseline_session_state_history
+from ._baseline_session_storage import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
+from ._implementation_profile import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence, recompute_implementation_observation_equality, verify_implementation_observation_bindings
+from ._implementation_profile import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
+from ._native_time_map import DraftTimeMapEvaluation, evaluate_draft_core_time_map, evaluate_draft_ostfp_time_map
+from ._native_generation import DraftGenerationRequestVerification, author_draft_generation_request, verify_draft_generation_request
+from ._native_generation import (
+    DraftGenerationArtifacts, DraftGenerationOutcomeVerification, author_draft_generation_outcome,
+    DraftGenerationCandidate, author_draft_generation_candidate,
+    DraftCandidateRenderDependencies, CandidateRenderDependency, inspect_draft_candidate_render_dependencies,
+    DraftCandidateRenderReplacementVerification, verify_draft_candidate_render_replacement, verify_draft_render_replacement_package_scope,
+    verify_draft_generation_outcome,
+    verify_draft_generation_note_scope,
+    verify_draft_generation_package_scope,
+)
+from ._package import (
+    attach_draft_package_evidence, inspect_native_ostfp_draft, replace_draft_package_title_and_reissue_evidence,
+    AudioModelPlaybackError, DraftAudioModelDeferredRender, DraftAudioModelDiagnostic, DraftAudioModelValidation, validate_draft_audio_model, validate_ostfp_audio_model,
+    replace_draft_score_title_and_reissue_evidence, set_draft_score_subtitle_and_reissue_evidence,
+)
+from ._validation import CoreResourceStructureDiagnostic, CoreResourceStructureInspection, validate_core_resource_structure, CoreSongReferenceInspection, CoreTakeGroupDiagnostic, CoreTakeGroupInspection, validate_core_song_references, validate_core_take_groups
+from ._validation import CoreSpecialTrackReferenceInspection, validate_core_special_track_references
+
+from ._lite import LiteCollapseError, LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteCoreConversion, LiteExpansion, LiteOmittedSongField, collapse_to_lite, convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, expand_lite, expand_lite_bytes, project_core_to_lite
+from ._efficient_exchange import (
+    BoundInventoryInspection, EfficientCommitRequest, EfficientCommitResult, EfficientFragmentRequest, EfficientFragmentResponse, EfficientProposalInspection, EfficientProposalResources, EfficientProposalStatus, EfficientStatusDiagnostic, EfficientTransactionRequest, FragmentSelector, EfficientBlobChunk, EfficientBlobRequest, EfficientInventoryRequest, InventoryBindingEvidence, InventoryMember, InventoryMemberAvailability,
+    advance_efficient_proposal_status, assemble_efficient_blob, restore_efficient_blob_chunk, check_efficient_proposal_resources, inspect_bound_inventory, inspect_efficient_fragment_request, inspect_efficient_fragment_response, inspect_efficient_blob_chunk, inspect_efficient_blob_request, inspect_efficient_inventory_request, inspect_efficient_inventory_response, inspect_efficient_proposal, inspect_efficient_proposal_status, inspect_efficient_transaction_request, inspect_efficient_commit_request, inspect_efficient_commit_result, make_efficient_commit_result, make_efficient_blob_chunk, reconstruct_efficient_blob_recipe, resolve_efficient_fragment, verify_efficient_fragment_values,
+)
+from ._efficient_transactions import EfficientTransactionSnapshot, EfficientTransactionStore, make_efficient_proposal_status
+from ._efficient_commit import EfficientCommitHost, EfficientCommitReceipt
+from ._efficient_checkpoint_storage import EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCheckpointWrite, save_efficient_checkpoint
+from ._efficient_checkpoint_sqlite import SqliteEfficientCheckpointStorage
+
+from ._generation_exchange import (
+    BaselineGenerationContext, author_baseline_generation_context,
+    BaselineActiveGenerationContextDiagnostic, BaselineActiveGenerationContextValidation, validate_baseline_active_generation_context,
+    BaselineGenerationContextAttachment, attach_baseline_generation_context,
+    GenerationProjectArtifactInspection, inspect_generation_project_artifact, verify_generation_request_member,
+    GenerationSubmitBinding, inspect_generation_submit_binding,
+    GenerationCandidateBinding, inspect_generation_candidate_binding,
+    GenerationCandidateDiagnostic, validate_generation_candidate,
+    GenerationJobSnapshot, GenerationJobUpdate, GenerationSubmission, inspect_generation_job_state, inspect_generation_submission,
+    GenerationCandidateCorrelation, correlate_generation_candidate,
+    GenerationJobProgress, GenerationStatusReply, inspect_generation_status_reply,
+    GenerationCancellationReply, inspect_generation_cancellation_reply,
+    GenerationJobHistory, inspect_generation_job_history,
+    GenerationCapabilities, GenerationOfferCorrelation, inspect_generation_capabilities, correlate_generation_offer,
+    GenerationClientJob, GenerationDiagnosticNotice, inspect_generation_client_job, inspect_generation_diagnostic,
+    GenerationSubmissionDecision, GenerationSubmissionLedger,
+    GenerationProviderCheckpoint, GenerationProviderJob, restore_generation_provider_checkpoint, save_generation_provider_checkpoint,
+    GenerationProviderSubmitResult, commit_generation_provider_submit,
+    GenerationProviderCandidateResult, commit_generation_provider_candidate,
+    respond_generation_provider_job,
+    GenerationProviderJobStateResult, commit_generation_provider_job_state,
+)
+
+from ._package import OstfpMigrationSource, inspect_ostfp_migration_source
+from ._validation import CoreMigrationSource, inspect_core_migration_source
+
+__all__ += [
+    "OstfpMigrationSource", "inspect_ostfp_migration_source",
+    "CoreMigrationSource", "inspect_core_migration_source",
+    "GenerationProjectArtifactInspection", "inspect_generation_project_artifact", "BaselineGenerationContext", "author_baseline_generation_context", "BaselineActiveGenerationContextDiagnostic", "BaselineActiveGenerationContextValidation", "validate_baseline_active_generation_context", "BaselineGenerationContextAttachment", "attach_baseline_generation_context", "verify_generation_request_member",
+    "GenerationSubmitBinding", "inspect_generation_submit_binding",
+    "GenerationCandidateBinding", "inspect_generation_candidate_binding",
+    "GenerationCandidateDiagnostic", "validate_generation_candidate",
+    "GenerationJobSnapshot", "GenerationJobUpdate", "GenerationSubmission", "inspect_generation_job_state", "inspect_generation_submission",
+    "GenerationCandidateCorrelation", "correlate_generation_candidate",
+    "GenerationJobProgress", "GenerationStatusReply", "inspect_generation_status_reply",
+    "GenerationCancellationReply", "inspect_generation_cancellation_reply",
+    "GenerationJobHistory", "inspect_generation_job_history",
+    "GenerationCapabilities", "GenerationOfferCorrelation", "inspect_generation_capabilities", "correlate_generation_offer",
+    "GenerationClientJob", "GenerationDiagnosticNotice", "inspect_generation_client_job", "inspect_generation_diagnostic",
+    "GenerationSubmissionDecision", "GenerationSubmissionLedger",
+    "GenerationProviderCheckpoint", "GenerationProviderJob", "restore_generation_provider_checkpoint", "save_generation_provider_checkpoint",
+    "GenerationProviderSubmitResult", "commit_generation_provider_submit",
+    "GenerationProviderCandidateResult", "commit_generation_provider_candidate",
+    "respond_generation_provider_job",
+    "GenerationProviderJobStateResult", "commit_generation_provider_job_state",
+]
+
+from ._package import (OstfpCoreResourceStructureDiagnostic, OstfpCoreResourceStructureInspection,
+                       OstfpResourceStructureInspection, validate_ostfp_core_resource_structure,
+                       validate_ostfp_resource_structure)
+
+from ._package import OstfpManifestAssetStructureInspection, validate_ostfp_manifest_asset_structure
+
+from ._package import OstfpManifestStructureInspection, validate_ostfp_manifest_structure
+
+from ._package import OstfpValidationReport, validate_ostfp
+
+from ._validation import CoreInterchangeInspection, validate_core_interchange
+
+from ._package import OstfpInterchangeOriginal, extract_ostfp_interchange_original
+
+from ._conversion import (OstfpMigrationEvidence, OstfpMigrationEvidenceBinding, OstfpMigrationEvidenceExtraction,
+                          OstfpMigrationEvidenceResource, extract_ostfp_migration_evidence)
+
+from ._conversion import (HistoricalGenerationCandidate, HistoricalGenerationContext, HistoricalGenerationRequest,
+                          OstfpGenerationReissuePlan, plan_ostfp_generation_reissue)
+
+from ._conversion import (MigratedGenerationContext, MigratedGenerationRequest, author_migrated_generation_context,
+                          author_migrated_generation_request, inspect_migrated_generation_lineage)
+
+from ._native_generation import DraftCandidateReportReissueError
+
+from ._conversion import MigratedReproducibilitySubject, author_migrated_reproducibility_subject
+
+from ._conversion import RestoredDraftMigrationSource, restore_draft_history_snapshot, restore_draft_migration_source

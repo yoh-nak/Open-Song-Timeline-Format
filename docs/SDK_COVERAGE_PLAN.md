@@ -1,0 +1,452 @@
+# SDK coverage plan / SDK対応範囲計画
+
+**Planning document · Starter 0.1.0 · 2026-11-26**
+
+This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
+
+**Starter history:** the starter supplies development scaffolding. The authored TypeScript/Python `ByteSequence`, byte-identity, bounded-copy and diagnostic helpers in `sdk/` do not establish any complete entry point below. All seventeen music entry points remain unimplemented. `sdk/SCOPE.json` records this source scope as development metadata, not as a native Implementation Profile. Consult [`../sdk/README.md`](../sdk/README.md) for the exact authored source scope and [`../STATUS.json`](../STATUS.json) for actual work state. No SDK build or runtime verification was performed while preparing this starter.
+
+## 1. Seventeen entry points
+
+Implementation Profile 1.0 inspection, single-offer declaration matching, and inspection of caller-supplied evidence bytes are authored in both SDKs. The evidence APIs resolve native Reproducibility 1.0 claim and observation IDs, verify direct resource bytes, and recompute native byte and JSON equality through the supported selectors. For signed 16-bit PCM WAVE with the identified decoder and compatible frame windows, both SDKs recompute maximum absolute and RMS error. Measurement values and domains are checked separately from reported status. The verifier binds external method or protocol bytes and checks internal consistency of reported method measurements. Optional transitive verification checks reachable resource bytes and returns dependency edges. Reachable Process records and environment-local references are checked. Process-derived resources can be verified by complete bytes within the shared budget. Observation environment artifacts have independent opt-in byte verification. Other PCM decoders and runtime negotiation remain open.
+
+Baseline Special Tracks 1.0 reference inspection is authored in both SDKs, sharing vocal ownership checks with draft Core and wired into staged OSTFP and standalone Core CLI validation. TypeScript checks lyrics/voice/chorus references, collisions with Note and alternate-title IDs, an unresolved performance Note, and exact Score preservation in an OSTFP round trip. Exhaustive coverage of the inherited Core ID namespace remains open.
+
+The staged 5.4 OSTFP Validator now invokes the bounded active Generation Context comparison after Interchange checks. It compares exact musical documents and resolved dependencies under the existing package limits. This coverage applies to parent/snapshot freshness and leaves full Generation Exchange conformance open.
+
+| Conceptual entry point | Planned stage | First bounded implementation | Evidence/behavior needed before advertising the corresponding action |
+|---|---|---|---|
+| `openProject` | M1 | Partial: Core 5.4.0 metadata and original bytes; bounded ZIP32 and ZIP64 with data descriptors, Manifest 1.4.0 member hashes and explicit local resource bindings. Manifest closed shapes, recognized supplement identities and pinned Unicode 15 ZIP path collision checking are authored. Resource declarations, explicit binding omissions and the Reproducibility resource dependency graph are authored. Selected Expression and DSP reference sites report local binding status. DSP references also report declared coefficient length and sample-window metadata issues for direct graph inspection. Static portable device selection, typed ports, instantaneous cycles, authored output ancestry and loop ranges are covered by bounded reports. Production slot ownership, effect/utility width and required sidechain inputs are inspected statically. The declared Production route graph reports unresolved links and combined cycles. Saved Audio Region selection reports direct source prerequisites and separates candidates and inactive Comp outputs. Native state and retained render association checks preserve their independent availability and selection. Finite audio Visits have scoped Comp selection, source and Visit-relative Tick slices, boundary markers and ideal fit and native frame coordinates, and native declared-window exhaustion. Free live audio launches support caller-supplied selection inputs and explicit saved fallback. Production automation can be queried at original source Ticks and combined with saved Audio Region and device selection for local playback prerequisite inspection, including bounded output/send/sidechain gates, master reachability and Solo/SoloSafe source selection. A bounded finite Visit query combines the Comp choice, original phase and Production state at the mapped Tick, with separate Core Track eligibility. Full payload schemas, combined temporal playback state and broader semantic reading remain open. | Retains originals, diagnoses unsupported family combinations and missing resources, prevents caller mutation of frozen state; no implicit playback. |
+| `describeCapabilities` | M1 | Describes only implemented basic read/preserve/write scopes. | Exact family versions, bounded/complete scope, actual implementation version, dependencies and honest evidence basis. No future capabilities mixed into current offers. |
+| `selectOffer` | M1 → M4 | Local matching for declared basic operations, extended with actual modules. | One coherent offer satisfies all requested actions/features/versions together; incompatible claims are never unioned into invented support. |
+| `makeInventory` | M4 | Full native member inventory; musical snapshot selection added with complete closure rules. | Exact original Inventory bytes and digest, complete declared members, correct active music owners and dependencies; no arbitrary omission of unknown required material. |
+| `readBlobRange` | M1 internal resolver; M4 public exchange binding | Local bounded byte reader, later bound to the selected exchange protocol. | Exact identity and interval, access policy, chunk identity and limits. Internal file slicing alone is not complete exchange support. |
+| `readFragment` | M4 | Explicit JSON selections from a pinned inventory. | Exact selected values and honest omission/dependency coverage; fragments never masquerade as complete projects. |
+| `makeProposal` | M2 internal edit plan; M4 protocol form | Immutable local edit proposal, then complete base/result snapshots and protocol byte recipes. | Full required state, explicit write/protection scopes, actual assets and byte identities. Proposal construction does not apply an edit. |
+| `stageProposal` | M4 | Local bounded staging under host authority. | Reconstructs the complete proposed state, distinguishes waiting/ready/rejected, retains transaction identity and leaves active music unchanged. |
+| `queryTransaction` | M4 | Retained local transaction/outcome store. | Monotonic state, exact proposal identity, explicit expiry/unknown outcome; a query never creates a new edit. |
+| `commitProposal` | M4 | Atomic commit of a completely staged local proposal. | Rechecks current base, scope and bindings; applies once with a durable outcome; old base and duplicate/conflicting idempotency are explicit. |
+| `discardProposal` | M4 | Cancel/release uncommitted staging. | Does not undo an applied state or delete shared live assets; handles commit/discard race and unknown outcome according to the protocol. |
+| `expandLite` | M3 | Exact Lite 1.0 to adopted Core 5.4 mapping. | Prescribed IDs, defaults, tick conversion, array order, sections/chords and omissions; no invented note voicing or phoneme timing. A future 6.0 target needs its own defined mapping. |
+| `collapseToLite` | M3 | Strict representable subset plus explicit projection/loss mode. | Direction and loss report cover unsupported music/project data; retaining the original attachment does not make the projection lossless. |
+| `interpretExpression` | M4 after M2 | One explicitly identified vocabulary/mapping and its numeric proposal. | Units, scopes, performance visits and equal-priority conflicts resolved as specified; no hidden canonical-music rewrite or universal emotional scale. |
+| `renderPortableDsp` | M6 or a separately selected later milestone | Start with named primitive/domain support and an explicit numeric/time contract. | Actual supported processing, inputs/state, latency/tail and selected renderer; reading a graph or returning a stored WAV is not a rendering implementation. |
+| `submitGeneration` | M4 | Job/candidate exchange client for one exact supported protocol/offer. | Frozen Request/capability/project identities, state and cancellation rules, candidate closure and clear separation from host adoption. A client is not a local AI engine. |
+| `recordObservation` | M2 record handling; M4/M6 actual run integration | Preserve/read records and provide an authoring path receiving real observed data. | Origin, artifacts, environment and actual outcome are explicit. Expected fixtures stay `not-run`; callers cannot silently relabel them as measured observations. |
+
+The original SDK Contract does not require all these entry points in one library or all at once. Additional idiomatic helpers such as save/export may be introduced with documented behavior; they must not change the native contract or imply unsupported operations.
+
+## 2. Module/action matrix
+
+The following is a development priority map, not a supported-capability report. The native actions remain independent: `read`, `preserve`, `write`, `edit`, `render`, `generate`, `convert`, `exchange`.
+
+| Module | First useful development target | Later work that remains independent |
+|---|---|---|
+| `basic` | M1 bounded inspection and original-byte export; M2 scoped song-reference validation started. | Full-module interpretation, exact supported versions and larger input limits. |
+| `midi` | M2 explicit note/event/time interpretation and scoped edits. | MIDI import/export direction, performance realization and sound-engine selection. |
+| `notation` | Preserve unmodified data and references early; interpret as required by edits. | MusicXML mappings, rational-clock edits, notation presentation and layout implementation. |
+| `vocal` | Preserve Core lyrics, Voices and Special Track references. | Aligned lyric/phoneme edits, external singing engines and actual resynthesis. |
+| `audio` | Preserve source bytes and descriptors without decoding or executing them. | Region/edit-plan execution, pitch operations, source isolation and explicit executable domains. |
+| `production` | Preserve channels, devices, routes, automation and inactive alternatives. | Routing-aware edits, Take/Comp selection, actual processors and playback. |
+| `generative` | M4 request/candidate read/write/exchange client. | Provider execution, actual generation, result assessments and authorized host adoption. |
+| `expression` | Preserve exact companion and vocabulary dependencies. | M4 bounded interpretation and accepted concrete edits. |
+| `portable-dsp` | Preserve graph/resources and explicit selection. | M6 real execution per primitive/domain, numerical conditions and retained-render alternatives. |
+| `reproducibility` | Preserve claim/observation distinction and exact evidence identities. | Record actual runs or comparisons only when they occur. |
+| `lite` | M3 expansion, then independently bounded collapse. The independent Score-only projection is already authored. | Additional native target versions only after their mapping is defined. |
+| `efficient-exchange` | M4 local resource/inventory/transaction implementation. | Network transport adapters, deployment and real multi-party interoperability. |
+
+Preserving an opaque companion does not establish semantic `read` of that module. Editing a Core reference may require understanding a companion even if the UI only changes one note. Where that relationship is unsupported, a bounded SDK rejects or narrows the operation with explicit loss handling instead of silently deleting data.
+
+## 3. Capability record requirements
+
+When an operation is implemented, record at least the following in implementation documentation and, when authored, the native Implementation Profile:
+
+| Field or fact | Required treatment |
+|---|---|
+| Implementation identity/version | Name the actual code release/build being described. Starter version, specification version and SDK version remain separate. |
+| Exact document families | List exact supported versions, not `latest`, a wildcard, or an assumed future 6.0 family. |
+| Actions | List only the actions implemented within that scope. `read` does not entail `edit`, `render` or `generate`. |
+| Complete/bounded scope | State missing constructs, conversion directions, primitives and domains. A helper type or parser skeleton is not complete module support. |
+| Limits | Declare operational bounds in the relevant units; return a limit error rather than a truncated success. |
+| Dependencies | Identify current available/unavailable/unknown processors, assets or permissions without granting authority. |
+| Coherent offers | State combinations actually supported together. A consumer must not combine unrelated offers. |
+| Evidence basis | Use `self-declared`, `authored-fixture` or `reported-observation` according to the actual basis. A source file alone supplies no runtime observation. |
+
+The SDK coverage plan itself uses milestones, not the normative `claims`/`offers` shape. Do not serialize this roadmap as an Implementation Profile. A standard module-conformance claim needs the complete corresponding native structure and semantics.
+
+## 4. Test/fixture design for later work
+
+Cases should distinguish behavior that implementations might otherwise confuse:
+
+1. Original bytes versus a JSON value reserialized with different whitespace/order.
+2. A retained original archive versus a new ZIP containing equal member payloads.
+3. A mutable caller buffer versus an immutable project/request handle.
+4. An understood field versus an opaque preserved extension.
+5. A full project versus a fragment missing protected or required dependencies.
+6. One coherent offer versus a union of incompatible capabilities.
+7. A current base versus an old base after Expression or DSP changed.
+8. A received candidate versus a candidate adopted into the host project.
+9. A planned/expected observation versus an actual captured result.
+10. A mixed waveform with note labels versus independently editable source components.
+
+Use the exact authored 5.4 fixtures as source material, but do not import their expected outcomes as newly measured passes. During later authorized checks, record language/runtime, code revision, fixture identities, command and result. Under a no-verification instruction, preserve the same cases and mark execution `not-run` without blocking authorized implementation.
+
+## 5. Sources and version boundary
+
+- [Adopted SDK Contract, sections 2–10](../reference/ostf-5.4.0/docs/SDK_CONTRACT.md)
+- [Adopted Implementation Profile, sections 3–10](../reference/ostf-5.4.0/docs/IMPLEMENTATION_PROFILES.md)
+- [Current staged development plan](DEVELOPMENT_PLAN.ja.md)
+
+Both SDKs implement unverified preview and replacement of an existing standalone Core 5.4.0 subtitle value, sharing the byte preparation path. Subtitle insertion and explicit removal have unverified previews and writes for standalone Core and the same bounded OSTFP scope. Both SDKs also implement unverified OSTFP subtitle preview and replacement for the same bounded companion set as the title writer, and standalone title replacement pinned to the original SHA-256 and byte length. This operation preserves all source bytes outside the title value token and returns a separate byte artifact. Preview shares the replacement path and reports original and resulting identities, prior and proposed titles, and changed pointers. Package title previews inventory affected Score and Production digests and Manifest document descriptors, and share writer member preparation to predict target digests when review is unnecessary. Both SDKs also share stored ZIP32 sizing and output limit checks between preview and writing. Opaque and history-bearing documents require review before package edits. Both SDKs implement unverified minimal OSTFP title replacement that updates the Score digest in Manifest and emits stored ZIP32. The asset-aware variant preserves original local asset member bytes and binding descriptors. Both SDKs implement unverified title rebinding for current Production 0.7, Expression 1.0 and Portable DSP 1.0 companions. They update supported Score pins, any declared Expression or DSP Production pin, and the affected Manifest digests. Opaque extensions, Expression reports, DSP render alternatives and Production Audio Model data remain review-only.
+
+The references become available after `python tools/bootstrap_baseline.py`. All future 6.0 changes must be traced to an actual draft decision and supported version binding. The existence of this plan does not define a new wire format.
+
+Both SDKs implement unverified fixed-track event inspection with materialized Core MIDI Comp selection. Current Clip Choices with single-group membership are implemented and unverified. Both SDKs report unverified external MIDI entry warnings for eligible authored CC, Program Change and Pitch Bend before a continuous source run, with saved logical Bus lookup and bounded channel resolution. Entry-Tick order-key diagnostics cover untargeted Control Change, Program Change and Pitch Bend, with ties and unresolved routes reported. Both SDKs expose the final explicitly written value for each supported entry parameter on a resolved logical route, with tied final keys left unresolved. Both SDKs report unverified entry-local Bank Select and Program Change associations. Full device state remains deferred. Both SDKs implement unverified Core MIDI Comp map partition and source reference checks for fixed tracks. Both SDKs check Core Take Group Section anchor intersection and group-local acyclic parent Take references. The fixed-track event pass checks saved Core Visit selection references, including overrides outside the queried Plan or Visit. Production Audio Visit inspection shares the same saved-override pair and source-interval checks and validates group-local Audio Comp IDs. Core MIDI and Production Audio Visit inspection share Section anchor and parent Take validation. Both SDKs inspect Production Audio Comp coverage, Region references, and materialized output presence. Both SDKs check Audio Comp transition junctions, authored candidate Tick coverage, window overlap, and output-mode compatibility. For regions output, both SDKs check that every output overlap matches a declared linear transition and its saved fade-out and fade-in durations. Both SDKs check candidate and output fade totals and frame windows against declared audioSource metadata, including rendered outputs. Both SDKs report bounded crop-phase correspondence for transition-free regions-mode outputs with a single candidate assignment. Crop reports distinguish stored gain and fade-envelope equality, expose exact rational frame endpoints, and identify partial fades that the Region fields cannot represent. Both SDKs check overlapping candidates within an Audio Take, overlapping Audio Take Groups on one Production channel, and unmanaged Regions crossing a group range. Both SDKs validate saved live policies and selection-history sequence in Core MIDI and Production Audio Visit inspection, with the Audio live resolver sharing the same validation. Core Visit inspection checks group identities, owner Track IDs and saved active selections even outside fixed replay. Audio playback inventory reports invalid Take Group channel owners and retains missing-active diagnostics. Both SDKs expose a bounded Core Take Group Validator for group and Comp IDs, owning Track, saved active selection, and saved finite Visit overrides. Core and Production Validators share the finite Visit and source-range checks. The standalone Core Validator reports Clip Choice selection, candidate references, Take ownership conflicts, and bounded dependency diagnostics. The standalone Validator resolves current dependencies for all pinned Core 5.4 ref types. Non-current dependencies are preserved without requiring live reference resolution. Fixed Visit inspection uses the same dependency checks and reports affected fixed Tracks as unsupported when the shared Clip Choice dependencies are unresolved. The package Validator reports saved Production Audio selection issues with member paths and JSON Pointers, including saved Audio Visit override references and source-selector diagnostics. Core and package Validators attach pointers to saved live policy, history, Section anchor and parent Take diagnostics. Both Validators also report group and candidate interval conflicts, missing or out-of-range candidates, and unmanaged material intersecting a group. Both Validators also report Comp map gaps, overlaps, out-of-group intervals, and invalid source or silence references. They check materialized output presence and local ownership, managed membership reuse, saved flags, and overlapping MIDI output Clips. The Core Validator checks Note link endpoints and duplicate pairs, independent output Note IDs, and eligible output gates against explicit Comp silence. The package Validator shares Audio Comp transition-window, materialized overlap, and fade checks with Audio Visit inspection. Managed Region fade and source-window diagnostics point to the individual Region or declared asset field. Package crop diagnostics point to the corresponding output Region and include the bounded comparison evidence. Actual decoded-source coverage and transition crop correspondence remain pending. They also check Clip overlap within each Take or Comp, overlapping groups on a fixed Track and unmanaged Clips intersecting group ranges. They also check Core MIDI Comp Note links and enabled nonzero-probability gates against explicit silence. Full Comp output correspondence and external MIDI state restoration remain deferred.
+
+M3 begins with unverified Lite 1.0.0 logical-value expansion in both SDKs. It emits Core 5.4.0 timeline, harmony, melody and untimed lyrics per the pinned rules. Both SDKs also decode bounded UTF-8 input, retain the original artifact, reject duplicate keys, and reject numeric rounding onto a valid timing grid. Opt-in serialization returns bounded Core bytes and source/output identities. Strict standalone logical-value collapse is implemented and unverified. Strict standalone byte conversion returns preserved source bytes, bounded output and both identities. Both SDKs expose bounded structural findings with reason codes and source JSON Pointers. Strict collapse now accepts a bounded Score-only OSTFP with an explicitly identified wrapper-only project ID and redundant title. Successful strict byte conversions can emit implementation reports tied to actual artifacts. Bounded rejected reports and explicitly authorized Song metadata projection are authored and unverified. Exhaustive loss analysis for general projection remains pending.
+
+Strict byte-collapse structural refusals can carry a rejected implementation report covering detected findings only. Parse and limit failures and an exhaustive loss inventory remain outside this path.
+
+OSTFP strict collapse now combines Manifest and Score structural refusal findings in a single bounded report, with each issue assigned to its source document. Candidate validation failures can produce a coarse refusal at the Score root. Precise source-local preparation diagnostics and lossy conversion remain pending.
+
+Strict candidate construction now points to source fields for meter, tempo, Section timing, chord position/label, and note timing/pitch/velocity. Other early failures can still point to the parent or root. The allow-loss projection is limited to the explicitly enumerated metadata below.
+
+Both SDKs implement unverified allow-loss projection for explicitly named standalone Song subtitle and description strings and the song-level languages array. It records every removed field and requires exact re-expansion of the remaining document. General musical and OSTFP lossy projection remain pending.
+
+Lite byte expansion and collapse share the round-trip decimal guard, including tempo. Serialization now emits UTF-8 Unicode in both bindings, with byte limits applied to encoded output. Numeric spelling can still differ. These corrections are unverified.
+
+The shared Lite development vectors cover exact exponents and rational timing, numeric rounding refusal, off-grid timing, duplicate decoded keys, Unicode output, and limits at the emitted UTF-8 byte length and one byte below it. Both existing SDK test entry points consume them. The authored expectations have not been executed.
+
+The Python CLI exposes local standalone Lite expansion and strict Core collapse, optional implementation-report files, and configured input/output/event limits. The TypeScript SDK remains available as a library. The CLI is authored and unverified.
+
+The shared strict-collapse development vectors record canonical Lite output, actual source and output identities in completed reports, source-only rejected reports, and the 64-finding evidence cap. The pinned Lite profile distinguishes expand from collapse. These vectors are unexecuted and cover standalone Core; package wrappers and authorized omissions still need shared vectors.
+
+Shared development cases now cover minimal OSTFP archive identity, combined Manifest and Score findings, and explicit metadata omissions with refusal when an undeclared omission would be required. TypeScript covers the SDK stored ZIP32 output and Python authors its input with the standard library ZIP writer. Execution is pending.
+
+M4 has unverified Efficient Exchange 1.0.0 inventoryRequest inspection in both SDKs. It validates the request envelope and payload, retains original bytes, and does not fulfill the request. Standalone BoundInventory binding and declared member coverage inspection are authored and unverified. Optional local member bytes are checked against the declared identities, with a separate Manifest view comparison. Binding endpoints and key uniqueness are checked at the Manifest level. The SDKs now inspect resource-side declarations in locally identity-checked documents and report per-binding evidence. Full native dependency validation and transaction operations remain pending.
+
+For local M3 verification when permitted, check Lite expansion and strict collapse independently against the shared fixtures, then check successful/rejected report identities and the Python CLI for preservation of existing files. The authored vectors do not establish direction-wide conformance.
+
+The Efficient Exchange inventory response envelope is now inspected in both SDKs. Shared authored vectors cover envelope and decoded bytes, local availability and binding evidence, and rejection of a mismatched readable value. Execution is pending.
+
+Both SDKs have unverified Efficient Exchange blob request and response inspection for explicit byte ranges. A single full-range chunk also checks the whole digest. Batch assembly checks overlap consistency, complete coverage and the final whole-blob digest. Persistent transfer state and bounded range serving are pending.
+
+Efficient Exchange local range response authoring is implemented and unverified. Shared authored blob vectors capture out-of-order overlap, conflicting overlap, gaps, empty blobs and whole-digest failures. Integration of these vectors with the SDK test entry points remains pending.
+
+Shared blob assembly fixtures now feed both SDK test entry points. Both SDKs also inspect bounded fragmentRequest syntax, including exact path and plain pointer syntax and the optional Common entity reference. Resolution and dependency coverage remain pending. These paths are unverified.
+
+Local Fragment payload construction now supports plain pointers into identity-checked Score and companion documents. Node 24.19.0 ran 13 source-runtime tests, including selection, omission, incomplete dependency coverage and payload bounds. Type checking, compiled-package verification and Python execution are pending.
+
+Fragment response envelope inspection and bounded Core Track/Section ID corroboration are authored in both bindings. Node 24.19.0 source-runtime tests passed 13 cases including a valid response and duplicate-entry refusal. The receiver can compare returned values with exact local documents and reports per-entry evidence. Local generation lists direct bound asset dependencies for supported Core Resource selectors. Transitive dependency closure remains unverified.
+
+Both SDKs implement standalone Efficient Exchange BlobRecipe reconstruction from explicit immutable local inputs. TypeScript source execution covered successful reconstruction and missing, mismatched or oversized inputs. Bound proposal envelope and byte binding inspection are implemented, including snapshot identity and result recipe-output membership when supplied. Document and asset descriptor shape, pointer syntax and changed-member accounting are inspected. Supplied exact documents are checked against value-level pointer scopes, and Manifest binding changes are checked for attribution to declared changes. Native binding semantics and staging remain pending.
+
+Local proposal resource preflight now inspects both complete native member sets via the existing OSTFP reader, including declared resource bindings and exact Manifest equality. It reports missing identities or local checks passed. Host ready state, durable record retention, recipe-driven staging and atomic commit remain pending.
+
+Local proposal preflight now reconstructs missing result blobs from caller-supplied complete copy sources and literals. It reports missing copy identities and enforces an aggregate reconstruction byte budget. Host acceptance, durable retention and atomic application remain pending.
+
+Efficient Exchange has an in-memory per-caller/service transaction store in both SDKs. It supports idempotent retain, local preflight refresh, explicit host acceptance and terminal record retention. Wire statusRequest/discard parsing and ProposalStatus serialization are implemented. Status reception now validates monotonic updates and conflicting retransmissions. Namespace-bound checkpoint export and validated restoration are implemented. Host-managed durable writes, rollback protection and atomic apply remain pending.
+
+Both SDKs have an in-memory Efficient Exchange reference commit host with native musical-snapshot freshness, explicit synchronous host approval, terminal applied state and idempotent receipts. Bounded commit request and correlated commitResult inspection and serialization are implemented. Joint checkpoint export/restore and explicit unknown receipt recovery are implemented. SQLite adapters provide conditional atomic checkpoint replacement and uncertain acknowledgement reconciliation. Host integration must publish from the trusted checkpoint and protect its storage; full durable application integration remains pending.
+
+### Generation Exchange 1.1 の成果物照合
+
+両SDKは固定5.4.0の要求・候補の ProjectArtifact 記述子と完全ZIPの一致を検査し、既存のOSTFP読み取りへ渡す。要求メンバーのバイト照合を個別に実行できる。Nodeの固定例で確認済み。Python実行、Submit全体、候補文書と依存関係の完全性、ジョブ遷移、採用は未確認または未実装。
+
+固定5.4.0 Submitについて、両SDKでBase64、バイト識別子、インライン値、選択済みメンバーの照合を実装した。Nodeで固定例を確認済み。格納パスの自動選択、要求全体の意味検証、候補との関連付けは残る。
+
+固定5.4.0の候補通知の要求・ジョブ照合、結果コンパニオンと基準・出力の直接リソース解決を両SDKで実装した。推移依存、状態遷移、採用は残る。
+
+固定5.4.0 Candidateの内包OSTFPについて、両SDKでScore・Productionの識別子と既知の直接参照を確認する。固定例12の基準・出力の組をNodeで検証した。出力選択、音楽状態の同一性と依存関係全体の検証は残る。
+
+両SDKで固定5.4.0の候補出力を要求IDに照合し、出力コンテキストのJSON Pointerを解決する。エンティティ、時間範囲、カバレッジ、音楽状態の同一性は引き続き対応対象。
+
+アクティブなコンテキストと候補ZIPの主要音楽文書・直接バインディングの同一性を両SDKで比較する。Submitの同等検査、推移依存全体と出力カバレッジは残る。
+
+両SDKでSubmitのコンパニオンに対する保存要求、選択CapabilityとOffer、基準コンテキストの解決を追加した。完全なCapability適合性と推移依存は残る。
+
+完全カバレッジ宣言のうち、プロジェクト全体または完全一致する純粋なJSON Pointer集合を両SDKで照合する。EntityRef、時間範囲、部分集合と包含照合は未対応。
+
+候補選択のownerなしCore Track・Section参照を両SDKで解決する。追加エンティティ型、owner付き参照、時間範囲は残る。
+
+候補のsource-ticksとorderedFiniteのperformance-ticksについて正の区間を両SDKで検査する。復号フレーム、点、実際の音声は未対応。
+
+source-framesのうち、両SDKでバインド済み整数PCM WAVのフレーム境界を検査する。圧縮音源その他の形式、点の扱いは残る。
+
+基準コンテキストのinsert・continue書き込み対象についてsource/performance tick点を両SDKで照合する。フレーム点と適用時の編集範囲の検証は残る。
+
+候補のCoreおよびProduction EntityRefの対応表を両SDKに追加した。Model、Notation、Audioの参照型と網羅的実行確認は残る。
+
+候補選択のModel・Notation・AudioのEntityRef対応表を両SDKに追加した。推移依存の検査と網羅的な実行確認は残る。
+
+両SDKでinsert・continueの整数PCM WAVフレーム点を照合する。その他の音声形式、適用時の編集範囲検証、EntityRefの推移依存は残る。
+
+要求の条件入力・再現性指定と候補の出力・評価・編集可能性の明示リソースを両SDKで照合する。継続条件など残りの直接参照と推移依存は対応中。
+
+制約・継続状態・選択エンジンの明示リソースを両SDKで照合する。Model・Notation・Audioエンティティからの推移依存は残る。
+
+Audio Modelの選択ルートから主要な直接フィールドをたどる推移依存検査を両SDKに追加した。入れ子フィールド、操作、Model・Notationへの横断は残る。
+
+Audio ModelのEdit Plan操作と主要な入れ子参照の推移依存を両SDKで照合する。Model・Notationの横断、Audioの残りの証拠検査は対応中。
+
+ModelとNotationの主要参照を両SDKで推移照合する。残りの入れ子参照とAudio横断は未完了。
+
+両SDKでNotationの入れ子アンカー・楽器・和声・Performance Plan参照を追加した。Audio横断は対応中。
+
+Audio Objectの型付き参照とModel・Notationを起点とする後続依存を両SDKで照合する。Scoreから再びAudioへ至る推移経路とダイジェスト証拠は残る。
+
+Audio Modelの素材・設定・Render入力・Scoreピンを両SDKで照合する。プロファイル横断の閉包と再構成の実測は残る。
+
+ネイティブ試作の読取経路では解析区間、仮説選択、推定Object、操作なしのready計画、pre-channel replacement Renderの参照を両SDKで検査する。TypeScriptで解析・計画の受理と古いScoreピンの拒否を確認済み。完全なRender受理とPythonでの動作は未検証。
+
+後続のTypeScript検証で、WAVとProductionリージョンを持つ保存Renderの受理、出力バイトの復元、入力や設定のpin欠落と古い設定SHA-256の拒否を確認した。設定素材の束縛と `dataInputs` の検査は両SDKに実装済みで、Pythonは未実行。
+
+解析プロキシは両SDKで素材、フレーム座標、行列寸法、保存Renderの入力pinを検査する。TypeScriptで読取経路を確認済み。Pythonと音声信号の変換結果は未検証。
+
+非破壊編集計画のgain、pitch-shift、formant-shift、reverse、time-warp、replaceについて両SDKで宣言を検査する。gain・time-warp・replaceの読取経路をTypeScriptで確認した。Python、処理結果、再生は未検証。
+
+曲線とSTFTマスクに対応する編集操作の単位、座標、素材束縛を両SDKで検査する。TypeScriptでpitch-curveとspectral-maskの読取経路を確認した。Pythonと処理結果は未検証。
+
+音源分解の構成波形、選択チャンネル行列、残差、再構成証拠と非線形処理素材の束縛を両SDKで検査する。TypeScriptで読取経路を確認した。PythonとPCMによる再構成は未検証。
+
+エンジン操作、能力要件、プロセッサの自己申告、設定とパラメーター素材のpinを両SDKで検査する。TypeScriptで読取経路を確認した。Python、エンジン実行、代替再生は未検証。
+
+opaque素材、未解決計画、置換Renderの保存選択を両SDKで検査する。TypeScriptで原バイトの保持、同時選択の拒否、ミュートされた未解決Renderの保持を確認した。Python、Visit別の再生とdeltaは未検証。
+
+deltaの元・出力リージョンの一対一対応、宣言グリッドと保存選択を両SDKで検査する。指定した通常位置およびVisit位置でのdelta検査をTypeScriptで確認した。Python、VisitのComp切替を含む全域と信号の加算は未検証。
+
+保存RenderのないAudio Modelの自動移行を両SDKに追加した。TypeScriptで分解と素材の移行、元OSTFPの完全バイト保持、VisitのComp切替による置換競合の拒否を確認した。Pythonと、保存Renderの新しいScoreに対する再発行は未検証。
+
+明示指定による保存Renderの再発行を両SDKに追加した。TypeScriptで新ID、Score pin、履歴への参照と素材の保持を確認した。Pythonと、持ち込まれた履歴参照の独立した認証は未検証。
+
+後続の両SDKで、呼び出し側が指定した上限付きの履歴、移行時のScore・Production、素材束縛を照合できる。TypeScriptで照合成功と改変の拒否を確認した。Pythonと言語間の照合は未検証。
+
+保存Render移行の一括Validatorを両SDKに追加した。TypeScriptで履歴・Production・Manifest素材束縛の診断位置を確認した。Pythonは未実行。
+
+ネイティブAudio Modelの読取検査を両SDKのValidatorから利用できる。素材、範囲と保存Renderの最初のエラーにProductionのパスとJSON Pointerを返す。TypeScriptで診断位置を確認した。Pythonは未実行。
+
+後続の実装で両SDKのValidatorが独立したプロキシ、分解、編集操作の診断をまとめて報告する。依存を検証できない保存Renderは検査対象から外す。TypeScriptで複数の診断とワープアンカー位置を確認済み。Pythonは未実行。
+
+両SDKの試作Validatorは無効なソース、解析、Object、Representationと計画をID単位で追跡し、独立した保存Renderの検査を継続する。TypeScriptで複数の枝と通常の読取を確認した。Pythonは未実行。
+
+保留RenderのID・文書パス・JSON Pointerと、最初に影響を与えた診断を両SDKのValidator結果に含める。TypeScriptで親ソース欠落、循環、無効ソース・Object・Representationからの伝播を確認した。Pythonは未実行。
+
+Audio Model Objectの型付き関連と親・置換系譜を両SDKで検査する。TypeScriptで操作の所有計画、混在循環、欠落した祖先、5.4からの保持移行を確認した。Pythonは未実行。
+
+解析と編集計画の置換系譜も両SDKで検査する。TypeScriptで循環、前任欠落、保留Renderの原因位置、正常な系譜の保持移行を確認した。Pythonは未実行。
+
+保存RenderのないAudio Model付き試作OSTFPのScoreタイトル・副題を両SDKで編集できる。TypeScriptで参照更新、素材と履歴の保持、保存Render付きの場合のManifest題名編集を確認した。Pythonは未実行。
+
+明示指定で保存Renderの再発行と編集前の試作OSTFPの履歴保持を行い、履歴を別の上限で開くAPIを両SDKに追加した。TypeScriptで新旧のScore pinとバイト保持を確認した。Pythonと再発行証拠の独立した照合は未実施。
+
+後続の両SDKでScoreメタデータ編集に伴うRender再発行証拠を個別・一括で照合できる。TypeScriptで一段階の照合と改変の診断を確認した。Pythonと複数段階の自動照合は未実施。
+
+複数段階のRender証拠を、段数と累積バイト量の上限付きで照合するAPIを両SDKに追加した。TypeScriptで2回の編集と5.4移行の連鎖、各上限、途中の改変診断を確認した。Pythonは未実行。
+
+両SDKでScore側からAudioへ戻る型付き参照もたどる。依存の検査結果と必須出力のValidator診断への接続は次工程。
+
+両SDKで照合済み候補の必須出力・依存・素材・コンテキスト診断を出す。状態通番、キャンセル、採用は残る。
+
+両SDKでSubmissionと直近Job Stateの相関と遷移を照合する。候補通知との照合、過去履歴、ポーリングとキャンセルは残る。
+
+両SDKで保持Job Stateと候補公開を照合する。過去順序の保存、ポーリングとキャンセルの応答照合は残る。
+
+両SDKでStatus RequestとJob State応答、直近の同一フェーズの進捗を照合する。キャンセルと過去履歴は残る。
+
+両SDKでキャンセル肯定・終端済み・拒否の応答を照合する。過去のスナップショットとの競合追跡は残る。
+
+保持したGeneration Exchange履歴と候補公開の照合を両SDKに追加した。Capability交渉、診断メッセージ、クライアント統合は残る。
+
+両SDKでGeneration ExchangeのCapability問い合わせ・応答とOfferの基本条件を照合する。必須機能の網羅チェックと診断クライアント統合は残る。
+
+両SDKでGeneration Exchangeの診断通知と履歴をローカルで照合する。Offerの必須機能検査とクライアントの保存連携は対応中。
+
+選択Offerの条件入力・出力・編集・制約の宣言を両SDKで照合する。素材宣言の閉包、言語、長さ、個別機能の評価は残る。
+
+両SDKで広告の設定・環境素材と凍結Submitの宣言・バインディングを照合する。言語と時間上限、機能別適合性は対応中。
+
+両SDKでOfferの言語、一定テンポと整数上限の時間照合、カスタム制約の証拠不足を扱う。可変テンポなどの時間照合は残る。
+
+Offerの可変テンポ区間を両SDKで照合する。有限Visitとフレームの上限は残る。
+
+両SDKで有限Visitとバインド済み整数PCM WAVの単一範囲をOffer上限に照合する。診断の適合表への接続と共通検証例は次工程。
+
+固定例10–13のDiscovery、Submit、候補、履歴、診断、キャンセル競合について、両SDKの回帰テストを追加した。Nodeのソース実行で確認済み。Python実行、TypeScript正式ビルド、提供側永続化は残る。
+
+両SDKで提供側のローカルSubmit冪等性を実装した。永続化されたジョブ状態、候補公開、失効と状態喪失は残る。
+
+両SDKで提供側冪等性台帳のチェックポイントと失効・状態喪失マーカーを扱う。ジョブスナップショットと候補バイトの原子的な共同保存は残る。
+
+提供側の台帳・スナップショット・候補ZIPの共同保存を両SDKに追加した。NodeでSQLite再オープンを確認済み。前回版との遷移制約とPython実行は残る。
+
+共同チェックポイントの前回版との遷移検査を両SDKに追加した。原子的更新と提出・公開応答の提供側連携は残る。
+
+Generation Exchange 1.1の提供側はSubmitの確定保存と再送応答を実装した。Candidate・Job Stateの共同公開、provider側のStatus Request・Cancel処理、実トランスポートと相互運用、TypeScript型検査・Python実行が残る。
+
+提供側の候補通知・結果ZIP・Job Stateの共同公開を両SDKに追加した。提供側の状態照会・キャンセルと実トランスポートは残る。
+
+両SDKの提供側で状態照会と永続キャンセル受付が利用できる。ワーカーの明示的状態遷移、実トランスポート、相互運用は残る。
+
+提供側ワーカーの開始・進捗・終端コミットを両SDKに追加した。NodeのSQLite実行を確認済み。Python・型検査・実トランスポートの相互運用は残る。
+
+Generation Exchangeの操作別監査は `spec/6.0/CONFORMANCE_AND_VERSIONING.md` を参照。Status Replyで返信IDを省略した場合の束縛強度を記録する。M5の移行前検査は次工程。
+
+M5のOSTFP移行前検査を両SDKに追加した。固定5.4.0の現行パッケージと作成した旧版宣言をNodeで確認済み。単体Coreと正式移行は残る。
+
+両SDKの移行前検査を単体Coreに拡張し、旧版Core・OSTFPと依存欠落の回帰例を追加した。移行先のネイティブ形式は策定中。
+
+M5のネイティブ移行契約案と履歴部分スキーマを作成した。試作識別子の一覧は `registry/native-migration-draft-1.json` を参照。両SDKで素材宣言のない単体Coreと、対象範囲のProduction・Expression・DSPを持つパッケージを変換する。DSP固定例の作例文書と保存済み音声の関連付け、Expression固定例の証拠素材を参照しない作例レポートを保持する。他のレンダーの証拠、拡張・実装レポート、他のコンパニオン、Pythonの実行確認は残っている。
+
+両SDKで履歴内の5.4パッケージを独立した上限で開き、Generative MusicとReproducibilityの宣言を取得する。外部束縛の作成・照合と、Manifestの射影に束縛された生成コンテキストおよび未確定の再現性主張のパッケージ内格納を扱う。旧証拠のアクティブ移行、候補・観測のパッケージ内格納は未実装。
+
+試作ManifestまたはScoreの題名変更では、新規IDの明示による生成・再現性文書の再発行に対応する。Score編集では対象範囲のProduction・Expression・DSPを再束縛する。旧ZIPと旧文書を返し、対象外メンバーを完全バイト保持する。アクティブなセッションや証拠を含むコンパニオンを持つScoreの編集には別の契約を要する。
+
+ローカルの試作スキーマを `tools/build_native_draft_schemas.mjs` で組み立てる。継承構造とSDKの操作範囲の差は `spec/6.0/DRAFT_SCHEMA_BUNDLE.md` に記録した。SDKの読み込みには外部Schema検証器を組み込んでいない。
+
+固定例03〜05の移行出力を生成スキーマに照合する独立スクリプトを追加した。現環境ではAjvを取得できず、Draft 2020-12の全面検証は未実施。文書の版と限定されたプロファイル条件はNode.js上で照合した。
+
+両SDKで検証済み外部コンテキストに対する試作生成要求を作成・検証する。結果文書の識別子と単純なNote差分、Manifestの変更、コンパニオンpinの再計算、残るメンバーの同一性を検査する。検査済み候補をローカルの条件付きストアで採用し、採用IDによる再送照合を行う。レポート・レンダーの有効性再確認、Studio接続、Pythonの実行確認は未実装または未検証。
+
+`examples/sdk/draft-adoption.md` に言語間の採用再送サンプルがある。Node.jsで作成と再送を確認した。Pythonから同じSQLiteを開く相互運用確認は未実施。
+
+両SDKでDistributed Sessionの準備済みスナップショットの作成・検証とドラフトパッケージへの格納を行う。有限計画の全VisitのIDとソース範囲、開始位置と計画順の切替、同一時計とUTC時刻の順序、認証済みIDでの開始・停止を検査する。認証自体、ネットワーク転送、時計同期、イベントのパッケージ内格納は未実装。
+
+The OSTFP 5.4 Audio Model Validator is implemented in both SDKs. The TypeScript source suite exercises Render pins and scoped diagnostics. Python runtime verification, whole-Visit fallback validation and acoustic verification remain pending.
+
+Both SDKs implement finite draft Visit Audio Model selection checks at segment and participant region boundaries. Step mute points for participating regions are supported in the selection check. Acoustic validation and Python runtime verification remain pending.
+
+Both SDKs report saved Visit selection conflicts with Render and Edit Plan identity, source Tick and a half-open Visit interval. TypeScript also exercises an unresolved plan selected by a Visit override. The verification scope is saved selection.
+
+Standalone draft Core to baseline 5.4 projection is implemented in both SDKs for inputs reproducible by forward migration. Both SDKs implement bounded current-state draft OSTFP projection for Production, Expression, Portable DSP and the authored DSP supplement. Eligible stored Audio Model Renders can be reissued with baseline pins. Independent selected-Render projection verification uses the exact draft ZIP and compares the resulting baseline member identities. Batch diagnostics share a single replay for the supplied draft ZIP. Draft session and evidence projection and full profile conformance remain incomplete.
+
+Both SDKs report independent baseline projection blockers for draft generation, reproducibility and Distributed Session companions. Archival extraction preserves blocked members and their ZIP identity in both SDKs. Active legacy reissuance remains pending.
+
+Both SDKs author standalone Distributed 0.7 prepared snapshots with an explicit participant roster and projected Score pin. Explicit prepared session reissuance during baseline package projection is implemented. Both SDKs verify prepared-session projection against a supplied source ZIP and roster. Active lifecycle projection remains pending.
+
+Both SDKs author an external Reproducibility 1.0 resource-only report after replaying and verifying a baseline projection. Standalone active Generation 1.1 context authoring is implemented for the closed musical snapshot subset. Both SDKs support attaching a new Generation 1.1 context with a separate bound snapshot. Both SDKs independently validate the active context of existing companions. Claim reissuance remains pending.
+
+Both SDKs support opt-in archival of draft generation and reproducibility members during baseline projection. External projection provenance supports the same option. The retained draft evidence remains bound to its original subject.
+
+Explicit evidence archival is supported across projection, Render and prepared-session verification, and external provenance authoring. The TypeScript source suite covers reissuing a new baseline Generation context from the verified projected musical snapshot.
+
+The generated draft Manifest schema enforces the supported binding kinds, singleton active roles and the presence of corresponding owners. SDK readers continue to enforce exact document-path and resource bindings. Independent AJV checks for these added rejection examples are authored but not run in the current environment.
+
+The draft package-evidence subject schema references the generated Manifest and excludes package-evidence descriptors. The reader compares the actual projected Manifest. TypeScript source tests exercised recursive evidence and nonzero prepared revision refusals.
+
+Draft Manifest, history, session and evidence schemas share exact identity constraints. Generated draft paths enforce lexical restrictions while the readers enforce Unicode normalization and archive membership. TypeScript exercises ID length boundaries.
+
+Draft external evidence and Generation request/outcome schemas share artifact-binding structure. Request text excludes isolated surrogates in both readers and the schema. Authored schema witnesses are included in the AJV checker.
+
+TypeScript and Python consume shared draft Generation request boundary and outcome freshness vectors. TypeScript execution passed. Python execution is pending.
+
+The shared generation fixture exercises Note boundary containment and exact Production Score rebinding. It includes a substituted asset with self-consistent pins and verifies that this still falls outside the Note-only package scope. TypeScript ran these cases. Python remains unverified.
+
+Both SDKs implement scoped candidate packaging from a proposed Score, returning the candidate ZIP, output context, outcome and package-scope verification. TypeScript covers dependent Production, Expression and DSP pins. Python runtime coverage remains pending.
+
+TypeScript verifies adoption of an SDK-authored candidate through SQLite, idempotent receipt replay and stale-base refusal. Candidate authoring reports unsupported dependent evidence and render reissuance. The corresponding Python adoption test is authored and unexecuted.
+
+Prepared session rebinding is supported during scoped Note updates in both SDKs. TypeScript verifies the new Score pin and rejects a changed authority; Python runtime coverage remains pending.
+
+Note candidate authoring supports explicit reissuance of embedded draft Generation and Reproducibility evidence in both SDKs. TypeScript tests both roles and independent candidate verification. Python execution is pending.
+
+Both SDKs inspect saved Render dependencies of proposed Scores and report the affected Render and previous output identity. Candidate authoring rejects unsupported Render replacement. TypeScript tests the preflight and refusal; Python remains unverified.
+
+Both SDKs verify the bounded binding of an independently supplied replacement Render. Both SDKs verify the single-replacement package subset with a pinned generation outcome and exact retention of other members. Exact Expression and Portable DSP pin updates are supported in the replacement package verifier. Explicit adoption of the verified single-Render replacement uses the existing conditional checkpoint contract. Report reissuance, Python runtime verification and acoustic checks remain pending.
+
+A repository-local Node 24 source runner exercises both TypeScript test files. It does not establish compiler, declaration, Python or schema conformance. See the current release-readiness audit in docs/RELEASE_POLICY.ja.md.
+
+Shared interop vectors pin fixed migration archives and a complete single-Render replacement adoption transaction. TypeScript ran the vectors under Node 24; Python consumes the same bytes but remains unverified.
+
+Shared interop tests additionally cover baseline reverse projection, fixed asset bytes and saved Render reissue replay. TypeScript passed these cases under Node 24. Python cross-runtime confirmation remains pending.
+
+### Efficient Exchange の再開ケース
+
+[共通ベクトル](../sdk/fixtures/efficient-blob-cases.json) の resume-with-retained-pieces は、検査済みの範囲を保持したまま不足分を追加する経路を扱う。Node 24.19.0 の TypeScript ソーステストで確認した。Python 側にも同じ入力・期待値を組み込んだが、Python ランタイムは利用できず未実行。ストレージをまたぐ再開は未検証。
+
+両SDKに保存済み要求・応答の再検査APIを追加した。TypeScriptでは応答の取り違えの拒否と全体ハッシュの照合を確認した。Pythonは実装済みで実行確認が残る。
+
+固定例04とその検証用派生例で、TypeScriptの要レビュー文書検出、タイトル編集後のScore・Production・DSP・Manifestのダイジェスト連鎖、ZIP長の予測、素材バイト保持を確認した。Pythonにも同じ検証を追加し、実行確認を残す。
+
+固定例04をもとにした同一素材の文書間共有、重複束縛、不整合な素材のテストを両SDKに追加した。TypeScriptのソース実行で確認し、Pythonの実行確認を残す。
+
+Core 5.4 資源行の構造Validatorを両SDKに追加した。TypeScriptで未宣言項目、ポインターのエスケープ、必須項目、元バイト保持を確認した。Python実行とOSTFPメンバーパスを含む集約が残る。
+
+OSTFPからScore資源行の構造診断を取得するAPIを両SDKに追加した。TypeScriptでネストしたScoreメンバーの場所と、ZIP・Scoreの完全バイト保持を確認した。Pythonは実行確認が残る。
+
+OSTFPの資源構造診断の対象にPortable DSP 1.0.0を追加した。TypeScriptでは固定例04とその派生例を実行済み。Python検証と他の同伴文書の対応は残る。
+
+OSTFP資源行の構造診断にMusical Expression 1.0.0を追加した。固定例03と派生例によるTypeScriptの検証を実行済みで、Pythonの実行確認が残る。
+
+固定例09と10に基づくReproducibilityおよびGenerative Musicの資源診断をTypeScriptで確認した。Python実行および入れ子の構造診断が残る。
+
+固定例09・10の派生例で、decodedAudio と extensions の入れ子の診断、ポインターのエスケープ、元ZIP保持をTypeScriptで確認した。Pythonの実行確認が残る。
+
+固定例04の派生例でProduction素材行の用途条件と余分なフィールドをTypeScriptで確認した。Pythonは並行実装とテスト定義を追加し、実行確認を残す。
+
+Manifestの素材・束縛の専用構造診断を両SDKに追加した。TypeScriptで複数違反の集約と元ZIP・Manifestの完全バイト保持を確認した。Pythonの実行確認が残る。
+
+Manifestのルート、Score、同伴文書の基本構造およびScore版に応じたSessionの照合を追加した。TypeScriptでは混在する構造所見の集約を確認済み。Pythonの実行確認が残る。
+
+Manifest構造診断で同伴文書の条件と必要な文書がない束縛を報告する。TypeScriptでGeneration版違いと重複、DSPの同伴文書欠落を確認した。Python実行は未実施。
+
+固定5.4.0 OSTFPの段階別Validatorを両SDKに公開した。TypeScriptで全4段階の診断経路を確認し、Python実行を残す。
+
+両SDKのCLIで固定5.4.0 OSTFPの段階別検査を利用できる。NodeソースCLIの正常出力、ZIP診断、入力エラー、引数を確認済み。Python CLIと配布物経由の動作は未検証。
+
+両SDKのValidator CLIに単体Core 5.4.0の資源構造・Song参照モードを追加した。固定例02と派生例に対するNodeソースCLIは実行済み。Python CLIと配布物は未検証。
+
+Core Take Group検査をCLIおよびOSTFP Validatorに接続した。TypeScriptでネストしたScoreの未解決トラックを確認済み。Pythonおよび固定版の型付き参照の追加診断は残る。
+
+固定5.4.0のInterchange資源参照を単体Core API・CLIとOSTFP Validatorに接続した。TypeScriptで宣言の確認、実バイトの束縛と不足時の拒否を実行済み。Pythonと型付き変換先の検証は残る。
+
+TypeScriptで元資料省略時の断片保持、束縛欠落、Interchange宣言ハッシュの不一致を確認した。Pythonの実行確認は残る。
+
+Interchangeのmapped・estimatedの変換先の型と所有スコープをTypeScriptで検証した。単体CoreでProduction文脈が必要な参照を延期し、OSTFPでは解決できない場合にエラーを返す。Python実行が残る。
+
+両SDKのInterchangeロケータ検査を追加した。TypeScriptでbyteRangeの境界とstale保持を検証した。Python実行は未検証。
+
+両SDKのInterchange変換記録に特徴範囲と損失・出力資源の診断を追加した。TypeScriptで欠落および不一致を検証し、Pythonの実行確認を残す。
+
+固定版InterchangeのSource IDを指定した原本抽出を両SDKに追加した。TypeScriptで正確なバイト・識別子と欠落Source、mapped・omittedの参照診断差を確認した。Python実行は残る。
+
+Converter CLIに保持原本出力を追加した。NodeのソースCLIで完全バイトと出力先の非上書きを確認した。Pythonとパッケージ同梱コマンドの実行は残る。
+
+インストール済み成果物のスモーク検証を追加した。Nodeの実験的トランスパイル経由のnpm tgzをローカルに導入し、Validator・Converterと出力競合を確認した。正式TypeScriptビルドとPython wheelは未検証。
+
+固定例02の単体Core往復と、例09・10・12の証拠再発行の診断・抽出を共通検証に追加した。TypeScriptは実行済みでPythonは未検証。
+
+Generation・Reproducibilityの証拠抽出に資源束縛を追加し、固定例09・10・12で素材の完全バイトをTypeScriptから確認した。Python実行と再発行の手順が残る。
+
+固定例10・12のGeneration Context再発行準備を両SDKに実装した。TypeScriptで元スナップショットと独立上限を照合した。Python実行と新規文脈の作成は残る。
+
+固定例10・12の要求、候補、Context間の対応とスナップショット診断の伝播をTypeScriptで実行確認した。Python実行と新規Contextの作成は残る。
+
+履歴Generation Contextから別IDの外部試作Contextを作成する操作を追加した。TypeScriptでは固定例12からの作成・検証、履歴ZIPのバイト一致、ID再利用拒否を確認した。Python実行が残る。
+
+固定例12で新規文脈と過去の候補を結ぶSDKの来歴検査をTypeScriptから実行した。Python実行は未検証。
+
+移行済みContextを基準とした新規要求について、TypeScriptで固定例12の来歴、Context識別子、新規指示、履歴要求IDの拒否を実行確認した。Python実行が残る。
+
+固定例12の移行済み要求を使った候補作成はExpression報告の再発行を必要とする。TypeScriptで構造化エラーと採用ストアの無変更を確認した。Python実行と報告再発行は残る。
+
+固定例12の候補を、移行元ZIPのExpression報告を保持したままTypeScriptで作成・採用した。Python実行と履歴不一致の追加試験は残る。
+
+固定例12の派生例で履歴報告欠落と改変の拒否を確認した。履歴化した第一候補を採用した後、次の候補でも元ZIPを完全バイトで保持する。TypeScriptのソース経路を実行済み。Python検証は残る。
+
+固定例09のReproducibility履歴化と新規unknown証拠をTypeScriptで検証した。Pythonと共有素材の追加ケースは残る。
+
+固定例09と共有素材を持つ派生例からの元ZIP復元をTypeScriptで実行した。PythonおよびConverter CLI経由の実行は残る。
+
+両SDKのConverterに restore-source を追加した。実験的トランスパイルを使ったインストール済みnpmパッケージで元ZIP復元と非上書きを確認した。正式ビルドとPythonは未検証。
+
+固定例09の計画・明示履歴化・復元をNodeソースCLIで確認した。npmのインストール済み経路では通常移行、既定拒否、復元を確認した。正式ビルドとPythonは未検証。
+
+固定例05のAudio Model派生例で、NodeソースのConverterによる明示的な再発行とSDK出力一致を確認した。Python実行と正式ビルドは未検証。
+
+固定例05の派生例で、NodeソースのConverterから移行Renderを照合し、SDK結果との一致と移行記録のない場合の区別を確認した。Pythonと正式配布物の実行は未検証。
+
+実験的トランスパイルを使ったインストール済みnpm CLIで、Renderの来歴ID不一致、移行記録なし、版違いの診断を確認した。Pythonと正式ビルドは未検証。
+
+固定例05の派生例で3段のRender来歴をNodeソースCLIから照合し、段数上限と未接続の結果を区別した。Pythonと配布物経由の実行は未検証。
+
+実験的トランスパイルを用いたインストール済みnpm CLIで、試作履歴の完全バイト復元、履歴ID不明、既存出力拒否、壊れたRender来歴を検証した。Pythonと正式ビルドは未検証。

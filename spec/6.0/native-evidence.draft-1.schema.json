@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF draft evidence binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "profileVersion", "kind", "id", "subject"],
+  "properties": {
+    "profile": {"const": "OSTF-Draft-Evidence"},
+    "profileVersion": {"const": "0.1.0-draft.1"},
+    "kind": {"enum": ["generation-context", "reproducibility-claim"]},
+    "id": {"$ref": "#/$defs/id"},
+    "assertion": {"const": "unknown"},
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packageVersion", "artifact", "score"],
+      "properties": {
+        "packageVersion": {"const": "2.0.0-draft.1"},
+        "artifact": {"$ref": "#/$defs/identity"},
+        "score": {"$ref": "#/$defs/identity"}
+      }
+    },
+    "historicalSource": {"$ref": "#/$defs/artifactBinding"}
+  },
+  "if": {"properties": {"kind": {"const": "reproducibility-claim"}}},
+  "then": {"required": ["assertion"]},
+  "else": {"not": {"required": ["assertion"]}},
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\\s\\S])"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"},
+    "byteLength": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "artifactBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "artifact"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "artifact": {"$ref": "#/$defs/identity"}}
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "byteLength"],
+      "properties": {
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byteLength": {"$ref": "#/$defs/byteLength", "minimum": 1}
+      }
+    }
+  }
+}

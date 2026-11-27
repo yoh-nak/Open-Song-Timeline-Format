@@ -1,0 +1,8 @@
+{
+  "sampleRateHz": 48000,
+  "audioChannels": 2,
+  "subjectSamples": [0, 0, 16384, -16384],
+  "referenceSamples": [0, 0, 0, 0],
+  "expectedMaximum": 0.5,
+  "expectedRms": 0.3535533905932738
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF draft embedded package evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "profileVersion", "id", "kind", "subject"],
+  "properties": {
+    "profile": {"const": "OSTF-Draft-Package-Evidence"},
+    "profileVersion": {"const": "0.1.0-draft.1"},
+    "id": {"$ref": "native-evidence.draft-1.schema.json#/$defs/id"},
+    "kind": {"enum": ["generation-context", "reproducibility-claim"]},
+    "assertion": {"const": "unknown"},
+    "subject": {
+      "$ref": "native-ostfp-manifest.draft-1.schema.json",
+      "properties": {
+        "documents": {
+          "not": {
+            "contains": {
+              "required": ["family"],
+              "properties": {"family": {"const": "OSTF-Draft-Package-Evidence"}}
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {"properties": {"kind": {"const": "reproducibility-claim"}}},
+  "then": {"required": ["assertion"]},
+  "else": {"not": {"required": ["assertion"]}}
+}

@@ -1,0 +1,16 @@
+{
+  "format": "ostf-sdk-development-efficient-inventory-vectors",
+  "version": "1",
+  "executionStatusAtAuthoring": "not-run",
+  "messageId": "reply.1",
+  "inReplyTo": "request.1",
+  "projectId": "project.1",
+  "scorePath": "score.ostf",
+  "assetPath": "assets/source.bin",
+  "assetId": "asset.1",
+  "resourceId": "resource.1",
+  "assetText": "sample",
+  "mediaType": "application/octet-stream",
+  "expectedMemberStates": [["manifest.json", "verified"], ["score.ostf", "verified"], ["assets/source.bin", "missing"]],
+  "expectedBindingStatus": "matched-declaration"
+}

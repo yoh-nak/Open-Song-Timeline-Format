@@ -1,0 +1,94 @@
+{
+  "author": [
+    {
+      "name": "maximum-exclusive-end",
+      "startTick": 9007199254740990,
+      "durationTicks": 1,
+      "code": null
+    },
+    {
+      "name": "one-past-end",
+      "startTick": 9007199254740990,
+      "durationTicks": 2,
+      "code": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "zero-length",
+      "startTick": 0,
+      "durationTicks": 0,
+      "code": "SDK.INVALID_ARGUMENT"
+    },
+    {
+      "name": "negative-start",
+      "startTick": -1,
+      "durationTicks": 1,
+      "code": "SDK.INVALID_ARGUMENT"
+    }
+  ],
+  "request": [
+    {
+      "name": "fractional-wire-tick",
+      "startTick": 0.5,
+      "code": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "boolean-wire-tick",
+      "startTick": true,
+      "code": "SDK.INVALID_STRUCTURE"
+    }
+  ],
+  "outcome": [
+    {
+      "name": "identical-request",
+      "requestSuffix": "",
+      "code": null
+    },
+    {
+      "name": "trailing-space-changes-exact-request",
+      "requestSuffix": " ",
+      "code": "SDK.STALE_ARTIFACT"
+    }
+  ],
+  "package": [
+    {
+      "name": "note-exact-boundaries-and-score-rebind",
+      "startTick": 320,
+      "durationTicks": 240,
+      "productionNotes": "Retained",
+      "assetByte": "A",
+      "code": null
+    },
+    {
+      "name": "note-start-one-tick-outside",
+      "startTick": 321,
+      "durationTicks": 239,
+      "productionNotes": "Retained",
+      "assetByte": "A",
+      "code": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "note-end-one-tick-outside",
+      "startTick": 320,
+      "durationTicks": 239,
+      "productionNotes": "Retained",
+      "assetByte": "A",
+      "code": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "out-of-scope-production-field",
+      "startTick": 320,
+      "durationTicks": 240,
+      "productionNotes": "Changed",
+      "assetByte": "A",
+      "code": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "out-of-scope-asset-with-updated-pins",
+      "startTick": 320,
+      "durationTicks": 240,
+      "productionNotes": "Retained",
+      "assetByte": "B",
+      "code": "SDK.UNSUPPORTED_FORMAT"
+    }
+  ]
+}

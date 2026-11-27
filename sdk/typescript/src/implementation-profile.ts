@@ -1,0 +1,716 @@
+import { ByteSequence } from "./index.js";
+import { SdkError } from "./errors.js";
+import { equalJson, parseJson, resolvePointer } from "./json.js";
+import { inspectPcmWave } from "./generation_exchange.js";
+import { inspectResourceDependencies } from "./package.js";
+
+type Row = Record<string, unknown>;
+const actions = "read preserve write edit render generate convert exchange".split(" ");
+const modules = "basic midi notation vocal audio production generative expression portable-dsp reproducibility lite efficient-exchange".split(" ");
+const upperBounds = "maxProjectBytes maxAssetBytes maxJsonDepth maxTracks maxNodes maxFrames maxConcurrentJobs maxChunkBytes".split(" ");
+const setBounds = new Map([["sampleRatesHz", 768000], ["audioChannels", 256]]);
+type Limits = Readonly<Record<string, number | readonly number[]>>;
+
+function invalid(path: string): never {
+  throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Implementation Profile declaration at ${path}.`);
+}
+
+function object(value: unknown, path: string): Row {
+  if (!value || typeof value !== "object" || Array.isArray(value)) invalid(path);
+  return value as Row;
+}
+
+function list(value: unknown, path: string, minimum = 0): unknown[] {
+  if (!Array.isArray(value) || value.length < minimum) invalid(path);
+  return value;
+}
+
+function string(value: unknown, path: string): string {
+  if (typeof value !== "string" || !value) invalid(path);
+  return value;
+}
+
+function id(value: unknown, path: string): string {
+  const text = string(value, path);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\s\S])/u.test(text)) invalid(path);
+  return text;
+}
+
+function oneOf(value: unknown, allowed: readonly string[], path: string): string {
+  const text = string(value, path);
+  if (!allowed.includes(text)) invalid(path);
+  return text;
+}
+
+function unique(values: string[], path: string) {
+  if (new Set(values).size !== values.length) invalid(path);
+  return Object.freeze(values);
+}
+
+function references(value: unknown, targets: ReadonlySet<string>, path: string, minimum = 0) {
+  const ids = unique(list(value, path, minimum).map(item => id(item, path)), path);
+  if (ids.some(item => !targets.has(item))) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Unresolved Implementation Profile reference at ${path}.`);
+  return ids;
+}
+
+function exactVersion(value: unknown, path: string) {
+  const version = string(value, path);
+  if (/^(?:latest|x)$/iu.test(version) || /[\s*^~<>=|,]/u.test(version) || /(?:^|\.)x(?:\.|$)/iu.test(version)) invalid(path);
+  return version;
+}
+
+function inspectEvidenceReference(value: unknown, path: string) {
+  const row = object(value, path);
+  const recordId = id(row.recordId, `${path}/recordId`);
+  const artifact = object(row.document, `${path}/document`);
+  if (typeof artifact.sha256 !== "string" || !/^[0-9a-f]{64}$(?![\s\S])/u.test(artifact.sha256) ||
+      typeof artifact.byteLength !== "number" || !Number.isSafeInteger(artifact.byteLength) || artifact.byteLength < 0) invalid(`${path}/document`);
+  return Object.freeze({ recordId, recordType: oneOf(row.recordType, ["claim", "observation", "external-report"], `${path}/recordType`),
+    document: Object.freeze({ sha256: artifact.sha256, byteLength: artifact.byteLength,
+      mediaType: string(artifact.mediaType, `${path}/document/mediaType`),
+      ...(artifact.uri === undefined ? {} : { uri: string(artifact.uri, `${path}/document/uri`) }) }) });
+}
+
+function inspectLimits(value: unknown, path: string): Limits {
+  if (value === undefined) return Object.freeze({});
+  const declared: Record<string, number | readonly number[]> = {};
+  for (const [key, limit] of Object.entries(object(value, path))) {
+    const field = `${path}/${key}`;
+    if (upperBounds.includes(key)) {
+      if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit < 1) invalid(field);
+      declared[key] = limit;
+      continue;
+    }
+    const maximum = setBounds.get(key);
+    if (maximum === undefined) invalid(field);
+    const values = list(limit, field, 1).map(item => {
+      if (typeof item !== "number" || !Number.isInteger(item) || item < 1 || item > maximum) invalid(field);
+      return item;
+    });
+    if (new Set(values).size !== values.length) invalid(field);
+    declared[key] = Object.freeze(values);
+  }
+  return Object.freeze(declared);
+}
+
+function intersectLimits(limits: readonly Limits[], spend: (count: number) => void) {
+  const effective: Record<string, number | readonly number[]> = {};
+  for (const declaration of limits) {
+    spend(1);
+    for (const [key, limit] of Object.entries(declaration)) {
+      const prior = effective[key];
+      if (typeof limit === "number") {
+        spend(1);
+        effective[key] = typeof prior === "number" ? Math.min(prior, limit) : limit;
+      } else {
+        spend(limit.length + (Array.isArray(prior) ? prior.length : 0));
+        if (typeof prior !== "object") {
+          effective[key] = Object.freeze([...limit].sort((a, b) => a - b));
+        } else {
+          const allowed = new Set(limit);
+          effective[key] = Object.freeze(prior.filter(item => allowed.has(item)));
+        }
+      }
+    }
+  }
+  return Object.freeze({ effectiveLimits: Object.freeze(effective),
+    emptyLimitIntersections: Object.freeze(Object.keys(effective).filter(key => {
+      const value = effective[key];
+      return Array.isArray(value) && value.length === 0;
+    }).sort()) });
+}
+
+/** Inspect declaration references and retain the exact bytes without resolving evidence artifacts. */
+export function inspectImplementationProfile(source: Uint8Array, maxByteLength: number) {
+  const original = ByteSequence.capture(source, maxByteLength);
+  const profile = object(parseJson(original.copyBytes(), "round-trip"), "/");
+  if (profile.profile !== "OSTF-Implementation-Profile" || profile.profileVersion !== "1.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF Implementation Profile 1.0.0 document.");
+  }
+  const profileId = id(profile.id, "/id");
+  const implementation = object(profile.implementation, "/implementation");
+  const implementationId = id(implementation.id, "/implementation/id");
+  string(implementation.name, "/implementation/name");
+  const implementationVersion = string(implementation.version, "/implementation/version");
+  const dependencies = list(profile.dependencies, "/dependencies").map((value, i) => {
+    const path = `/dependencies/${i}`, row = object(value, path);
+    return Object.freeze({ id: id(row.id, path), identifier: string(row.identifier, `${path}/identifier`),
+      kind: oneOf(row.kind, ["engine", "model", "plugin", "resource", "environment", "permission"], `${path}/kind`),
+      availability: oneOf(row.availability, ["available", "unavailable", "unknown"], path) });
+  });
+  const dependencyIds = new Set(unique(dependencies.map(row => row.id), "/dependencies"));
+  const dependenciesById = new Map(dependencies.map(row => [row.id, row]));
+  const claims = list(profile.claims, "/claims", 1).map((value, i) => {
+    const path = `/claims/${i}`, row = object(value, path);
+    if (row.moduleVersion !== "1.0.0") invalid(`${path}/moduleVersion`);
+    const scope = oneOf(row.scope, ["complete", "bounded"], `${path}/scope`);
+    const limitations = Object.freeze(list(row.limitations, `${path}/limitations`, scope === "bounded" ? 1 : 0)
+      .map(item => string(item, `${path}/limitations`)));
+    const basis = oneOf(row.basis, ["self-declared", "authored-fixture", "reported-observation"], `${path}/basis`);
+    const evidence = Object.freeze(list(row.evidence, `${path}/evidence`).map((item, j) => inspectEvidenceReference(item, `${path}/evidence/${j}`)));
+    if (basis === "reported-observation" && !evidence.some(reference => reference.recordType !== "claim")) invalid(`${path}/evidence`);
+    const families = list(row.families, `${path}/families`, 1).map(item => {
+      const family = object(item, `${path}/families`);
+      return Object.freeze({ family: string(family.family, `${path}/families/family`),
+        versions: unique(list(family.versions, `${path}/families/versions`, 1)
+          .map(version => exactVersion(version, `${path}/families/versions`)), `${path}/families/versions`) });
+    });
+    return Object.freeze({ id: id(row.id, path), module: oneOf(row.module, modules, `${path}/module`), basis, scope, limitations,
+      actions: unique(list(row.actions, `${path}/actions`, 1).map(action => oneOf(action, actions, `${path}/actions`)), `${path}/actions`),
+      families: Object.freeze(families), dependencyIds: references(row.dependencyIds, dependencyIds, `${path}/dependencyIds`),
+      evidence, evidenceRecordTypes: Object.freeze(evidence.map(reference => reference.recordType)),
+      limits: inspectLimits(row.limits, `${path}/limits`) });
+  });
+  unique(claims.map(row => row.id), "/claims");
+  const claimsById = new Map(claims.map(row => [row.id, row]));
+  const claimIds = new Set(claimsById.keys());
+  let limitChecks = 0;
+  const spend = (count: number) => {
+    limitChecks += count;
+    if (limitChecks > 1000000) throw new SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile offer analysis budget exceeded.");
+  };
+  const offers = list(profile.offers, "/offers", 1).map((value, i) => {
+    const path = `/offers/${i}`, row = object(value, path);
+    const selected = references(row.claimIds, claimIds, `${path}/claimIds`, 1);
+    const selectedClaims = selected.map(key => claimsById.get(key)!);
+    const limits = inspectLimits(row.limits, `${path}/limits`);
+    const directDependencies = references(row.dependencyIds, dependencyIds, `${path}/dependencyIds`);
+    spend(directDependencies.length);
+    const required = new Set(directDependencies);
+    for (const claim of selectedClaims) {
+      spend(1 + claim.dependencyIds.length);
+      for (const dependency of claim.dependencyIds) required.add(dependency);
+    }
+    return Object.freeze({ id: id(row.id, path), claimIds: selected, limits,
+      dependencyIds: directDependencies,
+      requiredDependencies: Object.freeze([...required].map(key => dependenciesById.get(key)!)),
+      ...intersectLimits([...selectedClaims.map(claim => claim.limits), limits], spend) });
+  });
+  unique(offers.map(row => row.id), "/offers");
+  return Object.freeze({ scope: "implementation-profile-declarations" as const, original, profileId, implementationId,
+    implementationVersion, claims: Object.freeze(claims), offers: Object.freeze(offers), dependencies: Object.freeze(dependencies) });
+}
+
+/** Verify a supplied evidence artifact and resolve only supported native report record types. */
+export async function inspectImplementationProfileEvidence(source: Uint8Array, maxProfileBytes: number,
+  claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number) {
+  if (!Number.isSafeInteger(evidenceIndex) || evidenceIndex < 0) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative evidence index.");
+  }
+  const profile = inspectImplementationProfile(source, maxProfileBytes);
+  const claim = profile.claims.find(row => row.id === claimId);
+  const reference = claim?.evidence[evidenceIndex];
+  if (!reference) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The selected Implementation Profile evidence reference does not exist.");
+  const report = ByteSequence.capture(reportSource, maxReportBytes);
+  const reportIdentity = await report.identify();
+  if (reportIdentity.sha256 !== reference.document.sha256 || reportIdentity.byteLength !== reference.document.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Supplied evidence report does not match its declared byte identity.");
+  }
+  const result = { original: profile.original, report, reportIdentity, reference };
+  if (reference.recordType === "external-report") return Object.freeze({ ...result, status: "artifact-only" as const });
+  const value = object(parseJson(report.copyBytes(), "round-trip"), "/report");
+  if (value.profile !== "OSTF-Reproducibility" || value.profileVersion !== "1.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a Reproducibility 1.0.0 report.");
+  }
+  const findRecord = (registry: unknown, recordId: string, path: string) => {
+    const records = list(registry === undefined ? [] : registry, path).map(row => object(row, path));
+    unique(records.map(row => id(row.id, path)), path);
+    const record = records.find(row => row.id === recordId);
+    if (!record) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Referenced record is missing at ${path}.`);
+    return record;
+  };
+  if (reference.recordType === "claim") {
+    const declared = findRecord(value.claims, reference.recordId, "/report/claims");
+    const assertion = oneOf(declared.assertion, ["supported", "unsupported", "unknown"], "/report/claims/assertion");
+    const basis = oneOf(declared.basis, ["provider-declaration", "author-declaration", "authored-fixture"], "/report/claims/basis");
+    return Object.freeze({ ...result, status: "claim-reference" as const, assertion, basis });
+  }
+  const observation = findRecord(value.observations, reference.recordId, "/report/observations");
+  const linkedClaimId = id(observation.claimId, "/report/observations/claimId");
+  findRecord(value.claims, linkedClaimId, "/report/claims");
+  const basis = oneOf(observation.basis, ["execution", "independent-evaluation", "human-decision", "authored-fixture"], "/report/observations/basis");
+  const observedStatus = oneOf(observation.status, ["met", "unmet", "unknown", "not-run"], "/report/observations/status");
+  if (basis === "authored-fixture" && (observedStatus !== "not-run" ||
+      ["observedAt", "measurements", "evidenceResourceIds"].some(key => Object.hasOwn(observation, key)))) {
+    invalid("/report/observations");
+  }
+  return Object.freeze({ ...result, status: "observation-reference" as const, basis, observedStatus, linkedClaimId });
+}
+
+/** Verify direct artifact bindings of an observation reported as met or unmet. */
+export async function verifyImplementationObservationBindings(source: Uint8Array, maxProfileBytes: number,
+  claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
+  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+  includeDependencies = false,
+  includeProcessResources = false,
+  includeObservationEnvironmentResources = false,
+) {
+  if ([includeDependencies, includeProcessResources, includeObservationEnvironmentResources].some(value => typeof value !== "boolean")) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected boolean resource verification options.");
+  }
+  if ([maxResourceBytes, maxTotalResourceBytes].some(value => !Number.isSafeInteger(value) || value < 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const inspected = await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evidenceIndex, reportSource, maxReportBytes);
+  if (inspected.status !== "observation-reference" || (inspected.observedStatus !== "met" && inspected.observedStatus !== "unmet")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Binding verification requires an observation reported as met or unmet.");
+  }
+  const value = object(parseJson(inspected.report.copyBytes(), "round-trip"), "/report");
+  const observation = (value.observations as Row[]).find(row => row.id === inspected.reference.recordId)!;
+  const claim = (value.claims as Row[]).find(row => row.id === inspected.linkedClaimId)!;
+  string(observation.observedAt, "/report/observations/observedAt");
+  string(observation.observer, "/report/observations/observer");
+  let observationEnvironment: Row | undefined;
+  if (inspected.basis !== "human-decision" || observation.environmentId !== undefined) {
+    const environmentId = id(observation.environmentId, "/report/observations/environmentId");
+    const environments = list(value.environments, "/report/environments").map(row => object(row, "/report/environments"));
+    unique(environments.map(row => id(row.id, "/report/environments")), "/report/environments");
+    observationEnvironment = environments.find(row => row.id === environmentId);
+    if (!observationEnvironment) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Observation environment is absent from the report.");
+    }
+  }
+  const subjectId = id(object(claim.subject, "/report/claims/subject").resourceId, "/report/claims/subject/resourceId");
+  const referenceId = claim.reference === undefined ? undefined
+    : id(object(claim.reference, "/report/claims/reference").resourceId, "/report/claims/reference/resourceId");
+  const requiredIds = unique(list(claim.requiredResourceIds, "/report/claims/requiredResourceIds")
+    .map(entry => id(entry, "/report/claims/requiredResourceIds")), "/report/claims/requiredResourceIds");
+  const evidenceIds = unique(list(observation.evidenceResourceIds, "/report/observations/evidenceResourceIds", 1)
+    .map(entry => id(entry, "/report/observations/evidenceResourceIds")), "/report/observations/evidenceResourceIds");
+  const resources = list(value.resources, "/report/resources").map(row => object(row, "/report/resources"));
+  unique(resources.map(row => id(row.id, "/report/resources")), "/report/resources");
+  const byId = new Map(resources.map(row => [row.id, row]));
+  const provenance = inspectProcessReferences(value, claim, observation, new Set(byId.keys()));
+  const ids = new Set([subjectId, ...(referenceId === undefined ? [] : [referenceId]), ...requiredIds, ...evidenceIds]);
+  const criterion = object(claim.criterion, "/report/claims/criterion");
+  const criterionPath = "/report/claims/criterion";
+  let externalCriterion;
+  if (criterion.kind === "identified-method") {
+    const resourceId = id(criterion.methodResourceId, `${criterionPath}/methodResourceId`);
+    const resultUnit = string(criterion.resultUnit, `${criterionPath}/resultUnit`);
+    const comparison = oneOf(criterion.comparison, ["less-or-equal", "greater-or-equal", "equal"], `${criterionPath}/comparison`);
+    if (typeof criterion.threshold !== "number" || !Number.isFinite(criterion.threshold)) invalid(criterionPath);
+    externalCriterion = Object.freeze({ kind: "identified-method" as const, resourceId, resultUnit,
+      comparison, threshold: criterion.threshold });
+  } else if (criterion.kind === "human-protocol") {
+    if (inspected.basis !== "human-decision") invalid("/report/observations/basis");
+    const resourceId = id(criterion.protocolResourceId, `${criterionPath}/protocolResourceId`);
+    const question = string(criterion.question, `${criterionPath}/question`);
+    externalCriterion = Object.freeze({ kind: "human-protocol" as const, resourceId, question });
+  }
+  if (externalCriterion) ids.add(externalCriterion.resourceId);
+  const processResourceIds = includeProcessResources
+    ? Object.freeze([...new Set(provenance?.flatMap(row => row.resourceIds) ?? [])]) : undefined;
+  for (const resourceId of processResourceIds ?? []) ids.add(resourceId);
+  const observationEnvironmentResourceIds = includeObservationEnvironmentResources
+    ? Object.freeze(observationEnvironment ? environmentArtifactIds(observationEnvironment, new Set(byId.keys())) : [])
+    : undefined;
+  for (const resourceId of observationEnvironmentResourceIds ?? []) ids.add(resourceId);
+  const directResourceIds = includeDependencies ? Object.freeze([...ids]) : undefined;
+  if (includeDependencies) {
+    const reachable = new Map<string, Row>();
+    for (const resourceId of ids) {
+      const resource = byId.get(resourceId);
+      if (!resource) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Report resource ${resourceId} is absent.`);
+      reachable.set(resourceId, resource);
+      if (resource.dependencies === undefined) continue;
+      const path = "/report/resources/dependencies";
+      for (const dependency of list(resource.dependencies, path)) ids.add(id(dependency, path));
+    }
+    inspectResourceDependencies(reachable, "SDK.INVALID_STRUCTURE");
+  }
+  const reportedMethodMeasurement = externalCriterion?.kind === "identified-method"
+    ? inspectReportedMethodMeasurement(observation, externalCriterion.resultUnit, externalCriterion.comparison,
+      externalCriterion.threshold, inspected.observedStatus)
+    : undefined;
+  let remaining = maxTotalResourceBytes;
+  const retained = [];
+  for (const resourceId of ids) {
+    const descriptor = byId.get(resourceId);
+    const input = suppliedResources.get(resourceId);
+    if (descriptor === undefined || input === undefined) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Bytes are unavailable for report resource ${resourceId}.`);
+    }
+    if (typeof descriptor.sha256 !== "string" || !/^[0-9a-f]{64}$(?![\s\S])/u.test(descriptor.sha256) ||
+        typeof descriptor.byteLength !== "number" || !Number.isSafeInteger(descriptor.byteLength) || descriptor.byteLength < 0) {
+      invalid("/report/resources");
+    }
+    const bytes = ByteSequence.capture(input, Math.min(remaining, maxResourceBytes));
+    remaining -= bytes.byteLength;
+    retained.push({ resourceId, bytes, sha256: descriptor.sha256, byteLength: descriptor.byteLength });
+  }
+  const bindings = [];
+  for (const { resourceId, bytes, sha256, byteLength } of retained) {
+    const identity = await bytes.identify();
+    if (identity.sha256 !== sha256 || identity.byteLength !== byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", `Supplied bytes differ from report resource ${resourceId}.`);
+    }
+    const dependencies = includeDependencies
+      ? Object.freeze([...(byId.get(resourceId)!.dependencies as string[] | undefined ?? [])]) : undefined;
+    bindings.push(Object.freeze({ resourceId, original: bytes, identity, ...(dependencies && { dependencies }) }));
+  }
+  return Object.freeze({ ...inspected, scope: includeDependencies
+    ? "implementation-observation-transitive-bindings" as const : "implementation-observation-direct-bindings" as const,
+    subjectId, referenceId, evidenceIds, bindings: Object.freeze(bindings),
+    ...(externalCriterion && { externalCriterion }), ...(reportedMethodMeasurement && { reportedMethodMeasurement }),
+    ...(directResourceIds && { directResourceIds }), ...(provenance && { provenance }),
+    ...(processResourceIds && { processResourceIds }), ...(observationEnvironmentResourceIds && { observationEnvironmentResourceIds }) });
+}
+
+function environmentArtifactIds(environment: Row, registered: ReadonlySet<string>) {
+  const path = "/report/environments";
+  const optional = (value: unknown) => value === undefined ? [] : value;
+  const ids = new Set(references(optional(environment.configurationResourceIds), registered, `${path}/configurationResourceIds`));
+  for (const [field, artifactFields] of [["software", ["artifactResourceId"]],
+    ["randomStreams", ["seedResourceId", "initialStateResourceId"]]] as const) {
+    const rowPath = `${path}/${field}`;
+    const rows = list(field === "software" ? environment[field] : optional(environment[field]), rowPath, field === "software" ? 1 : 0)
+      .map(row => object(row, rowPath));
+    unique(rows.map(row => id(row.id, rowPath)), rowPath);
+    for (const row of rows) {
+      if (field === "software") {
+        for (const key of references(optional(row.configurationResourceIds), registered, `${rowPath}/configurationResourceIds`)) ids.add(key);
+      }
+      for (const field of artifactFields) {
+        if (row[field] !== undefined) ids.add(references([row[field]], registered, `${rowPath}/${field}`)[0]);
+      }
+    }
+  }
+  return [...ids];
+}
+
+function inspectProcessReferences(report: Row, claim: Row, observation: Row, resourceIds: ReadonlySet<string>) {
+  if (claim.processIds === undefined && observation.processId === undefined) return undefined;
+  const index = (source: unknown, path: string) => {
+    const rows = list(source, path).map(row => object(row, path));
+    return new Map(unique(rows.map(row => id(row.id, path)), path).map((key, i) => [key, rows[i]]));
+  };
+  const optional = (value: unknown) => value === undefined ? [] : value;
+  const processes = index(optional(report.processes), "/report/processes");
+  const environments = index(optional(report.environments), "/report/environments");
+  const registered = new Set(processes.keys());
+  const processIds = new Set(references(optional(claim.processIds), registered, "/report/claims/processIds"));
+  if (observation.processId !== undefined) processIds.add(id(observation.processId, "/report/observations/processId"));
+  const graph = new Map<string, Row>();
+  const checked = [];
+  for (const processId of processIds) {
+    const path = "/report/processes";
+    const process = processes.get(processId);
+    if (!process) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Report Process ${processId} is absent.`);
+    const environmentId = id(process.environmentId, `${path}/environmentId`);
+    const environment = environments.get(environmentId);
+    if (!environment) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Process environment ${environmentId} is absent.`);
+    const software = index(environment.software, "/report/environments/software");
+    const streams = index(optional(environment.randomStreams), "/report/environments/randomStreams");
+    const softwareId = references([process.softwareId], new Set(software.keys()), `${path}/softwareId`)[0];
+    const streamIds = references(optional(process.randomStreamIds), new Set(streams.keys()), `${path}/randomStreamIds`);
+    const bindings = new Set<string>();
+    for (const field of ["inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"]) {
+      const required = field === "inputResourceIds" || field === "outputResourceIds";
+      for (const key of references(!required && process[field] === undefined ? [] : process[field], resourceIds, `${path}/${field}`)) {
+        bindings.add(key);
+      }
+    }
+    if (process.parameterResourceId !== undefined) {
+      bindings.add(references([process.parameterResourceId], resourceIds, `${path}/parameterResourceId`)[0]);
+    }
+    const implementation = software.get(softwareId)!;
+    for (const row of [environment, implementation]) {
+      for (const key of references(optional(row.configurationResourceIds), resourceIds, "/report/environments/configurationResourceIds")) {
+        bindings.add(key);
+      }
+    }
+    if (implementation.artifactResourceId !== undefined) {
+      bindings.add(references([implementation.artifactResourceId], resourceIds, "/report/environments/software/artifactResourceId")[0]);
+    }
+    for (const streamId of streamIds) {
+      const stream = streams.get(streamId)!;
+      for (const field of ["seedResourceId", "initialStateResourceId"]) {
+        if (stream[field] !== undefined) {
+          bindings.add(references([stream[field]], resourceIds, `/report/environments/randomStreams/${field}`)[0]);
+        }
+      }
+    }
+    const dependencies = references(optional(process.dependsOnProcessIds), registered, `${path}/dependsOnProcessIds`);
+    for (const dependency of dependencies) processIds.add(dependency);
+    graph.set(processId, { dependencies });
+    checked.push(Object.freeze({ processId, environmentId, softwareId, streamIds, dependencies, resourceIds: Object.freeze([...bindings]) }));
+  }
+  inspectResourceDependencies(graph, "SDK.INVALID_STRUCTURE", "Process");
+  return Object.freeze(checked);
+}
+
+function inspectReportedMethodMeasurement(observation: Row, unit: string, comparison: string, threshold: number, status: string) {
+  const measurements = observation.measurements;
+  if (measurements === undefined) return Object.freeze({ status: "missing" as const });
+  if (!Array.isArray(measurements) || !measurements.length ||
+      measurements.some(row => !row || typeof row !== "object" || typeof row.metric !== "string")) {
+    return Object.freeze({ status: "invalid" as const });
+  }
+  const matches = measurements.filter(row => row.metric === "identified-method");
+  if (!matches.length) return Object.freeze({ status: "missing" as const });
+  if (matches.length > 1) return Object.freeze({ status: "ambiguous" as const });
+  const measurement = matches[0];
+  if (measurement.unit !== unit || !Number.isFinite(measurement.value)) return Object.freeze({ status: "invalid" as const });
+  const value = measurement.value;
+  const meets = comparison === "equal" ? value === threshold
+    : comparison === "less-or-equal" ? value <= threshold : value >= threshold;
+  return Object.freeze({ status: (meets ? "met" : "unmet") === status ? "match" as const : "mismatch" as const, reportedValue: value });
+}
+
+function selectEqualityOperand(bytes: ByteSequence, selector: unknown, criterion: "bytes-equal" | "json-value-equal") {
+  const path = "/report/claims/selector";
+  if (criterion === "bytes-equal") {
+    if (selector === undefined) return bytes.copyBytes();
+    const choice = object(selector, path);
+    if (choice.kind !== "byte-range") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Byte equality requires whole bytes or a byte range.");
+    const range = object(choice.range, path);
+    if (typeof range.offset !== "number" || !Number.isSafeInteger(range.offset) || range.offset < 0 ||
+        typeof range.length !== "number" || !Number.isSafeInteger(range.length) || range.length < 1) invalid(path);
+    if (range.length > bytes.byteLength - range.offset) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Byte range exceeds the bound resource.");
+    return bytes.copyRange(range.offset, range.length, bytes.byteLength);
+  }
+  const value = parseJson(bytes.copyBytes(), "round-trip");
+  const pending = [value];
+  while (pending.length) {
+    const item = pending.pop();
+    if (typeof item === "string" && /[\uD800-\uDFFF]/u.test(item)) {
+      throw new SdkError("SDK.INVALID_JSON", "JSON equality requires Unicode scalar strings.");
+    }
+    if (item && typeof item === "object") {
+      for (const [key, member] of Object.entries(item)) pending.push(key, member);
+    }
+  }
+  if (selector === undefined) return value;
+  const choice = object(selector, path);
+  const pointer = choice.kind === "json-pointer" ? choice.pointer : choice.collectionPointer;
+  if (choice.kind !== "json-pointer" && choice.kind !== "local-id") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "JSON equality requires a whole value, JSON Pointer or local ID.");
+  }
+  if (typeof pointer !== "string" || (pointer !== "" && !pointer.startsWith("/")) || /~(?:[^01]|$)/u.test(pointer)) invalid(path);
+  const selected = resolvePointer(value, pointer);
+  if (choice.kind === "json-pointer") {
+    if (selected === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "JSON Pointer target is absent.");
+    return selected;
+  }
+  const recordId = id(choice.id, path);
+  const matches = Array.isArray(selected) ? selected.filter(row => row && typeof row === "object" && !Array.isArray(row) && row.id === recordId) : [];
+  if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Local ID must select exactly one JSON record.");
+  return matches[0];
+}
+
+function inspectMeasurement(observation: Row, criterion: string, computedValue: boolean | number,
+  domain?: { frames: number; channels: number }) {
+  if (observation.measurements === undefined) return Object.freeze({ status: "missing" as const });
+  if (!Array.isArray(observation.measurements) || observation.measurements.length === 0 ||
+      observation.measurements.some(row => !row || typeof row !== "object" || Array.isArray(row) || typeof row.metric !== "string")) {
+    return Object.freeze({ status: "invalid" as const });
+  }
+  const matching = observation.measurements.filter(row => row.metric === criterion);
+  if (matching.length === 0) return Object.freeze({ status: "missing" as const });
+  if (matching.length > 1) return Object.freeze({ status: "ambiguous" as const });
+  const measurement = matching[0];
+  if (domain
+    ? measurement.unit !== "normalized-linear-amplitude" || !Number.isFinite(measurement.value) || measurement.value < 0 ||
+      !Number.isSafeInteger(measurement.comparedFrames) || measurement.comparedFrames < 1 ||
+      ![1, 2].includes(measurement.comparedChannels)
+    : measurement.unit !== "boolean" || typeof measurement.value !== "boolean") {
+    return Object.freeze({ status: "invalid" as const });
+  }
+  const domainMatches = !domain || (measurement.comparedFrames === domain.frames && measurement.comparedChannels === domain.channels);
+  return Object.freeze({ status: domainMatches && measurement.value === computedValue ? "match" as const : "mismatch" as const,
+    reportedValue: measurement.value, ...(domain && { reportedFrames: measurement.comparedFrames, reportedChannels: measurement.comparedChannels }) });
+}
+
+/** Recompute a native equality criterion over verified direct resource bindings. */
+export async function recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: number,
+  claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
+  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+) {
+  const verified = await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, evidenceIndex, reportSource,
+    maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes);
+  const report = object(parseJson(verified.report.copyBytes(), "round-trip"), "/report");
+  const claim = (report.claims as Row[]).find(row => row.id === verified.linkedClaimId)!;
+  const criterion = object(claim.criterion, "/report/claims/criterion").kind;
+  if (criterion !== "bytes-equal" && criterion !== "json-value-equal") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This operation supports native byte and JSON equality only.");
+  }
+  const subject = verified.bindings.find(row => row.resourceId === verified.subjectId)!.original;
+  const left = selectEqualityOperand(subject, object(claim.subject, "/report/claims/subject").selector, criterion);
+  let equal: boolean;
+  if (verified.referenceId === undefined) {
+    if (criterion !== "bytes-equal" || claim.kind !== "preserved-result") {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The equality criterion requires a comparison reference.");
+    }
+    equal = true; // The complete subject identity was checked before any range selection.
+  } else {
+    const reference = verified.bindings.find(row => row.resourceId === verified.referenceId)!.original;
+    const right = selectEqualityOperand(reference, object(claim.reference, "/report/claims/reference").selector, criterion);
+    if (criterion === "bytes-equal") {
+      const a = left as Uint8Array, b = right as Uint8Array;
+      equal = a.length === b.length && a.every((byte, i) => byte === b[i]);
+    } else equal = equalJson(left, right);
+  }
+  const computedStatus = equal ? "met" as const : "unmet" as const;
+  const observation = (report.observations as Row[]).find(row => row.id === verified.reference.recordId)!;
+  const measurementConsistency = inspectMeasurement(observation, criterion, equal);
+  return Object.freeze({ ...verified, scope: "implementation-observation-equality" as const, criterion,
+    equal, computedStatus, matchesReportedStatus: computedStatus === verified.observedStatus, measurementConsistency });
+}
+
+export const pcmWaveS16leDecoder = "ostf-sdk-riff-wave-s16le-v1";
+
+function pcmFrameWindow(value: unknown, total: number) {
+  if (value === undefined) return { startFrame: 0, frameCount: total };
+  const window = object(value, "/report/claims/window");
+  const { startFrame, frameCount } = window;
+  if (typeof startFrame !== "number" || !Number.isSafeInteger(startFrame) || startFrame < 0 ||
+      typeof frameCount !== "number" || !Number.isSafeInteger(frameCount) || frameCount < 1) invalid("/report/claims/window");
+  if (frameCount > total - startFrame) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.");
+  }
+  return { startFrame, frameCount };
+}
+
+/** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */
+export async function recomputeImplementationObservationPcm(source: Uint8Array, maxProfileBytes: number,
+  claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
+  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+  maxComparedFrames: number,
+) {
+  if (!Number.isSafeInteger(maxComparedFrames) || maxComparedFrames < 1) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.");
+  }
+  const verified = await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, evidenceIndex,
+    reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes);
+  const report = object(parseJson(verified.report.copyBytes(), "round-trip"), "/report");
+  const claim = (report.claims as Row[]).find(row => row.id === verified.linkedClaimId)!;
+  const criterion = object(claim.criterion, "/report/claims/criterion");
+  const kind = criterion.kind;
+  if (kind !== "pcm-max-absolute-error" && kind !== "pcm-root-mean-square-error") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This operation supports native PCM error criteria only.");
+  }
+  if (criterion.alignment !== "none" || typeof criterion.tolerance !== "number" ||
+      !Number.isFinite(criterion.tolerance) || criterion.tolerance < 0) invalid("/report/claims/criterion");
+  if (verified.referenceId === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "PCM comparison requires a reference resource.");
+  const subject = object(claim.subject, "/report/claims/subject");
+  const reference = object(claim.reference, "/report/claims/reference");
+  if ((subject.selector === undefined) !== (reference.selector === undefined) ||
+      (criterion.window !== undefined && subject.selector !== undefined)) invalid("/report/claims/window");
+  const read = (resourceId: string, operand: Row) => {
+    const bytes = verified.bindings.find(row => row.resourceId === resourceId)!.original;
+    const row = (report.resources as Row[]).find(item => item.id === resourceId)!;
+    const declared = object(row.decodedAudio, "/report/resources/decodedAudio");
+    const wave = inspectPcmWave(bytes);
+    if (!wave || wave.bits !== 16 || declared.decoderDescription !== pcmWaveS16leDecoder ||
+        declared.sampleConvention !== "normalized-linear-amplitude") {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "PCM operand requires the identified signed-16-bit RIFF/WAVE decoder.");
+    }
+    if (wave.frameCount <= 0 || wave.sampleRate > 768000 || declared.sampleRateHz !== wave.sampleRate ||
+        declared.audioChannels !== wave.channels || declared.frameCount !== wave.frameCount) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Decoded PCM metadata differs from the bound WAVE bytes.");
+    }
+    let requested = criterion.window;
+    if (operand.selector !== undefined) {
+      const selector = object(operand.selector, "/report/claims/selector");
+      if (selector.kind !== "audio-frames") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an audio-frame selector.");
+      if (selector.window === undefined) invalid("/report/claims/selector/window");
+      requested = selector.window;
+    }
+    return { bytes, wave, ...pcmFrameWindow(requested, wave.frameCount) };
+  };
+  const left = read(verified.subjectId, subject), right = read(verified.referenceId, reference);
+  if (left.wave.sampleRate !== right.wave.sampleRate || left.wave.channels !== right.wave.channels || left.frameCount !== right.frameCount) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "PCM comparison requires equal rates, channels and selected frame counts.");
+  }
+  if (left.frameCount > maxComparedFrames) throw new SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.");
+  const windowBytes = (operand: typeof left) => {
+    const { dataOffset, alignment } = operand.wave;
+    const length = operand.frameCount * alignment;
+    const bytes = operand.bytes.copyRange(dataOffset + operand.startFrame * alignment, length, maxResourceBytes);
+    return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  };
+  const a = windowBytes(left), b = windowBytes(right);
+  let max = 0, sumSquares = 0;
+  for (let offset = 0; offset < a.byteLength; offset += 2) {
+    const delta = Math.abs(a.getInt16(offset, true) - b.getInt16(offset, true)) / 32768;
+    max = Math.max(max, delta);
+    sumSquares += delta * delta;
+  }
+  const computedValue = kind === "pcm-max-absolute-error" ? max : Math.sqrt(sumSquares / (a.byteLength / 2));
+  const computedStatus = computedValue <= criterion.tolerance ? "met" as const : "unmet" as const;
+  const observation = (report.observations as Row[]).find(row => row.id === verified.reference.recordId)!;
+  const measurementConsistency = inspectMeasurement(observation, kind, computedValue,
+    { frames: left.frameCount, channels: left.wave.channels });
+  return Object.freeze({ ...verified, scope: "implementation-observation-pcm" as const, criterion: kind,
+    computedValue, unit: "normalized-linear-amplitude" as const, comparedFrames: left.frameCount, comparedChannels: left.wave.channels,
+    sampleRateHz: left.wave.sampleRate, computedStatus, matchesReportedStatus: computedStatus === verified.observedStatus,
+    measurementConsistency });
+}
+
+export interface ImplementationOfferRequirement {
+  readonly module: string;
+  readonly family: string;
+  readonly version: string;
+  readonly action: string;
+}
+
+export interface ImplementationOfferRequest {
+  readonly requirements: readonly ImplementationOfferRequirement[];
+  readonly limits?: Limits;
+}
+
+/** Compare declared conditions for one explicitly named offer. */
+export function checkImplementationOffer(source: Uint8Array, maxByteLength: number, offerId: string, request: ImplementationOfferRequest) {
+  const profile = inspectImplementationProfile(source, maxByteLength);
+  const requestedOfferId = id(offerId, "/offerId");
+  const offer = profile.offers.find(row => row.id === requestedOfferId);
+  if (offer === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Implementation Profile offer does not exist.");
+  const requirements = list(object(request, "/request").requirements, "/request/requirements", 1);
+  const requestedLimits = inspectLimits(request.limits, "/request/limits");
+  const selected = new Set(offer.claimIds);
+  const declared = new Map<string, boolean>();
+  const keyOf = (module: string, family: string, version: string, action: string) =>
+    JSON.stringify([module, family, version, action]);
+  let checks = 0;
+  for (const claim of profile.claims) {
+    if (!selected.has(claim.id)) continue;
+    for (const family of claim.families) for (const version of family.versions) for (const action of claim.actions) {
+      if (++checks > 1000000) throw new SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile matching budget exceeded.");
+      const key = keyOf(claim.module, family.family, version, action);
+      declared.set(key, declared.get(key) === true || claim.scope === "complete");
+    }
+  }
+  type Finding = Readonly<{ status: "unsupported" | "unavailable" | "unknown"; code: string; path: string }>;
+  const findings: Finding[] = [];
+  const report = (status: Finding["status"], code: string, path: string) => findings.push(Object.freeze({ status, code, path }));
+  for (const [index, value] of requirements.entries()) {
+    const path = `/request/requirements/${index}`, row = object(value, path);
+    const action = oneOf(row.action, actions, `${path}/action`);
+    const key = keyOf(oneOf(row.module, modules, `${path}/module`), string(row.family, `${path}/family`),
+      exactVersion(row.version, `${path}/version`), action);
+    if (!declared.has(key)) report("unsupported", "claim-not-in-offer", path);
+    else if (!declared.get(key)) report("unknown", "bounded-claim-scope", path);
+    if (action === "generate" && declared.has(key)) report("unknown", "generation-offer-unresolved", path);
+  }
+  for (const key of offer.emptyLimitIntersections) report("unsupported", "empty-limit-intersection", `/limits/${key}`);
+  for (const [key, requested] of Object.entries(requestedLimits)) {
+    if (offer.emptyLimitIntersections.includes(key)) continue;
+    const effective = offer.effectiveLimits[key];
+    if (effective === undefined) report("unknown", "limit-undeclared", `/limits/${key}`);
+    else if (typeof requested === "number") {
+      if (requested > (effective as number)) report("unsupported", "limit-not-met", `/limits/${key}`);
+    } else {
+      const allowed = new Set(effective as readonly number[]);
+      if (requested.some(item => !allowed.has(item))) report("unsupported", "limit-not-met", `/limits/${key}`);
+    }
+  }
+  for (const dependency of offer.requiredDependencies) {
+    if (dependency.availability === "unavailable") report("unavailable", "dependency-declared-unavailable", `/dependencies/${dependency.id}`);
+    if (dependency.availability === "unknown") report("unknown", "dependency-availability-unknown", `/dependencies/${dependency.id}`);
+  }
+  const status = (["unsupported", "unavailable", "unknown"] as const).find(kind => findings.some(row => row.status === kind))
+    ?? "declared-match";
+  return Object.freeze({ scope: "implementation-offer-conditions" as const, original: profile.original, offer, status,
+    findings: Object.freeze(findings) });
+}

@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { extractOstfpInterchangeOriginal, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
+  planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError, validateDraftAudioRenderMigrations } from "../dist/index.js";
+import { limits, readBounded } from "./cli-input.mjs";
+
+const usage = [
+  "Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT",
+  "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
+  "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
+  "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--reissue-audio-renders]",
+  "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--reissue-audio-renders]",
+  "       ostf-convert verify-render-migrations DRAFT.ostfp",
+  "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]",
+].join("\n");
+
+async function writeNew(destination, bytes) {
+  const staging = await mkdtemp(join(dirname(destination), ".ostf-output-"));
+  const temporary = join(staging, "artifact");
+  try {
+    await writeFile(temporary, bytes, { flag: "wx" });
+    await link(temporary, destination);
+  } finally {
+    try {
+      await unlink(temporary);
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+    } finally {
+      await rmdir(staging);
+    }
+  }
+}
+
+function readMigrationOptions(args) {
+  const options = {};
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--reissue-audio-renders" && !options.reissueAudioRenders) {
+      options.reissueAudioRenders = true;
+    } else if (args[i] === "--archive-reproducibility" && options.archiveReproducibilityPath === undefined &&
+        args[i + 1] && !args[i + 1].startsWith("--")) {
+      options.archiveReproducibilityPath = args[++i];
+    } else {
+      return null;
+    }
+  }
+  return options;
+}
+
+async function auditRenderMigrations(source) {
+  try {
+    return await validateDraftAudioRenderMigrations(source, limits, limits);
+  } catch (error) {
+    if (!(error instanceof SdkError)) throw error;
+    return { verified: [], diagnostics: [{ ...error.diagnostic, documentPath: null, pointer: null }] };
+  }
+}
+
+async function main(args) {
+  if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
+    console.log(usage);
+    return 0;
+  }
+  const [operation, input] = args;
+  const restore = operation === "restore-source" && args.length === 3;
+  const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
+  const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
+  const maxHops = args.length === 3 ? 16 : Number(args[4]);
+  const trace = operation === "trace-render" && !!args[2] && (args.length === 3 ||
+    (args.length === 5 && args[3] === "--max-hops" && /^[0-9]+$/u.test(args[4]) && Number.isSafeInteger(maxHops)));
+  const planOnly = operation === "plan-migration";
+  const migrate = operation === "migrate-draft";
+  const required = planOnly ? 2 : 3;
+  const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
+  const migrationCommand = options !== null;
+  if (!restore && !restoreSnapshot && !verifyRenders && !trace && !migrationCommand &&
+      (args.length !== 4 || operation !== "extract-original")) {
+    console.error(usage);
+    return 2;
+  }
+  try {
+    const source = await readBounded(input);
+    if (trace) {
+      const draft = await inspectNativeOstfpDraft(source, limits);
+      const result = await inspectDraftAudioRenderProvenance(draft, args[2], { historyLimits: limits, maxHops,
+        maxTotalArchiveBytes: 64 * 1024 * 1024, maxTotalExpandedBytes: 256 * 1024 * 1024 });
+      console.log(JSON.stringify({ reportVersion: 1, operation, ...result }));
+      return result.status === "baseline" ? 0 : 1;
+    } else if (verifyRenders) {
+      const { verified, diagnostics } = await auditRenderMigrations(source);
+      const status = diagnostics.length ? "invalid" : verified.length ? "verified" : "absent";
+      console.log(JSON.stringify({ reportVersion: 1, operation, status, verified, diagnostics }));
+      return status === "verified" ? 0 : 1;
+    } else if (migrationCommand) {
+      const plan = planNativeOstfpMigration(await inspectOstfpMigrationSource(source, limits), options);
+      const report = { reportVersion: 1, operation, eligible: plan.eligible, blockers: plan.blockers,
+        sourceIdentity: plan.historyIdentity, targetPackageVersion: plan.targetPackageVersion,
+        targetScoreVersion: plan.targetScoreVersion, archiveReproducibilityPath: plan.archiveReproducibilityPath ?? null,
+        reissueAudioRenders: plan.reissueAudioRenders };
+      if (!plan.eligible || planOnly) {
+        console.log(JSON.stringify(report));
+        return plan.eligible ? 0 : 1;
+      }
+      const result = await migrateOstfpToNativeDraft(source, limits, options);
+      await writeNew(args[2], result.output.copyBytes());
+      console.log(JSON.stringify({ ...report, identity: result.outputIdentity }));
+    } else if (restore || restoreSnapshot) {
+      const result = restoreSnapshot ? await restoreDraftHistorySnapshot(source, limits, args[2], limits)
+        : await restoreDraftMigrationSource(source, limits, limits);
+      await writeNew(args[restoreSnapshot ? 3 : 2], result.output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, historyId: result.historyId, identity: result.outputIdentity }));
+    } else {
+      const [, , sourceId, output] = args;
+      const result = await extractOstfpInterchangeOriginal(source, limits, sourceId);
+      await writeNew(output, result.output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, sourceId, resourceId: result.resourceId,
+        mediaType: result.mediaType, identity: result.identity }));
+    }
+    return 0;
+  } catch (error) {
+    if (error instanceof SdkError) console.error(`${error.diagnostic.code}: ${error.diagnostic.message}`);
+    else if (error?.code === "EEXIST") console.error("CLI.OUTPUT_EXISTS: Output already exists.");
+    else if (typeof error?.code === "string" && error.syscall) console.error("CLI.IO: Could not read input or create output.");
+    else throw error;
+    return 1;
+  }
+}
+
+process.exitCode = await main(process.argv.slice(2));

@@ -1,0 +1,5177 @@
+"""Bounded OSTFP 1.4.0 inventory and resource binding inspection."""
+
+from bisect import bisect_right
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace
+from fractions import Fraction
+from itertools import groupby
+from graphlib import CycleError, TopologicalSorter
+import json
+from math import isfinite
+import re
+from struct import iter_unpack
+from types import MappingProxyType
+from typing import Callable, Generic, Iterable, Literal, Mapping, TypeVar, cast
+
+from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
+from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
+from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _remove_validated_nested_string, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
+from ._package_evidence import PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence, verify_package_evidence_member
+from ._core import _inspect_core_value
+from ._core_references import _create_draft_entity_resolver, inspect_draft_entity_refs, inspect_interchange, inspect_interchange_targets
+from ._native_history import NativeHistoryValidation, validate_native_ostfp_history
+from ._validation import (
+    CoreResourceStructureDiagnostic, _inspect_core_resource_structure, _inspect_manifest_asset_structure, _inspect_manifest_structure,
+    _inspect_production_asset_rows, _inspect_resource_rows, _inspect_core_take_groups, _inspect_core_special_track_references,
+    CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode,
+    _audit_clip_choice_dependencies, _audit_take_intervals, _finite_visit, _saved_visit_comp_overrides, _unique_visit_record,
+    _visit_source_ranges, _visit_tick_range, VisitOverrideCode,
+    _index_takes, _inspect_core_take_group_identities, _inspect_saved_take_selection, _take_group_anchor_check,
+)
+from ._zip import OstfpLimits, _measure_stored_ostfp, _write_stored_ostfp, read_zip
+from ._zip_path import zip_path_key
+
+_DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
+_DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
+
+_ACTIVE = {
+    "productionSession": ("OSTF-Production-Session", "0.7.0", "productionAsset"),
+    "distributedSession": ("OSTF-Distributed-Session-0.7", "0.7", None),
+    "generation": ("OSTF-Generative-Music", "1.1.0", "generationResource"),
+    "expression": ("OSTF-Musical-Expression", "1.0.0", "expressionResource"),
+    "dsp": ("OSTF-Portable-DSP", "1.0.0", "dspResource"),
+    "reproducibility": ("OSTF-Reproducibility", "1.0.0", "reproducibilityResource"),
+}
+_SUPPLEMENTS = {
+    "OSTF-Generation-Exchange": ("protocol", "protocolVersion", ("1.0.0", "1.1.0")),
+    "OSTF-Efficient-Exchange": ("protocol", "protocolVersion", ("1.0.0",)),
+    "OSTF-Implementation-Profile": ("profile", "profileVersion", ("1.0.0",)),
+    "OSTF-Lite": ("format", "version", ("1.0.0",)),
+}
+_ACTIVE_FAMILIES = {family for family, _, _ in _ACTIVE.values()}
+_RESOURCE_KINDS = {
+    "coreResource": {"audio", "midi", "text", "other"},
+    "productionAsset": {"pluginState", "renderedAudio", "other", "audioSource"},
+    "generationResource": {"snapshot-project", "engine-state", "parameters", "evidence", "other"},
+    "expressionResource": {"vocabulary", "calibration", "mapping", "evidence", "other"},
+    "dspResource": {"coefficients", "state", "evidence", "other"},
+    "reproducibilityResource": {"source", "reference", "output", "recipe", "state", "environment", "evidence", "document", "other"},
+}
+_PURPOSES = {"audioSource", "pluginState", "midi", "preset", "scoreAttachment", "other"}
+
+
+@dataclass(frozen=True, slots=True)
+class UnboundOstfpResource:
+    document_path: str
+    resource_kind: str
+    resource_id: str
+
+
+_ABSENT = object()
+
+OstfpResourceMetadataIssue = Literal["coefficient-byte-length", "sample-rate", "audio-channels", "source-frame-range", "sample-loop-range"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpResourceUseInspection:
+    dsp_graph_id: str | None
+    metadata_issues: tuple[OstfpResourceMetadataIssue, ...]
+    document_path: str
+    source_pointer: str
+    target_document_path: str | None
+    resource_kind: str
+    resource_id: str
+    status: Literal["bound", "unbound", "undeclared", "wrong-kind", "missing-production", "missing-production-pin"]
+
+
+_SidechainStatus = Literal[
+    "unknown-port", "duplicate-target", "invalid-target", "missing-source",
+    "invalid-source", "width-mismatch", "disabled", "mapped",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpSidechainInspection:
+    id: str
+    source_channel_id: str
+    target_port_id: str
+    enabled: bool
+    status: _SidechainStatus
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPortableRoutingInspection:
+    channel_id: str | None
+    slot_status: Literal["missing-slot", "ambiguous-slot", "slot-width-mismatch", "mapped"]
+    sidechains: tuple[OstfpSidechainInspection, ...]
+    missing_required_sidechain_port_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPortableDeviceInspection:
+    routing: OstfpPortableRoutingInspection | None
+    device_id: str
+    enabled: bool
+    bypass: bool
+    graph_id: str | None
+    status: Literal["disabled", "missing-graph", "role-mismatch", "missing-production-pin", "invalid-connections", "instantaneous-cycle", "mapped"]
+    output_node_ids: tuple[str, ...]
+    resource_uses: tuple[OstfpResourceUseInspection, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpProductionRoute:
+    kind: Literal["output", "send", "sidechain"]
+    source_channel_id: str
+    target_channel_id: str
+    enabled: bool
+    id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpProductionRoutingIssue:
+    path: str
+    code: str
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpProductionRoutingInspection:
+    edges: tuple[OstfpProductionRoute, ...]
+    issues: tuple[OstfpProductionRoutingIssue, ...]
+    cycle_status: Literal["detected", "indeterminate", "not-detected"]
+
+
+_AudioRegionSelection = Literal["ordinary", "muted", "selected-comp", "inactive-comp", "candidate", "conflict"]
+_AudioRegionStatus = Literal[
+    "not-required", "selection-conflict", "invalid-channel", "undeclared",
+    "wrong-kind", "source-frame-range", "bound", "unbound",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackRegionInspection:
+    id: str
+    channel_id: str
+    source_asset_id: str
+    selection: _AudioRegionSelection
+    status: _AudioRegionStatus
+
+
+_AudioCropDiagnosticCode = Literal[
+    "crop-phase-differs", "crop-gain-differs", "crop-fade-differs", "crop-fade-unrepresentable",
+]
+
+
+_AudioMemberCode = Literal[
+    "invalid-region-fade", "region-fade-total", "invalid-region-source-asset",
+    "invalid-asset-frame-count", "invalid-region-frame-window", "region-frame-window-outside-asset",
+]
+
+
+_AudioTransitionCode = Literal[
+    "invalid-transition-window", "invalid-transition-junction", "transition-outside-candidates",
+    "transition-output-mode", "overlapping-transition-windows", "undeclared-output-overlap",
+    "transition-fade-mismatch", "unmatched-transition-window", "audio-comp-prerequisite",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioSelectionDiagnostic:
+    code: Literal[
+        "missing-region", "conflicting-region", "invalid-take-group-channel", "missing-active-comp",
+        "duplicate-visit-override", "unresolved-finite-visit", "invalid-visit-source",
+        "visit-override-outside-group", "unresolved-visit-comp",
+    ] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | _AudioTransitionCode | _AudioMemberCode | _AudioCropDiagnosticCode
+    document_path: str
+    pointer: str
+    subject_id: str
+    crop_check: "OstfpAudioCropCheck | None" = None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackInspection:
+    regions: tuple[OstfpPlaybackRegionInspection, ...]
+    selection_issues: tuple[str, ...]
+    selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...] = ()
+
+
+_StoredAssetStatus = Literal["bound", "unbound", "undeclared", "wrong-kind"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpNativeStateInspection:
+    device_id: str
+    asset_id: str
+    required_by_saved_selection: bool
+    status: _StoredAssetStatus | Literal["missing-plugin"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpRenderAlternativeInspection:
+    id: str
+    device_id: str
+    graph_id: str
+    asset_id: str
+    asset_status: _StoredAssetStatus
+    region_ids: tuple[str, ...]
+    saved_region_ids: tuple[str, ...]
+    issues: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpStoredRenderersInspection:
+    native_states: tuple[OstfpNativeStateInspection, ...]
+    alternatives: tuple[OstfpRenderAlternativeInspection, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioVisitGroup:
+    group_id: str
+    comp_id: str | None
+    source: Literal["saved", "visit"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioVisitSegment:
+    source_start_tick: int
+    source_end_tick: int
+    visit_start_tick: int
+    visit_end_tick: int
+    entry: Literal["visit-entry", "continuous", "hard-cut"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpFrameFraction:
+    numerator: str
+    denominator: str
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpNativePhase:
+    source_start_frame: int
+    source_frame_count: int
+    status: Literal["integrated", "missing-sample-rate", "invalid-tempo-map", "missing-tempo", "precision-limit"]
+    start: OstfpFrameFraction | None = None
+    end: OstfpFrameFraction | None = None
+    exhaustion: Literal["exhausted-at-entry", "reaches-window-end", "within-window"] | None = None
+    mode: Literal["native"] = field(default="native", init=False)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpFitPhase:
+    denominator: str
+    start_numerator: str
+    end_numerator: str
+    mode: Literal["fit"] = field(default="fit", init=False)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioVisitSlice:
+    region_id: str
+    asset_id: str
+    segment_index: int
+    start_tick: int
+    end_tick: int
+    visit_start_tick: int
+    visit_end_tick: int
+    region_start_offset_ticks: int
+    region_end_offset_ticks: int
+    region_duration_ticks: int
+    phase: OstfpNativePhase | OstfpFitPhase
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioCropCheck:
+    group_id: str
+    comp_id: str
+    output_region_id: str
+    candidate_region_id: str | None
+    status: Literal["exact", "differs", "unresolved"]
+    gain_status: Literal["exact", "differs", "unresolved"] = "unresolved"
+    ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] | None = None
+    fade_status: Literal["exact", "differs", "unrepresentable", "unresolved"] = "unresolved"
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioVisitInspection:
+    groups: tuple[OstfpAudioVisitGroup, ...]
+    segments: tuple[OstfpAudioVisitSegment, ...]
+    slices: tuple[OstfpAudioVisitSlice, ...]
+    crop_checks: tuple[OstfpAudioCropCheck, ...] = ()
+
+
+_LiveAudioSource = Literal["saved", "manual", "cycle", "random", "weighted", "fallback"]
+_LiveAudioFallback = Literal["unknown-manual-comp", "missing-launch-index", "missing-unit-draw"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpLiveAudioInspection:
+    group_id: str
+    comp_id: str | None
+    source: _LiveAudioSource
+    fallback_reason: _LiveAudioFallback | None
+    region_ids: tuple[str, ...]
+
+
+_AutomationSource = Literal["static", "point", "linear", "held", "unresolved-baseline", "outside-region"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAutomationValue:
+    lane_id: str
+    target_kind: str
+    target_id: str
+    parameter: str
+    source: _AutomationSource
+    value: float | bool | None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackAtRegion:
+    id: str
+    channel_id: str
+    asset_id: str
+    selection: _AudioRegionSelection
+    region_muted: bool
+    channel_muted: bool | None
+    status: _AudioRegionStatus
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackDeviceState:
+    device_id: str
+    enabled: bool
+    bypass: bool
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackNativeState:
+    device_id: str
+    asset_id: str
+    status: _StoredAssetStatus | Literal["missing-plugin"]
+
+
+_PlaybackRouteGate = Literal["passes", "disabled", "muted", "unresolved"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackRouteAt:
+    kind: Literal["output", "send", "sidechain"]
+    source_channel_id: str
+    target_channel_id: str
+    enabled: bool
+    id: str | None
+    gate: _PlaybackRouteGate
+    tap_point: Literal["preFader", "postFader"] | None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpSoloInspection:
+    active: bool
+    selected_source_channel_ids: tuple[str, ...]
+    source_channel_ids_with_master_path: tuple[str, ...]
+    eligible_sidechain_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackRoutingAt:
+    edges: tuple[OstfpPlaybackRouteAt, ...]
+    master_path_channel_ids: tuple[str, ...] | None
+    solo: OstfpSoloInspection | None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpPlaybackAtInspection:
+    routing: OstfpPlaybackRoutingAt
+    source_tick: int
+    regions: tuple[OstfpPlaybackAtRegion, ...]
+    device_states: tuple[OstfpPlaybackDeviceState, ...]
+    portable_devices: tuple[OstfpPortableDeviceInspection, ...]
+    native_state_requirements: tuple[OstfpPlaybackNativeState, ...]
+
+
+_VisitRealization = Literal["fixed", "open", "silent", "unspecified"]
+_VisitTrackStatus = Literal["track-disabled", "fixed-input", "requires-realization", "silent", "unspecified"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpVisitScoreTrackInspection:
+    track_id: str
+    channel_id: str | None
+    enabled: bool
+    realization: _VisitRealization
+    realization_source: Literal["part", "plan-default"]
+    status: _VisitTrackStatus
+    solo_selected: bool | None
+    master_path: bool | None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpFixedVisitGate:
+    track_id: str
+    clip_id: str
+    note_id: str
+    source_attack_tick: int
+    source_release_tick: int
+    onset: bool
+    cut: bool
+    conditional: bool
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpFixedVisitMidiEvent:
+    track_id: str
+    clip_id: str
+    event_id: str
+    target_note_id: str | None
+    status: Literal["untargeted", "target-not-active", "conditional-target", "target-active"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpMidiEntryWarning:
+    track_id: str
+    clip_id: str
+    event_id: str
+    event_type: Literal["controlChange", "programChange", "pitchBend"]
+    channel: int | None
+    source_event_tick: int
+    source_entry_tick: int
+    bus_id: str | None = None
+    bus_status: Literal["resolved", "undeclared", "missing", "ambiguous"] = "undeclared"
+    effective_channel: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpMidiEntryOrder:
+    event: OstfpMidiEntryWarning
+    controller: int | None
+    order: int
+    order_status: Literal["unique-key", "tied-key", "unresolved-route"]
+    value: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpMidiEntryState:
+    bus_id: str
+    channel: int
+    event_type: Literal["controlChange", "programChange", "pitchBend"]
+    controller: int | None
+    source_entry_tick: int
+    value: int | None
+    status: Literal["explicit", "tied-key"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpMidiEntryProgram:
+    program: OstfpMidiEntryOrder
+    bank_msb: int | None
+    bank_lsb: int | None
+    status: Literal["explicit", "missing-bank", "ambiguous-order"]
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpFixedVisitEvents:
+    gates: tuple[OstfpFixedVisitGate, ...]
+    midi_events: tuple[OstfpFixedVisitMidiEvent, ...]
+    unsupported_track_ids: tuple[str, ...]
+    midi_entry_warnings: tuple[OstfpMidiEntryWarning, ...] = ()
+    midi_entry_order: tuple[OstfpMidiEntryOrder, ...] = ()
+    midi_entry_state: tuple[OstfpMidiEntryState, ...] = ()
+    midi_entry_programs: tuple[OstfpMidiEntryProgram, ...] = ()
+    clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpVisitPlaybackInspection:
+    fixed_events: OstfpFixedVisitEvents
+    score_tracks: tuple[OstfpVisitScoreTrackInspection, ...]
+    visit_tick: int
+    segment_index: int
+    visit: OstfpAudioVisitInspection
+    playback: OstfpPlaybackAtInspection
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpInspection:
+    stored_renderers: OstfpStoredRenderersInspection | None
+    playback: OstfpPlaybackInspection | None
+    production_routing: OstfpProductionRoutingInspection | None
+    portable_device_dependencies: tuple[OstfpPortableDeviceInspection, ...]
+    original: ByteSequence
+    score: CoreInspection
+    score_path: str
+    member_paths: tuple[str, ...]
+    opaque_document_paths: tuple[str, ...]
+    required_opaque_document_paths: tuple[str, ...]
+    unresolved_external_asset_ids: tuple[str, ...]
+    unbound_resources: tuple[UnboundOstfpResource, ...]
+    resource_uses: tuple[OstfpResourceUseInspection, ...]
+    dsp_graph_ids: tuple[str, ...]
+    _members: Mapping[str, ByteSequence] = field(repr=False)
+    _bindings: Mapping[tuple[str, str, str], ByteSequence] = field(repr=False)
+    _inspect_visit: Callable[[str, str, int], OstfpAudioVisitInspection] = field(repr=False, compare=False)
+    _inspect_live: Callable[[str, object, object, object], OstfpLiveAudioInspection] = field(repr=False, compare=False)
+    _inspect_automation: Callable[[int], tuple[OstfpAutomationValue, ...]] = field(repr=False, compare=False)
+    _inspect_playback_at: Callable[[int], OstfpPlaybackAtInspection] = field(repr=False, compare=False)
+    _inspect_visit_playback: Callable[[str, str, int, int], OstfpVisitPlaybackInspection] = field(repr=False, compare=False)
+    _inspect_audio_visit_overrides: Callable[[int, bool], tuple[OstfpAudioSelectionDiagnostic, ...]] = field(repr=False, compare=False)
+    _validate_visit_audio_model: Callable[[str, str, int, int], tuple[int, int]] = field(repr=False, compare=False)
+    scope: str = field(default="manifest-member-bindings", init=False)
+    history: NativeHistoryValidation | None = None
+
+    def inspect_audio_visit_override_diagnostics(
+        self, max_checks: int, include_saved_selection: bool = False,
+    ) -> tuple[OstfpAudioSelectionDiagnostic, ...]:
+        return self._inspect_audio_visit_overrides(max_checks, include_saved_selection)
+
+    def validate_visit_audio_model(
+        self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int,
+    ) -> tuple[int, int]:
+        """Return the checked interval count and exclusive Visit end Tick."""
+        return self._validate_visit_audio_model(plan_id, visit_id, max_checks, max_intervals)
+
+    def inspect_visit_playback(
+        self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int,
+    ) -> OstfpVisitPlaybackInspection:
+        """Combine a finite Visit decision with Production state at one Visit-relative Tick."""
+        return self._inspect_visit_playback(plan_id, visit_id, visit_tick, max_checks)
+
+    def inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection:
+        """Report bounded playback prerequisites at one original source Tick."""
+        return self._inspect_playback_at(source_tick)
+
+    def inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]:
+        """Evaluate the authored automation lanes at one original source Tick."""
+        return self._inspect_automation(source_tick)
+
+    def inspect_live_audio_comp(
+        self, group_id: str, *, manual_comp_id: object = _ABSENT,
+        launch_index: object = _ABSENT, unit_draw: object = _ABSENT,
+    ) -> OstfpLiveAudioInspection:
+        """Inspect a free launch without updating transport or saved selection."""
+        return self._inspect_live(group_id, manual_comp_id, launch_index, unit_draw)
+
+    def inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection:
+        """Inspect finite-Visit source slices without mutating saved selection."""
+        return self._inspect_visit(plan_id, visit_id, max_checks)
+
+    def read_member(self, path: str) -> ByteSequence:
+        try:
+            return self._members[path]
+        except KeyError as exc:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Member path was not supplied.") from exc
+
+    def resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence:
+        try:
+            return self._bindings[document_path, resource_kind, resource_id]
+        except KeyError as exc:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "No explicit package binding for that resource.") from exc
+
+
+def _invalid(message: str) -> SdkError:
+    return SdkError("SDK.INVALID_MANIFEST", message)
+
+
+def _record(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise _invalid("Expected a manifest or document object.")
+    return value
+
+
+def _records(value: object) -> list[dict[str, object]]:
+    if not isinstance(value, list):
+        raise _invalid("Expected an array of objects.")
+    return [_record(item) for item in value]
+
+
+def _string(value: object) -> str:
+    if not isinstance(value, str) or not value:
+        raise _invalid("Expected a nonempty string.")
+    return value
+
+
+def _identifier(value: object) -> str:
+    identifier = _string(value)
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", identifier) is None:
+        raise _invalid("Invalid manifest identifier.")
+    return identifier
+
+
+def _closed(value: object, context: str, required: str, optional: str = "") -> dict[str, object]:
+    result = _record(value)
+    keys = set(required.split())
+    allowed = keys | set(optional.split())
+    if keys - result.keys() or result.keys() - allowed:
+        raise _invalid(context + " has missing or undeclared fields.")
+    return result
+
+
+def _validate_draft_companion_shape(role: str, document: dict[str, object], score: dict[str, object]) -> None:
+    if role == "productionSession":
+        _closed(document, "Draft Production", "profile profileVersion score channels",
+                "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel")
+        channels = _records(document["channels"])
+        if not channels:
+            raise _invalid("Draft Production requires at least one channel.")
+        tracks: dict[str, int] = {}
+        for track in _records(score["tracks"]):
+            identifier = _string(track.get("id"))
+            tracks[identifier] = tracks.get(identifier, 0) + 1
+
+        def gain(value):
+            return type(value) is float and -120 <= value <= 24
+
+        def valid_id(value):
+            return isinstance(value, str) and re.fullmatch(r"\S+", value) is not None
+
+        for channel in channels:
+            _closed(channel, "Draft Production channel", "id kind audioChannels gainDb pan mute solo soloSafe deviceIds",
+                    "name trackId outputChannelId sends")
+            devices = channel["deviceIds"]
+            if (not valid_id(channel["id"]) or channel["kind"] not in ("track", "audioTrack", "bus", "master")
+                    or type(channel["audioChannels"]) is not float or channel["audioChannels"] not in (1, 2)
+                    or not gain(channel["gainDb"]) or type(channel["pan"]) is not float or not -1 <= channel["pan"] <= 1
+                    or any(type(channel[field]) is not bool for field in ("mute", "solo", "soloSafe"))
+                    or not isinstance(devices, list) or not all(valid_id(device) for device in devices)
+                    or len(set(devices)) != len(devices) or ("outputChannelId" in channel and not valid_id(channel["outputChannelId"]))):
+                raise _invalid("Invalid draft Production channel fields.")
+            if "name" in channel:
+                _string(channel["name"])
+            if (channel["kind"] == "track" and tracks.get(_string(channel.get("trackId"))) != 1
+                    or channel["kind"] != "track" and "trackId" in channel):
+                raise _invalid("Draft Production channel has an invalid Core Track binding.")
+            for send in _records(channel.get("sends", [])):
+                _closed(send, "Draft Production send", "id targetChannelId gainDb preFader enabled")
+                if (not valid_id(send["id"]) or not valid_id(send["targetChannelId"]) or not gain(send["gainDb"])
+                        or type(send["preFader"]) is not bool or type(send["enabled"]) is not bool):
+                    raise _invalid("Invalid draft Production send fields.")
+    elif role == "expression":
+        _closed(document, "Draft Expression", "profile profileVersion id score resources vocabularies lanes",
+                "productionSha256 interpretations reports extensions")
+        _string(document["id"])
+        _records(document["lanes"])
+    else:
+        _closed(document, "Draft Portable DSP", "profile profileVersion id score resources graphs",
+                "productionSha256 renderAlternatives extensions")
+        _string(document["id"])
+    pin = _closed(document["score"], "Draft Score pin", "formatVersion sha256", "documentId revisionId sourceUri")
+    if "sourceUri" in pin:
+        _string(pin["sourceUri"])
+
+
+def _digest(value: object) -> str:
+    digest = _string(value)
+    if re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise _invalid("Invalid Manifest SHA-256.")
+    return digest
+
+
+def _inspect_declared_resource_registry(
+    data: ByteSequence, descriptor: dict[str, object], score: bool,
+) -> tuple[str, dict[str, dict[str, object]]]:
+    doc = _record(parse_json(data.copy_bytes()))
+    if score:
+        if (descriptor.get("format") != "OSTF" or descriptor.get("version") != "5.4.0"
+                or doc.get("format") != descriptor["format"] or doc.get("version") != descriptor["version"]):
+            raise _invalid("Unsupported Score resource registry.")
+        return "coreResource", _index_resources("coreResource", doc.get("resources"))
+    role = descriptor.get("role")
+    native = _ACTIVE.get(role) if isinstance(role, str) else None
+    if native is None:
+        raise _invalid("Unsupported companion resource registry.")
+    family, version, kind = native
+    if (kind is None or descriptor.get("family") != family or descriptor.get("version") != version
+            or doc.get("profile") != family or doc.get("profileVersion") != version):
+        raise _invalid("Unsupported companion resource registry.")
+    values = doc.get("assets", []) if kind == "productionAsset" else doc.get("resources")
+    return kind, _index_resources(kind, values)
+
+
+def _matches_asset_declaration(resource: dict, asset: dict, byte_length: int | float) -> bool:
+    return (("sha256" not in resource or resource["sha256"] == asset.get("sha256"))
+            and ("byteLength" not in resource or (type(resource["byteLength"]) is float
+                                                  and resource["byteLength"] == byte_length))
+            and ("mediaType" not in resource or resource["mediaType"] == asset.get("mediaType"))
+            and ("purpose" not in resource or resource["purpose"] == asset.get("purpose")))
+
+
+def _index_resources(kind: str, values: object) -> dict[str, dict[str, object]]:
+    index = {}
+    allowed = _RESOURCE_KINDS[kind]
+    for resource in _records(values):
+        identifier = _string(resource.get("id"))
+        purpose = resource.get("purpose" if kind == "productionAsset" else "kind")
+        if identifier in index or _string(purpose) not in allowed:
+            raise _invalid("Duplicate resource ID or invalid resource kind.")
+        _string(resource.get("uri"))
+        if kind != "coreResource" or "sha256" in resource:
+            _digest(resource.get("sha256"))
+        companion = kind not in ("coreResource", "productionAsset")
+        if companion or "mediaType" in resource:
+            _string(resource.get("mediaType"))
+        length = resource.get("byteLength")
+        if (companion or "byteLength" in resource) and (
+            type(length) is not float or not length.is_integer() or not 0 <= length <= MAX_SAFE_INTEGER
+        ):
+            raise _invalid("Invalid declared resource byte length.")
+        index[identifier] = resource
+    if kind == "generationResource" and not index:
+        raise _invalid("Generation requires a resource declaration.")
+    if kind == "reproducibilityResource":
+        _inspect_resource_dependencies(index)
+    return index
+
+
+def _inspect_resource_dependencies(index: dict[str, dict[str, object]], code: str = "SDK.INVALID_MANIFEST",
+                                   subject: str = "resource") -> None:
+    dependants: dict[str, list[str]] = {}
+    remaining: dict[str, int] = {}
+    ready: list[str] = []
+    for identifier, resource in index.items():
+        declarations = resource.get("dependencies", [])
+        if not isinstance(declarations, list):
+            raise SdkError(code, "Resource dependencies must be an array.")
+        targets: set[str] = set()
+        for value in declarations:
+            if not isinstance(value, str) or value not in index or value in targets:
+                raise SdkError(code, "Missing or duplicate Reproducibility resource dependency.")
+            target = value
+            targets.add(target)
+            dependants.setdefault(target, []).append(identifier)
+        remaining[identifier] = len(targets)
+        if not targets:
+            ready.append(identifier)
+    resolved = 0
+    while ready:
+        identifier = ready.pop()
+        resolved += 1
+        for consumer in dependants.get(identifier, []):
+            remaining[consumer] -= 1
+            if remaining[consumer] == 0:
+                ready.append(consumer)
+    if resolved != len(index):
+        raise SdkError(code, f"Cyclic Reproducibility {subject} dependencies.")
+
+
+
+@dataclass(frozen=True, slots=True)
+class _Coefficients:
+    count: object
+
+
+@dataclass(frozen=True, slots=True)
+class _AudioWindow:
+    rate: object
+    channels: object
+    start: object
+    count: object
+    max_count: int
+    loop: tuple[object, object, object] | None = None
+
+
+def _resource_uses(
+    role: str, doc: dict[str, object], graph_ids: dict[str, None],
+) -> list[tuple[str, str, str, str, str | None, _Coefficients | _AudioWindow | None]]:
+    uses = []
+
+    def use(pointer: str, value: object, kind: str, expected: str,
+            graph_id: str | None = None, metadata: _Coefficients | _AudioWindow | None = None) -> None:
+        uses.append((pointer, _string(value), kind, expected, graph_id, metadata))
+
+    if role == "expression":
+        for i, vocabulary in enumerate(_records(doc.get("vocabularies"))):
+            path = f"/vocabularies/{i}"
+            if "resourceId" in vocabulary:
+                use(path + "/resourceId", vocabulary["resourceId"], "expressionResource", "vocabulary")
+            for j, dimension in enumerate(_records(vocabulary.get("dimensions"))):
+                if "calibrationResourceId" in dimension:
+                    use(f"{path}/dimensions/{j}/calibrationResourceId",
+                        dimension["calibrationResourceId"], "expressionResource", "calibration")
+        for i, report in enumerate(_records(doc.get("reports", []))):
+            ids = report.get("evidenceResourceIds", [])
+            if not isinstance(ids, list):
+                raise _invalid("Expected an Expression report evidence ID array.")
+            for j, identifier in enumerate(ids):
+                use(f"/reports/{i}/evidenceResourceIds/{j}", identifier, "expressionResource", "evidence")
+    else:
+        for i, graph in enumerate(_records(doc.get("graphs"))):
+            graph_id = _string(graph.get("id"))
+            if graph_id in graph_ids:
+                raise _invalid("Duplicate Portable DSP graph ID.")
+            graph_ids[graph_id] = None
+            for j, node in enumerate(_records(graph.get("nodes"))):
+                path = f"/graphs/{i}/nodes/{j}"
+                if node.get("kind") == "samplePlayer":
+                    use(path + "/assetId", node.get("assetId"), "productionAsset", "audioSource", graph_id,
+                        _AudioWindow(graph.get("sampleRateHz"), node.get("channels"),
+                                     node.get("startFrame"), node.get("frameCount"), MAX_SAFE_INTEGER,
+                                     (node.get("mode"), node.get("loopStartFrame", _ABSENT),
+                                      node.get("loopEndFrame", _ABSENT))))
+                if node.get("kind") == "fir":
+                    kernel = _record(node.get("kernel"))
+                    if kernel.get("kind") == "resource":
+                        use(path + "/kernel/resourceId", kernel.get("resourceId"), "dspResource", "coefficients",
+                            graph_id, _Coefficients(kernel.get("coefficientCount")))
+                    if kernel.get("kind") == "audioAsset":
+                        mapping = kernel.get("channelMapping")
+                        channels = 1.0 if mapping == "mono-shared" else node.get("channels") if mapping == "parallel" else None
+                        use(path + "/kernel/assetId", kernel.get("assetId"), "productionAsset", "audioSource", graph_id,
+                            _AudioWindow(graph.get("sampleRateHz"), channels, kernel.get("startFrame"),
+                                         kernel.get("frameCount"), 262144))
+        for i, alternative in enumerate(_records(doc.get("renderAlternatives", []))):
+            use(f"/renderAlternatives/{i}/audioAssetId", alternative.get("audioAssetId"), "productionAsset", "audioSource")
+    return uses
+
+
+def _integer_in(value: object, minimum: int, maximum: int) -> bool:
+    return isinstance(value, float) and value.is_integer() and minimum <= value <= maximum
+
+
+def _inspect_use_metadata(
+    use: _Coefficients | _AudioWindow | None, target: dict[str, object],
+) -> tuple[OstfpResourceMetadataIssue, ...]:
+    if use is None:
+        return ()
+    if isinstance(use, _Coefficients):
+        count = use.count
+        if _integer_in(count, 1, 262144) and isinstance(count, float) and target.get("byteLength") == count * 8:
+            return ()
+        return ("coefficient-byte-length",)
+    issues: list[OstfpResourceMetadataIssue] = []
+    rate = target.get("sampleRateHz")
+    if not _integer_in(use.rate, 1, 768000) or type(rate) is not float or rate != use.rate:
+        issues.append("sample-rate")
+    channels = target.get("audioChannels")
+    if not _integer_in(use.channels, 1, 2) or type(channels) is not float or channels != use.channels:
+        issues.append("audio-channels")
+    frames = target.get("frameCount")
+    start, count = use.start, use.count
+    if (not _integer_in(start, 0, MAX_SAFE_INTEGER) or not _integer_in(count, 1, use.max_count)
+            or not _integer_in(frames, 1, MAX_SAFE_INTEGER)
+            or not isinstance(start, float) or not isinstance(count, float) or not isinstance(frames, float)
+            or count > frames - start):
+        issues.append("source-frame-range")
+    if use.loop is not None:
+        mode, loop_start, loop_end = use.loop
+        if mode == "one-shot":
+            valid = loop_start is _ABSENT and loop_end is _ABSENT
+        else:
+            valid = (mode == "gate-loop" and isinstance(start, float) and isinstance(count, float)
+                     and isinstance(loop_start, float) and isinstance(loop_end, float)
+                     and _integer_in(start, 0, MAX_SAFE_INTEGER) and _integer_in(count, 1, use.max_count)
+                     and _integer_in(loop_start, 0, MAX_SAFE_INTEGER) and _integer_in(loop_end, 1, MAX_SAFE_INTEGER)
+                     and start <= loop_start < loop_end and loop_end - start <= count)
+        if not valid:
+            issues.append("sample-loop-range")
+    return tuple(issues)
+
+
+@dataclass(frozen=True, slots=True)
+class _DspNodePorts:
+    output: int
+    required: dict[str, int]
+    optional: dict[str, int]
+    delay: bool
+
+
+_AUDIO_INPUT_NODES = {"gain", "matrix", "biquad", "delay", "compressor", "limiter", "fir", "saturator"}
+
+
+def _audio_width(value: object) -> int | None:
+    return int(value) if isinstance(value, float) and value in (1, 2) else None
+
+
+def _dsp_node_ports(node: dict[str, object]) -> _DspNodePorts | None:
+    kind = node.get("kind")
+    required: dict[str, int] = {}
+    optional: dict[str, int] = {}
+    if kind in ("constant", "envelope", "controlMultiply", "oscillator"):
+        output = 0
+        if kind == "envelope":
+            required["gate"] = 0
+        if kind == "controlMultiply":
+            required.update(a=0, b=0)
+        if kind == "oscillator":
+            signal = node.get("signalKind")
+            if signal not in ("audio", "control"):
+                return None
+            output = 1 if signal == "audio" else 0
+            optional["frequency"] = 0
+        return _DspNodePorts(output, required, optional, False)
+
+    width = _audio_width(node.get("channels"))
+    if width is None or not isinstance(kind, str):
+        return None
+    if kind in _AUDIO_INPUT_NODES:
+        input_width = _audio_width(node.get("inputChannels")) if kind == "matrix" else width
+        if input_width is None:
+            return None
+        required["in"] = input_width
+        if kind == "gain":
+            optional["factor"] = 0
+        if kind == "compressor":
+            optional["detector"] = width
+    elif kind == "mix":
+        count = node.get("inputCount")
+        if not isinstance(count, float) or not _integer_in(count, 1, 32):
+            return None
+        required.update((f"in{index}", width) for index in range(int(count)))
+    elif kind == "multiply":
+        required.update(a=width, b=width)
+    elif kind == "samplePlayer":
+        required["gate"] = 0
+        optional["rate"] = 0
+    else:
+        return None
+    if kind == "delay" and not _integer_in(node.get("delayFrames"), 1, 16777216):
+        return None
+    return _DspNodePorts(width, required, optional, kind == "delay")
+
+
+_DspConnectionInspection = tuple[str, ...] | Literal["instantaneous-cycle"] | None
+
+
+def _output_node_ids(graph: dict[str, object]) -> _DspConnectionInspection:
+    output_width = _audio_width(graph.get("channels"))
+    if output_width is None:
+        return None
+    inputs: dict[str, int] = {}
+    singleton_bindings: set[str] = set()
+    for port in _records(graph.get("inputs")):
+        identifier = _string(port.get("id"))
+        binding = _string(port.get("binding"))
+        width = _audio_width(port.get("channels"))
+        required = port.get("required")
+        if identifier in inputs or width is None or type(required) is not bool:
+            return None
+        if binding != "sidechain":
+            if binding in singleton_bindings:
+                return None
+            singleton_bindings.add(binding)
+        if binding in ("main", "sidechain"):
+            if binding == "main" and (width != output_width or (graph.get("role") == "effect" and not required)):
+                return None
+            inputs[identifier] = width
+        else:
+            if (binding not in ("noteGate", "noteFrequencyHz", "noteVelocity")
+                    or graph.get("role") != "instrument" or width != 1 or not required):
+                return None
+            inputs[identifier] = 0
+    if graph.get("role") == "effect" and "main" not in singleton_bindings:
+        return None
+
+    nodes: dict[str, _DspNodePorts] = {}
+    for node in _records(graph.get("nodes")):
+        identifier = _string(node.get("id"))
+        ports = _dsp_node_ports(node)
+        if identifier in nodes or ports is None:
+            return None
+        nodes[identifier] = ports
+    predecessors: dict[str, list[str]] = {}
+    outgoing: dict[str, list[str]] = {}
+    indegrees = dict.fromkeys(nodes, 0)
+    targets: dict[str, set[str]] = {}
+    stack: list[str] = []
+    output_count = 0
+
+    for connection in _records(graph.get("connections")):
+        source, target = _record(connection.get("from")), _record(connection.get("to"))
+        source_kind = source.get("kind")
+        source_id = _string(source.get("id"))
+        if source_kind == "node" and source_id in nodes:
+            width = nodes[source_id].output
+        elif source_kind == "input" and source_id in inputs:
+            width = inputs[source_id]
+        else:
+            return None
+        if target.get("kind") == "output":
+            output_count += 1
+            if output_count != 1 or width != output_width:
+                return None
+            if source_kind == "node":
+                stack.append(source_id)
+            continue
+
+        target_id = _string(target.get("id"))
+        port = _string(target.get("port"))
+        ports = nodes.get(target_id)
+        connected = targets.setdefault(target_id, set())
+        if (target.get("kind") != "node" or ports is None or port in connected
+                or ports.required.get(port, ports.optional.get(port)) != width):
+            return None
+        connected.add(port)
+        if source_kind == "node":
+            predecessors.setdefault(target_id, []).append(source_id)
+            if not ports.delay:
+                outgoing.setdefault(source_id, []).append(target_id)
+                indegrees[target_id] += 1
+
+    if output_count != 1:
+        return None
+    for identifier, ports in nodes.items():
+        if ports.required.keys() - targets.get(identifier, set()):
+            return None
+
+    # Only incoming edges to a valid explicit delay are cut from the instantaneous graph.
+    ready = [identifier for identifier in nodes if indegrees[identifier] == 0]
+    processed = 0
+    while ready:
+        identifier = ready.pop()
+        processed += 1
+        for target_id in outgoing.get(identifier, []):
+            indegrees[target_id] -= 1
+            if indegrees[target_id] == 0:
+                ready.append(target_id)
+    if processed != len(nodes):
+        return "instantaneous-cycle"
+
+    visited: set[str] = set()
+    while stack:
+        identifier = stack.pop()
+        if identifier in visited:
+            continue
+        visited.add(identifier)
+        stack.extend(predecessors.get(identifier, []))
+    return tuple(identifier for identifier in nodes if identifier in visited)
+
+
+def _inspect_device_routing(
+    graph: dict[str, object], slots: list[dict[str, object]], channels: dict[str, dict[str, object]],
+    connections: list[dict[str, object]],
+) -> OstfpPortableRoutingInspection:
+    owner = slots[0] if len(slots) == 1 else None
+    owner_id = _string(owner.get("id")) if owner is not None else None
+    width = _audio_width(owner.get("audioChannels")) if owner is not None else None
+    slot_status: Literal["missing-slot", "ambiguous-slot", "slot-width-mismatch", "mapped"]
+    if not slots:
+        slot_status = "missing-slot"
+    elif len(slots) > 1:
+        slot_status = "ambiguous-slot"
+    elif width is None or (graph.get("role") != "instrument" and width != graph.get("channels")):
+        slot_status = "slot-width-mismatch"
+    else:
+        slot_status = "mapped"
+    ports = {
+        _string(port.get("id")): port for port in _records(graph.get("inputs"))
+        if port.get("binding") == "sidechain"
+    }
+    counts: dict[str, int] = {}
+    for connection in connections:
+        target = _string(connection.get("targetPortId"))
+        counts[target] = counts.get(target, 0) + 1
+    bound: set[str] = set()
+    sidechains: list[OstfpSidechainInspection] = []
+    for connection in connections:
+        identifier = _string(connection.get("id"))
+        source_id = _string(connection.get("sourceChannelId"))
+        port_id = _string(connection.get("targetPortId"))
+        enabled = connection.get("enabled")
+        if type(enabled) is not bool:
+            raise _invalid("Invalid Production sidechain enabled flag.")
+        source, port = channels.get(source_id), ports.get(port_id)
+        status: _SidechainStatus
+        if port is None:
+            status = "unknown-port"
+        elif counts[port_id] > 1:
+            status = "duplicate-target"
+        elif graph.get("role") != "effect" or owner_id is None:
+            status = "invalid-target"
+        elif source is None:
+            status = "missing-source"
+        elif source.get("kind") == "master" or source_id == owner_id:
+            status = "invalid-source"
+        elif _audio_width(source.get("audioChannels")) != _audio_width(port.get("channels")):
+            status = "width-mismatch"
+        else:
+            status = "mapped" if enabled else "disabled"
+        if status == "mapped":
+            bound.add(port_id)
+        sidechains.append(OstfpSidechainInspection(identifier, source_id, port_id, enabled, status))
+    missing = tuple(identifier for identifier, port in ports.items() if port.get("required") is True and identifier not in bound)
+    return OstfpPortableRoutingInspection(owner_id, slot_status, tuple(sidechains), missing)
+
+
+@dataclass(frozen=True, slots=True)
+class _ProductionRoutingIndex:
+    channels: dict[str, dict[str, object]]
+    devices: dict[str, dict[str, object]]
+    slots: dict[str, list[dict[str, object]]]
+    sidechains: dict[str, list[tuple[int, dict[str, object]]]]
+
+
+def _index_production_routing(production: dict[str, object]) -> _ProductionRoutingIndex:
+    channels: dict[str, dict[str, object]] = {}
+    slots: dict[str, list[dict[str, object]]] = {}
+    for channel in _records(production.get("channels")):
+        identifier = _string(channel.get("id"))
+        if identifier in channels:
+            raise _invalid("Duplicate Production channel ID.")
+        channels[identifier] = channel
+        slot_ids = channel.get("deviceIds")
+        if not isinstance(slot_ids, list):
+            raise _invalid("Expected a Production channel deviceIds array.")
+        for value in slot_ids:
+            slots.setdefault(_string(value), []).append(channel)
+    sidechains: dict[str, list[tuple[int, dict[str, object]]]] = {}
+    connection_ids: set[str] = set()
+    for index, connection in enumerate(_records(production.get("sidechainConnections", []))):
+        identifier = _string(connection.get("id"))
+        if identifier in connection_ids:
+            raise _invalid("Duplicate Production sidechain ID.")
+        connection_ids.add(identifier)
+        target = _string(connection.get("targetDeviceId"))
+        sidechains.setdefault(target, []).append((index, connection))
+    devices: dict[str, dict[str, object]] = {}
+    for device in _records(production.get("devices", [])):
+        identifier = _string(device.get("id"))
+        if identifier in devices:
+            raise _invalid("Duplicate Production device ID.")
+        devices[identifier] = device
+    return _ProductionRoutingIndex(channels, devices, slots, sidechains)
+
+
+def _inspect_production_routing(routing: _ProductionRoutingIndex) -> OstfpProductionRoutingInspection:
+    channels, devices, slots, sidechains = routing.channels, routing.devices, routing.slots, routing.sidechains
+    edges: list[OstfpProductionRoute] = []
+    issues: list[OstfpProductionRoutingIssue] = []
+    masters = 0
+
+    def issue(path: str, code: str) -> None:
+        issues.append(OstfpProductionRoutingIssue(path, code))
+
+    for channel_index, (identifier, channel) in enumerate(channels.items()):
+        path = f"/channels/{channel_index}"
+        master = channel.get("kind") == "master"
+        if master:
+            masters += 1
+        if "outputChannelId" not in channel:
+            if not master:
+                issue(path + "/outputChannelId", "missing-output")
+        else:
+            target_id = _string(channel["outputChannelId"])
+            target = channels.get(target_id)
+            if master:
+                issue(path + "/outputChannelId", "master-has-output")
+            if target is None:
+                issue(path + "/outputChannelId", "unknown-channel")
+            else:
+                if target.get("kind") not in ("master", "bus"):
+                    issue(path + "/outputChannelId", "invalid-output-target")
+                edges.append(OstfpProductionRoute("output", identifier, target_id, True))
+        send_ids: set[str] = set()
+        for send_index, send in enumerate(_records(channel.get("sends", []))):
+            where = f"{path}/sends/{send_index}"
+            send_id = _string(send.get("id"))
+            if send_id in send_ids:
+                issue(where, "duplicate-send-id")
+            send_ids.add(send_id)
+            target_id = _string(send.get("targetChannelId"))
+            target = channels.get(target_id)
+            enabled = send.get("enabled")
+            if type(enabled) is not bool:
+                raise _invalid("Invalid Production send enabled flag.")
+            if target is None:
+                issue(where, "unknown-channel")
+            else:
+                if target.get("kind") != "bus":
+                    issue(where, "invalid-send-target")
+                edges.append(OstfpProductionRoute("send", identifier, target_id, enabled, send_id))
+
+        slot_ids = channel["deviceIds"]
+        assert isinstance(slot_ids, list)  # Checked while indexing.
+        for slot_index, device_id in enumerate(slot_ids):
+            if device_id not in devices:
+                issue(f"{path}/deviceIds/{slot_index}", "unknown-slot-device")
+
+    if masters != 1:
+        issue("/channels", "master-count")
+    for index, identifier in enumerate(devices):
+        count = len(slots.get(identifier, []))
+        if count != 1:
+            issue(f"/devices/{index}", "missing-slot" if count == 0 else "ambiguous-slot")
+    for device_id, connections in sidechains.items():
+        device = devices.get(device_id)
+        owners = slots.get(device_id, [])
+        owner_id = _string(owners[0].get("id")) if len(owners) == 1 else None
+        port_counts: dict[str, int] = {}
+        for _, connection in connections:
+            port = _string(connection.get("targetPortId"))
+            port_counts[port] = port_counts.get(port, 0) + 1
+        for index, connection in connections:
+            where = f"/sidechainConnections/{index}"
+            source_id = _string(connection.get("sourceChannelId"))
+            source = channels.get(source_id)
+            port = _string(connection.get("targetPortId"))
+            enabled = connection.get("enabled")
+            if type(enabled) is not bool:
+                raise _invalid("Invalid Production sidechain enabled flag.")
+            if source is None:
+                issue(where, "unknown-channel")
+            elif source.get("kind") == "master" or source_id == owner_id:
+                issue(where, "invalid-sidechain-source")
+            if device is None or device.get("role") != "effect" or owner_id is None:
+                issue(where, "invalid-sidechain-target")
+            if port_counts[port] > 1:
+                issue(where, "duplicate-sidechain-port")
+            if source is not None and device is not None and owner_id is not None:
+                edges.append(OstfpProductionRoute(
+                    "sidechain", source_id, owner_id, enabled, _string(connection.get("id")),
+                ))
+
+    indegrees = dict.fromkeys(channels, 0)
+    adjacency: dict[str, list[str]] = {}
+    for edge in edges:
+        adjacency.setdefault(edge.source_channel_id, []).append(edge.target_channel_id)
+        indegrees[edge.target_channel_id] += 1
+    ready = [identifier for identifier in channels if indegrees[identifier] == 0]
+    visited = 0
+    while ready:
+        identifier = ready.pop()
+        visited += 1
+        for target_id in adjacency.get(identifier, []):
+            indegrees[target_id] -= 1
+            if indegrees[target_id] == 0:
+                ready.append(target_id)
+    status: Literal["detected", "indeterminate", "not-detected"]
+    if visited != len(channels):
+        status = "detected"
+    else:
+        status = "indeterminate" if issues else "not-detected"
+    return OstfpProductionRoutingInspection(tuple(edges), tuple(issues), status)
+
+
+def _inspect_portable_devices(
+    routing_index: _ProductionRoutingIndex | None, dsp: dict[str, object] | None, uses: list[OstfpResourceUseInspection],
+) -> tuple[OstfpPortableDeviceInspection, ...]:
+    if routing_index is None:
+        return ()
+    channels, slots, sidechains = routing_index.channels, routing_index.slots, routing_index.sidechains
+    graphs = {_string(graph.get("id")): graph for graph in _records(dsp.get("graphs") if dsp is not None else [])}
+    uses_by_graph: dict[str, list[OstfpResourceUseInspection]] = {}
+    for use in uses:
+        if use.dsp_graph_id is not None:
+            uses_by_graph.setdefault(use.dsp_graph_id, []).append(use)
+    outputs: dict[str, _DspConnectionInspection] = {}
+    result: list[OstfpPortableDeviceInspection] = []
+    for device_id, device in routing_index.devices.items():
+        if device.get("rendererSelection") != "portable":
+            continue
+        enabled = device.get("enabled")
+        bypass = device.get("bypass")
+        if type(enabled) is not bool or type(bypass) is not bool:
+            raise _invalid("Invalid portable device flags.")
+        graph_id = _string(device["portableDspGraphId"]) if "portableDspGraphId" in device else None
+        graph = graphs.get(graph_id) if graph_id is not None else None
+        nodes: tuple[str, ...] = ()
+        resources: tuple[OstfpResourceUseInspection, ...] = ()
+        status: Literal["disabled", "missing-graph", "role-mismatch", "missing-production-pin", "invalid-connections", "instantaneous-cycle", "mapped"]
+        if not enabled:
+            status = "disabled"
+        elif graph_id is None or graph is None:
+            status = "missing-graph"
+        elif graph.get("role") != _string(device.get("role")):
+            status = "role-mismatch"
+        elif dsp is None or "productionSha256" not in dsp:
+            status = "missing-production-pin"
+        else:
+            if graph_id not in outputs:
+                outputs[graph_id] = _output_node_ids(graph)
+            output = outputs[graph_id]
+            status = ("invalid-connections" if output is None else
+                      "instantaneous-cycle" if output == "instantaneous-cycle" else "mapped")
+            nodes = output if isinstance(output, tuple) else ()
+            # 5.4 evaluates every selected node, including nodes outside the output slice.
+            resources = tuple(uses_by_graph.get(graph_id, []))
+        routing = None
+        if status == "mapped" and graph is not None:
+            routing = _inspect_device_routing(graph, slots.get(device_id, []), channels, [connection for _, connection in sidechains.get(device_id, [])])
+        result.append(OstfpPortableDeviceInspection(routing, device_id, enabled, bypass, graph_id, status, nodes, resources))
+    return tuple(result)
+
+
+def _inspect_playback(
+    production: dict[str, object], channels: dict[str, dict[str, object]],
+    assets: dict[str, dict[str, object]], is_bound: Callable[[str], bool], document_path: str,
+) -> OstfpPlaybackInspection:
+    regions = {}
+    for region in _records(production.get("audioRegions", [])):
+        identifier = _string(region.get("id"))
+        if identifier in regions:
+            raise _invalid("Duplicate Production Audio Region ID.")
+        if type(region.get("mute")) is not bool:
+            raise _invalid("Invalid Production Audio Region mute flag.")
+        regions[identifier] = region
+
+    memberships: dict[str, _AudioRegionSelection] = {}
+    issues: list[str] = []
+    diagnostics: list[OstfpAudioSelectionDiagnostic] = []
+    group_ids: set[str] = set()
+
+    def issue(code: Literal["missing-region", "conflicting-region", "invalid-take-group-channel", "missing-active-comp"],
+              subject_id: str, pointer: str) -> None:
+        issues.append(f"{code}:{subject_id}")
+        diagnostics.append(OstfpAudioSelectionDiagnostic(code, document_path, pointer, subject_id))
+
+    def mark(values: object, channel: str, selection: _AudioRegionSelection, pointer: str) -> None:
+        if not isinstance(values, list):
+            raise _invalid("Expected Audio Region IDs.")
+        for i, value in enumerate(values):
+            identifier = _string(value)
+            region = regions.get(identifier)
+            if region is None:
+                issue("missing-region", identifier, f"{pointer}/{i}")
+            elif (region.get("channelId") != channel or identifier in memberships
+                    or region.get("mute") != (selection != "selected-comp")):
+                memberships[identifier] = "conflict"
+                issue("conflicting-region", identifier, f"{pointer}/{i}")
+            else:
+                memberships[identifier] = selection
+
+    for i, group in enumerate(_records(production.get("audioTakeGroups", []))):
+        pointer = f"/audioTakeGroups/{i}"
+        identifier = _string(group.get("id"))
+        if identifier in group_ids:
+            raise _invalid("Duplicate audio Take Group ID.")
+        group_ids.add(identifier)
+        channel = _string(group.get("channelId"))
+        owner = channels.get(channel)
+        if owner is None or owner.get("kind") not in ("track", "audioTrack"):
+            issue("invalid-take-group-channel", identifier, pointer + "/channelId")
+        active = None if "activeCompId" in group and group["activeCompId"] is None else _string(group.get("activeCompId"))
+        for j, take in enumerate(_records(group.get("takes"))):
+            mark(take.get("audioRegionIds"), channel, "candidate", f"{pointer}/takes/{j}/audioRegionIds")
+        comp_ids: set[str] = set()
+        for j, comp in enumerate(_records(group.get("comps"))):
+            comp_id = _string(comp.get("id"))
+            if comp_id in comp_ids:
+                raise _invalid("Duplicate Comp ID within audio Take Group.")
+            comp_ids.add(comp_id)
+            mark(comp.get("outputAudioRegionIds"), channel, "selected-comp" if comp_id == active else "inactive-comp",
+                 f"{pointer}/comps/{j}/outputAudioRegionIds")
+        if active is not None and active not in comp_ids:
+            issue("missing-active-comp", identifier, pointer + "/activeCompId")
+
+    result: list[OstfpPlaybackRegionInspection] = []
+    for identifier, region in regions.items():
+        channel_id = _string(region.get("channelId"))
+        asset_id = _string(region.get("sourceAssetId"))
+        selection = memberships.get(identifier, "muted" if region.get("mute") else "ordinary")
+        status: _AudioRegionStatus = "not-required"
+        if selection == "conflict":
+            status = "selection-conflict"
+        elif selection in ("ordinary", "selected-comp"):
+            status = _audio_region_source_status(region, channels.get(channel_id), assets.get(asset_id), is_bound(asset_id))
+        result.append(OstfpPlaybackRegionInspection(identifier, channel_id, asset_id, selection, status))
+    return OstfpPlaybackInspection(tuple(result), tuple(issues), tuple(diagnostics))
+
+
+def _stored_asset_status(asset: dict[str, object] | None, purpose: str, bound: bool) -> _StoredAssetStatus:
+    if asset is None:
+        return "undeclared"
+    if asset.get("purpose") != purpose:
+        return "wrong-kind"
+    return "bound" if bound else "unbound"
+
+
+def _inspect_stored_renderers(
+    routing: _ProductionRoutingIndex, dsp: dict[str, object] | None, playback: OstfpPlaybackInspection,
+    assets: dict[str, dict[str, object]], is_bound: Callable[[str], bool],
+) -> OstfpStoredRenderersInspection:
+    native_states: list[OstfpNativeStateInspection] = []
+    for device_id, device in routing.devices.items():
+        if "stateAssetId" not in device:
+            continue
+        asset_id = _string(device["stateAssetId"])
+        selected = (device.get("rendererSelection") == "native"
+                    or ("rendererSelection" not in device and "portableDspGraphId" not in device))
+        has_plugin = isinstance(device.get("plugin"), dict)
+        enabled = device.get("enabled")
+        if type(enabled) is not bool:
+            raise _invalid("Invalid Production device enabled flag.")
+        native_states.append(OstfpNativeStateInspection(
+            device_id, asset_id, selected and has_plugin and enabled,
+            _stored_asset_status(assets.get(asset_id), "pluginState", is_bound(asset_id))
+            if has_plugin else "missing-plugin",
+        ))
+
+    alternatives: list[OstfpRenderAlternativeInspection] = []
+    ids: set[str] = set()
+    graphs = {_string(graph.get("id")) for graph in _records(dsp.get("graphs") if dsp is not None else [])}
+    regions = {region.id: region for region in playback.regions}
+    for alternative in _records(dsp.get("renderAlternatives", []) if dsp is not None else []):
+        identifier = _string(alternative.get("id"))
+        if identifier in ids:
+            raise _invalid("Duplicate Portable DSP render alternative ID.")
+        ids.add(identifier)
+        device_id = _string(alternative.get("deviceId"))
+        graph_id = _string(alternative.get("graphId"))
+        asset_id = _string(alternative.get("audioAssetId"))
+        coverage = _record(alternative.get("coverage"))
+        issues: list[str] = []
+        if dsp is not None and "productionSha256" not in dsp:
+            issues.append("missing-production-pin")
+        if device_id not in routing.devices:
+            issues.append("unknown-device")
+        if graph_id not in graphs:
+            issues.append("unknown-graph")
+        if _string(coverage.get("sourceChannelId")) not in routing.channels:
+            issues.append("unknown-source-channel")
+        start, duration = coverage.get("startTick"), coverage.get("durationTicks")
+        if (not isinstance(start, float) or not isinstance(duration, float)
+                or not _integer_in(start, 0, MAX_SAFE_INTEGER) or not _integer_in(duration, 1, MAX_SAFE_INTEGER)
+                or duration > MAX_SAFE_INTEGER - start):
+            issues.append("invalid-coverage-range")
+        declarations = alternative.get("regionIds")
+        if not isinstance(declarations, list):
+            raise _invalid("Expected retained-render Region IDs.")
+        region_ids: dict[str, None] = {}
+        saved_region_ids: list[str] = []
+        for value in declarations:
+            region_id = _string(value)
+            if region_id in region_ids:
+                issues.append("duplicate-region:" + region_id)
+                continue
+            region_ids[region_id] = None
+            region = regions.get(region_id)
+            if region is None:
+                issues.append("missing-region:" + region_id)
+            elif region.source_asset_id != asset_id:
+                issues.append("region-asset-mismatch:" + region_id)
+            elif region.selection in ("ordinary", "selected-comp"):
+                saved_region_ids.append(region_id)
+        alternatives.append(OstfpRenderAlternativeInspection(
+            identifier, device_id, graph_id, asset_id,
+            _stored_asset_status(assets.get(asset_id), "audioSource", is_bound(asset_id)),
+            tuple(region_ids), tuple(saved_region_ids), tuple(issues),
+        ))
+    return OstfpStoredRenderersInspection(tuple(native_states), tuple(alternatives))
+
+
+def _source_tempos(score: dict[str, object], spend: Callable[[], None] | None = None) -> list[tuple[int, Fraction]] | None:
+    points: list[tuple[int, Fraction]] = []
+    previous = -1
+    for tempo in _records(_record(score.get("timeline")).get("tempoChanges")):
+        if spend is not None:
+            spend()
+        at, bpm = tempo.get("at"), tempo.get("bpm")
+        if (not isinstance(at, float) or not _integer_in(at, 0, MAX_SAFE_INTEGER) or at <= previous
+                or not isinstance(bpm, float) or not 0 < bpm <= 1000):
+            return None
+        previous = int(at)
+        points.append((previous, Fraction(bpm)))
+    return points
+
+
+def _native_phase(
+    frame: int, count: int, asset: dict[str, object] | None, ppq: int,
+    tempos: list[tuple[int, Fraction]] | None, origin: int, start: int, end: int, spend: Callable[[], None],
+) -> OstfpNativePhase:
+    rate = None if asset is None else asset.get("sampleRateHz")
+    if asset is None or asset.get("purpose") != "audioSource" or not isinstance(rate, float) or not _integer_in(rate, 1, 768000):
+        return OstfpNativePhase(frame, count, "missing-sample-rate")
+    if tempos is None:
+        return OstfpNativePhase(frame, count, "invalid-tempo-map")
+    index = bisect_right(tempos, origin, key=lambda point: point[0]) - 1
+    if index < 0:
+        return OstfpNativePhase(frame, count, "missing-tempo")
+    points = tempos
+    tick = origin
+    position = Fraction(frame)
+    factor = 60 * int(rate)
+
+    def integrate(target: int) -> Fraction | None:
+        nonlocal index, tick, position
+        while tick < target:
+            spend()
+            next_change = points[index + 1][0] if index + 1 < len(points) else None
+            next_tick = min(target, next_change) if next_change is not None else target
+            position += Fraction(factor * (next_tick - tick), ppq) / points[index][1]
+            if position.numerator.bit_length() > 4096 or position.denominator.bit_length() > 4096:
+                return None
+            tick = next_tick
+            if tick == next_change:
+                index += 1
+        return position
+
+    entry = integrate(start)
+    exit_position = integrate(end) if entry is not None else None
+    if entry is None or exit_position is None:
+        return OstfpNativePhase(frame, count, "precision-limit")
+    limit = frame + count
+    exhaustion: Literal["exhausted-at-entry", "reaches-window-end", "within-window"]
+    if entry >= limit:
+        exhaustion = "exhausted-at-entry"
+    else:
+        exhaustion = "reaches-window-end" if exit_position >= limit else "within-window"
+    return OstfpNativePhase(
+        frame, count, "integrated",
+        OstfpFrameFraction(str(entry.numerator), str(entry.denominator)),
+        OstfpFrameFraction(str(exit_position.numerator), str(exit_position.denominator)), exhaustion,
+    )
+
+
+def _visit_point_at(segments: tuple[OstfpAudioVisitSegment, ...], tick: int) -> tuple[int, int]:
+    if type(tick) is not int or not 0 <= tick <= MAX_SAFE_INTEGER:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Visit-relative Tick.")
+    for index, segment in enumerate(segments):
+        if segment.visit_start_tick <= tick < segment.visit_end_tick:
+            return index, segment.source_start_tick + (tick - segment.visit_start_tick)
+    raise SdkError("SDK.INVALID_ARGUMENT", "Tick is outside the Visit.")
+
+
+def _inspect_visit_score_tracks(
+    score: dict[str, object], plan: dict[str, object], visit: dict[str, object],
+    routing: _ProductionRoutingIndex, playback: OstfpPlaybackAtInspection,
+) -> tuple[OstfpVisitScoreTrackInspection, ...]:
+    tracks: dict[str, dict[str, object]] = {}
+    for track in _records(score.get("tracks")):
+        identifier = _string(track.get("id"))
+        if identifier in tracks:
+            raise _invalid("Duplicate Core Track ID.")
+        tracks[identifier] = track
+    parts: dict[str, _VisitRealization] = {}
+    for part in _records(visit.get("parts")):
+        identifier = _string(part.get("trackId"))
+        if identifier not in tracks or identifier in parts:
+            raise _invalid("Missing or ambiguous Visit Part Track.")
+        mode = part.get("realization")
+        if mode not in ("fixed", "open", "silent"):
+            raise _invalid("Invalid Visit Part realization.")
+        parts[identifier] = cast(_VisitRealization, mode)
+    fallback = plan.get("defaultRealization")
+    if fallback not in ("fixed", "silent", "unspecified"):
+        raise _invalid("Invalid Plan default realization.")
+    channel_by_track: dict[str, str] = {}
+    for channel_id, channel in routing.channels.items():
+        if channel.get("kind") != "track":
+            if "trackId" in channel:
+                raise _invalid("Non-track Production channel has a Core Track reference.")
+            continue
+        track_id = _string(channel.get("trackId"))
+        if track_id not in tracks or track_id in channel_by_track:
+            raise _invalid("Missing or ambiguous Production Track binding.")
+        channel_by_track[track_id] = channel_id
+
+    solo = playback.routing.solo
+    selected = set(solo.selected_source_channel_ids) if solo is not None else None
+    master_ids = playback.routing.master_path_channel_ids
+    master_paths = set(master_ids) if master_ids is not None else None
+    result: list[OstfpVisitScoreTrackInspection] = []
+    for track_id, track in tracks.items():
+        enabled = track.get("enabled", True)
+        if type(enabled) is not bool:
+            raise _invalid("Invalid Core Track enabled flag.")
+        realization = parts.get(track_id, cast(_VisitRealization, fallback))
+        channel_id = channel_by_track.get(track_id)
+        status: _VisitTrackStatus
+        if not enabled:
+            status = "track-disabled"
+        elif realization == "fixed":
+            status = "fixed-input"
+        elif realization == "open":
+            status = "requires-realization"
+        else:
+            status = realization
+        result.append(OstfpVisitScoreTrackInspection(
+            track_id, channel_id, enabled, realization, "part" if track_id in parts else "plan-default", status,
+            channel_id in selected if channel_id is not None and selected is not None else None,
+            channel_id in master_paths if channel_id is not None and master_paths is not None else None,
+        ))
+    return tuple(result)
+
+
+def _inspect_fixed_visit_events(
+    score: dict[str, object], tracks: tuple[OstfpVisitScoreTrackInspection, ...],
+    segments: tuple[OstfpAudioVisitSegment, ...], segment_index: int, tick: int, max_checks: int,
+    plan_id: str, visit_id: str,
+) -> OstfpFixedVisitEvents:
+    managed: set[str] = set()
+    fixed = [row.track_id for row in tracks if row.status == "fixed-input"]
+    first = last = segment_index
+    while first > 0 and segments[first].entry == "continuous":
+        first -= 1
+    while last + 1 < len(segments) and segments[last + 1].entry == "continuous":
+        last += 1
+    start, end = segments[first].source_start_tick, segments[last].source_end_tick
+    checks = 0
+
+    def spend() -> None:
+        nonlocal checks
+        if checks >= max_checks:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Fixed Visit score inspection limit exceeded.")
+        checks += 1
+
+    def source_position(clip_start: int, local: object) -> int:
+        if not isinstance(local, float) or not _integer_in(local, -clip_start, MAX_SAFE_INTEGER - clip_start):
+            raise _invalid("Invalid clip-local source Tick.")
+        return clip_start + int(local)
+
+    def enabled(value: object) -> bool:
+        if type(value) is not bool:
+            raise _invalid("Invalid Clip or Note enabled flag.")
+        return value
+
+    clip_choice_dependency_diagnostics: list[CoreTakeGroupDiagnostic] = []
+    choice_conflicts: set[str] = set()
+    choice_eligibility: dict[str, bool] = {}
+    if "clipChoices" in score:
+        choices = _record(score["clipChoices"])
+        _audit_clip_choice_dependencies(score, choices, spend, clip_choice_dependency_diagnostics.append)
+        group_ids: set[str] = set()
+        for group in _records(choices.get("groups")):
+            spend()
+            group_id = _string(group.get("id"))
+            if group_id in group_ids:
+                raise _invalid("Duplicate Clip Choice group ID.")
+            group_ids.add(group_id)
+            selected = (None if "selectedCandidateId" in group and group["selectedCandidateId"] is None
+                        else _string(group.get("selectedCandidateId")))
+            candidates: set[str] = set()
+            membership: dict[str, bool] = {}
+            for candidate in _records(group.get("candidates")):
+                spend()
+                candidate_id = _string(candidate.get("id"))
+                if candidate_id in candidates:
+                    raise _invalid("Duplicate Clip Choice candidate ID.")
+                candidates.add(candidate_id)
+                values = candidate.get("clipIds")
+                if not isinstance(values, list):
+                    raise _invalid("Expected Clip Choice candidate Clip IDs.")
+                member_ids: set[str] = set()
+                for value in values:
+                    spend()
+                    identifier = _string(value)
+                    if identifier in member_ids:
+                        raise _invalid("Duplicate Clip ID in Clip Choice candidate.")
+                    member_ids.add(identifier)
+                    membership[identifier] = membership.get(identifier, False) or candidate_id == selected
+            if not candidates or (choices.get("status") == "current" and selected is not None and selected not in candidates):
+                raise _invalid("Missing Clip Choice candidates or unresolved current selection.")
+            for identifier, eligible in membership.items():
+                if identifier in choice_eligibility:
+                    choice_conflicts.add(identifier)
+                choice_eligibility[identifier] = eligible
+        resolved: set[str] = set()
+        for track in _records(score.get("tracks")):
+            track_id = _string(track.get("id"))
+            for clip in _records(track.get("clips")):
+                spend()
+                identifier = _string(clip.get("id"))
+                if identifier not in choice_eligibility:
+                    continue
+                if identifier in resolved:
+                    raise _invalid("Ambiguous Clip Choice Clip ID.")
+                resolved.add(identifier)
+                if choices.get("status") != "current" or clip_choice_dependency_diagnostics or identifier in choice_conflicts:
+                    managed.add(track_id)
+        if choices.get("status") == "current" and len(resolved) != len(choice_eligibility):
+            raise _invalid("Unresolved Clip Choice Clip ID.")
+    current_visit_key = (plan_id, visit_id)
+    override_ranges = {current_visit_key: [(segment.source_start_tick, segment.source_end_tick) for segment in segments]}
+    check_anchor = _take_group_anchor_check(score, spend)
+    comp_eligibility: dict[tuple[str, str], bool] = {}
+    groups_by_track: dict[str, list[tuple[dict[str, object], dict[str, dict[str, object]], str | None]]] = {}
+    fixed_set = set(fixed)
+    track_ids = {track.track_id for track in tracks}
+    def reject_take_group_identity(issue: CoreTakeGroupDiagnostic) -> None:
+        raise _invalid(f"Core Take Group {issue.code} at {issue.pointer}.")
+
+    for group, track_id, comps, saved in _inspect_core_take_group_identities(
+        score, track_ids, reject_take_group_identity, spend,
+    ):
+        if track_id in fixed_set:
+            groups_by_track.setdefault(track_id, []).append((group, comps, saved))
+    for track in _records(score.get("tracks")):
+        track_id = _string(track.get("id"))
+        groups = groups_by_track.get(track_id)
+        if groups is None:
+            continue
+        clips: dict[str, dict[str, object]] = {}
+        for clip in _records(track.get("clips")):
+            spend()
+            identifier = _string(clip.get("id"))
+            if identifier in clips:
+                raise _invalid("Duplicate Clip ID on Core Take Group Track.")
+            clips[identifier] = clip
+        group_intervals: list[tuple[int, int]] = []
+        for group, comps, saved in groups:
+            group_start, duration = group.get("startTick"), group.get("durationTicks")
+            if (not isinstance(group_start, float) or not _integer_in(group_start, 0, MAX_SAFE_INTEGER)
+                    or not isinstance(duration, float) or not _integer_in(duration, 1, MAX_SAFE_INTEGER - int(group_start))):
+                raise _invalid("Invalid Core Take Group range.")
+            group_end = int(group_start) + int(duration)
+            group_intervals.append((int(group_start), group_end))
+            check_anchor(group, (int(group_start), group_end), None)
+            overrides = _saved_visit_comp_overrides(score, group, (int(group_start), group_end), override_ranges, spend)
+            selected = overrides.get(current_visit_key, saved)
+
+            def register(ids: object, stored: bool, eligible: bool) -> dict[str, tuple[int, int]]:
+                if not isinstance(ids, list):
+                    raise _invalid("Expected Core Take or Comp Clip IDs.")
+                intervals: dict[str, tuple[int, int]] = {}
+                for value in ids:
+                    identifier = _string(value)
+                    spend()
+                    clip = clips.get(identifier)
+                    key = (track_id, identifier)
+                    if (clip is None or key in comp_eligibility or identifier in choice_eligibility
+                            or clip.get("enabled") is not stored):
+                        raise _invalid("Invalid Core Take or Comp Clip membership, interval, or saved flag.")
+                    clip_start, clip_duration = clip.get("start"), clip.get("duration")
+                    if (not isinstance(clip_start, float) or not _integer_in(clip_start, int(group_start), group_end - 1)
+                            or not isinstance(clip_duration, float) or not _integer_in(clip_duration, 1, group_end - int(clip_start))):
+                        raise _invalid("Invalid Core Take or Comp Clip membership, interval, or saved flag.")
+                    comp_eligibility[key] = eligible
+                    intervals[identifier] = (int(clip_start), int(clip_start) + int(clip_duration))
+                previous_end = int(group_start)
+                for clip_start, clip_end in sorted(intervals.values()):
+                    spend()
+                    if clip_start < previous_end:
+                        raise _invalid("Overlapping Clips in one Core Take or Comp.")
+                    previous_end = clip_end
+                return intervals
+
+            takes: dict[str, dict[str, tuple[int, int]]] = {}
+            for take_id, take in _index_takes(group, spend).items():
+                takes[take_id] = register(take.get("clipIds"), False, False)
+            source_notes: set[str] = set()
+            for take in takes.values():
+                for clip_id in take:
+                    for note in _records(clips[clip_id].get("notes")):
+                        spend()
+                        source_notes.add(_string(note.get("id")))
+            region_ids: set[str] = set()
+            for identifier, comp in comps.items():
+                cursor = int(group_start)
+                has_source = False
+                silence: list[tuple[int, int]] = []
+                for region in _records(comp.get("compRegions")):
+                    spend()
+                    region_id = _string(region.get("id"))
+                    if region_id in region_ids:
+                        raise _invalid("Duplicate Core Comp Region ID.")
+                    region_ids.add(region_id)
+                    region_start = region.get("startTick")
+                    region_duration = region.get("durationTicks")
+                    if (not isinstance(region_start, float) or region_start != cursor or not isinstance(region_duration, float)
+                            or not _integer_in(region_duration, 1, group_end - cursor)):
+                        raise _invalid("Core Comp map must partition its Take Group in order.")
+                    region_end = cursor + int(region_duration)
+                    kind = region.get("kind")
+                    if kind == "source":
+                        take_id = _string(region.get("takeId"))
+                        clip_id = _string(region.get("clipId"))
+                        take_clips = takes.get(take_id)
+                        interval = take_clips.get(clip_id) if take_clips is not None else None
+                        if interval is None or cursor < interval[0] or region_end > interval[1]:
+                            raise _invalid("Core Comp source must lie within a Clip of its named Take.")
+                        has_source = True
+                    elif kind != "silence" or "takeId" in region or "clipId" in region:
+                        raise _invalid("Invalid Core Comp silence Region.")
+                    else:
+                        silence.append((cursor, region_end))
+                    cursor = region_end
+                if cursor != group_end:
+                    raise _invalid("Core Comp map must cover its Take Group.")
+                outputs = comp.get("outputClipIds")
+                if not isinstance(outputs, list) or bool(outputs) != has_source:
+                    raise _invalid("Core Comp materialized output does not match source presence.")
+                output_notes: set[str] = set()
+                for clip_id, (clip_start, _) in register(outputs, identifier == saved, identifier == selected).items():
+                    for note in _records(clips[clip_id].get("notes")):
+                        spend()
+                        note_id = _string(note.get("id"))
+                        if note_id in source_notes or note_id in output_notes:
+                            raise _invalid("Core Comp output Note IDs must be independent.")
+                        output_notes.add(note_id)
+                        probability = note.get("probability")
+                        if (not silence or not enabled(note.get("enabled", True))
+                                or (isinstance(probability, float) and probability == 0)):
+                            continue
+                        attack = source_position(clip_start, note.get("start"))
+                        duration = note.get("duration")
+                        if not isinstance(duration, float) or not _integer_in(duration, 1, MAX_SAFE_INTEGER - attack):
+                            raise _invalid("Invalid Note duration.")
+                        release = attack + int(duration)
+                        for silence_start, silence_end in silence:
+                            spend()
+                            if attack < silence_end and silence_start < release:
+                                raise _invalid("Core Comp output Note overlaps explicit silence.")
+                            if release <= silence_start:
+                                break
+                links: set[tuple[str, str]] = set()
+                for link in _records(comp.get("noteLinks", [])):
+                    spend()
+                    source_id = _string(link.get("sourceNoteId"))
+                    output_id = _string(link.get("outputNoteId"))
+                    key = (source_id, output_id)
+                    if source_id not in source_notes or output_id not in output_notes or key in links:
+                        raise _invalid("Invalid or duplicate Core Comp Note link.")
+                    links.add(key)
+            if any(value is not None and value not in comps for value in overrides.values()):
+                raise _invalid("Unresolved Core Comp ID.")
+            _inspect_saved_take_selection(group, comps.__contains__, spend)
+        group_intervals.sort()
+        previous_group_end = 0
+        for group_start, group_end in group_intervals:
+            spend()
+            if group_start < previous_group_end:
+                raise _invalid("Overlapping Core Take Groups on one Track.")
+            previous_group_end = group_end
+        ordinary: list[tuple[int, int]] = []
+        for identifier, clip in clips.items():
+            spend()
+            if (track_id, identifier) in comp_eligibility:
+                continue
+            clip_start, clip_duration = clip.get("start"), clip.get("duration")
+            if (not isinstance(clip_start, float) or not _integer_in(clip_start, 0, MAX_SAFE_INTEGER)
+                    or not isinstance(clip_duration, float) or not _integer_in(clip_duration, 1, MAX_SAFE_INTEGER - int(clip_start))):
+                raise _invalid("Invalid Clip interval.")
+            ordinary.append((int(clip_start), int(clip_start) + int(clip_duration)))
+        ordinary.sort()
+        group_index = 0
+        for clip_start, clip_end in ordinary:
+            spend()
+            while group_index < len(group_intervals) and group_intervals[group_index][1] <= clip_start:
+                spend()
+                group_index += 1
+            if group_index < len(group_intervals) and clip_end > group_intervals[group_index][0]:
+                raise _invalid("Unmanaged Clip overlaps a Core Take Group.")
+    unsupported = tuple(identifier for identifier in fixed if identifier in managed)
+    eligible = set(fixed) - set(unsupported)
+
+    bus_counts: dict[str, int] | None = None
+
+    def midi_bus_status(bus_id: str | None) -> Literal["resolved", "undeclared", "missing", "ambiguous"]:
+        nonlocal bus_counts
+        if bus_id is None:
+            return "undeclared"
+        if bus_counts is None:
+            bus_counts = {}
+            if "midi" in score:
+                for bus in _records(_record(score["midi"]).get("buses")):
+                    spend()
+                    identifier = _string(bus.get("id"))
+                    bus_counts[identifier] = bus_counts.get(identifier, 0) + 1
+        count = bus_counts.get(bus_id)
+        return "missing" if count is None else "resolved" if count == 1 else "ambiguous"
+
+    gates: list[OstfpFixedVisitGate] = []
+    active: dict[tuple[str, str], bool] = {}
+    declared: set[tuple[str, str]] = set()
+    pending: list[tuple[str, str, str, str | None]] = []
+    midi_entry_warnings: list[OstfpMidiEntryWarning] = []
+    entry_events: list[tuple[OstfpMidiEntryWarning, int | None, int, int]] = []
+    order_counts: dict[tuple[str, int, int], int] = {}
+
+    def entry_order_key(event: OstfpMidiEntryWarning, order: int) -> tuple[str, int, int] | None:
+        if event.bus_status == "resolved" and event.bus_id is not None and event.effective_channel is not None:
+            return event.bus_id, event.effective_channel, order
+        return None
+    for track in _records(score.get("tracks")):
+        track_id = _string(track.get("id"))
+        if track_id not in eligible:
+            continue
+        for clip in _records(track.get("clips")):
+            spend()
+            clip_id = _string(clip.get("id"))
+            if choice_eligibility.get(clip_id) is False:
+                continue
+            clip_enabled = comp_eligibility.get((track_id, clip_id))
+            if clip_enabled is None:
+                clip_enabled = enabled(clip.get("enabled", True))
+            if not clip_enabled:
+                continue
+            clip_start = clip.get("start")
+            if not isinstance(clip_start, float) or not _integer_in(clip_start, 0, MAX_SAFE_INTEGER):
+                raise _invalid("Invalid Clip start Tick.")
+            for note in _records(clip.get("notes")):
+                spend()
+                if not enabled(note.get("enabled", True)):
+                    continue
+                note_id = _string(note.get("id"))
+                key = (track_id, note_id)
+                if key in declared:
+                    raise _invalid("Ambiguous Note ID in fixed Visit.")
+                declared.add(key)
+                attack = source_position(int(clip_start), note.get("start"))
+                duration = note.get("duration")
+                if not isinstance(duration, float) or not _integer_in(duration, 1, MAX_SAFE_INTEGER - attack):
+                    raise _invalid("Invalid Note duration.")
+                probability = note.get("probability", 1.0)
+                if not isinstance(probability, float) or not 0 <= probability <= 1:
+                    raise _invalid("Invalid Note probability.")
+                note_end = attack + int(duration)
+                release = min(note_end, end)
+                if probability == 0 or not start <= attack <= tick < release:
+                    continue
+                conditional = probability < 1
+                active[key] = conditional
+                gates.append(OstfpFixedVisitGate(track_id, clip_id, note_id, attack, release,
+                                                attack == tick, release < note_end, conditional))
+            for event in _records(clip.get("midiEvents", [])):
+                spend()
+                source_event_tick = source_position(int(clip_start), event.get("start"))
+                event_type = event.get("type")
+                if (source_event_tick <= start and "targetNoteId" not in event
+                        and (event_type == "controlChange" or event_type == "programChange" or event_type == "pitchBend")):
+                    channel = None
+                    if "channel" in event:
+                        declared_channel = event["channel"]
+                        if not isinstance(declared_channel, float) or not _integer_in(declared_channel, 1, 16):
+                            raise _invalid("Invalid MIDI channel.")
+                        channel = int(declared_channel)
+                    midi = _record(track["midi"]) if "midi" in track else {}
+                    bus_id = _string(midi["busId"]) if "busId" in midi else None
+                    effective_channel = channel
+                    if midi.get("mode") == "singleChannel":
+                        track_channel = midi.get("channel")
+                        if not isinstance(track_channel, float) or not _integer_in(track_channel, 1, 16):
+                            raise _invalid("Invalid single-channel Track MIDI channel.")
+                        effective_channel = int(track_channel) if channel is None or channel == track_channel else None
+                    routed = OstfpMidiEntryWarning(
+                        track_id, clip_id, _string(event.get("id")), event_type, channel, source_event_tick, start,
+                        bus_id, midi_bus_status(bus_id), effective_channel)
+                    if source_event_tick < start:
+                        midi_entry_warnings.append(routed)
+                    else:
+                        order = event.get("order", 1.0)
+                        if not isinstance(order, float) or not _integer_in(order, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER):
+                            raise _invalid("Invalid MIDI order key.")
+                        controller = None
+                        if event_type == "controlChange":
+                            value = event.get("controller")
+                            if not isinstance(value, float) or not _integer_in(value, 0, 119):
+                                raise _invalid("Invalid MIDI controller.")
+                            controller = int(value)
+                        value_field = {"controlChange": "value", "programChange": "program", "pitchBend": "value14"}[event_type]
+                        entry_value = event.get(value_field)
+                        maximum = 16383 if event_type == "pitchBend" else 127
+                        if not isinstance(entry_value, float) or not _integer_in(entry_value, 0, maximum):
+                            raise _invalid("Invalid MIDI entry value.")
+                        entry_events.append((routed, controller, int(order), int(entry_value)))
+                        key = entry_order_key(routed, int(order))
+                        if key is not None:
+                            order_counts[key] = order_counts.get(key, 0) + 1
+                if source_event_tick != tick:
+                    continue
+                note_id = _string(event["targetNoteId"]) if "targetNoteId" in event else None
+                pending.append((track_id, clip_id, _string(event.get("id")), note_id))
+    events: list[OstfpFixedVisitMidiEvent] = []
+    for track_id, clip_id, event_id, note_id in pending:
+        status: Literal["untargeted", "target-not-active", "conditional-target", "target-active"]
+        if note_id is None:
+            status = "untargeted"
+        else:
+            target = active.get((track_id, note_id))
+            status = "target-not-active" if target is None else "conditional-target" if target else "target-active"
+        events.append(OstfpFixedVisitMidiEvent(track_id, clip_id, event_id, note_id, status))
+    midi_entry_order: list[OstfpMidiEntryOrder] = []
+    entry_state: dict[tuple[str, int, str, int | None], tuple[int, OstfpMidiEntryState]] = {}
+    for event, controller, order, value in entry_events:
+        key = entry_order_key(event, order)
+        order_status: Literal["unique-key", "tied-key", "unresolved-route"]
+        order_status = "unresolved-route" if key is None else "unique-key" if order_counts[key] == 1 else "tied-key"
+        midi_entry_order.append(OstfpMidiEntryOrder(event, controller, order, order_status, value))
+        if event.bus_status != "resolved" or event.bus_id is None or event.effective_channel is None:
+            continue
+        state_key = (event.bus_id, event.effective_channel, event.event_type, controller)
+        previous = entry_state.get(state_key)
+        if previous is not None and previous[0] > order:
+            continue
+        tied = previous is not None and previous[0] == order
+        state = OstfpMidiEntryState(
+            event.bus_id, event.effective_channel, event.event_type, controller, event.source_entry_tick,
+            None if tied else value, "tied-key" if tied else "explicit")
+        entry_state[state_key] = (order, state)
+    bank_routes: dict[tuple[str, int], list[OstfpMidiEntryOrder]] = {}
+    for entry in midi_entry_order:
+        event = entry.event
+        if (event.bus_status != "resolved" or event.bus_id is None or event.effective_channel is None
+                or (event.event_type != "programChange" and entry.controller not in (0, 32))):
+            continue
+        bank_routes.setdefault((event.bus_id, event.effective_channel), []).append(entry)
+
+    entry_programs: list[OstfpMidiEntryProgram] = []
+    for route in bank_routes.values():
+        bank: dict[int, int | None] = {}
+        route.sort(key=lambda entry: entry.order)
+        for _, group in groupby(route, key=lambda entry: entry.order):
+            pending_bank: dict[int, int | None] = {}
+            programs: list[OstfpMidiEntryOrder] = []
+            for entry in group:
+                controller = entry.controller
+                if controller is None:
+                    programs.append(entry)
+                else:
+                    pending_bank[controller] = None if controller in pending_bank else entry.value
+            ambiguous = len(programs) > 1 or bool(pending_bank) or any(value is None for value in bank.values())
+            status: Literal["explicit", "missing-bank", "ambiguous-order"]
+            status = "ambiguous-order" if ambiguous else "explicit" if len(bank) == 2 else "missing-bank"
+            for program in programs:
+                entry_programs.append(OstfpMidiEntryProgram(
+                    program, None if 0 in pending_bank else bank.get(0),
+                    None if 32 in pending_bank else bank.get(32), status))
+            bank.update(pending_bank)
+
+    return OstfpFixedVisitEvents(
+        tuple(gates), tuple(events), unsupported, tuple(midi_entry_warnings), tuple(midi_entry_order),
+        tuple(state for _, state in entry_state.values()), tuple(entry_programs), tuple(clip_choice_dependency_diagnostics))
+
+
+class _AudioMemberMetadataError(SdkError):
+    def __init__(self, code: _AudioMemberCode, field: str) -> None:
+        super().__init__("SDK.INVALID_STRUCTURE", f"Audio Comp member {code} at {field}.")
+
+
+def _audio_member_issue(
+    region: dict[str, object], assets: dict[str, dict[str, object]], duration: int,
+) -> tuple[_AudioMemberCode, str, str | None] | None:
+    fade_in, fade_out = region.get("fadeInTicks", 0.0), region.get("fadeOutTicks", 0.0)
+    if not isinstance(fade_in, float) or not _integer_in(fade_in, 0, duration):
+        return "invalid-region-fade", "fadeInTicks", None
+    if not isinstance(fade_out, float) or not _integer_in(fade_out, 0, duration):
+        return "invalid-region-fade", "fadeOutTicks", None
+    if fade_out > duration - fade_in:
+        return "region-fade-total", "fadeOutTicks", None
+    asset_id = region.get("sourceAssetId")
+    asset = assets.get(asset_id) if isinstance(asset_id, str) else None
+    if asset is None or asset.get("purpose") != "audioSource":
+        return "invalid-region-source-asset", "sourceAssetId", None
+    frame_count = asset.get("frameCount")
+    if not isinstance(frame_count, float) or not _integer_in(frame_count, 1, MAX_SAFE_INTEGER):
+        return "invalid-asset-frame-count", "frameCount", _string(asset_id)
+    start_frame, count = region.get("sourceStartFrame"), region.get("sourceFrameCount")
+    if not isinstance(start_frame, float) or not _integer_in(start_frame, 0, MAX_SAFE_INTEGER):
+        return "invalid-region-frame-window", "sourceStartFrame", None
+    if not isinstance(count, float) or not _integer_in(count, 1, MAX_SAFE_INTEGER):
+        return "invalid-region-frame-window", "sourceFrameCount", None
+    if not _fits_audio_source_frames(region, asset):
+        return "region-frame-window-outside-asset", "sourceFrameCount", None
+    return None
+
+
+def _validate_comp_audio_region(
+    identifier: str, regions: dict[str, dict[str, object]], assets: dict[str, dict[str, object]],
+    bounds: tuple[int, int],
+) -> tuple[int, int, dict[str, object]]:
+    region = regions.get(identifier)
+    if region is None:
+        raise _invalid("Unresolved Audio Comp member Region.")
+    start, end = _visit_tick_range(region.get("startTick"), region.get("durationTicks"))
+    if start < bounds[0] or end > bounds[1]:
+        raise _invalid("Audio Comp member Region is outside its Take Group.")
+    issue = _audio_member_issue(region, assets, end - start)
+    if issue is not None:
+        raise _AudioMemberMetadataError(issue[0], issue[1])
+    return start, end, region
+
+
+def _crop_frame_fraction(value: Fraction) -> OstfpFrameFraction:
+    return OstfpFrameFraction(str(value.numerator), str(value.denominator))
+
+
+class _AudioTransitionError(SdkError):
+    def __init__(self, code: _AudioTransitionCode, pointer: str) -> None:
+        super().__init__("SDK.INVALID_STRUCTURE", f"Audio Comp {code} at {pointer}.")
+        self.code = code
+        self.pointer = pointer
+
+
+def _validate_audio_comp_maps(
+    group: dict[str, object], bounds: tuple[int, int], takes: dict[str, dict[str, object]],
+    regions: dict[str, dict[str, object]], assets: dict[str, dict[str, object]], spend: Callable[[], None],
+    score: dict[str, object], crop_checks: list[OstfpAudioCropCheck],
+) -> None:
+    tempos: list[tuple[int, Fraction]] | None = None
+    tempo_indexed = False
+    candidates: dict[str, str] = {}
+    for take_id, take in takes.items():
+        values = take.get("audioRegionIds")
+        if not isinstance(values, list):
+            raise _invalid("Expected candidate Audio Region IDs.")
+        intervals: list[tuple[int, int]] = []
+        for value in values:
+            spend()
+            identifier = _string(value)
+            start, end, _ = _validate_comp_audio_region(identifier, regions, assets, bounds)
+            intervals.append((start, end))
+            candidates[identifier] = take_id
+        previous_end = bounds[0]
+        for start, end in sorted(intervals):
+            spend()
+            if start < previous_end:
+                raise _invalid("Overlapping candidate Regions in one Audio Take.")
+            previous_end = end
+
+    region_ids: set[str] = set()
+    for comp in _records(group.get("comps")):
+        spend()
+        cursor = bounds[0]
+        has_source = False
+        selections: list[tuple[int, int, str | None, int, int]] = []
+        for region in _records(comp.get("compRegions")):
+            spend()
+            identifier = _string(region.get("id"))
+            if identifier in region_ids:
+                raise _invalid("Duplicate Audio Comp Region ID.")
+            region_ids.add(identifier)
+            start, end = _visit_tick_range(region.get("startTick"), region.get("durationTicks"))
+            if start != cursor or end > bounds[1]:
+                raise _invalid("Audio Comp map must partition its Take Group in order.")
+            kind = region.get("kind")
+            candidate_id: str | None = None
+            candidate_start, candidate_end = start, end
+            if kind == "source":
+                take_id = _string(region.get("takeId"))
+                candidate_id = _string(region.get("audioRegionId"))
+                candidate = regions.get(candidate_id)
+                if candidate is None or candidates.get(candidate_id) != take_id:
+                    raise _invalid("Audio Comp source must reference an Audio Region of its named Take.")
+                candidate_start, candidate_end = _visit_tick_range(candidate.get("startTick"), candidate.get("durationTicks"))
+                if start < candidate_start or end > candidate_end:
+                    raise _invalid("Audio Comp source exceeds its candidate interval.")
+                has_source = True
+            elif kind != "silence" or "takeId" in region or "audioRegionId" in region:
+                raise _invalid("Invalid Audio Comp silence Region.")
+            if selections and selections[-1][2] == candidate_id:
+                previous_start, _, _, candidate_start, candidate_end = selections.pop()
+                selections.append((previous_start, end, candidate_id, candidate_start, candidate_end))
+            else:
+                selections.append((start, end, candidate_id, candidate_start, candidate_end))
+            cursor = end
+        if cursor != bounds[1]:
+            raise _invalid("Audio Comp map must cover its Take Group.")
+        outputs = comp.get("outputAudioRegionIds")
+        transitions = _records(comp.get("transitions", []))
+        if not isinstance(outputs, list) or bool(outputs) != has_source or (not has_source and transitions):
+            raise _invalid("Audio Comp output or transitions do not match source presence.")
+        mode = comp.get("outputMode")
+        if mode not in ("regions", "rendered"):
+            raise _AudioTransitionError("transition-output-mode", "/outputMode")
+        junctions: dict[int, int] = {}
+        if transitions:
+            for index in range(1, len(selections)):
+                spend()
+                junctions[selections[index][0]] = index
+        windows: list[tuple[int, int, str]] = []
+        for i, transition in enumerate(transitions):
+            spend()
+            pointer = f"/transitions/{i}"
+            try:
+                start, end = _visit_tick_range(transition.get("startTick"), transition.get("durationTicks"))
+            except SdkError as error:
+                if error.diagnostic.code != "SDK.INVALID_STRUCTURE":
+                    raise
+                raise _AudioTransitionError("invalid-transition-window", pointer) from error
+            at = transition.get("atTick")
+            index = junctions.get(int(at)) if isinstance(at, float) and _integer_in(at, start + 1, end - 1) else None
+            if index is None:
+                raise _AudioTransitionError("invalid-transition-junction", pointer + "/atTick")
+            left_start, _, left_id, left_from, left_to = selections[index - 1]
+            _, right_end, right_id, right_from, right_to = selections[index]
+            if (left_id is None or right_id is None or start < max(left_start, left_from, right_from)
+                    or end > min(right_end, left_to, right_to)):
+                raise _AudioTransitionError("transition-outside-candidates", pointer)
+            curve = transition.get("curve")
+            if curve != "linear" and (mode != "rendered" or curve not in ("equalPower", "customRendered")):
+                raise _AudioTransitionError("transition-output-mode", pointer + "/curve")
+            windows.append((start, end, pointer))
+        previous_end = bounds[0]
+        for start, end, pointer in sorted(windows, key=lambda window: window[0]):
+            spend()
+            if start < previous_end:
+                raise _AudioTransitionError("overlapping-transition-windows", pointer)
+            previous_end = end
+        output: list[tuple[int, int, dict[str, object], int]] = []
+        for i, value in enumerate(outputs):
+            spend()
+            output.append((*_validate_comp_audio_region(_string(value), regions, assets, bounds), i))
+        if mode != "regions":
+            continue
+        declared = {start: (end, pointer) for start, end, pointer in windows}
+        output.sort(key=lambda item: (item[0], item[1]))
+        for index in range(1, len(output)):
+            spend()
+            left_start, left_end, left, _ = output[index - 1]
+            right_start, right_end, right, right_index = output[index]
+            if right_start >= left_end:
+                continue
+            duration = left_end - right_start
+            left_out, right_in = left.get("fadeOutTicks"), right.get("fadeInTicks")
+            right_out, left_in = right.get("fadeOutTicks"), left.get("fadeInTicks")
+            forward = isinstance(left_out, float) and isinstance(right_in, float) and left_out == right_in == duration
+            reverse = (left_start == right_start and left_end == right_end
+                       and isinstance(right_out, float) and isinstance(left_in, float) and right_out == left_in == duration)
+            window = declared.get(right_start)
+            if left_end > right_end or window is None or window[0] != left_end:
+                raise _AudioTransitionError("undeclared-output-overlap", f"/outputAudioRegionIds/{right_index}")
+            if not (forward or reverse):
+                raise _AudioTransitionError("transition-fade-mismatch", window[1])
+            del declared[right_start]
+        for _, pointer in declared.values():
+            raise _AudioTransitionError("unmatched-transition-window", pointer)
+        selection_index = 0
+        for start, end, region, _ in output:
+            spend()
+            while selection_index < len(selections) and selections[selection_index][1] <= start:
+                spend()
+                selection_index += 1
+            candidate_id = None
+            if not transitions and selection_index < len(selections):
+                _, selection_end, identifier, _, _ = selections[selection_index]
+                if end <= selection_end:
+                    candidate_id = identifier
+            status: Literal["exact", "differs", "unresolved"] = "unresolved"
+            gain_status: Literal["exact", "differs", "unresolved"] = "unresolved"
+            fade_status: Literal["exact", "differs", "unrepresentable", "unresolved"] = "unresolved"
+            ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] | None = None
+            if candidate_id is not None:
+                candidate = regions[candidate_id]
+                candidate_start, candidate_end = _visit_tick_range(candidate.get("startTick"), candidate.get("durationTicks"))
+                fade_in = int(cast(float, candidate.get("fadeInTicks", 0.0)))
+                fade_out = int(cast(float, candidate.get("fadeOutTicks", 0.0)))
+                fade_in_end, fade_out_start = candidate_start + fade_in, candidate_end - fade_out
+                uses_fade_in, uses_fade_out = start < fade_in_end, end > fade_out_start
+                if ((uses_fade_in and (start != candidate_start or end < fade_in_end))
+                        or (uses_fade_out and (end != candidate_end or start > fade_out_start))):
+                    fade_status = "unrepresentable"
+                else:
+                    same_fades = (region.get("fadeInTicks", 0.0) == (fade_in if uses_fade_in else 0)
+                                  and region.get("fadeOutTicks", 0.0) == (fade_out if uses_fade_out else 0))
+                    fade_status = "exact" if same_fades else "differs"
+                original_gain, output_gain = candidate.get("gainDb"), region.get("gainDb")
+                if isinstance(original_gain, float) and isinstance(output_gain, float):
+                    gain_status = "exact" if original_gain == output_gain else "differs"
+                if any(region.get(field) != candidate.get(field) for field in ("sourceAssetId", "playbackMode", "pitchPolicy")):
+                    status = "differs"
+                elif candidate.get("playbackMode") == "fit":
+                    duration = int(cast(float, candidate["durationTicks"]))
+                    count = int(cast(float, candidate["sourceFrameCount"]))
+                    frame = int(cast(float, candidate["sourceStartFrame"]))
+                    offset = start - int(cast(float, candidate["startTick"]))
+                    ideal_start = Fraction(frame * duration + count * offset, duration)
+                    ideal_end = Fraction(frame * duration + count * (offset + end - start), duration)
+                    ideal_frame_range = (_crop_frame_fraction(ideal_start), _crop_frame_fraction(ideal_end))
+                    same_start = (int(cast(float, region["sourceStartFrame"])) - frame) * duration == count * offset
+                    same_rate = int(cast(float, region["sourceFrameCount"])) * duration == count * (end - start)
+                    status = "exact" if same_start and same_rate else "differs"
+                elif candidate.get("playbackMode") == "native":
+                    if not tempo_indexed:
+                        tempos = _source_tempos(score, spend)
+                        tempo_indexed = True
+                    ppq = score.get("ppq")
+                    if not isinstance(ppq, float) or not _integer_in(ppq, 1, 960000):
+                        raise _invalid("Invalid Score PPQ.")
+                    asset = assets.get(_string(candidate.get("sourceAssetId")))
+                    source, result = (
+                        _native_phase(int(cast(float, item["sourceStartFrame"])), int(cast(float, item["sourceFrameCount"])),
+                                      asset, int(ppq), tempos, int(cast(float, item["startTick"])), start, end, spend)
+                        for item in (candidate, region)
+                    )
+                    if (source.status == result.status == "integrated" and source.exhaustion != "exhausted-at-entry"
+                            and source.start is not None and source.end is not None and result.end is not None):
+                        source_limit = source.source_start_frame + source.source_frame_count
+                        result_limit = result.source_start_frame + result.source_frame_count
+                        source_end = min(Fraction(int(source.end.numerator), int(source.end.denominator)), source_limit)
+                        result_end = min(Fraction(int(result.end.numerator), int(result.end.denominator)), result_limit)
+                        ideal_frame_range = (source.start, _crop_frame_fraction(source_end))
+                        status = "exact" if source.start == result.start and source_end == result_end else "differs"
+            crop_checks.append(OstfpAudioCropCheck(
+                _string(group.get("id")), _string(comp.get("id")), _string(region.get("id")), candidate_id,
+                status, gain_status, ideal_frame_range, fade_status))
+
+
+def _inspect_audio_visit(
+    score: dict[str, object], production: dict[str, object], playback: OstfpPlaybackInspection,
+    plan: dict[str, object], visit: dict[str, object], max_checks: int, assets: dict[str, dict[str, object]],
+    visit_tick: int | None = None,
+) -> OstfpAudioVisitInspection:
+    if type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid Visit intersection limit.")
+    if playback.selection_issues:
+        raise _invalid("Resolve saved Audio Region selection conflicts before inspecting a Visit.")
+
+    plan_id, visit_id = _string(plan.get("id")), _string(visit.get("id"))
+    segments = _visit_source_ranges(score, visit)
+
+    visit_length = 0
+    previous_end = None
+    segment_reports: list[OstfpAudioVisitSegment] = []
+    for start, end in segments:
+        duration = end - start
+        if duration > MAX_SAFE_INTEGER - visit_length:
+            raise _invalid("Visit Tick span exceeds the safe integer range.")
+        entry: Literal["visit-entry", "continuous", "hard-cut"]
+        if previous_end is None:
+            entry = "visit-entry"
+        else:
+            entry = "continuous" if previous_end == start else "hard-cut"
+        segment_reports.append(OstfpAudioVisitSegment(start, end, visit_length, visit_length + duration, entry))
+        visit_length += duration
+        previous_end = end
+
+    point = _visit_point_at(tuple(segment_reports), visit_tick) if visit_tick is not None else None
+    checks = 0
+
+    def spend() -> None:
+        nonlocal checks
+        if checks >= max_checks:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Visit work limit exceeded.")
+        checks += 1
+
+    def intersect(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int] | None:
+        spend()
+        start, end = max(a[0], b[0]), min(a[1], b[1])
+        return (start, end) if start < end else None
+
+    current_visit_key = (plan_id, visit_id)
+    override_ranges = {current_visit_key: segments}
+    check_anchor = _take_group_anchor_check(score, spend)
+    groups: list[OstfpAudioVisitGroup] = []
+    active: dict[str, tuple[int, int] | None] = {
+        region.id: None for region in playback.regions
+        if region.selection == "ordinary" or (point is not None and region.selection == "muted")
+    }
+    crop_checks: list[OstfpAudioCropCheck] = []
+    audio_groups = _records(production.get("audioTakeGroups", []))
+    audio_regions = _records(production.get("audioRegions", []))
+    region_index: dict[str, dict[str, object]] = {}
+    if audio_groups:
+        for region in audio_regions:
+            spend()
+            region_index[_string(region.get("id"))] = region
+    group_ranges_by_channel: dict[str, list[tuple[int, int]]] = {}
+    for group in audio_groups:
+        spend()
+        identifier = _string(group.get("id"))
+        bounds = _visit_tick_range(group.get("startTick"), group.get("durationTicks"))
+        channel_id = _string(group.get("channelId"))
+        group_ranges_by_channel.setdefault(channel_id, []).append(bounds)
+        check_anchor(group, bounds, None)
+        _validate_audio_comp_maps(group, bounds, _index_takes(group, spend), region_index, assets, spend, score, crop_checks)
+        overlaps = any(intersect(bounds, segment) is not None for segment in segments)
+        overrides = _saved_visit_comp_overrides(score, group, bounds, override_ranges, spend)
+        comp_ids: set[str] = set()
+        for comp in _records(group.get("comps")):
+            spend()
+            comp_id = _string(comp.get("id"))
+            if comp_id in comp_ids:
+                raise _invalid("Duplicate Audio Comp ID.")
+            comp_ids.add(comp_id)
+        if any(value is not None and value not in comp_ids for value in overrides.values()):
+            raise _invalid("Unresolved Audio Comp ID.")
+        _inspect_saved_take_selection(group, comp_ids.__contains__, spend)
+        if not overlaps:
+            continue
+        selected = overrides.get(current_visit_key, group.get("activeCompId", _ABSENT))
+        comp_id = _string(selected) if selected is not None else None
+        if comp_id is not None:
+            comp = _unique_visit_record(group.get("comps"), comp_id)
+            outputs = comp.get("outputAudioRegionIds")
+            if not isinstance(outputs, list):
+                raise _invalid("Expected materialized Audio Region IDs.")
+            for value in outputs:
+                active[_string(value)] = bounds
+        groups.append(OstfpAudioVisitGroup(identifier, comp_id, "visit" if current_visit_key in overrides else "saved"))
+
+    tempos: list[tuple[int, Fraction]] | None = None
+    tempo_indexed = False
+    for ranges in group_ranges_by_channel.values():
+        ranges.sort()
+        previous_end = 0
+        for start, end in ranges:
+            spend()
+            if start < previous_end:
+                raise _invalid("Overlapping Audio Take Groups on one Channel.")
+            previous_end = end
+    if group_ranges_by_channel:
+        for row in playback.regions:
+            spend()
+            if row.selection not in ("ordinary", "muted"):
+                continue
+            ranges = group_ranges_by_channel.get(row.channel_id)
+            if ranges is None:
+                continue
+            region = region_index[row.id]
+            start, end = _visit_tick_range(region.get("startTick"), region.get("durationTicks"))
+            low, high = 0, len(ranges)
+            while low < high:
+                spend()
+                mid = (low + high) // 2
+                if ranges[mid][1] <= start:
+                    low = mid + 1
+                else:
+                    high = mid
+            if low < len(ranges) and ranges[low][0] < end:
+                raise _invalid("Unmanaged Audio Region overlaps an Audio Take Group.")
+    slices: list[OstfpAudioVisitSlice] = []
+    for region in audio_regions:
+        identifier = _string(region.get("id"))
+        if identifier not in active:
+            continue
+        bounds = _visit_tick_range(region.get("startTick"), region.get("durationTicks"))
+        group_bounds = active[identifier]
+        if group_bounds is not None and (bounds[0] < group_bounds[0] or bounds[1] > group_bounds[1]):
+            raise _invalid("Materialized Audio Region is outside its Take Group range.")
+        asset_id = _string(region.get("sourceAssetId"))
+        for index, segment in enumerate(segments):
+            if point is not None:
+                if index != point[0]:
+                    continue
+                segment = (point[1], point[1] + 1)
+            clipped = intersect(bounds, segment)
+            if clipped is None:
+                continue
+            start, end = clipped
+            report = segment_reports[index]
+            start_offset, end_offset = start - bounds[0], end - bounds[0]
+            region_duration = bounds[1] - bounds[0]
+            frame, count = region.get("sourceStartFrame"), region.get("sourceFrameCount")
+            if (not isinstance(frame, float) or not isinstance(count, float)
+                    or not _integer_in(frame, 0, MAX_SAFE_INTEGER) or not _integer_in(count, 1, MAX_SAFE_INTEGER)
+                    or count > MAX_SAFE_INTEGER - frame):
+                raise _invalid("Invalid Audio Region source frame window.")
+            first_frame, frame_count = int(frame), int(count)
+            phase: OstfpNativePhase | OstfpFitPhase
+            if region.get("playbackMode") == "fit":
+                base = first_frame * region_duration
+                phase = OstfpFitPhase(str(region_duration), str(base + frame_count * start_offset),
+                                     str(base + frame_count * end_offset))
+            elif region.get("playbackMode") == "native":
+                if not tempo_indexed:
+                    tempos = _source_tempos(score)
+                    tempo_indexed = True
+                ppq = score.get("ppq")
+                if not isinstance(ppq, float) or not _integer_in(ppq, 1, 960000):
+                    raise _invalid("Invalid Score PPQ.")
+                phase = _native_phase(first_frame, frame_count, assets.get(asset_id), int(ppq), tempos,
+                                      bounds[0], start, end, spend)
+            else:
+                raise _invalid("Invalid Audio Region playback mode.")
+            slices.append(OstfpAudioVisitSlice(
+                identifier, asset_id, index, start, end,
+                report.visit_start_tick + (start - report.source_start_tick),
+                report.visit_start_tick + (end - report.source_start_tick),
+                start_offset, end_offset, region_duration, phase,
+            ))
+    return OstfpAudioVisitInspection(tuple(groups), tuple(segment_reports), tuple(slices), tuple(crop_checks))
+
+
+def _resolve_live_audio_comp(
+    production: dict[str, object], playback: OstfpPlaybackInspection, group_id: str,
+    manual_comp_id: object, launch_index: object, unit_draw: object,
+) -> OstfpLiveAudioInspection:
+    if playback.selection_issues:
+        raise _invalid("Resolve saved Audio Region selection conflicts before inspecting a launch.")
+    matches = [group for group in _records(production.get("audioTakeGroups", [])) if group.get("id") == group_id]
+    if len(matches) != 1:
+        raise _invalid("Missing or ambiguous audio Take Group.")
+    group = matches[0]
+    comps = {_string(comp.get("id")): comp for comp in _records(group.get("comps"))}
+    saved_value = group["activeCompId"]
+    saved = None if saved_value is None else _string(saved_value)
+    mode, candidates = _inspect_saved_take_selection(group, comps.__contains__)
+
+    def outcome(
+        comp_id: str | None, source: _LiveAudioSource, reason: _LiveAudioFallback | None = None,
+    ) -> OstfpLiveAudioInspection:
+        values: object = []
+        if comp_id is not None:
+            comp = comps.get(comp_id)
+            if comp is None:
+                raise _invalid("Selected audio Comp does not exist.")
+            values = comp.get("outputAudioRegionIds")
+        if not isinstance(values, list):
+            raise _invalid("Expected materialized Audio Region IDs.")
+        return OstfpLiveAudioInspection(group_id, comp_id, source, reason, tuple(_string(value) for value in values))
+
+    if mode in ("fixed", "manual"):
+        if mode == "fixed" or manual_comp_id is _ABSENT:
+            return outcome(saved, "saved")
+        if manual_comp_id is not None:
+            if not isinstance(manual_comp_id, str) or not manual_comp_id:
+                raise SdkError("SDK.INVALID_ARGUMENT", "Invalid manual Comp ID.")
+            if manual_comp_id not in comps:
+                return outcome(saved, "fallback", "unknown-manual-comp")
+        return outcome(manual_comp_id, "manual")
+    ids = tuple(candidates)
+    if mode == "cycle":
+        if launch_index is _ABSENT:
+            return outcome(saved, "fallback", "missing-launch-index")
+        if type(launch_index) is not int or not 0 <= launch_index <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Invalid launch index.")
+        return outcome(ids[launch_index % len(ids)], "cycle")
+
+    positive = [(identifier, weight) for identifier, weight in candidates.items() if weight > 0]
+    if not positive:
+        raise _invalid("Weighted launches require positive total weight.")
+    if unit_draw is _ABSENT:
+        return outcome(saved, "fallback", "missing-unit-draw")
+    if type(unit_draw) not in (int, float) or not 0 <= unit_draw < 1:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Unit draw must be in [0, 1).")
+    if mode == "random":
+        return outcome(ids[min(len(ids) - 1, int(unit_draw * len(ids)))], "random")
+    total = 0.0
+    for _, weight in positive:
+        total += weight
+    scale = 1.0 if isfinite(total) else max(weight for _, weight in positive)
+    threshold = unit_draw * (total if scale == 1.0 else sum(weight / scale for _, weight in positive))
+    cumulative = 0.0
+    for identifier, weight in positive:
+        cumulative += weight / scale
+        if threshold < cumulative:
+            return outcome(identifier, "weighted")
+    return outcome(positive[-1][0], "weighted")
+
+
+_AUTOMATION_TARGETS = {
+    "channel": ("channelId", ("gainDb", "pan", "mute")),
+    "send": ("sendId", ("gainDb", "enabled")),
+    "audioRegion": ("audioRegionId", ("gainDb", "mute")),
+    "deviceControl": ("deviceId", ("enabled", "bypass")),
+    "device": ("deviceId", ()),
+}
+
+
+def _automation_value(value: object, domain: tuple[int, int] | None) -> float | bool:
+    if domain is None and type(value) is bool:
+        return value
+    if domain is not None and isinstance(value, float) and domain[0] <= value <= domain[1]:
+        return value
+    raise _invalid("Invalid Production automation value.")
+
+
+def _evaluate_production_automation(
+    production: dict[str, object], routing: _ProductionRoutingIndex, playback: OstfpPlaybackInspection,
+    source_tick: int,
+) -> tuple[OstfpAutomationValue, ...]:
+    if type(source_tick) is not int or not 0 <= source_tick <= MAX_SAFE_INTEGER:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe source Tick.")
+    lanes = _records(production.get("automation", []))
+    if not lanes:
+        return ()
+    sends: dict[str, dict[str, object] | None] = {}
+    for channel in routing.channels.values():
+        for send in _records(channel.get("sends", [])):
+            identifier = _string(send.get("id"))
+            sends[identifier] = None if identifier in sends else send
+    regions = {_string(region.get("id")): region for region in _records(production.get("audioRegions", []))}
+    managed = {region.id for region in playback.regions if region.selection not in ("ordinary", "muted")}
+    owners: dict[str, Mapping[str, dict[str, object] | None]] = {
+        "channel": routing.channels, "send": sends, "audioRegion": regions,
+        "device": routing.devices, "deviceControl": routing.devices,
+    }
+    lane_ids: set[str] = set()
+    used_targets: set[tuple[str, str, str]] = set()
+    results: list[OstfpAutomationValue] = []
+    for lane in lanes:
+        lane_id = _string(lane.get("id"))
+        target = _record(lane.get("target"))
+        kind = _string(target.get("kind"))
+        rule = _AUTOMATION_TARGETS.get(kind)
+        if rule is None:
+            raise _invalid("Unknown Production automation target kind.")
+        key_name, parameters = rule
+        target_id = _string(target.get(key_name))
+        parameter = _string(target.get("parameterId" if kind == "device" else "parameter"))
+        if kind != "device" and parameter not in parameters:
+            raise _invalid("Unknown Production automation parameter.")
+        key = (kind, target_id, parameter)
+        if lane_id in lane_ids or key in used_targets:
+            raise _invalid("Duplicate Production automation lane or target.")
+        lane_ids.add(lane_id)
+        used_targets.add(key)
+        owner = owners[kind].get(target_id)
+        if owner is None:
+            raise _invalid("Missing or ambiguous Production automation owner.")
+        if kind == "audioRegion" and target_id in managed:
+            raise _invalid("Managed Audio Region cannot have Region automation.")
+
+        domain = (0, 1) if kind == "device" else {"pan": (-1, 1), "gainDb": (-120, 24)}.get(parameter)
+        interpolation = lane.get("interpolation")
+        linear = interpolation == "linear"
+        if (lane.get("valueType") != ("boolean" if domain is None else "number")
+                or (interpolation != "step" and (not linear or domain is None))):
+            raise _invalid("Invalid automation value type or interpolation.")
+        points = _records(lane.get("points"))
+        if not points:
+            raise _invalid("Automation lane is empty.")
+        last = -1
+        left: tuple[int, float | bool] | None = None
+        right: tuple[int, float | bool] | None = None
+        for point in points:
+            tick = point.get("atTick")
+            if not isinstance(tick, float) or not _integer_in(tick, 0, MAX_SAFE_INTEGER) or tick <= last:
+                raise _invalid("Invalid or unordered Production automation point.")
+            last = int(tick)
+            point_value = _automation_value(point.get("value"), domain)
+            if last <= source_tick:
+                left = last, point_value
+            elif right is None:
+                right = last, point_value
+
+        value: float | bool | None = None
+        source: _AutomationSource = "unresolved-baseline"
+        outside = False
+        if kind == "audioRegion":
+            start, duration = owner.get("startTick"), owner.get("durationTicks")
+            if (not isinstance(start, float) or not isinstance(duration, float)
+                    or not _integer_in(start, 0, MAX_SAFE_INTEGER) or not _integer_in(duration, 1, MAX_SAFE_INTEGER)
+                    or duration > MAX_SAFE_INTEGER - start):
+                raise _invalid("Invalid automation Region lifetime.")
+            outside = source_tick < start or source_tick - start >= duration
+        if outside:
+            source = "outside-region"
+        elif left is None:
+            if kind != "device" and parameter in owner:
+                value = _automation_value(owner[parameter], domain)
+                source = "static"
+        elif left[0] == source_tick:
+            value = left[1]
+            source = "point"
+        elif linear and right is not None and isinstance(left[1], float) and isinstance(right[1], float):
+            value = left[1] + (right[1] - left[1]) * ((source_tick - left[0]) / (right[0] - left[0]))
+            source = "linear"
+        else:
+            value = left[1]
+            source = "held"
+        results.append(OstfpAutomationValue(lane_id, kind, target_id, parameter, source, value))
+    return tuple(results)
+
+
+def _fits_audio_source_frames(region: dict[str, object], asset: dict[str, object]) -> bool:
+    start, count, frames = region.get("sourceStartFrame"), region.get("sourceFrameCount"), asset.get("frameCount")
+    return (isinstance(start, float) and isinstance(count, float) and isinstance(frames, float)
+            and _integer_in(start, 0, MAX_SAFE_INTEGER) and _integer_in(count, 1, MAX_SAFE_INTEGER)
+            and _integer_in(frames, 1, MAX_SAFE_INTEGER) and count <= frames - start)
+
+
+def _audio_region_source_status(
+    region: dict[str, object], channel: dict[str, object] | None,
+    asset: dict[str, object] | None, bound: bool,
+) -> _AudioRegionStatus:
+    if channel is None or channel.get("kind") not in ("track", "audioTrack"):
+        return "invalid-channel"
+    if asset is None:
+        return "undeclared"
+    if asset.get("purpose") != "audioSource":
+        return "wrong-kind"
+    if not _fits_audio_source_frames(region, asset):
+        return "source-frame-range"
+    return "bound" if bound else "unbound"
+
+
+def _playback_routing_at(
+    index: _ProductionRoutingIndex, declared: OstfpProductionRoutingInspection,
+    devices: dict[str, dict[str, object]], portable: tuple[OstfpPortableDeviceInspection, ...],
+    flag: Callable[[str, str, str, dict[str, object]], bool],
+) -> OstfpPlaybackRoutingAt:
+    links = {
+        _string(connection.get("id")): (device_id, index_number, connection)
+        for device_id, entries in index.sidechains.items() for index_number, connection in entries
+    }
+    portable_by_id = {device.device_id: device for device in portable}
+    portable_ports = {
+        link.id: link for device in portable if device.routing is not None for link in device.routing.sidechains
+    }
+    issues = {issue.path for issue in declared.issues}
+    edges: list[OstfpPlaybackRouteAt] = []
+    incoming: dict[str, list[str]] = {}
+    for edge in declared.edges:
+        muted = flag("channel", edge.source_channel_id, "mute", index.channels[edge.source_channel_id])
+        gate: _PlaybackRouteGate
+        tap_point: Literal["preFader", "postFader"] | None = None
+        if edge.kind == "sidechain":
+            assert edge.id is not None
+            device_id, index_number, connection = links[edge.id]
+            device = devices[device_id]
+            tap, follows = connection.get("tapPoint"), connection.get("followMute")
+            if tap not in ("preFader", "postFader") or type(follows) is not bool:
+                raise _invalid("Invalid sidechain tap or mute flag.")
+            tap_point = "preFader" if tap == "preFader" else "postFader"
+            if f"/sidechainConnections/{index_number}" in issues:
+                gate = "unresolved"
+            elif not edge.enabled or device.get("enabled") is not True:
+                gate = "disabled"
+            elif muted and follows:
+                gate = "muted"
+            elif device.get("rendererSelection") == "portable":
+                inspected, port = portable_by_id.get(device_id), portable_ports.get(edge.id)
+                gate = "passes" if (inspected is not None and inspected.status == "mapped"
+                                    and inspected.routing is not None and inspected.routing.slot_status == "mapped"
+                                    and port is not None and port.status == "mapped") else "unresolved"
+            else:
+                gate = "unresolved"
+        else:
+            if edge.kind == "send":
+                assert edge.id is not None
+                enabled = flag("send", edge.id, "enabled", {"enabled": edge.enabled})
+            else:
+                enabled = True
+            gate = "disabled" if not enabled else "muted" if muted else "passes"
+            if gate == "passes":
+                incoming.setdefault(edge.target_channel_id, []).append(edge.source_channel_id)
+        edges.append(OstfpPlaybackRouteAt(edge.kind, edge.source_channel_id, edge.target_channel_id,
+                                        edge.enabled, edge.id, gate, tap_point))
+    master_paths = None
+    if declared.cycle_status == "not-detected":
+        masters = (identifier for identifier, channel in index.channels.items()
+                   if channel.get("kind") == "master" and not flag("channel", identifier, "mute", channel))
+        reachable = _reachable_channels(masters, incoming)
+        master_paths = tuple(identifier for identifier in index.channels if identifier in reachable)
+    solo = None
+    if master_paths is not None:
+        sources: list[str] = []
+        solo_buses: list[str] = []
+        soloed: set[str] = set()
+        safe: set[str] = set()
+        for identifier, channel in index.channels.items():
+            kind = channel.get("kind")
+            if kind == "master":
+                continue
+            if flag("channel", identifier, "solo", channel):
+                soloed.add(identifier)
+                if kind == "bus":
+                    solo_buses.append(identifier)
+            if kind in ("track", "audioTrack"):
+                sources.append(identifier)
+                if flag("channel", identifier, "soloSafe", channel):
+                    safe.add(identifier)
+        audible_incoming: dict[str, list[str]] = {}
+        passing_outgoing: dict[str, list[str]] = {}
+        for edge in edges:
+            if edge.kind == "sidechain" or edge.gate == "disabled":
+                continue
+            audible_incoming.setdefault(edge.target_channel_id, []).append(edge.source_channel_id)
+            if edge.gate == "passes":
+                passing_outgoing.setdefault(edge.source_channel_id, []).append(edge.target_channel_id)
+        reaches_solo_bus = _reachable_channels(solo_buses, audible_incoming)
+        selected = tuple(identifier for identifier in sources
+                         if not soloed or identifier in soloed or identifier in safe or identifier in reaches_solo_bus)
+        master_set = set(master_paths)
+        signal_candidates = _reachable_channels(selected, passing_outgoing)
+        solo = OstfpSoloInspection(
+            bool(soloed), selected, tuple(identifier for identifier in selected if identifier in master_set),
+            tuple(edge.id for edge in edges if edge.kind == "sidechain" and edge.gate == "passes"
+                  and edge.id is not None and edge.source_channel_id in signal_candidates),
+        )
+    return OstfpPlaybackRoutingAt(tuple(edges), master_paths, solo)
+
+
+def _reachable_channels(seeds: Iterable[str], adjacency: Mapping[str, list[str]]) -> set[str]:
+    seen: set[str] = set()
+    queue = list(seeds)
+    while queue:
+        identifier = queue.pop()
+        if identifier in seen:
+            continue
+        seen.add(identifier)
+        queue.extend(adjacency.get(identifier, []))
+    return seen
+
+
+def _resolve_playback_at(
+    source_tick: int, production: dict[str, object], routing: _ProductionRoutingIndex,
+    declared: OstfpProductionRoutingInspection,
+    saved: OstfpPlaybackInspection, stored: OstfpStoredRenderersInspection, dsp: dict[str, object] | None,
+    uses: list[OstfpResourceUseInspection], assets: dict[str, dict[str, object]], is_bound: Callable[[str], bool],
+    visit_regions: set[str] | None = None,
+) -> OstfpPlaybackAtInspection:
+    if saved.selection_issues:
+        raise _invalid("Resolve saved Audio Region selection conflicts before inspecting playback.")
+    automation = _evaluate_production_automation(production, routing, saved, source_tick)
+    overrides = {
+        (row.target_kind, row.target_id, row.parameter): row.value
+        for row in automation if type(row.value) is bool
+    }
+
+    def flag(kind: str, identifier: str, parameter: str, owner: dict[str, object]) -> bool:
+        value = overrides.get((kind, identifier, parameter), owner.get(parameter))
+        if type(value) is not bool:
+            raise _invalid("Invalid authored playback flag.")
+        return value
+
+    devices: dict[str, dict[str, object]] = {}
+    device_states: list[OstfpPlaybackDeviceState] = []
+    for identifier, device in routing.devices.items():
+        enabled = flag("deviceControl", identifier, "enabled", device)
+        bypass = flag("deviceControl", identifier, "bypass", device)
+        devices[identifier] = {**device, "enabled": enabled, "bypass": bypass}
+        device_states.append(OstfpPlaybackDeviceState(identifier, enabled, bypass))
+
+    selections = {region.id: region.selection for region in saved.regions}
+    regions: list[OstfpPlaybackAtRegion] = []
+    for region in _records(production.get("audioRegions", [])):
+        identifier = _string(region.get("id"))
+        start, duration = region.get("startTick"), region.get("durationTicks")
+        if (not isinstance(start, float) or not isinstance(duration, float)
+                or not _integer_in(start, 0, MAX_SAFE_INTEGER) or not _integer_in(duration, 1, MAX_SAFE_INTEGER)
+                or duration > MAX_SAFE_INTEGER - start):
+            raise _invalid("Invalid Audio Region lifetime.")
+        if source_tick < start or source_tick - start >= duration:
+            continue
+        selection = selections[identifier]
+        channel_id = _string(region.get("channelId"))
+        asset_id = _string(region.get("sourceAssetId"))
+        channel = routing.channels.get(channel_id)
+        channel_muted = flag("channel", channel_id, "mute", channel) if channel is not None else None
+        managed_output = selection in ("selected-comp", "inactive-comp")
+        region_muted = (identifier not in visit_regions if visit_regions is not None and managed_output
+                        else flag("audioRegion", identifier, "mute", region))
+        eligible = (selection in ("ordinary", "muted") or
+                    (identifier in visit_regions if visit_regions is not None else selection == "selected-comp"))
+        status: _AudioRegionStatus = "not-required"
+        if eligible and not region_muted:
+            status = _audio_region_source_status(region, channel, assets.get(asset_id), is_bound(asset_id))
+        regions.append(OstfpPlaybackAtRegion(identifier, channel_id, asset_id, selection,
+                                             region_muted, channel_muted, status))
+    native_states = []
+    for state in stored.native_states:
+        device = devices[state.device_id]
+        selected = (device.get("rendererSelection") == "native"
+                    or ("rendererSelection" not in device and "portableDspGraphId" not in device))
+        if device["enabled"] is True and selected:
+            native_states.append(OstfpPlaybackNativeState(state.device_id, state.asset_id, state.status))
+    resolved_routing = _ProductionRoutingIndex(routing.channels, devices, routing.slots, routing.sidechains)
+    portable = _inspect_portable_devices(resolved_routing, dsp, uses)
+    return OstfpPlaybackAtInspection(_playback_routing_at(routing, declared, devices, portable, flag),
+                                    source_tick, tuple(regions), tuple(device_states), portable, tuple(native_states))
+
+
+def inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection:
+    """Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without filesystem access."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    members = read_zip(original, limits)
+    return _inspect_ostfp_members(original, members)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpInterchangeOriginal:
+    source_id: str
+    resource_id: str
+    media_type: str
+    output: ByteSequence
+    identity: ArtifactIdentity
+
+
+def extract_ostfp_interchange_original(
+    source: bytes | bytearray, limits: OstfpLimits, source_id: str,
+) -> OstfpInterchangeOriginal:
+    """Extract one explicitly retained Interchange original without transforming its bytes."""
+    project = inspect_ostfp(source, limits)
+    score = _record(parse_json(project.score.original.copy_bytes()))
+    inspect_interchange(score)
+    interchange = _record(score["interchange"]) if "interchange" in score else None
+    entry = None if interchange is None else next(
+        (row for row in _records(interchange["sources"]) if row["id"] == source_id), None)
+    if entry is None or entry.get("originalPreserved") is not True:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Selected Interchange source has no retained original.")
+    resource_id = _string(entry["resourceId"])
+    output = project.resolve_resource(project.score_path, "coreResource", resource_id)
+    identity = output.identify()
+    if identity.sha256 != entry["sha256"]:
+        raise SdkError("SDK.STALE_ARTIFACT", "Retained Interchange original disagrees with the declared hash.")
+    return OstfpInterchangeOriginal(source_id, resource_id, _string(entry.get("mediaType")), output, identity)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpCoreResourceStructureDiagnostic(CoreResourceStructureDiagnostic):
+    member_path: str
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpManifestAssetStructureInspection:
+    original: ByteSequence
+    manifest: ByteSequence
+    diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]
+    scope: str = field(default="ostfp-manifest-asset-structure", init=False)
+
+
+def validate_ostfp_manifest_asset_structure(
+    source: bytes | bytearray, limits: OstfpLimits,
+) -> OstfpManifestAssetStructureInspection:
+    """Report Manifest asset and binding structure without resolving the declarations."""
+    original, manifest_bytes, manifest = _read_baseline_manifest(source, limits)
+    diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.keyword, "manifest.json")
+                        for item in _inspect_manifest_asset_structure(manifest))
+    return OstfpManifestAssetStructureInspection(original, manifest_bytes, diagnostics)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpManifestStructureInspection:
+    original: ByteSequence
+    manifest: ByteSequence
+    diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]
+    scope: str = field(default="ostfp-manifest-structure", init=False)
+
+
+def validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpManifestStructureInspection:
+    """Report bounded Manifest 1.4.0 structure before member or resource resolution."""
+    original, manifest_bytes, manifest = _read_baseline_manifest(source, limits)
+    diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.keyword, "manifest.json")
+                        for item in _inspect_manifest_structure(manifest))
+    return OstfpManifestStructureInspection(original, manifest_bytes, diagnostics)
+
+
+def _read_baseline_manifest(source: bytes | bytearray, limits: OstfpLimits) -> tuple[ByteSequence, ByteSequence, dict]:
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    manifest_bytes, manifest = _baseline_manifest_member(read_zip(original, limits))
+    return original, manifest_bytes, manifest
+
+
+def _baseline_manifest_member(members: Mapping[str, ByteSequence]) -> tuple[ByteSequence, dict]:
+    manifest_bytes = members.get("manifest.json")
+    if manifest_bytes is None:
+        raise _invalid("Missing manifest.json.")
+    manifest = _record(parse_json(manifest_bytes.copy_bytes()))
+    if manifest.get("packageFormat") != "OSTFP" or manifest.get("packageVersion") != "1.4.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0.")
+    return manifest_bytes, manifest
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpCoreResourceStructureInspection:
+    project: OstfpInspection
+    diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]
+    scope: str = field(default="ostfp-core-resource-structure", init=False)
+
+
+def validate_ostfp_core_resource_structure(
+    source: bytes | bytearray, limits: OstfpLimits,
+) -> OstfpCoreResourceStructureInspection:
+    """Report resource structure findings at the actual Manifest Score member path."""
+    project = inspect_ostfp(source, limits)
+    result = _inspect_core_resource_structure(project.score)
+    diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.keyword, project.score_path)
+                        for item in result.diagnostics)
+    return OstfpCoreResourceStructureInspection(project, diagnostics)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpResourceStructureInspection:
+    project: OstfpInspection
+    diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]
+    scope: str = field(default="ostfp-resource-structure", init=False)
+
+
+def validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits) -> OstfpResourceStructureInspection:
+    """Report baseline Score and supported companion resource structure findings."""
+    project = inspect_ostfp(source, limits)
+    manifest = _record(parse_json(project.read_member("manifest.json").copy_bytes()))
+    return OstfpResourceStructureInspection(project, _inspect_ostfp_resource_structure(project, manifest))
+
+
+def _inspect_ostfp_resource_structure(project: OstfpInspection, manifest: dict) -> tuple[OstfpCoreResourceStructureDiagnostic, ...]:
+    diagnostics = [OstfpCoreResourceStructureDiagnostic(item.pointer, item.keyword, project.score_path)
+                   for item in _inspect_core_resource_structure(project.score).diagnostics]
+    for descriptor in _records(manifest["documents"]):
+        role = descriptor["role"]
+        if role not in ("dsp", "expression", "reproducibility", "generation", "productionSession"):
+            continue
+        path = _string(descriptor["path"])
+        document = _record(parse_json(project.read_member(path).copy_bytes()))
+        findings = (_inspect_production_asset_rows(_records(document.get("assets", []))) if role == "productionSession"
+                    else _inspect_resource_rows(_records(document["resources"]), role))
+        diagnostics.extend(OstfpCoreResourceStructureDiagnostic(item.pointer, item.keyword, path) for item in findings)
+    return tuple(diagnostics)
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpValidationReport:
+    stage: Literal["zip", "manifest", "members", "resources", "take-groups", "special-tracks", "interchange", "generation-context"]
+    original: ByteSequence
+    manifest: ByteSequence | None = None
+    project: OstfpInspection | None = None
+    diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...] = ()
+    error: Diagnostic | None = None
+
+
+def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidationReport:
+    """Run bounded baseline package checks, retaining captured bytes when a stage fails."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    stage: Literal["zip", "manifest", "members", "resources", "take-groups", "special-tracks", "interchange", "generation-context"] = "zip"
+    manifest = project = None
+    try:
+        members = read_zip(original, limits)
+        stage = "manifest"
+        manifest = members.get("manifest.json")
+        _, value = _baseline_manifest_member(members)
+        diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.keyword, "manifest.json")
+                            for item in _inspect_manifest_structure(value))
+        if diagnostics:
+            return OstfpValidationReport(stage, original, manifest, diagnostics=diagnostics)
+        stage = "members"
+        project = _inspect_ostfp_members(original, members)
+        stage = "resources"
+        resources = _inspect_ostfp_resource_structure(project, value)
+        if resources:
+            return OstfpValidationReport(stage, original, manifest, project, resources)
+        stage = "take-groups"
+        diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, project.score_path)
+                            for item in _inspect_core_take_groups(project.score, 100000).diagnostics)
+        if diagnostics:
+            return OstfpValidationReport(stage, original, manifest, project, diagnostics)
+        score = _record(parse_json(project.score.original.copy_bytes()))
+        stage = "special-tracks"
+        _inspect_core_special_track_references(score)
+        stage = "interchange"
+        def length_of_resource(identifier: str) -> int | None:
+            try:
+                return project.resolve_resource(project.score_path, "coreResource", identifier).byte_length
+            except SdkError as error:
+                if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                    raise
+                return None
+
+        for identifier in sorted(inspect_interchange(score, length_of_resource)):
+            try:
+                project.resolve_resource(project.score_path, "coreResource", identifier)
+            except SdkError as error:
+                if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                    raise
+                raise SdkError("SDK.UNRESOLVED_RESOURCE",
+                               f"Missing Interchange coreResource binding for {identifier} in {project.score_path}.") from error
+        if "interchange" in score:
+            descriptor = next((row for row in _records(value["documents"]) if row["role"] == "productionSession"), None)
+            production = None if descriptor is None else _record(
+                parse_json(project.read_member(_string(descriptor["path"])).copy_bytes()))
+            inspect_interchange_targets(score, production, packaged=True)
+        if any(row["role"] == "generation" for row in _records(value["documents"])):
+            stage = "generation-context"
+            from ._generation_exchange import _inspect_baseline_active_generation_context
+
+            context = _inspect_baseline_active_generation_context(project, limits)
+            if context.status == "invalid":
+                diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, item.document_path)
+                                    for item in context.diagnostics)
+                return OstfpValidationReport(stage, original, manifest, project, diagnostics)
+        return OstfpValidationReport(stage, original, manifest, project)
+    except SdkError as error:
+        if error.diagnostic.code == "SDK.INVALID_ARGUMENT":
+            raise
+        return OstfpValidationReport(stage, original, manifest, project, error=error.diagnostic)
+
+
+def inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection:
+    """Open a draft-1 package and retain exact outer and history member bytes."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0-draft.1")
+
+
+@dataclass(frozen=True, slots=True)
+class DraftAudioModelDiagnostic:
+    code: str
+    message: str
+    document_path: str
+    pointer: str
+
+
+@dataclass(frozen=True, slots=True)
+class DraftAudioModelDeferredRender:
+    render_id: str
+    document_path: str
+    pointer: str
+    blocked_by: DraftAudioModelDiagnostic
+
+
+@dataclass(frozen=True, slots=True)
+class DraftAudioModelValidation:
+    diagnostics: tuple[DraftAudioModelDiagnostic, ...]
+    deferred_renders: tuple[DraftAudioModelDeferredRender, ...] = ()
+    scope: str = "draft-audio-model"
+
+
+class _DraftAudioModelError(SdkError):
+    def __init__(self, code, message, document_path, pointer):
+        super().__init__(code, message)
+        self.location = (document_path, pointer)
+
+
+class _BlockedAudioModelDependency(Exception):
+    def __init__(self, failure):
+        super().__init__(str(failure))
+        self.failure = failure
+
+
+def validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation:
+    """Report Audio Model findings from the native package reader."""
+    return _validate_package_audio_model(source, limits, "6.0.0-draft.1", "draft-audio-model")
+
+
+def validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation:
+    """Report supported Audio Model findings for OSTFP 5.4."""
+    return _validate_package_audio_model(source, limits, "5.4.0", "ostfp-5.4-audio-model")
+
+
+def _validate_package_audio_model(source, limits, version, scope):
+    diagnostics, deferred_renders = [], []
+
+    def diagnostic(error):
+        return DraftAudioModelDiagnostic(error.diagnostic.code, str(error), *error.location)
+
+    def report(error):
+        diagnostics.append(diagnostic(error))
+
+    def report_deferred(render_id, document_path, pointer, failure):
+        deferred_renders.append(DraftAudioModelDeferredRender(render_id, document_path, pointer, diagnostic(failure)))
+
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    try:
+        _inspect_ostfp_members(original, read_zip(original, limits), version, report_audio_diagnostic=report,
+                               report_audio_deferred=report_deferred)
+    except _DraftAudioModelError as error:
+        report(error)
+    return DraftAudioModelValidation(tuple(diagnostics), tuple(deferred_renders), scope)
+
+
+def attach_draft_package_evidence(
+    source: bytes | bytearray, limits: OstfpLimits, role: Literal["generation", "reproducibility"],
+    identifier: str, path: str, max_document_bytes: int,
+) -> ByteSequence:
+    """Append one active evidence document bound to the projected Manifest."""
+    if not isinstance(path, str) or not path:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected package evidence path.")
+    project = inspect_native_ostfp_draft(source, limits)
+    if any(zip_path_key(member) == zip_path_key(path) for member in project.member_paths):
+        raise _invalid("Evidence path collides with an existing member.")
+    manifest_bytes = project.read_member("manifest.json").copy_bytes()
+    manifest = _record(parse_json(manifest_bytes, require_number_round_trip=True))
+    if any(doc["id"] == identifier or doc["role"] == role for doc in _records(manifest["documents"])):
+        raise _invalid("Package already declares the evidence ID or role.")
+    binding = build_package_evidence(manifest, role, identifier)
+    document = ByteSequence.capture(json.dumps(binding, separators=(",", ":")).encode(), max_document_bytes)
+    descriptor = {"id": identifier, "path": path, "role": role, "family": PACKAGE_EVIDENCE_FAMILY,
+                  "version": PACKAGE_EVIDENCE_VERSION, "required": False, "sha256": document.identify().sha256}
+    updated = _append_validated_root_array_member(manifest_bytes, "documents", descriptor, limits.max_expanded_bytes)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, project.read_member(member)) for member in project.member_paths if member not in reserved]
+    trailing.append((path, document))
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated, project.score.original, trailing, limits)
+    return inspect_native_ostfp_draft(output.copy_bytes(), limits).original
+
+
+def replace_draft_package_title_and_reissue_evidence(
+    source: bytes | bytearray, limits: OstfpLimits, title: str, new_ids: Mapping[str, str], max_document_bytes: int,
+) -> dict[str, object]:
+    """Edit the Manifest title and explicitly reissue every embedded evidence binding."""
+    return _edit_draft_metadata_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes, target="manifest-title")
+
+
+def replace_draft_score_title_and_reissue_evidence(
+    source: bytes | bytearray, limits: OstfpLimits, title: str, new_ids: Mapping[str, str], max_document_bytes: int,
+    *, reissue_audio_renders: bool = False,
+) -> dict[str, object]:
+    """Edit the Score title, rebind allowed companions and reissue evidence."""
+    return _edit_draft_metadata_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes, target="score-title",
+                                                    reissue_audio_renders=reissue_audio_renders)
+
+
+def set_draft_score_subtitle_and_reissue_evidence(
+    source: bytes | bytearray, limits: OstfpLimits, subtitle: str | None, new_ids: Mapping[str, str], max_document_bytes: int,
+    *, reissue_audio_renders: bool = False,
+) -> dict[str, object]:
+    """Set a draft Score subtitle, or remove it by supplying None."""
+    return _edit_draft_metadata_and_reissue_evidence(source, limits, subtitle, new_ids, max_document_bytes, target="score-subtitle",
+                                                    reissue_audio_renders=reissue_audio_renders)
+
+
+def _rewrite_draft_score_metadata(source, field, value, limit):
+    song = _record(_record(parse_json(source))["song"])
+    if song.get(field) == value:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
+    if value is None:
+        return _remove_validated_nested_string(source, "song", "subtitle", limit)
+    if field == "subtitle" and "subtitle" not in song:
+        return _insert_validated_nested_string(source, "song", "title", "subtitle", value, limit)
+    return _replace_validated_nested_string(source, "song", field, value, limit)
+
+
+_RENDER_SCORE_EDIT_NAMESPACE = "org.ostf.render-score-edit"
+
+
+def _rewrite_draft_score_edit_production(source, score_sha, field, history_id, path, history_sha, limit):
+    production = _record(parse_json(source))
+    model = _record(production.get("audioModel"))
+    renders = _records(model.get("renders"))
+    ready_plans = {item["id"] for item in _records(model.get("editPlans", [])) if item.get("state") == "ready"}
+    provenance_namespaces = {"org.ostf.render-migration", _RENDER_SCORE_EDIT_NAMESPACE}
+    if (not renders or "productionSha256" in production or _companion_needs_score_review("productionSession", production, allow_audio_model=True)
+            or any(render.get("editPlanId") not in ready_plans
+                   or _record(render.get("extensions", {})).keys() - provenance_namespaces for render in renders)):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Draft Score edit requires separate review of stored Audio Model renders in {path}.")
+    pinned = _replace_validated_nested_string(source, "score", "sha256", score_sha, limit)
+    occupied = {render["id"] for render in renders}
+    sequence = 0
+    updates = []
+    for render in renders:
+        sequence += 1
+        new_id = f"score-edit-render-{history_sha}-{sequence}"
+        while new_id in occupied:
+            sequence += 1
+            new_id = f"score-edit-render-{history_sha}-{sequence}"
+        extensions = {"extensions": {_RENDER_SCORE_EDIT_NAMESPACE: {"version": "1.0.0", "data": {
+            "sourceHistoryId": history_id, "productionPath": path, "renderId": render["id"],
+            "scoreSha256": render["scoreSha256"], "field": field,
+        }}}}
+        updates.append(({"id": new_id, "scoreSha256": score_sha, "determinism": "stored-output-only"}, "id",
+                        extensions if "extensions" not in render else {}, extensions if "extensions" in render else {}))
+    return _rewrite_validated_object_array(pinned.copy_bytes(), "audioModel", "renders", updates, limit)
+
+
+def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, max_document_bytes, *, target, reissue_audio_renders=False):
+    if target == "score-subtitle":
+        if value is not None and not isinstance(value, str):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a subtitle string or null.")
+    else:
+        _string(value)
+    if value is not None and re.search(r"[\ud800-\udfff]", value):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must use Unicode scalar values.")
+    ids = dict(new_ids)
+    project = inspect_native_ostfp_draft(source, limits)
+    old_manifest = project.read_member("manifest.json").copy_bytes()
+    manifest = _record(parse_json(old_manifest, require_number_round_trip=True))
+    score_bytes = project.score.original.copy_bytes() if target != "manifest-title" else None
+    previous_subtitle = _record(_record(parse_json(score_bytes))["song"]).get("subtitle") if target == "score-subtitle" else None
+    previous = {"manifest-title": manifest["title"], "score-title": project.score.title, "score-subtitle": previous_subtitle}[target]
+    if previous == value:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
+    documents = _records(manifest["documents"])
+    evidence = [doc for doc in documents if doc["family"] == PACKAGE_EVIDENCE_FAMILY]
+    if ids.keys() != {doc["role"] for doc in evidence}:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Supply a new ID for each embedded evidence role.")
+    occupied = {doc["id"] for doc in documents}
+    for identifier in ids.values():
+        if not isinstance(identifier, str) or not identifier or identifier in occupied:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Evidence IDs must be new and unique.")
+        occupied.add(identifier)
+    limit = limits.max_expanded_bytes
+    score = project.score.original
+    updated = project.read_member("manifest.json")
+    replacements = {}
+    rebound = []
+    render_history_id = render_history_path = None
+    if target != "manifest-title":
+        field_name = "title" if target == "score-title" else "subtitle"
+        score = _rewrite_draft_score_metadata(score_bytes, field_name, value, limit)
+        sha256 = score.identify().sha256
+        updated = _replace_validated_nested_string(old_manifest, "score", "sha256", sha256, limit)
+        _record(manifest["score"])["sha256"] = sha256
+        companions = [(index, doc) for index, doc in enumerate(documents)
+                      if doc["family"] != PACKAGE_EVIDENCE_FAMILY and doc["role"] != "supplement"]
+        companions.sort(key=lambda entry: entry[1]["role"] != "productionSession")
+        production_digest = None
+        for index, doc in companions:
+            role, path = doc["role"], doc["path"]
+            before = project.read_member(path).copy_bytes()
+            document = _record(parse_json(before))
+            model = _record(document["audioModel"]) if role == "productionSession" and "audioModel" in document else {}
+            if _companion_needs_score_review(role, document, allow_audio_model=True):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Draft Score edit requires separate review for {path}.")
+            renders = _records(model.get("renders", []))
+            if renders:
+                if reissue_audio_renders is not True:
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Draft Score edit requires separate review of stored Audio Model renders in {path}.")
+                entries = _records(manifest.get("history", []))
+                history_ids = {entry["id"] for entry in entries}
+                member_keys = {zip_path_key(member) for member in project.member_paths}
+                suffix = 0
+                render_history_id, render_history_path = "score-edit", "history/score-edit.ostfp"
+                while render_history_id in history_ids or zip_path_key(render_history_path) in member_keys:
+                    suffix += 1
+                    render_history_id = f"score-edit-{suffix}"
+                    render_history_path = f"history/{render_history_id}.ostfp"
+                original_identity = project.original.identify()
+                after = _rewrite_draft_score_edit_production(before, sha256, field_name, render_history_id, path,
+                                                             original_identity.sha256, limit)
+                entry = {"id": render_history_id, "path": render_history_path, "kind": "project",
+                         "formatVersion": "2.0.0-draft.1", **original_identity.as_dict()}
+                if "history" in manifest:
+                    updated = _append_validated_root_array_member(updated.copy_bytes(), "history", entry, limit)
+                else:
+                    updated = _insert_validated_nested_string(updated.copy_bytes(), None, "packageVersion", "history", [entry], limit)
+                manifest["history"] = [*entries, entry]
+            else:
+                after = _replace_validated_nested_string(before, "score", "sha256", sha256, limit)
+            if "productionSha256" in document:
+                if production_digest is None:
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing updated Production binding.")
+                after = _replace_validated_nested_string(after.copy_bytes(), None, "productionSha256", production_digest, limit)
+            digest = after.identify().sha256
+            if role == "productionSession":
+                production_digest = digest
+            doc["sha256"] = digest
+            updated = _replace_validated_nested_string(updated.copy_bytes(), "documents", "sha256", digest, limit, index=index)
+            replacements[path] = after
+            rebound.append(path)
+    else:
+        manifest["title"] = value
+        updated = _replace_validated_nested_string(old_manifest, None, "title", value, limit)
+    reissued = []
+    for index, doc in enumerate(documents):
+        if doc["family"] != PACKAGE_EVIDENCE_FAMILY:
+            continue
+        role, path = doc["role"], doc["path"]
+        identifier = ids[role]
+        content = build_package_evidence(manifest, role, identifier)
+        member = ByteSequence.capture(json.dumps(content, separators=(",", ":")).encode(), max_document_bytes)
+        identity = member.identify()
+        updated = _replace_validated_nested_string(updated.copy_bytes(), "documents", "id", identifier, limit, index=index)
+        updated = _replace_validated_nested_string(updated.copy_bytes(), "documents", "sha256", identity.sha256, limit, index=index)
+        replacements[path] = member
+        reissued.append({"role": role, "path": path, "oldId": doc["id"], "id": identifier,
+                         "identity": identity.as_dict(), "original": project.read_member(path)})
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(path, replacements[path] if path in replacements else project.read_member(path))
+                for path in project.member_paths if path not in reserved]
+    if render_history_path is not None:
+        trailing.append((render_history_path, project.original))
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated, score, trailing, limits)
+    inspection = inspect_native_ostfp_draft(output.copy_bytes(), limits)
+    return {"original": project.original, "output": inspection.original, "reissued": tuple(reissued), "rebound": tuple(rebound),
+            "renderHistoryId": render_history_id}
+
+
+def _inspect_ostfp_members(
+    original: ByteSequence, members: dict[str, ByteSequence], score_version: str = "5.4.0",
+    *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
+    report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
+) -> OstfpInspection:
+    manifest_bytes = members["manifest.json"].copy_bytes()
+    manifest = _record(parse_json(manifest_bytes))
+    native = score_version == "6.0.0-draft.1"
+    package_version = "2.0.0-draft.1" if native else "1.4.0"
+    if manifest.get("packageFormat") != "OSTFP" or manifest.get("packageVersion") != package_version:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected OSTFP Manifest {package_version}.")
+    _closed(manifest, "Manifest", "packageFormat packageVersion projectId title score documents assets bindings",
+            "externalAssets metadata extensions history migration" if native else "externalAssets metadata extensions")
+    for field_name in ("metadata", "extensions"):
+        if field_name in manifest:
+            _record(manifest[field_name])
+    _identifier(manifest.get("projectId"))
+    _string(manifest.get("title"))
+    score_descriptor = _closed(manifest.get("score"), "Score descriptor", "path format version sha256")
+    if score_descriptor.get("format") != "OSTF" or score_descriptor.get("version") != score_version:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected a Core {score_version} Score.")
+
+    declared = {"mimetype", "manifest.json"}
+
+    def add_member(descriptor: dict[str, object]) -> tuple[str, ByteSequence, str]:
+        path = _string(descriptor.get("path"))
+        sha256 = _digest(descriptor.get("sha256"))
+        data = members.get(path)
+        if data is None or path in declared:
+            raise _invalid("Missing or duplicate member declaration.")
+        declared.add(path)
+        if data.identify().sha256 != sha256:
+            raise _invalid("Member SHA-256 mismatch.")
+        return path, data, sha256
+
+    score_path, score_data, score_sha = add_member(score_descriptor)
+    score_root = _record(parse_json(score_data.copy_bytes()))
+    score = _inspect_core_value(score_data, score_root, score_version)
+    score_document = _record(score_root.get("document", {}))
+    registries = {score_path: ("coreResource", _index_resources("coreResource", score_root.get("resources")))}
+    opaque = []
+    required_opaque = []
+    seen_roles: dict[str, str] = {}
+    dependency_documents: list[tuple[str, str, dict[str, object]]] = []
+    production_path = None
+    production_document = None
+    dsp_document = None
+    document_ids: set[str] = set()
+    production_pins = []
+
+    documents = _records(manifest.get("documents"))
+    for descriptor in documents:
+        _closed(descriptor, "Document descriptor", "id role path family version sha256", "required")
+        identifier = _identifier(descriptor.get("id"))
+        role = _string(descriptor.get("role"))
+        family = _string(descriptor.get("family"))
+        version = _string(descriptor.get("version"))
+        required = descriptor.get("required", False)
+        if identifier in document_ids or type(required) is not bool:
+            raise _invalid("Duplicate document ID or invalid required flag.")
+        document_ids.add(identifier)
+        path, data, sha256 = add_member(descriptor)
+        if native and role in ("generation", "reproducibility"):
+            if role in seen_roles or family != PACKAGE_EVIDENCE_FAMILY or version != PACKAGE_EVIDENCE_VERSION:
+                raise _invalid("Invalid draft package evidence descriptor.")
+            verify_package_evidence_member(_record(parse_json(manifest_bytes, require_number_round_trip=True)), role, identifier, data)
+            seen_roles[role] = sha256
+            continue
+        if native and role == "distributedSession":
+            from ._native_session import _inspect_bound_draft_session_snapshot
+
+            if role in seen_roles or family != "OSTF-Draft-Distributed-Session" or version != "0.1.0-draft.1":
+                raise _invalid("Invalid draft Distributed Session descriptor.")
+            _inspect_bound_draft_session_snapshot(score_data, data)
+            seen_roles[role] = sha256
+            continue
+        draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
+        if native and draft_version is None and not (
+            role == "supplement" and family == _DRAFT_AUTHORED_DSP_EXAMPLE and version == "1.0.0"
+            and not required and _is_draft_authored_dsp_example(data)
+        ):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported draft-1 companion role.")
+        profile = _ACTIVE.get(role)
+        if profile is None:
+            if (role not in ("supplement", "metadata") or family in _ACTIVE_FAMILIES
+                    or re.fullmatch(r"OSTF-Distributed-Session-0\.[2-7]", family)):
+                raise _invalid("Invalid companion role.")
+            supplement = _SUPPLEMENTS.get(family)
+            if supplement is not None:
+                family_key, version_key, versions = supplement
+                if role != "supplement" or version not in versions:
+                    raise _invalid("Invalid recognized supplement role or version.")
+                doc = _record(parse_json(data.copy_bytes()))
+                if doc.get(family_key) != family or doc.get(version_key) != version:
+                    raise _invalid("Recognized supplement discriminator disagrees with Manifest.")
+            opaque.append(path)
+            if required:
+                required_opaque.append(path)
+            continue
+
+        expected_family, baseline_version, resource_kind = profile
+        expected_version = draft_version if native else baseline_version
+        if role in seen_roles or family != expected_family or version != expected_version:
+            raise _invalid("Invalid companion family, version or role.")
+        seen_roles[role] = sha256
+        doc = _record(parse_json(data.copy_bytes()))
+        if doc.get("profile") != family:
+            raise _invalid("Companion profile disagrees with Manifest.")
+        if native:
+            _validate_draft_companion_shape(role, doc, score_root)
+        if native and _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.")
+        if role == "distributedSession":
+            plan_id = _string(doc.get("performancePlanId"))
+            if (doc.get("scoreSha256") != score_sha or doc.get("recordType") not in ("snapshot", "event")
+                    or _string(doc.get("documentId")) != score_document.get("id")
+                    or _string(doc.get("revisionId")) != score_document.get("revisionId")
+                    or sum(plan.get("id") == plan_id
+                           for plan in _records(score_root.get("performancePlans"))) != 1):
+                raise _invalid("Distributed companion Score pin or record type is invalid.")
+        else:
+            pin = _record(doc.get("score"))
+            if (doc.get("profileVersion") != version or pin.get("formatVersion") != score.version
+                    or pin.get("sha256") != score_sha
+                    or ("documentId" in pin and _string(pin["documentId"]) != score_document.get("id"))
+                    or ("revisionId" in pin and _string(pin["revisionId"]) != score_document.get("revisionId"))):
+                raise _invalid("Companion version or Score pin disagrees with actual Score.")
+            if "productionSha256" in doc:
+                production_pins.append(doc["productionSha256"])
+        if role == "productionSession":
+            production_path = path
+            production_document = doc
+        if role == "dsp":
+            dsp_document = doc
+        if role in ("expression", "dsp"):
+            dependency_documents.append((path, role, doc))
+        if resource_kind is not None:
+            values = doc.get("assets", []) if role == "productionSession" else doc.get("resources")
+            registries[path] = (resource_kind, _index_resources(resource_kind, values))
+    if any(not isinstance(pin, str) or pin != seen_roles.get("productionSession") for pin in production_pins):
+        raise _invalid("Companion Production pin disagrees with actual Production bytes.")
+
+    assets: dict[str, tuple[ByteSequence, dict[str, object]]] = {}
+    for descriptor in _records(manifest.get("assets")):
+        _closed(descriptor, "Asset descriptor", "id path purpose sha256 mediaType sizeBytes", "license copyright")
+        if any(field in descriptor and not isinstance(descriptor[field], str) for field in ("license", "copyright")):
+            raise _invalid("Asset rights notices must be strings.")
+        identifier = _identifier(descriptor.get("id"))
+        _, data, _ = add_member(descriptor)
+        size = descriptor.get("sizeBytes")
+        if (identifier in assets or type(size) is not float or size != data.byte_length
+                or _string(descriptor.get("purpose")) not in _PURPOSES
+                or len(_string(descriptor.get("mediaType"))) < 3):
+            raise _invalid("Invalid asset ID, size, purpose or media type.")
+        assets[identifier] = data, descriptor
+    history = validate_native_ostfp_history(manifest, members, tuple(declared)) if native else None
+    if len(declared) + (len(history.entries) if history is not None else 0) != len(members):
+        raise _invalid("Undeclared ZIP member.")
+    if history is not None:
+        possible_self = [entry for entry in history.entries if entry.byte_length == original.byte_length]
+        if possible_self:
+            outer = original.identify()
+            if any(entry.sha256 == outer.sha256 for entry in possible_self):
+                raise _invalid("History contains the outer ZIP identity.")
+
+    external: dict[str, None] = {}
+    for descriptor in _records(manifest.get("externalAssets", [])):
+        _closed(descriptor, "External asset descriptor", "id uri purpose onMissing authorizationRequired", "sha256")
+        if "sha256" in descriptor:
+            _digest(descriptor["sha256"])
+        identifier = _identifier(descriptor.get("id"))
+        on_missing = descriptor.get("onMissing")
+        if (identifier in external or identifier in assets or descriptor.get("authorizationRequired") is not True
+                or not _string(descriptor.get("uri")).startswith("https://") or on_missing not in ("warn", "fail")):
+            raise _invalid("Invalid external asset descriptor.")
+        _string(descriptor.get("purpose"))
+        if on_missing == "fail":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Required external asset was not supplied.")
+        external[identifier] = None
+
+    bindings: dict[tuple[str, str, str], ByteSequence] = {}
+    for binding in _records(manifest.get("bindings")):
+        _closed(binding, "Binding", "documentPath resourceId assetId resourceKind")
+        document_path = _string(binding.get("documentPath"))
+        resource_kind = _string(binding.get("resourceKind"))
+        resource_id = _identifier(binding.get("resourceId"))
+        asset = assets.get(_identifier(binding.get("assetId")))
+        registry = registries.get(document_path)
+        key = (document_path, resource_kind, resource_id)
+        if asset is None or registry is None or registry[0] != resource_kind or key in bindings:
+            raise _invalid("Missing or ambiguous Manifest binding target.")
+        resource = registry[1].get(resource_id)
+        data, descriptor = asset
+        if resource is None or not _matches_asset_declaration(resource, descriptor, data.byte_length):
+            raise _invalid("Binding resource disagrees with the packaged asset.")
+        bindings[key] = data
+    if native:
+        for identifier in inspect_interchange(score_root):
+            if (score_path, "coreResource", identifier) not in bindings:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Preserved Interchange resource is not packaged: {identifier}.")
+    if (native or report_audio_diagnostic is not None) and production_document is not None and "audioModel" in production_document and production_path is not None:
+        try:
+            _inspect_draft_audio_model(production_document, registries[production_path][1],
+                                       lambda key: bindings.get((production_path, "productionAsset", key)), score_root, score_sha,
+                                       production_path, report_audio_diagnostic, report_audio_deferred, baseline=not native)
+        except _DraftAudioModelError:
+            raise
+        except SdkError as error:
+            raise _DraftAudioModelError(error.diagnostic.code, str(error), production_path, "/audioModel") from error
+
+    dsp_graph_ids: dict[str, None] = {}
+    resource_use_inspections = []
+    for path, role, document in dependency_documents:
+        for pointer, identifier, kind, expected, graph_id, metadata in _resource_uses(role, document, dsp_graph_ids):
+            production = kind == "productionAsset"
+            target = production_path if production else path
+            descriptor = registries[target][1].get(identifier) if target is not None else None
+            status: Literal["bound", "unbound", "undeclared", "wrong-kind", "missing-production", "missing-production-pin"]
+            if target is None:
+                status = "missing-production"
+            elif descriptor is None:
+                status = "undeclared"
+            elif descriptor.get("purpose" if production else "kind") != expected:
+                status = "wrong-kind"
+            elif production and "productionSha256" not in document:
+                status = "missing-production-pin"
+            else:
+                status = "bound" if (target, kind, identifier) in bindings else "unbound"
+            issues = ()
+            if descriptor is not None and descriptor.get("purpose" if production else "kind") == expected:
+                issues = _inspect_use_metadata(metadata, descriptor)
+            resource_use_inspections.append(
+                OstfpResourceUseInspection(graph_id, issues, path, pointer, target, kind, identifier, status)
+            )
+
+    unbound_resources = tuple(
+        UnboundOstfpResource(document_path, kind, resource_id)
+        for document_path, (kind, resources) in registries.items()
+        for resource_id in resources
+        if (document_path, kind, resource_id) not in bindings
+    )
+    if native and production_document is not None and _has_unbound_draft_graphs(
+        production_document, set(dsp_graph_ids), dsp_document is not None and "productionSha256" in dsp_document,
+    ):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Draft Production device requires a bound Portable DSP graph.")
+    if native:
+        inspect_draft_entity_refs(score_root, production_document, packaged=True)
+    routing_index = _index_production_routing(production_document) if production_document is not None else None
+    production_routing = _inspect_production_routing(routing_index) if routing_index is not None else None
+    playback = None
+    stored_renderers = None
+    if production_document is not None and routing_index is not None and production_path is not None:
+        path = production_path
+        resources = registries[path][1]
+
+        def is_bound(asset_id: str) -> bool:
+            return (path, "productionAsset", asset_id) in bindings
+
+        playback = _inspect_playback(production_document, routing_index.channels, resources, is_bound, path)
+        stored_renderers = _inspect_stored_renderers(routing_index, dsp_document, playback, resources, is_bound)
+    if native and dsp_document is not None and not _has_supported_draft_renders(dsp_document, stored_renderers):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Draft retained-render association requires separate review.")
+    def inspect_visit(plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection:
+        if production_document is None or playback is None or production_path is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Visit inspection requires Production.")
+        plan, visit = _finite_visit(score_root, plan_id, visit_id)
+        return _inspect_audio_visit(score_root, production_document, playback, plan, visit, max_checks, registries[production_path][1])
+
+    def inspect_live(group_id: str, manual: object, index: object, draw: object) -> OstfpLiveAudioInspection:
+        if production_document is None or playback is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Live Audio Comp inspection requires Production.")
+        return _resolve_live_audio_comp(production_document, playback, group_id, manual, index, draw)
+
+    def inspect_automation(source_tick: int) -> tuple[OstfpAutomationValue, ...]:
+        if production_document is None or routing_index is None or playback is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Automation inspection requires Production.")
+        return _evaluate_production_automation(production_document, routing_index, playback, source_tick)
+
+    def inspect_playback_at(source_tick: int) -> OstfpPlaybackAtInspection:
+        if (production_document is None or playback is None or stored_renderers is None
+                or routing_index is None or production_routing is None or production_path is None):
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Playback inspection requires Production.")
+        at = _resolve_playback_at(source_tick, production_document, routing_index, production_routing, playback, stored_renderers,
+                                  dsp_document, resource_use_inspections, registries[production_path][1],
+                                  lambda asset_id: (production_path, "productionAsset", asset_id) in bindings)
+        if native:
+            _validate_audio_model_playback_point(production_document, at)
+        return at
+
+    def inspect_visit_playback(plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection:
+        if (production_document is None or playback is None or stored_renderers is None
+                or routing_index is None or production_routing is None or production_path is None):
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Visit playback inspection requires Production.")
+        if type(visit_tick) is not int:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Visit-relative Tick.")
+        assets = registries[production_path][1]
+        plan, visit_record = _finite_visit(score_root, plan_id, visit_id)
+        visit = _inspect_audio_visit(score_root, production_document, playback, plan, visit_record,
+                                    max_checks, assets, visit_tick)
+        segment_index, source_tick = _visit_point_at(visit.segments, visit_tick)
+        at = _resolve_playback_at(source_tick, production_document, routing_index, production_routing,
+                                  playback, stored_renderers, dsp_document, resource_use_inspections, assets,
+                                  lambda asset_id: (production_path, "productionAsset", asset_id) in bindings,
+                                  {slice_.region_id for slice_ in visit.slices})
+        if native:
+            _validate_audio_model_playback_point(production_document, at)
+        score_tracks = _inspect_visit_score_tracks(score_root, plan, visit_record, routing_index, at)
+        fixed_events = _inspect_fixed_visit_events(score_root, score_tracks, visit.segments, segment_index, source_tick, max_checks, plan_id, visit_id)
+        return OstfpVisitPlaybackInspection(fixed_events, score_tracks, visit_tick, segment_index, visit, at)
+
+    def validate_visit_audio_model(plan_id, visit_id, max_checks, max_intervals):
+        if type(max_intervals) is not int or not 1 <= max_intervals <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Visit interval limit.")
+        if not native or production_document is None or "audioModel" not in production_document:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Audio Model validation requires draft Production.")
+        visit = inspect_visit(plan_id, visit_id, max_checks)
+        model = _record(production_document.get("audioModel"))
+        participants = {key for render in _records(model.get("renders", []))
+                        for field in ("coveredAudioRegionIds", "outputAudioRegionIds")
+                        for key in render[field]}
+        mute_points = {_record(lane["target"])["audioRegionId"]: _records(lane["points"])
+                       for lane in _audio_region_mute_lanes(production_document)}
+        boundaries = set()
+        boundary_checks = 0
+
+        def add_boundary(tick):
+            boundaries.add(tick)
+            if len(boundaries) > max_intervals:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Visit interval limit exceeded.")
+
+        for segment in visit.segments:
+            add_boundary(segment.visit_start_tick)
+        for region in _records(production_document.get("audioRegions", [])):
+            if region["id"] not in participants:
+                continue
+            start, end = _visit_tick_range(region["startTick"], region["durationTicks"])
+            for segment in visit.segments:
+                boundary_checks += 1
+                if boundary_checks > max_checks:
+                    raise SdkError("SDK.RESOURCE_LIMIT", "Visit boundary work limit exceeded.")
+                for tick in (start, end):
+                    if segment.source_start_tick < tick < segment.source_end_tick:
+                        add_boundary(segment.visit_start_tick + tick - segment.source_start_tick)
+                for point in mute_points.get(region["id"], []):
+                    boundary_checks += 1
+                    if boundary_checks > max_checks:
+                        raise SdkError("SDK.RESOURCE_LIMIT", "Visit boundary work limit exceeded.")
+                    tick = point.get("atTick")
+                    if not _integer_in(tick, 0, MAX_SAFE_INTEGER):
+                        raise _invalid("Invalid Region mute automation Tick.")
+                    if start < tick < end and segment.source_start_tick < tick < segment.source_end_tick:
+                        add_boundary(segment.visit_start_tick + int(tick) - segment.source_start_tick)
+        visit_end_tick = visit.segments[-1].visit_end_tick
+        ticks = sorted(boundaries)
+        for start_tick, end_tick in zip(ticks, [*ticks[1:], visit_end_tick]):
+            try:
+                inspect_visit_playback(plan_id, visit_id, start_tick, max_checks)
+            except AudioModelPlaybackError as error:
+                raise AudioModelPlaybackError(error.reason, error.render_id, error.edit_plan_id, error.source_tick,
+                                              (plan_id, visit_id, start_tick, end_tick)) from error
+        return len(boundaries), visit_end_tick
+
+    def inspect_audio_visit_overrides(max_checks: int, include_saved_selection: bool) -> tuple[OstfpAudioSelectionDiagnostic, ...]:
+        if type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Invalid Audio Visit override check limit.")
+        if production_document is None or production_path is None:
+            return ()
+        document_path = production_path
+        diagnostics: list[OstfpAudioSelectionDiagnostic] = []
+        ranges: dict[tuple[str, str], list[tuple[int, int]]] = {}
+        checks = 0
+
+        def spend() -> None:
+            nonlocal checks
+            if checks >= max_checks:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Audio Visit override validation limit exceeded.")
+            checks += 1
+
+        check_anchor = _take_group_anchor_check(score_root, spend)
+        for i, group in enumerate(_records(production_document.get("audioTakeGroups", []))):
+            spend()
+            entries = _records(group.get("visitSelections", []))
+            if not entries and not include_saved_selection:
+                continue
+            comp_ids = set()
+            for comp in _records(group.get("comps")):
+                spend()
+                comp_ids.add(_string(comp.get("id")))
+            if include_saved_selection:
+                def selection_audit(code: TakeSelectionDiagnosticCode | TakeGroupReferenceCode, pointer: str) -> None:
+                    diagnostics.append(OstfpAudioSelectionDiagnostic(
+                        code, document_path, f"/audioTakeGroups/{i}{pointer}", _string(group.get("id"))))
+
+                check_anchor(group, None, selection_audit)
+                _index_takes(group, spend, selection_audit)
+                _inspect_saved_take_selection(group, comp_ids.__contains__, spend, selection_audit)
+            if not entries:
+                continue
+            bounds = _visit_tick_range(group.get("startTick"), group.get("durationTicks"))
+
+            def audit(code: VisitOverrideCode, index: int, field: str, subject_id: str) -> None:
+                diagnostics.append(OstfpAudioSelectionDiagnostic(
+                    code, document_path, f"/audioTakeGroups/{i}/visitSelections/{index}{field}", subject_id))
+
+            _saved_visit_comp_overrides(score_root, group, bounds, ranges, spend, audit, comp_ids)
+        if include_saved_selection:
+            groups = _records(production_document.get("audioTakeGroups", []))
+            regions = _records(production_document.get("audioRegions", []))
+
+            def interval_audit(code: TakeIntervalCode, pointer: str) -> None:
+                _, key, index, *_ = pointer.split("/")
+                subject = (regions if key == "audioRegions" else groups)[int(index)]
+                diagnostics.append(OstfpAudioSelectionDiagnostic(code, document_path, pointer, _string(subject.get("id"))))
+
+            _audit_take_intervals(production_document, True, spend, interval_audit)
+            region_index: dict[str, dict[str, object]] = {}
+            region_positions: dict[str, int] = {}
+            for i, region in enumerate(regions):
+                spend()
+                identifier = _string(region.get("id"))
+                region_index[identifier] = region
+                region_positions[identifier] = i
+            assets = registries[document_path][1]
+            managed: set[str] = set()
+            if playback is not None:
+                for row in playback.regions:
+                    spend()
+                    if row.selection not in ("ordinary", "muted"):
+                        managed.add(row.id)
+            asset_indices: dict[str, int] = {}
+            for i, asset in enumerate(_records(production_document.get("assets", []))):
+                spend()
+                asset_indices[_string(asset.get("id"))] = i
+            seen_pointers: set[str] = set()
+            for i, region in enumerate(regions):
+                spend()
+                identifier = _string(region.get("id"))
+                duration = region.get("durationTicks")
+                if identifier not in managed or not isinstance(duration, float) or not _integer_in(duration, 1, MAX_SAFE_INTEGER):
+                    continue
+                issue = _audio_member_issue(region, assets, int(duration))
+                if issue is None:
+                    continue
+                code, field, asset_id = issue
+                asset_index = asset_indices.get(asset_id) if asset_id is not None else None
+                pointer = f"/audioRegions/{i}/{field}" if asset_index is None else f"/assets/{asset_index}/frameCount"
+                if pointer in seen_pointers:
+                    continue
+                seen_pointers.add(pointer)
+                diagnostics.append(OstfpAudioSelectionDiagnostic(code, document_path, pointer, asset_id or identifier))
+            for i, group in enumerate(groups):
+                spend()
+                takes = _index_takes(group, spend, lambda code, pointer: None)
+                for j, comp in enumerate(_records(group.get("comps"))):
+                    try:
+                        spend()
+                        bounds = _visit_tick_range(group.get("startTick"), group.get("durationTicks"))
+                        crop_checks: list[OstfpAudioCropCheck] = []
+                        _validate_audio_comp_maps(
+                            {**group, "comps": [comp]}, bounds, takes, region_index, assets, spend, score_root, crop_checks)
+                        for crop_check in crop_checks:
+                            subject_id = crop_check.output_region_id
+                            pointer = f"/audioRegions/{region_positions[subject_id]}"
+
+                            def report(code: _AudioCropDiagnosticCode, field: str = "") -> None:
+                                diagnostics.append(OstfpAudioSelectionDiagnostic(
+                                    code, document_path, pointer + field, subject_id, crop_check))
+
+                            if crop_check.status == "differs":
+                                report("crop-phase-differs")
+                            if crop_check.gain_status == "differs":
+                                report("crop-gain-differs", "/gainDb")
+                            if crop_check.fade_status == "differs":
+                                report("crop-fade-differs")
+                            if crop_check.fade_status == "unrepresentable":
+                                report("crop-fade-unrepresentable")
+                    except _AudioMemberMetadataError:
+                        continue
+                    except _AudioTransitionError as error:
+                        diagnostics.append(OstfpAudioSelectionDiagnostic(
+                            error.code, document_path, f"/audioTakeGroups/{i}/comps/{j}{error.pointer}",
+                            _string(comp.get("id"))))
+                    except SdkError as error:
+                        if error.diagnostic.code != "SDK.INVALID_STRUCTURE":
+                            raise
+                        diagnostics.append(OstfpAudioSelectionDiagnostic(
+                            "audio-comp-prerequisite", document_path, f"/audioTakeGroups/{i}/comps/{j}",
+                            _string(comp.get("id"))))
+        return tuple(diagnostics)
+
+    return OstfpInspection(
+        stored_renderers,
+        playback,
+        production_routing,
+        _inspect_portable_devices(routing_index, dsp_document, resource_use_inspections),
+        original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
+        tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
+        inspect_audio_visit_overrides, validate_visit_audio_model, history=history,
+    )
+
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpAudioTakeGroupValidation:
+    production_present: bool
+    diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]
+    scope: Literal["ostfp-audio-take-group-selection"] = field(default="ostfp-audio-take-group-selection", init=False)
+
+
+@dataclass(frozen=True, slots=True)
+class MigrationProfileDeclaration:
+    role: str
+    path: str
+    family: str
+    version: str
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class MigrationAssetDeclaration:
+    id: str
+    path: str
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class MigrationBlocker:
+    code: str
+    path: str | None = None
+    id: str | None = None
+    pointer: str | None = None
+    diagnostic: Diagnostic | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpMigrationSource:
+    original: ByteSequence
+    archive_identity: ArtifactIdentity
+    package_version: str
+    score_version: str
+    member_paths: tuple[str, ...]
+    profiles: tuple[MigrationProfileDeclaration, ...]
+    assets: tuple[MigrationAssetDeclaration, ...]
+    inventory_status: str
+    package_diagnostic: Diagnostic | None
+    inspection: OstfpInspection | None
+    blockers: tuple[MigrationBlocker, ...]
+    special_track_diagnostic: Diagnostic | None = None
+
+
+def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationSource:
+    """Inspect migration input without changing any original package bytes or version."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    members = read_zip(original, limits)
+    manifest = _record(parse_json(members["manifest.json"].copy_bytes()))
+    score = _record(manifest.get("score"))
+    package_version, score_version = _string(manifest.get("packageVersion")), _string(score.get("version"))
+    if manifest.get("packageFormat") != "OSTFP" or score.get("format") != "OSTF":
+        raise SdkError("SDK.INVALID_MANIFEST", "Expected an OSTFP manifest and OSTF Score declaration.")
+    profiles = [MigrationProfileDeclaration("score", _string(score.get("path")), "OSTF", score_version, _digest(score.get("sha256")))]
+    profiles.extend(MigrationProfileDeclaration(
+        _string(entry.get("role")), _string(entry.get("path")), _string(entry.get("family")),
+        _string(entry.get("version")), _digest(entry.get("sha256")),
+    ) for entry in _records(manifest.get("documents")))
+    assets = tuple(MigrationAssetDeclaration(
+        _identifier(entry.get("id")), _string(entry.get("path")), _digest(entry.get("sha256")),
+    ) for entry in _records(manifest.get("assets")))
+    inspection = None
+    diagnostic = None
+    if (package_version, score_version) == ("1.4.0", "5.4.0"):
+        try:
+            inspection = _inspect_ostfp_members(original, members)
+        except SdkError as error:
+            if error.diagnostic.code not in ("SDK.UNRESOLVED_RESOURCE", "SDK.UNSUPPORTED_FORMAT"):
+                raise
+            diagnostic = error.diagnostic
+    else:
+        diagnostic = Diagnostic("SDK.UNSUPPORTED_FORMAT", "Only the Manifest 1.4.0 and Score 5.4.0 combination is verified.")
+    blockers = [MigrationBlocker("package-inspection-incomplete")] if diagnostic is not None else []
+    special_track_diagnostic = None
+    if inspection is not None:
+        try:
+            _inspect_core_special_track_references(_record(parse_json(inspection.score.original.copy_bytes())))
+        except SdkError as error:
+            special_track_diagnostic = error.diagnostic
+            blockers.append(MigrationBlocker("special-track-references-unverified", path=inspection.score_path,
+                                             pointer="/specialTracks", diagnostic=special_track_diagnostic))
+        blockers.extend(MigrationBlocker("required-opaque-document", path=path) for path in inspection.required_opaque_document_paths)
+        blockers.extend(MigrationBlocker("unresolved-external-asset", id=key) for key in inspection.unresolved_external_asset_ids)
+        blockers.extend(MigrationBlocker("unresolved-resource-use", use.document_path, use.resource_id, use.source_pointer)
+                        for use in inspection.resource_uses if use.status != "bound")
+    blockers.append(MigrationBlocker("target-format-not-finalized"))
+    return OstfpMigrationSource(
+        original, original.identify(), package_version, score_version, tuple(members), tuple(profiles), assets,
+        "declared-only" if inspection is None else "manifest-member-bindings", diagnostic, inspection, tuple(blockers),
+        special_track_diagnostic,
+    )
+
+
+def validate_ostfp_audio_take_groups(
+    source: bytes | bytearray, limits: OstfpLimits, max_checks: int = 100000,
+) -> OstfpAudioTakeGroupValidation:
+    """Report saved Production Audio Take Group selection diagnostics for an OSTFP package."""
+    inspection = inspect_ostfp(source, limits)
+    playback = inspection.playback
+    saved = () if playback is None else playback.selection_diagnostics
+    return OstfpAudioTakeGroupValidation(
+        playback is not None, saved + inspection.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True))
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpScoreTitleImpact:
+    document_path: str
+    pointer: str
+    target_path: str
+    kind: Literal["score-digest", "companion-digest", "production-digest"]
+    current_sha256: str
+    resulting_sha256: str | None = None
+
+
+_ScoreEdit = TypeVar("_ScoreEdit", CoreTitleEditPreview, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview)
+
+
+@dataclass(frozen=True, slots=True)
+class _OstfpScoreEditPreview(Generic[_ScoreEdit]):
+    package_identity: ArtifactIdentity
+    score_path: str
+    score_edit: _ScoreEdit
+    affected_bindings: tuple[OstfpScoreTitleImpact, ...]
+    review_paths: tuple[str, ...]
+    stored_zip32_byte_length: int | None = None
+    stored_zip32_exceeds_limits: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpScoreTitleEditPreview(_OstfpScoreEditPreview[CoreTitleEditPreview]):
+    """Preview for a Score title replacement."""
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpScoreSubtitleEditPreview(_OstfpScoreEditPreview[CoreSubtitleEditPreview]):
+    """Preview for a Score subtitle replacement."""
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpScoreSubtitlePresenceEditPreview(_OstfpScoreEditPreview[CoreSubtitlePresenceEditPreview]):
+    """Preview for adding or removing the Score subtitle."""
+
+
+def _is_draft_authored_dsp_example(data: ByteSequence) -> bool:
+    document = _record(parse_json(data.copy_bytes()))
+    return (document.get("format") == _DRAFT_AUTHORED_DSP_EXAMPLE and document.get("version") == "1.0.0"
+            and document.get("authorship") == "authored-fixture" and document.get("executed") is False
+            and document.get("verificationPerformed") is False)
+
+
+def _companion_needs_draft_migration_review(
+    role: str, path: str, project: OstfpInspection, graph_ids: set[str], dsp_pinned: bool, reissue_audio_renders: bool = False,
+    allowed_render_extension: str | None = None,
+) -> bool:
+    document = _record(parse_json(project.read_member(path).copy_bytes()))
+    if _companion_needs_score_review(role, document, draft_migration=True, allow_audio_model=True):
+        return True
+    if role == "productionSession" and "audioModel" in document:
+        def bound_bytes(identifier):
+            try:
+                return project.resolve_resource(path, "productionAsset", identifier)
+            except SdkError as error:
+                if error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE":
+                    return None
+                raise
+
+        try:
+            audio = _record(document["audioModel"])
+            renders = _records(audio.get("renders", []))
+            if renders:
+                if not reissue_audio_renders:
+                    return True
+                ready = {_identifier(plan.get("id")) for plan in _records(audio.get("editPlans", [])) if plan.get("state") == "ready"}
+                if any(_identifier(render.get("editPlanId")) not in ready or
+                       ("extensions" in render and (allowed_render_extension is None or
+                        any(key != allowed_render_extension for key in _record(render["extensions"])))) for render in renders):
+                    return True
+            assets = {_identifier(asset.get("id")): asset for asset in _records(document.get("assets", []))}
+            _inspect_draft_audio_model(document, assets, bound_bytes, _record(parse_json(project.score.original.copy_bytes())),
+                                       _digest(_record(document.get("score")).get("sha256")), path)
+        except SdkError:
+            return True
+    return ((role == "productionSession" and _has_unbound_draft_graphs(document, graph_ids, dsp_pinned))
+            or (role == "dsp" and not _has_supported_draft_renders(document, project.stored_renderers)))
+
+
+def _has_supported_draft_renders(document: dict[str, object], stored: OstfpStoredRenderersInspection | None) -> bool:
+    renders = _records(document.get("renderAlternatives", []))
+    return not renders or (stored is not None and len(stored.alternatives) == len(renders)
+                           and all(item.get("relationship") == "unassessed" and item.get("basis") == "authored-fixture"
+                                   for item in renders)
+                           and all(item.asset_status == "bound" and not item.issues for item in stored.alternatives))
+
+
+def _has_unbound_draft_graphs(document: dict[str, object], graph_ids: set[str], dsp_pinned: bool) -> bool:
+    return any("portableDspGraphId" in device and (not dsp_pinned or _string(device["portableDspGraphId"]) not in graph_ids)
+               for device in _records(document.get("devices", [])))
+
+
+def _companion_needs_score_review(role: str, document: dict[str, object], *, draft_migration: bool = False,
+                                  allow_audio_model: bool = False) -> bool:
+    if role == "productionSession":
+        return (not allow_audio_model and "audioModel" in document) or bool(_records(document.get("hostExtensions", [])))
+    if role == "expression":
+        if "extensions" in document:
+            return True
+        reports = _records(document.get("reports", []))
+        return bool(reports) and (not draft_migration or not _supports_authored_expression_reports(document, reports))
+    if role == "dsp":
+        return ("extensions" in document or (not draft_migration and bool(_records(document.get("renderAlternatives", []))))
+                or any("extensions" in graph for graph in _records(document.get("graphs"))))
+    return True
+
+
+def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha, production_path, report=None, report_deferred=None, *, baseline=False):
+    def fail(pointer, message, code="SDK.INVALID_MANIFEST"):
+        raise _DraftAudioModelError(code, message, production_path, pointer)
+
+    def subset(pointer, message):
+        fail(pointer, message, "SDK.UNSUPPORTED_FORMAT" if baseline else "SDK.INVALID_MANIFEST")
+
+    @contextmanager
+    def audit(pointer, invalidate=None):
+        try:
+            yield
+        except _BlockedAudioModelDependency as error:
+            if invalidate is not None:
+                invalidate(error.failure, True)
+        except SdkError as error:
+            located = error if isinstance(error, _DraftAudioModelError) else _DraftAudioModelError(
+                error.diagnostic.code, str(error), production_path, pointer)
+            if report is None:
+                if located is error:
+                    raise
+                raise located from error
+            if invalidate is not None:
+                invalidate(located, False)
+            report(located)
+
+    def require_dependency(invalid, identifier):
+        if isinstance(identifier, str) and identifier in invalid:
+            raise _BlockedAudioModelDependency(invalid[identifier])
+
+    def remember(invalid, identifier):
+        def invalidate(failure, blocked):
+            invalid.setdefault(identifier, failure)
+        return invalidate
+
+    def check_lineage(lineage, failures, pointer, message, render_only_failures=None):
+        children = {}
+        for identifier, parents in lineage.items():
+            for parent in parents:
+                children.setdefault(parent, []).append(identifier)
+        def propagate(rejected):
+            unavailable = list(rejected)
+            for identifier in unavailable:
+                for child in children.get(identifier, []):
+                    if child not in rejected:
+                        rejected[child] = rejected[identifier]
+                        unavailable.append(child)
+
+        propagate(failures)
+        if render_only_failures is not None:
+            propagate(render_only_failures)
+        pending = {identifier: parents for identifier, parents in lineage.items() if identifier not in failures}
+        sorter = TopologicalSorter(pending)
+        try:
+            sorter.prepare()
+        except CycleError as error:
+            failure = _DraftAudioModelError("SDK.INVALID_MANIFEST", message, production_path, pointer)
+            if report is None:
+                raise failure from error
+            report(failure)
+            unresolved = set(pending)
+            while sorter.is_active():
+                ready = sorter.get_ready()
+                sorter.done(*ready)
+                unresolved.difference_update(ready)
+            for identifier in unresolved:
+                failures[identifier] = failure
+
+    def predecessor_ids(value, entries, pointer, minimum):
+        if (not isinstance(value, list) or len(value) < minimum
+                or any(not isinstance(item, str) for item in value) or len(set(value)) != len(value)):
+            fail(pointer, "Invalid Audio Model supersession list.")
+        result = []
+        for i, item in enumerate(value):
+            identifier = _identifier(item)
+            if identifier not in entries:
+                fail(f"{pointer}/{i}", "Missing Audio Model supersession predecessor.", "SDK.UNRESOLVED_RESOURCE")
+            result.append(identifier)
+        return result
+
+    def is_bound(identifier):
+        return bound_bytes(identifier) is not None
+
+    model = _closed(production["audioModel"], "Draft Audio Model", "id profileVersion sources",
+                    "analyses hypotheses objects representations decompositions editPlans renders processors requirements extensions")
+    _identifier(model.get("id"))
+    if model["profileVersion"] != "1.0.0":
+        fail("/audioModel/profileVersion", "Unsupported Audio Model profile.", "SDK.UNSUPPORTED_FORMAT")
+    sources = {}
+    invalid_sources = {}
+    source_positions = {}
+    lineage = {}
+    source_rows = _records(model["sources"])
+    if not source_rows:
+        raise _invalid("Draft Audio Model requires a source.")
+    for source_index, source in enumerate(source_rows):
+        pointer = f"/audioModel/sources/{source_index}"
+        identifier = _identifier(source.get("id"))
+        if identifier in source_positions:
+            fail(pointer + "/id", "Duplicate Audio Model source ID.")
+        source_positions[identifier] = source_index
+        with audit(pointer, remember(invalid_sources, identifier)):
+            _closed(source, "Audio Model source", "id assetId assetSha256 role decoding", "decoder originalAssetId channelLabels derivedFromSourceIds extensions")
+            asset_id = _identifier(source["assetId"])
+            asset = assets.get(asset_id)
+            if asset is None or asset.get("purpose") != "audioSource" or not is_bound(asset_id):
+                fail(pointer + "/assetId", f"Unbound Audio Model source: {identifier}.", "SDK.UNRESOLVED_RESOURCE")
+            if _digest(source["assetSha256"]) != asset.get("sha256"):
+                fail(pointer + "/assetSha256", f"Audio Model source digest mismatch: {identifier}.", "SDK.STALE_ARTIFACT")
+            if (not _integer_in(asset.get("frameCount"), 1, MAX_SAFE_INTEGER)
+                    or not _integer_in(asset.get("audioChannels"), 1, 2) or not _integer_in(asset.get("sampleRateHz"), 1, 768000)
+                    or source["role"] not in ("original", "analysis-proxy", "separated", "residual", "rendered", "generated")
+                    or source["decoding"] not in ("pcm-container", "specified-decoder")):
+                raise _invalid("Invalid Audio Model source.")
+            if source["decoding"] == "specified-decoder":
+                decoder = _record(source.get("decoder"))
+                if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]+", _string(decoder.get("id"))) is None:
+                    raise _invalid("Invalid Audio Model decoder identity.")
+                _string(decoder.get("version"))
+            if "originalAssetId" in source and not is_bound(_identifier(source["originalAssetId"])):
+                fail(pointer + "/originalAssetId", "Unbound Audio Model original asset.", "SDK.UNRESOLVED_RESOURCE")
+            if "channelLabels" in source:
+                labels = source["channelLabels"]
+                if not isinstance(labels, list) or len(labels) != asset["audioChannels"] or any(not isinstance(label, str) or not label for label in labels):
+                    raise _invalid("Audio Model channel labels disagree with source channels.")
+            parents = source.get("derivedFromSourceIds", [])
+            if not isinstance(parents, list) or ("derivedFromSourceIds" in source and not parents):
+                raise _invalid("Invalid Audio Model source lineage.")
+            parent_ids = tuple(_identifier(parent) for parent in parents)
+            if len(set(parent_ids)) != len(parent_ids):
+                raise _invalid("Invalid Audio Model source lineage.")
+            lineage[identifier] = parent_ids
+            sources[identifier] = (int(asset["frameCount"]), int(asset["audioChannels"]))
+    for identifier, parents in lineage.items():
+        for parent_index, parent in enumerate(parents):
+            if parent not in source_positions and identifier not in invalid_sources:
+                pointer = f"/audioModel/sources/{source_positions[identifier]}/derivedFromSourceIds/{parent_index}"
+                with audit(pointer, remember(invalid_sources, identifier)):
+                    fail(pointer, "Missing Audio Model source parent.")
+    check_lineage(lineage, invalid_sources, "/audioModel/sources", "Cyclic Audio Model source lineage.")
+    for identifier in invalid_sources:
+        sources.pop(identifier, None)
+
+    def inspect_range(value, pointer="/audioModel"):
+        row = _closed(value, "Audio Model range", "sourceId startFrame frameCount", "channels extensions")
+        require_dependency(invalid_sources, row["sourceId"])
+        source = sources.get(_identifier(row["sourceId"]))
+        if source is None:
+            fail(pointer + "/sourceId", "Missing Audio Model range source.", "SDK.UNRESOLVED_RESOURCE")
+        frames, channels = source
+        if not _integer_in(row["startFrame"], 0, frames - 1):
+            fail(pointer + "/startFrame", "Audio Model range exceeds its source.")
+        if not _integer_in(row["frameCount"], 1, frames - int(row["startFrame"])):
+            fail(pointer + "/frameCount", "Audio Model range exceeds its source.")
+        if "channels" in row:
+            selected = row["channels"]
+            if (not isinstance(selected, list) or not selected or any(not _integer_in(channel, 0, channels - 1) for channel in selected)
+                    or len(set(selected)) != len(selected)):
+                fail(pointer + "/channels", "Audio Model range exceeds its source.")
+        return row
+
+    def index(value, name):
+        result = {}
+        for row in _records(value):
+            identifier = _identifier(row.get("id"))
+            if identifier in result:
+                raise _invalid(f"Duplicate Audio Model {name} ID.")
+            result[identifier] = row
+        return result
+
+    def references(value, entries, name, minimum=0):
+        if not isinstance(value, list) or len(value) < minimum:
+            raise _invalid(f"Invalid Audio Model {name} list.")
+        identifiers = tuple(_identifier(item) for item in value)
+        if len(set(identifiers)) != len(identifiers):
+            raise _invalid(f"Invalid Audio Model {name} list.")
+        for identifier in identifiers:
+            if identifier not in entries:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Missing Audio Model {name}: {identifier}.")
+        return identifiers
+
+    analyses = index(model.get("analyses", []), "analysis")
+    hypotheses = index(model.get("hypotheses", []), "hypothesis")
+    def check_engine(value):
+        engine = _closed(value, "Audio Model engine", "id version",
+                         "modelId modelVersion modelSha256 configurationSha256 configurationAssetId seed extensions")
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]+", _string(engine["id"])) is None:
+            raise _invalid("Invalid Audio Model engine ID.")
+        _string(engine["version"])
+        for key in ("modelId", "modelVersion"):
+            if key in engine:
+                _string(engine[key])
+        if "modelSha256" in engine:
+            _digest(engine["modelSha256"])
+        if "seed" in engine and not _integer_in(engine["seed"], 0, MAX_SAFE_INTEGER):
+            raise _invalid("Invalid Audio Model engine seed.")
+        configuration_sha = _digest(engine["configurationSha256"]) if "configurationSha256" in engine else None
+        if "configurationAssetId" not in engine:
+            return None
+        identifier = _identifier(engine["configurationAssetId"])
+        if not is_bound(identifier):
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unbound Audio Model engine configuration.")
+        if configuration_sha is not None and configuration_sha != assets[identifier].get("sha256"):
+            raise SdkError("SDK.STALE_ARTIFACT", "Audio Model engine configuration digest mismatch.")
+        return identifier
+
+    def check_feature(value):
+        feature = _string(value)
+        if not any(separator in feature for separator in ".:/"):
+            raise _invalid("Audio Model feature requires a namespace.")
+        return feature
+
+    actions = ("read", "preserve", "edit", "render", "export")
+    domains = ("monophonic", "single-instrument-polyphonic", "multi-instrument-mixture", "unpitched")
+    readable = {"audio.sources", "audio.analysis", "audio.objects", "audio.curves", "audio.stftMask", "audio.decomposition",
+                "audio.pitch", "audio.gain", "audio.formant", "audio.warp", "audio.replace", "audio.reverse"}
+
+    def enum_list(value, allowed):
+        if (not isinstance(value, list) or not value or any(item not in allowed for item in value)
+                or len(set(value)) != len(value)):
+            raise _invalid("Invalid Audio Model capability enumeration.")
+        return value
+
+    def inspect_requirements(value):
+        for requirement in _records(value):
+            _closed(requirement, "Audio Model capability requirement", "feature version actions onUnsupported")
+            feature, version = check_feature(requirement["feature"]), _string(requirement["version"])
+            required_actions = enum_list(requirement["actions"], actions)
+            policy = requirement["onUnsupported"]
+            if policy not in ("reject", "preserve", "renderedFallback"):
+                raise _invalid("Invalid Audio Model capability policy.")
+            if "read" in required_actions and (version != "1.0.0" or feature not in readable) and policy != "preserve":
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Unsupported Audio Model read capability: {feature} @ {version}.")
+
+    inspect_requirements(model.get("requirements", []))
+    for processor in _records(model.get("processors", [])):
+        _closed(processor, "Audio Model processor", "engine features", "extensions")
+        check_engine(processor["engine"])
+        features = _records(processor["features"])
+        if not features:
+            raise _invalid("Audio Model processor has no features.")
+        for feature in features:
+            _closed(feature, "Audio Model processor feature", "feature version actions materialDomains", "extensions")
+            check_feature(feature["feature"])
+            _string(feature["version"])
+            enum_list(feature["actions"], actions)
+            enum_list(feature["materialDomains"], domains)
+
+    def proxy_rational(value, minimum, pointer):
+        row = _closed(value, "Audio Model proxy rational", "numerator denominator", "")
+        numerator, denominator = row["numerator"], row["denominator"]
+        if not _integer_in(numerator, minimum, MAX_SAFE_INTEGER) or not _integer_in(denominator, 1, MAX_SAFE_INTEGER):
+            fail(pointer, "Invalid Audio Model proxy rational.")
+        reduced = Fraction(int(numerator), int(denominator))
+        if reduced.denominator != denominator:
+            fail(pointer, "Unreduced Audio Model proxy rational.")
+        return reduced
+
+    source_rows_by_id = index(model["sources"], "source")
+
+    def sample_rate(source_id):
+        return assets[source_rows_by_id[source_id]["assetId"]]["sampleRateHz"]
+
+    analysis_configurations = {}
+    analysis_sources = {}
+    invalid_analyses, invalid_analysis_proxies = {}, {}
+    analysis_lineage = {}
+    for analysis_index, analysis in enumerate(analyses.values()):
+        analysis_key = _identifier(analysis["id"])
+        with audit(f"/audioModel/analyses/{analysis_index}", remember(invalid_analyses, analysis_key)):
+            analysis_lineage[analysis_key] = predecessor_ids(
+                analysis.get("supersedesAnalysisIds", []), analyses, f"/audioModel/analyses/{analysis_index}/supersedesAnalysisIds", 0)
+            inputs = _records(analysis.get("inputs"))
+            configuration = check_engine(analysis.get("engine"))
+            if configuration is not None:
+                analysis_configurations[analysis["id"]] = configuration
+            tasks = analysis.get("tasks")
+            if (not inputs or not isinstance(tasks, list) or not tasks or any(not isinstance(task, str) for task in tasks)
+                    or len(set(tasks)) != len(tasks) or analysis.get("status") not in ("complete", "partial", "failed")):
+                raise _invalid("Invalid Audio Model analysis.")
+            dependencies = {inspect_range(item, f"/audioModel/analyses/{analysis_index}/inputs/{i}")["sourceId"]
+                            for i, item in enumerate(inputs)}
+            for proxy_index, value in enumerate(_records(analysis.get("proxyMaps", []))):
+                pointer = f"/audioModel/analyses/{analysis_index}/proxyMaps/{proxy_index}"
+                with audit(pointer, remember(invalid_analysis_proxies, analysis_key)):
+                    row = _closed(value, "Audio Model proxy map",
+                                  "proxySourceId originalSourceId originalOffsetFrames originalFramesPerProxyFrame channelMatrix", "extensions")
+                    proxy_id, original_id = _identifier(row["proxySourceId"]), _identifier(row["originalSourceId"])
+                    require_dependency(invalid_sources, proxy_id)
+                    require_dependency(invalid_sources, original_id)
+                    if proxy_id not in sources or original_id not in sources:
+                        fail(pointer + ("/proxySourceId" if proxy_id not in sources else "/originalSourceId"),
+                             "Missing Audio Model proxy source.", "SDK.UNRESOLVED_RESOURCE")
+                    if source_rows_by_id[proxy_id]["role"] != "analysis-proxy":
+                        fail(pointer + "/proxySourceId", "Incoherent Audio Model proxy lineage.")
+                    if original_id not in lineage[proxy_id]:
+                        subset(pointer + "/originalSourceId", "Audio Model proxy needs a direct original-source parent for this check.")
+                    proxy_frames, proxy_channels = sources[proxy_id]
+                    original_frames, original_channels = sources[original_id]
+                    offset = proxy_rational(row["originalOffsetFrames"], 0, pointer + "/originalOffsetFrames")
+                    slope = proxy_rational(row["originalFramesPerProxyFrame"], 1, pointer + "/originalFramesPerProxyFrame")
+                    if offset + (proxy_frames - 1) * slope >= original_frames:
+                        subset(pointer, "Audio Model proxy map exceeds original source.")
+                    matrix = row["channelMatrix"]
+                    if (not isinstance(matrix, list) or len(matrix) != proxy_channels
+                            or any(not isinstance(channel, list) or len(channel) != original_channels
+                                   or any(type(coefficient) not in (int, float) or not isfinite(coefficient) for coefficient in channel)
+                                   for channel in matrix)):
+                        fail(pointer + "/channelMatrix", "Invalid Audio Model proxy channel matrix.")
+                    dependencies.update((proxy_id, original_id))
+            analysis_sources[analysis["id"]] = dependencies
+    check_lineage(analysis_lineage, invalid_analyses, "/audioModel/analyses", "Cyclic Audio Model analysis supersession.",
+                  invalid_analysis_proxies)
+    selected = set()
+    for hypothesis in hypotheses.values():
+        analysis_id = _identifier(hypothesis.get("analysisId"))
+        if analysis_id not in analyses:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model hypothesis analysis.")
+        key = (analysis_id, _identifier(hypothesis.get("groupId")))
+        if (type(hypothesis.get("selected")) is not bool or hypothesis.get("selectionAuthority") not in ("engine", "user")
+                or (hypothesis["selected"] and key in selected)):
+            raise _invalid("Invalid Audio Model hypothesis selection.")
+        if hypothesis["selected"]:
+            selected.add(key)
+
+    musical_model = _record(score.get("musicalModel", {"objects": []}))
+    musical_objects = {_identifier(row.get("id")) for row in _records(musical_model.get("objects"))}
+    objects = {}
+    invalid_objects = {}
+    declared_objects = index(model.get("objects", []), "object")
+    object_lineage = {}
+    resolve_related_entity = None
+    for object_index, (identifier, entry) in enumerate(declared_objects.items()):
+        pointer = f"/audioModel/objects/{object_index}"
+        with audit(pointer, remember(invalid_objects, identifier)):
+            _closed(entry, "Draft Audio object", "id kind sourceRange provenance isolation",
+                    "analysisId hypothesisId musicalObjectId relatedEntities pitch instrument confidence parentObjectIds supersedesObjectIds label extensions")
+            if (entry["kind"] not in ("mixture", "stem", "note", "percussion", "transient", "noise", "reverberation", "unknown")
+                    or entry["provenance"] not in ("observed", "estimated", "authored", "generated")
+                    or entry["isolation"] not in ("not-separated", "estimated", "recorded-isolated", "generated")):
+                raise _invalid("Invalid Audio Model object declaration.")
+            if entry["provenance"] == "estimated" or entry.keys() & {"analysisId", "hypothesisId"}:
+                analysis_id = _identifier(entry.get("analysisId"))
+                require_dependency(invalid_analyses, analysis_id)
+                hypothesis = hypotheses.get(_identifier(entry.get("hypothesisId")))
+                if analysis_id not in analyses or hypothesis is None or hypothesis["analysisId"] != analysis_id:
+                    raise _invalid("Audio Model object analysis and hypothesis disagree.")
+            if "musicalObjectId" in entry and _identifier(entry["musicalObjectId"]) not in musical_objects:
+                raise _invalid("Missing Musical Model object.")
+            inspect_range(entry.get("sourceRange"), f"/audioModel/objects/{object_index}/sourceRange")
+            for i, related in enumerate(_records(entry.get("relatedEntities", []))):
+                item_path = f"{pointer}/relatedEntities/{i}"
+                try:
+                    if resolve_related_entity is None:
+                        resolve_related_entity = _create_draft_entity_resolver(score, production, packaged=True)
+                    resolve_related_entity(related, item_path)
+                except SdkError as error:
+                    raise _DraftAudioModelError(error.diagnostic.code, str(error), production_path, item_path) from error
+            parents = {}
+            for field in ("parentObjectIds", "supersedesObjectIds"):
+                if field not in entry:
+                    continue
+                values = entry[field]
+                if not isinstance(values, list) or not values or any(not isinstance(value, str) for value in values) or len(set(values)) != len(values):
+                    fail(f"{pointer}/{field}", "Invalid Audio Model object lineage list.")
+                for i, value in enumerate(values):
+                    target = _identifier(value)
+                    if target not in declared_objects:
+                        fail(f"{pointer}/{field}/{i}", "Missing Audio Model object predecessor.", "SDK.UNRESOLVED_RESOURCE")
+                    parents[target] = None
+            object_lineage[identifier] = tuple(parents)
+            objects[identifier] = entry
+    check_lineage(object_lineage, invalid_objects, "/audioModel/objects", "Cyclic Audio Model object lineage.")
+    for identifier in invalid_objects:
+        objects.pop(identifier, None)
+    representations = {}
+    invalid_representations = {}
+    representation_fields = {"waveform": "waveform", "curve": "curve", "stft-mask": "assetId stft",
+                             "opaque": "assetId mediaType formatId formatVersion"}
+    inspected_payloads = set()
+
+    def inspect_payload(asset_id, byte_count, width, mask):
+        payload = bound_bytes(asset_id)
+        if payload is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model STFT payload.")
+        if payload.byte_length != byte_count:
+            raise _invalid("Audio Model STFT payload byte length mismatch.")
+        key = (asset_id, width, mask)
+        if key in inspected_payloads:
+            return
+        for (value,) in iter_unpack("<f" if width == 4 else "<d", payload.copy_bytes()):
+            if not isfinite(value) or (mask and not 0 <= value <= 1):
+                raise _invalid("Invalid Audio Model STFT coefficient.")
+        inspected_payloads.add(key)
+
+    for representation_index, (identifier, entry) in enumerate(index(model.get("representations", []), "representation").items()):
+        pointer = f"/audioModel/representations/{representation_index}"
+        with audit(pointer, remember(invalid_representations, identifier)):
+            require_dependency(invalid_objects, entry.get("objectId"))
+            kind = _string(entry.get("kind"))
+            if kind not in representation_fields:
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported draft Audio representation.")
+            _closed(entry, "Draft Audio representation", f"id objectId kind {representation_fields[kind]}", "engine requirements extensions")
+            inspect_requirements(entry.get("requirements", []))
+            if "engine" in entry:
+                check_engine(entry["engine"])
+            if _identifier(entry["objectId"]) not in objects:
+                raise _invalid("Invalid Audio Model representation object or ID.")
+            if kind == "waveform":
+                inspect_range(entry["waveform"], pointer + "/waveform")
+            if kind == "opaque":
+                asset_id, media_type = _identifier(entry["assetId"]), _string(entry["mediaType"])
+                _string(entry["formatId"])
+                _string(entry["formatVersion"])
+                if not is_bound(asset_id):
+                    fail(pointer + "/assetId", "Missing opaque Audio Model payload.", "SDK.UNRESOLVED_RESOURCE")
+                if "mediaType" in assets[asset_id] and assets[asset_id]["mediaType"] != media_type:
+                    raise _invalid("Opaque Audio Model payload media type mismatch.")
+            if kind == "curve":
+                curve = _closed(entry["curve"], "Audio Model curve", "sourceId unit interpolation outside points", "extensions")
+                require_dependency(invalid_sources, curve["sourceId"])
+                source = sources.get(_identifier(curve["sourceId"]))
+                if source is None:
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model curve source.")
+                unit, points = curve["unit"], _records(curve["points"])
+                if (unit not in ("hertz", "cents-offset", "decibels", "linear-gain", "ratio") or not points
+                        or curve["interpolation"] not in ("step", "linear") or curve["outside"] not in ("undefined", "hold")):
+                    raise _invalid("Invalid Audio Model curve declaration.")
+                previous = -1
+                for point in points:
+                    _closed(point, "Audio Model curve point", "frame value", "extensions")
+                    value = point["value"]
+                    if (not _integer_in(point["frame"], previous + 1, source[0])
+                            or (value is not None and (type(value) not in (int, float) or not isfinite(value)
+                                or (unit == "hertz" and value <= 0) or (unit in ("linear-gain", "ratio") and value < 0)))):
+                        raise _invalid("Invalid Audio Model curve point.")
+                    previous = int(point["frame"])
+            if kind == "stft-mask":
+                stft = _closed(entry["stft"], "Audio Model STFT",
+                               "sourceId startFrame frameCount fftSize hopFrames window windowPeriodic normalization centering padding sidedness dtype axisOrder dimensions",
+                               "windowAssetId extensions")
+                span = inspect_range({key: stft[key] for key in ("sourceId", "startFrame", "frameCount")}, pointer + "/stft")
+                if (not _integer_in(stft["fftSize"], 2, 16777216) or not _integer_in(stft["hopFrames"], 1, 16777216)
+                        or type(stft["windowPeriodic"]) is not bool or stft["window"] not in ("hann", "hamming", "rectangular", "asset")
+                        or stft["normalization"] not in ("unitary", "forward", "inverse") or stft["centering"] not in ("left", "center")
+                        or stft["padding"] not in ("zero", "reflect", "none") or stft["sidedness"] not in ("one-sided", "two-sided")
+                        or stft["dtype"] not in ("float32le", "float64le") or stft["axisOrder"] != ["channel", "time", "frequency"]):
+                    raise _invalid("Invalid Audio Model STFT declaration.")
+                fft, hop, length = int(stft["fftSize"]), int(stft["hopFrames"]), int(span["frameCount"])
+                left = fft // 2 if stft["centering"] == "center" else 0
+                first = (left + hop - 1) // hop if stft["padding"] == "none" else 0
+                last_origin = length + left - fft if stft["padding"] == "none" else length - 1
+                frames = last_origin // hop - first + 1
+                bins = fft // 2 + 1 if stft["sidedness"] == "one-sided" else fft
+                channels = sources[span["sourceId"]][1]
+                dims = stft["dimensions"]
+                if (frames < 1 or not isinstance(dims, list) or len(dims) != 3
+                        or any(not _integer_in(value, expected, expected) for value, expected in zip(dims, (channels, frames, bins)))):
+                    raise _invalid("Audio Model STFT dimensions disagree with transform.")
+                width = 4 if stft["dtype"] == "float32le" else 8
+                inspect_payload(_identifier(entry["assetId"]), channels * frames * bins * width, width, True)
+                if stft["window"] == "asset":
+                    inspect_payload(_identifier(stft.get("windowAssetId")), fft * 8, 8, False)
+                elif "windowAssetId" in stft:
+                    raise _invalid("Audio Model STFT window asset has no role.")
+            representations[identifier] = entry
+    def channel_count(span):
+        return len(span["channels"]) if "channels" in span else sources[span["sourceId"]][1]
+
+    for decomposition_index, decomposition in enumerate(index(model.get("decompositions", []), "decomposition").values()):
+        pointer = f"/audioModel/decompositions/{decomposition_index}"
+        with audit(pointer):
+            _closed(decomposition, "Audio Model decomposition", "id analysisId hypothesisId input components mixing reconstruction",
+                    "processAssetId evidence extensions")
+            analysis_id = _identifier(decomposition["analysisId"])
+            require_dependency(invalid_analyses, analysis_id)
+            hypothesis = hypotheses.get(_identifier(decomposition["hypothesisId"]))
+            if analysis_id not in analyses or hypothesis is None:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model decomposition interpretation.")
+            if hypothesis["analysisId"] != analysis_id:
+                raise _invalid("Audio Model decomposition hypothesis belongs to another analysis.")
+            input_range = inspect_range(decomposition["input"], pointer + "/input")
+            components = _records(decomposition["components"])
+            mixture_channels = channel_count(input_range)
+            mixing, reconstruction = decomposition["mixing"], decomposition["reconstruction"]
+            if (mixing not in ("linear-sum", "nonlinear-process", "unknown")
+                    or reconstruction not in ("unknown", "approximate", "sample-consistent") or not components):
+                raise _invalid("Invalid Audio Model decomposition declaration.")
+            if mixing == "nonlinear-process" or "processAssetId" in decomposition:
+                if not is_bound(_identifier(decomposition.get("processAssetId"))):
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model decomposition process asset.")
+            if reconstruction == "sample-consistent" and (mixing != "linear-sum" or "evidence" not in decomposition):
+                fail(pointer + ("/mixing" if mixing != "linear-sum" else "/evidence"),
+                     "Audio Model sample-consistent reconstruction requires linear summation and evidence.")
+            if "evidence" in decomposition:
+                evidence = _closed(decomposition["evidence"], "Audio Model reconstruction evidence",
+                                   "domain maxAbsoluteError comparedFrames method", "extensions")
+                _string(evidence["method"])
+                error = evidence["maxAbsoluteError"]
+                if (evidence["domain"] != "normalized-decoded-pcm" or type(error) not in (int, float)
+                        or not isfinite(error) or error < 0):
+                    fail(pointer + "/evidence", "Invalid Audio Model reconstruction evidence.")
+                if (not _integer_in(evidence["comparedFrames"], 1, MAX_SAFE_INTEGER)
+                        or (reconstruction == "sample-consistent" and evidence["comparedFrames"] != input_range["frameCount"])):
+                    fail(pointer + "/evidence/comparedFrames", "Invalid Audio Model reconstruction evidence.")
+            has_residual = False
+            for component_index, component in enumerate(components):
+                component_pointer = f"{pointer}/components/{component_index}"
+                _closed(component, "Audio Model decomposition component", "objectId representationId role gainLinear delayFrames",
+                        "channelMatrix extensions")
+                object_id = _identifier(component["objectId"])
+                require_dependency(invalid_objects, object_id)
+                require_dependency(invalid_representations, component["representationId"])
+                representation = representations.get(_identifier(component["representationId"]))
+                if object_id not in objects or representation is None:
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model decomposition component reference.")
+                gain = component["gainLinear"]
+                if (representation["kind"] != "waveform" or representation["objectId"] != object_id
+                        or component["role"] not in ("signal", "residual") or type(gain) not in (int, float)
+                        or not isfinite(gain) or not _integer_in(component["delayFrames"], -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)):
+                    raise _invalid("Invalid Audio Model decomposition component.")
+                if component["role"] == "residual":
+                    if has_residual:
+                        fail(component_pointer + "/role", "Audio Model decomposition has multiple residuals.")
+                    has_residual = True
+                waveform = inspect_range(representation["waveform"])
+                if sample_rate(waveform["sourceId"]) != sample_rate(input_range["sourceId"]):
+                    raise _invalid("Audio Model decomposition sample rate mismatch.")
+                component_channels = channel_count(waveform)
+                if "channelMatrix" not in component:
+                    if mixture_channels != component_channels:
+                        fail(component_pointer + "/channelMatrix", "Invalid Audio Model decomposition channel matrix.")
+                else:
+                    matrix = component["channelMatrix"]
+                    if (not isinstance(matrix, list) or len(matrix) != mixture_channels
+                            or any(not isinstance(row, list) or len(row) != component_channels
+                                   or any(type(value) not in (int, float) or not isfinite(value) for value in row) for row in matrix)):
+                        fail(component_pointer + "/channelMatrix", "Invalid Audio Model decomposition channel matrix.")
+
+    plans, renders = index(model.get("editPlans", []), "edit plan"), index(model.get("renders", []), "render")
+    dependencies = {}
+    plan_configurations = {}
+    unresolved_plans = set()
+    invalid_plans = {}
+    plan_lineage = {}
+    operation_parameters = {"gain": "gainDb", "pitch-shift": "cents", "formant-shift": "cents", "reverse": "",
+                            "time-warp": "anchors pitchPolicy", "replace": "replacementRepresentationId",
+                            "pitch-curve": "curveRepresentationId", "gain-curve": "curveRepresentationId",
+                            "spectral-mask": "maskRepresentationId", "engine-operation": "feature parametersAssetId engine"}
+    for plan_index, (identifier, plan) in enumerate(plans.items()):
+        plan_pointer = f"/audioModel/editPlans/{plan_index}"
+        with audit(plan_pointer, remember(invalid_plans, identifier)):
+            unresolved = set()
+            if plan.get("state") == "unresolved":
+                unresolved_ids = plan.get("unresolvedObjectIds")
+                if not isinstance(unresolved_ids, list) or not unresolved_ids:
+                    raise _invalid("Missing unresolved Audio Model object IDs.")
+                unresolved = {_identifier(item) for item in unresolved_ids}
+                if len(unresolved) != len(unresolved_ids):
+                    raise _invalid("Duplicate unresolved Audio Model object ID.")
+                unresolved_plans.add(identifier)
+            elif plan.get("state") != "ready" or "unresolvedObjectIds" in plan:
+                raise _invalid("Invalid Audio Model plan state.")
+            inspect_requirements(plan.get("requirements", []))
+            plan_lineage[identifier] = predecessor_ids(
+                plan["supersedesPlanIds"], plans, f"{plan_pointer}/supersedesPlanIds", 1) if "supersedesPlanIds" in plan else []
+            requested_sources = plan.get("inputSourceIds")
+            if isinstance(requested_sources, list):
+                for source_id in requested_sources:
+                    require_dependency(invalid_sources, source_id)
+            source_ids = set(references(requested_sources, sources, "plan source", 1))
+            analysis_ids = set(references(plan.get("analysisIds"), analyses, "plan analysis"))
+            for analysis_id in analysis_ids:
+                require_dependency(invalid_analyses, analysis_id)
+                if analysis_id in invalid_analysis_proxies:
+                    invalid_plans.setdefault(identifier, invalid_analysis_proxies[analysis_id])
+                source_ids.update(analysis_sources[analysis_id])
+            hypothesis_ids = set(references(plan.get("hypothesisIds"), hypotheses, "plan hypothesis"))
+            for hypothesis_id in hypothesis_ids:
+                if hypotheses[hypothesis_id]["analysisId"] not in analysis_ids:
+                    raise _invalid("Audio edit plan does not pin the hypothesis analysis.")
+            def object_range(object_id):
+                require_dependency(invalid_objects, object_id)
+                target = objects.get(object_id)
+                if target is None:
+                    raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model operation object.")
+                if "hypothesisId" in target and target["hypothesisId"] not in hypothesis_ids:
+                    raise _invalid("Audio edit plan does not pin the operation object hypothesis.")
+                operand = inspect_range(target["sourceRange"])
+                source_ids.add(operand["sourceId"])
+                return operand
+
+            operation_ids, time_targets = set(), set()
+            for operation_index, operation in enumerate(_records(plan.get("operations"))):
+                pointer = f"/audioModel/editPlans/{plan_index}/operations/{operation_index}"
+                with audit(pointer, remember(invalid_plans, identifier)):
+                    kind = _string(operation.get("kind"))
+                    if kind not in operation_parameters:
+                        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported draft Audio Model edit operation.")
+                    parameter = operation_parameters[kind]
+                    required = f"id kind targetObjectId coordinateSpace {parameter}".rstrip()
+                    _closed(operation, "Audio Model operation", required, "extensions pitchIntent" if kind == "pitch-curve" else "extensions")
+                    operation_id = _identifier(operation["id"])
+                    target_id = _identifier(operation["targetObjectId"])
+                    require_dependency(invalid_objects, target_id)
+                    if operation_id in operation_ids or operation["coordinateSpace"] != "original-source-frames":
+                        raise _invalid("Invalid Audio Model operation identity or coordinates.")
+                    operation_ids.add(operation_id)
+                    if target_id not in unresolved and target_id not in objects:
+                        fail(pointer + "/targetObjectId", "Missing Audio Model operation object.", "SDK.UNRESOLVED_RESOURCE")
+                    target = object_range(target_id) if target_id in objects else None
+                    if kind == "engine-operation":
+                        check_feature(operation["feature"])
+                        parameter_asset = _identifier(operation["parametersAssetId"])
+                        if not is_bound(parameter_asset):
+                            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unbound Audio Model operation parameters.")
+                        data_assets = plan_configurations.setdefault(identifier, set())
+                        data_assets.add(parameter_asset)
+                        configuration = check_engine(operation["engine"])
+                        if configuration is not None:
+                            data_assets.add(configuration)
+                    if kind in ("pitch-curve", "gain-curve", "spectral-mask"):
+                        require_dependency(invalid_representations, operation[parameter])
+                        operand = representations.get(_identifier(operation[parameter]))
+                        if operand is None:
+                            fail(pointer + "/" + parameter, "Missing Audio Model operation representation.", "SDK.UNRESOLVED_RESOURCE")
+                        object_range(_identifier(operand["objectId"]))
+                        if "engine" in operand:
+                            configuration = check_engine(operand["engine"])
+                            if configuration is not None:
+                                plan_configurations.setdefault(identifier, set()).add(configuration)
+                        if kind == "spectral-mask":
+                            if operand["kind"] != "stft-mask":
+                                raise _invalid("Audio Model spectral-mask needs an STFT mask.")
+                            stft = operand["stft"]
+                            if target is not None and any(stft[key] != target[key] for key in ("sourceId", "startFrame", "frameCount")):
+                                fail(pointer + "/" + parameter, "Audio Model STFT mask does not match target range.")
+                            plan_configurations.setdefault(identifier, set()).add(operand["assetId"])
+                            if "windowAssetId" in stft:
+                                plan_configurations[identifier].add(stft["windowAssetId"])
+                        else:
+                            if operand["kind"] != "curve":
+                                raise _invalid("Audio Model curve operation needs a curve.")
+                            curve = operand["curve"]
+                            units = ("decibels",) if kind == "gain-curve" else ("hertz", "cents-offset")
+                            if (target is not None and curve["sourceId"] != target["sourceId"]) or curve["unit"] not in units:
+                                fail(pointer + "/" + parameter, "Audio Model operation curve has incompatible source or unit.")
+                            if "pitchIntent" in operation and operation["pitchIntent"] not in ("correction", "drift", "vibrato", "transition", "other"):
+                                raise _invalid("Invalid Audio Model curve pitch intent.")
+                    if kind in ("gain", "pitch-shift", "formant-shift"):
+                        value = operation[parameter]
+                        if type(value) not in (int, float) or not isfinite(value):
+                            fail(pointer + "/" + parameter, "Invalid Audio Model scalar operation.")
+                    if kind in ("reverse", "time-warp"):
+                        if target_id in time_targets:
+                            raise _invalid("Repeated Audio Model time operation for one object.")
+                        time_targets.add(target_id)
+                    if kind == "time-warp":
+                        anchors = _records(operation["anchors"])
+                        if (len(anchors) < 2 or operation["pitchPolicy"] not in ("preserve", "follow-rate")
+                                or anchors[0].get("outputOffsetFrame") != 0 or (target is not None
+                                and (anchors[0].get("sourceFrame") != target["startFrame"]
+                                     or anchors[-1].get("sourceFrame") != target["startFrame"] + target["frameCount"]))):
+                            raise _invalid("Invalid Audio Model warp endpoints.")
+                        source_frame = output_frame = -1
+                        for anchor_index, anchor in enumerate(anchors):
+                            _closed(anchor, "Audio Model warp anchor", "sourceFrame outputOffsetFrame", "extensions")
+                            anchor_pointer = f"{pointer}/anchors/{anchor_index}"
+                            if not _integer_in(anchor["sourceFrame"], source_frame + 1, MAX_SAFE_INTEGER):
+                                fail(anchor_pointer + "/sourceFrame", "Non-increasing Audio Model warp anchors.")
+                            if not _integer_in(anchor["outputOffsetFrame"], output_frame + 1, MAX_SAFE_INTEGER):
+                                fail(anchor_pointer + "/outputOffsetFrame", "Non-increasing Audio Model warp anchors.")
+                            source_frame, output_frame = int(anchor["sourceFrame"]), int(anchor["outputOffsetFrame"])
+                    if kind == "replace":
+                        require_dependency(invalid_representations, operation["replacementRepresentationId"])
+                        replacement = representations.get(_identifier(operation["replacementRepresentationId"]))
+                        if replacement is None:
+                            fail(pointer + "/" + parameter, "Missing Audio Model replacement waveform.", "SDK.UNRESOLVED_RESOURCE")
+                        if replacement["kind"] != "waveform":
+                            raise _invalid("Audio Model replacement needs a waveform.")
+                        object_range(_identifier(replacement["objectId"]))
+                        waveform = inspect_range(replacement["waveform"])
+                        if target is not None and sample_rate(target["sourceId"]) != sample_rate(waveform["sourceId"]):
+                            raise _invalid("Audio Model replacement sample rate mismatch.")
+                        source_ids.add(waveform["sourceId"])
+                        if "engine" in replacement:
+                            configuration = check_engine(replacement["engine"])
+                            if configuration is not None:
+                                plan_configurations.setdefault(identifier, set()).add(configuration)
+            dependencies[identifier] = source_ids
+            plan_configurations.setdefault(identifier, set()).update(analysis_configurations[key] for key in analysis_ids
+                                                                     if key in analysis_configurations)
+    check_lineage(plan_lineage, invalid_plans, "/audioModel/editPlans", "Cyclic Audio Model edit-plan supersession.")
+    regions = index(production.get("audioRegions", []), "Production region")
+    playback = {}
+    region_mute_automation = set()
+    region_gain_automation = set()
+    if renders:
+        channels = index(production.get("channels", []), "Production channel")
+        saved = _inspect_playback(production, channels, assets, is_bound, production_path)
+        playback = {region.id: region for region in saved.regions}
+        for lane in _records(production.get("automation", [])):
+            target = _record(lane.get("target"))
+            if target.get("kind") == "audioRegion" and target.get("parameter") == "mute":
+                region_mute_automation.add(_identifier(target.get("audioRegionId")))
+            if target.get("kind") == "audioRegion" and target.get("parameter") == "gainDb":
+                region_gain_automation.add(_identifier(target.get("audioRegionId")))
+
+    def active(region_id):
+        return playback[region_id].selection in ("ordinary", "selected-comp")
+
+    def delta_placement(region):
+        start, duration = region.get("startTick"), region.get("durationTicks")
+        if (not _integer_in(start, 0, MAX_SAFE_INTEGER) or not _integer_in(duration, 1, MAX_SAFE_INTEGER - int(start))
+                or region.get("playbackMode") != "native"):
+            raise _invalid("Invalid Audio Model delta timeline or native playback mode.")
+        return _identifier(region.get("channelId")), start, duration
+
+    for render_index, render in enumerate(renders.values()):
+        pointer = f"/audioModel/renders/{render_index}"
+
+        def defer(failure, blocked):
+            if blocked and report_deferred is not None:
+                report_deferred(_identifier(render["id"]), production_path, pointer, failure)
+
+        with audit(pointer, defer):
+            require_dependency(invalid_plans, render.get("editPlanId"))
+            output = render.get("output")
+            if isinstance(output, dict):
+                require_dependency(invalid_sources, output.get("sourceId"))
+            render_inputs = render.get("inputs")
+            if isinstance(render_inputs, list):
+                for pin in render_inputs:
+                    if isinstance(pin, dict):
+                        require_dependency(invalid_sources, pin.get("sourceId"))
+            configuration = check_engine(render.get("engine"))
+            if render.get("determinism") not in ("unspecified", "same-engine-asserted", "stored-output-only"):
+                raise _invalid("Invalid Audio Model render determinism declaration.")
+            plan_id = _identifier(render.get("editPlanId"))
+            expected = dependencies.get(plan_id)
+            unresolved = plan_id in unresolved_plans
+            if expected is None:
+                fail(pointer + "/editPlanId", "Missing Audio Model render plan.", "SDK.UNRESOLVED_RESOURCE")
+            if _digest(render.get("scoreSha256")) != score_sha:
+                fail(pointer + "/scoreSha256", "Audio Model render Score digest mismatch.", "SDK.STALE_ARTIFACT")
+            mode = render.get("mode")
+            if render.get("stage") != "pre-channel-processing" or mode not in ("delta", "replacement"):
+                raise _invalid("Invalid Audio Model render stage or mode.")
+            delta = mode == "delta"
+            inputs = set()
+            for input_index, pin in enumerate(_records(render.get("inputs"))):
+                identifier = _identifier(pin.get("sourceId"))
+                source_pin = source_rows_by_id.get(identifier)
+                if identifier in inputs or (not baseline and not unresolved and identifier not in expected) or source_pin is None:
+                    fail(f"{pointer}/inputs/{input_index}/sourceId", "Invalid Audio Model render input pin.")
+                if _digest(pin.get("assetSha256")) != source_pin["assetSha256"]:
+                    fail(f"{pointer}/inputs/{input_index}/assetSha256", "Invalid Audio Model render input pin.",
+                         "SDK.STALE_ARTIFACT" if baseline else "SDK.INVALID_MANIFEST")
+                inputs.add(identifier)
+            if not inputs or not expected.issubset(inputs):
+                fail(pointer + "/inputs", "Incomplete Audio Model render source closure.")
+            output = inspect_range(render.get("output"), pointer + "/output")
+            source = source_rows_by_id[output["sourceId"]]
+            input_assets = {source_rows_by_id[identifier]["assetId"] for identifier in inputs}
+            if source["assetId"] in input_assets:
+                raise _invalid("Audio Model render output must be distinct.")
+            if source["role"] not in ("rendered", "generated"):
+                if baseline and lineage.get(output["sourceId"]):
+                    subset(pointer + "/output/sourceId", "Derived output role is outside this Audio Model check.")
+                raise _invalid("Audio Model render output must be distinct.")
+            covered = set(references(render.get("coveredAudioRegionIds"), regions, "covered region", 1))
+            if any(regions[identifier].get("sourceAssetId") not in input_assets for identifier in covered):
+                raise _invalid("Invalid Audio Model covered region source.")
+            end = int(output["startFrame"] + output["frameCount"])
+            outputs = references(render.get("outputAudioRegionIds"), regions, "output region", 1)
+            for identifier in outputs:
+                region = regions[identifier]
+                start = region.get("sourceStartFrame")
+                if (identifier in covered or region.get("sourceAssetId") != source["assetId"]
+                        or not _integer_in(start, int(output["startFrame"]), end - 1)
+                        or not _integer_in(region.get("sourceFrameCount"), 1, end - int(start))):
+                    raise _invalid("Invalid Audio Model render output region.")
+            if delta:
+                output_channels = sources[output["sourceId"]][1]
+                if "channels" in output and output["channels"] != list(range(output_channels)):
+                    subset(pointer + "/output/channels", "Audio Model delta requires the full ordered output channel grid.")
+                originals = {}
+                for key in covered:
+                    original = regions[key]
+                    placement = delta_placement(original)
+                    if placement in originals:
+                        subset(pointer + "/coveredAudioRegionIds", "Ambiguous Audio Model delta original pairing.")
+                    originals[placement] = original
+                for key in outputs:
+                    region = regions[key]
+                    original = originals.pop(delta_placement(region), None)
+                    asset = assets.get(_identifier(original.get("sourceAssetId"))) if original is not None else None
+                    if (type(region.get("gainDb")) not in (int, float) or region.get("gainDb") != 0
+                            or region.get("fadeInTicks", 0) != 0 or region.get("fadeOutTicks", 0) != 0 or key in region_gain_automation):
+                        raise _invalid("Invalid Audio Model delta sample grid or output gain.")
+                    if (original is None or asset is None or not _fits_audio_source_frames(original, asset)
+                            or original.get("sourceFrameCount") != region.get("sourceFrameCount")
+                            or asset.get("sampleRateHz") != sample_rate(output["sourceId"])
+                            or asset.get("audioChannels") != output_channels):
+                        subset(pointer + "/outputAudioRegionIds", "Invalid Audio Model delta sample grid or output gain.")
+                if originals:
+                    subset(pointer + "/coveredAudioRegionIds", "Incomplete Audio Model delta region pairing.")
+            participants = covered.union(outputs)
+            if any(playback[key].selection == "conflict" for key in participants):
+                raise _invalid("Conflicting Audio Model render region selection.")
+            if unresolved and any(playback[key].selection not in ("muted", "inactive-comp") or key in region_mute_automation for key in outputs):
+                if any(active(key) for key in outputs):
+                    fail(pointer + "/outputAudioRegionIds", "Unresolved Audio Model render must remain inactive.")
+                subset(pointer + "/outputAudioRegionIds", "Unresolved Audio Model render must remain inactive.")
+            if (any(active(key) for key in outputs)
+                    and (any(not active(key) or playback[key].status != "bound" for key in outputs)
+                         or any((not active(key) or playback[key].status != "bound") if delta else active(key) for key in covered)
+                         or bool(participants & region_mute_automation))):
+                fail(pointer + "/outputAudioRegionIds", f"Invalid Audio Model {mode} playback selection.")
+            data_assets = set()
+            for data_index, pin in enumerate(_records(render.get("dataInputs", []))):
+                identifier = _identifier(pin.get("assetId"))
+                if identifier in data_assets or not is_bound(identifier):
+                    fail(f"{pointer}/dataInputs/{data_index}/assetId", "Invalid Audio Model render data pin.")
+                if _digest(pin.get("assetSha256")) != assets[identifier].get("sha256"):
+                    fail(f"{pointer}/dataInputs/{data_index}/assetSha256", "Invalid Audio Model render data pin.",
+                         "SDK.STALE_ARTIFACT" if baseline else "SDK.INVALID_MANIFEST")
+                data_assets.add(identifier)
+            if ((configuration is not None and configuration not in data_assets)
+                    or not plan_configurations[plan_id].issubset(data_assets)):
+                fail(pointer + "/dataInputs", "Incomplete Audio Model render configuration closure or representation data.")
+
+
+class AudioModelPlaybackError(SdkError):
+    def __init__(self, reason: Literal["selection-conflict", "unresolved-plan", "participant-mute-automation"], render_id: str,
+                 edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] | None = None):
+        message = ("Unresolved Audio Model render selected at playback point." if reason == "unresolved-plan"
+                   else "Active Audio Model render has participant mute automation." if reason == "participant-mute-automation"
+                   else "Invalid Audio Model render selection at playback point.")
+        super().__init__("SDK.INVALID_STRUCTURE", message)
+        self.reason = reason
+        self.render_id = render_id
+        self.edit_plan_id = edit_plan_id
+        self.source_tick = source_tick
+        self.interval = interval
+
+
+def _audio_region_mute_lanes(production):
+    for lane in _records(production.get("automation", [])):
+        target = _record(lane["target"])
+        if target.get("kind") == "audioRegion" and target.get("parameter") == "mute":
+            yield lane
+
+
+def _validate_audio_model_playback_point(production, at):
+    if "audioModel" not in production:
+        return
+    model = _record(production["audioModel"])
+    renders = _records(model.get("renders", []))
+    if not renders:
+        return
+    unresolved = {plan["id"] for plan in _records(model.get("editPlans", [])) if plan["state"] == "unresolved"}
+    automated = {_record(lane["target"])["audioRegionId"] for lane in _audio_region_mute_lanes(production)}
+    regions = {region.id: region for region in at.regions}
+
+    def active(region):
+        return not region.region_muted and region.status != "not-required"
+
+    for render in renders:
+        outputs = [regions[key] for key in render["outputAudioRegionIds"] if key in regions]
+        if not any(active(region) for region in outputs):
+            continue
+        render_id, edit_plan_id = _identifier(render["id"]), _identifier(render["editPlanId"])
+        if edit_plan_id in unresolved:
+            raise AudioModelPlaybackError("unresolved-plan", render_id, edit_plan_id, at.source_tick)
+        if automated.intersection(render["coveredAudioRegionIds"]) or automated.intersection(render["outputAudioRegionIds"]):
+            raise AudioModelPlaybackError("participant-mute-automation", render_id, edit_plan_id, at.source_tick)
+        covered = [regions[key] for key in render["coveredAudioRegionIds"] if key in regions]
+        invalid_originals = (len(covered) != len(outputs) or any(not active(region) or region.status != "bound" for region in covered)
+                             if render["mode"] == "delta" else any(active(region) for region in covered))
+        if invalid_originals or any(not active(region) or region.status != "bound" for region in outputs):
+            raise AudioModelPlaybackError("selection-conflict", render_id, edit_plan_id, at.source_tick)
+
+
+def _supports_authored_expression_reports(document: dict[str, object], reports: list[dict[str, object]]) -> bool:
+    lanes = _records(document.get("lanes"))
+    lane_ids = {_string(lane.get("id")) for lane in lanes}
+    definitions = _records(document.get("interpretations", []))
+    interpretations = {_string(item.get("id")): item for item in definitions}
+    if len(lane_ids) != len(lanes) or len(interpretations) != len(definitions):
+        return False
+    report_ids: set[str] = set()
+    for report in reports:
+        identifier = _string(report.get("id"))
+        interpretation = interpretations.get(_string(report.get("interpretationId")))
+        if (identifier in report_ids or interpretation is None or report.get("basis") != "authored-fixture"
+                or report.get("evidenceResourceIds", []) != []):
+            return False
+        report_ids.add(identifier)
+        sources = interpretation.get("sourceLaneIds")
+        if (not isinstance(sources, list) or not sources
+                or any(not isinstance(source, str) or source not in lane_ids for source in sources)
+                or len(set(sources)) != len(sources)):
+            return False
+        mappings = _records(interpretation.get("mappings"))
+        remaining = {_string(mapping.get("id")) for mapping in mappings}
+        evaluations = _records(report.get("evaluations"))
+        if not remaining or len(remaining) != len(mappings) or len(remaining) != len(evaluations):
+            return False
+        for evaluation in evaluations:
+            mapping_id = _string(evaluation.get("mappingId"))
+            contributors = evaluation.get("contributingLaneIds")
+            if (mapping_id not in remaining or not isinstance(contributors, list)
+                    or any(lane not in sources for lane in contributors) or len(set(contributors)) != len(contributors)):
+                return False
+            remaining.remove(mapping_id)
+    return True
+
+
+def preview_ostfp_score_title_edit(
+    source: bytes | bytearray, title: str, limits: OstfpLimits,
+) -> OstfpScoreTitleEditPreview:
+    """Inventory the verified native digest bindings affected by a Score title edit."""
+    inspection = inspect_ostfp(source, limits)
+    score_edit = preview_core_title_edit(
+        inspection.score.original.copy_bytes(), title, limits.max_expanded_bytes)
+    return _preview_ostfp_score_edit(
+        inspection, score_edit, title, limits, replace_core_title, OstfpScoreTitleEditPreview)
+
+
+def preview_ostfp_score_subtitle_edit(
+    source: bytes | bytearray, subtitle: str, limits: OstfpLimits,
+) -> OstfpScoreSubtitleEditPreview:
+    """Inventory digest bindings affected by replacement of an existing Score subtitle."""
+    inspection = inspect_ostfp(source, limits)
+    score_edit = preview_core_subtitle_edit(
+        inspection.score.original.copy_bytes(), subtitle, limits.max_expanded_bytes)
+    return _preview_ostfp_score_edit(
+        inspection, score_edit, subtitle, limits, replace_core_subtitle, OstfpScoreSubtitleEditPreview)
+
+
+def preview_ostfp_score_subtitle_addition(
+    source: bytes | bytearray, subtitle: str, limits: OstfpLimits,
+) -> OstfpScoreSubtitlePresenceEditPreview:
+    """Preview the package impact of inserting a missing Score subtitle."""
+    inspection = inspect_ostfp(source, limits)
+    score_edit = preview_core_subtitle_addition(
+        inspection.score.original.copy_bytes(), subtitle, limits.max_expanded_bytes)
+    return _preview_ostfp_score_edit(
+        inspection, score_edit, subtitle, limits, add_core_subtitle, OstfpScoreSubtitlePresenceEditPreview)
+
+
+def preview_ostfp_score_subtitle_removal(
+    source: bytes | bytearray, limits: OstfpLimits,
+) -> OstfpScoreSubtitlePresenceEditPreview:
+    """Preview the package impact of deleting an existing Score subtitle."""
+    inspection = inspect_ostfp(source, limits)
+    score_edit = preview_core_subtitle_removal(inspection.score.original.copy_bytes(), limits.max_expanded_bytes)
+    return _preview_ostfp_score_edit(
+        inspection, score_edit, "", limits, _remove_score_subtitle, OstfpScoreSubtitlePresenceEditPreview)
+
+
+_PackageEdit = TypeVar(
+    "_PackageEdit", OstfpScoreTitleEditPreview, OstfpScoreSubtitleEditPreview, OstfpScoreSubtitlePresenceEditPreview)
+
+
+def _preview_ostfp_score_edit(
+    inspection: OstfpInspection,
+    score_edit: CoreTitleEditPreview | CoreSubtitleEditPreview | CoreSubtitlePresenceEditPreview,
+    value: str, limits: OstfpLimits, replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence],
+    make_preview: Callable[..., _PackageEdit],
+) -> _PackageEdit:
+    package_identity = inspection.original.identify()
+    affected: list[OstfpScoreTitleImpact] = []
+    review_paths: dict[str, None] = {}
+    if score_edit.changed_pointers:
+        manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
+        descriptors = _records(manifest.get("documents"))
+        production = next((item for item in descriptors if item.get("role") == "productionSession"), None)
+        production_path = _string(production.get("path")) if production is not None else None
+        affected.append(OstfpScoreTitleImpact(
+            "manifest.json", "/score/sha256", inspection.score_path, "score-digest", score_edit.original_identity.sha256))
+        if _manifest_needs_score_review(manifest):
+            review_paths["manifest.json"] = None
+        for i, descriptor in enumerate(descriptors):
+            role, path = _string(descriptor.get("role")), _string(descriptor.get("path"))
+            if role not in _ACTIVE:
+                review_paths[path] = None
+                continue
+            document = _record(parse_json(inspection.read_member(path).copy_bytes()))
+            affected.append(OstfpScoreTitleImpact(
+                path, "/scoreSha256" if role == "distributedSession" else "/score/sha256",
+                inspection.score_path, "score-digest", score_edit.original_identity.sha256))
+            affected.append(OstfpScoreTitleImpact(
+                "manifest.json", f"/documents/{i}/sha256", path, "companion-digest", _digest(descriptor.get("sha256"))))
+            if production_path is not None and "productionSha256" in document:
+                affected.append(OstfpScoreTitleImpact(
+                    path, "/productionSha256", production_path, "production-digest", _digest(document["productionSha256"])))
+            if _companion_needs_score_review(role, document):
+                review_paths[path] = None
+    size = None
+    exceeds_limits = None
+    if affected and not review_paths:
+        edited_score = replace_score(inspection.score.original.copy_bytes(), score_edit.original_identity,
+                                     value, limits.max_expanded_bytes)
+        updated_manifest, score, trailing_members, digests = _prepare_ostfp_score_members(inspection, edited_score, limits)
+        _, size, _, _, exceeds_limits = _measure_stored_ostfp(
+            inspection.score_path, inspection.read_member("mimetype"), updated_manifest, score, trailing_members, limits)
+        affected = [replace(binding, resulting_sha256=digests.get(binding.target_path)) for binding in affected]
+    return make_preview(
+        package_identity, inspection.score_path, score_edit, tuple(affected), tuple(review_paths), size, exceeds_limits)
+
+
+def replace_minimal_ostfp_score_title(
+    source: bytes | bytearray, expected: ArtifactIdentity, title: str, limits: OstfpLimits,
+) -> ByteSequence:
+    """Produce a new minimal OSTFP with a changed Score title and matching Manifest digest."""
+    return _replace_ostfp_score_string(source, expected, title, limits, allow_assets=False)
+
+
+def replace_ostfp_score_title(
+    source: bytes | bytearray, expected: ArtifactIdentity, title: str, limits: OstfpLimits,
+) -> ByteSequence:
+    """Replace a Score title in OSTFP while retaining all declared local assets and bindings."""
+    return _replace_ostfp_score_string(source, expected, title, limits, allow_assets=True)
+
+
+def replace_ostfp_score_subtitle(
+    source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, limits: OstfpLimits,
+) -> ByteSequence:
+    """Replace an existing Score subtitle and rebind supported OSTFP companions."""
+    return _replace_ostfp_score_string(
+        source, expected, subtitle, limits, allow_assets=True, replace_score=replace_core_subtitle)
+
+
+def add_ostfp_score_subtitle(
+    source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str, limits: OstfpLimits,
+) -> ByteSequence:
+    """Add a missing Score subtitle and rebind supported OSTFP companions."""
+    return _replace_ostfp_score_string(
+        source, expected, subtitle, limits, allow_assets=True, replace_score=add_core_subtitle)
+
+
+def remove_ostfp_score_subtitle(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+) -> ByteSequence:
+    """Remove an existing Score subtitle and rebind supported OSTFP companions."""
+    return _replace_ostfp_score_string(
+        source, expected, "", limits, allow_assets=True,
+        replace_score=_remove_score_subtitle)
+
+
+def _remove_score_subtitle(score: bytes, identity: ArtifactIdentity, _value: str, max_bytes: int) -> ByteSequence:
+    return remove_core_subtitle(score, identity, max_bytes)
+
+
+def _replace_ostfp_score_string(
+    source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
+    replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
+) -> ByteSequence:
+    if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
+            or type(expected.byte_length) is not int or not 0 <= expected.byte_length <= MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a SHA-256 and byte length for the original OSTFP.")
+    inspection = inspect_ostfp(source, limits)
+    if inspection.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
+    manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
+    assets = _records(manifest.get("assets"))
+    outside_minimal = not allow_assets and (
+        len(inspection.member_paths) != 3 or bool(assets) or bool(_records(manifest.get("bindings"))))
+    old_score = inspection.score.original
+    descriptor = _record(manifest.get("score"))
+    expected_score = ArtifactIdentity(sha256=_digest(descriptor.get("sha256")), byte_length=old_score.byte_length)
+    edited_score = replace_score(old_score.copy_bytes(), expected_score, value, limits.max_expanded_bytes)
+    if edited_score.byte_length == expected_score.byte_length and edited_score.identify() == expected_score:
+        return inspection.original
+    if _manifest_needs_score_review(manifest) or outside_minimal:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP members or metadata are outside the supported Score edit scope.")
+    updated_manifest, score, trailing_members, _ = _prepare_ostfp_score_members(inspection, edited_score, limits)
+    return _write_stored_ostfp(
+        inspection.score_path, inspection.read_member("mimetype"), updated_manifest, score, trailing_members, limits)
+
+
+def _manifest_needs_score_review(manifest: dict[str, object]) -> bool:
+    return bool(_records(manifest.get("externalAssets", []))) or "metadata" in manifest or "extensions" in manifest
+
+
+def _prepare_ostfp_score_members(
+    inspection: OstfpInspection, score: ByteSequence, limits: OstfpLimits,
+) -> tuple[ByteSequence, ByteSequence, list[tuple[str, ByteSequence]], dict[str, str]]:
+    manifest_bytes = inspection.read_member("manifest.json").copy_bytes()
+    manifest = _record(parse_json(manifest_bytes))
+    documents = _records(manifest.get("documents"))
+    identity = score.identify()
+    updated_manifest = _replace_validated_nested_string(
+        manifest_bytes, "score", "sha256", identity.sha256, limits.max_expanded_bytes)
+    trailing_members: list[tuple[str, ByteSequence]] = []
+    digests = {inspection.score_path: identity.sha256}
+    companions: list[tuple[str, dict[str, object], ByteSequence]] = []
+    production_identity = None
+    for descriptor in documents:
+        path, role = _string(descriptor.get("path")), _string(descriptor.get("role"))
+        data = inspection.read_member(path).copy_bytes()
+        document = _record(parse_json(data))
+        if _companion_needs_score_review(role, document):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP companion requires separate Score edit review.")
+        updated = _replace_validated_nested_string(data, "score", "sha256", identity.sha256, limits.max_expanded_bytes)
+        if role == "productionSession":
+            production_identity = updated.identify()
+        companions.append((path, document, updated))
+    for i, (path, document, updated) in enumerate(companions):
+        if "productionSha256" in document and production_identity is not None:
+            updated = _replace_validated_nested_string(
+                updated.copy_bytes(), None, "productionSha256", production_identity.sha256, limits.max_expanded_bytes)
+        sha256 = updated.identify().sha256
+        updated_manifest = _replace_validated_nested_string(
+            updated_manifest.copy_bytes(), "documents", "sha256", sha256, limits.max_expanded_bytes, index=i)
+        digests[path] = sha256
+        trailing_members.append((path, updated))
+    for asset in _records(manifest.get("assets")):
+        path = _string(asset.get("path"))
+        trailing_members.append((path, inspection.read_member(path)))
+    return updated_manifest, score, trailing_members, digests

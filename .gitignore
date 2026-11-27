@@ -1,0 +1,27 @@
+# Local development and generated files
+/.git/
+/reference/
+/artifacts/
+**/node_modules/
+**/dist/
+**/build/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.egg-info/
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/coverage/
+**/.DS_Store
+**/Thumbs.db
+.env
+.env.*
+!.env.example
+*.log
+
+# Commit actual dependency lockfiles when dependencies are resolved.
+# The exact baseline archive and baseline.lock.json are intentionally tracked.
