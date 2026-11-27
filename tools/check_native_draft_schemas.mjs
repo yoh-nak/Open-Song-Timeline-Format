@@ -402,7 +402,7 @@ const rosterSnapshot = wrap(await authorDraftSessionSnapshot(bare.copyBytes(), l
 }, 4096));
 // A second Visit makes the fixture exercise every projected lifecycle payload.
 const sessionScore = JSON.parse(Buffer.from(score.copyBytes()));
-sessionScore.performancePlans[0].visits.push({ id: "next", sourceRange: { start: 0, duration: 960 }, parts: [] });
+sessionScore.performancePlans[0].visits.unshift({ id: "next", ordinal: 1, sourceRange: { start: 0, duration: 960 }, parts: [] });
 const scoreWithNext = wrap(sessionScore);
 const sessionProject = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
   wrap({ ...bareManifest, score: { ...bareManifest.score, sha256: (await scoreWithNext.identify()).sha256 } }), scoreWithNext, [], limits);

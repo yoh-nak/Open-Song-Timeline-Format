@@ -68,6 +68,10 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 `tools/check_native_draft_schemas.mjs` は固定ファイルの長さとSHA-256を照合し、生成結果の差分と台帳を検査する。差分台帳は列挙した位置の変更を記録する。位置配下の意味、参照先の一致、素材の完全バイト、履歴の独立した読み込み上限はSDK検査と適合性事例で評価する。
 
+## 有限Visitの順序
+
+固定5.4.0のCore `#/$defs/performanceVisit` と `COMPLETE_MANUAL.md` の順序規則を継承する。試作セッション準備と固定0.7イベントの位置検査では、Visitの `ordinal` が0から連続し、重複しないことを確認してから、その順序でPerformance Tickを計算する。例えば配列が `[ordinal: 1, ordinal: 0]` の順でも、最初に再生されるのは `ordinal: 0` のVisitである。欠落、重複、範囲外は `SDK.INVALID_STRUCTURE` を返す。Scoreの原本は保持する。
+
 ## 素材の完全性と束縛
 
 資源IDの有効範囲は宣言元の文書である。例えばCoreとExpressionの双方が `bound-resource` を宣言していても、それぞれ別の素材を束縛できる。束縛種別は宣言元の役割と一致させる。Coreのパスに `expressionResource` を指定した場合は、同じIDを持つExpression文書がパッケージ内に存在していても `SDK.INVALID_MANIFEST` を返す。

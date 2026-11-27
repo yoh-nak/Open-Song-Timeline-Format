@@ -72,7 +72,7 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
   const ids = new Set<string>();
   let performanceTick = 0;
   const visits = [];
-  for (const visit of plan.visits as Record<string, unknown>[]) {
+  for (const visit of orderedSessionVisits(plan, spend)) {
     spend();
     if (!identifier(visit?.id) || ids.has(visit.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous Visit ID.");
     ids.add(visit.id);
@@ -289,6 +289,21 @@ async function inspectBaselineSessionContext(score: ByteSequence, originalSnapsh
   return { score, originalSnapshot, root, snap, tracks, roster, plan: matchingPlans[0]!, planId: snap.performancePlanId, authenticatedParticipantId };
 }
 
+function orderedSessionVisits(plan: Record<string, unknown>, spend: () => void): Record<string, unknown>[] {
+  const visits = Array.isArray(plan.visits) ? plan.visits as Record<string, unknown>[] : [];
+  const ordered: Record<string, unknown>[] = [];
+  for (const visit of visits) {
+    spend();
+    const ordinal = visit?.ordinal;
+    if (typeof ordinal !== "number" || !Number.isSafeInteger(ordinal) ||
+        ordinal < 0 || ordinal >= visits.length || ordered[ordinal] !== undefined) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Visit ordinals must be unique and contiguous from zero.");
+    }
+    ordered[ordinal] = visit;
+  }
+  return ordered;
+}
+
 function inspectBoundBaselineStateEvent(context: Awaited<ReturnType<typeof inspectBaselineSessionContext>>,
   original: ByteSequence, currentRevision: number, acceptedOriginal?: ByteSequence, spend?: () => void) {
   if (!Number.isSafeInteger(currentRevision) || currentRevision < 0) {
@@ -421,7 +436,7 @@ function inspectBaselineStatePayload(raw: unknown, tick: number, score: Record<s
   const spend = sharedSpend ?? (() => { if (++count > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Session Visit traversal limit exceeded."); });
   let cursor = 0;
   let matched = false;
-  const visits = Array.isArray(plan.visits) ? plan.visits as Record<string, unknown>[] : [];
+  const visits = orderedSessionVisits(plan, spend);
   const ids = new Set<string>();
   for (const visit of visits) {
     spend();

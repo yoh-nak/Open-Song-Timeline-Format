@@ -82,7 +82,7 @@ def _build_snapshot_for_score(score_bytes, session_id, authority_participant_id,
     ids = set()
     performance_tick = 0
     visits = []
-    for visit in plan["visits"]:
+    for visit in _ordered_session_visits(plan, spend):
         spend()
         identifier = visit.get("id") if isinstance(visit, dict) else None
         if not _identifier(identifier) or identifier in ids:
@@ -319,6 +319,21 @@ def _inspect_baseline_session_context(score, original_snapshot, authenticated_pa
     return score, original_snapshot, root, snap, matching[0], roster, tracks, authenticated_participant_id
 
 
+def _ordered_session_visits(plan, spend):
+    visits = plan.get("visits")
+    if not isinstance(visits, list):
+        return []
+    by_ordinal = {}
+    for visit in visits:
+        spend()
+        ordinal = visit.get("ordinal") if isinstance(visit, dict) else None
+        if (type(ordinal) is not float or not ordinal.is_integer()
+                or not 0 <= ordinal < len(visits) or ordinal in by_ordinal):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Visit ordinals must be unique and contiguous from zero.")
+        by_ordinal[int(ordinal)] = visit
+    return [by_ordinal[index] for index in range(len(visits))]
+
+
 def _inspect_bound_baseline_state_event(context, original, current_revision, accepted_original=None, spend=None):
     if type(current_revision) is not int or not 0 <= current_revision <= MAX_SAFE_INTEGER:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe current revision.")
@@ -483,7 +498,7 @@ def _inspect_baseline_state_payload(payload, tick, score, plan, plan_id, roster,
     spend = shared_spend or local_spend
     cursor, matched = 0, False
     ids = set()
-    for visit in plan.get("visits", []) if isinstance(plan.get("visits"), list) else []:
+    for visit in _ordered_session_visits(plan, spend):
         spend()
         identifier = visit.get("id") if isinstance(visit, dict) else None
         if not _identifier(identifier) or identifier in ids:

@@ -1767,7 +1767,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const { core } = JSON.parse(await readFile(new URL("../../fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
   const score = wrap(JSON.stringify({ ...core, version: "6.0.0-draft.1", document: { id: "audio-song", revisionId: "revision.1" },
     performancePlans: [{ id: "linear", mode: "orderedFinite", defaultRealization: "fixed",
-      visits: [{ id: "first", sourceRange: { start: 0, duration: 960 }, parts: [] }] }] }));
+      visits: [{ id: "first", ordinal: 0, sourceRange: { start: 0, duration: 960 }, parts: [] }] }] }));
   const scoreDigest = (await score.identify()).sha256;
   const range = { sourceId: "recording", startFrame: asset.frameCount - 1, frameCount: 1, channels: [0] };
   const model = { id: "audio-model", profileVersion: "1.0.0", sources: [{ id: "recording", assetId: asset.id,
@@ -2832,7 +2832,7 @@ test("draft Notation part ownership and Interchange source byte bindings", async
   assert.deepEqual(inspectNativeCoreDraft(staleRelation.copyBytes(), limits.maxExpandedBytes).original.copyBytes(), staleRelation.copyBytes());
   const clockScore = structuredClone(scoreValue);
   clockScore.performancePlans = [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
-    visits: [{ id: "first", sourceRange: { start: 0, duration: 960 } }] }];
+    visits: [{ id: "first", ordinal: 0, sourceRange: { start: 0, duration: 960 } }] }];
   clockScore.musicalModel = { profileVersion: "1.0.0", id: "model", objects: [], relations: [],
     clocks: [{ id: "source", role: "sourceScore", unit: "tick", ppq: core.ppq }, { id: "performed", role: "performance", unit: "tick", ppq: core.ppq,
       owner: { domain: "core", type: "performancePlan", id: "plan" } }],
@@ -2957,9 +2957,10 @@ test("draft history binds exact archive bytes and rejects conflicting claims", a
   assert.deepEqual(opened.readMember(path).copyBytes(), member.copyBytes());
   assert.equal(opened.history.sourceHistoryId, "source");
   const sessionScore = wrap(JSON.stringify({ ...core, version: "6.0.0-draft.1", document: { id: "song", revisionId: "revision.1" },
-    performancePlans: [{ id: "play", mode: "orderedFinite", visits: [{ id: "first", sourceRange: { start: 0, duration: 960 } },
-      { id: "second", sourceRange: { start: 480, duration: 960 } },
-      { id: "third", sourceRange: { start: 0, duration: 480 } }] }] }));
+    performancePlans: [{ id: "play", mode: "orderedFinite", visits: [
+      { id: "second", ordinal: 1, sourceRange: { start: 480, duration: 960 } },
+      { id: "first", ordinal: 0, sourceRange: { start: 0, duration: 960 } },
+      { id: "third", ordinal: 2, sourceRange: { start: 0, duration: 480 } }] }] }));
   const sessionArchive = makeArchive({ ...packageManifest, score: { ...packageManifest.score,
     sha256: (await sessionScore.identify()).sha256 } }, sessionScore);
   const sessionInput = { sessionId: "session.new", authorityParticipantId: "host", performancePlanId: "play", visitId: "second" };
@@ -3347,6 +3348,15 @@ test("draft history binds exact archive bytes and rejects conflicting claims", a
     sha256: (await malformedSessionScore.identify()).sha256 } }, malformedSessionScore);
   await assert.rejects(authorDraftSessionSnapshot(malformedSessionArchive, limits, { ...sessionInput, visitId: "first" }, 4096),
     errorCode("SDK.INVALID_STRUCTURE"));
+  for (const ordinal of [undefined, 0, 3]) {
+    const invalid = JSON.parse(new TextDecoder().decode(sessionScore.copyBytes()));
+    invalid.performancePlans[0].visits[0].ordinal = ordinal;
+    const invalidScore = wrap(JSON.stringify(invalid));
+    const invalidArchive = makeArchive({ ...packageManifest, score: { ...packageManifest.score,
+      sha256: (await invalidScore.identify()).sha256 } }, invalidScore);
+    await assert.rejects(authorDraftSessionSnapshot(invalidArchive, limits, sessionInput, 4096),
+      error => errorCode("SDK.INVALID_STRUCTURE")(error) && /Visit ordinals/.test(error.message));
+  }
   await assert.rejects(verifyDraftSessionSnapshot(sessionArchive, limits, Buffer.from(JSON.stringify({ ...session, stateRevision: 1 })), 4096),
     errorCode("SDK.STALE_ARTIFACT"));
   await assert.rejects(authorDraftSessionSnapshot(sessionArchive, limits, { ...sessionInput, visitId: "missing" }, 4096),

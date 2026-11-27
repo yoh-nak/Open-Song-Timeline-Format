@@ -2096,9 +2096,9 @@ class ByteContractTests(unittest.TestCase):
         core = json.loads((directory / "lite-collapse-cases.json").read_bytes())["core"]
         core.update(version="6.0.0-draft.1", document={"id": "song", "revisionId": "revision.1"},
                     performancePlans=[{"id": "play", "mode": "orderedFinite",
-                                       "visits": [{"id": "first", "sourceRange": {"start": 0, "duration": 960}},
-                                                  {"id": "second", "sourceRange": {"start": 480, "duration": 960}},
-                                                  {"id": "third", "sourceRange": {"start": 0, "duration": 480}}]}])
+                                       "visits": [{"id": "second", "ordinal": 1, "sourceRange": {"start": 480, "duration": 960}},
+                                                  {"id": "first", "ordinal": 0, "sourceRange": {"start": 0, "duration": 960}},
+                                                  {"id": "third", "ordinal": 2, "sourceRange": {"start": 0, "duration": 480}}]}])
         limits = OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=10)
         score = ByteSequence.capture(json.dumps(core).encode(), limits.max_expanded_bytes)
         manifest = {"packageFormat": "OSTFP", "packageVersion": "2.0.0-draft.1", "projectId": "session",
@@ -2107,6 +2107,21 @@ class ByteContractTests(unittest.TestCase):
         mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
         project = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [], limits).copy_bytes()
+        for ordinal in (None, 0, 3):
+            invalid = deepcopy(core)
+            visit = invalid["performancePlans"][0]["visits"][0]
+            if ordinal is None:
+                del visit["ordinal"]
+            else:
+                visit["ordinal"] = ordinal
+            invalid_score = ByteSequence.capture(json.dumps(invalid).encode(), limits.max_expanded_bytes)
+            invalid_manifest = {**manifest, "score": {**manifest["score"], "sha256": invalid_score.identify().sha256}}
+            encoded_manifest = ByteSequence.capture(json.dumps(invalid_manifest).encode(), limits.max_expanded_bytes)
+            invalid_project = _write_stored_ostfp("score.ostf", mime, encoded_manifest, invalid_score, [], limits)
+            with self.assertRaisesRegex(SdkError, "Visit ordinals") as error:
+                author_draft_session_snapshot(invalid_project.copy_bytes(), limits, 4096, session_id="session",
+                                              authority_participant_id="host", performance_plan_id="play", visit_id="first")
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
         authored = author_draft_session_snapshot(project, limits, 4096, session_id="session", authority_participant_id="host",
                                                  performance_plan_id="play", visit_id="first")
         snapshot = json.dumps(authored).encode()
