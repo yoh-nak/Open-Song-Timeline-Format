@@ -341,8 +341,8 @@ async function selectObservationResources(source: Uint8Array, maxProfileBytes: n
   const evidenceIds = unique(list(observation.evidenceResourceIds, "/report/observations/evidenceResourceIds", 1)
     .map(entry => id(entry, "/report/observations/evidenceResourceIds")), "/report/observations/evidenceResourceIds");
   const resources = list(value.resources, "/report/resources").map(row => object(row, "/report/resources"));
-  unique(resources.map(row => id(row.id, "/report/resources")), "/report/resources");
-  const byId = new Map(resources.map(row => [row.id, row]));
+  const resourceKeys = unique(resources.map(row => id(row.id, "/report/resources")), "/report/resources");
+  const byId = new Map(resourceKeys.map((key, i) => [key, resources[i]!]));
   const provenance = inspectProcessReferences(value, claim, observation, new Set(byId.keys()));
   const ids = new Set([subjectId, ...(referenceId === undefined ? [] : [referenceId]), ...requiredIds, ...evidenceIds]);
   const criterion = object(claim.criterion, "/report/claims/criterion");
@@ -413,7 +413,7 @@ function environmentArtifactIds(environment: Row, registered: ReadonlySet<string
         for (const key of references(optional(row.configurationResourceIds), registered, `${pointer}/configurationResourceIds`)) ids.add(key);
       }
       for (const field of artifactFields) {
-        if (row[field] !== undefined) ids.add(references([row[field]], registered, `${pointer}/${field}`)[0]);
+        if (row[field] !== undefined) ids.add(references([row[field]], registered, `${pointer}/${field}`)[0]!);
       }
     }
   }
@@ -427,7 +427,7 @@ function inspectDependencyList(value: unknown, targets: ReadonlySet<string>, pat
   for (const [i, entry] of (entries ?? []).entries()) {
     const pointer = `${path}/${i}`;
     const target = check(() => {
-      const key = references([entry], targets, pointer)[0];
+      const key = references([entry], targets, pointer)[0]!;
       if (resolved.has(key)) invalid(pointer);
       return key;
     });
@@ -468,7 +468,7 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
     const path = `/report/${field}`;
     const source = report[field] === undefined && field !== "resources" ? [] : report[field];
     const rows = list(source, path).map(row => object(row, path));
-    return new Map(unique(rows.map(row => id(row.id, path)), path).map((key, i) => [key, rows[i]]));
+    return new Map(unique(rows.map(row => id(row.id, path)), path).map((key, i) => [key, rows[i]!]));
   };
   const resources = registry("resources");
   const resourceIds = new Set(resources.keys());
@@ -523,7 +523,7 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
   if (claim.processIds === undefined && observation.processId === undefined) return undefined;
   const index = (source: unknown, path: string) => {
     const rows = list(source, path).map(row => object(row, path));
-    return new Map(unique(rows.map(row => id(row.id, path)), path).map((key, i) => [key, rows[i]]));
+    return new Map(unique(rows.map(row => id(row.id, path)), path).map((key, i) => [key, rows[i]!]));
   };
   const optional = (value: unknown) => value === undefined ? [] : value;
   const processes = index(optional(report.processes), "/report/processes");
@@ -548,7 +548,7 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
         `${path.slice(7)}/environmentId`);
       const software = index(environment.software, "/report/environments/software");
       const streams = index(optional(environment.randomStreams), "/report/environments/randomStreams");
-      const softwareId = references([process.softwareId], new Set(software.keys()), `${path}/softwareId`)[0];
+      const softwareId = references([process.softwareId], new Set(software.keys()), `${path}/softwareId`)[0]!;
       const streamIds = references(optional(process.randomStreamIds), new Set(streams.keys()), `${path}/randomStreamIds`);
       const bindings = new Set<string>();
       for (const field of ["inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"]) {
@@ -558,7 +558,7 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
         }
       }
       if (process.parameterResourceId !== undefined) {
-        bindings.add(references([process.parameterResourceId], resourceIds, `${path}/parameterResourceId`)[0]);
+        bindings.add(references([process.parameterResourceId], resourceIds, `${path}/parameterResourceId`)[0]!);
       }
       const implementation = software.get(softwareId)!;
       for (const row of [environment, implementation]) {
@@ -567,13 +567,13 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
         }
       }
       if (implementation.artifactResourceId !== undefined) {
-        bindings.add(references([implementation.artifactResourceId], resourceIds, "/report/environments/software/artifactResourceId")[0]);
+        bindings.add(references([implementation.artifactResourceId], resourceIds, "/report/environments/software/artifactResourceId")[0]!);
       }
       for (const streamId of streamIds) {
         const stream = streams.get(streamId)!;
         for (const field of ["seedResourceId", "initialStateResourceId"]) {
           if (stream[field] !== undefined) {
-            bindings.add(references([stream[field]], resourceIds, `/report/environments/randomStreams/${field}`)[0]);
+            bindings.add(references([stream[field]], resourceIds, `/report/environments/randomStreams/${field}`)[0]!);
           }
         }
       }
@@ -849,8 +849,9 @@ async function inspectPcmAuditDeclarations(audit: unknown, report: ByteSequence)
   const claimId = id(record.claimId, "/audit/claimId");
   const observations = list(value.observations, "/report/observations").map(row => object(row, "/report/observations"));
   const matching = observations.filter(row => row.id === observationId);
-  if (matching.length !== 1 || matching[0].claimId !== claimId ||
-      matching[0].status !== record.reportedStatus || matching[0].basis !== record.reportedBasis) {
+  const [selected] = matching;
+  if (matching.length !== 1 || selected?.claimId !== claimId ||
+      selected.status !== record.reportedStatus || selected.basis !== record.reportedBasis) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Audit observation metadata differs from the pinned report.");
   }
   const resources = list(value.resources, "/report/resources").map(row => object(row, "/report/resources"));

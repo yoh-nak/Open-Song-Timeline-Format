@@ -488,7 +488,7 @@ export async function projectDraftSessionLifecycleToBaseline(
   }
   const projected = await authorBaselinePreparedSession(sourceCopy, limits, snapshotCopy, baselineCopy,
     prepared.binding.participants, maxDocumentBytes);
-  const baseline = { ...parseJson(projected.output.copyBytes()) as Record<string, unknown>, sessionId };
+  const baseline: Record<string, unknown> = { ...parseJson(projected.output.copyBytes()) as Record<string, unknown>, sessionId };
   const encode = (value: unknown) => ByteSequence.capture(new TextEncoder().encode(JSON.stringify(value)), maxDocumentBytes);
   const output = encode(baseline);
   let remaining = limits.maxExpandedBytes - output.byteLength;

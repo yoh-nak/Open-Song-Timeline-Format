@@ -891,7 +891,7 @@ class NativeOstfpMigration:
     inspection: OstfpInspection
 
 
-def _rewrite_migration_companion(source, version, score_version, score_sha, limit, production_digest, history):
+def _rewrite_migration_companion(source, version, score_version, score_sha, limit, production_digest, history=None):
     document = _replace_validated_nested_string(source, None, "profileVersion", version, limit)
     document = _replace_validated_nested_string(document.copy_bytes(), "score", "formatVersion", score_version, limit)
     document = _replace_validated_nested_string(document.copy_bytes(), "score", "sha256", score_sha, limit)

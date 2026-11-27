@@ -529,7 +529,7 @@ function inspectInterchangeLocator(value: unknown, path: string, sourceLength?: 
   if (!/^\d+:\d+$/u.test(text)) malformed(`${path}/value`);
   if (kind === "midiEvent") return;
   const [start, length] = text.split(":");
-  if (!/[1-9]/u.test(length)) malformed(`${path}/value`);
+  if (length === undefined || !/[1-9]/u.test(length)) malformed(`${path}/value`);
   if (sourceLength !== undefined) {
     const offset = Number(start), count = Number(length);
     if (offset > sourceLength || count > sourceLength - offset) malformed(`${path}/value`);

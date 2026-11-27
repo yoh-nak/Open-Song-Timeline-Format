@@ -127,6 +127,7 @@
     }
   ],
   "verification": {
+    "installedPcmAuditCli": "Formal TypeScript 5.9.3 build and 45 built-output tests passed on Node 24.19.0. Python 3.13.9 passed 36 source tests. Installed local npm archive and Python wheel both passed CLI smoke including successful PCM audit verification and the six common diagnostic cases.",
     "implementationObservationMeasurement": "Node source suite passed 44 tests including matching and contradictory boolean measurements, missing metric, invalid unit/value, ambiguous duplicates and independent observation status. Python and formal build not run.",
     "implementationObservationEquality": "Node source suite passed 44 tests including independent byte and JSON equality recomputation, bound byte ranges, JSON Pointer and local IDs, report mismatch, invalid Unicode and loss-prone numbers. Python and formal build not run.",
     "implementationObservationPcm": "TypeScript source tests covered signed 16-bit WAVE peak and RMS, frame windows and limits, decoded metadata mismatch, and matching, mismatched and invalid Measurement domains. Python runtime and formal build not run.",
@@ -305,6 +306,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Exercise the shared PCM audit CLI cases through installed SDK entry points and record language-specific verification."
+    "nextAction": "Document reproducible isolated npm and Python wheel verification and reconcile outstanding release gates with current executed checks."
   }
 }

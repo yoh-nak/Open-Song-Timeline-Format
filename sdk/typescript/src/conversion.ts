@@ -44,7 +44,7 @@ export async function extractOstfpMigrationEvidence(source: Uint8Array, limits: 
     [JSON.stringify([row.documentPath, row.resourceKind, row.resourceId]), row.assetId]));
   const evidence = [];
   for (const blocker of plan.blockers) {
-    if (blocker.code !== "draft-evidence-reissue-required" || blocker.path === undefined) continue;
+    if (blocker.code !== "draft-evidence-reissue-required" || !("path" in blocker) || blocker.path === undefined) continue;
     const original = project.readMember(blocker.path);
     const descriptor = descriptors.get(blocker.path)!;
     const registry = inspectDeclaredResourceRegistry(original, descriptor, false);

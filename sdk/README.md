@@ -137,6 +137,8 @@ PCM監査の一括照合では `ostf-validate --pcm-audit [--scope SCOPE] AUDIT.
 
 監査CLIの共通診断データは `sdk/fixtures/pcm-audit-cli-cases.json` にある。外部素材ファイルが存在しない場合と、ファイル指定を省略して素材が足りない場合では、JSONの検査段階と終了コードが異なる。
 
+ローカルにインストールした配布物は `node tools/check_installed_sdk_clis.mjs INSTALLED_NPM_PACKAGE_DIR [VENV_PYTHON]` で検査できる。固定5.4.0の参照資料が必要。npm版のCLIでPCM監査の成功と共通診断6ケースを試し、Python実行パスを渡した場合は、その環境にインストールしたwheelのconsole entry pointにも同じケースを実行する。
+
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。
 
 ### OSTFP保持原本の出力

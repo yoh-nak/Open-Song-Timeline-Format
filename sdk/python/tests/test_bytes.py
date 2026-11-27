@@ -19,7 +19,7 @@ from ostf_sdk import (
     convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, identify_bytes, assemble_efficient_blob, restore_efficient_blob_chunk, inspect_efficient_blob_request, inspect_efficient_blob_chunk, inspect_efficient_inventory_response, project_core_to_lite,
 )
 from ostf_sdk import (
-    inspect_core_migration_source, inspect_native_core_draft, inspect_ostfp_migration_source,
+    inspect_core_migration_source, inspect_native_core_draft, inspect_native_ostfp_draft, inspect_ostfp_migration_source,
     inspect_ostfp, migrate_core_to_native_draft, migrate_ostfp_to_native_draft,
     author_migrated_generation_context, author_migrated_generation_request, extract_ostfp_migration_evidence,
     author_migrated_reproducibility_subject, restore_draft_migration_source,
@@ -1752,9 +1752,9 @@ class ByteContractTests(unittest.TestCase):
                 "aggregate-limit": [*over_total, *external_pairs[:2]],
             }
             for case in matrix["cases"]:
-                with self.subTest(case=case["id"]), redirect_stdout(StringIO()) as report:
+                with self.subTest(case=case["id"]), redirect_stdout(StringIO()) as cli_output:
                     self.assertEqual(validate_cli_main(cli_args + variants[case["id"]]), case["exitCode"])
-                    diagnostic = json.loads(report.getvalue())
+                    diagnostic = json.loads(cli_output.getvalue())
                     self.assertEqual((diagnostic["stage"], diagnostic["error"]["code"]), (case["stage"], case["code"]))
                     self.assertNotIn("auditVerification", diagnostic)
             legacy_path = root_path / "legacy-audit.json"

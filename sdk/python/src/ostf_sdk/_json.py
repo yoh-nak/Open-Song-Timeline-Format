@@ -172,7 +172,7 @@ def _insert_validated_nested_string(
     decoded = source.decode("utf-8")
     start = 0 if owner_key is None else _object_field_token(decoded, 0, owner_key).start()
     anchor = _object_field_token(decoded, start, after_key)
-    member = "," + json.dumps(key) + ":" + json.dumps(value, ensure_ascii=False)
+    member = "," + json.dumps(key, ensure_ascii=False) + ":" + json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     return ByteSequence.capture((decoded[:anchor.end()] + member + decoded[anchor.end():]).encode("utf-8"), max_byte_length)
 
 

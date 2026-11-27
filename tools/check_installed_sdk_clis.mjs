@@ -4,6 +4,7 @@ import { mkdtemp, readFile, unlink, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { checkPcmAuditCliCases } from "./check_pcm_audit_cli_cases.mjs";
 
 const [npmDirectory, python] = process.argv.slice(2);
 if (!npmDirectory || process.argv.length > 4) {
@@ -14,7 +15,8 @@ const packageDirectory = resolve(npmDirectory);
 const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
-const { ByteSequence, inspectNativeOstfpDraft } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
+const { ByteSequence, inspectNativeOstfpDraft, inspectOstfp, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
+  recomputePackagedObservation } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
 const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
@@ -62,6 +64,80 @@ trailing.push([snapshotPath, prior.original]);
 const invalidProvenance = writeStoredOstfp(prior.scorePath, prior.readMember("mimetype"), bytes(JSON.stringify(draftManifest)),
   prior.score.original, trailing, limits);
 
+function wave(samples, rate, channels) {
+  const result = Buffer.alloc(44 + samples.length * 2);
+  result.write("RIFF", 0);
+  result.writeUInt32LE(result.length - 8, 4);
+  result.write("WAVEfmt ", 8);
+  result.writeUInt32LE(16, 16);
+  result.writeUInt16LE(1, 20);
+  result.writeUInt16LE(channels, 22);
+  result.writeUInt32LE(rate, 24);
+  result.writeUInt32LE(rate * channels * 2, 28);
+  result.writeUInt16LE(channels * 2, 32);
+  result.writeUInt16LE(16, 34);
+  result.write("data", 36);
+  result.writeUInt32LE(result.length - 44, 40);
+  samples.forEach((sample, i) => result.writeInt16LE(sample, 44 + 2 * i));
+  return result;
+}
+
+async function createAuditFixture(referencePackage) {
+  const root = new URL("../reference/ostf-5.4.0/examples/", import.meta.url);
+  const pcm = JSON.parse(await readFile(new URL("../sdk/fixtures/pcm-observation-comparison.json", import.meta.url)));
+  const { localResourceId, externalResourceId, frameCount, offsetRms } = pcm.mixedPackage;
+  const alternate = offsetRms.incompatibleReferences[1];
+  const local = bytes(wave(pcm.subjectSamples, pcm.sampleRateHz, pcm.audioChannels));
+  const external = bytes(wave(alternate.samples, alternate.sampleRateHz, alternate.audioChannels));
+  const project = await inspectOstfp(referencePackage, limits);
+  const manifestValue = parse(project.readMember("manifest.json"));
+  const descriptor = manifestValue.documents.find(row => row.role === "reproducibility");
+  const report = parse(project.readMember(descriptor.path));
+  const observation = report.observations[0];
+  delete observation.expectedOutcome;
+  Object.assign(observation, { status: "met", basis: "execution", observer: "synthetic-cli-test",
+    observedAt: "2026-11-28T00:00:00Z", environmentId: report.environments[0].id, evidenceResourceIds: [externalResourceId] });
+  const observedClaim = report.claims.find(row => row.id === observation.claimId);
+  observedClaim.reference = { resourceId: externalResourceId };
+  observedClaim.criterion = { kind: "pcm-max-absolute-error", alignment: "none", tolerance: 0.5 };
+  for (const [id, artifact, sampleRateHz, audioChannels] of [
+    [localResourceId, local, pcm.sampleRateHz, pcm.audioChannels],
+    [externalResourceId, external, alternate.sampleRateHz, alternate.audioChannels],
+  ]) {
+    Object.assign(report.resources.find(row => row.id === id), await artifact.identify(), { mediaType: "audio/wav",
+      decodedAudio: { sampleRateHz, audioChannels, frameCount, sampleConvention: "normalized-linear-amplitude",
+        decoderDescription: pcmWaveS16leDecoder } });
+  }
+  const binding = id => manifestValue.bindings.find(row => row.resourceKind === "reproducibilityResource" && row.resourceId === id);
+  const localAsset = manifestValue.assets.find(row => row.id === binding(localResourceId).assetId);
+  const removed = binding(externalResourceId);
+  manifestValue.bindings = manifestValue.bindings.filter(row => row !== removed);
+  manifestValue.assets = manifestValue.assets.filter(row => row.id !== removed.assetId);
+  Object.assign(localAsset, { mediaType: "audio/wav", sizeBytes: local.byteLength, sha256: (await local.identify()).sha256 });
+  const reportBytes = bytes(JSON.stringify(report));
+  descriptor.sha256 = (await reportBytes.identify()).sha256;
+  const profile = JSON.parse(await readFile(new URL("07-implementation-profile.json", root)));
+  const profileClaim = profile.claims[0];
+  profileClaim.basis = "reported-observation";
+  profileClaim.evidence = [{ document: { ...await reportBytes.identify(), mediaType: "application/json" },
+    recordType: "observation", recordId: observation.id }];
+  const profileBytes = Buffer.from(JSON.stringify(profile));
+  const members = [...manifestValue.documents, ...manifestValue.assets].map(({ path }) =>
+    [path, path === descriptor.path ? reportBytes : path === localAsset.path ? local : project.readMember(path)]);
+  const archive = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), bytes(JSON.stringify(manifestValue)),
+    project.score.original, members, limits);
+  const inspected = await inspectOstfp(archive.copyBytes(), limits);
+  const externalResources = new Map([[externalResourceId, external.copyBytes()]]);
+  try {
+    await recomputePackagedObservation(profileBytes, 65536, profileClaim.id, 0, inspected,
+      descriptor.path, 65536, 65536, 65536, frameCount, { externalResources });
+  } catch (error) {
+    if (!(error instanceof PcmComparisonUnavailableError) || error.mismatch.field !== "audioChannels") throw error;
+    return { archive, profileBytes, claimId: profileClaim.id, path: descriptor.path, audit: error.toAuditRecord(), externalResources };
+  }
+  throw new Error("Expected the synthetic mixed-channel comparison to be unavailable.");
+}
+
 const directory = await mkdtemp(join(tmpdir(), "ostf-installed-cli-"));
 const source = join(directory, "source.ostfp");
 const output = join(directory, "original.xml");
@@ -69,10 +145,25 @@ const draft = join(directory, "draft.ostfp");
 const restored = join(directory, "restored.ostfp");
 const blocked = join(directory, "reproducibility.ostfp");
 const invalidRender = join(directory, "invalid-render.ostfp");
+const auditFiles = [];
 try {
   await writeFile(source, archive.copyBytes());
-  await writeFile(blocked, await readFile(new URL("../reference/ostf-5.4.0/examples/09-reproducibility.ostfp", import.meta.url)));
+  const referencePackage = await readFile(new URL("../reference/ostf-5.4.0/examples/09-reproducibility.ostfp", import.meta.url));
+  await writeFile(blocked, referencePackage);
   await writeFile(invalidRender, invalidProvenance.copyBytes());
+  const pcmAudit = await createAuditFixture(referencePackage);
+  const store = async (name, contents) => {
+    const path = join(directory, name);
+    if (!auditFiles.includes(path)) auditFiles.push(path);
+    await writeFile(path, contents);
+    return path;
+  };
+  const auditPath = await store("audit.json", JSON.stringify(pcmAudit.audit));
+  const profilePath = await store("profile.json", pcmAudit.profileBytes);
+  const pcmPackagePath = await store("pcm-audit.ostfp", pcmAudit.archive.copyBytes());
+  const auditArgs = ["--pcm-audit", auditPath, profilePath, pcmAudit.claimId, "0", pcmPackagePath, pcmAudit.path];
+  const externalPairs = [];
+  for (const [id, data] of pcmAudit.externalResources) externalPairs.push(id, await store(`audit-${id}.bin`, data));
   const targets = [["npm", process.execPath, name => [join(packageDirectory, metadata.bin[name])]]];
   if (python) {
     targets.push(["Python", resolve(python), name => [
@@ -88,6 +179,14 @@ try {
     const validated = run("ostf-validate", source);
     assert.equal(validated.status, 0, validated.error?.message ?? validated.stderr);
     assert.deepEqual(JSON.parse(validated.stdout), { reportVersion: 1, stage: "interchange", diagnostics: [], error: null });
+    const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);
+    const verifiedAudit = runAudit(externalPairs);
+    assert.equal(verifiedAudit.status, 0, verifiedAudit.error?.message ?? (verifiedAudit.stderr || verifiedAudit.stdout));
+    const verification = JSON.parse(verifiedAudit.stdout).auditVerification;
+    assert.equal(verification.scope, "pcm-audit-package-evidence");
+    assert.deepEqual(verification.verifiedResources, pcmAudit.audit.verifiedResources);
+    assert.deepEqual(verification.origins.packageIdentity, pcmAudit.audit.packageIdentity);
+    await checkPcmAuditCliCases({ directory, store, runAudit, externalPairs, externalResources: pcmAudit.externalResources });
     const converted = run("ostf-convert", "extract-original", source, "import", output);
     assert.equal(converted.status, 0, converted.error?.message ?? converted.stderr);
     assert.deepEqual(JSON.parse(converted.stdout).identity, identity);
@@ -159,10 +258,10 @@ try {
     assert.deepEqual(new Uint8Array(await readFile(restored)), archive.copyBytes());
     await unlink(restored);
     await unlink(draft);
-    console.log(`${label}: Validator, extraction, migration, Render audit, restoration and non-overwrite verified`);
+    console.log(`${label}: Validator, PCM audit, extraction, migration, Render audit, restoration and non-overwrite verified`);
   }
 } finally {
-  for (const item of [output, source, draft, restored, blocked, invalidRender]) {
+  for (const item of [output, source, draft, restored, blocked, invalidRender, ...auditFiles]) {
     await unlink(item).catch(error => { if (error.code !== "ENOENT") throw error; });
   }
   await rmdir(directory);

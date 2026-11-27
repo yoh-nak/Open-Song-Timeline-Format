@@ -569,13 +569,13 @@ export function inspectResourceDependencies(index: Map<string, RecordValue>,
     visited.add(root);
     const stack = [{ id: root, next: 0 }];
     while (stack.length) {
-      const frame = stack[stack.length - 1];
+      const frame = stack[stack.length - 1]!;
       const dependencies = index.get(frame.id)!.dependencies as string[];
       if (frame.next === dependencies.length) {
         finished.push(stack.pop()!.id);
         continue;
       }
-      const target = dependencies[frame.next++];
+      const target = dependencies[frame.next++]!;
       if (!remaining.get(target) || visited.has(target)) continue;
       visited.add(target);
       stack.push({ id: target, next: 0 });
@@ -1504,6 +1504,7 @@ function inspectFixedVisitEvents(
       const overrides = savedVisitCompOverrides(score, group, [start, end], overrideRanges, spend);
       const selected = overrides.get(currentVisitKey);
       const effective = selected === undefined ? saved : selected;
+      const groupStart = start;
       function register(ids: unknown, stored: boolean, eligible: boolean): Map<string, readonly [number, number]> {
         if (!Array.isArray(ids)) invalid("Expected Core Take or Comp Clip IDs.");
         const intervals = new Map<string, readonly [number, number]>();
@@ -1512,13 +1513,13 @@ function inspectFixedVisitEvents(
           const id = requiredString(value);
           const clip = clips.get(id);
           if (clip === undefined || compEligibility.has(id) || choiceEligibility.has(id) || clip.enabled !== stored ||
-              !integerIn(clip.start, start, end - 1) || !integerIn(clip.duration, 1, end - clip.start)) {
+              !integerIn(clip.start, groupStart, end - 1) || !integerIn(clip.duration, 1, end - clip.start)) {
             invalid("Invalid Core Take or Comp Clip membership, interval, or saved flag.");
           }
           compEligibility.set(id, eligible);
           intervals.set(id, [clip.start, clip.start + clip.duration]);
         }
-        let previousEnd = start;
+        let previousEnd = groupStart;
         for (const [clipStart, clipEnd] of [...intervals.values()].sort((a, b) => a[0] - b[0])) {
           spend();
           if (clipStart < previousEnd) invalid("Overlapping Clips in one Core Take or Comp.");
@@ -2740,7 +2741,7 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
         if (graph.findings.length) {
           const diagnostics = graph.findings.map(({ pointer, code }) => Object.freeze({ memberPath, pointer, keyword: code }));
           if (graph.truncated) diagnostics.push(Object.freeze({ memberPath, pointer: "", keyword: "SDK.RESOURCE_LIMIT" }));
-          const { code, message } = graph.findings[0];
+          const { code, message } = graph.findings[0]!;
           return Object.freeze({ stage, original, manifest, project, diagnostics: Object.freeze(diagnostics),
             error: Object.freeze({ code, message }) });
         }
@@ -3526,7 +3527,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       };
       for (const segment of visit.segments) addBoundary(segment.visitStartTick);
       for (const region of records(productionDocument.audioRegions ?? [])) {
-        if (!participants.has(region.id)) continue;
+        if (typeof region.id !== "string" || !participants.has(region.id)) continue;
         const [start, end] = visitTickRange(region.startTick, region.durationTicks);
         for (const segment of visit.segments) {
           if (boundaryChecks++ >= maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit boundary work limit exceeded.");

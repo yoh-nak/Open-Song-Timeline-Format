@@ -16,7 +16,7 @@ export interface DraftGenerationInput {
   readonly instruction: string;
 }
 
-function requireDraftGenerationClosure(project: OstfpInspection): void {
+function requireDraftGenerationClosure(project: OstfpInspection<"6.0.0-draft.1">): void {
   if (project.unresolvedExternalAssetIds.length || project.unboundResources.length ||
       project.requiredOpaqueDocumentPaths.length || project.resourceUses.some(use => use.status !== "bound")) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft generation requires a package with resolved internal dependencies.");

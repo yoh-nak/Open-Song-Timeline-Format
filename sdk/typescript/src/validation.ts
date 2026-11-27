@@ -515,7 +515,7 @@ export function inspectResourceRows(resources: unknown[], family: keyof typeof r
       else if (field === "description" && (family === "generation" || family === "reproducibility") && !item) report(path, "minLength");
       if (field === "mediaType" && family === "generation" && row.kind === "snapshot-project" &&
           item !== "application/vnd.ostf-project+zip") report(path, "const");
-      else if (field === "sha256" && !/^[0-9a-f]{64}$/u.test(item)) report(path, "pattern");
+      else if (field === "sha256" && typeof item === "string" && !/^[0-9a-f]{64}$/u.test(item)) report(path, "pattern");
     }
   }
   return Object.freeze(diagnostics);
