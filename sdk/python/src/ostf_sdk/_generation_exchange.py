@@ -13,7 +13,9 @@ from threading import Lock
 from typing import Callable
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
-from ._json import _append_validated_root_array_member, _equal_json, _resolve_pointer, _scoped_decimal_ratio, parse_json
+from ._json import (
+    _append_validated_root_array_member, _equal_json, _resolve_pointer, _scoped_decimal_ratio, _scoped_decimal_reader, parse_json,
+)
 from ._package import OstfpInspection, _source_tempos, inspect_ostfp
 from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges
 from ._zip import OstfpLimits, _write_stored_ostfp
@@ -1723,19 +1725,24 @@ def _compare_draft_decimal_intervals(
     score: bytes, intervals: list[tuple[int, int]], offer: bytes, limit_path: tuple[str | int, ...],
 ) -> str:
     """Draft arithmetic for caller-selected step-tempo intervals."""
+    _, read_ratio = _scoped_decimal_reader(score)
+    return _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path)
+
+
+def _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path):
     if len(intervals) > 128:
         raise SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.")
     if not intervals or any(type(tick_count) is not int or not 0 < tick_count <= MAX_SAFE_INTEGER or
                             type(tempo_index) is not int or not 0 <= tempo_index <= MAX_SAFE_INTEGER
                             for tempo_index, tick_count in intervals):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected intervals with positive Tick counts and nonnegative tempo indices.")
-    ppq = Fraction(*_scoped_decimal_ratio(score, ("ppq",)))
+    ppq = Fraction(*read_ratio(("ppq",)))
     maximum = Fraction(*_scoped_decimal_ratio(offer, limit_path))
     if ppq <= 0 or ppq.denominator != 1 or maximum <= 0:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ and a positive duration limit.")
     duration = Fraction()
     for tempo_index, tick_count in intervals:
-        bpm = Fraction(*_scoped_decimal_ratio(score, ("timeline", "tempoChanges", tempo_index, "bpm")))
+        bpm = Fraction(*read_ratio(("timeline", "tempoChanges", tempo_index, "bpm")))
         if not 0 < bpm <= 1000:
             raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid BPM.")
         duration += Fraction(60 * tick_count, ppq.numerator) / bpm
@@ -1746,6 +1753,43 @@ def _compare_draft_decimal_intervals(
     if max(elapsed_product.bit_length(), limit_product.bit_length()) > 2048:
         raise SdkError("SDK.NUMBER_RANGE", "Exact duration comparison exceeds 2048 bits.")
     return "incompatible" if elapsed_product > limit_product else "within-limit"
+
+
+def _compare_draft_decimal_visit_duration(source, plan_id, visit_id, start, length, offer, limit_path):
+    """Resolve one finite Visit's Performance Tick range for the draft decimal comparison."""
+    if not _count(start) or not _count(length) or not length or not _count(start + length):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Performance Tick interval.")
+    value, read_ratio = _scoped_decimal_reader(source)
+    score = _object(value)
+    duration = _object(score.get("timeline")).get("duration")
+    window = _finite_visit_window(score, int(duration), plan_id, visit_id) if _count(duration) else None
+    if window is None or start < window[0] or start + length > window[0] + window[1]:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Performance Tick range does not resolve within the selected Visit.")
+    tempos = _source_tempos(score)
+    if not tempos:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.")
+    intervals = []
+    offset, _, segments = window
+    tempo_starts = [at for at, _ in tempos]
+    for source_start, source_end in segments:
+        next_offset = offset + source_end - source_start
+        lower, upper = max(offset, start), min(next_offset, start + length)
+        if lower < upper:
+            first, last = source_start + lower - offset, source_start + upper - offset
+            tempo_index = bisect_right(tempo_starts, first) - 1
+            if tempo_index < 0:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.")
+            for index in range(tempo_index, len(tempos)):
+                at = tempo_starts[index]
+                if at >= last:
+                    break
+                next_at = tempo_starts[index + 1] if index + 1 < len(tempos) else last
+                tick_count = min(next_at, last) - max(at, first)
+                if len(intervals) == 128:
+                    raise SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.")
+                intervals.append((index, int(tick_count)))
+        offset = next_offset
+    return _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path)
 
 
 def _compare_offer_duration(

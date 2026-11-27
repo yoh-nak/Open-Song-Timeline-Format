@@ -145,8 +145,16 @@ function arrayItemToken(decoded: string, open: RegExpExecArray, index: number): 
 
 /** Recover a selected numeric token as an exact, bounded integer ratio. */
 export function scopedDecimalRatio(source: Uint8Array, path: readonly (string | number)[]): readonly [bigint, bigint] {
-  parseJson(source);
+  return scopedDecimalReader(source).ratio(path);
+}
+
+export function scopedDecimalReader(source: Uint8Array) {
+  const value = parseJson(source);
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  return { value, ratio: (path: readonly (string | number)[]) => decimalRatioAt(decoded, path) };
+}
+
+function decimalRatioAt(decoded: string, path: readonly (string | number)[]): readonly [bigint, bigint] {
   const scanner = new RegExp(tokenPattern);
   scanner.lastIndex = decoded.search(/[^ \t\r\n]/u);
   let token = scanner.exec(decoded)!;

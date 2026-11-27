@@ -1,7 +1,7 @@
 import { ByteSequence } from "./index.js";
 import type { ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
-import { appendValidatedRootArrayMember, equalJson, parseJson, resolvePointer, scopedDecimalRatio } from "./json.js";
+import { appendValidatedRootArrayMember, equalJson, parseJson, resolvePointer, scopedDecimalRatio, scopedDecimalReader } from "./json.js";
 import { bpmFraction, frameFraction, inspectOstfp, sourceTempos } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
@@ -1320,11 +1320,19 @@ export function compareDraftDecimalIntervals(
   score: Uint8Array, intervals: readonly { tempoIndex: number; tickCount: number }[],
   offer: Uint8Array, limitPath: readonly (string | number)[],
 ): "within-limit" | "incompatible" {
+  return compareSelectedDecimalIntervals(scopedDecimalReader(score).ratio, intervals, offer, limitPath);
+}
+
+function compareSelectedDecimalIntervals(
+  readRatio: ReturnType<typeof scopedDecimalReader>["ratio"],
+  intervals: readonly { tempoIndex: number; tickCount: number }[],
+  offer: Uint8Array, limitPath: readonly (string | number)[],
+) {
   if (intervals.length > 128) throw new SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.");
   if (!intervals.length || intervals.some(({ tickCount, tempoIndex }) => !count(tickCount) || !tickCount || !count(tempoIndex))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected intervals with positive Tick counts and nonnegative tempo indices.");
   }
-  const [ppq, ppqScale] = scopedDecimalRatio(score, ["ppq"]);
+  const [ppq, ppqScale] = readRatio(["ppq"]);
   const [limit, limitScale] = scopedDecimalRatio(offer, limitPath);
   if (ppq <= 0n || ppq % ppqScale !== 0n || limit <= 0n) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ and a positive duration limit.");
@@ -1332,7 +1340,7 @@ export function compareDraftDecimalIntervals(
   const bound = 1n << 2048n;
   let duration: readonly [bigint, bigint] = [0n, 1n];
   for (const { tempoIndex, tickCount } of intervals) {
-    const [bpm, bpmScale] = scopedDecimalRatio(score, ["timeline", "tempoChanges", tempoIndex, "bpm"]);
+    const [bpm, bpmScale] = readRatio(["timeline", "tempoChanges", tempoIndex, "bpm"]);
     if (bpm <= 0n || bpm > 1000n * bpmScale) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid BPM.");
     const numerator = 60n * BigInt(tickCount) * bpmScale;
     const denominator = (ppq / ppqScale) * bpm;
@@ -1350,6 +1358,47 @@ export function compareDraftDecimalIntervals(
     throw new SdkError("SDK.NUMBER_RANGE", "Exact duration comparison exceeds 2048 bits.");
   }
   return elapsedProduct > limitProduct ? "incompatible" : "within-limit";
+}
+
+/** Resolve one finite Visit's Performance Tick range for the draft decimal comparison. */
+export function compareDraftDecimalVisitDuration(
+  source: Uint8Array, planId: string, visitId: string, start: number, length: number,
+  offer: Uint8Array, limitPath: readonly (string | number)[],
+) {
+  if (!count(start) || !count(length) || !length || !count(start + length)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Performance Tick interval.");
+  }
+  const reader = scopedDecimalReader(source);
+  const score = object(reader.value);
+  const duration = object(score.timeline).duration;
+  const window = count(duration) ? finiteVisitWindow(score, duration, planId, visitId) : null;
+  if (!window || start < window.offset || start + length > window.offset + window.length) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Performance Tick range does not resolve within the selected Visit.");
+  }
+  const tempos = sourceTempos(score);
+  if (!tempos?.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
+  const intervals = [];
+  let offset = window.offset;
+  for (const [sourceStart, sourceEnd] of window.segments) {
+    const next = offset + (sourceEnd - sourceStart);
+    const from = Math.max(offset, start);
+    const to = Math.min(next, start + length);
+    if (from < to) {
+      const first = sourceStart + (from - offset);
+      const last = sourceStart + (to - offset);
+      if (tempos[0]!.at > first) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
+      for (const [tempoIndex, tempo] of tempos.entries()) {
+        if (tempo.at >= last) break;
+        const tickCount = Math.min(tempos[tempoIndex + 1]?.at ?? last, last) - Math.max(tempo.at, first);
+        if (tickCount > 0) {
+          if (intervals.length === 128) throw new SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.");
+          intervals.push({ tempoIndex, tickCount });
+        }
+      }
+    }
+    offset = next;
+  }
+  return compareSelectedDecimalIntervals(reader.ratio, intervals, offer, limitPath);
 }
 
 function compareOfferDuration(request: Record<string, unknown>, score: unknown, limit: unknown, snapshot?: OstfpInspection) {

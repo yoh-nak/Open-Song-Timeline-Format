@@ -12,7 +12,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
-import { compareDraftDecimalIntervals } from "../sdk/typescript/dist/generation_exchange.js";
+import { compareDraftDecimalIntervals, compareDraftDecimalVisitDuration } from "../sdk/typescript/dist/generation_exchange.js";
 
 const [directory, validatorModule, python] = process.argv.slice(2);
 if (!directory || !validatorModule) {
@@ -54,6 +54,30 @@ const comparisonCases = [
   [accumulatedTempo, Array.from({ length: 8 }, (_, index) => [index, 1]), '{"limit":1}', "SDK.NUMBER_RANGE"],
   [segmentedTempo, Array.from({ length: 129 }, () => [0, 1]), '{"limit":1}', "SDK.RESOURCE_LIMIT"],
 ];
+const visitDecimalScore = JSON.stringify({ ppq: 960,
+  timeline: { duration: 3840, sections: [{ id: "early", start: 0, duration: 960 }, { id: "late", start: 1920, duration: 960 }],
+    tempoChanges: [{ at: 0, bpm: 62.5 }, { at: 1920, bpm: 240 }] },
+  performancePlans: [{ id: "plan", mode: "orderedFinite", visits: [
+    { id: "selected", ordinal: 1, sourceSectionIds: ["late", "early"] },
+    { id: "first", ordinal: 0, sourceRange: { start: 960, duration: 960 } },
+  ] }],
+});
+const visitDecimalCases = [
+  [960, 1920, '{"limit":1.21}', "within-limit"],
+  [960, 1920, '{"limit":1.2099999999999997}', "incompatible"],
+  [1440, 960, '{"limit":0.605}', "within-limit"],
+  [959, 1920, '{"limit":10}', "SDK.UNRESOLVED_RESOURCE"],
+];
+for (const [start, length, offer, expected] of visitDecimalCases) {
+  let actual;
+  try {
+    actual = compareDraftDecimalVisitDuration(Buffer.from(visitDecimalScore), "plan", "selected", start, length, Buffer.from(offer), ["limit"]);
+  } catch (error) {
+    if (!error.diagnostic?.code) throw error;
+    actual = error.diagnostic.code;
+  }
+  if (actual !== expected) throw new Error(`Unexpected TypeScript Visit comparison: ${actual}, expected ${expected}`);
+}
 for (const [scoreText, intervals, limitText, expected] of comparisonCases) {
   let actual;
   try {
@@ -79,8 +103,8 @@ import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import SdkError
 from ostf_sdk._json import _scoped_decimal_ratio
-from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals
-cases, extreme_tempo, extreme_limit, comparison_cases = json.load(sys.stdin)
+from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals, _compare_draft_decimal_visit_duration
+cases, extreme_tempo, extreme_limit, comparison_cases, visit_score, visit_cases = json.load(sys.stdin)
 for source, path, expected in cases:
     try:
         actual = list(map(str, _scoped_decimal_ratio(source.encode(), tuple(path))))
@@ -102,9 +126,17 @@ for score, intervals, offer, expected in comparison_cases:
         actual = error.diagnostic.code
     if actual != expected:
         raise RuntimeError(f"Unexpected Python accumulated comparison: {actual}, expected {expected}")
+for start, length, offer, expected in visit_cases:
+    try:
+        actual = _compare_draft_decimal_visit_duration(visit_score.encode(), "plan", "selected", start, length, offer.encode(), ("limit",))
+    except SdkError as error:
+        actual = error.diagnostic.code
+    if actual != expected:
+        raise RuntimeError(f"Unexpected Python Visit comparison: {actual}, expected {expected}")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
     input: JSON.stringify([[...decimalCases.map(([path, expected]) => [decimalInput.toString(), path, expected]),
-      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]], extremeTempo, extremeLimit, comparisonCases]), encoding: "utf8",
+      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]], extremeTempo, extremeLimit, comparisonCases,
+    visitDecimalScore, visitDecimalCases]), encoding: "utf8",
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python decimal checks failed: ${result.stderr}`);

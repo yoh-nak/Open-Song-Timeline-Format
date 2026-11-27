@@ -332,6 +332,7 @@
     "scopedDecimalTokenRatio": "Both SDKs implemented and checked scoped exact ratios for original JSON number tokens with structural and scale diagnostics. Public Offer comparison remains unchanged.",
     "draftSingleTempoDecimalComparison": "Both SDKs matched the independent decimal oracle on six input cases and rejected cross products exceeding 2048 bits. Existing public Offer comparisons remain unchanged.",
     "draftAccumulatedDecimalDuration": "Both SDKs sum up to 128 selected intervals using exact ratios and reject arithmetic beyond 2048 bits. Shared tests cover equality, the lower limit, cumulative overflow and interval count.",
-    "nextAction": "Reduce repeated JSON inspection and connect the bounded decimal comparison to Visit and tempo-map interval selection."
+    "draftDecimalVisitSelection": "Both SDK prototypes validate Score JSON once and split a finite Visit range by source segments and tempo boundaries. Shared cases cover exact full and partial durations and Visit crossing refusal.",
+    "nextAction": "Verify tempo transitions, missing start tempo and the split interval count bound on the draft decimal Visit entry point."
   }
 }

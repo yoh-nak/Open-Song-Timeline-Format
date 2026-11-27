@@ -35,8 +35,17 @@ def _round_trip_number(token: str) -> float:
 
 def _scoped_decimal_ratio(source: bytes, path: tuple[str | int, ...]) -> tuple[int, int]:
     """Recover a selected numeric token as an exact, bounded integer ratio."""
-    parse_json(source)
+    _, read_ratio = _scoped_decimal_reader(source)
+    return read_ratio(path)
+
+
+def _scoped_decimal_reader(source: bytes):
+    value = parse_json(source)
     decoded = source.decode("utf-8")
+    return value, lambda path: _decimal_ratio_at(decoded, path)
+
+
+def _decimal_ratio_at(decoded: str, path: tuple[str | int, ...]) -> tuple[int, int]:
     token = _TOKEN.match(decoded, len(decoded) - len(decoded.lstrip(" \t\r\n")))
     for part in path:
         if type(part) is int and token[0] == "[":
