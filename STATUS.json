@@ -312,6 +312,7 @@
     "draftHistoryReference": "Ajv 8.17.1 checked dependency shape. TypeScript and Python rejected the same OSTFP with a dangling sourceHistoryId as SDK.INVALID_MANIFEST.",
     "draftSupplementMigration": "Ajv 8.17.1 and both SDKs checked four shared supplement inputs. Optional authored DSP bytes remain exact through migration and projection. Required, unknown and malformed supplements retain sources with path-scoped migration blockers. TypeScript build and tests (45), Python tests (36) passed.",
     "draftMemberPathReference": "Ajv accepted the declaration shape. Both SDKs rejected a shared OSTFP whose Manifest Score path differed in case from the actual ZIP member.",
-    "nextAction": "Verify Unicode 15 normalization and case-fold collisions in both SDKs with shared ZIP inputs."
+    "draftUnicodeMemberNames": "Both SDKs accepted an exact NFC ZIP member name and rejected decomposed spelling and a Unicode case-fold collision on shared inputs.",
+    "nextAction": "Verify hierarchical file and directory conflicts and implicit versus explicit ZIP directories in both SDKs."
   }
 }

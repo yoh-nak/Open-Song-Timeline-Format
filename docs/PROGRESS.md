@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — UnicodeのZIP名と衝突を両SDKで検証
+
+固定Manifest 1.4の `#/$defs/path` とSDKのUnicode 15処理に沿って、NFCの実名、分解形の実名、Unicodeケースフォールドで衝突する2名の共通ZIPを作る検査を追加した。Node 24.19.0とPython 3.13.9の両SDKがNFC名を受理し、分解形と衝突を `SDK.INVALID_PACKAGE_HEADER` で拒否した。既存のAjv 8.17.1検査も成功した。SDK本体に変更はない。
+
+次は階層名のファイルとディレクトリの衝突、および明示ディレクトリと暗黙ディレクトリの扱いを照合する。
+
 ## 2026-11-28 — Manifestの実メンバー参照を照合
 
 固定5.4.0のManifest `#/$defs/path` と両SDKの名前処理を参照し、実名との完全一致を試作仕様に記載した。実名 `score.json` に対して宣言だけを `Score.json` にした共通ZIPを追加した。Ajv 8.17.1で宣言の形状を受理し、Node 24.19.0とPython 3.13.9の両SDKは `SDK.INVALID_MANIFEST` で拒否した。SDK本体は変更していない。

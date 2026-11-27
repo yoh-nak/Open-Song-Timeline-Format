@@ -62,6 +62,8 @@ Manifestでは試作の識別情報、共通のID・パス・長さ制約、文�
 
 Manifestからのメンバー参照には実名との完全一致を要求する。例えばZIP内が `score.json` の場合、宣言の `Score.json` は構造検査を通過するが両SDKは `SDK.INVALID_MANIFEST` を返す。Unicode 15のケースフォールドは名前の衝突を判定するために使う。
 
+UTF-8で保存したNFCの `café.json` は同一表記で参照できる。アクセントを分解した別表記がZIP名に使われた場合は、読み込み時に正規化して受け入れることなく `SDK.INVALID_PACKAGE_HEADER` を返す。同じZIPにある `Straße.bin` と `STRASSE.bin` も、Unicodeケースフォールド後の名前が衝突するため同じ診断で拒否する。
+
 `tools/check_native_draft_schemas.mjs` は固定ファイルの長さとSHA-256を照合し、生成結果の差分と台帳を検査する。差分台帳は列挙した位置の変更を記録する。位置配下の意味、参照先の一致、素材の完全バイト、履歴の独立した読み込み上限はSDK検査と適合性事例で評価する。
 
 ## 任意補足文書

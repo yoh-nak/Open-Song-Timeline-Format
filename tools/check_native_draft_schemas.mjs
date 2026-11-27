@@ -130,34 +130,49 @@ const caseMismatch = { ...bareManifest, score: { ...bareManifest.score, path: "S
 check(manifestSchema, caseMismatch, "Manifest accepts the shape of a case-sensitive path");
 const mismatchedPackage = writeStoredOstfp("score.json",
   ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(caseMismatch), score, [], limits);
-for (const [label, input] of [
-  ["dangling migration reference", danglingPackage.copyBytes()],
-  ["non-exact Manifest member path", mismatchedPackage.copyBytes()],
+const mime = ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64);
+const unicodeScorePath = "caf\u00e9.json";
+const unicodeManifest = { ...bareManifest, score: { ...bareManifest.score, path: unicodeScorePath } };
+const unicodePackage = writeStoredOstfp(unicodeScorePath, mime, wrap(unicodeManifest), score, [], limits);
+const decomposedPath = unicodeScorePath.normalize("NFD");
+const decomposedManifest = { ...bareManifest, score: { ...bareManifest.score, path: decomposedPath } };
+const decomposedPackage = writeStoredOstfp(decomposedPath, mime, wrap(decomposedManifest), score, [], limits);
+const collisionPackage = writeStoredOstfp("score.json", mime, wrap(bareManifest), score,
+  [["Stra\u00dfe.bin", wrap(null)], ["STRASSE.bin", wrap(null)]], limits);
+for (const [label, archive, expectedCode] of [
+  ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
+  ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
+  ["exact NFC member path", unicodePackage, ""],
+  ["decomposed member path", decomposedPackage, "SDK.INVALID_PACKAGE_HEADER"],
+  ["Unicode case-fold member collision", collisionPackage, "SDK.INVALID_PACKAGE_HEADER"],
 ]) {
+  const input = archive.copyBytes();
   try {
-    await inspectNativeOstfpDraft(input, limits);
-    throw new Error(`Accepted ${label}`);
+    const inspected = await inspectNativeOstfpDraft(input, limits);
+    if (expectedCode || inspected.scorePath !== unicodeScorePath) throw new Error(`Unexpected acceptance: ${label}`);
   } catch (error) {
-    if (error.diagnostic?.code !== "SDK.INVALID_MANIFEST") throw error;
+    if (!expectedCode || error.diagnostic?.code !== expectedCode) throw error;
   }
   if (python) {
     const result = spawnSync(python, ["-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
+expected_code, expected_path = sys.argv[2:]
 try:
     limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-    inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
+    inspection = inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
 except SdkError as error:
-    if error.diagnostic.code != "SDK.INVALID_MANIFEST":
+    if error.diagnostic.code != expected_code:
         raise
 else:
-    raise RuntimeError("Accepted invalid Manifest reference")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { input, encoding: "utf8" });
+    if expected_code or inspection.score_path != expected_path:
+        raise RuntimeError("Unexpected ZIP member reference acceptance")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, unicodeScorePath], { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);
   }
-  console.log(`PASS ${python ? "TypeScript and Python reject" : "TypeScript rejects"} ${label}`);
+  console.log(`PASS ${label} (${python ? "TypeScript and Python" : "TypeScript"})`);
 }
 const supplementPath = "supplement.json";
 const exampleFamily = "OSTF-Authored-DSP-Example";
