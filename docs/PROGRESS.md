@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio向け連携仕様と対応状況を公開ブランチに収録
+
+`spec/6.0/STUDIO_INTEROPERABILITY.ja.md` を追加した。固定5.4と6.0試作の識別、SDK版、操作別の実装・検証範囲、Studio側が使用コミットと実際の結果を記録する書式をまとめた。Studio統合方針から参照できる。SDK実装とStudio側のソースは変更していない。
+
 ## 2026-11-28 — OSTF Toolsの選択ベロシティ編集を参照実装
 
 固定5.4.0の `SDK_CONTRACT.md` の提案・確定とCoreのvelocity・velocityDeviationを参照し、TypeScriptに1 Takeを扱うインメモリホストを追加した。ホスト所有の選択、基準改訂、元値、保持するdeviationの終点を検査して保留し、確定時に再度改訂を照合する。1回のUndoで確定バッチを戻す。

@@ -1,5 +1,7 @@
 # OSTF StudioへのSDK統合方針
 
+Studio側で参照する版識別、SDKの対応範囲、利用・検証状況の記録方法は [OSTF 6.0 — Studio連携仕様・対応状況](../spec/6.0/STUDIO_INTEROPERABILITY.ja.md) にまとめています。
+
 **設計メモ／Starter 0.1.0／2026-11-26**
 
 OSTF Studioは、このスターターとは別の開発対象です。このセットはStudioのソースコード、ビルド構成、現在の言語、実装済み機能を含んでいません。最初のSDKを作るために、Studioを作り直したり、既存リポジトリを移動したりする必要はありません。
