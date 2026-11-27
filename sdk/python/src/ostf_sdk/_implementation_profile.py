@@ -378,6 +378,7 @@ def recompute_packaged_observation(
             result = recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
     except PcmComparisonUnavailableError as error:
         error.externally_supplied_resource_ids = tuple(externally_supplied)
+        error.package_identity = project.original.identify()
         raise
     return {**result, "externallySuppliedResourceIds": tuple(externally_supplied)}
 
@@ -846,8 +847,9 @@ class PcmComparisonUnavailableError(SdkError):
         self.verified_evidence = verified_evidence
         self.mismatch = {"field": field, "subject": subject, "reference": reference}
         self.externally_supplied_resource_ids: tuple[str, ...] = ()
+        self.package_identity = None
 
-    def to_audit_record(self) -> dict[str, object]:
+    def to_audit_record(self, *, include_package_identity: bool = True) -> dict[str, object]:
         """Describe this local check without embedding original report or resource bytes."""
         evidence = self.verified_evidence
         return {
@@ -855,6 +857,8 @@ class PcmComparisonUnavailableError(SdkError):
             "version": 1,
             "comparison": "unavailable",
             "reportIdentity": evidence["reportIdentity"].as_dict(),
+            **({"packageIdentity": self.package_identity.as_dict()}
+               if include_package_identity and self.package_identity is not None else {}),
             "observationId": evidence["reference"]["recordId"],
             "claimId": evidence["linkedClaimId"],
             "reportedStatus": evidence["observedStatus"],
@@ -946,6 +950,12 @@ def verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, m
     member = project.read_member(member_path)
     report = ByteSequence.capture(member.copy_range(0, member.byte_length, max_report_bytes), max_report_bytes)
     record, report_identity, observation_id, claim_id, entries = _inspect_pcm_audit_declarations(audit, report)
+    package_identity = None
+    if "packageIdentity" in record:
+        expected = _object(record["packageIdentity"], "/audit/packageIdentity")
+        package_identity = project.original.identify()
+        if expected.get("sha256") != package_identity.sha256 or expected.get("byteLength") != package_identity.byte_length:
+            raise SdkError("SDK.STALE_ARTIFACT", "Package bytes differ from the audit identity.")
     targets = {resource_id for resource_id, _ in entries}
     external = set(_references(record.get("externallySuppliedResourceIds"), targets, "/audit/externallySuppliedResourceIds"))
     resources = []
@@ -961,7 +971,8 @@ def verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, m
             raise SdkError("SDK.STALE_ARTIFACT", f"Audit resource {resource_id} origin differs from its Manifest binding.")
         resources.append({"resourceId": resource_id, "status": "bound" if bound else "unbound"})
     return {"scope": "pcm-audit-package-origins", "memberPath": member_path, "reportIdentity": report_identity,
-            "observationId": observation_id, "claimId": claim_id, "resources": tuple(resources)}
+            "observationId": observation_id, "claimId": claim_id, "resources": tuple(resources),
+            **({"packageIdentity": package_identity} if package_identity is not None else {})}
 
 
 def verify_pcm_audit_scope(

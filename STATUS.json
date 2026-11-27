@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design an optional whole-package identity pin for packaged PCM audit records."
+    "nextAction": "Design a single packaged PCM audit verification entry point for origin and selected-scope checks."
   }
 }

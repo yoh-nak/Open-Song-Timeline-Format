@@ -1,4 +1,4 @@
-import { ByteSequence } from "./index.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { SdkError, type Diagnostic } from "./errors.js";
 import { equalJson, parseJson, resolvePointer } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
@@ -731,7 +731,8 @@ export async function recomputePackagedObservation(source: Uint8Array, maxProfil
     return Object.freeze({ ...result, externallySuppliedResourceIds: externalIds });
   } catch (error) {
     if (!(error instanceof PcmComparisonUnavailableError)) throw error;
-    throw new PcmComparisonUnavailableError(error.message, error.verifiedEvidence, error.mismatch, externalIds);
+    throw new PcmComparisonUnavailableError(error.message, error.verifiedEvidence, error.mismatch, externalIds,
+      await project.original.identify());
   }
 }
 
@@ -791,19 +792,21 @@ export class PcmComparisonUnavailableError extends SdkError {
     readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>,
     readonly mismatch: Readonly<{ field: "sampleRateHz" | "audioChannels" | "comparedFrames"; subject: number; reference: number }>,
     readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]),
+    readonly packageIdentity?: ArtifactIdentity,
   ) {
     super("SDK.UNSUPPORTED_FORMAT", message);
     this.name = "PcmComparisonUnavailableError";
   }
 
   /** Describe this local check without embedding original report or resource bytes. */
-  toAuditRecord() {
+  toAuditRecord({ includePackageIdentity = true } = {}) {
     const evidence = this.verifiedEvidence;
     return Object.freeze({
       kind: "ostf-sdk-pcm-comparison-audit" as const,
       version: 1 as const,
       comparison: "unavailable" as const,
       reportIdentity: evidence.reportIdentity,
+      ...(includePackageIdentity && this.packageIdentity && { packageIdentity: this.packageIdentity }),
       observationId: evidence.reference.recordId,
       claimId: evidence.linkedClaimId,
       reportedStatus: evidence.observedStatus,
@@ -903,6 +906,14 @@ export async function verifyPackagedPcmAuditOrigins(audit: unknown, project: Ost
   const member = project.readMember(memberPath);
   const report = ByteSequence.capture(member.copyRange(0, member.byteLength, maxReportBytes), maxReportBytes);
   const { record, reportIdentity, observationId, claimId, entries } = await inspectPcmAuditDeclarations(audit, report);
+  let packageIdentity;
+  if (record.packageIdentity !== undefined) {
+    const expected = object(record.packageIdentity, "/audit/packageIdentity");
+    packageIdentity = await project.original.identify();
+    if (expected.sha256 !== packageIdentity.sha256 || expected.byteLength !== packageIdentity.byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Package bytes differ from the audit identity.");
+    }
+  }
   const path = "/audit/externallySuppliedResourceIds";
   const auditedIds = new Set(entries.map(row => row.resourceId));
   const external = new Set(references(record.externallySuppliedResourceIds, auditedIds, path));
@@ -920,6 +931,7 @@ export async function verifyPackagedPcmAuditOrigins(audit: unknown, project: Ost
     return Object.freeze({ resourceId, status: bound ? "bound" as const : "unbound" as const });
   });
   return Object.freeze({ scope: "pcm-audit-package-origins" as const, memberPath, reportIdentity, observationId, claimId,
+    ...(packageIdentity && { packageIdentity }),
     resources: Object.freeze(resources) });
 }
 

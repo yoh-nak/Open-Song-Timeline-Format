@@ -1168,13 +1168,14 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const incompatible = offset.incompatibleReferences[1];
   const referenceWave = wave(incompatible.samples, incompatible.sampleRateHz, incompatible.audioChannels);
   externalScopeBytes.set(mixed.externalResourceId, referenceWave);
-  let persistedAudit, persistedReport;
+  let persistedAudit, persistedReport, unpinnedAudit;
   await assert.rejects(recomputeVariant(referenceWave, {
     includeDependencies: true, includeProcessResources: true, includeObservationEnvironmentResources: true,
     externalResources: externalScopeBytes,
   }, 65536), error => {
     assert.ok(error instanceof PcmComparisonUnavailableError);
     persistedAudit = JSON.parse(JSON.stringify(error.toAuditRecord()));
+    unpinnedAudit = error.toAuditRecord({ includePackageIdentity: false });
     persistedReport = error.verifiedEvidence.report.copyBytes();
     return true;
   });
@@ -1189,6 +1190,22 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const checkOrigins = audit => verifyPackagedPcmAuditOrigins(audit, auditProject, reportDescriptor.path, 65536);
   const origins = await checkOrigins(persistedAudit);
   assert.equal(origins.scope, "pcm-audit-package-origins");
+  assert.deepEqual(origins.packageIdentity, await auditProject.original.identify());
+  assert.deepEqual(origins.packageIdentity, persistedAudit.packageIdentity);
+  assert.equal("packageIdentity" in unpinnedAudit, false);
+  const reformattedManifest = ByteSequence.capture(
+    Buffer.concat([Buffer.from(auditProject.readMember("manifest.json").copyBytes()), Buffer.from("\n")]),
+    graphLimits.maxExpandedBytes);
+  const repackedAuditZip = writeStoredOstfp(auditProject.scorePath, auditProject.readMember("mimetype"),
+    reformattedManifest, auditProject.score.original,
+    auditProject.memberPaths.filter(path => !["mimetype", "manifest.json", auditProject.scorePath].includes(path))
+      .map(path => [path, auditProject.readMember(path)]), graphLimits);
+  const repackedAuditProject = await inspectOstfp(repackedAuditZip.copyBytes(), graphLimits);
+  const repackedOrigins = await verifyPackagedPcmAuditOrigins(unpinnedAudit, repackedAuditProject, reportDescriptor.path, 65536);
+  assert.deepEqual(repackedOrigins.resources, origins.resources);
+  assert.equal("packageIdentity" in repackedOrigins, false);
+  await assert.rejects(verifyPackagedPcmAuditOrigins(persistedAudit, repackedAuditProject, reportDescriptor.path, 65536),
+    error => errorCode("SDK.STALE_ARTIFACT")(error) && error.message === "Package bytes differ from the audit identity.");
   assert.deepEqual(origins.resources.filter(row => row.status === "bound").map(row => row.resourceId), [mixed.localResourceId]);
   assert.deepEqual(origins.resources.filter(row => row.status === "unbound").map(row => row.resourceId),
     persistedAudit.externallySuppliedResourceIds);

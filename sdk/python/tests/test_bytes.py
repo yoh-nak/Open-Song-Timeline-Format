@@ -1699,6 +1699,24 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual({row["resourceId"] for row in verified_scope["verifiedResources"]}, set(audit_inputs))
         origins = verify_packaged_pcm_audit_origins(persisted, audit_project, pcm_descriptor["path"], 65536)
         self.assertEqual(origins["scope"], "pcm-audit-package-origins")
+        self.assertEqual(origins["packageIdentity"], audit_project.original.identify())
+        self.assertEqual(origins["packageIdentity"].as_dict(), persisted["packageIdentity"])
+        unpinned = scoped_failure.exception.to_audit_record(include_package_identity=False)
+        self.assertNotIn("packageIdentity", unpinned)
+        reformatted_manifest = ByteSequence.capture(audit_project.read_member("manifest.json").copy_bytes() + b"\n",
+                                                    limits.max_expanded_bytes)
+        repacked_audit = _write_stored_ostfp(audit_project.score_path, audit_project.read_member("mimetype"),
+            reformatted_manifest, audit_project.score.original,
+            [(path, audit_project.read_member(path)) for path in audit_project.member_paths
+             if path not in ("mimetype", "manifest.json", audit_project.score_path)], limits)
+        repacked_project = inspect_ostfp(repacked_audit.copy_bytes(), limits)
+        repacked_origins = verify_packaged_pcm_audit_origins(unpinned, repacked_project, pcm_descriptor["path"], 65536)
+        self.assertEqual(repacked_origins["resources"], origins["resources"])
+        self.assertNotIn("packageIdentity", repacked_origins)
+        with self.assertRaises(SdkError) as changed_package:
+            verify_packaged_pcm_audit_origins(persisted, repacked_project, pcm_descriptor["path"], 65536)
+        self.assertEqual(changed_package.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        self.assertEqual(str(changed_package.exception), "Package bytes differ from the audit identity.")
         self.assertEqual([row["resourceId"] for row in origins["resources"] if row["status"] == "bound"], [local_id])
         self.assertEqual([row["resourceId"] for row in origins["resources"] if row["status"] == "unbound"],
                          persisted["externallySuppliedResourceIds"])
