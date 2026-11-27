@@ -126,15 +126,22 @@ const danglingMigration = { ...bareManifest, migration: migrationRef, history: [
 check(manifestSchema, danglingMigration, "Manifest schema accepts the shape of a migration reference");
 const danglingPackage = writeStoredOstfp("score.json",
   ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(danglingMigration), score, [], limits);
-try {
-  await inspectNativeOstfpDraft(danglingPackage.copyBytes(), limits);
-  throw new Error("Accepted dangling migration history reference");
-} catch (error) {
-  if (error.diagnostic?.code !== "SDK.INVALID_MANIFEST") throw error;
-  console.log("PASS TypeScript rejects a dangling migration reference");
-}
-if (python) {
-  const result = spawnSync(python, ["-c", `
+const caseMismatch = { ...bareManifest, score: { ...bareManifest.score, path: "Score.json" } };
+check(manifestSchema, caseMismatch, "Manifest accepts the shape of a case-sensitive path");
+const mismatchedPackage = writeStoredOstfp("score.json",
+  ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(caseMismatch), score, [], limits);
+for (const [label, input] of [
+  ["dangling migration reference", danglingPackage.copyBytes()],
+  ["non-exact Manifest member path", mismatchedPackage.copyBytes()],
+]) {
+  try {
+    await inspectNativeOstfpDraft(input, limits);
+    throw new Error(`Accepted ${label}`);
+  } catch (error) {
+    if (error.diagnostic?.code !== "SDK.INVALID_MANIFEST") throw error;
+  }
+  if (python) {
+    const result = spawnSync(python, ["-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
@@ -145,13 +152,12 @@ except SdkError as error:
     if error.diagnostic.code != "SDK.INVALID_MANIFEST":
         raise
 else:
-    raise RuntimeError("Accepted dangling migration history reference")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
-    input: danglingPackage.copyBytes(), encoding: "utf8",
-  });
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`Python history check failed: ${result.stderr}`);
-  console.log("PASS Python rejects a dangling migration reference");
+    raise RuntimeError("Accepted invalid Manifest reference")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { input, encoding: "utf8" });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);
+  }
+  console.log(`PASS ${python ? "TypeScript and Python reject" : "TypeScript rejects"} ${label}`);
 }
 const supplementPath = "supplement.json";
 const exampleFamily = "OSTF-Authored-DSP-Example";

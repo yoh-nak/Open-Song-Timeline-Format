@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Manifestの実メンバー参照を照合
+
+固定5.4.0のManifest `#/$defs/path` と両SDKの名前処理を参照し、実名との完全一致を試作仕様に記載した。実名 `score.json` に対して宣言だけを `Score.json` にした共通ZIPを追加した。Ajv 8.17.1で宣言の形状を受理し、Node 24.19.0とPython 3.13.9の両SDKは `SDK.INVALID_MANIFEST` で拒否した。SDK本体は変更していない。
+
+次はUnicode 15の正規化とケースフォールド衝突を、同じZIPを使って検証する。
+
 ## 2026-11-28 — 任意補足文書の保持と移行診断
 
 固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` とManifest 1.4を参照し、試作Manifestの補足文書の受理条件を仕様とSDK対応表に記録した。両SDKで、既知の補足宣言に不正なJSON本文が付いた場合も移行計画が元ZIPを保持し、対象パスに診断を返すよう修正した。
