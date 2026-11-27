@@ -339,7 +339,7 @@
     "d6ManifestHistoryEvidence": "D6-103 maps Manifest inheritance, active ownership, history and projection to existing evidence. Shared tests accept a Core history member and reject its use as a project source or a case-folded active path collision.",
     "draftHistoryRestoreProjectionBounds": "Both SDKs restored exact fixed example 03 bytes, projected the edited current title with omitted history IDs, and independently enforced archive, expanded-byte and member-count bounds on restoration.",
     "draftHistoryNestedFormatChecks": "Both SDKs preserved correctly pinned history on outer read and projection, and rejected invalid ZIP bytes, discrepant embedded versions and unsupported declared versions on explicit restoration.",
-    "optionalOstfToolsDraft": "M6 includes the optional OSTF Tools contract. TypeScript prototype capability selection passed an independent in-memory IID mock check. Native VST3 ABI, transaction commit and Python coverage remain open.",
+    "optionalOstfToolsDraft": "M6 includes the optional OSTF Tools contract. TypeScript prototype capability selection passed an independent in-memory IID mock check. Direct third-party DAW tests with Studio Scale Editor and Velocity Shaper on non-Studio OSTF/OSTFP projects remain unverified, separately from native anonymous VST3 fixture tests.",
     "nextAction": "Implement the OSTF Tools proposal transaction reference and native discovery ABI. Continue D6-103 historical Generation and Reproducibility reissue evidence mapping."
   }
 }

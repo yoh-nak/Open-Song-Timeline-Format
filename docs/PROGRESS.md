@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 第三者DAWとStudio製ツールの受け入れ条件
+
+第三者DAWが新規作成したOSTF・OSTFPで、Studio本体を介さず実製品のScale EditorとVelocity Shaperを直接使用する試験をM6に追加した。曲の作成元やStudio固有メタデータに依存しない。コードから確定したスケールをStudioで読み戻す試験、ベロシティ確定とUndo、OSTFPのツール構成の再オープンを定義した。実製品と無名のネイティブVST3の試験は未検証。今回の変更は仕様と受け入れ条件であり、動作確認済みなのは既存TypeScriptモックの能力選択まで。
+
 ## 2026-11-28 — OSTF Toolsの任意契約をM6へ追加
 
 Studio側の `docs/OSTF_TOOLS.ja.md` を照合し、`spec/6.0/OSTF_TOOLS_DRAFT.ja.md` に能力交渉、VST3共通IIDの試作、選択編集と演奏処理、ホストの確定・Undo、Production Sessionの保存方針を記載した。固定5.4.0のSDK契約にある提案と確定の境界を使用する。TypeScript参照実装に試作IIDと能力選択を追加し、Studio非依存のモックホストでIID照会、版・操作・対象・必須機能の選択、未対応クラスの除外を検証した。TypeScriptのビルドと対象テスト1件が通過した。
