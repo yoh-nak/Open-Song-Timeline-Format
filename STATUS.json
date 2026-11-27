@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design diagnostics that retain verified evidence details when native PCM comparison is inapplicable."
+    "nextAction": "Design a local audit representation for verified evidence and unavailable comparison without authoring an Observation."
   }
 }

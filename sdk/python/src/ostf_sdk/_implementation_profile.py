@@ -371,10 +371,14 @@ def recompute_packaged_observation(
         remaining -= artifact.byte_length
     args = (source, max_profile_bytes, claim_id, evidence_index, selected["report"].copy_bytes(), max_report_bytes,
             resources, max_resource_bytes, max_total_resource_bytes)
-    if equality:
-        result = recompute_implementation_observation_equality(*args, **options)
-    else:
-        result = recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
+    try:
+        if equality:
+            result = recompute_implementation_observation_equality(*args, **options)
+        else:
+            result = recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
+    except PcmComparisonUnavailableError as error:
+        error.externally_supplied_resource_ids = tuple(externally_supplied)
+        raise
     return {**result, "externallySuppliedResourceIds": tuple(externally_supplied)}
 
 
@@ -834,6 +838,16 @@ def _pcm_frame_window(window, total, path):
     return int(start), int(count)
 
 
+class PcmComparisonUnavailableError(SdkError):
+    """A comparison mismatch after the evidence and both PCM operands were verified."""
+
+    def __init__(self, message, verified_evidence, field, subject, reference):
+        super().__init__("SDK.UNSUPPORTED_FORMAT", message)
+        self.verified_evidence = verified_evidence
+        self.mismatch = {"field": field, "subject": subject, "reference": reference}
+        self.externally_supplied_resource_ids: tuple[str, ...] = ()
+
+
 def recompute_implementation_observation_pcm(
     source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
     report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
@@ -899,11 +913,14 @@ def recompute_implementation_observation_pcm(
     first, rate, channels, frames, first_offset = read(verified["subjectId"], subject, "subject")
     second, second_rate, second_channels, second_frames, second_offset = read(verified["referenceId"], reference, "reference")
     if rate != second_rate:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"PCM sample rates differ: subject {rate} Hz, reference {second_rate} Hz.")
+        raise PcmComparisonUnavailableError(f"PCM sample rates differ: subject {rate} Hz, reference {second_rate} Hz.",
+                                            verified, "sampleRateHz", rate, second_rate)
     if channels != second_channels:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"PCM channel counts differ: subject {channels}, reference {second_channels}.")
+        raise PcmComparisonUnavailableError(f"PCM channel counts differ: subject {channels}, reference {second_channels}.",
+                                            verified, "audioChannels", channels, second_channels)
     if frames != second_frames:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"PCM selected frame counts differ: subject {frames}, reference {second_frames}.")
+        raise PcmComparisonUnavailableError(f"PCM selected frame counts differ: subject {frames}, reference {second_frames}.",
+                                            verified, "comparedFrames", frames, second_frames)
     if frames > max_compared_frames:
         raise SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.")
     size = frames * channels * 2

@@ -724,9 +724,15 @@ export async function recomputePackagedObservation(source: Uint8Array, maxProfil
   }
   const args = [source, maxProfileBytes, claimId, evidenceIndex, selected.report.copyBytes(), maxReportBytes,
     resources, maxResourceBytes, maxTotalResourceBytes] as const;
-  const result = await (equality ? recomputeImplementationObservationEquality(...args, options)
-    : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options));
-  return Object.freeze({ ...result, externallySuppliedResourceIds: Object.freeze(externallySuppliedResourceIds) });
+  const externalIds = Object.freeze(externallySuppliedResourceIds);
+  try {
+    const result = await (equality ? recomputeImplementationObservationEquality(...args, options)
+      : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options));
+    return Object.freeze({ ...result, externallySuppliedResourceIds: externalIds });
+  } catch (error) {
+    if (!(error instanceof PcmComparisonUnavailableError)) throw error;
+    throw new PcmComparisonUnavailableError(error.message, error.verifiedEvidence, error.mismatch, externalIds);
+  }
 }
 
 export async function recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: number,
@@ -778,6 +784,17 @@ function pcmFrameWindow(value: unknown, total: number, path: string) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.", path.slice(7));
   }
   return { startFrame, frameCount };
+}
+
+export class PcmComparisonUnavailableError extends SdkError {
+  constructor(message: string,
+    readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>,
+    readonly mismatch: Readonly<{ field: "sampleRateHz" | "audioChannels" | "comparedFrames"; subject: number; reference: number }>,
+    readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]),
+  ) {
+    super("SDK.UNSUPPORTED_FORMAT", message);
+    this.name = "PcmComparisonUnavailableError";
+  }
 }
 
 /** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */
@@ -834,16 +851,19 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
   };
   const left = read(verified.subjectId, subject, "subject"), right = read(verified.referenceId, reference, "reference");
   if (left.wave.sampleRate !== right.wave.sampleRate) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT",
-      `PCM sample rates differ: subject ${left.wave.sampleRate} Hz, reference ${right.wave.sampleRate} Hz.`);
+    throw new PcmComparisonUnavailableError(
+      `PCM sample rates differ: subject ${left.wave.sampleRate} Hz, reference ${right.wave.sampleRate} Hz.`, verified,
+      Object.freeze({ field: "sampleRateHz", subject: left.wave.sampleRate, reference: right.wave.sampleRate }));
   }
   if (left.wave.channels !== right.wave.channels) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT",
-      `PCM channel counts differ: subject ${left.wave.channels}, reference ${right.wave.channels}.`);
+    throw new PcmComparisonUnavailableError(
+      `PCM channel counts differ: subject ${left.wave.channels}, reference ${right.wave.channels}.`, verified,
+      Object.freeze({ field: "audioChannels", subject: left.wave.channels, reference: right.wave.channels }));
   }
   if (left.frameCount !== right.frameCount) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT",
-      `PCM selected frame counts differ: subject ${left.frameCount}, reference ${right.frameCount}.`);
+    throw new PcmComparisonUnavailableError(
+      `PCM selected frame counts differ: subject ${left.frameCount}, reference ${right.frameCount}.`, verified,
+      Object.freeze({ field: "comparedFrames", subject: left.frameCount, reference: right.frameCount }));
   }
   if (left.frameCount > maxComparedFrames) throw new SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.");
   const windowBytes = (operand: typeof left) => {

@@ -14,7 +14,8 @@ import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaselin
 import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
-  inspectPackagedObservationAvailability, recomputePackagedObservation, validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
+  inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
+  validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -1074,8 +1075,13 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   };
   for (const invalidWindow of offset.invalidReferenceWindows) {
     offsetClaim.reference.selector.window = invalidWindow.window;
-    await assert.rejects(recomputeVariant(offsetWave),
-      error => errorCode(invalidWindow.code)(error) && error.pointer === invalidWindow.pointer);
+    await assert.rejects(recomputeVariant(offsetWave), error => {
+      assert.ok(errorCode(invalidWindow.code)(error));
+      assert.equal(error.pointer, invalidWindow.pointer);
+      assert.equal(error instanceof PcmComparisonUnavailableError, Boolean(invalidWindow.mismatch));
+      assert.deepEqual(error.mismatch, invalidWindow.mismatch);
+      return true;
+    });
   }
   offsetClaim.reference.selector.window = offset.referenceWindow;
   for (const incompatible of offset.incompatibleReferences) {
@@ -1083,8 +1089,17 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const descriptor = offsetReport.resources.find(row => row.id === mixed.externalResourceId);
     Object.assign(descriptor, await identifyBytes(bytes, 65536));
     Object.assign(descriptor.decodedAudio, { sampleRateHz: incompatible.sampleRateHz, audioChannels: incompatible.audioChannels });
-    await assert.rejects(recomputeVariant(bytes),
-      error => errorCode("SDK.UNSUPPORTED_FORMAT")(error) && error.message === incompatible.message);
+    await assert.rejects(recomputeVariant(bytes), error => {
+      assert.ok(error instanceof PcmComparisonUnavailableError);
+      assert.equal(error.diagnostic.code, "SDK.UNSUPPORTED_FORMAT");
+      assert.equal(error.message, incompatible.message);
+      assert.deepEqual(error.mismatch, incompatible.mismatch);
+      assert.deepEqual(error.externallySuppliedResourceIds, [mixed.externalResourceId]);
+      assert.deepEqual(error.verifiedEvidence.bindings[1].original.copyBytes(), new Uint8Array(bytes));
+      assert.equal(error.verifiedEvidence.observedStatus, "met");
+      assert.equal("computedStatus" in error.verifiedEvidence, false);
+      return true;
+    });
   }
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };

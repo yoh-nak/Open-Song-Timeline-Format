@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
+from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1586,16 +1586,24 @@ class ByteContractTests(unittest.TestCase):
                 recompute_variant(offset_wave)
             self.assertEqual(rejected_window.exception.diagnostic.code, invalid_window["code"])
             self.assertEqual(rejected_window.exception.pointer, invalid_window.get("pointer"))
+            self.assertEqual(isinstance(rejected_window.exception, PcmComparisonUnavailableError), "mismatch" in invalid_window)
+            self.assertEqual(getattr(rejected_window.exception, "mismatch", None), invalid_window.get("mismatch"))
         offset_claim["reference"]["selector"]["window"] = offset["referenceWindow"]
         for incompatible in offset["incompatibleReferences"]:
             data = wave(incompatible["samples"], incompatible["sampleRateHz"], incompatible["audioChannels"])
             external_row.update(ByteSequence.capture(data, 65536).identify().as_dict())
             external_row["decodedAudio"].update(sampleRateHz=incompatible["sampleRateHz"],
                                                 audioChannels=incompatible["audioChannels"])
-            with self.assertRaises(SdkError) as incompatible_format:
+            with self.assertRaises(PcmComparisonUnavailableError) as incompatible_format:
                 recompute_variant(data)
             self.assertEqual(incompatible_format.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
             self.assertEqual(str(incompatible_format.exception), incompatible["message"])
+            failure = incompatible_format.exception
+            self.assertEqual(failure.mismatch, incompatible["mismatch"])
+            self.assertEqual(failure.externally_supplied_resource_ids, (external_id,))
+            self.assertEqual(failure.verified_evidence["bindings"][1]["original"].copy_bytes(), data)
+            self.assertEqual(failure.verified_evidence["observedStatus"], "met")
+            self.assertNotIn("computedStatus", failure.verified_evidence)
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
