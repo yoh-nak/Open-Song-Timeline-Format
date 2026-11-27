@@ -245,7 +245,9 @@ EfficientCommitHost checkpoint and restore bundle the retained transactions, rec
 
 ### Optional OSTF Tools discovery draft
 
-`draftVst3ToolDiscoveryId` identifies the experimental discovery interface. TypeScript's `negotiateDraftTool(host, tool, target, features)` accepts decoded capability declarations and returns the highest shared revision with the usable operation IDs, or `null` when either intersection is empty. The adapter supplies the decoded declaration after interface discovery. The current reference has an in-memory adapter test. Native VST3 discovery, editing transactions and Python bindings require further implementation. [Tools draft](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+`draftVst3ToolDiscoveryId` identifies the experimental discovery interface. TypeScript's `negotiateDraftTool(host, tool, target, features)` accepts decoded capability declarations and returns the highest shared revision with the usable operation IDs, or `null` when either intersection is empty. The adapter supplies the decoded declaration after interface discovery. Native VST3 discovery and Python bindings require further implementation. [Tools draft](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+TypeScript's `DraftVelocityHost` is a single-Take in-memory transaction reference. Call `select(noteIds)`, then `stage(selection, changes)` with `{noteId, before, after}` values. Use `null` for an unspecified original velocity. Call `commit(transaction)` to apply the complete batch, `discard(transaction)` to abandon it, or `undo()` to restore the last committed state. The host owns the handles and rejects stale revisions. Durable storage, project file writes and native plug-in integration require a host adapter.
 
 ### Generation Exchange 1.1 project artifacts
 

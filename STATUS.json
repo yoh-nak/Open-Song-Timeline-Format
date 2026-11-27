@@ -340,6 +340,7 @@
     "draftHistoryRestoreProjectionBounds": "Both SDKs restored exact fixed example 03 bytes, projected the edited current title with omitted history IDs, and independently enforced archive, expanded-byte and member-count bounds on restoration.",
     "draftHistoryNestedFormatChecks": "Both SDKs preserved correctly pinned history on outer read and projection, and rejected invalid ZIP bytes, discrepant embedded versions and unsupported declared versions on explicit restoration.",
     "optionalOstfToolsDraft": "M6 includes the optional OSTF Tools contract. TypeScript prototype capability selection passed an independent in-memory IID mock check. Direct third-party DAW tests with Studio Scale Editor and Velocity Shaper on non-Studio OSTF/OSTFP projects remain unverified, separately from native anonymous VST3 fixture tests.",
-    "nextAction": "Implement the OSTF Tools proposal transaction reference and native discovery ABI. Continue D6-103 historical Generation and Reproducibility reissue evidence mapping."
+    "draftToolVelocityTransaction": "TypeScript in-memory single-Take host stages scoped velocity changes, commits once and supports one undo unit per batch. Focused tests passed scope, project instance, stale revision, discard and velocity deviation checks.",
+    "nextAction": "Implement native OSTF Tools discovery ABI and Python coverage, and verify a third-party Score save round-trip. Continue D6-103 historical evidence mapping."
   }
 }
