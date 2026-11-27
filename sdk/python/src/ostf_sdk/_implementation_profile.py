@@ -582,11 +582,17 @@ def recompute_implementation_observation_equality(
     source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
     report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
     max_resource_bytes: int, max_total_resource_bytes: int,
+    *, include_dependencies: bool = False, include_process_resources: bool = False,
+    include_observation_environment_resources: bool = False,
 ) -> dict[str, object]:
-    """Recompute a native equality criterion over verified direct resource bindings."""
+    """Recompute a native equality criterion over verified resource bindings."""
     verified = verify_implementation_observation_bindings(source, max_profile_bytes, claim_id, evidence_index,
                                                           report_source, max_report_bytes, supplied_resources,
-                                                          max_resource_bytes, max_total_resource_bytes)
+                                                          max_resource_bytes, max_total_resource_bytes,
+                                                          include_dependencies=include_dependencies,
+                                                          include_process_resources=include_process_resources,
+                                                          include_observation_environment_resources=
+                                                          include_observation_environment_resources)
     report = _object(parse_json(verified["report"].copy_bytes(), require_number_round_trip=True), "/report")
     claim = next(row for row in report["claims"] if row["id"] == verified["linkedClaimId"])
     criterion = _object(claim.get("criterion"), "/report/claims/criterion").get("kind")
@@ -630,13 +636,19 @@ def recompute_implementation_observation_pcm(
     source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
     report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
     max_resource_bytes: int, max_total_resource_bytes: int, max_compared_frames: int,
+    *, include_dependencies: bool = False, include_process_resources: bool = False,
+    include_observation_environment_resources: bool = False,
 ) -> dict[str, object]:
     """Recompute native PCM metrics for the identified signed-16-bit WAVE decoder."""
     if type(max_compared_frames) is not int or not 1 <= max_compared_frames <= MAX_SAFE_INTEGER:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.")
     verified = verify_implementation_observation_bindings(source, max_profile_bytes, claim_id, evidence_index,
                                                           report_source, max_report_bytes, supplied_resources,
-                                                          max_resource_bytes, max_total_resource_bytes)
+                                                          max_resource_bytes, max_total_resource_bytes,
+                                                          include_dependencies=include_dependencies,
+                                                          include_process_resources=include_process_resources,
+                                                          include_observation_environment_resources=
+                                                          include_observation_environment_resources)
     report = _object(parse_json(verified["report"].copy_bytes(), require_number_round_trip=True), "/report")
     claim = next(row for row in report["claims"] if row["id"] == verified["linkedClaimId"])
     criterion = _object(claim.get("criterion"), "/report/claims/criterion")

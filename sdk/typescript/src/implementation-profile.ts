@@ -523,12 +523,20 @@ function inspectMeasurement(observation: Row, criterion: string, computedValue: 
 }
 
 /** Recompute a native equality criterion over verified direct resource bindings. */
+export interface ObservationEvidenceOptions {
+  readonly includeDependencies?: boolean;
+  readonly includeProcessResources?: boolean;
+  readonly includeObservationEnvironmentResources?: boolean;
+}
+
 export async function recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: number,
   claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
   suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+  evidence: ObservationEvidenceOptions = {},
 ) {
   const verified = await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, evidenceIndex, reportSource,
-    maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes);
+    maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes,
+    evidence.includeDependencies, evidence.includeProcessResources, evidence.includeObservationEnvironmentResources);
   const report = object(parseJson(verified.report.copyBytes(), "round-trip"), "/report");
   const claim = (report.claims as Row[]).find(row => row.id === verified.linkedClaimId)!;
   const criterion = object(claim.criterion, "/report/claims/criterion").kind;
@@ -577,12 +585,14 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
   claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
   suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
   maxComparedFrames: number,
+  evidence: ObservationEvidenceOptions = {},
 ) {
   if (!Number.isSafeInteger(maxComparedFrames) || maxComparedFrames < 1) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.");
   }
   const verified = await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, evidenceIndex,
-    reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes);
+    reportSource, maxReportBytes, suppliedResources, maxResourceBytes, maxTotalResourceBytes,
+    evidence.includeDependencies, evidence.includeProcessResources, evidence.includeObservationEnvironmentResources);
   const report = object(parseJson(verified.report.copyBytes(), "round-trip"), "/report");
   const claim = (report.claims as Row[]).find(row => row.id === verified.linkedClaimId)!;
   const criterion = object(claim.criterion, "/report/claims/criterion");

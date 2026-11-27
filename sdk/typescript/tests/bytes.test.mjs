@@ -967,6 +967,24 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   await assert.rejects(verifyEnvironment(all, total - 1), errorCode("SDK.RESOURCE_LIMIT"));
   environment.randomStreams[0].initialStateResourceId = "absent";
   await assert.rejects(verifyEnvironment(all), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  delete environment.randomStreams[0].initialStateResourceId;
+  delete target.subject.selector;
+  delete target.reference.selector;
+  executed.resources[1].decodedAudio.frameCount = 2;
+  const evidenceOptions = { includeObservationEnvironmentResources: true, includeDependencies: true };
+  const recomputeWithEnvironment = async (pcmComparison, resources) => {
+    const bytes = encode(executed);
+    claim.evidence[0] = await reference(bytes, "observation", "expected-retention");
+    const args = [encode(profile), 16384, claim.id, 0, bytes, 65536, resources, 65536, total];
+    return pcmComparison ? recomputeImplementationObservationPcm(...args, 2, evidenceOptions)
+      : recomputeImplementationObservationEquality(...args, evidenceOptions);
+  };
+  target.criterion = { kind: "bytes-equal" };
+  assert.deepEqual((await recomputeWithEnvironment(false, all)).observationEnvironmentResourceIds, [state.id]);
+  await assert.rejects(recomputeWithEnvironment(false, external), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  target.criterion = { kind: "pcm-max-absolute-error", alignment: "none", tolerance: 0.5 };
+  assert.equal((await recomputeWithEnvironment(true, all)).computedValue, pcm.expectedMaximum);
+  await assert.rejects(recomputeWithEnvironment(true, external), errorCode("SDK.UNRESOLVED_RESOURCE"));
 });
 
 test("fixed 0.7 checkpoint matches the shared byte vector and rejects corrupt records", async () => {

@@ -1529,6 +1529,27 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as rejected_state:
             verify_environment(complete)
         self.assertEqual(rejected_state.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        del environment["randomStreams"][0]["initialStateResourceId"]
+        del target["subject"]["selector"]
+        del target["reference"]["selector"]
+        executed["resources"][1]["decodedAudio"]["frameCount"] = 2
+
+        def recompute_with_environment(comparison, resources, *limits):
+            encoded = json.dumps(executed).encode()
+            claim["evidence"][0] = reference(encoded, "observation", "expected-retention")
+            return comparison(json.dumps(profile).encode(), 16384, claim["id"], 0, encoded, 65536,
+                              resources, 65536, total, *limits, include_dependencies=True,
+                              include_observation_environment_resources=True)
+
+        target["criterion"] = {"kind": "bytes-equal"}
+        result = recompute_with_environment(recompute_implementation_observation_equality, complete)
+        self.assertEqual(result["observationEnvironmentResourceIds"], (state["id"],))
+        target["criterion"] = dict(kind="pcm-max-absolute-error", alignment="none", tolerance=0.5)
+        result = recompute_with_environment(recompute_implementation_observation_pcm, complete, 2)
+        self.assertEqual(result["computedValue"], pcm["expectedMaximum"])
+        with self.assertRaises(SdkError) as missing_environment:
+            recompute_with_environment(recompute_implementation_observation_pcm, external, 2)
+        self.assertEqual(missing_environment.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
 
     def test_baseline_session_checkpoint_shared_vector_and_corruption(self):
         directory = Path(__file__).resolve().parents[2] / "fixtures"

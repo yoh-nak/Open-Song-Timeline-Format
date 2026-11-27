@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Specify combined evidence scopes for callers and assess exposing them to equality and PCM recomputation."
+    "nextAction": "Specify Validator coverage for the declared Reproducibility graph without selecting an Observation."
   }
 }
