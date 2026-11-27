@@ -528,7 +528,8 @@ function indexResources(kind: string, values: unknown): Map<string, RecordValue>
 }
 
 export function inspectResourceDependencies(index: Map<string, RecordValue>,
-  code: "SDK.INVALID_MANIFEST" | "SDK.INVALID_STRUCTURE" = "SDK.INVALID_MANIFEST", subject = "resource"): void {
+  code: "SDK.INVALID_MANIFEST" | "SDK.INVALID_STRUCTURE" = "SDK.INVALID_MANIFEST", subject = "resource",
+  reportCycle: (error: SdkError) => boolean = error => { throw error; }): void {
   const dependants = new Map<string, string[]>();
   const remaining = new Map<string, number>();
   const ready: string[] = [];
@@ -559,17 +560,46 @@ export function inspectResourceDependencies(index: Map<string, RecordValue>,
       if (count === 0) ready.push(consumer);
     }
   }
-  if (resolved !== index.size) {
-    let current = [...remaining].find(([, count]) => count > 0)![0];
-    const visited = new Map<string, number>();
-    // Each remaining node has an edge to another remaining node.
-    while (!visited.has(current)) {
-      visited.set(current, visited.size);
-      current = (index.get(current)!.dependencies as string[]).find(id => remaining.get(id)! > 0)!;
+  if (resolved === index.size) return;
+  // Compute strongly connected components of the unresolved subgraph without recursion.
+  const visited = new Set<string>();
+  const finished: string[] = [];
+  for (const [root, count] of remaining) {
+    if (!count || visited.has(root)) continue;
+    visited.add(root);
+    const stack = [{ id: root, next: 0 }];
+    while (stack.length) {
+      const frame = stack[stack.length - 1];
+      const dependencies = index.get(frame.id)!.dependencies as string[];
+      if (frame.next === dependencies.length) {
+        finished.push(stack.pop()!.id);
+        continue;
+      }
+      const target = dependencies[frame.next++];
+      if (!remaining.get(target) || visited.has(target)) continue;
+      visited.add(target);
+      stack.push({ id: target, next: 0 });
     }
-    const cycle = [...visited.keys()].slice(visited.get(current));
-    const witness = cycle.slice(0, 16).map(id => JSON.stringify(id.slice(0, 80))).join(" → ");
-    throw new SdkError(code, `Cyclic Reproducibility ${subject} dependencies: ${witness}${cycle.length > 16 ? " (partial cycle)" : ""}.`);
+  }
+  visited.clear();
+  for (const root of finished.reverse()) {
+    if (visited.has(root)) continue;
+    const component: string[] = [];
+    const stack = [root];
+    visited.add(root);
+    while (stack.length) {
+      const id = stack.pop()!;
+      component.push(id);
+      for (const consumer of dependants.get(id) ?? []) {
+        if (!remaining.get(consumer) || visited.has(consumer)) continue;
+        visited.add(consumer);
+        stack.push(consumer);
+      }
+    }
+    if (component.length === 1 && !(index.get(root)!.dependencies as string[]).includes(root)) continue;
+    const witness = component.slice(0, 16).map(id => JSON.stringify(id.slice(0, 80))).join(", ");
+    const suffix = component.length > 16 ? " (additional members omitted)" : "";
+    if (!reportCycle(new SdkError(code, `Cyclic Reproducibility ${subject} dependencies: ${witness}${suffix}.`))) return;
   }
 }
 

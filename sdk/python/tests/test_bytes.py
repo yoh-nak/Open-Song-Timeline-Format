@@ -1194,6 +1194,30 @@ class ByteContractTests(unittest.TestCase):
                 inspect()
             self.assertEqual(invalid_limits.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
 
+    def test_reproducibility_graph_independent_cycles(self):
+        fixture_path = Path(__file__).resolve().parents[2] / "fixtures" / "reproducibility-cycles.json"
+        fixture = json.loads(fixture_path.read_bytes())
+        rows = fixture["dependencies"].items()
+        for role in ("resources", "processes"):
+            report = {"profile": "OSTF-Reproducibility", "profileVersion": "1.0.0", "resources": []}
+            if role == "resources":
+                report["resources"] = [dict(id=key, dependencies=deps) for key, deps in rows]
+            else:
+                report["environments"] = [{"id": "env", "software": [{"id": "tool"}]}]
+                report["processes"] = [dict(id=key, dependsOnProcessIds=deps, environmentId="env",
+                                            softwareId="tool", inputResourceIds=[], outputResourceIds=[])
+                                       for key, deps in rows]
+            encoded = json.dumps(report).encode()
+            complete = validate_reproducibility_graph(encoded, 65536, 2)
+            self.assertFalse(complete["truncated"])
+            self.assertEqual(len(complete["findings"]), 2)
+            for finding, component in zip(complete["findings"], fixture["components"]):
+                ids = sorted(key for key in fixture["dependencies"] if json.dumps(key) in finding["message"])
+                self.assertEqual(ids, component)
+            limited = validate_reproducibility_graph(encoded, 65536, 1)
+            self.assertEqual(limited["findings"], complete["findings"][:1])
+            self.assertTrue(limited["truncated"])
+
     def test_implementation_profile_evidence_resolves_exact_report_records(self):
         root = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
         profile = json.loads((root / "07-implementation-profile.json").read_bytes())

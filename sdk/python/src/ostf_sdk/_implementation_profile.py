@@ -435,20 +435,24 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
     findings = []
     truncated = False
 
-    def check(operation, *args):
+    def report_finding(error):
         nonlocal truncated
+        if max_findings is None or error.diagnostic.code == "SDK.INVALID_ARGUMENT":
+            raise error
+        if len(findings) == max_findings:
+            truncated = True
+        else:
+            findings.append({"code": error.diagnostic.code, "message": error.diagnostic.message,
+                             "pointer": error.pointer or ""})
+        return not truncated
+
+    def check(operation, *args):
         if truncated:
             return None
         try:
             return operation(*args)
         except SdkError as error:
-            if max_findings is None or error.diagnostic.code == "SDK.INVALID_ARGUMENT":
-                raise
-            if len(findings) == max_findings:
-                truncated = True
-            else:
-                findings.append({"code": error.diagnostic.code, "message": error.diagnostic.message,
-                                 "pointer": error.pointer or ""})
+            report_finding(error)
             return None
     original = ByteSequence.capture(source, max_bytes)
     report = _object(parse_json(original.copy_bytes(), require_number_round_trip=True), "/report")
@@ -467,12 +471,12 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
         dependencies, _ = _inspect_dependency_list(row.get("dependencies", []), resources,
                                                    f"/report/resources/{i}/dependencies", check)
         resource_graph[key] = {"dependencies": list(dependencies)}
-    check(_inspect_resource_dependencies, resource_graph, "SDK.INVALID_STRUCTURE")
+    check(_inspect_resource_dependencies, resource_graph, "SDK.INVALID_STRUCTURE", "resource", report_finding)
     environments = registry("environments")
     for i, environment in enumerate(environments.values()):
         check(_environment_artifact_ids, environment, resources, f"/report/environments/{i}")
     processes = registry("processes")
-    provenance = check(_inspect_process_references, report, {"processIds": list(processes)}, {}, resources, check)
+    provenance = check(_inspect_process_references, report, {"processIds": list(processes)}, {}, resources, check, report_finding)
     claims, observations = registry("claims"), registry("observations")
     for i, claim in enumerate(claims.values()):
         path = f"/report/claims/{i}"
@@ -503,7 +507,7 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
             "findings": tuple(findings), "truncated": truncated}
 
 
-def _inspect_process_references(report, claim, observation, resource_ids, check=None):
+def _inspect_process_references(report, claim, observation, resource_ids, check=None, report_cycle=None):
     if "processIds" not in claim and "processId" not in observation:
         return None
     if check is None:
@@ -576,7 +580,7 @@ def _inspect_process_references(report, claim, observation, resource_ids, check=
         row = check(inspect_row)
         if row is not None and complete:
             checked.append(row)
-    check(_inspect_resource_dependencies, graph, "SDK.INVALID_STRUCTURE", "Process")
+    check(_inspect_resource_dependencies, graph, "SDK.INVALID_STRUCTURE", "Process", report_cycle)
     return tuple(checked)
 
 

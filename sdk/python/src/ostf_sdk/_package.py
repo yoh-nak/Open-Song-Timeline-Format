@@ -723,7 +723,7 @@ def _index_resources(kind: str, values: object) -> dict[str, dict[str, object]]:
 
 
 def _inspect_resource_dependencies(index: dict[str, dict[str, object]], code: str = "SDK.INVALID_MANIFEST",
-                                   subject: str = "resource") -> None:
+                                   subject: str = "resource", report_cycle: Callable[[SdkError], bool] | None = None) -> None:
     dependants: dict[str, list[str]] = {}
     remaining: dict[str, int] = {}
     ready: list[str] = []
@@ -749,17 +749,47 @@ def _inspect_resource_dependencies(index: dict[str, dict[str, object]], code: st
             remaining[consumer] -= 1
             if remaining[consumer] == 0:
                 ready.append(consumer)
-    if resolved != len(index):
-        current = next(key for key, count in remaining.items() if count > 0)
-        visited = {}
-        # Each remaining node has an edge to another remaining node.
-        while current not in visited:
-            visited[current] = len(visited)
-            current = next(key for key in index[current]["dependencies"] if remaining[key] > 0)
-        cycle = list(visited)[visited[current]:]
-        witness = " → ".join(json.dumps(key[:80], ensure_ascii=False) for key in cycle[:16])
-        suffix = " (partial cycle)" if len(cycle) > 16 else ""
-        raise SdkError(code, f"Cyclic Reproducibility {subject} dependencies: {witness}{suffix}.")
+    if resolved == len(index):
+        return
+    # Compute strongly connected components of the unresolved subgraph without recursion.
+    visited = set()
+    finished = []
+    for root, count in remaining.items():
+        if not count or root in visited:
+            continue
+        visited.add(root)
+        stack = [(root, iter(index[root]["dependencies"]))]
+        while stack:
+            identifier, targets = stack[-1]
+            target = next(targets, None)
+            if target is None:
+                finished.append(stack.pop()[0])
+                continue
+            if remaining[target] and target not in visited:
+                visited.add(target)
+                stack.append((target, iter(index[target]["dependencies"])))
+    visited.clear()
+    for root in reversed(finished):
+        if root in visited:
+            continue
+        component, pending = [], [root]
+        visited.add(root)
+        while pending:
+            identifier = pending.pop()
+            component.append(identifier)
+            for consumer in dependants.get(identifier, ()):
+                if remaining[consumer] and consumer not in visited:
+                    visited.add(consumer)
+                    pending.append(consumer)
+        if len(component) == 1 and root not in index[root]["dependencies"]:
+            continue
+        witness = ", ".join(json.dumps(key[:80], ensure_ascii=False) for key in component[:16])
+        suffix = " (additional members omitted)" if len(component) > 16 else ""
+        error = SdkError(code, f"Cyclic Reproducibility {subject} dependencies: {witness}{suffix}.")
+        if report_cycle is None:
+            raise error
+        if not report_cycle(error):
+            return
 
 
 

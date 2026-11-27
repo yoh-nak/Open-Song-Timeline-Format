@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "consumer": ["cycle-a"],
+    "cycle-a": ["cycle-b"],
+    "cycle-b": ["cycle-a", "self"],
+    "self": ["self"],
+    "leaf": []
+  },
+  "components": [["cycle-a", "cycle-b"], ["self"]]
+}

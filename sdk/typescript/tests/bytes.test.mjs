@@ -678,6 +678,31 @@ test("Implementation Profile inspection preserves declarations and resolves only
   }
 });
 
+test("Reproducibility graph reports independent cycle components within the finding limit", async () => {
+  const fixture = JSON.parse(await readFile(new URL("../../fixtures/reproducibility-cycles.json", import.meta.url)));
+  const rows = Object.entries(fixture.dependencies);
+  for (const role of ["resources", "processes"]) {
+    const report = { profile: "OSTF-Reproducibility", profileVersion: "1.0.0", resources: [] };
+    if (role === "resources") {
+      report.resources = rows.map(([id, dependencies]) => ({ id, dependencies }));
+    } else {
+      report.environments = [{ id: "env", software: [{ id: "tool" }] }];
+      report.processes = rows.map(([id, dependsOnProcessIds]) => ({ id, dependsOnProcessIds,
+        environmentId: "env", softwareId: "tool", inputResourceIds: [], outputResourceIds: [] }));
+    }
+    const bytes = Buffer.from(JSON.stringify(report));
+    const all = validateReproducibilityGraph(bytes, 65536, 2);
+    assert.equal(all.truncated, false);
+    assert.equal(all.findings.length, 2);
+    for (const [i, component] of fixture.components.entries()) {
+      assert.deepEqual([...all.findings[i].message.matchAll(/"([^"]+)"/g)].map(match => match[1]).sort(), component);
+    }
+    const limited = validateReproducibilityGraph(bytes, 65536, 1);
+    assert.deepEqual(limited.findings, all.findings.slice(0, 1));
+    assert.equal(limited.truncated, true);
+  }
+});
+
 test("Implementation Profile evidence preserves the exact report and distinguishes record types", async () => {
   const root = new URL("../../../reference/ostf-5.4.0/examples/", import.meta.url);
   const profile = JSON.parse(await readFile(new URL("07-implementation-profile.json", root)));

@@ -406,14 +406,19 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   }
   const findings: (Diagnostic & { pointer: string })[] = [];
   let truncated = false;
+  function reportFinding(error: SdkError): boolean {
+    if (maxFindings === undefined || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
+    if (findings.length === maxFindings) truncated = true;
+    else findings.push(Object.freeze({ ...error.diagnostic, pointer: error.pointer ?? "" }));
+    return !truncated;
+  }
   function check<T>(operation: () => T): T | undefined {
     if (truncated) return undefined;
     try {
       return operation();
     } catch (error) {
-      if (maxFindings === undefined || !(error instanceof SdkError) || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
-      if (findings.length === maxFindings) truncated = true;
-      else findings.push(Object.freeze({ ...error.diagnostic, pointer: error.pointer ?? "" }));
+      if (!(error instanceof SdkError)) throw error;
+      reportFinding(error);
       return undefined;
     }
   }
@@ -435,13 +440,13 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
     const { dependencies } = inspectDependencyList(row.dependencies, resourceIds, `/report/resources/${i}/dependencies`, check);
     resourceGraph.set(key, { dependencies });
   }
-  check(() => inspectResourceDependencies(resourceGraph, "SDK.INVALID_STRUCTURE"));
+  check(() => inspectResourceDependencies(resourceGraph, "SDK.INVALID_STRUCTURE", "resource", reportFinding));
   const environments = registry("environments");
   for (const [i, environment] of [...environments.values()].entries()) {
     check(() => environmentArtifactIds(environment, resourceIds, `/report/environments/${i}`));
   }
   const processes = registry("processes");
-  const provenance = check(() => inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds, check));
+  const provenance = check(() => inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds, check, reportFinding));
   const claims = registry("claims");
   const observations = registry("observations");
   const processIds = new Set(processes.keys());
@@ -476,7 +481,8 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
 }
 
 function inspectProcessReferences(report: Row, claim: Row, observation: Row, resourceIds: ReadonlySet<string>,
-  check: <T>(operation: () => T) => T | undefined = operation => operation()) {
+  check: <T>(operation: () => T) => T | undefined = operation => operation(),
+  reportCycle?: (error: SdkError) => boolean) {
   if (claim.processIds === undefined && observation.processId === undefined) return undefined;
   const index = (source: unknown, path: string) => {
     const rows = list(source, path).map(row => object(row, path));
@@ -538,7 +544,7 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
     });
     if (row && complete) checked.push(row);
   }
-  check(() => inspectResourceDependencies(graph, "SDK.INVALID_STRUCTURE", "Process"));
+  check(() => inspectResourceDependencies(graph, "SDK.INVALID_STRUCTURE", "Process", reportCycle));
   return Object.freeze(checked);
 }
 
