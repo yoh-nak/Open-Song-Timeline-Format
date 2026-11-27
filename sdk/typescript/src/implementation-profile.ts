@@ -1,5 +1,5 @@
 import { ByteSequence } from "./index.js";
-import { SdkError } from "./errors.js";
+import { SdkError, type Diagnostic } from "./errors.js";
 import { equalJson, parseJson, resolvePointer } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
 import { inspectResourceDependencies } from "./package.js";
@@ -384,7 +384,23 @@ function environmentArtifactIds(environment: Row, registered: ReadonlySet<string
 }
 
 /** Validate document-local declarations without selecting or executing an observation. */
-export function validateReproducibilityGraph(source: Uint8Array, maxBytes: number) {
+export function validateReproducibilityGraph(source: Uint8Array, maxBytes: number, maxFindings?: number) {
+  if (maxFindings !== undefined && (!Number.isSafeInteger(maxFindings) || maxFindings < 1)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive finding limit.");
+  }
+  const findings: (Diagnostic & { pointer: string })[] = [];
+  let truncated = false;
+  function check<T>(operation: () => T): T | undefined {
+    if (truncated) return undefined;
+    try {
+      return operation();
+    } catch (error) {
+      if (maxFindings === undefined || !(error instanceof SdkError) || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
+      if (findings.length === maxFindings) truncated = true;
+      else findings.push(Object.freeze({ ...error.diagnostic, pointer: error.pointer ?? "" }));
+      return undefined;
+    }
+  }
   const original = ByteSequence.capture(source, maxBytes);
   const report = object(parseJson(original.copyBytes(), "round-trip"), "/report");
   if (report.profile !== "OSTF-Reproducibility" || report.profileVersion !== "1.0.0") {
@@ -398,13 +414,13 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   };
   const resources = registry("resources");
   const resourceIds = new Set(resources.keys());
-  inspectResourceDependencies(resources, "SDK.INVALID_STRUCTURE");
+  check(() => inspectResourceDependencies(resources, "SDK.INVALID_STRUCTURE"));
   const environments = registry("environments");
   for (const [i, environment] of [...environments.values()].entries()) {
-    environmentArtifactIds(environment, resourceIds, `/report/environments/${i}`);
+    check(() => environmentArtifactIds(environment, resourceIds, `/report/environments/${i}`));
   }
   const processes = registry("processes");
-  const provenance = inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds);
+  const provenance = check(() => inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds));
   const claims = registry("claims");
   const observations = registry("observations");
   const processIds = new Set(processes.keys());
@@ -412,30 +428,30 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   const environmentIds = new Set(environments.keys());
   for (const [i, claim] of [...claims.values()].entries()) {
     const path = `/report/claims/${i}`;
-    references([object(claim.subject, `${path}/subject`).resourceId], resourceIds, `${path}/subject/resourceId`);
+    check(() => references([object(claim.subject, `${path}/subject`).resourceId], resourceIds, `${path}/subject/resourceId`));
     if (claim.reference !== undefined) {
-      references([object(claim.reference, `${path}/reference`).resourceId], resourceIds, `${path}/reference/resourceId`);
+      check(() => references([object(claim.reference, `${path}/reference`).resourceId], resourceIds, `${path}/reference/resourceId`));
     }
-    references(claim.requiredResourceIds, resourceIds, `${path}/requiredResourceIds`);
-    const criterion = object(claim.criterion, `${path}/criterion`);
-    if (criterion.kind === "identified-method") {
-      references([criterion.methodResourceId], resourceIds, `${path}/criterion/methodResourceId`);
-    } else if (criterion.kind === "human-protocol") {
-      references([criterion.protocolResourceId], resourceIds, `${path}/criterion/protocolResourceId`);
+    check(() => references(claim.requiredResourceIds, resourceIds, `${path}/requiredResourceIds`));
+    const criterion = check(() => object(claim.criterion, `${path}/criterion`));
+    if (criterion?.kind === "identified-method") {
+      check(() => references([criterion.methodResourceId], resourceIds, `${path}/criterion/methodResourceId`));
+    } else if (criterion?.kind === "human-protocol") {
+      check(() => references([criterion.protocolResourceId], resourceIds, `${path}/criterion/protocolResourceId`));
     }
-    if (claim.processIds !== undefined) references(claim.processIds, processIds, `${path}/processIds`);
+    if (claim.processIds !== undefined) check(() => references(claim.processIds, processIds, `${path}/processIds`));
   }
   for (const [i, observation] of [...observations.values()].entries()) {
     const path = `/report/observations/${i}`;
-    references([observation.claimId], claimIds, `${path}/claimId`);
-    if (observation.processId !== undefined) references([observation.processId], processIds, `${path}/processId`);
-    if (observation.environmentId !== undefined) references([observation.environmentId], environmentIds, `${path}/environmentId`);
+    check(() => references([observation.claimId], claimIds, `${path}/claimId`));
+    if (observation.processId !== undefined) check(() => references([observation.processId], processIds, `${path}/processId`));
+    if (observation.environmentId !== undefined) check(() => references([observation.environmentId], environmentIds, `${path}/environmentId`));
     if (observation.evidenceResourceIds !== undefined) {
-      references(observation.evidenceResourceIds, resourceIds, `${path}/evidenceResourceIds`, 1);
+      check(() => references(observation.evidenceResourceIds, resourceIds, `${path}/evidenceResourceIds`, 1));
     }
   }
   return Object.freeze({ original, provenance, resourceCount: resources.size, environmentCount: environments.size,
-    claimCount: claims.size, observationCount: observations.size });
+    claimCount: claims.size, observationCount: observations.size, findings: Object.freeze(findings), truncated });
 }
 
 function inspectProcessReferences(report: Row, claim: Row, observation: Row, resourceIds: ReadonlySet<string>) {

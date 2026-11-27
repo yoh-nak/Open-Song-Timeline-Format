@@ -3015,7 +3015,16 @@ def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValid
             stage = "reproducibility-graph"
             member_path = _string(descriptor["path"])
             try:
-                validate_reproducibility_graph(project.read_member(member_path).copy_bytes(), limits.max_expanded_bytes)
+                graph = validate_reproducibility_graph(project.read_member(member_path).copy_bytes(),
+                                                       limits.max_expanded_bytes, 32)
+                if graph["findings"]:
+                    diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item["pointer"], item["code"], member_path)
+                                        for item in graph["findings"])
+                    if graph["truncated"]:
+                        diagnostics += (OstfpCoreResourceStructureDiagnostic("", "SDK.RESOURCE_LIMIT", member_path),)
+                    first = graph["findings"][0]
+                    return OstfpValidationReport(stage, original, manifest, project, diagnostics,
+                                                 Diagnostic(first["code"], first["message"]))
             except SdkError as error:
                 if error.diagnostic.code == "SDK.INVALID_ARGUMENT":
                     raise

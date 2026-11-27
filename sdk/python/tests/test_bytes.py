@@ -1207,6 +1207,7 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(valid_graph.diagnostics, ())
         broken_graph = json.loads(report)
         broken_graph["observations"][0]["claimId"] = "missing-claim"
+        broken_graph["observations"][0]["environmentId"] = "missing-environment"
         member = ByteSequence.capture(json.dumps(broken_graph).encode(), limits.max_expanded_bytes)
         manifest = json.loads(project.read_member("manifest.json").copy_bytes())
         descriptor = next(row for row in manifest["documents"] if row["role"] == "reproducibility")
@@ -1219,7 +1220,12 @@ class ByteContractTests(unittest.TestCase):
         rejected = validate_ostfp(broken_zip, limits)
         self.assertEqual(rejected.stage, "reproducibility-graph")
         self.assertEqual(rejected.diagnostics[0].member_path, descriptor["path"])
-        self.assertEqual(rejected.diagnostics[0].pointer, "/observations/0/claimId")
+        self.assertEqual(tuple(item.pointer for item in rejected.diagnostics),
+                         ("/observations/0/claimId", "/observations/0/environmentId"))
+        capped = validate_reproducibility_graph(member.copy_bytes(), limits.max_expanded_bytes, 1)
+        self.assertEqual(tuple(item["pointer"] for item in capped["findings"]), ("/observations/0/claimId",))
+        self.assertTrue(capped["truncated"])
+        self.assertFalse(validate_reproducibility_graph(member.copy_bytes(), limits.max_expanded_bytes, 2)["truncated"])
         self.assertEqual(rejected.error.code, "SDK.UNRESOLVED_RESOURCE")
         self.assertEqual(rejected.original.copy_bytes(), broken_zip)
 

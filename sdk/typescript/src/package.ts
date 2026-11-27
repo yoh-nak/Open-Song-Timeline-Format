@@ -2695,7 +2695,14 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
       const memberPath = requiredString(descriptor.path);
       const { validateReproducibilityGraph } = await import("./implementation-profile.js");
       try {
-        validateReproducibilityGraph(project.readMember(memberPath).copyBytes(), limits.maxExpandedBytes);
+        const graph = validateReproducibilityGraph(project.readMember(memberPath).copyBytes(), limits.maxExpandedBytes, 32);
+        if (graph.findings.length) {
+          const diagnostics = graph.findings.map(({ pointer, code }) => Object.freeze({ memberPath, pointer, keyword: code }));
+          if (graph.truncated) diagnostics.push(Object.freeze({ memberPath, pointer: "", keyword: "SDK.RESOURCE_LIMIT" }));
+          const { code, message } = graph.findings[0];
+          return Object.freeze({ stage, original, manifest, project, diagnostics: Object.freeze(diagnostics),
+            error: Object.freeze({ code, message }) });
+        }
       } catch (error) {
         if (!(error instanceof SdkError) || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
         const diagnostics = Object.freeze([Object.freeze({ memberPath, pointer: error.pointer ?? "", keyword: error.diagnostic.code })]);

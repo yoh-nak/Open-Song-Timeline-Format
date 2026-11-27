@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design bounded collection of independent Reproducibility graph findings."
+    "nextAction": "Collect independent Process and resource graph failures by source location before cycle analysis."
   }
 }

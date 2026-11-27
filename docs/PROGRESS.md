@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Reproducibilityの複数所見と上限
+
+固定5.4.0の報告書内の独立した参照検査を両SDKで集約できるようにした。スタンドアロンAPIの上限は呼び出し側が指定する。OSTFP Validatorは最大32件を返し、追加所見を検出した場合は上限の診断を付ける。従来の最初のエラーも保持する。前回のPython実装にあったClaim・Observationの位置変数の誤りを修正した。
+
+TypeScriptの対象テストとCLIで、同一Observationにある未解決のClaim・環境参照の両方を確認した。上限1・2の境界と適合性台帳19分類の参照先も確認した。Python実行と正式TypeScriptビルドは未実施。次は単一グループにまとめているProcessと資源のグラフ診断を、独立した箇所ごとに返す。
+
 ## 2026-11-28 — Reproducibility参照エラーの位置とCLI照合
 
 固定5.4.0の報告書構造に沿い、両SDKでClaim、Observation、Processおよび環境素材の参照診断に報告書メンバーを起点としたJSON Pointerを追加した。循環のように単一フィールドに帰属しない診断はメンバー全体を指す。続いてTypeScriptのCLIを実際に起動し、固定例09の派生パッケージについてSDKと同じ `/observations/0/claimId` を返すことを確認した。Python実行と正式TypeScriptビルドは未実施。次は複数の独立した参照エラーを上限付きで集約する。

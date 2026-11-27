@@ -692,6 +692,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.deepEqual(validGraph.diagnostics, []);
   const brokenGraph = JSON.parse(Buffer.from(report));
   brokenGraph.observations[0].claimId = "missing-claim";
+  brokenGraph.observations[0].environmentId = "missing-environment";
   const brokenMember = ByteSequence.capture(encode(brokenGraph), graphLimits.maxExpandedBytes);
   const graphManifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
   const reportDescriptor = graphManifest.documents.find(row => row.role === "reproducibility");
@@ -704,7 +705,12 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const brokenResult = await validateOstfp(brokenZip, graphLimits);
   assert.equal(brokenResult.stage, "reproducibility-graph");
   assert.deepEqual(brokenResult.diagnostics,
-    [{ memberPath: reportDescriptor.path, pointer: "/observations/0/claimId", keyword: "SDK.UNRESOLVED_RESOURCE" }]);
+    ["claimId", "environmentId"].map(field => ({ memberPath: reportDescriptor.path,
+      pointer: `/observations/0/${field}`, keyword: "SDK.UNRESOLVED_RESOURCE" })));
+  const capped = validateReproducibilityGraph(brokenMember.copyBytes(), graphLimits.maxExpandedBytes, 1);
+  assert.deepEqual(capped.findings.map(finding => finding.pointer), ["/observations/0/claimId"]);
+  assert.equal(capped.truncated, true);
+  assert.equal(validateReproducibilityGraph(brokenMember.copyBytes(), graphLimits.maxExpandedBytes, 2).truncated, false);
   assert.deepEqual(brokenResult.original.copyBytes(), brokenZip);
   const graphDirectory = await mkdtemp(join(tmpdir(), "ostf-reproducibility-"));
   const graphInput = join(graphDirectory, "broken.ostfp");
