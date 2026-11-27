@@ -1,0 +1,12 @@
+{
+  "perFileBytes": 16777216,
+  "aggregateBytes": 67108864,
+  "cases": [
+    {"id": "missing-evidence", "exitCode": 1, "stage": "pcm-audit", "code": "SDK.UNRESOLVED_RESOURCE"},
+    {"id": "modified-evidence", "exitCode": 1, "stage": "pcm-audit", "code": "SDK.STALE_ARTIFACT"},
+    {"id": "missing-file", "exitCode": 2, "stage": "input", "code": "CLI.IO"},
+    {"id": "duplicate-id", "exitCode": 2, "stage": "input", "code": "SDK.INVALID_ARGUMENT"},
+    {"id": "per-file-limit", "exitCode": 2, "stage": "input", "code": "SDK.RESOURCE_LIMIT"},
+    {"id": "aggregate-limit", "exitCode": 2, "stage": "input", "code": "SDK.RESOURCE_LIMIT"}
+  ]
+}

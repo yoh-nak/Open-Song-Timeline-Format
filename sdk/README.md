@@ -135,6 +135,8 @@ PCM監査の一括照合では `ostf-validate --pcm-audit [--scope SCOPE] AUDIT.
 
 範囲を保存していない監査では、`--scope direct` で直接素材だけを選ぶ。`--scope dependencies,process,environment` は三つすべてを含み、必要な項目だけを指定することもできる。省略時は保存範囲を使い、保存範囲もなければ直接素材を選ぶ。保存範囲と矛盾する明示指定は照合エラーになる。
 
+監査CLIの共通診断データは `sdk/fixtures/pcm-audit-cli-cases.json` にある。外部素材ファイルが存在しない場合と、ファイル指定を省略して素材が足りない場合では、JSONの検査段階と終了コードが異なる。
+
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。
 
 ### OSTFP保持原本の出力

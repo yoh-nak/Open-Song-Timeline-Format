@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Add a cross-language CLI verification matrix for bounded evidence inputs and failure reporting."
+    "nextAction": "Exercise the shared PCM audit CLI cases through installed SDK entry points and record language-specific verification."
   }
 }

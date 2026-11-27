@@ -1,7 +1,7 @@
 // Authored tests for later execution. No test run is claimed in this starter.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rmdir, truncate, unlink, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -1223,12 +1223,31 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const passed = runAudit(externalPairs);
     assert.equal(passed.status, 0, passed.stderr || passed.stdout);
     assert.deepEqual(JSON.parse(passed.stdout).auditVerification, unified);
-    const missing = runAudit(externalPairs.slice(2));
-    assert.equal(missing.status, 1, missing.stderr || missing.stdout);
-    assert.equal(JSON.parse(missing.stdout).error.code, "SDK.UNRESOLVED_RESOURCE");
-    const duplicate = runAudit([...externalPairs, ...externalPairs.slice(0, 2)]);
-    assert.equal(duplicate.status, 2);
-    assert.equal(JSON.parse(duplicate.stdout).error.code, "SDK.INVALID_ARGUMENT");
+    const matrix = JSON.parse(await readFile(new URL("../../fixtures/pcm-audit-cli-cases.json", import.meta.url)));
+    const maxFile = await store("at-limit.bin", Buffer.alloc(0));
+    const oversized = await store("over-limit.bin", Buffer.alloc(0));
+    await truncate(maxFile, matrix.perFileBytes);
+    await truncate(oversized, matrix.perFileBytes + 1);
+    const modified = Buffer.from(externalScopeBytes.get(externalPairs[0]));
+    modified[0] ^= 1;
+    const changed = await store("modified.bin", modified);
+    const overTotal = Array.from({ length: matrix.aggregateBytes / matrix.perFileBytes }, (_, i) => [`limit-${i}`, maxFile]).flat();
+    const variants = {
+      "missing-evidence": externalPairs.slice(2),
+      "modified-evidence": [externalPairs[0], changed, ...externalPairs.slice(2)],
+      "missing-file": [externalPairs[0], join(auditCliDirectory, "missing.bin"), ...externalPairs.slice(2)],
+      "duplicate-id": [...externalPairs, ...externalPairs.slice(0, 2)],
+      "per-file-limit": [externalPairs[0], oversized],
+      "aggregate-limit": [...overTotal, externalPairs[0], externalPairs[1]],
+    };
+    for (const { id, exitCode, stage, code } of matrix.cases) {
+      const result = runAudit(variants[id]);
+      assert.equal(result.status, exitCode, `${id}: ${result.stderr || result.stdout}`);
+      const diagnostic = JSON.parse(result.stdout);
+      assert.equal(diagnostic.stage, stage, id);
+      assert.equal(diagnostic.error.code, code, id);
+      assert.equal("auditVerification" in diagnostic, false, id);
+    }
     const { evidenceScope: savedScope, ...legacyRecord } = persistedAudit;
     assert.equal(savedScope.includeDependencies, true);
     const legacyPath = await store("legacy-audit.json", encode(legacyRecord));

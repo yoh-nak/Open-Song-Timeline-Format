@@ -1730,12 +1730,33 @@ class ByteContractTests(unittest.TestCase):
                 self.assertEqual(validate_cli_main(cli_args + external_pairs), 0, passed.getvalue())
             self.assertEqual(json.loads(passed.getvalue())["auditVerification"],
                              json.loads(json.dumps(unified, default=lambda value: value.as_dict())))
-            with redirect_stdout(StringIO()) as missing:
-                self.assertEqual(validate_cli_main(cli_args + external_pairs[2:]), 1)
-            self.assertEqual(json.loads(missing.getvalue())["error"]["code"], "SDK.UNRESOLVED_RESOURCE")
-            with redirect_stdout(StringIO()) as duplicate:
-                self.assertEqual(validate_cli_main(cli_args + external_pairs + external_pairs[:2]), 2)
-            self.assertEqual(json.loads(duplicate.getvalue())["error"]["code"], "SDK.INVALID_ARGUMENT")
+            matrix_path = Path(__file__).resolve().parents[2] / "fixtures" / "pcm-audit-cli-cases.json"
+            matrix = json.loads(matrix_path.read_bytes())
+            max_file, oversized = root_path / "at-limit.bin", root_path / "over-limit.bin"
+            for path, size in ((max_file, matrix["perFileBytes"]), (oversized, matrix["perFileBytes"] + 1)):
+                with path.open("wb") as stream:
+                    stream.truncate(size)
+            modified = bytearray(external_scope_bytes[external_pairs[0]])
+            modified[0] ^= 1
+            changed = root_path / "modified.bin"
+            changed.write_bytes(modified)
+            over_total = []
+            for i in range(matrix["aggregateBytes"] // matrix["perFileBytes"]):
+                over_total.extend((f"limit-{i}", str(max_file)))
+            variants = {
+                "missing-evidence": external_pairs[2:],
+                "modified-evidence": [external_pairs[0], str(changed), *external_pairs[2:]],
+                "missing-file": [external_pairs[0], str(root_path / "missing.bin"), *external_pairs[2:]],
+                "duplicate-id": [*external_pairs, *external_pairs[:2]],
+                "per-file-limit": [external_pairs[0], str(oversized)],
+                "aggregate-limit": [*over_total, *external_pairs[:2]],
+            }
+            for case in matrix["cases"]:
+                with self.subTest(case=case["id"]), redirect_stdout(StringIO()) as report:
+                    self.assertEqual(validate_cli_main(cli_args + variants[case["id"]]), case["exitCode"])
+                    diagnostic = json.loads(report.getvalue())
+                    self.assertEqual((diagnostic["stage"], diagnostic["error"]["code"]), (case["stage"], case["code"]))
+                    self.assertNotIn("auditVerification", diagnostic)
             legacy_path = root_path / "legacy-audit.json"
             legacy_record = {key: value for key, value in persisted.items() if key != "evidenceScope"}
             legacy_path.write_text(json.dumps(legacy_record), encoding="utf-8")
