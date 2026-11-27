@@ -16,6 +16,12 @@
       "referenceWindow": {"startFrame": 0, "frameCount": 1},
       "tolerance": 0.375,
       "expectedRms": 0.375,
+      "incompatibleReferences": [
+        {"sampleRateHz": 44100, "audioChannels": 2, "samples": [4096, -4096, 16384, -16384],
+          "message": "PCM sample rates differ: subject 48000 Hz, reference 44100 Hz."},
+        {"sampleRateHz": 48000, "audioChannels": 1, "samples": [4096, 16384],
+          "message": "PCM channel counts differ: subject 2, reference 1."}
+      ],
       "invalidReferenceWindows": [
         {"window": {"startFrame": 0, "frameCount": 2}, "code": "SDK.UNSUPPORTED_FORMAT"},
         {"window": {"startFrame": 1, "frameCount": 2}, "code": "SDK.UNRESOLVED_RESOURCE",

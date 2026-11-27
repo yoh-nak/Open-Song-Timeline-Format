@@ -1474,7 +1474,7 @@ class ByteContractTests(unittest.TestCase):
         pcm = json.loads(fixture_path.read_bytes())
         rate, channels = pcm["sampleRateHz"], pcm["audioChannels"]
 
-        def wave(samples):
+        def wave(samples, rate=rate, channels=channels):
             data = struct.pack(f"<{len(samples)}h", *samples)
             alignment = channels * 2
             header = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVE", b"fmt ", 16, 1,
@@ -1569,8 +1569,7 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as bounded_offset:
             recompute_packaged_observation(*offset_args, budget - 1, 1, external_resources={external_id: offset_wave})
         self.assertEqual(bounded_offset.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
-        for invalid_window in offset["invalidReferenceWindows"]:
-            offset_claim["reference"]["selector"]["window"] = invalid_window["window"]
+        def recompute_variant(external_bytes):
             rejected_member = ByteSequence.capture(json.dumps(offset_report).encode(), 65536)
             pcm_descriptor["sha256"] = rejected_member.identify().sha256
             rejected_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
@@ -1578,11 +1577,25 @@ class ByteContractTests(unittest.TestCase):
                 [(path, rejected_member if path == pcm_descriptor["path"] else data) for path, data in pcm_members], limits)
             rejected_project = inspect_ostfp(rejected_zip.copy_bytes(), limits)
             claim["evidence"][0] = reference(rejected_member.copy_bytes(), "observation", "expected-retention")
+            return recompute_packaged_observation(json.dumps(profile).encode(), 16384, claim["id"], 0, rejected_project,
+                pcm_descriptor["path"], 65536, 65536, budget, 2, external_resources={external_id: external_bytes})
+
+        for invalid_window in offset["invalidReferenceWindows"]:
+            offset_claim["reference"]["selector"]["window"] = invalid_window["window"]
             with self.assertRaises(SdkError) as rejected_window:
-                recompute_packaged_observation(json.dumps(profile).encode(), 16384, claim["id"], 0, rejected_project,
-                    pcm_descriptor["path"], 65536, 65536, budget, 2, external_resources={external_id: offset_wave})
+                recompute_variant(offset_wave)
             self.assertEqual(rejected_window.exception.diagnostic.code, invalid_window["code"])
             self.assertEqual(rejected_window.exception.pointer, invalid_window.get("pointer"))
+        offset_claim["reference"]["selector"]["window"] = offset["referenceWindow"]
+        for incompatible in offset["incompatibleReferences"]:
+            data = wave(incompatible["samples"], incompatible["sampleRateHz"], incompatible["audioChannels"])
+            external_row.update(ByteSequence.capture(data, 65536).identify().as_dict())
+            external_row["decodedAudio"].update(sampleRateHz=incompatible["sampleRateHz"],
+                                                audioChannels=incompatible["audioChannels"])
+            with self.assertRaises(SdkError) as incompatible_format:
+                recompute_variant(data)
+            self.assertEqual(incompatible_format.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            self.assertEqual(str(incompatible_format.exception), incompatible["message"])
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")

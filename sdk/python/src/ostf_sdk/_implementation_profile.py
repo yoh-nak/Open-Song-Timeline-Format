@@ -898,8 +898,12 @@ def recompute_implementation_observation_pcm(
 
     first, rate, channels, frames, first_offset = read(verified["subjectId"], subject, "subject")
     second, second_rate, second_channels, second_frames, second_offset = read(verified["referenceId"], reference, "reference")
-    if (rate, channels, frames) != (second_rate, second_channels, second_frames):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "PCM comparison requires equal rates, channels and selected frame counts.")
+    if rate != second_rate:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"PCM sample rates differ: subject {rate} Hz, reference {second_rate} Hz.")
+    if channels != second_channels:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"PCM channel counts differ: subject {channels}, reference {second_channels}.")
+    if frames != second_frames:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"PCM selected frame counts differ: subject {frames}, reference {second_frames}.")
     if frames > max_compared_frames:
         raise SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.")
     size = frames * channels * 2

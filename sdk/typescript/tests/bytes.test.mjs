@@ -948,17 +948,17 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   delete target.subject.selector;
   assert.equal((await recompute(executed, localResources)).computedStatus, "met");
   const pcm = JSON.parse(await readFile(new URL("../../fixtures/pcm-observation-comparison.json", import.meta.url), "utf8"));
-  const wave = samples => {
-    const size = samples.length * 2, alignment = pcm.audioChannels * 2;
+  const wave = (samples, rate = pcm.sampleRateHz, channels = pcm.audioChannels) => {
+    const size = samples.length * 2, alignment = channels * 2;
     const bytes = Buffer.alloc(44 + size);
     bytes.write("RIFF", 0);
     bytes.writeUInt32LE(bytes.length - 8, 4);
     bytes.write("WAVEfmt ", 8);
     bytes.writeUInt32LE(16, 16);
     bytes.writeUInt16LE(1, 20);
-    bytes.writeUInt16LE(pcm.audioChannels, 22);
-    bytes.writeUInt32LE(pcm.sampleRateHz, 24);
-    bytes.writeUInt32LE(pcm.sampleRateHz * alignment, 28);
+    bytes.writeUInt16LE(channels, 22);
+    bytes.writeUInt32LE(rate, 24);
+    bytes.writeUInt32LE(rate * alignment, 28);
     bytes.writeUInt16LE(alignment, 32);
     bytes.writeUInt16LE(16, 34);
     bytes.write("data", 36);
@@ -1058,8 +1058,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(offsetResult.measurementConsistency.status, "match");
   await assert.rejects(recomputePackagedObservation(...offsetArgs, mixed.totalByteLength - 1, 1, offsetOptions),
     errorCode("SDK.RESOURCE_LIMIT"));
-  for (const invalidWindow of offset.invalidReferenceWindows) {
-    offsetClaim.reference.selector.window = invalidWindow.window;
+  const recomputeVariant = async bytes => {
     const rejectedMember = ByteSequence.capture(encode(offsetReport), 65536);
     pcmManifest.documents.find(row => row.path === reportDescriptor.path).sha256 = (await rejectedMember.identify()).sha256;
     pcmMembers.set(reportDescriptor.path, rejectedMember);
@@ -1069,9 +1068,23 @@ test("Implementation Profile evidence preserves the exact report and distinguish
       graphLimits);
     const rejected = await inspectOstfp(rejectedZip.copyBytes(), graphLimits);
     claim.evidence[0] = await reference(rejectedMember.copyBytes(), "observation", "expected-retention");
-    await assert.rejects(recomputePackagedObservation(encode(profile), 16384, claim.id, 0, rejected,
-      reportDescriptor.path, 65536, 65536, mixed.totalByteLength, 2, offsetOptions),
-    error => errorCode(invalidWindow.code)(error) && error.pointer === invalidWindow.pointer);
+    return recomputePackagedObservation(encode(profile), 16384, claim.id, 0, rejected,
+      reportDescriptor.path, 65536, 65536, mixed.totalByteLength, 2,
+      { externalResources: new Map([[mixed.externalResourceId, bytes]]) });
+  };
+  for (const invalidWindow of offset.invalidReferenceWindows) {
+    offsetClaim.reference.selector.window = invalidWindow.window;
+    await assert.rejects(recomputeVariant(offsetWave),
+      error => errorCode(invalidWindow.code)(error) && error.pointer === invalidWindow.pointer);
+  }
+  offsetClaim.reference.selector.window = offset.referenceWindow;
+  for (const incompatible of offset.incompatibleReferences) {
+    const bytes = wave(incompatible.samples, incompatible.sampleRateHz, incompatible.audioChannels);
+    const descriptor = offsetReport.resources.find(row => row.id === mixed.externalResourceId);
+    Object.assign(descriptor, await identifyBytes(bytes, 65536));
+    Object.assign(descriptor.decodedAudio, { sampleRateHz: incompatible.sampleRateHz, audioChannels: incompatible.audioChannels });
+    await assert.rejects(recomputeVariant(bytes),
+      error => errorCode("SDK.UNSUPPORTED_FORMAT")(error) && error.message === incompatible.message);
   }
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };

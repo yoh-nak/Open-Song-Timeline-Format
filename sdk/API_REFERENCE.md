@@ -582,6 +582,8 @@ The `mixedPackage.offsetRms` case compares subject frame 1 against external refe
 
 Two valid windows with different lengths yield `SDK.UNSUPPORTED_FORMAT`. A window that runs beyond the verified stream yields `SDK.UNRESOLVED_RESOURCE` with a report-relative error pointer. For example, `/claims/0/reference/selector/window` identifies the reference selector of the first claim.
 
+Verified PCM operands must also have equal sample rates and channel counts. A 48 kHz stereo subject paired with a 44.1 kHz stereo reference reports both rates. A 48 kHz mono reference reports the channel mismatch. Both diagnostics use `SDK.UNSUPPORTED_FORMAT`.
+
 For `identified-method` or `human-protocol`, supply the complete method or protocol artifact under its criterion resource ID when calling the binding verifier. The returned `externalCriterion` carries the method unit, comparison and threshold, or the human question. A human protocol requires a `human-decision` basis. For a method report, `reportedMethodMeasurement` describes the internal calculation only. For example, a reported value of 3 points meets a threshold of 3 under `greater-or-equal`. This check uses the reported value and leaves the method artifact opaque.
 
 Pass a final `true` in TypeScript or `include_dependencies=True` in Python to verify the reachable resource dependency graph. The result's scope becomes `implementation-observation-transitive-bindings`. It includes `directResourceIds` and each binding's `dependencies`. For example, when the subject and protocol both depend on one saved state, supply the state bytes once under that ID. The verifier counts its length once against the aggregate limit and reports both dependency links.

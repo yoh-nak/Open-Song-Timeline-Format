@@ -833,8 +833,17 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
     return { bytes, wave, ...pcmFrameWindow(requested, wave.frameCount, path) };
   };
   const left = read(verified.subjectId, subject, "subject"), right = read(verified.referenceId, reference, "reference");
-  if (left.wave.sampleRate !== right.wave.sampleRate || left.wave.channels !== right.wave.channels || left.frameCount !== right.frameCount) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "PCM comparison requires equal rates, channels and selected frame counts.");
+  if (left.wave.sampleRate !== right.wave.sampleRate) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT",
+      `PCM sample rates differ: subject ${left.wave.sampleRate} Hz, reference ${right.wave.sampleRate} Hz.`);
+  }
+  if (left.wave.channels !== right.wave.channels) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT",
+      `PCM channel counts differ: subject ${left.wave.channels}, reference ${right.wave.channels}.`);
+  }
+  if (left.frameCount !== right.frameCount) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT",
+      `PCM selected frame counts differ: subject ${left.frameCount}, reference ${right.frameCount}.`);
   }
   if (left.frameCount > maxComparedFrames) throw new SdkError("SDK.RESOURCE_LIMIT", "PCM comparison exceeds its frame limit.");
   const windowBytes = (operand: typeof left) => {
