@@ -1719,19 +1719,28 @@ def _verify_capability_resources(
     return ids
 
 
-def _compare_draft_decimal_interval(
-    score: bytes, tempo_index: int, tick_count: int, offer: bytes, limit_path: tuple[str | int, ...],
+def _compare_draft_decimal_intervals(
+    score: bytes, intervals: list[tuple[int, int]], offer: bytes, limit_path: tuple[str | int, ...],
 ) -> str:
-    """Draft arithmetic for one caller-selected step-tempo interval."""
-    if type(tick_count) is not int or not 0 < tick_count <= MAX_SAFE_INTEGER or (
-            type(tempo_index) is not int or not 0 <= tempo_index <= MAX_SAFE_INTEGER):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Tick count and nonnegative tempo index.")
+    """Draft arithmetic for caller-selected step-tempo intervals."""
+    if len(intervals) > 128:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.")
+    if not intervals or any(type(tick_count) is not int or not 0 < tick_count <= MAX_SAFE_INTEGER or
+                            type(tempo_index) is not int or not 0 <= tempo_index <= MAX_SAFE_INTEGER
+                            for tempo_index, tick_count in intervals):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected intervals with positive Tick counts and nonnegative tempo indices.")
     ppq = Fraction(*_scoped_decimal_ratio(score, ("ppq",)))
-    bpm = Fraction(*_scoped_decimal_ratio(score, ("timeline", "tempoChanges", tempo_index, "bpm")))
     maximum = Fraction(*_scoped_decimal_ratio(offer, limit_path))
-    if ppq <= 0 or ppq.denominator != 1 or not 0 < bpm <= 1000 or maximum <= 0:
-        raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ, BPM and a positive duration limit.")
-    duration = Fraction(60 * tick_count, ppq.numerator) / bpm
+    if ppq <= 0 or ppq.denominator != 1 or maximum <= 0:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ and a positive duration limit.")
+    duration = Fraction()
+    for tempo_index, tick_count in intervals:
+        bpm = Fraction(*_scoped_decimal_ratio(score, ("timeline", "tempoChanges", tempo_index, "bpm")))
+        if not 0 < bpm <= 1000:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid BPM.")
+        duration += Fraction(60 * tick_count, ppq.numerator) / bpm
+        if max(duration.numerator.bit_length(), duration.denominator.bit_length()) > 2048:
+            raise SdkError("SDK.NUMBER_RANGE", "Exact duration accumulation exceeds 2048 bits.")
     elapsed_product = duration.numerator * maximum.denominator
     limit_product = maximum.numerator * duration.denominator
     if max(elapsed_product.bit_length(), limit_product.bit_length()) > 2048:

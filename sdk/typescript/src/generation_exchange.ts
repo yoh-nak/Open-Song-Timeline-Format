@@ -1315,24 +1315,35 @@ function verifyCapabilityResources(
   return Object.freeze(ids);
 }
 
-/** Draft arithmetic for one caller-selected step-tempo interval. */
-export function compareDraftDecimalInterval(
-  score: Uint8Array, tempoIndex: number, tickCount: number,
+/** Draft arithmetic for caller-selected step-tempo intervals. */
+export function compareDraftDecimalIntervals(
+  score: Uint8Array, intervals: readonly { tempoIndex: number; tickCount: number }[],
   offer: Uint8Array, limitPath: readonly (string | number)[],
 ): "within-limit" | "incompatible" {
-  if (!count(tickCount) || tickCount === 0 || !count(tempoIndex)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Tick count and nonnegative tempo index.");
+  if (intervals.length > 128) throw new SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.");
+  if (!intervals.length || intervals.some(({ tickCount, tempoIndex }) => !count(tickCount) || !tickCount || !count(tempoIndex))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected intervals with positive Tick counts and nonnegative tempo indices.");
   }
   const [ppq, ppqScale] = scopedDecimalRatio(score, ["ppq"]);
-  const [bpm, bpmScale] = scopedDecimalRatio(score, ["timeline", "tempoChanges", tempoIndex, "bpm"]);
   const [limit, limitScale] = scopedDecimalRatio(offer, limitPath);
-  if (ppq <= 0n || ppq % ppqScale !== 0n || bpm <= 0n || bpm > 1000n * bpmScale || limit <= 0n) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ, BPM and a positive duration limit.");
+  if (ppq <= 0n || ppq % ppqScale !== 0n || limit <= 0n) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ and a positive duration limit.");
   }
-  const duration = frameFraction(60n * BigInt(tickCount) * bpmScale, (ppq / ppqScale) * bpm);
-  const maximum = frameFraction(limit, limitScale);
   const bound = 1n << 2048n;
-  if (!duration || !maximum) throw new SdkError("SDK.NUMBER_RANGE", "Exact duration ratio exceeds its arithmetic bounds.");
+  let duration: readonly [bigint, bigint] = [0n, 1n];
+  for (const { tempoIndex, tickCount } of intervals) {
+    const [bpm, bpmScale] = scopedDecimalRatio(score, ["timeline", "tempoChanges", tempoIndex, "bpm"]);
+    if (bpm <= 0n || bpm > 1000n * bpmScale) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid BPM.");
+    const numerator = 60n * BigInt(tickCount) * bpmScale;
+    const denominator = (ppq / ppqScale) * bpm;
+    const sum = frameFraction(duration[0] * denominator + numerator * duration[1], duration[1] * denominator);
+    if (!sum || sum[0] >= bound || sum[1] >= bound) {
+      throw new SdkError("SDK.NUMBER_RANGE", "Exact duration accumulation exceeds 2048 bits.");
+    }
+    duration = sum;
+  }
+  const maximum = frameFraction(limit, limitScale);
+  if (!maximum) throw new SdkError("SDK.NUMBER_RANGE", "Exact duration limit exceeds its arithmetic bounds.");
   const elapsedProduct = duration[0] * maximum[1];
   const limitProduct = maximum[0] * duration[1];
   if (elapsedProduct >= bound || limitProduct >= bound) {

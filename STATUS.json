@@ -331,6 +331,7 @@
     "generationDecimalThresholdCompatibility": "Six Offer comparisons against a decimal rational oracle identified two changed boundary results. Existing fixed Generation Exchange 1.1 API comparisons remain unchanged.",
     "scopedDecimalTokenRatio": "Both SDKs implemented and checked scoped exact ratios for original JSON number tokens with structural and scale diagnostics. Public Offer comparison remains unchanged.",
     "draftSingleTempoDecimalComparison": "Both SDKs matched the independent decimal oracle on six input cases and rejected cross products exceeding 2048 bits. Existing public Offer comparisons remain unchanged.",
-    "nextAction": "Extend the draft exact-duration comparison to multiple tempo intervals with bounded accumulation."
+    "draftAccumulatedDecimalDuration": "Both SDKs sum up to 128 selected intervals using exact ratios and reject arithmetic beyond 2048 bits. Shared tests cover equality, the lower limit, cumulative overflow and interval count.",
+    "nextAction": "Reduce repeated JSON inspection and connect the bounded decimal comparison to Visit and tempo-map interval selection."
   }
 }

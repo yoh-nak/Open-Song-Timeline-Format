@@ -12,7 +12,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
-import { compareDraftDecimalInterval } from "../sdk/typescript/dist/generation_exchange.js";
+import { compareDraftDecimalIntervals } from "../sdk/typescript/dist/generation_exchange.js";
 
 const [directory, validatorModule, python] = process.argv.slice(2);
 if (!directory || !validatorModule) {
@@ -44,8 +44,30 @@ for (const [path, expected] of decimalCases) checkDecimal(decimalInput, path, ex
 checkDecimal(boundedDecimalInput, ["bpm"], "SDK.NUMBER_RANGE");
 const extremeTempo = '{"ppq":960,"timeline":{"tempoChanges":[{"bpm":1e-320}]}}';
 const extremeLimit = '{"maxDurationSeconds":1e-320}';
+const accumulatedTempo = '{"ppq":960,"timeline":{"tempoChanges":[' +
+  [3, 5, 7, 11, 13, 17, 19, 23].map(prime =>
+    `{"bpm":${BigInt(prime) ** BigInt(Math.floor(100 / Math.log10(prime)))}e-110}`).join(",") + ']}}';
+const segmentedTempo = '{"ppq":960,"timeline":{"tempoChanges":[{"bpm":62.5},{"bpm":187.5}]}}';
+const comparisonCases = [
+  [segmentedTempo, [[0, 960], [1, 750]], '{"limit":1.21}', "within-limit"],
+  [segmentedTempo, [[1, 750], [0, 960]], '{"limit":1.2099999999999997}', "incompatible"],
+  [accumulatedTempo, Array.from({ length: 8 }, (_, index) => [index, 1]), '{"limit":1}', "SDK.NUMBER_RANGE"],
+  [segmentedTempo, Array.from({ length: 129 }, () => [0, 1]), '{"limit":1}', "SDK.RESOURCE_LIMIT"],
+];
+for (const [scoreText, intervals, limitText, expected] of comparisonCases) {
+  let actual;
+  try {
+    actual = compareDraftDecimalIntervals(Buffer.from(scoreText), intervals.map(([tempoIndex, tickCount]) => ({
+      tempoIndex, tickCount,
+    })), Buffer.from(limitText), ["limit"]);
+  } catch (error) {
+    if (!error.diagnostic?.code) throw error;
+    actual = error.diagnostic.code;
+  }
+  if (actual !== expected) throw new Error(`Unexpected TypeScript accumulated comparison: ${actual}, expected ${expected}`);
+}
 try {
-  compareDraftDecimalInterval(Buffer.from(extremeTempo), 0, 960, Buffer.from(extremeLimit), ["maxDurationSeconds"]);
+  compareDraftDecimalIntervals(Buffer.from(extremeTempo), [{ tempoIndex: 0, tickCount: 960 }], Buffer.from(extremeLimit), ["maxDurationSeconds"]);
   throw new Error("Accepted a duration comparison above the arithmetic ceiling");
 } catch (error) {
   if (error.diagnostic?.code !== "SDK.NUMBER_RANGE" || !error.message.includes("2048")) throw error;
@@ -57,8 +79,8 @@ import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import SdkError
 from ostf_sdk._json import _scoped_decimal_ratio
-from ostf_sdk._generation_exchange import _compare_draft_decimal_interval
-cases, extreme_tempo, extreme_limit = json.load(sys.stdin)
+from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals
+cases, extreme_tempo, extreme_limit, comparison_cases = json.load(sys.stdin)
 for source, path, expected in cases:
     try:
         actual = list(map(str, _scoped_decimal_ratio(source.encode(), tuple(path))))
@@ -67,20 +89,27 @@ for source, path, expected in cases:
     if actual != expected:
         raise RuntimeError(f"Unexpected scoped decimal {path}: {actual}")
 try:
-    _compare_draft_decimal_interval(extreme_tempo.encode(), 0, 960, extreme_limit.encode(), ("maxDurationSeconds",))
+    _compare_draft_decimal_intervals(extreme_tempo.encode(), [(0, 960)], extreme_limit.encode(), ("maxDurationSeconds",))
 except SdkError as error:
     if error.diagnostic.code != "SDK.NUMBER_RANGE" or "2048" not in str(error):
         raise
 else:
     raise RuntimeError("Accepted a duration comparison above the arithmetic ceiling")
+for score, intervals, offer, expected in comparison_cases:
+    try:
+        actual = _compare_draft_decimal_intervals(score.encode(), intervals, offer.encode(), ("limit",))
+    except SdkError as error:
+        actual = error.diagnostic.code
+    if actual != expected:
+        raise RuntimeError(f"Unexpected Python accumulated comparison: {actual}, expected {expected}")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
     input: JSON.stringify([[...decimalCases.map(([path, expected]) => [decimalInput.toString(), path, expected]),
-      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]], extremeTempo, extremeLimit]), encoding: "utf8",
+      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]], extremeTempo, extremeLimit, comparisonCases]), encoding: "utf8",
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python decimal checks failed: ${result.stderr}`);
 }
-console.log(`PASS scoped exact decimal tokens (${python ? "TypeScript and Python" : "TypeScript"})`);
+console.log(`PASS scoped decimal tokens and accumulated durations (${python ? "TypeScript and Python" : "TypeScript"})`);
 
 async function readRepositoryJson(path) {
   return JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
@@ -565,7 +594,7 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
     throw new Error(`TypeScript Generation Exchange did not return ${expected}: ${label}`);
   }
   const limitPath = ["payload", "capabilities", 0, "offers", 0, "maxDurationSeconds"];
-  if (decimalExpected && compareDraftDecimalInterval(contextScore.copyBytes(), 0, durationTicks, wrap(reply).copyBytes(),
+  if (decimalExpected && compareDraftDecimalIntervals(contextScore.copyBytes(), [{ tempoIndex: 0, tickCount: durationTicks }], wrap(reply).copyBytes(),
     limitPath) !== decimalExpected) throw new Error(`TypeScript exact duration differs from the decimal expectation: ${label}`);
   if (python) {
     const result = spawnSync(python, ["-c", `
@@ -575,7 +604,7 @@ import sys
 from fractions import Fraction
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
-from ostf_sdk._generation_exchange import _compare_draft_decimal_interval
+from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals
 message = base64.b64decode(sys.argv[2])
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = inspect_generation_submit_binding(message, 100000, 100000, sys.stdin.buffer.read(), limits, "resources/request.json")
@@ -597,7 +626,7 @@ if len(sys.argv) > 5:
     if decimal_status != expected_decimal:
         raise RuntimeError("Unexpected exact decimal Offer comparison")
     score = result.base_context.read_member(result.base_context.score_path).copy_bytes()
-    if _compare_draft_decimal_interval(score, 0, int(ticks), reply,
+    if _compare_draft_decimal_intervals(score, [(0, int(ticks))], reply,
             ("payload", "capabilities", 0, "offers", 0, "maxDurationSeconds")) != decimal_status:
         raise RuntimeError("Python exact duration differs from the decimal oracle")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
