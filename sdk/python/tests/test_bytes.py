@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_pcm_audit_record
+from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_pcm_audit_record, verify_pcm_audit_scope
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1589,6 +1589,8 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(isinstance(rejected_window.exception, PcmComparisonUnavailableError), "mismatch" in invalid_window)
             self.assertEqual(getattr(rejected_window.exception, "mismatch", None), invalid_window.get("mismatch"))
         offset_claim["reference"]["selector"]["window"] = offset["referenceWindow"]
+        local_row = next(row for row in offset_report["resources"] if row["id"] == local_id)
+        offset_report["resources"].append({**local_row, "id": "extra-audit-resource"})
         for incompatible in offset["incompatibleReferences"]:
             data = wave(incompatible["samples"], incompatible["sampleRateHz"], incompatible["audioChannels"])
             external_row.update(ByteSequence.capture(data, 65536).identify().as_dict())
@@ -1620,6 +1622,22 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(rechecked["scope"], "pcm-audit-listed-identities")
             self.assertEqual([dict(resourceId=row["resourceId"], identity=row["identity"].as_dict())
                               for row in rechecked["verifiedResources"]], audit["verifiedResources"])
+            def check_scope(entry):
+                return verify_pcm_audit_scope(entry, json.dumps(profile).encode(), 16384, claim["id"], 0,
+                    audit_report, 65536, audit_inputs, 65536, 65536, include_dependencies=True)
+
+            self.assertEqual(check_scope(audit)["scope"], "pcm-audit-selected-identities")
+            incomplete = {**audit, "verifiedResources": audit["verifiedResources"][:1]}
+            self.assertEqual(len(verify_pcm_audit_record(incomplete, audit_report, 65536, audit_inputs, 65536,
+                                                        65536)["verifiedResources"]), 1)
+            with self.assertRaises(SdkError) as incomplete_audit:
+                check_scope(incomplete)
+            self.assertEqual(incomplete_audit.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+            audit_inputs["extra-audit-resource"] = audio[local_id]
+            extra = {**audit["verifiedResources"][0], "resourceId": "extra-audit-resource"}
+            with self.assertRaises(SdkError) as extra_audit:
+                check_scope({**audit, "verifiedResources": [*audit["verifiedResources"], extra]})
+            self.assertEqual(extra_audit.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
             with self.assertRaises(SdkError) as stale_audit:
                 verify_pcm_audit_record({**audit, "reportedStatus": "unmet"}, audit_report, 65536, audit_inputs, 65536, budget)
             self.assertEqual(stale_audit.exception.diagnostic.code, "SDK.STALE_ARTIFACT")

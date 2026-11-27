@@ -875,6 +875,33 @@ export async function verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Ar
     verifiedResources: Object.freeze(verifiedResources) });
 }
 
+/** Recheck all evidence required by the caller's selected observation scope. */
+export async function verifyPcmAuditScope(audit: unknown, source: Uint8Array, maxProfileBytes: number,
+  claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,
+  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+  evidence: ObservationEvidenceOptions = {},
+) {
+  const { ids, result, criterionKind } = await selectObservationResources(source, maxProfileBytes, claimId, evidenceIndex,
+    reportSource, maxReportBytes, evidence.includeDependencies ?? false, evidence.includeProcessResources ?? false,
+    evidence.includeObservationEnvironmentResources ?? false);
+  if (criterionKind !== "pcm-max-absolute-error" && criterionKind !== "pcm-root-mean-square-error") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a selected PCM observation.");
+  }
+  const verified = await verifyPcmAuditRecord(audit, result.report.copyBytes(), maxReportBytes,
+    suppliedResources, maxResourceBytes, maxTotalResourceBytes);
+  if (verified.observationId !== result.reference.recordId || verified.claimId !== result.linkedClaimId) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Audit observation differs from the selected profile evidence.");
+  }
+  const audited = new Set(verified.verifiedResources.map(row => row.resourceId));
+  for (const resourceId of ids) {
+    if (!audited.has(resourceId)) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Audit omits selected resource ${resourceId}.`);
+  }
+  for (const resourceId of audited) {
+    if (!ids.has(resourceId)) throw new SdkError("SDK.INVALID_STRUCTURE", `Audit includes out-of-scope resource ${resourceId}.`);
+  }
+  return Object.freeze({ ...verified, scope: "pcm-audit-selected-identities" as const });
+}
+
 /** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */
 export async function recomputeImplementationObservationPcm(source: Uint8Array, maxProfileBytes: number,
   claimId: string, evidenceIndex: number, reportSource: Uint8Array, maxReportBytes: number,

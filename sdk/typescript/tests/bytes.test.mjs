@@ -15,7 +15,7 @@ import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, read
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
   inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
-  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPcmAuditRecord } from "../dist/index.js";
+  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPcmAuditRecord, verifyPcmAuditScope } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -1084,6 +1084,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     });
   }
   offsetClaim.reference.selector.window = offset.referenceWindow;
+  offsetReport.resources.push({ ...offsetReport.resources.find(row => row.id === mixed.localResourceId), id: "extra-audit-resource" });
   for (const incompatible of offset.incompatibleReferences) {
     const bytes = wave(incompatible.samples, incompatible.sampleRateHz, incompatible.audioChannels);
     const descriptor = offsetReport.resources.find(row => row.id === mixed.externalResourceId);
@@ -1118,6 +1119,15 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const rechecked = await verifyPcmAuditRecord(savedAudit, auditReport, 65536, inputs, 65536, mixed.totalByteLength);
     assert.equal(rechecked.scope, "pcm-audit-listed-identities");
     assert.deepEqual(rechecked.verifiedResources, savedAudit.verifiedResources);
+    const checkScope = audit => verifyPcmAuditScope(audit, encode(profile), 16384, claim.id, 0,
+      auditReport, 65536, inputs, 65536, 65536, { includeDependencies: true });
+    assert.equal((await checkScope(savedAudit)).scope, "pcm-audit-selected-identities");
+    const incomplete = { ...savedAudit, verifiedResources: savedAudit.verifiedResources.slice(0, 1) };
+    assert.equal((await verifyPcmAuditRecord(incomplete, auditReport, 65536, inputs, 65536, 65536)).verifiedResources.length, 1);
+    await assert.rejects(checkScope(incomplete), errorCode("SDK.UNRESOLVED_RESOURCE"));
+    inputs.set("extra-audit-resource", audio.get(mixed.localResourceId));
+    await assert.rejects(checkScope({ ...savedAudit, verifiedResources: [...savedAudit.verifiedResources,
+      { ...savedAudit.verifiedResources[0], resourceId: "extra-audit-resource" }] }), errorCode("SDK.INVALID_STRUCTURE"));
     await assert.rejects(verifyPcmAuditRecord({ ...savedAudit, reportedStatus: "unmet" }, auditReport, 65536,
       inputs, 65536, mixed.totalByteLength), errorCode("SDK.STALE_ARTIFACT"));
     inputs.delete(mixed.externalResourceId);

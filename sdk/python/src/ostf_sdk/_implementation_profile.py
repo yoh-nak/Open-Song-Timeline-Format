@@ -917,6 +917,34 @@ def verify_pcm_audit_record(
             "claimId": claim_id, "verifiedResources": tuple(verified_resources)}
 
 
+def verify_pcm_audit_scope(
+    audit: object, source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],
+    max_resource_bytes: int, max_total_resource_bytes: int, *, include_dependencies: bool = False,
+    include_process_resources: bool = False, include_observation_environment_resources: bool = False,
+) -> dict[str, object]:
+    """Recheck all evidence required by the caller's selected observation scope."""
+    ids, _, selected, criterion_kind = _select_observation_resources(
+        source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes, include_dependencies,
+        include_process_resources, include_observation_environment_resources,
+    )
+    if criterion_kind not in ("pcm-max-absolute-error", "pcm-root-mean-square-error"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a selected PCM observation.")
+    verified = verify_pcm_audit_record(audit, selected["report"].copy_bytes(), max_report_bytes, supplied_resources,
+                                       max_resource_bytes, max_total_resource_bytes)
+    if (verified["observationId"] != selected["reference"]["recordId"]
+            or verified["claimId"] != selected["linkedClaimId"]):
+        raise SdkError("SDK.STALE_ARTIFACT", "Audit observation differs from the selected profile evidence.")
+    audited = dict.fromkeys(row["resourceId"] for row in verified["verifiedResources"])
+    for resource_id in ids:
+        if resource_id not in audited:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Audit omits selected resource {resource_id}.")
+    for resource_id in audited:
+        if resource_id not in ids:
+            raise SdkError("SDK.INVALID_STRUCTURE", f"Audit includes out-of-scope resource {resource_id}.")
+    return {**verified, "scope": "pcm-audit-selected-identities"}
+
+
 def recompute_implementation_observation_pcm(
     source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
     report_source: bytes | bytearray, max_report_bytes: int, supplied_resources: dict[str, bytes | bytearray],

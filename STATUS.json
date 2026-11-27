@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Specify optional audit evidence completeness checks by comparing listed IDs against the selected observation scope."
+    "nextAction": "Design a backward-compatible way to record the selected resource scope alongside saved PCM audit records."
   }
 }
