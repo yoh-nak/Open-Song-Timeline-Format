@@ -2,6 +2,25 @@
   "kind": "OSTF Development Migration Contract",
   "status": "proposed",
   "draftRevision": 1,
+  "schemaInheritance": [
+    {
+      "baselinePath": "schema/ostf-5.4.0.schema.json",
+      "draftFile": "native-core.draft-1.schema.json",
+      "differences": {
+        "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/version/const"]
+      }
+    },
+    {
+      "baselinePath": "schema/ostf-package-manifest-1.4.schema.json",
+      "draftFile": "native-ostfp-manifest.draft-1.schema.json",
+      "differences": {
+        "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/packageVersion/const", "/$defs/score/properties/version"],
+        "commonConstraints": ["/$defs/id", "/$defs/sha256", "/$defs/asset/properties/sizeBytes", "/$defs/path/pattern"],
+        "draftRoleAndBindingRules": ["/$defs/document/allOf", "/$defs/binding/properties/resourceKind/enum", "/allOf"],
+        "migrationHistory": ["/properties/history", "/properties/migration", "/dependentRequired"]
+      }
+    }
+  ],
   "baseline": {
     "score": {"format": "OSTF", "version": "5.4.0"},
     "manifest": {"packageFormat": "OSTFP", "packageVersion": "1.4.0"}

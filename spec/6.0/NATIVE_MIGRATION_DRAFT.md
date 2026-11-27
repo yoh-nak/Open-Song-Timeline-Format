@@ -54,6 +54,14 @@ Distributed 0.7の原典 `schema/ostf-distributed-session-0.7.schema.json` は `
 
 準備スナップショットには任意で `participants` を記録できる。参加者IDは一意で権限担当者を含み、各Track割当は固定したScore内の一意なTrack IDの配列とする。台帳付きスナップショットでは準備中と再生中の `assignmentChanged` を扱い、`participantId` の既存参加者について `assignedTrackIds` の一覧全体を置換する。空配列は割当解除を表す。このイベントには `position` と `targetVisitId` を置かず、Visit・時計・再生状態を維持する。既存の台帳なし文書は読み取れ、割当変更には台帳が必要となる。台帳付きの準備スナップショットを5.4へ投影するときは、同じ初期台帳を指定する。
 
+## CoreとManifestのスキーマ継承
+
+固定5.4.0の `schema/ostf-5.4.0.schema.json` と `schema/ostf-package-manifest-1.4.schema.json` に対する試作の変更位置を `registry/native-migration-draft-1.json` の `schemaInheritance` に列挙する。Coreではスキーマの識別情報と版の定数が変わり、音楽データの構造は継承する。例えば `song` を変更すると継承検査は失敗する。
+
+Manifestでは試作の識別情報、共通のID・パス・長さ制約、文書の役割と束縛、移行履歴を変更する。パスの制約はSDKと試作Schemaで曖昧な解決を避けるために設ける。例えば旧版の保存入力が新しい制約に適合しなければ、移行時に元のパスとバイトを保持し、名前の付け替えや参照の更新は明示的な移行判断を必要とする。
+
+`tools/check_native_draft_schemas.mjs` は固定ファイルの長さとSHA-256を照合し、生成結果の差分と台帳を検査する。差分台帳は列挙した位置の変更を記録する。位置配下の意味、参照先の一致、素材の完全バイト、履歴の独立した読み込み上限はSDK検査と適合性事例で評価する。
+
 ## Manifestの履歴領域
 
 `history` は任意の配列、`migration` は任意のオブジェクトとする。移行で作ったパッケージには両方を置き、`migration.sourceHistoryId` が直前の元パッケージを表す履歴レコードを指す。

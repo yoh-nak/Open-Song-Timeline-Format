@@ -308,6 +308,7 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Reconcile draft Core and Manifest changes for D6-101 and D6-103 against fixed 5.4.0 and identify remaining normative checks."
+    "draftSchemaInheritance": "Pinned Core and Manifest schemas compared with draft output. Both ledger checks and existing Ajv checks passed. A changed inherited song property was rejected.",
+    "nextAction": "Compare Manifest optional supplement handling and migration history cross-references between draft schemas and both SDKs using shared inputs."
   }
 }

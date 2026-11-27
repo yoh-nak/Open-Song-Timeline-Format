@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
   migrateOstfpToNativeDraft, projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
@@ -15,6 +16,46 @@ const { default: Ajv2020 } = await import(pathToFileURL(resolve(validatorModule)
 const validator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
 const base = pathToFileURL(resolve(directory) + sep);
 const uri = name => new URL(name, base).href;
+
+async function readRepositoryJson(path) {
+  return JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
+}
+
+function schemaDifferences(source, draft, declared, pointer = "") {
+  if (isDeepStrictEqual(source, draft)) return [];
+  if (declared.has(pointer)) return [pointer];
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!isObject(source) || !isObject(draft)) return [pointer];
+  const keys = new Set([...Object.keys(source), ...Object.keys(draft)]);
+  return [...keys].flatMap(key => {
+    const token = key.replaceAll("~", "~0").replaceAll("/", "~1");
+    const before = Object.hasOwn(source, key) ? source[key] : undefined;
+    const after = Object.hasOwn(draft, key) ? draft[key] : undefined;
+    return schemaDifferences(before, after, declared, `${pointer}/${token}`);
+  });
+}
+
+const lock = await readRepositoryJson("baseline.lock.json");
+const migration = await readRepositoryJson("registry/native-migration-draft-1.json");
+for (const { baselinePath, draftFile, differences } of migration.schemaInheritance) {
+  const entry = lock.members.find(member => member.path === baselinePath);
+  const bytes = await readFile(new URL(`../${lock.extractTo}/${baselinePath}`, import.meta.url));
+  if (!entry || entry.byteLength !== bytes.length || entry.sha256 !== createHash("sha256").update(bytes).digest("hex")) {
+    throw new Error(`Baseline identity mismatch: ${baselinePath}`);
+  }
+  const pointers = Object.values(differences).flat();
+  const declared = new Set(pointers);
+  if (declared.size !== pointers.length || declared.has("")) throw new Error(`Invalid inheritance ledger: ${draftFile}`);
+  const draft = JSON.parse(await readFile(new URL(draftFile, base)));
+  const actual = new Set(schemaDifferences(JSON.parse(bytes), draft, declared));
+  const unexpected = [...actual].filter(pointer => !declared.has(pointer));
+  const unchanged = pointers.filter(pointer => !actual.has(pointer));
+  if (unexpected.length || unchanged.length) {
+    throw new Error(`${draftFile}: unlisted differences ${JSON.stringify(unexpected)}, unchanged declarations ${JSON.stringify(unchanged)}`);
+  }
+  console.log(`PASS ${draftFile} pinned baseline inheritance`);
+}
+
 for (const name of await readdir(base)) {
   if (name.endsWith(".schema.json")) validator.addSchema(JSON.parse(await readFile(new URL(name, base))), uri(name));
 }
