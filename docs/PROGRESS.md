@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Visit序数をCore移行とGeneration Exchangeで照合
+
+固定5.4.0 Coreの連続するVisit序数の規則に合わせ、両SDKのGeneration ExchangeがPerformance Tick範囲を解決する際、Plan内のVisit数以上の序数を拒否するようにした。これにより、既存の欠落・重複検査と合わせて連続する序数だけを使う。
+
+配列順と序数順が異なる5.4 Coreを共通入力として、両SDKで6.0試作への移行と5.4への投影を実行した。配列順と序数を維持し、投影元の5.4バイトを完全に復元した。TypeScriptの正式ビルドと45件、Pythonの36件、およびAjvを含む共通検査が通過した。Generation Exchangeの範囲検査に対する専用の拒否ケースと配布物の再構築は未実施。
+
+次はGeneration Exchangeの公開APIを経由して、序数に欠番がある入力で範囲が未解決となることを両SDKで照合する。
+
 ## 2026-11-28 — セッションのVisit順序を固定Coreと整合
 
 固定5.4.0の `#/$defs/performanceVisit` と `docs/COMPLETE_MANUAL.md` の連続序数・順序規則を参照した。両SDKの試作セッション準備と固定0.7イベント位置検査は配列順を使っていたため、`ordinal` の欠落・重複・範囲外を拒否し、序数順で位置を計算するよう修正した。パッケージの一般読み込みに新しい検査は追加していない。

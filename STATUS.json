@@ -320,6 +320,7 @@
     "draftSharedAssetBinding": "Both SDKs returned exact bytes for two Expression resources sharing an asset and rejected a duplicate binding for the same resource.",
     "draftResourceBindingScope": "Both SDKs resolved different bytes for the same resource ID in Core and Expression. Ajv accepted the wrong-role declaration shape and both SDKs rejected it as SDK.INVALID_MANIFEST.",
     "sessionVisitOrdinal": "Both SDKs now order prepared session and baseline event positions by contiguous Visit ordinals. Reordered inputs and missing, duplicate and out-of-range ordinals passed focused verification.",
-    "nextAction": "Check ordinal consistency in other Performance Tick consumers and preserve ordinals across format migration."
+    "visitOrdinalMigration": "Both SDKs restored exact baseline Core bytes after migration and projection with out-of-order Visit ordinals. Generation Exchange now checks ordinal bounds. TypeScript build, 45 TypeScript and 36 Python tests passed.",
+    "nextAction": "Exercise Generation Exchange public range resolution with missing ordinal positions in both SDKs."
   }
 }

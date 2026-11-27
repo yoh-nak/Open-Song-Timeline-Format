@@ -698,7 +698,7 @@ def _finite_visit_window(
         for value in plan["visits"]:
             entry = _object(value)
             current = entry.get("ordinal")
-            if not _count(current) or not _count(ordinal) or current in ordinals:
+            if not _count(current) or current >= len(plan["visits"]) or not _count(ordinal) or current in ordinals:
                 return None
             ordinals.add(current)
             if current > ordinal:

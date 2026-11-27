@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
-  inspectOstfpMigrationSource, migrateOstfpToNativeDraft, planNativeOstfpMigration, projectDraftOstfpToBaseline,
+  inspectOstfpMigrationSource, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, planNativeOstfpMigration,
+  projectDraftCoreToBaseline, projectDraftOstfpToBaseline,
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 
@@ -404,6 +405,31 @@ const rosterSnapshot = wrap(await authorDraftSessionSnapshot(bare.copyBytes(), l
 const sessionScore = JSON.parse(Buffer.from(score.copyBytes()));
 sessionScore.performancePlans[0].visits.unshift({ id: "next", ordinal: 1, sourceRange: { start: 0, duration: 960 }, parts: [] });
 const scoreWithNext = wrap(sessionScore);
+const baselineSessionScore = wrap({ ...sessionScore, version: "5.4.0" }).copyBytes();
+const migratedSessionScore = await migrateCoreToNativeDraft(baselineSessionScore, limits.maxExpandedBytes);
+const projectedSessionScore = await projectDraftCoreToBaseline(migratedSessionScore.output.copyBytes(), limits.maxExpandedBytes);
+if (!Buffer.from(migratedSessionScore.output.copyBytes()).equals(scoreWithNext.copyBytes()) ||
+    !Buffer.from(projectedSessionScore.output.copyBytes()).equals(baselineSessionScore)) {
+  throw new Error("TypeScript changed the out-of-order Visit array during Core migration or projection");
+}
+if (python) {
+  const result = spawnSync(python, ["-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import migrate_core_to_native_draft, project_draft_core_to_baseline
+source = sys.stdin.buffer.read()
+draft = migrate_core_to_native_draft(source, 2000000).output.copy_bytes()
+projected = project_draft_core_to_baseline(draft, 2000000).output.copy_bytes()
+if projected != source:
+    raise RuntimeError("Python did not restore exact Core bytes")
+sys.stdout.buffer.write(draft)
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { input: baselineSessionScore });
+  if (result.error) throw result.error;
+  if (result.status !== 0 || !result.stdout.equals(scoreWithNext.copyBytes())) {
+    throw new Error(`Python changed the out-of-order Visit array: ${result.stderr}`);
+  }
+}
+console.log(`PASS exact Core migration and projection with out-of-order Visit ordinals (${python ? "TypeScript and Python" : "TypeScript"})`);
 const sessionProject = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
   wrap({ ...bareManifest, score: { ...bareManifest.score, sha256: (await scoreWithNext.identify()).sha256 } }), scoreWithNext, [], limits);
 const pinnedSnapshot = wrap(await authorDraftSessionSnapshot(sessionProject.copyBytes(), limits,
@@ -423,7 +449,7 @@ for (const fields of [
   prior = next;
 }
 const fixedOutput = await projectDraftSessionLifecycleToBaseline(sessionProject.copyBytes(), limits, pinnedSnapshot.copyBytes(),
-  sessionEvents, wrap({ ...sessionScore, version: "5.4.0" }).copyBytes(), 4096, "host", "fixed-session", [
+  sessionEvents, baselineSessionScore, 4096, "host", "fixed-session", [
     { eventId: "start", uncertaintyMs: 1 }, { eventId: "assign", effectivePerformanceTick: 0 },
     { eventId: "change", uncertaintyMs: 2 }, { eventId: "stop", effectivePerformanceTick: 960 },
   ]);

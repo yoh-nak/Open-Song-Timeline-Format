@@ -524,7 +524,8 @@ function finiteVisitWindow(score: Record<string, unknown>, limit: number, perfor
     let length = 0;
     let segments: ReturnType<typeof visitSourceRanges> = [];
     for (const entry of visits) {
-      if (!count(entry.ordinal) || !count(visit.ordinal) || ordinals.has(entry.ordinal)) return null;
+      if (!count(entry.ordinal) || entry.ordinal >= visits.length ||
+          !count(visit.ordinal) || ordinals.has(entry.ordinal)) return null;
       ordinals.add(entry.ordinal);
       if (entry.ordinal > visit.ordinal) continue;
       const ranges = visitSourceRanges(score, entry);
