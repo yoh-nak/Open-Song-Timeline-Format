@@ -328,6 +328,7 @@
     "generationSegmentedOfferDuration": "Both SDK Offer APIs confirmed exact limits of 1.375 s and 0.75 s across reversed source segments and tempo changes, and rejected a 1.3749 s limit for the full range.",
     "generationMissingSegmentTempo": "Both SDKs precheck tempo at every selected source segment start. Shared Offer cases confirmed order-independent unconfirmed results and accepted the first known tempo boundary.",
     "generationFractionalTempoBoundary": "Both SDKs matched on five public Offer checks around exact rational durations and adjacent binary64 limits.",
-    "nextAction": "Compare decimal interpretation of BPM and Offer limits against current binary64 behavior and assess compatibility for D6-104."
+    "generationDecimalThresholdCompatibility": "Six Offer comparisons against a decimal rational oracle identified two changed boundary results. Existing fixed Generation Exchange 1.1 API comparisons remain unchanged.",
+    "nextAction": "Design scoped retrieval of original JSON numeric tokens and bounded decimal arithmetic diagnostics for a versioned draft comparison."
   }
 }

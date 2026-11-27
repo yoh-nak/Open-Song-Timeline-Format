@@ -413,7 +413,7 @@ const generationParent = await inspectOstfp(await readFile(new URL(
 const submitTemplate = await readRepositoryJson("reference/ostf-5.4.0/examples/11-generation-submit.json");
 const discoveryTemplate = (await readRepositoryJson("reference/ostf-5.4.0/examples/13-generation-exchange.json")).scenarios[0].messages;
 const generationJson = path => JSON.parse(Buffer.from(generationParent.readMember(path).copyBytes()).toString("utf8"));
-for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLimit = 0.0001, tempoCase] of [
+for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLimit = 0.0001, tempoCase, decimalExpected] of [
   ["contiguous ordinal anchor", 1, "resolved", 0, 0, "start"],
   ["missing ordinal anchor", 2, "unresolved", 0, 0, "start"],
   ["range ending at Visit boundary", 1, "incompatible", 959, 1, "start"],
@@ -425,17 +425,19 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
   ["missing tempo in later Visit segment", 1, "unconfirmed", 0, 1920, "start", 0.5, "missing-later"],
   ["missing tempo in first Visit segment", 1, "unconfirmed", 0, 1920, "start", 0.5, "missing-first"],
   ["range starts at the first available tempo", 1, "within-limit", 1440, 480, "start", 0.125, "missing-later"],
-  ["fractional BPM at an exact binary64 limit", 1, "within-limit", 0, 750, "start", 0.25, "fractional"],
-  ["fractional BPM above the adjacent lower limit", 1, "incompatible", 0, 750, "start", 0.24999999999999997, "fractional"],
-  ["fractional BPM below the adjacent higher limit", 1, "within-limit", 0, 750, "start", 0.25000000000000006, "fractional"],
-  ["binary64 limit below an exact decimal duration", 1, "incompatible", 0, 960, "start", 0.96, "decimal-boundary"],
-  ["next binary64 limit above that duration", 1, "within-limit", 0, 960, "start", 0.9600000000000001, "decimal-boundary"],
+  ["fractional BPM at an exact binary64 limit", 1, "within-limit", 0, 750, "start", 0.25, "fractional", "within-limit"],
+  ["fractional BPM above the adjacent lower limit", 1, "incompatible", 0, 750, "start", 0.24999999999999997, "fractional", "incompatible"],
+  ["fractional BPM below the adjacent higher limit", 1, "within-limit", 0, 750, "start", 0.25000000000000006, "fractional", "within-limit"],
+  ["binary64 limit below an exact decimal duration", 1, "incompatible", 0, 960, "start", 0.96, "decimal-boundary", "within-limit"],
+  ["next binary64 limit above that duration", 1, "within-limit", 0, 960, "start", 0.9600000000000001, "decimal-boundary", "within-limit"],
+  ["decimal BPM rounds down in binary64", 1, "incompatible", 0, 960, "start", 200, "decimal-bpm", "within-limit"],
 ]) {
   const root = structuredClone(sessionScore);
   root.version = "5.4.0";
   root.performancePlans[0].visits[0].ordinal = ordinal;
-  if (tempoCase === "fractional" || tempoCase === "decimal-boundary") {
-    root.timeline.tempoChanges = [{ at: 0, bpm: tempoCase === "fractional" ? 187.5 : 62.5 }];
+  if (decimalExpected) {
+    const bpms = { fractional: 187.5, "decimal-boundary": 62.5, "decimal-bpm": 0.3 };
+    root.timeline.tempoChanges = [{ at: 0, bpm: bpms[tempoCase] }];
     check("native-core.draft-1.schema.json", { ...root, version: "6.0.0-draft.1" }, "Fractional BPM Score has valid Core shape");
   } else if (tempoCase) {
     root.timeline.sections = [
@@ -505,27 +507,39 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
   if (python) {
     const result = spawnSync(python, ["-c", `
 import base64
+import json
 import sys
+from fractions import Fraction
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
 message = base64.b64decode(sys.argv[2])
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = inspect_generation_submit_binding(message, 100000, 100000, sys.stdin.buffer.read(), limits, "resources/request.json")
 findings = result.scope_anchors
-if len(sys.argv) > 4:
-    query, reply = [base64.b64decode(value) for value in sys.argv[4:]]
+discovery = json.loads(sys.argv[4])
+if discovery:
+    query, reply = [base64.b64decode(value) for value in discovery]
     correlation = correlate_generation_offer(inspect_generation_capabilities(query, reply, 100000), result)
     findings = [item for item in correlation.findings if item.pointer == "/scope/target"]
 expected = sys.argv[3]
 if (bool(findings) if expected == "within-limit" else len(findings) != 1 or findings[0].status != expected):
     raise RuntimeError("Python Generation Exchange returned an unexpected status")
+if len(sys.argv) > 5:
+    expected_decimal, ticks, ppq, bpm = sys.argv[5:]
+    response = json.loads(reply, parse_float=Fraction)
+    offer = response["payload"]["capabilities"][0]["offers"][0]
+    elapsed = Fraction(60 * int(ticks), int(ppq)) / Fraction(bpm)
+    decimal_status = "incompatible" if elapsed > offer["maxDurationSeconds"] else "within-limit"
+    if decimal_status != expected_decimal:
+        raise RuntimeError("Unexpected exact decimal Offer comparison")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
-    ...(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : [])],
+    JSON.stringify(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : []),
+    ...(decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq), String(root.timeline.tempoChanges[0].bpm)] : [])],
     { input: archive.copyBytes(), encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python Submit anchor check failed: ${result.stderr}`);
   }
-  console.log(`PASS Generation Exchange ${label}: ${expected}`);
+  console.log(`PASS Generation Exchange ${label}: ${expected}${python && decimalExpected ? ` (decimal: ${decimalExpected})` : ""}`);
 }
 const migratedSessionScore = await migrateCoreToNativeDraft(baselineSessionScore, limits.maxExpandedBytes);
 const projectedSessionScore = await projectDraftCoreToBaseline(migratedSessionScore.output.copyBytes(), limits.maxExpandedBytes);
