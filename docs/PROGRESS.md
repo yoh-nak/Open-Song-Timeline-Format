@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFP ValidatorへのReproducibility参照検査の統合
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3〜5・7〜8節に対応する報告書の参照検査を、両SDKのOSTFP Validatorに統合した。ZIP、Manifest、メンバー、資源構造の検査後に `reproducibility-graph` を実行する。失敗した報告書のメンバー名、ルートポインター、診断コードと詳細を返し、アーカイブと読み込み済みのプロジェクトを保持する。
+
+TypeScriptで固定例09と、ObservationのClaim参照だけを変えManifestを再計算した派生パッケージを確認した。Python実行と正式TypeScriptビルドは未実施。次は報告書内の参照エラーに行を特定するJSON Pointerを付け、CLIとSDKで同じ位置を返す。
+
 ## 2026-11-28 — Reproducibility報告書全体の局所参照検査
 
 固定5.4.0の `docs/REPRODUCIBILITY.md` 第3〜5・7〜8節と対応スキーマに沿って、観測の選択を必要としない検査APIを両SDKに追加した。資源とProcessの循環、環境の素材、Processの局所参照を検査する。次工程としてClaimの素材・手法・ProcessとObservationのClaim・環境・Process・証拠への参照も検査対象に含めた。元の報告バイトを保持する。

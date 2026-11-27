@@ -1201,6 +1201,26 @@ class ByteContractTests(unittest.TestCase):
                                OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=30))
         report = project.read_member("reproducibility.json").copy_bytes()
         claim = profile["claims"][0]
+        limits = OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=30)
+        valid_graph = validate_ostfp(project.original.copy_bytes(), limits)
+        self.assertIsNone(valid_graph.error)
+        self.assertEqual(valid_graph.diagnostics, ())
+        broken_graph = json.loads(report)
+        broken_graph["observations"][0]["claimId"] = "missing-claim"
+        member = ByteSequence.capture(json.dumps(broken_graph).encode(), limits.max_expanded_bytes)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        descriptor = next(row for row in manifest["documents"] if row["role"] == "reproducibility")
+        descriptor["sha256"] = member.identify().sha256
+        members = [(row["path"], member if row["path"] == descriptor["path"] else project.read_member(row["path"]))
+                   for row in manifest["documents"] + manifest["assets"]]
+        broken_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                                       ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes),
+                                       project.score.original, members, limits).copy_bytes()
+        rejected = validate_ostfp(broken_zip, limits)
+        self.assertEqual(rejected.stage, "reproducibility-graph")
+        self.assertEqual(rejected.diagnostics[0].member_path, descriptor["path"])
+        self.assertEqual(rejected.error.code, "SDK.UNRESOLVED_RESOURCE")
+        self.assertEqual(rejected.original.copy_bytes(), broken_zip)
 
         def reference(report_bytes, record_type, record_id):
             identity = ByteSequence.capture(report_bytes, 65536).identify()

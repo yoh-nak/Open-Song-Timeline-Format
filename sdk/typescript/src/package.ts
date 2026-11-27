@@ -2670,7 +2670,7 @@ function inspectOstfpResourceStructure(project: OstfpInspection, manifest: Recor
 /** Run bounded baseline package checks, retaining captured bytes when a stage fails. */
 export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
-  let stage: "zip" | "manifest" | "members" | "resources" | "take-groups" | "special-tracks" | "interchange" | "generation-context" = "zip";
+  let stage: "zip" | "manifest" | "members" | "resources" | "reproducibility-graph" | "take-groups" | "special-tracks" | "interchange" | "generation-context" = "zip";
   let manifest: ByteSequence | null = null;
   let project: OstfpInspection | null = null;
   try {
@@ -2688,6 +2688,19 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
     const resources = inspectOstfpResourceStructure(project, value);
     if (resources.length) {
       return Object.freeze({ stage, original, manifest, project, diagnostics: resources, error: null });
+    }
+    for (const descriptor of records(value.documents)) {
+      if (descriptor.role !== "reproducibility") continue;
+      stage = "reproducibility-graph";
+      const memberPath = requiredString(descriptor.path);
+      const { validateReproducibilityGraph } = await import("./implementation-profile.js");
+      try {
+        validateReproducibilityGraph(project.readMember(memberPath).copyBytes(), limits.maxExpandedBytes);
+      } catch (error) {
+        if (!(error instanceof SdkError) || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
+        const diagnostics = Object.freeze([Object.freeze({ memberPath, pointer: "", keyword: error.diagnostic.code })]);
+        return Object.freeze({ stage, original, manifest, project, diagnostics, error: error.diagnostic });
+      }
     }
     stage = "take-groups";
     const memberPath = project.scorePath;

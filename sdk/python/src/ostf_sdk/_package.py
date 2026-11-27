@@ -2979,7 +2979,7 @@ def _inspect_ostfp_resource_structure(project: OstfpInspection, manifest: dict) 
 
 @dataclass(frozen=True, slots=True)
 class OstfpValidationReport:
-    stage: Literal["zip", "manifest", "members", "resources", "take-groups", "special-tracks", "interchange", "generation-context"]
+    stage: Literal["zip", "manifest", "members", "resources", "reproducibility-graph", "take-groups", "special-tracks", "interchange", "generation-context"]
     original: ByteSequence
     manifest: ByteSequence | None = None
     project: OstfpInspection | None = None
@@ -2990,7 +2990,7 @@ class OstfpValidationReport:
 def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidationReport:
     """Run bounded baseline package checks, retaining captured bytes when a stage fails."""
     original = ByteSequence.capture(source, limits.max_archive_bytes)
-    stage: Literal["zip", "manifest", "members", "resources", "take-groups", "special-tracks", "interchange", "generation-context"] = "zip"
+    stage: Literal["zip", "manifest", "members", "resources", "reproducibility-graph", "take-groups", "special-tracks", "interchange", "generation-context"] = "zip"
     manifest = project = None
     try:
         members = read_zip(original, limits)
@@ -3007,6 +3007,20 @@ def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValid
         resources = _inspect_ostfp_resource_structure(project, value)
         if resources:
             return OstfpValidationReport(stage, original, manifest, project, resources)
+        for descriptor in _records(value["documents"]):
+            if descriptor["role"] != "reproducibility":
+                continue
+            from ._implementation_profile import validate_reproducibility_graph
+
+            stage = "reproducibility-graph"
+            member_path = _string(descriptor["path"])
+            try:
+                validate_reproducibility_graph(project.read_member(member_path).copy_bytes(), limits.max_expanded_bytes)
+            except SdkError as error:
+                if error.diagnostic.code == "SDK.INVALID_ARGUMENT":
+                    raise
+                diagnostics = (OstfpCoreResourceStructureDiagnostic("", error.diagnostic.code, member_path),)
+                return OstfpValidationReport(stage, original, manifest, project, diagnostics, error.diagnostic)
         stage = "take-groups"
         diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, project.score_path)
                             for item in _inspect_core_take_groups(project.score, 100000).diagnostics)

@@ -686,6 +686,26 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const report = project.readMember("reproducibility.json").copyBytes();
   const claim = profile.claims[0];
   const encode = value => Buffer.from(JSON.stringify(value));
+  const graphLimits = { maxArchiveBytes: 262144, maxExpandedBytes: 262144, maxMembers: 30 };
+  const validGraph = await validateOstfp(project.original.copyBytes(), graphLimits);
+  assert.equal(validGraph.error, null);
+  assert.deepEqual(validGraph.diagnostics, []);
+  const brokenGraph = JSON.parse(Buffer.from(report));
+  brokenGraph.observations[0].claimId = "missing-claim";
+  const brokenMember = ByteSequence.capture(encode(brokenGraph), graphLimits.maxExpandedBytes);
+  const graphManifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  const reportDescriptor = graphManifest.documents.find(row => row.role === "reproducibility");
+  reportDescriptor.sha256 = (await brokenMember.identify()).sha256;
+  const graphMembers = [...graphManifest.documents, ...graphManifest.assets].map(({ path }) =>
+    [path, path === reportDescriptor.path ? brokenMember : project.readMember(path)]);
+  const brokenZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(graphManifest), graphLimits.maxExpandedBytes),
+    project.score.original, graphMembers, graphLimits).copyBytes();
+  const brokenResult = await validateOstfp(brokenZip, graphLimits);
+  assert.equal(brokenResult.stage, "reproducibility-graph");
+  assert.deepEqual(brokenResult.diagnostics,
+    [{ memberPath: reportDescriptor.path, pointer: "", keyword: "SDK.UNRESOLVED_RESOURCE" }]);
+  assert.deepEqual(brokenResult.original.copyBytes(), brokenZip);
   const reference = async (bytes, recordType, recordId) => ({
     document: { ...await identifyBytes(bytes, 65536), mediaType: "application/json" }, recordType, recordId,
   });

@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Integrate standalone Reproducibility graph validation into the OSTFP Validator with member-scoped findings."
+    "nextAction": "Report exact Reproducibility graph reference pointers through SDK and CLI diagnostics."
   }
 }
