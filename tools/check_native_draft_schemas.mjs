@@ -425,11 +425,19 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
   ["missing tempo in later Visit segment", 1, "unconfirmed", 0, 1920, "start", 0.5, "missing-later"],
   ["missing tempo in first Visit segment", 1, "unconfirmed", 0, 1920, "start", 0.5, "missing-first"],
   ["range starts at the first available tempo", 1, "within-limit", 1440, 480, "start", 0.125, "missing-later"],
+  ["fractional BPM at an exact binary64 limit", 1, "within-limit", 0, 750, "start", 0.25, "fractional"],
+  ["fractional BPM above the adjacent lower limit", 1, "incompatible", 0, 750, "start", 0.24999999999999997, "fractional"],
+  ["fractional BPM below the adjacent higher limit", 1, "within-limit", 0, 750, "start", 0.25000000000000006, "fractional"],
+  ["binary64 limit below an exact decimal duration", 1, "incompatible", 0, 960, "start", 0.96, "decimal-boundary"],
+  ["next binary64 limit above that duration", 1, "within-limit", 0, 960, "start", 0.9600000000000001, "decimal-boundary"],
 ]) {
   const root = structuredClone(sessionScore);
   root.version = "5.4.0";
   root.performancePlans[0].visits[0].ordinal = ordinal;
-  if (tempoCase) {
+  if (tempoCase === "fractional" || tempoCase === "decimal-boundary") {
+    root.timeline.tempoChanges = [{ at: 0, bpm: tempoCase === "fractional" ? 187.5 : 62.5 }];
+    check("native-core.draft-1.schema.json", { ...root, version: "6.0.0-draft.1" }, "Fractional BPM Score has valid Core shape");
+  } else if (tempoCase) {
     root.timeline.sections = [
       { id: "early", name: "Early", start: 0, duration: 960 },
       { id: "late", name: "Late", start: 1920, duration: 960 },
