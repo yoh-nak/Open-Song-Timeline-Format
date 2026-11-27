@@ -1199,6 +1199,38 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(unified.scope, "pcm-audit-package-evidence");
   assert.deepEqual(unified.origins, origins);
   assert.deepEqual(unified.verifiedResources, verifiedScope.verifiedResources);
+  const auditCliDirectory = await mkdtemp(join(tmpdir(), "ostf-pcm-audit-"));
+  const written = [];
+  try {
+    const store = async (name, bytes) => {
+      const path = join(auditCliDirectory, name);
+      await writeFile(path, bytes);
+      written.push(path);
+      return path;
+    };
+    const auditPath = await store("audit.json", encode(persistedAudit));
+    const profilePath = await store("profile.json", encode(profile));
+    const packagePath = await store("evidence.ostfp", auditProject.original.copyBytes());
+    const cliArgs = ["--pcm-audit", auditPath, profilePath, claim.id, "0", packagePath, reportDescriptor.path];
+    const externalPairs = [];
+    for (const [id, bytes] of externalScopeBytes) externalPairs.push(id, await store(`${id}.bin`, bytes));
+    const command = process.features.typescript === "transform"
+      ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--validator"]
+      : [fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url))];
+    const runAudit = pairs => spawnSync(process.execPath, [...command, ...cliArgs, ...pairs], { encoding: "utf8" });
+    const passed = runAudit(externalPairs);
+    assert.equal(passed.status, 0, passed.stderr || passed.stdout);
+    assert.deepEqual(JSON.parse(passed.stdout).auditVerification, unified);
+    const missing = runAudit(externalPairs.slice(2));
+    assert.equal(missing.status, 1, missing.stderr || missing.stdout);
+    assert.equal(JSON.parse(missing.stdout).error.code, "SDK.UNRESOLVED_RESOURCE");
+    const duplicate = runAudit([...externalPairs, ...externalPairs.slice(0, 2)]);
+    assert.equal(duplicate.status, 2);
+    assert.equal(JSON.parse(duplicate.stdout).error.code, "SDK.INVALID_ARGUMENT");
+  } finally {
+    for (const path of written) await unlink(path);
+    await rmdir(auditCliDirectory);
+  }
   const missingRef = new Map(externalScopeBytes);
   missingRef.delete(mixed.externalResourceId);
   await assert.rejects(verifyFromPackage(persistedAudit, missingRef), errorCode("SDK.UNRESOLVED_RESOURCE"));

@@ -1,8 +1,49 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences, validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateOstfp } from "../dist/index.js";
+import { inspectOstfp, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+  validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
+import { parseJson } from "../dist/json.js";
 
-const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf";
+const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
+  + "       ostf-validate --pcm-audit AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]";
+
+async function validatePcmAudit(args) {
+  const [auditPath, profilePath, claimId, indexText, packagePath, memberPath, ...pairs] = args;
+  const index = Number(indexText);
+  if (args.length < 6 || pairs.length % 2 || !/^(0|[1-9][0-9]*)$/u.test(indexText) || !Number.isSafeInteger(index)) {
+    console.error(usage);
+    return 2;
+  }
+  let stage = "input";
+  try {
+    const files = new Map();
+    for (let i = 0; i < pairs.length; i += 2) {
+      if (files.has(pairs[i])) throw new SdkError("SDK.INVALID_ARGUMENT", "Duplicate external resource ID.");
+      files.set(pairs[i], pairs[i + 1]);
+    }
+    const audit = parseJson(await readBounded(auditPath), "round-trip");
+    const profile = await readBounded(profilePath);
+    const packageBytes = await readBounded(packagePath);
+    const externalResources = new Map();
+    let remaining = limits.maxExpandedBytes;
+    for (const [id, path] of files) {
+      const bytes = await readBounded(path, Math.min(limits.maxArchiveBytes, remaining));
+      externalResources.set(id, bytes);
+      remaining -= bytes.byteLength;
+    }
+    stage = "pcm-audit";
+    const project = await inspectOstfp(packageBytes, limits);
+    const auditVerification = await verifyPackagedPcmAudit(audit, profile, limits.maxArchiveBytes, claimId, index,
+      project, memberPath, limits.maxArchiveBytes, limits.maxArchiveBytes, limits.maxExpandedBytes, { externalResources });
+    console.log(JSON.stringify({ reportVersion: 1, stage, diagnostics: [], error: null, auditVerification }));
+    return 0;
+  } catch (error) {
+    if (stage !== "input" && !(error instanceof SdkError)) throw error;
+    const diagnostic = error instanceof SdkError ? error.diagnostic : { code: "CLI.IO", message: "Could not read the input file." };
+    console.log(JSON.stringify({ reportVersion: 1, stage, diagnostics: [], error: diagnostic }));
+    return stage === "input" ? 2 : 1;
+  }
+}
 
 function validateCore(source) {
   let stage = "core-resources";
@@ -36,6 +77,7 @@ export async function main(args) {
     console.log(usage);
     return 0;
   }
+  if (args[0] === "--pcm-audit") return validatePcmAudit(args.slice(1));
   const core = args.length === 2 && args[0] === "--core";
   if (!core && (args.length !== 1 || args[0] === "--core")) {
     console.error(usage);

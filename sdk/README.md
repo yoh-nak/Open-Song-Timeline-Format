@@ -131,6 +131,8 @@ Nodeの型変換でSDKソースを読み、両テストファイルを実行す�
 
 単体Core 5.4.0は ostf-validate --core FILE.ostf で検査する。ソースからは前述の実行コマンドの --validator の後に --core FILE.ostf を指定する。資源行の構造所見とSong参照エラーをreportVersion 1で返す。単体ファイルの診断の memberPath は null。終了コードと入力上限はOSTFPモードと共通。
 
+PCM監査の一括照合では `ostf-validate --pcm-audit AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]` を使う。証拠インデックスは0から始まり、`MEMBER` はOSTFP内の報告書のパス。外部素材は資源IDとファイルパスの組を繰り返し指定する。各入力ファイルは最大16 MiB、比較素材の合計は最大64 MiB。成功時は `auditVerification` と終了コード0、照合失敗時は1、入力や用法のエラーは2を返す。
+
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。
 
 ### OSTFP保持原本の出力

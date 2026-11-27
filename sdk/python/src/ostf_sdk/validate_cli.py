@@ -5,12 +5,56 @@ import json
 from pathlib import Path
 import sys
 
-from . import SdkError, validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_ostfp
+from . import MAX_SAFE_INTEGER, SdkError, inspect_ostfp, validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_ostfp, verify_packaged_pcm_audit
+from ._json import parse_json
 from ._validation import validate_core_interchange, validate_core_special_track_references
 
 
 from ._cli_input import _LIMITS, _read_bounded
-_USAGE = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf"
+_USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
+          "       ostf-validate --pcm-audit AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]")
+
+
+def _validate_pcm_audit(args: list[str]) -> int:
+    if len(args) < 6 or len(args) % 2:
+        print(_USAGE, file=sys.stderr)
+        return 2
+    audit_path, profile_path, claim_id, index_text, package_path, member_path, *pairs = args
+    if (not index_text.isascii() or not index_text.isdecimal() or len(index_text) > 16
+            or (len(index_text) > 1 and index_text.startswith("0")) or int(index_text) > MAX_SAFE_INTEGER):
+        print(_USAGE, file=sys.stderr)
+        return 2
+    stage = "input"
+    try:
+        files = {}
+        for resource_id, path in zip(pairs[::2], pairs[1::2]):
+            if resource_id in files:
+                raise SdkError("SDK.INVALID_ARGUMENT", "Duplicate external resource ID.")
+            files[resource_id] = path
+        audit = parse_json(_read_bounded(Path(audit_path)), require_number_round_trip=True)
+        profile = _read_bounded(Path(profile_path))
+        package_bytes = _read_bounded(Path(package_path))
+        external_resources = {}
+        remaining = _LIMITS.max_expanded_bytes
+        for resource_id, path in files.items():
+            content = _read_bounded(Path(path), min(_LIMITS.max_archive_bytes, remaining))
+            external_resources[resource_id] = content
+            remaining -= len(content)
+        stage = "pcm-audit"
+        project = inspect_ostfp(package_bytes, _LIMITS)
+        verification = verify_packaged_pcm_audit(audit, profile, _LIMITS.max_archive_bytes, claim_id, int(index_text),
+            project, member_path, _LIMITS.max_archive_bytes, _LIMITS.max_archive_bytes, _LIMITS.max_expanded_bytes,
+            external_resources=external_resources)
+    except SdkError as exc:
+        error = asdict(exc.diagnostic)
+    except OSError:
+        error = {"code": "CLI.IO", "message": "Could not read the input file."}
+    else:
+        print(json.dumps({"reportVersion": 1, "stage": stage, "diagnostics": [], "error": None,
+                          "auditVerification": verification}, default=lambda value: value.as_dict()))
+        return 0
+    print(json.dumps({"reportVersion": 1, "stage": stage, "diagnostics": [], "error": error}))
+    return 2 if stage == "input" else 1
 
 
 def _validate_core(source: bytearray) -> tuple[str, list[dict], dict | None]:
@@ -44,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
     if len(args) == 1 and args[0] in ("-h", "--help"):
         print(_USAGE)
         return 0
+    if args and args[0] == "--pcm-audit":
+        return _validate_pcm_audit(args[1:])
     core = len(args) == 2 and args[0] == "--core"
     if not core and (len(args) != 1 or args[0] == "--core"):
         print(_USAGE, file=sys.stderr)

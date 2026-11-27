@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design bounded CLI access to packaged PCM audit verification with explicit local evidence inputs."
+    "nextAction": "Support explicit CLI scope selection when verifying legacy PCM audits without evidenceScope."
   }
 }

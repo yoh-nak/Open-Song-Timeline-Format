@@ -596,6 +596,8 @@ For an exact resource-set check, use `verifyPcmAuditScope` / `verify_pcm_audit_s
 
 `verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` combines the origin and selected-scope checks. Pass the audit, profile bytes and profile byte limit, profile claim ID and evidence index, opened project, report member path and report byte limit, then the per-resource and aggregate byte limits. Supply unbound resources through `externalResources` or `external_resources`. The result uses scope `pcm-audit-package-evidence` and includes the verified identities, effective evidence scope and origin details. This operation leaves the comparison result uncomputed.
 
+The Validator CLI exposes the same check through `--pcm-audit`. It reads external bytes only from explicitly supplied local file arguments. Successful JSON output includes the SDK result under `auditVerification`.
+
 The shared PCM fixture's `mixedPackage.auditScope` case persists all three flags. It includes the comparison Process's parameter resource, its dependency, and a configuration resource belonging to the observation environment. Removing any one of these IDs produces `SDK.UNRESOLVED_RESOURCE` when verifying the saved scope.
 
 For `identified-method` or `human-protocol`, supply the complete method or protocol artifact under its criterion resource ID when calling the binding verifier. The returned `externalCriterion` carries the method unit, comparison and threshold, or the human question. A human protocol requires a `human-decision` basis. For a method report, `reportedMethodMeasurement` describes the internal calculation only. For example, a reported value of 3 points meets a threshold of 3 under `greater-or-equal`. This check uses the reported value and leaves the method artifact opaque.

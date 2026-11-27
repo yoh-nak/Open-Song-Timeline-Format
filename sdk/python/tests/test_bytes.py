@@ -1710,6 +1710,32 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(unified["scope"], "pcm-audit-package-evidence")
         self.assertEqual(unified["origins"], origins)
         self.assertEqual(unified["verifiedResources"], verified_scope["verifiedResources"])
+        from ostf_sdk.validate_cli import main as validate_cli_main
+
+        with TemporaryDirectory() as directory:
+            root_path = Path(directory)
+            audit_path, profile_path, package_path = (root_path / name for name in
+                                                      ("audit.json", "profile.json", "evidence.ostfp"))
+            audit_path.write_text(json.dumps(persisted), encoding="utf-8")
+            profile_path.write_text(json.dumps(profile), encoding="utf-8")
+            package_path.write_bytes(audit_project.original.copy_bytes())
+            cli_args = ["--pcm-audit", str(audit_path), str(profile_path), claim["id"], "0",
+                        str(package_path), pcm_descriptor["path"]]
+            external_pairs = []
+            for key, data in external_scope_bytes.items():
+                path = root_path / f"{key}.bin"
+                path.write_bytes(data)
+                external_pairs.extend((key, str(path)))
+            with redirect_stdout(StringIO()) as passed:
+                self.assertEqual(validate_cli_main(cli_args + external_pairs), 0, passed.getvalue())
+            self.assertEqual(json.loads(passed.getvalue())["auditVerification"],
+                             json.loads(json.dumps(unified, default=lambda value: value.as_dict())))
+            with redirect_stdout(StringIO()) as missing:
+                self.assertEqual(validate_cli_main(cli_args + external_pairs[2:]), 1)
+            self.assertEqual(json.loads(missing.getvalue())["error"]["code"], "SDK.UNRESOLVED_RESOURCE")
+            with redirect_stdout(StringIO()) as duplicate:
+                self.assertEqual(validate_cli_main(cli_args + external_pairs + external_pairs[:2]), 2)
+            self.assertEqual(json.loads(duplicate.getvalue())["error"]["code"], "SDK.INVALID_ARGUMENT")
         omitted = audit_fixture["dependencyResourceId"]
         incomplete_audit = {**persisted,
             "verifiedResources": [row for row in persisted["verifiedResources"] if row["resourceId"] != omitted],
