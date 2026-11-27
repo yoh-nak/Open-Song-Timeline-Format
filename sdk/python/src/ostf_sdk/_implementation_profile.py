@@ -349,16 +349,34 @@ def recompute_packaged_observation(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native equality or PCM comparison.")
     if pcm and (type(max_compared_frames) is not int or not 1 <= max_compared_frames <= MAX_SAFE_INTEGER):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.")
+    resources, externally_supplied = _load_packaged_observation_resources(
+        project, member_path, selected["resources"], max_resource_bytes, max_total_resource_bytes, external_resources)
+    args = (source, max_profile_bytes, claim_id, evidence_index, selected["report"].copy_bytes(), max_report_bytes,
+            resources, max_resource_bytes, max_total_resource_bytes)
+    try:
+        if equality:
+            result = recompute_implementation_observation_equality(*args, **options)
+        else:
+            result = recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
+    except PcmComparisonUnavailableError as error:
+        error.externally_supplied_resource_ids = externally_supplied
+        error.package_identity = project.original.identify()
+        raise
+    return {**result, "externallySuppliedResourceIds": externally_supplied}
+
+
+def _load_packaged_observation_resources(project, member_path, selected, max_resource_bytes, max_total_resource_bytes,
+                                         external_resources):
     external = {} if external_resources is None else external_resources
     if external:
-        unbound = {row["resourceId"] for row in selected["resources"] if row["status"] == "unbound"}
+        unbound = {row["resourceId"] for row in selected if row["status"] == "unbound"}
         for resource_id in external:
             if resource_id not in unbound:
                 raise SdkError("SDK.INVALID_ARGUMENT", f"External resource {resource_id} is not selected and unbound.")
     resources = {}
     externally_supplied = []
     remaining = max_total_resource_bytes
-    for row in selected["resources"]:
+    for row in selected:
         resource_id = row["resourceId"]
         limit = min(max_resource_bytes, remaining)
         if row["status"] == "unbound" and resource_id in external:
@@ -369,18 +387,7 @@ def recompute_packaged_observation(
             artifact = project.resolve_resource(member_path, "reproducibilityResource", resource_id)
             resources[resource_id] = artifact.copy_range(0, artifact.byte_length, limit)
         remaining -= artifact.byte_length
-    args = (source, max_profile_bytes, claim_id, evidence_index, selected["report"].copy_bytes(), max_report_bytes,
-            resources, max_resource_bytes, max_total_resource_bytes)
-    try:
-        if equality:
-            result = recompute_implementation_observation_equality(*args, **options)
-        else:
-            result = recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
-    except PcmComparisonUnavailableError as error:
-        error.externally_supplied_resource_ids = tuple(externally_supplied)
-        error.package_identity = project.original.identify()
-        raise
-    return {**result, "externallySuppliedResourceIds": tuple(externally_supplied)}
+    return resources, tuple(externally_supplied)
 
 
 def _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes,
@@ -973,6 +980,29 @@ def verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, m
     return {"scope": "pcm-audit-package-origins", "memberPath": member_path, "reportIdentity": report_identity,
             "observationId": observation_id, "claimId": claim_id, "resources": tuple(resources),
             **({"packageIdentity": package_identity} if package_identity is not None else {})}
+
+
+def verify_packaged_pcm_audit(
+    audit: object, source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    project: OstfpInspection, member_path: str, max_report_bytes: int, max_resource_bytes: int,
+    max_total_resource_bytes: int, *, external_resources: dict[str, bytes | bytearray] | None = None,
+    include_dependencies: bool | None = None, include_process_resources: bool | None = None,
+    include_observation_environment_resources: bool | None = None,
+) -> dict[str, object]:
+    """Verify archive pins, provenance, and selected evidence bytes without rerunning the comparison."""
+    if any(type(limit) is not int or not 0 <= limit <= MAX_SAFE_INTEGER
+           for limit in (max_resource_bytes, max_total_resource_bytes)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+    origins = verify_packaged_pcm_audit_origins(audit, project, member_path, max_report_bytes)
+    resources, _ = _load_packaged_observation_resources(project, member_path, origins["resources"],
+                                                       max_resource_bytes, max_total_resource_bytes, external_resources)
+    member = project.read_member(member_path)
+    verified = verify_pcm_audit_scope(audit, source, max_profile_bytes, claim_id, evidence_index,
+        member.copy_range(0, member.byte_length, max_report_bytes), max_report_bytes, resources,
+        max_resource_bytes, max_total_resource_bytes, include_dependencies=include_dependencies,
+        include_process_resources=include_process_resources,
+        include_observation_environment_resources=include_observation_environment_resources)
+    return {**verified, "scope": "pcm-audit-package-evidence", "origins": origins}
 
 
 def verify_pcm_audit_scope(

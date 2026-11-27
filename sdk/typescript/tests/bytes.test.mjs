@@ -15,7 +15,7 @@ import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, read
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
   inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
-  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAuditOrigins,
+  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins,
   verifyPcmAuditRecord, verifyPcmAuditScope } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
@@ -1192,6 +1192,28 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(origins.scope, "pcm-audit-package-origins");
   assert.deepEqual(origins.packageIdentity, await auditProject.original.identify());
   assert.deepEqual(origins.packageIdentity, persistedAudit.packageIdentity);
+  const verifyFromPackage = (audit, externalResources, budget = 65536) =>
+    verifyPackagedPcmAudit(audit, encode(profile), 16384, claim.id, 0, auditProject, reportDescriptor.path, 65536,
+      65536, budget, { externalResources });
+  const unified = await verifyFromPackage(persistedAudit, externalScopeBytes);
+  assert.equal(unified.scope, "pcm-audit-package-evidence");
+  assert.deepEqual(unified.origins, origins);
+  assert.deepEqual(unified.verifiedResources, verifiedScope.verifiedResources);
+  const missingRef = new Map(externalScopeBytes);
+  missingRef.delete(mixed.externalResourceId);
+  await assert.rejects(verifyFromPackage(persistedAudit, missingRef), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  await assert.rejects(verifyFromPackage(persistedAudit, externalScopeBytes, 1), errorCode("SDK.RESOURCE_LIMIT"));
+  const changedRef = new Map(externalScopeBytes);
+  changedRef.set(mixed.externalResourceId, Buffer.alloc(referenceWave.byteLength));
+  await assert.rejects(verifyFromPackage(persistedAudit, changedRef), errorCode("SDK.STALE_ARTIFACT"));
+  const omitted = auditFixture.dependencyResourceId;
+  const incompleteAudit = { ...persistedAudit,
+    verifiedResources: persistedAudit.verifiedResources.filter(row => row.resourceId !== omitted),
+    externallySuppliedResourceIds: persistedAudit.externallySuppliedResourceIds.filter(id => id !== omitted) };
+  const incompleteBytes = new Map(externalScopeBytes);
+  incompleteBytes.delete(omitted);
+  await checkOrigins(incompleteAudit);
+  await assert.rejects(verifyFromPackage(incompleteAudit, incompleteBytes), errorCode("SDK.UNRESOLVED_RESOURCE"));
   assert.equal("packageIdentity" in unpinnedAudit, false);
   const reformattedManifest = ByteSequence.capture(
     Buffer.concat([Buffer.from(auditProject.readMember("manifest.json").copyBytes()), Buffer.from("\n")]),

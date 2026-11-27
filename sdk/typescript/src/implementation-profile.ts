@@ -696,9 +696,26 @@ export async function recomputePackagedObservation(source: Uint8Array, maxProfil
   if (pcm && (maxComparedFrames === undefined || !Number.isSafeInteger(maxComparedFrames) || maxComparedFrames < 1)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.");
   }
-  const external = evidence.externalResources;
+  const { resources, externalIds } = loadPackagedObservationResources(project, memberPath, selected.resources,
+    maxResourceBytes, maxTotalResourceBytes, evidence.externalResources);
+  const args = [source, maxProfileBytes, claimId, evidenceIndex, selected.report.copyBytes(), maxReportBytes,
+    resources, maxResourceBytes, maxTotalResourceBytes] as const;
+  try {
+    const result = await (equality ? recomputeImplementationObservationEquality(...args, options)
+      : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options));
+    return Object.freeze({ ...result, externallySuppliedResourceIds: externalIds });
+  } catch (error) {
+    if (!(error instanceof PcmComparisonUnavailableError)) throw error;
+    throw new PcmComparisonUnavailableError(error.message, error.verifiedEvidence, error.mismatch, externalIds,
+      await project.original.identify());
+  }
+}
+
+function loadPackagedObservationResources(project: OstfpInspection, memberPath: string,
+  selected: readonly { resourceId: string; status: "bound" | "unbound" }[],
+  maxResourceBytes: number, maxTotalResourceBytes: number, external?: ReadonlyMap<string, Uint8Array>) {
   if (external) {
-    const unbound = new Set(selected.resources.filter(row => row.status === "unbound").map(row => row.resourceId));
+    const unbound = new Set(selected.filter(row => row.status === "unbound").map(row => row.resourceId));
     for (const resourceId of external.keys()) {
       if (!unbound.has(resourceId)) {
         throw new SdkError("SDK.INVALID_ARGUMENT", `External resource ${resourceId} is not selected and unbound.`);
@@ -708,7 +725,7 @@ export async function recomputePackagedObservation(source: Uint8Array, maxProfil
   const resources = new Map<string, Uint8Array>();
   const externallySuppliedResourceIds: string[] = [];
   let remaining = maxTotalResourceBytes;
-  for (const { resourceId, status } of selected.resources) {
+  for (const { resourceId, status } of selected) {
     const limit = Math.min(maxResourceBytes, remaining);
     const supplied = status === "unbound" ? external?.get(resourceId) : undefined;
     if (supplied !== undefined) {
@@ -722,18 +739,7 @@ export async function recomputePackagedObservation(source: Uint8Array, maxProfil
       remaining -= bytes.byteLength;
     }
   }
-  const args = [source, maxProfileBytes, claimId, evidenceIndex, selected.report.copyBytes(), maxReportBytes,
-    resources, maxResourceBytes, maxTotalResourceBytes] as const;
-  const externalIds = Object.freeze(externallySuppliedResourceIds);
-  try {
-    const result = await (equality ? recomputeImplementationObservationEquality(...args, options)
-      : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options));
-    return Object.freeze({ ...result, externallySuppliedResourceIds: externalIds });
-  } catch (error) {
-    if (!(error instanceof PcmComparisonUnavailableError)) throw error;
-    throw new PcmComparisonUnavailableError(error.message, error.verifiedEvidence, error.mismatch, externalIds,
-      await project.original.identify());
-  }
+  return { resources, externalIds: Object.freeze(externallySuppliedResourceIds) };
 }
 
 export async function recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: number,
@@ -933,6 +939,24 @@ export async function verifyPackagedPcmAuditOrigins(audit: unknown, project: Ost
   return Object.freeze({ scope: "pcm-audit-package-origins" as const, memberPath, reportIdentity, observationId, claimId,
     ...(packageIdentity && { packageIdentity }),
     resources: Object.freeze(resources) });
+}
+
+/** Verify archive pins, provenance, and selected evidence bytes without rerunning the comparison. */
+export async function verifyPackagedPcmAudit(audit: unknown, source: Uint8Array, maxProfileBytes: number,
+  claimId: string, evidenceIndex: number, project: OstfpInspection, memberPath: string, maxReportBytes: number,
+  maxResourceBytes: number, maxTotalResourceBytes: number, evidence: PackagedObservationEvidenceOptions = {},
+) {
+  if ([maxResourceBytes, maxTotalResourceBytes].some(limit => !Number.isSafeInteger(limit) || limit < 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const origins = await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes);
+  const { resources } = loadPackagedObservationResources(project, memberPath, origins.resources,
+    maxResourceBytes, maxTotalResourceBytes, evidence.externalResources);
+  const member = project.readMember(memberPath);
+  const verified = await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex,
+    member.copyRange(0, member.byteLength, maxReportBytes), maxReportBytes, resources,
+    maxResourceBytes, maxTotalResourceBytes, evidence);
+  return Object.freeze({ ...verified, scope: "pcm-audit-package-evidence" as const, origins });
 }
 
 /** Recheck all evidence required by the caller's selected observation scope. */

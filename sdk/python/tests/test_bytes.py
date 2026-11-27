@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
+from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1701,6 +1701,31 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(origins["scope"], "pcm-audit-package-origins")
         self.assertEqual(origins["packageIdentity"], audit_project.original.identify())
         self.assertEqual(origins["packageIdentity"].as_dict(), persisted["packageIdentity"])
+
+        def verify_from_package(audit, external, byte_limit=65536):
+            return verify_packaged_pcm_audit(audit, json.dumps(profile).encode(), 16384, claim["id"], 0, audit_project,
+                pcm_descriptor["path"], 65536, 65536, byte_limit, external_resources=external)
+
+        unified = verify_from_package(persisted, external_scope_bytes)
+        self.assertEqual(unified["scope"], "pcm-audit-package-evidence")
+        self.assertEqual(unified["origins"], origins)
+        self.assertEqual(unified["verifiedResources"], verified_scope["verifiedResources"])
+        omitted = audit_fixture["dependencyResourceId"]
+        incomplete_audit = {**persisted,
+            "verifiedResources": [row for row in persisted["verifiedResources"] if row["resourceId"] != omitted],
+            "externallySuppliedResourceIds": [key for key in persisted["externallySuppliedResourceIds"] if key != omitted]}
+        verify_packaged_pcm_audit_origins(incomplete_audit, audit_project, pcm_descriptor["path"], 65536)
+        for entry, external, byte_limit, code in (
+            (persisted, {key: value for key, value in external_scope_bytes.items() if key != external_id},
+             65536, "SDK.UNRESOLVED_RESOURCE"),
+            (persisted, external_scope_bytes, 1, "SDK.RESOURCE_LIMIT"),
+            (persisted, {**external_scope_bytes, external_id: bytes(len(reference_wave))}, 65536, "SDK.STALE_ARTIFACT"),
+            (incomplete_audit, {key: value for key, value in external_scope_bytes.items() if key != omitted},
+             65536, "SDK.UNRESOLVED_RESOURCE"),
+        ):
+            with self.assertRaises(SdkError) as invalid_packaged_audit:
+                verify_from_package(entry, external, byte_limit)
+            self.assertEqual(invalid_packaged_audit.exception.diagnostic.code, code)
         unpinned = scoped_failure.exception.to_audit_record(include_package_identity=False)
         self.assertNotIn("packageIdentity", unpinned)
         reformatted_manifest = ByteSequence.capture(audit_project.read_member("manifest.json").copy_bytes() + b"\n",
