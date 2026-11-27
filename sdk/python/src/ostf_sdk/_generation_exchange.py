@@ -1786,14 +1786,12 @@ def _compare_offer_duration(
     if not _count(ppq) or not ppq:
         return "unconfirmed"
     tempos = _source_tempos(_object(score))
-    if not tempos:
+    if not tempos or any(start < tempos[0][0] for start, _ in intervals):
         return "unconfirmed"
     elapsed = Fraction()
     tempo_starts = [at for at, _ in tempos]
     for start, end in intervals:
         first = bisect_right(tempo_starts, start) - 1
-        if first < 0:
-            return "unconfirmed"
         for i in range(first, len(tempos)):
             at, bpm = tempos[i]
             if at >= end:

@@ -78,6 +78,8 @@ Generation Exchange 1.1のSubmit検査では、挿入アンカーが最初のVis
 
 同じVisit内の区間を連結する場合は、選択範囲と重なる部分をソース区間ごとに戻し、各位置で有効なテンポで実時間を積算する。例えば960 PPQで、60 BPMの後方Sectionを先に960 Tick、前方Sectionを120 BPMで480 Tick、240 BPMで480 Tick再生すると、全体は1.375秒になる。上限が1.375秒なら時間上限の指摘はなく、1.3749秒なら `incompatible` となる。このVisitの `[480, 1440)` は0.75秒となる。
 
+試作SDKのOffer照合は、選択範囲に含まれる全ソース区間に開始時点の有効テンポがあることを確認してから時間上限を判定する。最初のテンポ指定が480 Tickなら、0 Tickから始まる区間を含む範囲は `unconfirmed` とする。この判定は区間の連結順によらない。480 Tickから始まる部分範囲には、その時点で有効になるテンポを使用できる。
+
 固定5.4.0のCore `#/$defs/performanceVisit` と `COMPLETE_MANUAL.md` の順序規則を継承する。試作セッション準備と固定0.7イベントの位置検査では、Visitの `ordinal` が0から連続し、重複しないことを確認してから、その順序でPerformance Tickを計算する。例えば配列が `[ordinal: 1, ordinal: 0]` の順でも、最初に再生されるのは `ordinal: 0` のVisitである。欠落、重複、範囲外は `SDK.INVALID_STRUCTURE` を返す。Scoreの原本は保持する。
 
 ## 素材の完全性と束縛

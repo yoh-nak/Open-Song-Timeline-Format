@@ -413,28 +413,32 @@ const generationParent = await inspectOstfp(await readFile(new URL(
 const submitTemplate = await readRepositoryJson("reference/ostf-5.4.0/examples/11-generation-submit.json");
 const discoveryTemplate = (await readRepositoryJson("reference/ostf-5.4.0/examples/13-generation-exchange.json")).scenarios[0].messages;
 const generationJson = path => JSON.parse(Buffer.from(generationParent.readMember(path).copyBytes()).toString("utf8"));
-for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLimit = 0.0001, segmented = false] of [
+for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLimit = 0.0001, tempoCase] of [
   ["contiguous ordinal anchor", 1, "resolved", 0, 0, "start"],
   ["missing ordinal anchor", 2, "unresolved", 0, 0, "start"],
   ["range ending at Visit boundary", 1, "incompatible", 959, 1, "start"],
   ["range crossing Visit boundary", 1, "unconfirmed", 959, 2, "start"],
   ["range starting at next Visit boundary", 1, "incompatible", 960, 1, "next"],
-  ["segmented range at the exact duration limit", 1, "within-limit", 0, 1920, "start", 1.375, true],
-  ["segmented range above the duration limit", 1, "incompatible", 0, 1920, "start", 1.3749, true],
-  ["partial segmented range at the exact duration limit", 1, "within-limit", 480, 960, "start", 0.75, true],
+  ["segmented range at the exact duration limit", 1, "within-limit", 0, 1920, "start", 1.375, "complete"],
+  ["segmented range above the duration limit", 1, "incompatible", 0, 1920, "start", 1.3749, "complete"],
+  ["partial segmented range at the exact duration limit", 1, "within-limit", 480, 960, "start", 0.75, "complete"],
+  ["missing tempo in later Visit segment", 1, "unconfirmed", 0, 1920, "start", 0.5, "missing-later"],
+  ["missing tempo in first Visit segment", 1, "unconfirmed", 0, 1920, "start", 0.5, "missing-first"],
+  ["range starts at the first available tempo", 1, "within-limit", 1440, 480, "start", 0.125, "missing-later"],
 ]) {
   const root = structuredClone(sessionScore);
   root.version = "5.4.0";
   root.performancePlans[0].visits[0].ordinal = ordinal;
-  if (segmented) {
+  if (tempoCase) {
     root.timeline.sections = [
       { id: "early", name: "Early", start: 0, duration: 960 },
       { id: "late", name: "Late", start: 1920, duration: 960 },
     ];
     root.timeline.tempoChanges = [{ at: 0, bpm: 120 }, { at: 480, bpm: 240 }, { at: 1920, bpm: 60 }];
+    if (tempoCase !== "complete") root.timeline.tempoChanges.shift();
     const visit = root.performancePlans[0].visits.find(row => row.id === visitId);
     delete visit.sourceRange;
-    visit.sourceSectionIds = ["late", "early"];
+    visit.sourceSectionIds = tempoCase === "missing-first" ? ["early", "late"] : ["late", "early"];
     check("native-core.draft-1.schema.json", { ...root, version: "6.0.0-draft.1" }, "Segmented Score has valid Core shape");
   }
   const contextScore = wrap(root);

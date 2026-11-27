@@ -1362,10 +1362,10 @@ function compareOfferDuration(request: Record<string, unknown>, score: unknown, 
   }
   if (!count(ppq) || ppq === 0) return "unconfirmed";
   const tempos = sourceTempos(object(score));
-  if (!tempos?.length) return "unconfirmed";
+  const firstTempo = tempos?.[0];
+  if (!firstTempo || intervals.some(([start]) => start < firstTempo.at)) return "unconfirmed";
   let elapsed: readonly [bigint, bigint] = [0n, 1n];
   for (const [start, end] of intervals) {
-    if (tempos[0]!.at > start) return "unconfirmed";
     let low = 0, high = tempos.length;
     while (low + 1 < high) {
       const middle = Math.floor((low + high) / 2);
