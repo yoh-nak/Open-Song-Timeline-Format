@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — D6-104の継承条項と両SDKのVisit検査を整理
+
+固定5.4.0のCore有限Visit、文書別資源束縛、Generation Exchange 1.1のアンカーについて、継承元・検証済み挙動・残作業をD6-104に対応付けた。両SDKでは有限Visitの序数チェックを共通の検証コードに移し、試作セッション準備、固定0.7イベント位置検査、Generation Exchange範囲解決から利用するようにした。ファイルの構造と公開APIは変更していない。
+
+TypeScript 5.9.3のビルド、TypeScript 45件、Python 36件が通過した。Node 24.19.0、Python 3.13.9、Ajv 8.17.1の共通検査で、公開Submitの連続序数の解決と欠番の未解決を再確認した。配布物はこの変更後に再構築していない。
+
+次はGeneration Exchangeの非ゼロPerformance Tick範囲がVisit境界に接する場合と、境界をまたぐ場合の固定規格とSDKの判定を比較する。
+
 ## 2026-11-28 — Visit順序修正後のオフライン配布検査
 
 `tools/check_sdk_distribution.mjs` をNode 24.19.0、TypeScript 5.9.3、Python 3.13.9、setuptools 77.0.3で実行した。npmアーカイブとPython wheelを再構築し、隔離環境にオフラインでインストールした。両CLIでValidator、PCM監査、抽出、移行、Render監査、復元、既存出力の非上書きを確認した。ローカルの `artifacts/sdk-distribution-UzNTIV/verification.json` に配布物の識別情報がある。

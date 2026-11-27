@@ -1353,6 +1353,21 @@ export function finiteVisit(score: Record<string, unknown>, planId: string, visi
   return { plan, visit: resolve(plan.visits, visitId, "/visitId") };
 }
 
+export function orderedFiniteVisits(plan: Record<string, unknown>, spend?: () => void): Record<string, unknown>[] {
+  const visits = Array.isArray(plan.visits) ? plan.visits as Record<string, unknown>[] : [];
+  const ordered: Record<string, unknown>[] = [];
+  for (const visit of visits) {
+    spend?.();
+    const ordinal = visit?.ordinal;
+    if (typeof ordinal !== "number" || !Number.isSafeInteger(ordinal) ||
+        ordinal < 0 || ordinal >= visits.length || ordered[ordinal] !== undefined) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Visit ordinals must be unique and contiguous from zero.");
+    }
+    ordered[ordinal] = visit;
+  }
+  return ordered;
+}
+
 export function visitTickRange(start: unknown, length: unknown): readonly [number, number] {
   if (!visitIntegerIn(start, 0, Number.MAX_SAFE_INTEGER) || !visitIntegerIn(length, 1, Number.MAX_SAFE_INTEGER) ||
       length > Number.MAX_SAFE_INTEGER - start) invalidVisit("Invalid source Tick interval.");

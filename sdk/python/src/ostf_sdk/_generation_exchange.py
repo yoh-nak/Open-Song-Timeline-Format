@@ -15,7 +15,7 @@ from typing import Callable
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
 from ._json import _append_validated_root_array_member, _equal_json, _resolve_pointer, parse_json
 from ._package import OstfpInspection, _source_tempos, inspect_ostfp
-from ._validation import _finite_visit, _visit_source_ranges
+from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
 from ._efficient_checkpoint_storage import EfficientCheckpointStorage, EfficientCheckpointWrite, save_efficient_checkpoint
@@ -691,30 +691,24 @@ def _finite_visit_window(
         return None
     try:
         plan, visit = _finite_visit(score, plan_id, visit_id)
-        ordinal = visit.get("ordinal")
-        ordinals = set()
         offset = length = 0
         segments = []
-        for value in plan["visits"]:
-            entry = _object(value)
-            current = entry.get("ordinal")
-            if not _count(current) or current >= len(plan["visits"]) or not _count(ordinal) or current in ordinals:
-                return None
-            ordinals.add(current)
-            if current > ordinal:
-                continue
+        for entry in _ordered_finite_visits(plan):
             ranges = _visit_source_ranges(score, entry)
-            if current == ordinal:
+            selected = entry is visit
+            if selected:
                 segments = ranges
             for a, b in ranges:
                 if b > limit:
                     return None
-                if current == ordinal:
+                if selected:
                     length += b - a
                 else:
                     offset += b - a
                 if not _count(offset + length):
                     return None
+            if selected:
+                break
         return offset, length, segments
     except SdkError as error:
         if error.diagnostic.code == "SDK.INVALID_STRUCTURE":

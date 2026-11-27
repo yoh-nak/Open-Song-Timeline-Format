@@ -323,6 +323,7 @@
     "visitOrdinalMigration": "Both SDKs restored exact baseline Core bytes after migration and projection with out-of-order Visit ordinals. Generation Exchange now checks ordinal bounds. TypeScript build, 45 TypeScript and 36 Python tests passed.",
     "generationSubmitVisitAnchor": "Shared public Submit inspection resolved the first Visit anchor for ordinals [1,0] and reported unresolved for [2,0] in both SDKs.",
     "visitOrdinalDistribution": "Offline npm and Python wheel builds, isolated installations and all installed CLI smoke checks passed after the Visit ordinal fixes.",
-    "nextAction": "Map the inherited time and reference clauses to verified SDK behavior for the D6-104 adoption review."
+    "d6TimeReferenceEvidence": "D6-104 maps inherited Visit, resource binding and Generation Exchange clauses to verified behavior. Both SDKs share one ordinal check per language. TypeScript build, 45 TypeScript tests, 36 Python tests and shared schema checks passed.",
+    "nextAction": "Verify nonzero Performance Tick ranges at and across Visit boundaries against fixed Generation Exchange rules."
   }
 }

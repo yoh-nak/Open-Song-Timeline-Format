@@ -323,6 +323,8 @@ Standalone draft Core to baseline 5.4 projection is implemented in both SDKs for
 
 The shared draft schema check exercises both SDKs on optional, required, unknown and malformed supplement declarations. The known optional example stays byte-identical through both migration and projection. The other three cases retain the original source and return path-scoped migration blockers.
 
+Both SDKs use one ordinal check within each language for draft session preparation, fixed 0.7 event positions and Generation Exchange Performance Tick ranges. This coverage concerns ordered finite Visit traversal and scope resolution. The source clauses and remaining clock-conversion work are mapped under D6-104 in `spec/6.0/DECISIONS.md`.
+
 Both SDKs report independent baseline projection blockers for draft generation, reproducibility and Distributed Session companions. Archival extraction preserves blocked members and their ZIP identity in both SDKs. Active legacy reissuance remains pending.
 
 Both SDKs author standalone Distributed 0.7 prepared snapshots with an explicit participant roster and projected Score pin. Explicit prepared session reissuance during baseline package projection is implemented. Both SDKs verify prepared-session projection against a supplied source ZIP and roster. Active lifecycle projection remains pending.

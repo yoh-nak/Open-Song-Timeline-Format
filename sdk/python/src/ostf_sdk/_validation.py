@@ -1548,6 +1548,22 @@ def _finite_visit(
     return plan, resolve(plan.get("visits"), visit_id, "/visitId")
 
 
+def _ordered_finite_visits(plan, spend=None):
+    visits = plan.get("visits")
+    if not isinstance(visits, list):
+        return []
+    by_ordinal = {}
+    for visit in visits:
+        if spend is not None:
+            spend()
+        ordinal = visit.get("ordinal") if isinstance(visit, dict) else None
+        if (type(ordinal) is not float or not ordinal.is_integer()
+                or not 0 <= ordinal < len(visits) or ordinal in by_ordinal):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Visit ordinals must be unique and contiguous from zero.")
+        by_ordinal[int(ordinal)] = visit
+    return [by_ordinal[index] for index in range(len(visits))]
+
+
 def _visit_tick_range(start: object, length: object) -> tuple[int, int]:
     if (not isinstance(start, float) or not isinstance(length, float)
             or not _visit_integer_in(start, 0, MAX_SAFE_INTEGER) or not _visit_integer_in(length, 1, MAX_SAFE_INTEGER)

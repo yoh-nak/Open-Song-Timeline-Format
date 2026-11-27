@@ -6,7 +6,7 @@ import { bpmFraction, frameFraction, inspectOstfp, sourceTempos } from "./packag
 import type { OstfpInspection } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
-import { finiteVisit, visitSourceRanges } from "./validation.js";
+import { finiteVisit, orderedFiniteVisits, visitSourceRanges } from "./validation.js";
 import { saveEfficientCheckpoint } from "./efficient_checkpoint_storage.js";
 import type { EfficientCheckpointStorage } from "./efficient_checkpoint_storage.js";
 
@@ -518,24 +518,21 @@ function finiteVisitWindow(score: Record<string, unknown>, limit: number, perfor
   if (typeof performancePlanId !== "string" || typeof visitId !== "string") return null;
   try {
     const { plan, visit } = finiteVisit(score, performancePlanId, visitId);
-    const visits = (plan.visits as unknown[]).map(object);
-    const ordinals = new Set<unknown>();
+    const visits = orderedFiniteVisits(plan);
     let offset = 0;
     let length = 0;
     let segments: ReturnType<typeof visitSourceRanges> = [];
     for (const entry of visits) {
-      if (!count(entry.ordinal) || entry.ordinal >= visits.length ||
-          !count(visit.ordinal) || ordinals.has(entry.ordinal)) return null;
-      ordinals.add(entry.ordinal);
-      if (entry.ordinal > visit.ordinal) continue;
       const ranges = visitSourceRanges(score, entry);
-      if (entry.ordinal === visit.ordinal) segments = ranges;
+      const selected = entry === visit;
+      if (selected) segments = ranges;
       for (const [a, b] of ranges) {
         if (b > limit) return null;
-        if (entry.ordinal === visit.ordinal) length += b - a;
+        if (selected) length += b - a;
         else offset += b - a;
         if (!count(offset + length)) return null;
       }
+      if (selected) break;
     }
     return { offset, length, segments };
   } catch (error) {
