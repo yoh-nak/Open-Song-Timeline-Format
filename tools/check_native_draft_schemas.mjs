@@ -1,15 +1,16 @@
 import { readdir, readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
   migrateOstfpToNativeDraft, projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 
-const [directory, validatorModule] = process.argv.slice(2);
+const [directory, validatorModule, python] = process.argv.slice(2);
 if (!directory || !validatorModule) {
-  throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH");
+  throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON]");
 }
 
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(validatorModule)).href);
@@ -118,6 +119,39 @@ const bareManifest = { packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", 
   documents: [], assets: [], bindings: [] };
 const bare = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
   wrap(bareManifest), score, [], limits);
+const migrationRef = { sourceHistoryId: "missing-source" };
+check(manifestSchema, { ...bareManifest, migration: migrationRef }, "Manifest requires history with migration", false);
+const danglingMigration = { ...bareManifest, migration: migrationRef, history: [] };
+check(manifestSchema, danglingMigration, "Manifest schema accepts the shape of a migration reference");
+const danglingPackage = writeStoredOstfp("score.json",
+  ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(danglingMigration), score, [], limits);
+try {
+  await inspectNativeOstfpDraft(danglingPackage.copyBytes(), limits);
+  throw new Error("Accepted dangling migration history reference");
+} catch (error) {
+  if (error.diagnostic?.code !== "SDK.INVALID_MANIFEST") throw error;
+  console.log("PASS TypeScript rejects a dangling migration reference");
+}
+if (python) {
+  const result = spawnSync(python, ["-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
+try:
+    limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+    inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
+except SdkError as error:
+    if error.diagnostic.code != "SDK.INVALID_MANIFEST":
+        raise
+else:
+    raise RuntimeError("Accepted dangling migration history reference")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
+    input: danglingPackage.copyBytes(), encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python history check failed: ${result.stderr}`);
+  console.log("PASS Python rejects a dangling migration reference");
+}
 const session = await authorDraftSessionSnapshot(bare.copyBytes(), limits,
   { sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "start" }, 4096);
 const sessionSchema = "native-session-snapshot.draft-1.schema.json";

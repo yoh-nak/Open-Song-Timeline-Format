@@ -64,6 +64,8 @@ Manifestでは試作の識別情報、共通のID・パス・長さ制約、文�
 
 ## Manifestの履歴領域
 
+`migration` を宣言する場合は `history` が必要であり、`sourceHistoryId` が指す項目は履歴内に存在しなければならない。例えば `history: []` と `migration: {"sourceHistoryId":"missing-source"}` の組は構造検査を通過するが、両SDKのパッケージ読み込みは `SDK.INVALID_MANIFEST` を返す。開発時の共通入力は `tools/check_native_draft_schemas.mjs` が組み立てる。検査コマンドの第3引数にPython実行ファイルを指定すると、同じZIPをPython SDKでも照合する。
+
 `history` は任意の配列、`migration` は任意のオブジェクトとする。移行で作ったパッケージには両方を置き、`migration.sourceHistoryId` が直前の元パッケージを表す履歴レコードを指す。
 
 履歴レコードの `id` は履歴集合内で一意。 `path` はZIP内の相対メンバー、`sha256` と `byteLength` はその実バイトの識別子、`kind` は `core`、`project`、`generation-message`、`efficient-message` のいずれか。 `formatVersion` は保存対象の実際の版を記録する。 `project` は完全ZIPを指す。 `path` はアクティブなScore、文書、素材、他の履歴と重複できない。すべての履歴メンバーにも通常のZIP検査とSHA-256照合を適用する。
