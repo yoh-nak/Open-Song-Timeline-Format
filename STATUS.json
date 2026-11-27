@@ -336,6 +336,7 @@
     "draftDecimalVisitBoundaries": "Both SDKs matched for tempo transitions, missing start tempo, a start at the first effective tempo and the 128/129 split count boundary.",
     "publicDraftDecimalVisitDuration": "Both SDKs export a bounded draft decimal Visit duration comparison. Existing Generation Exchange 1.1 Offer correlation behavior is unchanged. Offline npm and wheel installations passed public API and CLI checks.",
     "draftDecimalVersionBoundary": "Both public draft decimal APIs accept OSTF 5.4.0 and 6.0.0-draft.1 and reject unsupported format and version discriminators. D6-104 records remaining adoption conditions.",
-    "nextAction": "Map D6-103 Manifest history, active document ownership and projection behavior to verified evidence."
+    "d6ManifestHistoryEvidence": "D6-103 maps Manifest inheritance, active ownership, history and projection to existing evidence. Shared tests accept a Core history member and reject its use as a project source or a case-folded active path collision.",
+    "nextAction": "Verify independent nested ZIP limits and distinguish exact source restoration from current-state projection on shared inputs."
   }
 }

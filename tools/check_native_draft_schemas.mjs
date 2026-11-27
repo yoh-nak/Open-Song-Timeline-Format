@@ -278,6 +278,19 @@ check(manifestSchema, caseMismatch, "Manifest accepts the shape of a case-sensit
 const mismatchedPackage = writeStoredOstfp("score.json",
   ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(caseMismatch), score, [], limits);
 const mime = ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64);
+const historyPath = "history/source.ostf";
+const historyBytes = wrap({ ...core, version: "5.4.0" });
+const historyEntry = { id: "source", kind: "core", path: historyPath, formatVersion: "5.4.0",
+  ...(await historyBytes.identify()) };
+const coreHistory = { ...bareManifest, history: [historyEntry] };
+const wrongHistoryKind = { ...coreHistory, migration: { sourceHistoryId: historyEntry.id } };
+const activeHistoryPath = { ...bareManifest, history: [{ ...historyEntry, path: "Score.json", ...scoreIdentity }] };
+check(manifestSchema, coreHistory, "Standalone Core history has valid Manifest shape");
+check(manifestSchema, wrongHistoryKind, "Non-project migration source has valid Manifest shape");
+check(manifestSchema, activeHistoryPath, "Active/history path collision has valid Manifest shape");
+const coreHistoryPackage = writeStoredOstfp("score.json", mime, wrap(coreHistory), score, [[historyPath, historyBytes]], limits);
+const wrongHistoryKindPackage = writeStoredOstfp("score.json", mime, wrap(wrongHistoryKind), score, [[historyPath, historyBytes]], limits);
+const activeHistoryPathPackage = writeStoredOstfp("score.json", mime, wrap(activeHistoryPath), score, [], limits);
 const unicodeScorePath = "caf\u00e9.json";
 const unicodeManifest = { ...bareManifest, score: { ...bareManifest.score, path: unicodeScorePath } };
 const unicodePackage = writeStoredOstfp(unicodeScorePath, mime, wrap(unicodeManifest), score, [], limits);
@@ -373,6 +386,9 @@ for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetP
 for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = "",
   ownerPath = expectedPath, ownerKind = "coreResource", resourceIds = [resource.id]] of [
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
+  ["standalone Core history is accepted", coreHistoryPackage, "", "score.json"],
+  ["migration source must be project history", wrongHistoryKindPackage, "SDK.INVALID_MANIFEST"],
+  ["history cannot claim an active member path", activeHistoryPathPackage, "SDK.INVALID_MANIFEST"],
   ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
   ["exact NFC member path", unicodePackage, "", unicodeScorePath],
   ["decomposed member path", decomposedPackage, "SDK.INVALID_PACKAGE_HEADER"],

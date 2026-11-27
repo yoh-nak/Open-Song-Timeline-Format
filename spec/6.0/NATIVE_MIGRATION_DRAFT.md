@@ -106,6 +106,8 @@ Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `medi
 
 `history` は任意の配列、`migration` は任意のオブジェクトとする。移行で作ったパッケージには両方を置き、`migration.sourceHistoryId` が直前の元パッケージを表す履歴レコードを指す。
 
+例えば `history/source.ostf` を `kind: "core"` として保存できる。その履歴のIDを `migration.sourceHistoryId` に使うと、構造検査を通過しても両SDKは `SDK.INVALID_MANIFEST` を返す。移行元として指定できる種類は `project` である。
+
 履歴レコードの `id` は履歴集合内で一意。 `path` はZIP内の相対メンバー、`sha256` と `byteLength` はその実バイトの識別子、`kind` は `core`、`project`、`generation-message`、`efficient-message` のいずれか。 `formatVersion` は保存対象の実際の版を記録する。 `project` は完全ZIPを指す。 `path` はアクティブなScore、文書、素材、他の履歴と重複できない。すべての履歴メンバーにも通常のZIP検査とSHA-256照合を適用する。
 
 履歴メンバーはパッケージ内のアクティブOwnerや素材レジストリへ登録しない。参照を調べる場合は、受け手が選んだ対象だけを別の上限で開く。履歴のZIPを自動的に展開したり、内包するジョブを再送したりしない。新しいパッケージが自身を履歴として参照することはできない。
