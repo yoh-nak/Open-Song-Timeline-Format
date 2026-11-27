@@ -1736,6 +1736,23 @@ class ByteContractTests(unittest.TestCase):
             with redirect_stdout(StringIO()) as duplicate:
                 self.assertEqual(validate_cli_main(cli_args + external_pairs + external_pairs[:2]), 2)
             self.assertEqual(json.loads(duplicate.getvalue())["error"]["code"], "SDK.INVALID_ARGUMENT")
+            legacy_path = root_path / "legacy-audit.json"
+            legacy_record = {key: value for key, value in persisted.items() if key != "evidenceScope"}
+            legacy_path.write_text(json.dumps(legacy_record), encoding="utf-8")
+            legacy_args = ["--pcm-audit", str(legacy_path), *cli_args[2:], *external_pairs]
+            with redirect_stdout(StringIO()) as legacy_without_scope:
+                self.assertEqual(validate_cli_main(legacy_args), 1)
+            self.assertEqual(json.loads(legacy_without_scope.getvalue())["error"]["code"], "SDK.INVALID_STRUCTURE")
+            with redirect_stdout(StringIO()) as legacy_scoped:
+                cli_scoped = ["--pcm-audit", "--scope", "dependencies,process,environment", *legacy_args[1:]]
+                self.assertEqual(validate_cli_main(cli_scoped), 0, legacy_scoped.getvalue())
+            self.assertEqual(json.loads(legacy_scoped.getvalue())["auditVerification"],
+                             json.loads(passed.getvalue())["auditVerification"])
+            with redirect_stdout(StringIO()) as conflict:
+                self.assertEqual(validate_cli_main(["--pcm-audit", "--scope", "direct", *cli_args[1:], *external_pairs]), 1)
+            self.assertEqual(json.loads(conflict.getvalue())["error"]["code"], "SDK.INVALID_ARGUMENT")
+            with redirect_stderr(StringIO()):
+                self.assertEqual(validate_cli_main(["--pcm-audit", "--scope", "process,process", *cli_args[1:]]), 2)
         omitted = audit_fixture["dependencyResourceId"]
         incomplete_audit = {**persisted,
             "verifiedResources": [row for row in persisted["verifiedResources"] if row["resourceId"] != omitted],

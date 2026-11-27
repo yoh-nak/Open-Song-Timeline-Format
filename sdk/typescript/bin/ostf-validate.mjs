@@ -5,9 +5,27 @@ import { inspectOstfp, SdkError, validateCoreInterchange, validateCoreResourceSt
 import { parseJson } from "../dist/json.js";
 
 const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
-  + "       ostf-validate --pcm-audit AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]";
+  + "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
+  + "       SCOPE: direct or a comma-separated selection of dependencies,process,environment";
 
 async function validatePcmAudit(args) {
+  let evidenceScope = {};
+  if (args[0] === "--scope") {
+    const scope = args[1];
+    const tokens = scope === "direct" ? [] : scope?.split(",");
+    const names = new Set(tokens);
+    if (!tokens || names.size !== tokens.length ||
+        [...names].some(name => !["dependencies", "process", "environment"].includes(name))) {
+      console.error(usage);
+      return 2;
+    }
+    evidenceScope = {
+      includeDependencies: names.has("dependencies"),
+      includeProcessResources: names.has("process"),
+      includeObservationEnvironmentResources: names.has("environment"),
+    };
+    args = args.slice(2);
+  }
   const [auditPath, profilePath, claimId, indexText, packagePath, memberPath, ...pairs] = args;
   const index = Number(indexText);
   if (args.length < 6 || pairs.length % 2 || !/^(0|[1-9][0-9]*)$/u.test(indexText) || !Number.isSafeInteger(index)) {
@@ -34,7 +52,8 @@ async function validatePcmAudit(args) {
     stage = "pcm-audit";
     const project = await inspectOstfp(packageBytes, limits);
     const auditVerification = await verifyPackagedPcmAudit(audit, profile, limits.maxArchiveBytes, claimId, index,
-      project, memberPath, limits.maxArchiveBytes, limits.maxArchiveBytes, limits.maxExpandedBytes, { externalResources });
+      project, memberPath, limits.maxArchiveBytes, limits.maxArchiveBytes, limits.maxExpandedBytes,
+      { ...evidenceScope, externalResources });
     console.log(JSON.stringify({ reportVersion: 1, stage, diagnostics: [], error: null, auditVerification }));
     return 0;
   } catch (error) {

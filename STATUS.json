@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Support explicit CLI scope selection when verifying legacy PCM audits without evidenceScope."
+    "nextAction": "Add a cross-language CLI verification matrix for bounded evidence inputs and failure reporting."
   }
 }

@@ -596,7 +596,7 @@ For an exact resource-set check, use `verifyPcmAuditScope` / `verify_pcm_audit_s
 
 `verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` combines the origin and selected-scope checks. Pass the audit, profile bytes and profile byte limit, profile claim ID and evidence index, opened project, report member path and report byte limit, then the per-resource and aggregate byte limits. Supply unbound resources through `externalResources` or `external_resources`. The result uses scope `pcm-audit-package-evidence` and includes the verified identities, effective evidence scope and origin details. This operation leaves the comparison result uncomputed.
 
-The Validator CLI exposes the same check through `--pcm-audit`. It reads external bytes only from explicitly supplied local file arguments. Successful JSON output includes the SDK result under `auditVerification`.
+The Validator CLI exposes the same check through `--pcm-audit`. Put `--scope direct` or a comma-separated selection of `dependencies`, `process`, and `environment` before the audit file to specify a scope explicitly. A saved scope must agree with any explicit selection. The CLI reads external bytes only from explicitly supplied local file arguments. Successful JSON output includes the SDK result under `auditVerification`.
 
 The shared PCM fixture's `mixedPackage.auditScope` case persists all three flags. It includes the comparison Process's parameter resource, its dependency, and a configuration resource belonging to the observation environment. Removing any one of these IDs produces `SDK.UNRESOLVED_RESOURCE` when verifying the saved scope.
 

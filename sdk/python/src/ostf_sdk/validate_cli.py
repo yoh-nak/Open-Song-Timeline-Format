@@ -12,10 +12,22 @@ from ._validation import validate_core_interchange, validate_core_special_track_
 
 from ._cli_input import _LIMITS, _read_bounded
 _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
-          "       ostf-validate --pcm-audit AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]")
+          "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
+          "       SCOPE: direct or a comma-separated selection of dependencies,process,environment")
 
 
 def _validate_pcm_audit(args: list[str]) -> int:
+    evidence_scope = {}
+    if args[:1] == ["--scope"]:
+        scope = args[1] if len(args) > 1 else ""
+        tokens = [] if scope == "direct" else scope.split(",")
+        names = set(tokens)
+        if len(names) != len(tokens) or not names <= {"dependencies", "process", "environment"}:
+            print(_USAGE, file=sys.stderr)
+            return 2
+        evidence_scope = dict(include_dependencies="dependencies" in names, include_process_resources="process" in names,
+                              include_observation_environment_resources="environment" in names)
+        args = args[2:]
     if len(args) < 6 or len(args) % 2:
         print(_USAGE, file=sys.stderr)
         return 2
@@ -44,7 +56,7 @@ def _validate_pcm_audit(args: list[str]) -> int:
         project = inspect_ostfp(package_bytes, _LIMITS)
         verification = verify_packaged_pcm_audit(audit, profile, _LIMITS.max_archive_bytes, claim_id, int(index_text),
             project, member_path, _LIMITS.max_archive_bytes, _LIMITS.max_archive_bytes, _LIMITS.max_expanded_bytes,
-            external_resources=external_resources)
+            external_resources=external_resources, **evidence_scope)
     except SdkError as exc:
         error = asdict(exc.diagnostic)
     except OSError:

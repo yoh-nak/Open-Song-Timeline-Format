@@ -1217,7 +1217,9 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const command = process.features.typescript === "transform"
       ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--validator"]
       : [fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url))];
-    const runAudit = pairs => spawnSync(process.execPath, [...command, ...cliArgs, ...pairs], { encoding: "utf8" });
+    const runAudit = (pairs, options = [], selectedAudit = auditPath) =>
+      spawnSync(process.execPath, [...command, "--pcm-audit", ...options, selectedAudit, ...cliArgs.slice(2), ...pairs],
+        { encoding: "utf8" });
     const passed = runAudit(externalPairs);
     assert.equal(passed.status, 0, passed.stderr || passed.stdout);
     assert.deepEqual(JSON.parse(passed.stdout).auditVerification, unified);
@@ -1227,6 +1229,19 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     const duplicate = runAudit([...externalPairs, ...externalPairs.slice(0, 2)]);
     assert.equal(duplicate.status, 2);
     assert.equal(JSON.parse(duplicate.stdout).error.code, "SDK.INVALID_ARGUMENT");
+    const { evidenceScope: savedScope, ...legacyRecord } = persistedAudit;
+    assert.equal(savedScope.includeDependencies, true);
+    const legacyPath = await store("legacy-audit.json", encode(legacyRecord));
+    const legacyWithoutScope = runAudit(externalPairs, [], legacyPath);
+    assert.equal(legacyWithoutScope.status, 1);
+    assert.equal(JSON.parse(legacyWithoutScope.stdout).error.code, "SDK.INVALID_STRUCTURE");
+    const legacyScoped = runAudit(externalPairs, ["--scope", "dependencies,process,environment"], legacyPath);
+    assert.equal(legacyScoped.status, 0, legacyScoped.stderr || legacyScoped.stdout);
+    assert.deepEqual(JSON.parse(legacyScoped.stdout).auditVerification, unified);
+    const conflict = runAudit(externalPairs, ["--scope", "direct"]);
+    assert.equal(conflict.status, 1);
+    assert.equal(JSON.parse(conflict.stdout).error.code, "SDK.INVALID_ARGUMENT");
+    assert.equal(runAudit(externalPairs, ["--scope", "process,process"]).status, 2);
   } finally {
     for (const path of written) await unlink(path);
     await rmdir(auditCliDirectory);
