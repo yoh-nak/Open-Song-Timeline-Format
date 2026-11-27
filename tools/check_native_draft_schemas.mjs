@@ -8,7 +8,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
-  projectDraftCoreToBaseline, projectDraftOstfpToBaseline,
+  projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftMigrationSource,
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
@@ -238,8 +238,9 @@ for (const name of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback
     if (schema) check(schema, member(path), `${name}/${path}`);
   }
 }
-const { inspection } = await migrateOstfpToNativeDraft(
-  await readFile(new URL("../reference/ostf-5.4.0/examples/03-musical-expression.ostfp", import.meta.url)), limits);
+const historyFixture = new URL("../reference/ostf-5.4.0/examples/03-musical-expression.ostfp", import.meta.url);
+const originalHistoryFixture = await readFile(historyFixture);
+const { inspection } = await migrateOstfpToNativeDraft(originalHistoryFixture, limits);
 const candidate = JSON.parse(new TextDecoder().decode(inspection.readMember("manifest.json").copyBytes()));
 const manifestSchema = "native-ostfp-manifest.draft-1.schema.json";
 for (const kind of ["generationResource", "reproducibilityResource"]) {
@@ -278,6 +279,65 @@ check(manifestSchema, caseMismatch, "Manifest accepts the shape of a case-sensit
 const mismatchedPackage = writeStoredOstfp("score.json",
   ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(caseMismatch), score, [], limits);
 const mime = ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64);
+const editedTitle = "Current Expression project";
+const editedHistoryFixture = writeStoredOstfp(inspection.scorePath, mime, wrap({ ...candidate, title: editedTitle }),
+  inspection.readMember(inspection.scorePath),
+  inspection.memberPaths.filter(path => !["mimetype", "manifest.json", inspection.scorePath].includes(path))
+    .map(path => [path, inspection.readMember(path)]), limits).copyBytes();
+const restoredHistory = await restoreDraftMigrationSource(editedHistoryFixture, limits, limits);
+const projectedHistory = await projectDraftOstfpToBaseline(editedHistoryFixture, limits);
+const projectedManifest = JSON.parse(Buffer.from(projectedHistory.inspection.readMember("manifest.json").copyBytes()));
+if (!Buffer.from(restoredHistory.output.copyBytes()).equals(originalHistoryFixture) ||
+    !Buffer.from(projectedHistory.original.copyBytes()).equals(editedHistoryFixture) ||
+    projectedManifest.title !== editedTitle || "history" in projectedManifest || "migration" in projectedManifest ||
+    !projectedHistory.omittedHistoryIds.includes(restoredHistory.historyId)) {
+  throw new Error("TypeScript confused exact source restoration with current-state projection");
+}
+for (const historyLimits of [
+  { ...limits, maxArchiveBytes: originalHistoryFixture.length - 1 },
+  { ...limits, maxExpandedBytes: 1 },
+  { ...limits, maxMembers: 1 },
+]) {
+  try {
+    await restoreDraftMigrationSource(editedHistoryFixture, limits, historyLimits);
+    throw new Error("Opened migration history above its independent bounds");
+  } catch (error) {
+    if (error.diagnostic?.code !== "SDK.RESOURCE_LIMIT") throw error;
+  }
+}
+if (python) {
+  const result = spawnSync(python, ["-c", `
+import json
+import sys
+from dataclasses import replace
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, project_draft_ostfp_to_baseline, restore_draft_migration_source
+original = Path(sys.argv[2]).read_bytes()
+draft = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+restored = restore_draft_migration_source(draft, limits, limits)
+projected = project_draft_ostfp_to_baseline(draft, limits)
+manifest = json.loads(projected.inspection.read_member("manifest.json").copy_bytes())
+if (restored.output.copy_bytes() != original or projected.original.copy_bytes() != draft or
+        manifest["title"] != sys.argv[3] or "history" in manifest or "migration" in manifest or
+        restored.history_id not in projected.omitted_history_ids):
+    raise RuntimeError("Python confused exact source restoration with current-state projection")
+for history_limits in (replace(limits, max_archive_bytes=len(original) - 1),
+                       replace(limits, max_expanded_bytes=1), replace(limits, max_members=1)):
+    try:
+        restore_draft_migration_source(draft, limits, history_limits)
+    except SdkError as error:
+        if error.diagnostic.code != "SDK.RESOURCE_LIMIT":
+            raise
+    else:
+        raise RuntimeError("Opened migration history above its independent bounds")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), fileURLToPath(historyFixture), editedTitle],
+    { input: editedHistoryFixture, encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python history restore/projection check failed: ${result.stderr}`);
+}
+console.log(`PASS independent history bounds, exact restoration and current-state projection (${python ? "TypeScript and Python" : "TypeScript"})`);
 const historyPath = "history/source.ostf";
 const historyBytes = wrap({ ...core, version: "5.4.0" });
 const historyEntry = { id: "source", kind: "core", path: historyPath, formatVersion: "5.4.0",
