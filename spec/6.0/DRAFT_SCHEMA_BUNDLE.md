@@ -50,6 +50,8 @@ TypeScript SDKのビルド後、利用環境にあるAjv 8.17.1のDraft 2020-12�
 node tools/check_native_draft_schemas.mjs native-draft-schemas PATH_TO_AJV/dist/2020.js
 ```
 
+2026-11-28の開発検査では、固定入力から18スキーマを生成し、Ajv 8.17.1で既存の受理例と拒否例を照合した。対象は移行した例03・04・05、試作のセッション、証拠、生成と、再発行した固定0.7のライフサイクル出力。測定範囲は検査スクリプトに含まれる構造ケースに限る。
+
 固定例03〜05を移行し、生成したManifest、Scoreと各対象コンパニオンを検査する。JSON Schemaの構造制約が対象となり、`format` の外部検証器と実行時の音楽・素材の意味検証は含まない。
 
 Audio Modelの試作Validatorは読取時と同じ検査を行い、ProductionメンバーのパスとJSON Pointerを付ける。プロキシ、分解、編集操作は個別に検査して独立した問題をまとめて報告する。ソース系譜、解析、Object、Representation、計画の不整合はID単位で追跡し、依存するRenderを保留しながら独立したRenderを検査する。保留結果にはRenderのIDと文書上の位置、および最初に到達した原因診断を含める。例えば親ソースが欠落していれば、その親IDが書かれた配列要素を原因として示す。通常の読取は最初のエラーで停止する。例えば、最初の波形表現で素材の末尾を超えた場合は、Production内の /audioModel/representations/0/waveform/frameCount を指す。個別位置を付けていない検査は /audioModel を指す。ZIP・Manifest等のAudio Model検査に入る前のエラーは通常の読取エラーとして返す。

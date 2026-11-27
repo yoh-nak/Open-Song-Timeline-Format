@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "starterVersion": "0.1.0",
   "date": "2026-11-28",
-  "status": "m1-fixed-visit-note-gates-and-midi-reference-inspection-authored",
+  "status": "draft-development-distribution-checks-verified",
   "isNativeOstfDocument": false,
   "specification": {
     "name": "Open Song Timeline Format",
@@ -20,7 +20,7 @@
   "sdk": {
     "version": "0.1.0-dev.0",
     "pythonPackageVersion": "0.1.0.dev0",
-    "state": "authored-bounded-package-and-scoped-validation-unverified",
+    "state": "development-selected-checks-verified",
     "authoredPrimitives": [
       "bounded-byte-capture",
       "original-byte-sha256-and-length",
@@ -127,6 +127,8 @@
     }
   ],
   "verification": {
+    "isolatedDistributionCheck": "Offline local npm archive and Python wheel build, installation, and shared CLI checks passed with Node 24.19.0, TypeScript 5.9.3, Python 3.13.9, and setuptools 77.0.3. The runner writes per-build output identities under ignored artifacts.",
+    "draftSchemaBundleCheck": "Generated 18 schemas from pinned 5.4.0 inputs. Ajv 8.17.1 positive and negative fixture checks passed for migrated examples 03, 04 and 05, draft session, evidence and generation, and reissued fixed 0.7 lifecycle outputs.",
     "installedPcmAuditCli": "Formal TypeScript 5.9.3 build and 45 built-output tests passed on Node 24.19.0. Python 3.13.9 passed 36 source tests. Installed local npm archive and Python wheel both passed CLI smoke including successful PCM audit verification and the six common diagnostic cases.",
     "implementationObservationMeasurement": "Node source suite passed 44 tests including matching and contradictory boolean measurements, missing metric, invalid unit/value, ambiguous duplicates and independent observation status. Python and formal build not run.",
     "implementationObservationEquality": "Node source suite passed 44 tests including independent byte and JSON equality recomputation, bound byte ranges, JSON Pointer and local IDs, report mismatch, invalid Unicode and loss-prone numbers. Python and formal build not run.",
@@ -306,6 +308,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Document reproducible isolated npm and Python wheel verification and reconcile outstanding release gates with current executed checks."
+    "nextAction": "Reconcile draft Core and Manifest changes for D6-101 and D6-103 against fixed 5.4.0 and identify remaining normative checks."
   }
 }

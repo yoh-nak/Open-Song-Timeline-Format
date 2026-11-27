@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const [compilerArgument, pythonArgument, pipZipapp] = process.argv.slice(2);
+if (!compilerArgument || !pythonArgument || process.argv.length > 5) {
+  console.error("Usage: node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP]");
+  process.exit(2);
+}
+const root = fileURLToPath(new URL("../", import.meta.url));
+const typescript = join(root, "sdk", "typescript");
+const pythonSource = join(root, "sdk", "python");
+const compiler = resolve(compilerArgument);
+const python = resolve(pythonArgument);
+const metadata = JSON.parse(await readFile(join(typescript, "package.json"), "utf8"));
+const pythonProject = join(pythonSource, "pyproject.toml");
+const npmCli = process.env.npm_execpath || join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+const env = { ...process.env, npm_config_offline: "true", PIP_NO_INDEX: "1", PIP_DISABLE_PIP_VERSION_CHECK: "1" };
+
+function run(executable, args) {
+  const result = spawnSync(executable, args, { cwd: root, env, encoding: "utf8", timeout: 180000 });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`${executable} failed (${result.status})\n${result.stdout}${result.stderr}`);
+  return result.stdout.trim();
+}
+const npm = args => process.platform === "win32" || process.env.npm_execpath
+  ? run(process.execPath, [npmCli, ...args]) : run("npm", args);
+const pip = args => run(python, [...(pipZipapp ? [resolve(pipZipapp)] : ["-m", "pip"]), ...args]);
+const typescriptVersion = run(process.execPath, [compiler, "--version"]).replace(/^Version /u, "");
+assert.equal(typescriptVersion, metadata.devDependencies.typescript, "Expected the pinned TypeScript compiler");
+const pythonVersion = run(python, ["--version"]);
+const setuptoolsVersion = run(python, ["-I", "-c",
+  "import importlib.metadata as m, sys, tomllib; from pathlib import Path; v=m.version('setuptools'); assert tomllib.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))['build-system']['requires'] == ['setuptools=='+v]; print(v)",
+  pythonProject]);
+
+const artifacts = join(root, "artifacts");
+await mkdir(artifacts, { recursive: true });
+const work = await mkdtemp(join(artifacts, "sdk-distribution-"));
+env.npm_config_cache = join(work, "npm-cache");
+env.PIP_CACHE_DIR = join(work, "pip-cache");
+const staging = join(work, "npm-stage");
+const npmTarget = join(work, "npm-consumer");
+const pythonTarget = join(work, "python-site");
+await Promise.all([staging, npmTarget, pythonTarget].map(path => mkdir(path)));
+for (const file of ["package.json", ...metadata.files.filter(path => path !== "dist")]) {
+  await cp(join(typescript, file), join(staging, file), { recursive: true });
+}
+console.log(run(process.execPath, [compiler, "-p", join(typescript, "tsconfig.json"), "--outDir", join(staging, "dist")])
+  || `TypeScript ${typescriptVersion}: build passed`);
+const [archive] = JSON.parse(npm(["pack", staging, "--pack-destination", work, "--ignore-scripts", "--json"]));
+const tarball = join(work, archive.filename);
+npm(["install", "--prefix", npmTarget, "--offline", "--ignore-scripts", "--no-save", "--no-audit", "--no-fund", tarball]);
+pip(["wheel", "--no-build-isolation", "--no-deps", "--no-index", "--wheel-dir", work, pythonSource]);
+const [wheelFile] = (await readdir(work)).filter(path => path.endsWith(".whl"));
+assert.ok(wheelFile, "Python build did not emit a wheel");
+const wheel = join(work, wheelFile);
+pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
+const installed = join(npmTarget, "node_modules", metadata.name);
+const result = run(process.execPath, [join(root, "tools", "check_installed_sdk_clis.mjs"), installed, python, pythonTarget]);
+console.log(result);
+
+async function identify(path) {
+  const contents = await readFile(path);
+  return { byteLength: contents.byteLength, sha256: createHash("sha256").update(contents).digest("hex") };
+}
+const verification = {
+  nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
+  npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+};
+await writeFile(join(work, "verification.json"), JSON.stringify(verification, null, 2) + "\n");
+console.log(work);

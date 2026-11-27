@@ -6,9 +6,9 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkPcmAuditCliCases } from "./check_pcm_audit_cli_cases.mjs";
 
-const [npmDirectory, python] = process.argv.slice(2);
-if (!npmDirectory || process.argv.length > 4) {
-  console.error("Usage: node tools/check_installed_sdk_clis.mjs INSTALLED_NPM_PACKAGE_DIR [VENV_PYTHON]");
+const [npmDirectory, python, pythonSite] = process.argv.slice(2);
+if (!npmDirectory || process.argv.length > 5) {
+  console.error("Usage: node tools/check_installed_sdk_clis.mjs INSTALLED_NPM_PACKAGE_DIR [PYTHON [PYTHON_SITE_DIR]]");
   process.exit(2);
 }
 const packageDirectory = resolve(npmDirectory);
@@ -168,7 +168,8 @@ try {
   if (python) {
     targets.push(["Python", resolve(python), name => [
       "-I", "-c",
-      "import importlib.metadata as m, sys; entry = next(e for e in m.distribution('ostf-sdk-development').entry_points if e.group == 'console_scripts' and e.name == sys.argv[1]); sys.exit(entry.load()(sys.argv[2:]))",
+      "import importlib.metadata as m, sys; site, name, *args = sys.argv[1:]; sys.path[:0] = [site] if site else []; entry = next(e for e in m.distribution('ostf-sdk-development').entry_points if e.group == 'console_scripts' and e.name == name); sys.exit(entry.load()(args))",
+      pythonSite ? resolve(pythonSite) : "",
       name,
     ]]);
   }
