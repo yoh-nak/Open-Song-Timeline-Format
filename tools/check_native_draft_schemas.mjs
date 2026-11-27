@@ -193,6 +193,33 @@ const alias = { ...expressionResource, id: "alias-resource", uri: "another-logic
 const sharedExpression = await packBoundExpression([expressionResource, alias]);
 const duplicateExpression = await packBoundExpression([expressionResource], [expressionResource.id, expressionResource.id]);
 const assetHex = Buffer.from(assetBytes.copyBytes()).toString("hex");
+const scopedProject = await inspectNativeOstfpDraft(boundExpression.copyBytes(), limits);
+const readJsonMember = path => JSON.parse(Buffer.from(scopedProject.readMember(path).copyBytes()).toString("utf8"));
+const scopedManifest = readJsonMember("manifest.json");
+const coreAssetBytes = wrap({ label: "core-only" });
+const coreAsset = { ...asset, id: "core-side", path: "media/core.json", sizeBytes: coreAssetBytes.byteLength,
+  sha256: (await coreAssetBytes.identify()).sha256 };
+const scopedCore = readJsonMember(scopedProject.scorePath);
+scopedCore.resources.push({ ...resource, sha256: coreAsset.sha256 });
+check("native-core.draft-1.schema.json", scopedCore, "Scoped Core resource declaration has valid shape");
+const scopedScore = wrap(scopedCore);
+scopedManifest.score.sha256 = (await scopedScore.identify()).sha256;
+const scopedExpression = readJsonMember(expressionPath);
+scopedExpression.score.sha256 = scopedManifest.score.sha256;
+const scopedExpressionBody = wrap(scopedExpression);
+scopedManifest.documents.find(row => row.path === expressionPath).sha256 = (await scopedExpressionBody.identify()).sha256;
+scopedManifest.assets.push(coreAsset);
+const coreBinding = { ...binding, documentPath: scopedProject.scorePath, assetId: coreAsset.id };
+scopedManifest.bindings.push(coreBinding);
+const scopedMembers = scopedProject.memberPaths
+  .filter(path => !["mimetype", "manifest.json", scopedProject.scorePath, expressionPath].includes(path))
+  .map(path => [path, scopedProject.readMember(path)]);
+scopedMembers.push([expressionPath, scopedExpressionBody], [coreAsset.path, coreAssetBytes]);
+const scopedArchive = writeStoredOstfp(scopedProject.scorePath, mime, wrap(scopedManifest), scopedScore, scopedMembers, limits);
+const wrongScopeManifest = { ...scopedManifest, bindings: scopedManifest.bindings.map(row => row === coreBinding
+  ? { ...row, resourceKind: "expressionResource" } : row) };
+check(manifestSchema, wrongScopeManifest, "Wrong-role binding has valid Manifest shape");
+const wrongScopeArchive = writeStoredOstfp(scopedProject.scorePath, mime, wrap(wrongScopeManifest), scopedScore, scopedMembers, limits);
 for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetPath], ["wrong size", wrongAssetSize]]) {
   check(manifestSchema, { ...bareManifest, assets: [descriptor] }, `Asset descriptor shape: ${label}`);
 }
@@ -219,6 +246,11 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
   ["distinct Expression resources share one asset", sharedExpression, "", inspection.scorePath, assetHex,
     expressionPath, "expressionResource", [expressionResource.id, alias.id]],
   ["duplicate Expression binding is rejected", duplicateExpression, "SDK.INVALID_MANIFEST"],
+  ["shared ID resolves the Core asset", scopedArchive, "", scopedProject.scorePath,
+    Buffer.from(coreAssetBytes.copyBytes()).toString("hex")],
+  ["shared ID resolves the Expression asset", scopedArchive, "", scopedProject.scorePath, assetHex,
+    expressionPath, "expressionResource"],
+  ["binding role disagrees with its owner", wrongScopeArchive, "SDK.INVALID_MANIFEST"],
 ]) {
   const input = archive.copyBytes();
   try {

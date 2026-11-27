@@ -318,6 +318,7 @@
     "draftCoreResourceBinding": "Both SDKs resolved the exact asset bytes for a shared Core resource and rejected a conflicting document-side digest.",
     "draftExpressionResourceBinding": "Both SDKs resolved exact asset bytes and rejected document-side media type and byte length mismatches. All three Expression documents passed Ajv structural checks.",
     "draftSharedAssetBinding": "Both SDKs returned exact bytes for two Expression resources sharing an asset and rejected a duplicate binding for the same resource.",
-    "nextAction": "Verify binding isolation for identical resource IDs in different documents or roles."
+    "draftResourceBindingScope": "Both SDKs resolved different bytes for the same resource ID in Core and Expression. Ajv accepted the wrong-role declaration shape and both SDKs rejected it as SDK.INVALID_MANIFEST.",
+    "nextAction": "Reconcile required Visit ordinal checks across the inherited Core schema, draft session preparation and baseline input inspection."
   }
 }

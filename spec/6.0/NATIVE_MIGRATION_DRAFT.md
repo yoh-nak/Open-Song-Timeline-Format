@@ -70,6 +70,8 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 ## 素材の完全性と束縛
 
+資源IDの有効範囲は宣言元の文書である。例えばCoreとExpressionの双方が `bound-resource` を宣言していても、それぞれ別の素材を束縛できる。束縛種別は宣言元の役割と一致させる。Coreのパスに `expressionResource` を指定した場合は、同じIDを持つExpression文書がパッケージ内に存在していても `SDK.INVALID_MANIFEST` を返す。
+
 複数の資源IDは同じ素材IDを参照できる。例えば同じExpression文書の2つの資源が1つのJSON素材を共有する場合、文書パス・束縛種別・資源IDの各組から同じ素材バイトを解決する。同一の組を重複して宣言すると、割り当て先の素材IDが同じでも `SDK.INVALID_MANIFEST` を返す。
 
 Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `mediaType`、`byteLength`、`sha256` を継承する。例えば `expressionResource` でJSON素材を束縛すると、文書側の媒体型・長さ・SHA-256が素材と一致する場合に実バイトを返す。Expressionの媒体型だけを `text/plain` に変更した場合や、長さを1バイト増やした場合は、構造上有効でも `SDK.INVALID_MANIFEST` を返す。

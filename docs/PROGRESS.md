@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 同じ資源IDを持つCoreとExpressionの束縛を照合
+
+固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` の文書別資源束縛を参照した。CoreとExpressionに同名の資源IDを宣言し、別々の素材を持つ試作OSTFPを組み立てた。両SDKがそれぞれの素材の完全バイトを返した。CoreのパスにExpression用の束縛種別を付けると、Ajv 8.17.1はManifestの構造を受理し、Node 24.19.0とPython 3.13.9のSDKは双方とも `SDK.INVALID_MANIFEST` で拒否した。SDK本体と配布物に変更はない。
+
+次は、以前の共通入力で判明したVisitの `ordinal` の欠落について、固定Coreスキーマ、試作セッション準備、旧版の読み込みと検証の境界を確認する。
+
 ## 2026-11-28 — 共有素材と束縛の重複を照合
 
 固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` に沿って、異なるExpression資源IDから同一の素材を解決する場合と、同じ束縛を2回記録する場合の共通入力を追加した。Node 24.19.0とPython 3.13.9の両SDKは共有素材の完全バイトを両IDから返し、重複を `SDK.INVALID_MANIFEST` で拒否した。Ajv 8.17.1を含む検査が通過した。SDK本体の変更はない。
