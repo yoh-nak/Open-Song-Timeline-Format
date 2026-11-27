@@ -62,6 +62,12 @@ Manifestでは試作の識別情報、共通のID・パス・長さ制約、文�
 
 `tools/check_native_draft_schemas.mjs` は固定ファイルの長さとSHA-256を照合し、生成結果の差分と台帳を検査する。差分台帳は列挙した位置の変更を記録する。位置配下の意味、参照先の一致、素材の完全バイト、履歴の独立した読み込み上限はSDK検査と適合性事例で評価する。
 
+## 任意補足文書
+
+固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` とManifest 1.4では、補足文書の役割と識別子を区別する。試作版のアクティブなManifestが受理する補足文書は、任意の `OSTF-Authored-DSP-Example` 1.0.0に限る。例えば `required: false` の文書で、本文の `authorship` が `authored-fixture`、`executed` と `verificationPerformed` がともに `false` なら、移行と5.4への投影で補足文書のバイトとダイジェストを保持する。本文の識別子も宣言と一致させる。
+
+未知ファミリー、またはこの識別条件を満たさない補足文書があれば、移行計画は元ZIPと補足文書を保持し、対象パスに `draft-companion-unsupported` を報告する。必須と指定された不透明文書には `required-opaque-document` を報告する。例えば宣言上は既知で本文が `{` の場合、宣言の構造だけはスキーマを通過する。本文の適格性を判断する両SDKは移行を拒否する。
+
 ## Manifestの履歴領域
 
 `migration` を宣言する場合は `history` が必要であり、`sourceHistoryId` が指す項目は履歴内に存在しなければならない。例えば `history: []` と `migration: {"sourceHistoryId":"missing-source"}` の組は構造検査を通過するが、両SDKのパッケージ読み込みは `SDK.INVALID_MANIFEST` を返す。開発時の共通入力は `tools/check_native_draft_schemas.mjs` が組み立てる。検査コマンドの第3引数にPython実行ファイルを指定すると、同じZIPをPython SDKでも照合する。

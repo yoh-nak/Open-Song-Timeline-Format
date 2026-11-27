@@ -321,6 +321,8 @@ Both SDKs report saved Visit selection conflicts with Render and Edit Plan ident
 
 Standalone draft Core to baseline 5.4 projection is implemented in both SDKs for inputs reproducible by forward migration. Both SDKs implement bounded current-state draft OSTFP projection for Production, Expression, Portable DSP and the authored DSP supplement. Eligible stored Audio Model Renders can be reissued with baseline pins. Independent selected-Render projection verification uses the exact draft ZIP and compares the resulting baseline member identities. Batch diagnostics share a single replay for the supplied draft ZIP. Draft session and evidence projection and full profile conformance remain incomplete.
 
+The shared draft schema check exercises both SDKs on optional, required, unknown and malformed supplement declarations. The known optional example stays byte-identical through both migration and projection. The other three cases retain the original source and return path-scoped migration blockers.
+
 Both SDKs report independent baseline projection blockers for draft generation, reproducibility and Distributed Session companions. Archival extraction preserves blocked members and their ZIP identity in both SDKs. Active legacy reissuance remains pending.
 
 Both SDKs author standalone Distributed 0.7 prepared snapshots with an explicit participant roster and projected Score pin. Explicit prepared session reissuance during baseline package projection is implemented. Both SDKs verify prepared-session projection against a supplied source ZIP and roster. Active lifecycle projection remains pending.

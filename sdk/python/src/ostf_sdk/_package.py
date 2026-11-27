@@ -4049,7 +4049,10 @@ class OstfpScoreSubtitlePresenceEditPreview(_OstfpScoreEditPreview[CoreSubtitleP
 
 
 def _is_draft_authored_dsp_example(data: ByteSequence) -> bool:
-    document = _record(parse_json(data.copy_bytes()))
+    try:
+        document = _record(parse_json(data.copy_bytes()))
+    except SdkError:
+        return False
     return (document.get("format") == _DRAFT_AUTHORED_DSP_EXAMPLE and document.get("version") == "1.0.0"
             and document.get("authorship") == "authored-fixture" and document.get("executed") is False
             and document.get("verificationPerformed") is False)

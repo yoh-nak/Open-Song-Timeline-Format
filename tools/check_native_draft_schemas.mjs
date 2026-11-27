@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
-  migrateOstfpToNativeDraft, projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
+  inspectOstfpMigrationSource, migrateOstfpToNativeDraft, planNativeOstfpMigration, projectDraftOstfpToBaseline,
+  projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 
 const [directory, validatorModule, python] = process.argv.slice(2);
@@ -151,6 +152,71 @@ else:
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python history check failed: ${result.stderr}`);
   console.log("PASS Python rejects a dangling migration reference");
+}
+const supplementPath = "supplement.json";
+const exampleFamily = "OSTF-Authored-DSP-Example";
+const example = wrap({ format: exampleFamily, version: "1.0.0", authorship: "authored-fixture",
+  executed: false, verificationPerformed: false });
+const opaque = ByteSequence.capture(Buffer.from("{"), limits.maxExpandedBytes);
+const legacyScore = wrap({ ...core, version: "5.4.0" });
+const legacyIdentity = await legacyScore.identify();
+for (const [label, family, required, payload, expectedBlocker] of [
+  ["known optional", exampleFamily, false, example, ""],
+  ["known required", exampleFamily, true, example, "required-opaque-document"],
+  ["unknown optional", "OSTF-Unknown-Example", false, opaque, "draft-companion-unsupported"],
+  ["malformed known optional", exampleFamily, false, opaque, "draft-companion-unsupported"],
+]) {
+  const descriptor = { id: "supplement", role: "supplement", path: supplementPath, family, version: "1.0.0",
+    required, sha256: (await payload.identify()).sha256 };
+  check(manifestSchema, { ...bareManifest, documents: [descriptor] }, `Manifest supplement descriptor: ${label}`,
+    family === exampleFamily && !required);
+  const legacyManifest = { ...bareManifest, packageVersion: "1.4.0", documents: [descriptor],
+    score: { ...bareManifest.score, version: "5.4.0", sha256: legacyIdentity.sha256 } };
+  const input = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
+    wrap(legacyManifest), legacyScore, [[supplementPath, payload]], limits).copyBytes();
+  const source = await inspectOstfpMigrationSource(input, limits);
+  const plan = planNativeOstfpMigration(source);
+  if (plan.eligible !== !expectedBlocker ||
+      (expectedBlocker && !plan.blockers.some(item => item.code === expectedBlocker && item.path === supplementPath)) ||
+      !Buffer.from(plan.original.copyBytes()).equals(input) ||
+      !source.inspection || !Buffer.from(source.inspection.readMember(supplementPath).copyBytes()).equals(payload.copyBytes())) {
+    throw new Error(`TypeScript supplement planning or preservation failed: ${label}`);
+  }
+  if (!expectedBlocker) {
+    const migrated = await migrateOstfpToNativeDraft(input, limits);
+    const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);
+    for (const { inspection } of [migrated, projected]) {
+      if (!Buffer.from(inspection.readMember(supplementPath).copyBytes()).equals(payload.copyBytes())) {
+        throw new Error("TypeScript changed an optional supplement during migration or projection");
+      }
+    }
+  }
+  if (python) {
+    const result = spawnSync(python, ["-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft, plan_native_ostfp_migration, project_draft_ostfp_to_baseline
+path, blocker, expected = sys.argv[2:]
+source_bytes = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+source = inspect_ostfp_migration_source(source_bytes, limits)
+plan = plan_native_ostfp_migration(source)
+if (plan.eligible != (not blocker) or
+        (blocker and not any(item.code == blocker and item.path == path for item in plan.blockers)) or
+        plan.original.copy_bytes() != source_bytes or source.inspection.read_member(path).copy_bytes().hex() != expected):
+    raise RuntimeError("Python supplement planning or preservation failed")
+if not blocker:
+    migrated = migrate_ostfp_to_native_draft(source_bytes, limits)
+    projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)
+    for result in (migrated, projected):
+        if result.inspection.read_member(path).copy_bytes().hex() != expected:
+            raise RuntimeError("Python changed an optional supplement during migration or projection")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), supplementPath, expectedBlocker,
+    Buffer.from(payload.copyBytes()).toString("hex")], { input, encoding: "utf8" });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`Python supplement check failed (${label}): ${result.stderr}`);
+  }
+  console.log(`PASS supplement migration (${python ? "TypeScript and Python" : "TypeScript"}): ${label}`);
 }
 const session = await authorDraftSessionSnapshot(bare.copyBytes(), limits,
   { sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "start" }, 4096);

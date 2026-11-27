@@ -26,7 +26,13 @@ export const draftCompanionVersions: ReadonlyMap<string, string> = new Map([
 export const draftAuthoredDspExample = "OSTF-Authored-DSP-Example";
 
 export function isDraftAuthoredDspExample(bytes: ByteSequence): boolean {
-  const document = record(parseJson(bytes.copyBytes()));
+  let document: RecordValue;
+  try {
+    document = record(parseJson(bytes.copyBytes()));
+  } catch (error) {
+    if (error instanceof SdkError) return false;
+    throw error;
+  }
   return document.format === draftAuthoredDspExample && document.version === "1.0.0" &&
     document.authorship === "authored-fixture" && document.executed === false && document.verificationPerformed === false;
 }

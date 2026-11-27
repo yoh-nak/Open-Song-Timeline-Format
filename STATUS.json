@@ -310,6 +310,7 @@
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
     "draftSchemaInheritance": "Pinned Core and Manifest schemas compared with draft output. Both ledger checks and existing Ajv checks passed. A changed inherited song property was rejected.",
     "draftHistoryReference": "Ajv 8.17.1 checked dependency shape. TypeScript and Python rejected the same OSTFP with a dangling sourceHistoryId as SDK.INVALID_MANIFEST.",
-    "nextAction": "Compare known optional supplement acceptance, required supplement rejection and unknown supplement migration diagnostics and preservation."
+    "draftSupplementMigration": "Ajv 8.17.1 and both SDKs checked four shared supplement inputs. Optional authored DSP bytes remain exact through migration and projection. Required, unknown and malformed supplements retain sources with path-scoped migration blockers. TypeScript build and tests (45), Python tests (36) passed.",
+    "nextAction": "Compare draft Manifest path structure constraints with actual member names and collision checks in both SDKs."
   }
 }
