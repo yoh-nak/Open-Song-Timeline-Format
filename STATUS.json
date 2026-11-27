@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Specify Validator coverage for the declared Reproducibility graph without selecting an Observation."
+    "nextAction": "Integrate standalone Reproducibility graph validation into the OSTFP Validator with member-scoped findings."
   }
 }

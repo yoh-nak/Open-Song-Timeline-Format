@@ -379,6 +379,57 @@ function environmentArtifactIds(environment: Row, registered: ReadonlySet<string
   return [...ids];
 }
 
+/** Validate document-local declarations without selecting or executing an observation. */
+export function validateReproducibilityGraph(source: Uint8Array, maxBytes: number) {
+  const original = ByteSequence.capture(source, maxBytes);
+  const report = object(parseJson(original.copyBytes(), "round-trip"), "/report");
+  if (report.profile !== "OSTF-Reproducibility" || report.profileVersion !== "1.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0.");
+  }
+  const registry = (field: string) => {
+    const path = `/report/${field}`;
+    const source = report[field] === undefined && field !== "resources" ? [] : report[field];
+    const rows = list(source, path).map(row => object(row, path));
+    return new Map(unique(rows.map(row => id(row.id, path)), path).map((key, i) => [key, rows[i]]));
+  };
+  const resources = registry("resources");
+  const resourceIds = new Set(resources.keys());
+  inspectResourceDependencies(resources, "SDK.INVALID_STRUCTURE");
+  const environments = registry("environments");
+  for (const environment of environments.values()) environmentArtifactIds(environment, resourceIds);
+  const processes = registry("processes");
+  const provenance = inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds);
+  const claims = registry("claims");
+  const observations = registry("observations");
+  const processIds = new Set(processes.keys());
+  const claimIds = new Set(claims.keys());
+  const environmentIds = new Set(environments.keys());
+  for (const claim of claims.values()) {
+    references([object(claim.subject, "/report/claims/subject").resourceId], resourceIds, "/report/claims/subject/resourceId");
+    if (claim.reference !== undefined) {
+      references([object(claim.reference, "/report/claims/reference").resourceId], resourceIds, "/report/claims/reference/resourceId");
+    }
+    references(claim.requiredResourceIds, resourceIds, "/report/claims/requiredResourceIds");
+    const criterion = object(claim.criterion, "/report/claims/criterion");
+    if (criterion.kind === "identified-method") {
+      references([criterion.methodResourceId], resourceIds, "/report/claims/criterion/methodResourceId");
+    } else if (criterion.kind === "human-protocol") {
+      references([criterion.protocolResourceId], resourceIds, "/report/claims/criterion/protocolResourceId");
+    }
+    if (claim.processIds !== undefined) references(claim.processIds, processIds, "/report/claims/processIds");
+  }
+  for (const observation of observations.values()) {
+    references([observation.claimId], claimIds, "/report/observations/claimId");
+    if (observation.processId !== undefined) references([observation.processId], processIds, "/report/observations/processId");
+    if (observation.environmentId !== undefined) references([observation.environmentId], environmentIds, "/report/observations/environmentId");
+    if (observation.evidenceResourceIds !== undefined) {
+      references(observation.evidenceResourceIds, resourceIds, "/report/observations/evidenceResourceIds", 1);
+    }
+  }
+  return Object.freeze({ original, provenance, resourceCount: resources.size, environmentCount: environments.size,
+    claimCount: claims.size, observationCount: observations.size });
+}
+
 function inspectProcessReferences(report: Row, claim: Row, observation: Row, resourceIds: ReadonlySet<string>) {
   if (claim.processIds === undefined && observation.processId === undefined) return undefined;
   const index = (source: unknown, path: string) => {

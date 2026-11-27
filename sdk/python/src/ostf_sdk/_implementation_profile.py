@@ -409,6 +409,51 @@ def _environment_artifact_ids(environment, registered):
     return tuple(ids)
 
 
+def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int) -> dict[str, object]:
+    """Validate document-local declarations without selecting or executing an observation."""
+    original = ByteSequence.capture(source, max_bytes)
+    report = _object(parse_json(original.copy_bytes(), require_number_round_trip=True), "/report")
+    if report.get("profile") != "OSTF-Reproducibility" or report.get("profileVersion") != "1.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0.")
+
+    def registry(field):
+        path = "/report/" + field
+        source = report.get(field) if field == "resources" else report.get(field, [])
+        rows = [_object(row, path) for row in _list(source, path)]
+        return dict(zip(_unique((_id(row.get("id"), path) for row in rows), path), rows))
+
+    resources = registry("resources")
+    _inspect_resource_dependencies(resources, "SDK.INVALID_STRUCTURE")
+    environments = registry("environments")
+    for environment in environments.values():
+        _environment_artifact_ids(environment, resources)
+    processes = registry("processes")
+    provenance = _inspect_process_references(report, {"processIds": list(processes)}, {}, resources)
+    claims, observations = registry("claims"), registry("observations")
+    for claim in claims.values():
+        subject = _object(claim.get("subject"), "/report/claims/subject")
+        _references([subject.get("resourceId")], resources, "/report/claims/subject/resourceId")
+        if "reference" in claim:
+            reference = _object(claim["reference"], "/report/claims/reference")
+            _references([reference.get("resourceId")], resources, "/report/claims/reference/resourceId")
+        _references(claim.get("requiredResourceIds"), resources, "/report/claims/requiredResourceIds")
+        criterion = _object(claim.get("criterion"), "/report/claims/criterion")
+        for kind, field in (("identified-method", "methodResourceId"), ("human-protocol", "protocolResourceId")):
+            if criterion.get("kind") == kind:
+                _references([criterion.get(field)], resources, "/report/claims/criterion/" + field)
+        if "processIds" in claim:
+            _references(claim["processIds"], processes, "/report/claims/processIds")
+    for observation in observations.values():
+        _references([observation.get("claimId")], claims, "/report/observations/claimId")
+        for field, targets in (("processId", processes), ("environmentId", environments)):
+            if field in observation:
+                _references([observation[field]], targets, "/report/observations/" + field)
+        if "evidenceResourceIds" in observation:
+            _references(observation["evidenceResourceIds"], resources, "/report/observations/evidenceResourceIds", 1)
+    return {"original": original, "provenance": provenance, "resourceCount": len(resources),
+            "environmentCount": len(environments), "claimCount": len(claims), "observationCount": len(observations)}
+
+
 def _inspect_process_references(report, claim, observation, resource_ids):
     if "processIds" not in claim and "processId" not in observation:
         return None

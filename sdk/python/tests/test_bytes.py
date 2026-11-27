@@ -46,6 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
+from ostf_sdk import validate_reproducibility_graph
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1550,6 +1551,19 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as missing_environment:
             recompute_with_environment(recompute_implementation_observation_pcm, external, 2)
         self.assertEqual(missing_environment.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        fixed_graph = validate_reproducibility_graph(report, 65536)
+        self.assertEqual(fixed_graph["original"].copy_bytes(), report)
+        self.assertGreater(fixed_graph["observationCount"], 0)
+        self.assertEqual(len(validate_reproducibility_graph(json.dumps(executed).encode(), 65536)["provenance"]), 2)
+        stage["dependsOnProcessIds"] = ["comparison"]
+        with self.assertRaises(SdkError) as cycle:
+            validate_reproducibility_graph(json.dumps(executed).encode(), 65536)
+        self.assertEqual(cycle.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        del stage["dependsOnProcessIds"]
+        record["claimId"] = "missing-claim"
+        with self.assertRaises(SdkError) as missing_claim:
+            validate_reproducibility_graph(json.dumps(executed).encode(), 65536)
+        self.assertEqual(missing_claim.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
 
     def test_baseline_session_checkpoint_shared_vector_and_corruption(self):
         directory = Path(__file__).resolve().parents[2] / "fixtures"

@@ -14,7 +14,7 @@ import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaselin
 import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
-  verifyImplementationObservationBindings } from "../dist/index.js";
+  validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -985,6 +985,15 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   target.criterion = { kind: "pcm-max-absolute-error", alignment: "none", tolerance: 0.5 };
   assert.equal((await recomputeWithEnvironment(true, all)).computedValue, pcm.expectedMaximum);
   await assert.rejects(recomputeWithEnvironment(true, external), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  const fixedGraph = validateReproducibilityGraph(report, 65536);
+  assert.deepEqual(fixedGraph.original.copyBytes(), new Uint8Array(report));
+  assert.ok(fixedGraph.observationCount > 0);
+  assert.equal(validateReproducibilityGraph(encode(executed), 65536).provenance.length, 2);
+  stage.dependsOnProcessIds = ["comparison"];
+  assert.throws(() => validateReproducibilityGraph(encode(executed), 65536), errorCode("SDK.INVALID_STRUCTURE"));
+  delete stage.dependsOnProcessIds;
+  record.claimId = "missing-claim";
+  assert.throws(() => validateReproducibilityGraph(encode(executed), 65536), errorCode("SDK.UNRESOLVED_RESOURCE"));
 });
 
 test("fixed 0.7 checkpoint matches the shared byte vector and rejects corrupt records", async () => {

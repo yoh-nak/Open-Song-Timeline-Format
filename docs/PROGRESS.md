@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Reproducibility報告書全体の局所参照検査
+
+固定5.4.0の `docs/REPRODUCIBILITY.md` 第3〜5・7〜8節と対応スキーマに沿って、観測の選択を必要としない検査APIを両SDKに追加した。資源とProcessの循環、環境の素材、Processの局所参照を検査する。次工程としてClaimの素材・手法・ProcessとObservationのClaim・環境・Process・証拠への参照も検査対象に含めた。元の報告バイトを保持する。
+
+TypeScriptの対象テストで固定例09の受理、原本バイト、未選択のProcess循環と未解決Claimの拒否を確認した。Pythonの実行検証と正式TypeScriptビルドは未実施。次はOSTFP Validatorからこの検査を呼び出し、所見を対象メンバーに関連付ける。
+
 ## 2026-11-28 — 公式developへの保存と再計算時の証拠範囲
 
 公式GitHubにローカルを接続し、開発途中の規格、SDK、文書、テストをコミット `dbc0e26` として `develop` にプッシュした。今後の運用はAGENTS.mdに記録した。固定5.4.0の原本ZIPはピン済みSHA-256と一致し、展開した参照ディレクトリは除外した。
