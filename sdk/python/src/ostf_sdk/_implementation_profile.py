@@ -445,12 +445,17 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
         return dict(zip(_unique((_id(row.get("id"), path) for row in rows), path), rows))
 
     resources = registry("resources")
-    check(_inspect_resource_dependencies, resources, "SDK.INVALID_STRUCTURE")
+    resource_graph = {}
+    for i, (key, row) in enumerate(resources.items()):
+        dependencies = check(_references, row.get("dependencies", []), resources,
+                             f"/report/resources/{i}/dependencies")
+        resource_graph[key] = {"dependencies": list(dependencies or ())}
+    check(_inspect_resource_dependencies, resource_graph, "SDK.INVALID_STRUCTURE")
     environments = registry("environments")
     for i, environment in enumerate(environments.values()):
         check(_environment_artifact_ids, environment, resources, f"/report/environments/{i}")
     processes = registry("processes")
-    provenance = check(_inspect_process_references, report, {"processIds": list(processes)}, {}, resources)
+    provenance = check(_inspect_process_references, report, {"processIds": list(processes)}, {}, resources, check)
     claims, observations = registry("claims"), registry("observations")
     for i, claim in enumerate(claims.values()):
         path = f"/report/claims/{i}"
@@ -481,9 +486,12 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
             "findings": tuple(findings), "truncated": truncated}
 
 
-def _inspect_process_references(report, claim, observation, resource_ids):
+def _inspect_process_references(report, claim, observation, resource_ids, check=None):
     if "processIds" not in claim and "processId" not in observation:
         return None
+    if check is None:
+        def check(operation, *args):
+            return operation(*args)
 
     def index(source, path):
         rows = [_object(row, path) for row in _list(source, path)]
@@ -504,47 +512,53 @@ def _inspect_process_references(report, claim, observation, resource_ids):
         if process is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Report Process {process_id} is absent.")
         path = f"/report/processes/{process_indices[process_id]}"
-        environment_id = _id(process.get("environmentId"), path + "/environmentId")
-        environment = environments.get(environment_id)
-        if environment is None:
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Process environment {environment_id} is absent.",
-                           pointer=path[7:] + "/environmentId")
-        software = index(environment.get("software"), "/report/environments/software")
-        streams = index(environment.get("randomStreams", []), "/report/environments/randomStreams")
-        software_id, = _references([process.get("softwareId")], software, path + "/softwareId")
-        stream_ids = _references(process.get("randomStreamIds", []), streams, path + "/randomStreamIds")
-        bindings = {}
-        for field in ("inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"):
-            values = process.get(field) if field in ("inputResourceIds", "outputResourceIds") else process.get(field, [])
-            for key in _references(values, resource_ids, path + "/" + field):
-                bindings[key] = None
-        if "parameterResourceId" in process:
-            parameter, = _references([process["parameterResourceId"]], resource_ids, path + "/parameterResourceId")
-            bindings[parameter] = None
-        implementation = software[software_id]
-        for row in (environment, implementation):
-            for key in _references(row.get("configurationResourceIds", []), resource_ids,
-                                   "/report/environments/configurationResourceIds"):
-                bindings[key] = None
-        if "artifactResourceId" in implementation:
-            artifact, = _references([implementation["artifactResourceId"]], resource_ids,
-                                    "/report/environments/software/artifactResourceId")
-            bindings[artifact] = None
-        for stream_id in stream_ids:
-            stream = streams[stream_id]
-            for field in ("seedResourceId", "initialStateResourceId"):
-                if field in stream:
-                    key, = _references([stream[field]], resource_ids, "/report/environments/randomStreams/" + field)
-                    bindings[key] = None
-        dependencies = _references(process.get("dependsOnProcessIds", []), processes, path + "/dependsOnProcessIds")
-        for dependency in dependencies:
+        dependencies = check(_references, process.get("dependsOnProcessIds", []), processes, path + "/dependsOnProcessIds")
+        for dependency in dependencies or ():
             if dependency not in pending:
                 pending[dependency] = None
                 queue.append(dependency)
-        graph[process_id] = {"dependencies": list(dependencies)}
-        checked.append({"processId": process_id, "environmentId": environment_id, "softwareId": software_id,
-                        "streamIds": stream_ids, "dependencies": dependencies, "resourceIds": tuple(bindings)})
-    _inspect_resource_dependencies(graph, "SDK.INVALID_STRUCTURE", "Process")
+        graph[process_id] = {"dependencies": list(dependencies or ())}
+
+        def inspect_row():
+            environment_id = _id(process.get("environmentId"), path + "/environmentId")
+            environment = environments.get(environment_id)
+            if environment is None:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Process environment {environment_id} is absent.",
+                               pointer=path[7:] + "/environmentId")
+            software = index(environment.get("software"), "/report/environments/software")
+            streams = index(environment.get("randomStreams", []), "/report/environments/randomStreams")
+            software_id, = _references([process.get("softwareId")], software, path + "/softwareId")
+            stream_ids = _references(process.get("randomStreamIds", []), streams, path + "/randomStreamIds")
+            bindings = {}
+            for field in ("inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"):
+                values = process.get(field) if field in ("inputResourceIds", "outputResourceIds") else process.get(field, [])
+                for key in _references(values, resource_ids, path + "/" + field):
+                    bindings[key] = None
+            if "parameterResourceId" in process:
+                parameter, = _references([process["parameterResourceId"]], resource_ids, path + "/parameterResourceId")
+                bindings[parameter] = None
+            implementation = software[software_id]
+            for row in (environment, implementation):
+                for key in _references(row.get("configurationResourceIds", []), resource_ids,
+                                       "/report/environments/configurationResourceIds"):
+                    bindings[key] = None
+            if "artifactResourceId" in implementation:
+                artifact, = _references([implementation["artifactResourceId"]], resource_ids,
+                                        "/report/environments/software/artifactResourceId")
+                bindings[artifact] = None
+            for stream_id in stream_ids:
+                stream = streams[stream_id]
+                for field in ("seedResourceId", "initialStateResourceId"):
+                    if field in stream:
+                        key, = _references([stream[field]], resource_ids, "/report/environments/randomStreams/" + field)
+                        bindings[key] = None
+            return {"processId": process_id, "environmentId": environment_id, "softwareId": software_id,
+                    "streamIds": stream_ids, "dependencies": dependencies, "resourceIds": tuple(bindings)}
+
+        row = check(inspect_row)
+        if row is not None and dependencies is not None:
+            checked.append(row)
+    check(_inspect_resource_dependencies, graph, "SDK.INVALID_STRUCTURE", "Process")
     return tuple(checked)
 
 

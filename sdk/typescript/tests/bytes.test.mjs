@@ -1036,6 +1036,13 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   record.claimId = "missing-claim";
   assert.throws(() => validateReproducibilityGraph(encode(executed), 65536),
     error => errorCode("SDK.UNRESOLVED_RESOURCE")(error) && error.pointer === "/observations/0/claimId");
+  subject.dependencies = ["missing-resource"];
+  stage.softwareId = "missing-software";
+  comparison.dependsOnProcessIds = ["missing-process"];
+  const failures = validateReproducibilityGraph(encode(executed), 65536, 8);
+  assert.deepEqual(failures.findings.map(item => item.pointer), ["/resources/0/dependencies",
+    "/processes/0/softwareId", "/processes/1/dependsOnProcessIds", "/observations/0/claimId"]);
+  assert.deepEqual(failures.provenance, []);
 });
 
 test("fixed 0.7 checkpoint matches the shared byte vector and rejects corrupt records", async () => {

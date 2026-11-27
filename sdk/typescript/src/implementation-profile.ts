@@ -414,13 +414,19 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   };
   const resources = registry("resources");
   const resourceIds = new Set(resources.keys());
-  check(() => inspectResourceDependencies(resources, "SDK.INVALID_STRUCTURE"));
+  const resourceGraph = new Map<string, Row>();
+  for (const [i, [key, row]] of [...resources].entries()) {
+    const dependencies = check(() => references(row.dependencies === undefined ? [] : row.dependencies,
+      resourceIds, `/report/resources/${i}/dependencies`));
+    resourceGraph.set(key, { dependencies: dependencies ?? [] });
+  }
+  check(() => inspectResourceDependencies(resourceGraph, "SDK.INVALID_STRUCTURE"));
   const environments = registry("environments");
   for (const [i, environment] of [...environments.values()].entries()) {
     check(() => environmentArtifactIds(environment, resourceIds, `/report/environments/${i}`));
   }
   const processes = registry("processes");
-  const provenance = check(() => inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds));
+  const provenance = check(() => inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds, check));
   const claims = registry("claims");
   const observations = registry("observations");
   const processIds = new Set(processes.keys());
@@ -454,7 +460,8 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
     claimCount: claims.size, observationCount: observations.size, findings: Object.freeze(findings), truncated });
 }
 
-function inspectProcessReferences(report: Row, claim: Row, observation: Row, resourceIds: ReadonlySet<string>) {
+function inspectProcessReferences(report: Row, claim: Row, observation: Row, resourceIds: ReadonlySet<string>,
+  check: <T>(operation: () => T) => T | undefined = operation => operation()) {
   if (claim.processIds === undefined && observation.processId === undefined) return undefined;
   const index = (source: unknown, path: string) => {
     const rows = list(source, path).map(row => object(row, path));
@@ -473,47 +480,50 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
     const path = `/report/processes/${processIndices.get(processId)}`;
     const process = processes.get(processId);
     if (!process) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Report Process ${processId} is absent.`);
-    const environmentId = id(process.environmentId, `${path}/environmentId`);
-    const environment = environments.get(environmentId);
-    if (!environment) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Process environment ${environmentId} is absent.`,
-      `${path.slice(7)}/environmentId`);
-    const software = index(environment.software, "/report/environments/software");
-    const streams = index(optional(environment.randomStreams), "/report/environments/randomStreams");
-    const softwareId = references([process.softwareId], new Set(software.keys()), `${path}/softwareId`)[0];
-    const streamIds = references(optional(process.randomStreamIds), new Set(streams.keys()), `${path}/randomStreamIds`);
-    const bindings = new Set<string>();
-    for (const field of ["inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"]) {
-      const required = field === "inputResourceIds" || field === "outputResourceIds";
-      for (const key of references(!required && process[field] === undefined ? [] : process[field], resourceIds, `${path}/${field}`)) {
-        bindings.add(key);
-      }
-    }
-    if (process.parameterResourceId !== undefined) {
-      bindings.add(references([process.parameterResourceId], resourceIds, `${path}/parameterResourceId`)[0]);
-    }
-    const implementation = software.get(softwareId)!;
-    for (const row of [environment, implementation]) {
-      for (const key of references(optional(row.configurationResourceIds), resourceIds, "/report/environments/configurationResourceIds")) {
-        bindings.add(key);
-      }
-    }
-    if (implementation.artifactResourceId !== undefined) {
-      bindings.add(references([implementation.artifactResourceId], resourceIds, "/report/environments/software/artifactResourceId")[0]);
-    }
-    for (const streamId of streamIds) {
-      const stream = streams.get(streamId)!;
-      for (const field of ["seedResourceId", "initialStateResourceId"]) {
-        if (stream[field] !== undefined) {
-          bindings.add(references([stream[field]], resourceIds, `/report/environments/randomStreams/${field}`)[0]);
+    const dependencies = check(() => references(optional(process.dependsOnProcessIds), registered, `${path}/dependsOnProcessIds`));
+    for (const dependency of dependencies ?? []) processIds.add(dependency);
+    graph.set(processId, { dependencies: dependencies ?? [] });
+    const row = check(() => {
+      const environmentId = id(process.environmentId, `${path}/environmentId`);
+      const environment = environments.get(environmentId);
+      if (!environment) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Process environment ${environmentId} is absent.`,
+        `${path.slice(7)}/environmentId`);
+      const software = index(environment.software, "/report/environments/software");
+      const streams = index(optional(environment.randomStreams), "/report/environments/randomStreams");
+      const softwareId = references([process.softwareId], new Set(software.keys()), `${path}/softwareId`)[0];
+      const streamIds = references(optional(process.randomStreamIds), new Set(streams.keys()), `${path}/randomStreamIds`);
+      const bindings = new Set<string>();
+      for (const field of ["inputResourceIds", "outputResourceIds", "stateBeforeResourceIds", "stateAfterResourceIds"]) {
+        const required = field === "inputResourceIds" || field === "outputResourceIds";
+        for (const key of references(!required && process[field] === undefined ? [] : process[field], resourceIds, `${path}/${field}`)) {
+          bindings.add(key);
         }
       }
-    }
-    const dependencies = references(optional(process.dependsOnProcessIds), registered, `${path}/dependsOnProcessIds`);
-    for (const dependency of dependencies) processIds.add(dependency);
-    graph.set(processId, { dependencies });
-    checked.push(Object.freeze({ processId, environmentId, softwareId, streamIds, dependencies, resourceIds: Object.freeze([...bindings]) }));
+      if (process.parameterResourceId !== undefined) {
+        bindings.add(references([process.parameterResourceId], resourceIds, `${path}/parameterResourceId`)[0]);
+      }
+      const implementation = software.get(softwareId)!;
+      for (const row of [environment, implementation]) {
+        for (const key of references(optional(row.configurationResourceIds), resourceIds, "/report/environments/configurationResourceIds")) {
+          bindings.add(key);
+        }
+      }
+      if (implementation.artifactResourceId !== undefined) {
+        bindings.add(references([implementation.artifactResourceId], resourceIds, "/report/environments/software/artifactResourceId")[0]);
+      }
+      for (const streamId of streamIds) {
+        const stream = streams.get(streamId)!;
+        for (const field of ["seedResourceId", "initialStateResourceId"]) {
+          if (stream[field] !== undefined) {
+            bindings.add(references([stream[field]], resourceIds, `/report/environments/randomStreams/${field}`)[0]);
+          }
+        }
+      }
+      return Object.freeze({ processId, environmentId, softwareId, streamIds, dependencies, resourceIds: Object.freeze([...bindings]) });
+    });
+    if (row && dependencies) checked.push(row);
   }
-  inspectResourceDependencies(graph, "SDK.INVALID_STRUCTURE", "Process");
+  check(() => inspectResourceDependencies(graph, "SDK.INVALID_STRUCTURE", "Process"));
   return Object.freeze(checked);
 }
 

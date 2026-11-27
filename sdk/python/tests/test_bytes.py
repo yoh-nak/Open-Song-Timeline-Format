@@ -1592,6 +1592,14 @@ class ByteContractTests(unittest.TestCase):
             validate_reproducibility_graph(json.dumps(executed).encode(), 65536)
         self.assertEqual(missing_claim.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         self.assertEqual(missing_claim.exception.pointer, "/observations/0/claimId")
+        subject["dependencies"] = ["missing-resource"]
+        stage["softwareId"] = "missing-software"
+        comparison["dependsOnProcessIds"] = ["missing-process"]
+        failures = validate_reproducibility_graph(json.dumps(executed).encode(), 65536, 8)
+        self.assertEqual(tuple(item["pointer"] for item in failures["findings"]),
+                         ("/resources/0/dependencies", "/processes/0/softwareId",
+                          "/processes/1/dependsOnProcessIds", "/observations/0/claimId"))
+        self.assertEqual(failures["provenance"], ())
 
     def test_baseline_session_checkpoint_shared_vector_and_corruption(self):
         directory = Path(__file__).resolve().parents[2] / "fixtures"
