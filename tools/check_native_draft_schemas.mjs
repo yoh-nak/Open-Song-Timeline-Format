@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, authorDraftSessionSnapshot, ByteSequence, inspectNativeOstfpDraft,
-  inspectOstfpMigrationSource, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, planNativeOstfpMigration,
+  inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
+  migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline,
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
@@ -406,6 +407,75 @@ const sessionScore = JSON.parse(Buffer.from(score.copyBytes()));
 sessionScore.performancePlans[0].visits.unshift({ id: "next", ordinal: 1, sourceRange: { start: 0, duration: 960 }, parts: [] });
 const scoreWithNext = wrap(sessionScore);
 const baselineSessionScore = wrap({ ...sessionScore, version: "5.4.0" }).copyBytes();
+const generationParent = await inspectOstfp(await readFile(new URL(
+  "../reference/ostf-5.4.0/examples/10-generative-portable-project.ostfp", import.meta.url)), limits);
+const submitTemplate = await readRepositoryJson("reference/ostf-5.4.0/examples/11-generation-submit.json");
+const generationJson = path => JSON.parse(Buffer.from(generationParent.readMember(path).copyBytes()).toString("utf8"));
+for (const [ordinal, expected] of [[1, "resolved"], [2, "unresolved"]]) {
+  const root = structuredClone(sessionScore);
+  root.version = "5.4.0";
+  root.performancePlans[0].visits[0].ordinal = ordinal;
+  const contextScore = wrap(root);
+  const scorePin = await contextScore.identify();
+  const snapshot = writeStoredOstfp("score.json", mime, wrap({ ...bareManifest, packageVersion: "1.4.0",
+    score: { ...bareManifest.score, version: "5.4.0", sha256: scorePin.sha256 } }), contextScore, [], limits);
+  const snapshotPin = await snapshot.identify();
+  const generation = generationJson("generation.json");
+  const submit = structuredClone(submitTemplate);
+  const request = submit.payload.request;
+  request.operation = "insert";
+  request.scope.target = { contextId: request.baseContextId, ranges: [
+    { domain: "performance-ticks", startTick: 0, durationTicks: 0, performancePlanId: "plan", visitId: "start" },
+  ] };
+  const frozenRequest = wrap(request);
+  const requestPin = await frozenRequest.identify();
+  const context = generation.contexts.find(row => row.id === request.baseContextId);
+  context.scoreSha256 = scorePin.sha256;
+  delete context.productionSha256;
+  Object.assign(generation.resources.find(row => row.id === context.projectResourceId), snapshotPin);
+  Object.assign(generation.resources.find(row => row.id === "request-original-bytes"), requestPin);
+  generation.requests[generation.requests.findIndex(row => row.id === request.id)] = request;
+  const replacements = new Map([
+    ["generation.json", wrap(generation)], ["contexts/base.ostfp", snapshot], ["resources/request.json", frozenRequest],
+  ]);
+  const manifest = generationJson("manifest.json");
+  const trailingMembers = [];
+  for (const row of [...manifest.documents, ...manifest.assets]) {
+    const member = replacements.get(row.path) ?? generationParent.readMember(row.path);
+    const pin = await member.identify();
+    row.sha256 = pin.sha256;
+    if ("sizeBytes" in row) row.sizeBytes = pin.byteLength;
+    trailingMembers.push([row.path, member]);
+  }
+  const archive = writeStoredOstfp(generationParent.scorePath, mime, wrap(manifest),
+    generationParent.readMember(generationParent.scorePath), trailingMembers, limits);
+  Object.assign(submit.payload.requestProject, await archive.identify());
+  submit.payload.requestSha256 = requestPin.sha256;
+  submit.payload.requestByteLength = requestPin.byteLength;
+  submit.payload.requestBytesBase64 = Buffer.from(frozenRequest.copyBytes()).toString("base64");
+  const message = wrap(submit).copyBytes();
+  const inspected = await inspectGenerationSubmitBinding(message, 100000, 100000, archive.copyBytes(), limits, "resources/request.json");
+  if (inspected.scopeAnchors.length !== 1 || inspected.scopeAnchors[0].status !== expected) {
+    throw new Error(`TypeScript Submit did not return the expected anchor status: ${expected}`);
+  }
+  if (python) {
+    const result = spawnSync(python, ["-c", `
+import base64
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_generation_submit_binding
+message = base64.b64decode(sys.argv[2])
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+result = inspect_generation_submit_binding(message, 100000, 100000, sys.stdin.buffer.read(), limits, "resources/request.json")
+if len(result.scope_anchors) != 1 or result.scope_anchors[0].status != sys.argv[3]:
+    raise RuntimeError("Python Submit returned an unexpected anchor status")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected],
+    { input: archive.copyBytes(), encoding: "utf8" });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`Python Submit anchor check failed: ${result.stderr}`);
+  }
+  console.log(`PASS Generation Exchange anchor with Visit ordinal ${ordinal}: ${expected}`);
+}
 const migratedSessionScore = await migrateCoreToNativeDraft(baselineSessionScore, limits.maxExpandedBytes);
 const projectedSessionScore = await projectDraftCoreToBaseline(migratedSessionScore.output.copyBytes(), limits.maxExpandedBytes);
 if (!Buffer.from(migratedSessionScore.output.copyBytes()).equals(scoreWithNext.copyBytes()) ||

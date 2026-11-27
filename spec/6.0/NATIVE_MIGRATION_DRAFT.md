@@ -72,6 +72,8 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 試作Coreへの移行と5.4への投影は、Visitの配列順と各 `ordinal` を保持する。例えば配列内の序数が `[1, 0]` でも、移行は配列を書き換えない。Generation ExchangeのPerformance Tick範囲を解決する場合、序数が連続しないPlanの範囲は未解決とする。
 
+Generation Exchange 1.1のSubmit検査では、挿入アンカーが最初のVisitを指していても、後続Visitを含めたPlan全体の序数を検査する。例えば2 Visitの序数が `[1, 0]` なら最初のVisitの起点を解決できるが、`[2, 0]` では同じ起点を `unresolved` と報告する。
+
 固定5.4.0のCore `#/$defs/performanceVisit` と `COMPLETE_MANUAL.md` の順序規則を継承する。試作セッション準備と固定0.7イベントの位置検査では、Visitの `ordinal` が0から連続し、重複しないことを確認してから、その順序でPerformance Tickを計算する。例えば配列が `[ordinal: 1, ordinal: 0]` の順でも、最初に再生されるのは `ordinal: 0` のVisitである。欠落、重複、範囲外は `SDK.INVALID_STRUCTURE` を返す。Scoreの原本は保持する。
 
 ## 素材の完全性と束縛

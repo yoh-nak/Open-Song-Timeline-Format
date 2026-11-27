@@ -321,6 +321,7 @@
     "draftResourceBindingScope": "Both SDKs resolved different bytes for the same resource ID in Core and Expression. Ajv accepted the wrong-role declaration shape and both SDKs rejected it as SDK.INVALID_MANIFEST.",
     "sessionVisitOrdinal": "Both SDKs now order prepared session and baseline event positions by contiguous Visit ordinals. Reordered inputs and missing, duplicate and out-of-range ordinals passed focused verification.",
     "visitOrdinalMigration": "Both SDKs restored exact baseline Core bytes after migration and projection with out-of-order Visit ordinals. Generation Exchange now checks ordinal bounds. TypeScript build, 45 TypeScript and 36 Python tests passed.",
-    "nextAction": "Exercise Generation Exchange public range resolution with missing ordinal positions in both SDKs."
+    "generationSubmitVisitAnchor": "Shared public Submit inspection resolved the first Visit anchor for ordinals [1,0] and reported unresolved for [2,0] in both SDKs.",
+    "nextAction": "Rebuild offline SDK distributions and verify the installed CLI paths after the Visit ordinal fixes."
   }
 }
