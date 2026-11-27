@@ -14,7 +14,7 @@ import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaselin
 import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
-  inspectPackagedObservationAvailability, validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
+  inspectPackagedObservationAvailability, recomputePackagedObservation, validateReproducibilityGraph, verifyImplementationObservationBindings } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -859,6 +859,13 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const direct = await inspectPackagedObservationAvailability(encode(profile), 16384, claim.id, 0,
     scopedProject, reportDescriptor.path, 65536, { includeDependencies: false });
   assert.deepEqual(direct.resources, availability.resources.slice(0, 2));
+  const packagedArgs = [encode(profile), 16384, claim.id, 0, scopedProject, reportDescriptor.path, 65536, 65536];
+  await assert.rejects(recomputePackagedObservation(...packagedArgs, 65536), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  await assert.rejects(recomputePackagedObservation(...packagedArgs, 25, undefined, { includeDependencies: false }),
+    errorCode("SDK.RESOURCE_LIMIT"));
+  const packagedComparison = await recomputePackagedObservation(...packagedArgs, 65536, undefined, { includeDependencies: false });
+  assert.equal(packagedComparison.computedStatus, "unmet");
+  assert.deepEqual(packagedComparison.bindings.map(row => row.resourceId), ["reference-a", "reference-b"]);
   claim.evidence[0] = await reference(executedBytes, "observation", "expected-retention");
   assert.equal(bindings.observedStatus, "met");
   assert.deepEqual(bindings.bindings.map(row => row.resourceId), ["reference-a", "reference-b"]);
@@ -965,6 +972,25 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const peak = await comparePcm();
   assert.equal(peak.computedValue, pcm.expectedMaximum);
   assert.equal(peak.computedStatus, "met");
+  const pcmManifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  const pcmReport = ByteSequence.capture(encode(executed), 65536);
+  pcmManifest.documents.find(row => row.path === reportDescriptor.path).sha256 = (await pcmReport.identify()).sha256;
+  const pcmMembers = new Map([[reportDescriptor.path, pcmReport]]);
+  for (const [id, bytes] of audio) {
+    const binding = pcmManifest.bindings.find(row => row.resourceKind === "reproducibilityResource" && row.resourceId === id);
+    const asset = pcmManifest.assets.find(row => row.id === binding.assetId);
+    const member = ByteSequence.capture(bytes, 65536);
+    Object.assign(asset, { sha256: (await member.identify()).sha256, sizeBytes: member.byteLength, mediaType: "audio/wav" });
+    pcmMembers.set(asset.path, member);
+  }
+  const pcmZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(pcmManifest), graphLimits.maxExpandedBytes), project.score.original,
+    [...pcmManifest.documents, ...pcmManifest.assets].map(({ path }) => [path, pcmMembers.get(path) ?? project.readMember(path)]),
+    graphLimits);
+  const pcmProject = await inspectOstfp(pcmZip.copyBytes(), graphLimits);
+  const pcmArgs = [encode(profile), 16384, claim.id, 0, pcmProject, reportDescriptor.path, 65536, 65536, 65536];
+  await assert.rejects(recomputePackagedObservation(...pcmArgs), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.equal((await recomputePackagedObservation(...pcmArgs, 2)).computedValue, pcm.expectedMaximum);
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };
   const rms = await comparePcm();

@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import inspect_packaged_observation_availability, validate_reproducibility_graph
+from ostf_sdk import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1369,6 +1369,15 @@ class ByteContractTests(unittest.TestCase):
         ))
         direct = inspect_packaged_observation_availability(*args, include_dependencies=False)
         self.assertEqual(direct["resources"], availability["resources"][:2])
+        with self.assertRaises(SdkError) as missing_packaged:
+            recompute_packaged_observation(*args, 65536, 65536)
+        self.assertEqual(missing_packaged.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        with self.assertRaises(SdkError) as bounded_packaged:
+            recompute_packaged_observation(*args, 65536, 25, include_dependencies=False)
+        self.assertEqual(bounded_packaged.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        packaged_comparison = recompute_packaged_observation(*args, 65536, 65536, include_dependencies=False)
+        self.assertEqual(packaged_comparison["computedStatus"], "unmet")
+        self.assertEqual([row["resourceId"] for row in packaged_comparison["bindings"]], ["reference-a", "reference-b"])
         claim["evidence"][0] = reference(executed_bytes, "observation", "expected-retention")
         self.assertEqual(bindings["observedStatus"], "met")
         self.assertEqual([row["resourceId"] for row in bindings["bindings"]], ["reference-a", "reference-b"])

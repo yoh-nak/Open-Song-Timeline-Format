@@ -291,8 +291,9 @@ export async function inspectPackagedObservationAvailability(source: Uint8Array,
   if (project.opaqueDocumentPaths.includes(memberPath)) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native Reproducibility companion.");
   }
-  const { ids, result } = await selectObservationResources(source, maxProfileBytes, claimId, evidenceIndex,
-    project.readMember(memberPath).copyBytes(), maxReportBytes, evidence.includeDependencies ?? true,
+  const member = project.readMember(memberPath);
+  const { ids, result, criterionKind } = await selectObservationResources(source, maxProfileBytes, claimId, evidenceIndex,
+    member.copyRange(0, member.byteLength, maxReportBytes), maxReportBytes, evidence.includeDependencies ?? true,
     evidence.includeProcessResources ?? false, evidence.includeObservationEnvironmentResources ?? false);
   const resources = [...ids].map(resourceId => {
     try {
@@ -303,7 +304,7 @@ export async function inspectPackagedObservationAvailability(source: Uint8Array,
       return Object.freeze({ resourceId, status: "unbound" as const });
     }
   });
-  return Object.freeze({ ...result, scope: "packaged-observation-availability" as const, memberPath,
+  return Object.freeze({ ...result, scope: "packaged-observation-availability" as const, memberPath, criterionKind,
     resources: Object.freeze(resources) });
 }
 
@@ -394,7 +395,7 @@ async function selectObservationResources(source: Uint8Array, maxProfileBytes: n
     ...(externalCriterion && { externalCriterion }), ...(reportedMethodMeasurement && { reportedMethodMeasurement }),
     ...(directResourceIds && { directResourceIds }), ...(provenance && { provenance }),
     ...(processResourceIds && { processResourceIds }), ...(observationEnvironmentResourceIds && { observationEnvironmentResourceIds }) };
-  return { ids, byId, result };
+  return { ids, byId, result, criterionKind: criterion.kind };
 }
 
 function environmentArtifactIds(environment: Row, registered: ReadonlySet<string>, path = "/report/environments") {
@@ -671,6 +672,37 @@ export interface ObservationEvidenceOptions {
   readonly includeDependencies?: boolean;
   readonly includeProcessResources?: boolean;
   readonly includeObservationEnvironmentResources?: boolean;
+}
+
+/** Recompute a native comparison using only verified package member bindings. */
+export async function recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimId: string,
+  evidenceIndex: number, project: OstfpInspection, memberPath: string, maxReportBytes: number,
+  maxResourceBytes: number, maxTotalResourceBytes: number, maxComparedFrames?: number,
+  evidence: ObservationEvidenceOptions = {},
+) {
+  if ([maxResourceBytes, maxTotalResourceBytes].some(limit => !Number.isSafeInteger(limit) || limit < 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const options = { ...evidence, includeDependencies: evidence.includeDependencies ?? true };
+  const selected = await inspectPackagedObservationAvailability(source, maxProfileBytes, claimId, evidenceIndex,
+    project, memberPath, maxReportBytes, options);
+  const equality = selected.criterionKind === "bytes-equal" || selected.criterionKind === "json-value-equal";
+  const pcm = selected.criterionKind === "pcm-max-absolute-error" || selected.criterionKind === "pcm-root-mean-square-error";
+  if (!equality && !pcm) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native equality or PCM comparison.");
+  if (pcm && (maxComparedFrames === undefined || !Number.isSafeInteger(maxComparedFrames) || maxComparedFrames < 1)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.");
+  }
+  const resources = new Map<string, Uint8Array>();
+  let remaining = maxTotalResourceBytes;
+  for (const { resourceId } of selected.resources) {
+    const bytes = project.resolveResource(memberPath, "reproducibilityResource", resourceId);
+    resources.set(resourceId, bytes.copyRange(0, bytes.byteLength, Math.min(maxResourceBytes, remaining)));
+    remaining -= bytes.byteLength;
+  }
+  const args = [source, maxProfileBytes, claimId, evidenceIndex, selected.report.copyBytes(), maxReportBytes,
+    resources, maxResourceBytes, maxTotalResourceBytes] as const;
+  return equality ? recomputeImplementationObservationEquality(...args, options)
+    : recomputeImplementationObservationPcm(...args, maxComparedFrames!, options);
 }
 
 export async function recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: number,

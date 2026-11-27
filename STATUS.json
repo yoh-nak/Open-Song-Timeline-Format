@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design package-backed verification and recomputation using scoped observation evidence availability."
+    "nextAction": "Define explicit caller-supplied fallback evidence contracts for unbound packaged observations."
   }
 }

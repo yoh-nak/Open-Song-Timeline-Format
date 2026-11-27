@@ -275,7 +275,7 @@ def verify_implementation_observation_bindings(
            for value in (max_resource_bytes, max_total_resource_bytes)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
 
-    ids, by_id, result = _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index,
+    ids, by_id, result, _ = _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index,
         report_source, max_report_bytes, include_dependencies, include_process_resources,
         include_observation_environment_resources)
     remaining = max_total_resource_bytes
@@ -308,8 +308,9 @@ def inspect_packaged_observation_availability(
     """Inspect the selected observation's Manifest resource bindings."""
     if member_path in project.opaque_document_paths:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native Reproducibility companion.")
-    ids, _, result = _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index,
-        project.read_member(member_path).copy_bytes(), max_report_bytes, include_dependencies,
+    member = project.read_member(member_path)
+    ids, _, result, criterion_kind = _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index,
+        member.copy_range(0, member.byte_length, max_report_bytes), max_report_bytes, include_dependencies,
         include_process_resources, include_observation_environment_resources)
     resources = []
     for resource_id in ids:
@@ -321,8 +322,44 @@ def inspect_packaged_observation_availability(
                 raise
             status = "unbound"
         resources.append({"resourceId": resource_id, "status": status})
-    return {**result, "scope": "packaged-observation-availability", "memberPath": member_path,
+    return {**result, "scope": "packaged-observation-availability", "memberPath": member_path, "criterionKind": criterion_kind,
             "resources": tuple(resources)}
+
+
+def recompute_packaged_observation(
+    source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
+    project: OstfpInspection, member_path: str, max_report_bytes: int, max_resource_bytes: int,
+    max_total_resource_bytes: int, max_compared_frames: int | None = None, *,
+    include_dependencies: bool = True, include_process_resources: bool = False,
+    include_observation_environment_resources: bool = False,
+) -> dict[str, object]:
+    """Recompute a native comparison using only verified package member bindings."""
+    if any(type(limit) is not int or not 0 <= limit <= MAX_SAFE_INTEGER
+           for limit in (max_resource_bytes, max_total_resource_bytes)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+    options = dict(include_dependencies=include_dependencies, include_process_resources=include_process_resources,
+                   include_observation_environment_resources=include_observation_environment_resources)
+    selected = inspect_packaged_observation_availability(source, max_profile_bytes, claim_id, evidence_index,
+                                                         project, member_path, max_report_bytes, **options)
+    kind = selected["criterionKind"]
+    equality = kind in ("bytes-equal", "json-value-equal")
+    pcm = kind in ("pcm-max-absolute-error", "pcm-root-mean-square-error")
+    if not equality and not pcm:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native equality or PCM comparison.")
+    if pcm and (type(max_compared_frames) is not int or not 1 <= max_compared_frames <= MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive compared frame limit.")
+    resources = {}
+    remaining = max_total_resource_bytes
+    for row in selected["resources"]:
+        resource_id = row["resourceId"]
+        artifact = project.resolve_resource(member_path, "reproducibilityResource", resource_id)
+        resources[resource_id] = artifact.copy_range(0, artifact.byte_length, min(max_resource_bytes, remaining))
+        remaining -= artifact.byte_length
+    args = (source, max_profile_bytes, claim_id, evidence_index, selected["report"].copy_bytes(), max_report_bytes,
+            resources, max_resource_bytes, max_total_resource_bytes)
+    if equality:
+        return recompute_implementation_observation_equality(*args, **options)
+    return recompute_implementation_observation_pcm(*args, max_compared_frames, **options)
 
 
 def _select_observation_resources(source, max_profile_bytes, claim_id, evidence_index, report_source, max_report_bytes,
@@ -425,7 +462,7 @@ def _select_observation_resources(source, max_profile_bytes, claim_id, evidence_
             **({"processResourceIds": process_resource_ids} if include_process_resources else {}),
             **({"observationEnvironmentResourceIds": observation_environment_ids}
                if include_observation_environment_resources else {})}
-    return ids, by_id, result
+    return ids, by_id, result, criterion.get("kind")
 
 
 def _environment_artifact_ids(environment, registered, path="/report/environments"):
