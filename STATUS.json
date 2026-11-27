@@ -338,6 +338,7 @@
     "draftDecimalVersionBoundary": "Both public draft decimal APIs accept OSTF 5.4.0 and 6.0.0-draft.1 and reject unsupported format and version discriminators. D6-104 records remaining adoption conditions.",
     "d6ManifestHistoryEvidence": "D6-103 maps Manifest inheritance, active ownership, history and projection to existing evidence. Shared tests accept a Core history member and reject its use as a project source or a case-folded active path collision.",
     "draftHistoryRestoreProjectionBounds": "Both SDKs restored exact fixed example 03 bytes, projected the edited current title with omitted history IDs, and independently enforced archive, expanded-byte and member-count bounds on restoration.",
-    "nextAction": "Verify nested archive format and version checks occur only on explicit history-opening operations."
+    "draftHistoryNestedFormatChecks": "Both SDKs preserved correctly pinned history on outer read and projection, and rejected invalid ZIP bytes, discrepant embedded versions and unsupported declared versions on explicit restoration.",
+    "nextAction": "Map historical Generation and Reproducibility reissue conditions to available fixed examples for D6-103."
   }
 }

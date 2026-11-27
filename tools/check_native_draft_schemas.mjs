@@ -338,6 +338,58 @@ for history_limits in (replace(limits, max_archive_bytes=len(original) - 1),
   if (result.status !== 0) throw new Error(`Python history restore/projection check failed: ${result.stderr}`);
 }
 console.log(`PASS independent history bounds, exact restoration and current-state projection (${python ? "TypeScript and Python" : "TypeScript"})`);
+const sourceHistory = candidate.history.find(row => row.id === candidate.migration.sourceHistoryId);
+for (const [label, replacement, declaredVersion, expected] of [
+  ["non-ZIP history payload", wrap({ format: "OSTF" }), "1.4.0", "SDK.INVALID_PACKAGE_HEADER"],
+  ["nested ZIP disagrees with history version", bare, "1.4.0", "SDK.INVALID_MANIFEST"],
+  ["history is declared as an unsupported version", inspection.readMember(sourceHistory.path), "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT"],
+]) {
+  const replacementIdentity = await replacement.identify();
+  const historyManifest = { ...candidate,
+    history: candidate.history.map(row => row === sourceHistory
+      ? { ...row, formatVersion: declaredVersion, ...replacementIdentity } : row) };
+  const input = writeStoredOstfp(inspection.scorePath, mime, wrap(historyManifest), inspection.readMember(inspection.scorePath),
+    inspection.memberPaths.filter(path => !["mimetype", "manifest.json", inspection.scorePath].includes(path))
+      .map(path => [path, path === sourceHistory.path ? replacement : inspection.readMember(path)]), limits).copyBytes();
+  const opened = await inspectNativeOstfpDraft(input, limits);
+  if (!Buffer.from(opened.readMember(sourceHistory.path).copyBytes()).equals(replacement.copyBytes()) ||
+      !(await projectDraftOstfpToBaseline(input, limits)).omittedHistoryIds.includes(sourceHistory.id)) {
+    throw new Error(`TypeScript lost opaque history: ${label}`);
+  }
+  try {
+    await restoreDraftMigrationSource(input, limits, limits);
+    throw new Error(`TypeScript unexpectedly restored history: ${label}`);
+  } catch (error) {
+    if (error.diagnostic?.code !== expected) throw error;
+  }
+  if (python) {
+    const result = spawnSync(python, ["-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft, project_draft_ostfp_to_baseline, restore_draft_migration_source
+history_id, path, expected = sys.argv[2:]
+source = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+opened = inspect_native_ostfp_draft(source, limits)
+entry = next(row for row in opened.history.entries if row.id == history_id)
+member = opened.read_member(path).identify()
+if (member.sha256 != entry.sha256 or member.byte_length != entry.byte_length or
+        history_id not in project_draft_ostfp_to_baseline(source, limits).omitted_history_ids):
+    raise RuntimeError("Python lost opaque history")
+try:
+    restore_draft_migration_source(source, limits, limits)
+except SdkError as error:
+    if error.diagnostic.code != expected:
+        raise
+else:
+    raise RuntimeError("Python unexpectedly restored history")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), sourceHistory.id, sourceHistory.path, expected],
+    { input, encoding: "utf8" });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`Python history opening check failed: ${result.stderr}`);
+  }
+  console.log(`PASS ${label} (${python ? "TypeScript and Python" : "TypeScript"})`);
+}
 const historyPath = "history/source.ostf";
 const historyBytes = wrap({ ...core, version: "5.4.0" });
 const historyEntry = { id: "source", kind: "core", path: historyPath, formatVersion: "5.4.0",
