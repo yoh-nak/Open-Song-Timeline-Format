@@ -12,7 +12,8 @@ const setBounds = new Map([["sampleRatesHz", 768000], ["audioChannels", 256]]);
 type Limits = Readonly<Record<string, number | readonly number[]>>;
 
 function invalid(path: string): never {
-  throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Implementation Profile declaration at ${path}.`);
+  throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Implementation Profile declaration at ${path}.`,
+    path.startsWith("/report/") ? path.slice(7) : undefined);
 }
 
 function object(value: unknown, path: string): Row {
@@ -49,7 +50,10 @@ function unique(values: string[], path: string) {
 
 function references(value: unknown, targets: ReadonlySet<string>, path: string, minimum = 0) {
   const ids = unique(list(value, path, minimum).map(item => id(item, path)), path);
-  if (ids.some(item => !targets.has(item))) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Unresolved Implementation Profile reference at ${path}.`);
+  if (ids.some(item => !targets.has(item))) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Unresolved Implementation Profile reference at ${path}.`,
+      path.startsWith("/report/") ? path.slice(7) : undefined);
+  }
   return ids;
 }
 
@@ -357,8 +361,7 @@ export async function verifyImplementationObservationBindings(source: Uint8Array
     ...(processResourceIds && { processResourceIds }), ...(observationEnvironmentResourceIds && { observationEnvironmentResourceIds }) });
 }
 
-function environmentArtifactIds(environment: Row, registered: ReadonlySet<string>) {
-  const path = "/report/environments";
+function environmentArtifactIds(environment: Row, registered: ReadonlySet<string>, path = "/report/environments") {
   const optional = (value: unknown) => value === undefined ? [] : value;
   const ids = new Set(references(optional(environment.configurationResourceIds), registered, `${path}/configurationResourceIds`));
   for (const [field, artifactFields] of [["software", ["artifactResourceId"]],
@@ -367,12 +370,13 @@ function environmentArtifactIds(environment: Row, registered: ReadonlySet<string
     const rows = list(field === "software" ? environment[field] : optional(environment[field]), rowPath, field === "software" ? 1 : 0)
       .map(row => object(row, rowPath));
     unique(rows.map(row => id(row.id, rowPath)), rowPath);
-    for (const row of rows) {
+    for (const [i, row] of rows.entries()) {
+      const pointer = `${rowPath}/${i}`;
       if (field === "software") {
-        for (const key of references(optional(row.configurationResourceIds), registered, `${rowPath}/configurationResourceIds`)) ids.add(key);
+        for (const key of references(optional(row.configurationResourceIds), registered, `${pointer}/configurationResourceIds`)) ids.add(key);
       }
       for (const field of artifactFields) {
-        if (row[field] !== undefined) ids.add(references([row[field]], registered, `${rowPath}/${field}`)[0]);
+        if (row[field] !== undefined) ids.add(references([row[field]], registered, `${pointer}/${field}`)[0]);
       }
     }
   }
@@ -396,7 +400,9 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   const resourceIds = new Set(resources.keys());
   inspectResourceDependencies(resources, "SDK.INVALID_STRUCTURE");
   const environments = registry("environments");
-  for (const environment of environments.values()) environmentArtifactIds(environment, resourceIds);
+  for (const [i, environment] of [...environments.values()].entries()) {
+    environmentArtifactIds(environment, resourceIds, `/report/environments/${i}`);
+  }
   const processes = registry("processes");
   const provenance = inspectProcessReferences(report, { processIds: [...processes.keys()] }, {}, resourceIds);
   const claims = registry("claims");
@@ -404,26 +410,28 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   const processIds = new Set(processes.keys());
   const claimIds = new Set(claims.keys());
   const environmentIds = new Set(environments.keys());
-  for (const claim of claims.values()) {
-    references([object(claim.subject, "/report/claims/subject").resourceId], resourceIds, "/report/claims/subject/resourceId");
+  for (const [i, claim] of [...claims.values()].entries()) {
+    const path = `/report/claims/${i}`;
+    references([object(claim.subject, `${path}/subject`).resourceId], resourceIds, `${path}/subject/resourceId`);
     if (claim.reference !== undefined) {
-      references([object(claim.reference, "/report/claims/reference").resourceId], resourceIds, "/report/claims/reference/resourceId");
+      references([object(claim.reference, `${path}/reference`).resourceId], resourceIds, `${path}/reference/resourceId`);
     }
-    references(claim.requiredResourceIds, resourceIds, "/report/claims/requiredResourceIds");
-    const criterion = object(claim.criterion, "/report/claims/criterion");
+    references(claim.requiredResourceIds, resourceIds, `${path}/requiredResourceIds`);
+    const criterion = object(claim.criterion, `${path}/criterion`);
     if (criterion.kind === "identified-method") {
-      references([criterion.methodResourceId], resourceIds, "/report/claims/criterion/methodResourceId");
+      references([criterion.methodResourceId], resourceIds, `${path}/criterion/methodResourceId`);
     } else if (criterion.kind === "human-protocol") {
-      references([criterion.protocolResourceId], resourceIds, "/report/claims/criterion/protocolResourceId");
+      references([criterion.protocolResourceId], resourceIds, `${path}/criterion/protocolResourceId`);
     }
-    if (claim.processIds !== undefined) references(claim.processIds, processIds, "/report/claims/processIds");
+    if (claim.processIds !== undefined) references(claim.processIds, processIds, `${path}/processIds`);
   }
-  for (const observation of observations.values()) {
-    references([observation.claimId], claimIds, "/report/observations/claimId");
-    if (observation.processId !== undefined) references([observation.processId], processIds, "/report/observations/processId");
-    if (observation.environmentId !== undefined) references([observation.environmentId], environmentIds, "/report/observations/environmentId");
+  for (const [i, observation] of [...observations.values()].entries()) {
+    const path = `/report/observations/${i}`;
+    references([observation.claimId], claimIds, `${path}/claimId`);
+    if (observation.processId !== undefined) references([observation.processId], processIds, `${path}/processId`);
+    if (observation.environmentId !== undefined) references([observation.environmentId], environmentIds, `${path}/environmentId`);
     if (observation.evidenceResourceIds !== undefined) {
-      references(observation.evidenceResourceIds, resourceIds, "/report/observations/evidenceResourceIds", 1);
+      references(observation.evidenceResourceIds, resourceIds, `${path}/evidenceResourceIds`, 1);
     }
   }
   return Object.freeze({ original, provenance, resourceCount: resources.size, environmentCount: environments.size,
@@ -440,17 +448,19 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
   const processes = index(optional(report.processes), "/report/processes");
   const environments = index(optional(report.environments), "/report/environments");
   const registered = new Set(processes.keys());
+  const processIndices = new Map([...processes.keys()].map((key, i) => [key, i]));
   const processIds = new Set(references(optional(claim.processIds), registered, "/report/claims/processIds"));
   if (observation.processId !== undefined) processIds.add(id(observation.processId, "/report/observations/processId"));
   const graph = new Map<string, Row>();
   const checked = [];
   for (const processId of processIds) {
-    const path = "/report/processes";
+    const path = `/report/processes/${processIndices.get(processId)}`;
     const process = processes.get(processId);
     if (!process) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Report Process ${processId} is absent.`);
     const environmentId = id(process.environmentId, `${path}/environmentId`);
     const environment = environments.get(environmentId);
-    if (!environment) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Process environment ${environmentId} is absent.`);
+    if (!environment) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Process environment ${environmentId} is absent.`,
+      `${path.slice(7)}/environmentId`);
     const software = index(environment.software, "/report/environments/software");
     const streams = index(optional(environment.randomStreams), "/report/environments/randomStreams");
     const softwareId = references([process.softwareId], new Set(software.keys()), `${path}/softwareId`)[0];

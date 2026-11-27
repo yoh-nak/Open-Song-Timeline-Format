@@ -704,8 +704,23 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const brokenResult = await validateOstfp(brokenZip, graphLimits);
   assert.equal(brokenResult.stage, "reproducibility-graph");
   assert.deepEqual(brokenResult.diagnostics,
-    [{ memberPath: reportDescriptor.path, pointer: "", keyword: "SDK.UNRESOLVED_RESOURCE" }]);
+    [{ memberPath: reportDescriptor.path, pointer: "/observations/0/claimId", keyword: "SDK.UNRESOLVED_RESOURCE" }]);
   assert.deepEqual(brokenResult.original.copyBytes(), brokenZip);
+  const graphDirectory = await mkdtemp(join(tmpdir(), "ostf-reproducibility-"));
+  const graphInput = join(graphDirectory, "broken.ostfp");
+  try {
+    await writeFile(graphInput, brokenZip);
+    const sourceRunner = process.features.typescript === "transform";
+    const validator = sourceRunner
+      ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--validator"]
+      : [fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url))];
+    const cli = spawnSync(process.execPath, [...validator, graphInput], { encoding: "utf8" });
+    assert.equal(cli.status, 1, cli.stderr);
+    assert.deepEqual(JSON.parse(cli.stdout).diagnostics, brokenResult.diagnostics);
+  } finally {
+    await unlink(graphInput);
+    await rmdir(graphDirectory);
+  }
   const reference = async (bytes, recordType, recordId) => ({
     document: { ...await identifyBytes(bytes, 65536), mediaType: "application/json" }, recordType, recordId,
   });
@@ -1013,7 +1028,8 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.throws(() => validateReproducibilityGraph(encode(executed), 65536), errorCode("SDK.INVALID_STRUCTURE"));
   delete stage.dependsOnProcessIds;
   record.claimId = "missing-claim";
-  assert.throws(() => validateReproducibilityGraph(encode(executed), 65536), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  assert.throws(() => validateReproducibilityGraph(encode(executed), 65536),
+    error => errorCode("SDK.UNRESOLVED_RESOURCE")(error) && error.pointer === "/observations/0/claimId");
 });
 
 test("fixed 0.7 checkpoint matches the shared byte vector and rejects corrupt records", async () => {

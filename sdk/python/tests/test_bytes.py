@@ -1219,6 +1219,7 @@ class ByteContractTests(unittest.TestCase):
         rejected = validate_ostfp(broken_zip, limits)
         self.assertEqual(rejected.stage, "reproducibility-graph")
         self.assertEqual(rejected.diagnostics[0].member_path, descriptor["path"])
+        self.assertEqual(rejected.diagnostics[0].pointer, "/observations/0/claimId")
         self.assertEqual(rejected.error.code, "SDK.UNRESOLVED_RESOURCE")
         self.assertEqual(rejected.original.copy_bytes(), broken_zip)
 
@@ -1584,6 +1585,7 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as missing_claim:
             validate_reproducibility_graph(json.dumps(executed).encode(), 65536)
         self.assertEqual(missing_claim.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        self.assertEqual(missing_claim.exception.pointer, "/observations/0/claimId")
 
     def test_baseline_session_checkpoint_shared_vector_and_corruption(self):
         directory = Path(__file__).resolve().parents[2] / "fixtures"

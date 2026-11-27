@@ -2698,7 +2698,7 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
         validateReproducibilityGraph(project.readMember(memberPath).copyBytes(), limits.maxExpandedBytes);
       } catch (error) {
         if (!(error instanceof SdkError) || error.diagnostic.code === "SDK.INVALID_ARGUMENT") throw error;
-        const diagnostics = Object.freeze([Object.freeze({ memberPath, pointer: "", keyword: error.diagnostic.code })]);
+        const diagnostics = Object.freeze([Object.freeze({ memberPath, pointer: error.pointer ?? "", keyword: error.diagnostic.code })]);
         return Object.freeze({ stage, original, manifest, project, diagnostics, error: error.diagnostic });
       }
     }

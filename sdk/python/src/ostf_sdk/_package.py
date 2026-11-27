@@ -3019,7 +3019,7 @@ def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValid
             except SdkError as error:
                 if error.diagnostic.code == "SDK.INVALID_ARGUMENT":
                     raise
-                diagnostics = (OstfpCoreResourceStructureDiagnostic("", error.diagnostic.code, member_path),)
+                diagnostics = (OstfpCoreResourceStructureDiagnostic(error.pointer or "", error.diagnostic.code, member_path),)
                 return OstfpValidationReport(stage, original, manifest, project, diagnostics, error.diagnostic)
         stage = "take-groups"
         diagnostics = tuple(OstfpCoreResourceStructureDiagnostic(item.pointer, item.code, project.score_path)

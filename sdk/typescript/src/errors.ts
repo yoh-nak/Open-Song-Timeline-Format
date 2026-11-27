@@ -24,7 +24,7 @@ export interface Diagnostic {
 export class SdkError extends Error {
   readonly diagnostic: Readonly<Diagnostic>;
 
-  constructor(code: DiagnosticCode, message: string) {
+  constructor(code: DiagnosticCode, message: string, readonly pointer?: string) {
     super(message);
     this.name = "SdkError";
     this.diagnostic = Object.freeze({ code, message });

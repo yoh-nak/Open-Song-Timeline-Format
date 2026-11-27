@@ -16,7 +16,7 @@
 
 **Status: development policy and draft conformance plan · No executed conformance claim**
 
-固定5.4.0のOSTFP Validatorは、資源行の構造検査を通過したReproducibility報告書に局所参照の検査を適用する。グラフ検査の失敗は `reproducibility-graph` 段階で報告書メンバーに関連付ける。入力アーカイブはそのまま保持する。
+固定5.4.0のOSTFP Validatorは、資源行の構造検査を通過したReproducibility報告書に局所参照の検査を適用する。グラフ検査の失敗は `reproducibility-graph` 段階で報告書メンバーに関連付ける。位置を特定できる参照エラーにはそのメンバーを起点とするJSON Pointerを付け、グラフ全体の診断は空のポインターを使う。入力アーカイブはそのまま保持する。
 
 固定Reproducibility 1.0.0の報告書全体を検査する場合、観測の選択を必要としない。各台帳のID、資源とProcessの非循環性、宣言された環境と素材、ClaimとObservationの局所参照を検査する。この範囲は元の報告を保持し、素材のバイト照合と観測値の再計算は個別の操作で扱う。
 

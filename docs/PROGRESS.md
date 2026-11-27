@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Reproducibility参照エラーの位置とCLI照合
+
+固定5.4.0の報告書構造に沿い、両SDKでClaim、Observation、Processおよび環境素材の参照診断に報告書メンバーを起点としたJSON Pointerを追加した。循環のように単一フィールドに帰属しない診断はメンバー全体を指す。続いてTypeScriptのCLIを実際に起動し、固定例09の派生パッケージについてSDKと同じ `/observations/0/claimId` を返すことを確認した。Python実行と正式TypeScriptビルドは未実施。次は複数の独立した参照エラーを上限付きで集約する。
+
 ## 2026-11-28 — OSTFP ValidatorへのReproducibility参照検査の統合
 
 固定5.4.0の `docs/REPRODUCIBILITY.md` 第3〜5・7〜8節に対応する報告書の参照検査を、両SDKのOSTFP Validatorに統合した。ZIP、Manifest、メンバー、資源構造の検査後に `reproducibility-graph` を実行する。失敗した報告書のメンバー名、ルートポインター、診断コードと詳細を返し、アーカイブと読み込み済みのプロジェクトを保持する。

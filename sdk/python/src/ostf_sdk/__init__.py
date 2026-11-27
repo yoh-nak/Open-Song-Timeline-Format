@@ -59,9 +59,10 @@ class Diagnostic:
 
 
 class SdkError(ValueError):
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, *, pointer: str | None = None) -> None:
         super().__init__(message)
         self.diagnostic = Diagnostic(code=code, message=message)
+        self.pointer = pointer
 
 
 @dataclass(frozen=True, slots=True)
