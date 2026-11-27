@@ -822,18 +822,11 @@ export class PcmComparisonUnavailableError extends SdkError {
   }
 }
 
-/** Recheck the report and the resources explicitly listed in a version 1 local audit. */
-export async function verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Array, maxReportBytes: number,
-  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
-) {
-  if ([maxResourceBytes, maxTotalResourceBytes].some(limit => !Number.isSafeInteger(limit) || limit < 0)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
-  }
+async function inspectPcmAuditDeclarations(audit: unknown, report: ByteSequence) {
   const record = object(audit, "/audit");
   if (record.kind !== "ostf-sdk-pcm-comparison-audit" || record.version !== 1 || record.comparison !== "unavailable") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a version 1 PCM comparison audit.");
   }
-  const report = ByteSequence.capture(reportSource, maxReportBytes);
   const reportIdentity = await report.identify();
   const pin = object(record.reportIdentity, "/audit/reportIdentity");
   if (pin.sha256 !== reportIdentity.sha256 || pin.byteLength !== reportIdentity.byteLength) {
@@ -857,27 +850,77 @@ export async function verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Ar
   const listed = list(record.verifiedResources, "/audit/verifiedResources", 1)
     .map(row => object(row, "/audit/verifiedResources"));
   unique(listed.map(row => id(row.resourceId, "/audit/verifiedResources")), "/audit/verifiedResources");
-  let remaining = maxTotalResourceBytes;
-  const verifiedResources = [];
-  for (const row of listed) {
+  const entries = listed.map(row => {
     const resourceId = row.resourceId as string;
     const declared = registry.get(resourceId);
+    if (!declared) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Audit resource ${resourceId} is unavailable.`);
+    const identity = object(row.identity, "/audit/verifiedResources/identity");
+    if (typeof identity.sha256 !== "string" || !/^[0-9a-f]{64}$(?![\s\S])/u.test(identity.sha256) ||
+        typeof identity.byteLength !== "number" || !Number.isSafeInteger(identity.byteLength) || identity.byteLength < 0) {
+      invalid("/audit/verifiedResources/identity");
+    }
+    if (identity.sha256 !== declared.sha256 || identity.byteLength !== declared.byteLength) {
+      throw new SdkError("SDK.STALE_ARTIFACT", `Audit resource ${resourceId} identity does not match.`);
+    }
+    return { resourceId, identity };
+  });
+  return { record, reportIdentity, observationId, claimId, entries };
+}
+
+/** Recheck the report and the resources explicitly listed in a version 1 local audit. */
+export async function verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Array, maxReportBytes: number,
+  suppliedResources: ReadonlyMap<string, Uint8Array>, maxResourceBytes: number, maxTotalResourceBytes: number,
+) {
+  if ([maxResourceBytes, maxTotalResourceBytes].some(limit => !Number.isSafeInteger(limit) || limit < 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.");
+  }
+  const { reportIdentity, observationId, claimId, entries } =
+    await inspectPcmAuditDeclarations(audit, ByteSequence.capture(reportSource, maxReportBytes));
+  let remaining = maxTotalResourceBytes;
+  const verifiedResources = [];
+  for (const { resourceId, identity: expected } of entries) {
     const supplied = suppliedResources.get(resourceId);
-    if (!declared || supplied === undefined) {
+    if (supplied === undefined) {
       throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Audit resource ${resourceId} is unavailable.`);
     }
-    const expected = object(row.identity, "/audit/verifiedResources/identity");
     const bytes = ByteSequence.capture(supplied, Math.min(remaining, maxResourceBytes));
     remaining -= bytes.byteLength;
     const identity = await bytes.identify();
-    if (identity.sha256 !== expected.sha256 || identity.sha256 !== declared.sha256 ||
-        identity.byteLength !== expected.byteLength || identity.byteLength !== declared.byteLength) {
+    if (identity.sha256 !== expected.sha256 || identity.byteLength !== expected.byteLength) {
       throw new SdkError("SDK.STALE_ARTIFACT", `Audit resource ${resourceId} identity does not match.`);
     }
     verifiedResources.push(Object.freeze({ resourceId, identity }));
   }
   return Object.freeze({ scope: "pcm-audit-listed-identities" as const, reportIdentity, observationId, claimId,
     verifiedResources: Object.freeze(verifiedResources) });
+}
+
+/** Recheck the saved package/external classification of the listed resources. */
+export async function verifyPackagedPcmAuditOrigins(audit: unknown, project: OstfpInspection, memberPath: string, maxReportBytes: number) {
+  if (project.opaqueDocumentPaths.includes(memberPath)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native Reproducibility companion.");
+  }
+  const member = project.readMember(memberPath);
+  const report = ByteSequence.capture(member.copyRange(0, member.byteLength, maxReportBytes), maxReportBytes);
+  const { record, reportIdentity, observationId, claimId, entries } = await inspectPcmAuditDeclarations(audit, report);
+  const path = "/audit/externallySuppliedResourceIds";
+  const auditedIds = new Set(entries.map(row => row.resourceId));
+  const external = new Set(references(record.externallySuppliedResourceIds, auditedIds, path));
+  const resources = entries.map(({ resourceId }) => {
+    let bound = true;
+    try {
+      project.resolveResource(memberPath, "reproducibilityResource", resourceId);
+    } catch (error) {
+      if (!(error instanceof SdkError) || error.diagnostic.code !== "SDK.UNRESOLVED_RESOURCE") throw error;
+      bound = false;
+    }
+    if (bound === external.has(resourceId)) {
+      throw new SdkError("SDK.STALE_ARTIFACT", `Audit resource ${resourceId} origin differs from its Manifest binding.`);
+    }
+    return Object.freeze({ resourceId, status: bound ? "bound" as const : "unbound" as const });
+  });
+  return Object.freeze({ scope: "pcm-audit-package-origins" as const, memberPath, reportIdentity, observationId, claimId,
+    resources: Object.freeze(resources) });
 }
 
 /** Recheck all evidence required by the caller's selected observation scope. */

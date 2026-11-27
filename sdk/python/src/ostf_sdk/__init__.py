@@ -15,6 +15,7 @@ __all__ = [
     "PcmComparisonUnavailableError",
     "verify_pcm_audit_record",
     "verify_pcm_audit_scope",
+    "verify_packaged_pcm_audit_origins",
     "validate_reproducibility_graph",
     "verify_implementation_observation_bindings",
     "recompute_implementation_observation_equality",
@@ -186,7 +187,7 @@ from ._native_session import BaselinePreparedSession, author_baseline_prepared_s
 from ._native_session import inspect_baseline_session_state_event, project_draft_session_lifecycle_to_baseline, verify_baseline_session_state_history
 from ._baseline_session_storage import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ._implementation_profile import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence, recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ._implementation_profile import PCM_WAVE_S16LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm, verify_pcm_audit_record, verify_pcm_audit_scope
+from ._implementation_profile import PCM_WAVE_S16LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
 from ._implementation_profile import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
 from ._native_time_map import DraftTimeMapEvaluation, evaluate_draft_core_time_map, evaluate_draft_ostfp_time_map
 from ._native_generation import DraftGenerationRequestVerification, author_draft_generation_request, verify_draft_generation_request

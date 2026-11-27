@@ -872,19 +872,11 @@ class PcmComparisonUnavailableError(SdkError):
         }
 
 
-def verify_pcm_audit_record(
-    audit: object, report_source: bytes | bytearray, max_report_bytes: int,
-    supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int,
-) -> dict[str, object]:
-    """Recheck the report and the resources explicitly listed in a version 1 local audit."""
-    if any(type(limit) is not int or not 0 <= limit <= MAX_SAFE_INTEGER
-           for limit in (max_resource_bytes, max_total_resource_bytes)):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+def _inspect_pcm_audit_declarations(audit, report):
     record = _object(audit, "/audit")
     if (record.get("kind") != "ostf-sdk-pcm-comparison-audit" or type(record.get("version")) not in (int, float)
             or record["version"] != 1 or record.get("comparison") != "unavailable"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a version 1 PCM comparison audit.")
-    report = ByteSequence.capture(report_source, max_report_bytes)
     report_identity = report.identify()
     pin = _object(record.get("reportIdentity"), "/audit/reportIdentity")
     if pin.get("sha256") != report_identity.sha256 or pin.get("byteLength") != report_identity.byte_length:
@@ -904,22 +896,72 @@ def verify_pcm_audit_record(
     path = "/audit/verifiedResources"
     listed = [_object(row, path) for row in _list(record.get("verifiedResources"), path, 1)]
     keys = _unique((_id(row.get("resourceId"), path) for row in listed), path)
+    entries = []
+    for resource_id, row in zip(keys, listed):
+        declared = registry.get(resource_id)
+        if declared is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Audit resource {resource_id} is unavailable.")
+        identity = _object(row.get("identity"), path + "/identity")
+        digest, length = identity.get("sha256"), identity.get("byteLength")
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or type(length) not in (int, float) or not 0 <= length <= MAX_SAFE_INTEGER or int(length) != length):
+            _invalid(path + "/identity")
+        if digest != declared.get("sha256") or length != declared.get("byteLength"):
+            raise SdkError("SDK.STALE_ARTIFACT", f"Audit resource {resource_id} identity does not match.")
+        entries.append((resource_id, identity))
+    return record, report_identity, observation_id, claim_id, entries
+
+
+def verify_pcm_audit_record(
+    audit: object, report_source: bytes | bytearray, max_report_bytes: int,
+    supplied_resources: dict[str, bytes | bytearray], max_resource_bytes: int, max_total_resource_bytes: int,
+) -> dict[str, object]:
+    """Recheck the report and the resources explicitly listed in a version 1 local audit."""
+    if any(type(limit) is not int or not 0 <= limit <= MAX_SAFE_INTEGER
+           for limit in (max_resource_bytes, max_total_resource_bytes)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative resource byte limits.")
+    _, report_identity, observation_id, claim_id, entries = _inspect_pcm_audit_declarations(
+        audit, ByteSequence.capture(report_source, max_report_bytes))
     remaining = max_total_resource_bytes
     verified_resources = []
-    for resource_id, row in zip(keys, listed):
-        declared, supplied = registry.get(resource_id), supplied_resources.get(resource_id)
-        if declared is None or supplied is None:
+    for resource_id, expected in entries:
+        supplied = supplied_resources.get(resource_id)
+        if supplied is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Audit resource {resource_id} is unavailable.")
-        expected = _object(row.get("identity"), path + "/identity")
         original = ByteSequence.capture(supplied, min(remaining, max_resource_bytes))
         remaining -= original.byte_length
         identity = original.identify()
-        if (any(identity.sha256 != pin.get("sha256") or identity.byte_length != pin.get("byteLength")
-                for pin in (expected, declared))):
+        if identity.sha256 != expected["sha256"] or identity.byte_length != expected["byteLength"]:
             raise SdkError("SDK.STALE_ARTIFACT", f"Audit resource {resource_id} identity does not match.")
         verified_resources.append({"resourceId": resource_id, "identity": identity})
     return {"scope": "pcm-audit-listed-identities", "reportIdentity": report_identity, "observationId": observation_id,
             "claimId": claim_id, "verifiedResources": tuple(verified_resources)}
+
+
+def verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, member_path: str,
+                                      max_report_bytes: int) -> dict[str, object]:
+    """Recheck the saved package/external classification of the listed resources."""
+    if member_path in project.opaque_document_paths:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a native Reproducibility companion.")
+    member = project.read_member(member_path)
+    report = ByteSequence.capture(member.copy_range(0, member.byte_length, max_report_bytes), max_report_bytes)
+    record, report_identity, observation_id, claim_id, entries = _inspect_pcm_audit_declarations(audit, report)
+    targets = {resource_id for resource_id, _ in entries}
+    external = set(_references(record.get("externallySuppliedResourceIds"), targets, "/audit/externallySuppliedResourceIds"))
+    resources = []
+    for resource_id, _ in entries:
+        try:
+            project.resolve_resource(member_path, "reproducibilityResource", resource_id)
+            bound = True
+        except SdkError as error:
+            if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                raise
+            bound = False
+        if bound == (resource_id in external):
+            raise SdkError("SDK.STALE_ARTIFACT", f"Audit resource {resource_id} origin differs from its Manifest binding.")
+        resources.append({"resourceId": resource_id, "status": "bound" if bound else "unbound"})
+    return {"scope": "pcm-audit-package-origins", "memberPath": member_path, "reportIdentity": report_identity,
+            "observationId": observation_id, "claimId": claim_id, "resources": tuple(resources)}
 
 
 def verify_pcm_audit_scope(

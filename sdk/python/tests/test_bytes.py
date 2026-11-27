@@ -46,7 +46,7 @@ from ostf_sdk import inspect_baseline_session_state_event, project_draft_session
 from ostf_sdk import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ostf_sdk import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence
 from ostf_sdk import recompute_implementation_observation_equality, verify_implementation_observation_bindings
-from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_pcm_audit_record, verify_pcm_audit_scope
+from ostf_sdk import PcmComparisonUnavailableError, inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
 from ostf_sdk import PCM_WAVE_S16LE_DECODER, recompute_implementation_observation_pcm
 from ostf_sdk.convert_cli import main as convert_main
 
@@ -1569,13 +1569,17 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as bounded_offset:
             recompute_packaged_observation(*offset_args, budget - 1, 1, external_resources={external_id: offset_wave})
         self.assertEqual(bounded_offset.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        audit_project = None
+
         def recompute_variant(external_bytes, byte_limit=budget, **evidence):
+            nonlocal audit_project
             rejected_member = ByteSequence.capture(json.dumps(offset_report).encode(), 65536)
             pcm_descriptor["sha256"] = rejected_member.identify().sha256
             rejected_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
                 ByteSequence.capture(json.dumps(pcm_manifest).encode(), limits.max_expanded_bytes), project.score.original,
                 [(path, rejected_member if path == pcm_descriptor["path"] else data) for path, data in pcm_members], limits)
             rejected_project = inspect_ostfp(rejected_zip.copy_bytes(), limits)
+            audit_project = rejected_project
             claim["evidence"][0] = reference(rejected_member.copy_bytes(), "observation", "expected-retention")
             options = {"external_resources": {external_id: external_bytes}, **evidence}
             return recompute_packaged_observation(json.dumps(profile).encode(), 16384, claim["id"], 0, rejected_project,
@@ -1693,6 +1697,19 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(verified_scope["evidenceScope"], dict(includeDependencies=True, includeProcessResources=True,
                                                               includeObservationEnvironmentResources=True))
         self.assertEqual({row["resourceId"] for row in verified_scope["verifiedResources"]}, set(audit_inputs))
+        origins = verify_packaged_pcm_audit_origins(persisted, audit_project, pcm_descriptor["path"], 65536)
+        self.assertEqual(origins["scope"], "pcm-audit-package-origins")
+        self.assertEqual([row["resourceId"] for row in origins["resources"] if row["status"] == "bound"], [local_id])
+        self.assertEqual([row["resourceId"] for row in origins["resources"] if row["status"] == "unbound"],
+                         persisted["externallySuppliedResourceIds"])
+        for modified, package in (
+            ({**persisted, "externallySuppliedResourceIds": [local_id, *persisted["externallySuppliedResourceIds"]]}, audit_project),
+            ({**persisted, "externallySuppliedResourceIds": []}, audit_project),
+            (persisted, project),
+        ):
+            with self.assertRaises(SdkError) as rejected_origin:
+                verify_packaged_pcm_audit_origins(modified, package, pcm_descriptor["path"], 65536)
+            self.assertEqual(rejected_origin.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         for omitted_id in audit_fixture["payloads"]:
             incomplete = {**persisted, "verifiedResources": [row for row in persisted["verifiedResources"]
                                                              if row["resourceId"] != omitted_id]}

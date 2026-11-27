@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Specify rechecking recorded external resource IDs against the original OSTFP Manifest bindings."
+    "nextAction": "Design an optional whole-package identity pin for packaged PCM audit records."
   }
 }

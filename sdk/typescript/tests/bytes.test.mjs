@@ -15,7 +15,8 @@ import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, read
 import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
   inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
-  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPcmAuditRecord, verifyPcmAuditScope } from "../dist/index.js";
+  validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAuditOrigins,
+  verifyPcmAuditRecord, verifyPcmAuditScope } from "../dist/index.js";
 import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
 import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
 import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
@@ -1059,6 +1060,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(offsetResult.measurementConsistency.status, "match");
   await assert.rejects(recomputePackagedObservation(...offsetArgs, mixed.totalByteLength - 1, 1, offsetOptions),
     errorCode("SDK.RESOURCE_LIMIT"));
+  let auditProject;
   const recomputeVariant = async (bytes, evidence = {}, byteLimit = mixed.totalByteLength) => {
     const rejectedMember = ByteSequence.capture(encode(offsetReport), 65536);
     pcmManifest.documents.find(row => row.path === reportDescriptor.path).sha256 = (await rejectedMember.identify()).sha256;
@@ -1068,6 +1070,7 @@ test("Implementation Profile evidence preserves the exact report and distinguish
       [...pcmManifest.documents, ...pcmManifest.assets].map(({ path }) => [path, pcmMembers.get(path) ?? project.readMember(path)]),
       graphLimits);
     const rejected = await inspectOstfp(rejectedZip.copyBytes(), graphLimits);
+    auditProject = rejected;
     claim.evidence[0] = await reference(rejectedMember.copyBytes(), "observation", "expected-retention");
     return recomputePackagedObservation(encode(profile), 16384, claim.id, 0, rejected,
       reportDescriptor.path, 65536, 65536, byteLimit, 2,
@@ -1183,6 +1186,18 @@ test("Implementation Profile evidence preserves the exact report and distinguish
     includeDependencies: true, includeProcessResources: true, includeObservationEnvironmentResources: true,
   });
   assert.deepEqual(new Set(verifiedScope.verifiedResources.map(row => row.resourceId)), new Set(auditInputs.keys()));
+  const checkOrigins = audit => verifyPackagedPcmAuditOrigins(audit, auditProject, reportDescriptor.path, 65536);
+  const origins = await checkOrigins(persistedAudit);
+  assert.equal(origins.scope, "pcm-audit-package-origins");
+  assert.deepEqual(origins.resources.filter(row => row.status === "bound").map(row => row.resourceId), [mixed.localResourceId]);
+  assert.deepEqual(origins.resources.filter(row => row.status === "unbound").map(row => row.resourceId),
+    persistedAudit.externallySuppliedResourceIds);
+  await assert.rejects(checkOrigins({ ...persistedAudit,
+    externallySuppliedResourceIds: [mixed.localResourceId, ...persistedAudit.externallySuppliedResourceIds] }),
+  errorCode("SDK.STALE_ARTIFACT"));
+  await assert.rejects(checkOrigins({ ...persistedAudit, externallySuppliedResourceIds: [] }), errorCode("SDK.STALE_ARTIFACT"));
+  await assert.rejects(verifyPackagedPcmAuditOrigins(persistedAudit, project, reportDescriptor.path, 65536),
+    errorCode("SDK.STALE_ARTIFACT"));
   for (const omittedId of Object.keys(auditFixture.payloads)) {
     const incomplete = { ...persistedAudit, verifiedResources: persistedAudit.verifiedResources.filter(row => row.resourceId !== omittedId) };
     await assert.rejects(verifyPersisted(incomplete), errorCode("SDK.UNRESOLVED_RESOURCE"));
