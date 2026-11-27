@@ -243,6 +243,10 @@ EfficientCommitHost checkpoint and restore bundle the retained transactions, rec
 
 `saveEfficientCheckpoint` / `save_efficient_checkpoint` conditionally publish one joint checkpoint by namespace and previous storage revision. On uncertain acknowledgement they re-read once and accept only a new revision with the exact proposed bytes. Otherwise they report unknown without retrying. A concrete SQLite adapter is available as the optional Node subpath `./storage/sqlite` and as Python `SqliteEfficientCheckpointStorage`.
 
+### Optional OSTF Tools discovery draft
+
+`draftVst3ToolDiscoveryId` identifies the experimental discovery interface. TypeScript's `negotiateDraftTool(host, tool, target, features)` accepts decoded capability declarations and returns the highest shared revision with the usable operation IDs, or `null` when either intersection is empty. The adapter supplies the decoded declaration after interface discovery. The current reference has an in-memory adapter test. Native VST3 discovery, editing transactions and Python bindings require further implementation. [Tools draft](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
 ### Generation Exchange 1.1 project artifacts
 
 `inspectGenerationProjectArtifact(descriptor, source, limits)` / `inspect_generation_project_artifact(descriptor, source, limits)` validates a ProjectArtifact descriptor and checks the complete original OSTFP ZIP identity before bounded package inspection. The result exposes the archive identity and package inspection separately. The URI is inert. `verifyGenerationRequestMember(artifact, path, sha256, byteLength)` / `verify_generation_request_member(artifact, path, sha256, byte_length)` returns the preserved member after its independent exact-byte check. Shape errors use `SDK.INVALID_STRUCTURE`, mismatches use `SDK.STALE_ARTIFACT`. These APIs cover archive and selected member identity. Submit validation and candidate dependency closure are pending.

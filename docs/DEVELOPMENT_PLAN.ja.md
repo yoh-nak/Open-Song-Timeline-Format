@@ -107,6 +107,12 @@ Efficient Exchangeでは13操作、Generation Exchange 1.1では10操作が基�
 
 Studio統合の詳細は [`STUDIO_INTEGRATION.ja.md`](STUDIO_INTEGRATION.ja.md) を参照してください。
 
+### M6：任意のOSTF Tools相互運用
+
+1. [OSTF Tools試作仕様](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) で能力交渉、編集と演奏の経路、互換性を定義し、Studio非依存の参照コードを検証する。
+2. VST3の試作IIDに対応するABIとC++ヘッダーを具体化し、最小ホストと同一のテスト用VST3で発見を検証する。
+3. Scale EditorとVelocity Shaperの提案を編集トランザクションへ接続し、確定・Undo・競合・プロジェクト分離を検証する。Production Sessionで表現できるチェーンの範囲を照合する。
+
 ## 4. 言語の優先順位
 
 初期作業はTypeScript/JavaScriptとPythonを対象にします。1つの言語で機能を実装したら、もう一方に同じ観測可能な意味を移し、共通ケースを利用できるようにします。全言語の内部構造を統一するための大規模抽象化を先に作る必要はありません。

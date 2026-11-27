@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTF Toolsの任意契約をM6へ追加
+
+Studio側の `docs/OSTF_TOOLS.ja.md` を照合し、`spec/6.0/OSTF_TOOLS_DRAFT.ja.md` に能力交渉、VST3共通IIDの試作、選択編集と演奏処理、ホストの確定・Undo、Production Sessionの保存方針を記載した。固定5.4.0のSDK契約にある提案と確定の境界を使用する。TypeScript参照実装に試作IIDと能力選択を追加し、Studio非依存のモックホストでIID照会、版・操作・対象・必須機能の選択、未対応クラスの除外を検証した。TypeScriptのビルドと対象テスト1件が通過した。
+
+次は編集トランザクションを共通契約に接続し、VST3のC++ ABIヘッダー、実バイナリの最小ホスト試験、Pythonでの対応範囲を段階的に整備する。ネイティブVST3での発見・確定・Undoは未実装、未検証。D6-103のGeneration・Reproducibility再発行の証拠整理は継続項目として残す。
+
 ## 2026-11-28 — 履歴ZIPを明示的に開く際の形式・版検査
 
 例03からの移行結果に、識別子が実バイトと一致する非ZIP、宣言版と内部版が異なるZIP、復元対象外の版として宣言したZIPをそれぞれ格納した。両SDKは外側のパッケージを読み込み、アクティブ状態の5.4投影で省略した履歴IDを報告した。明示的な原本復元ではそれぞれ `SDK.INVALID_PACKAGE_HEADER`、`SDK.INVALID_MANIFEST`、`SDK.UNSUPPORTED_FORMAT` を返した。

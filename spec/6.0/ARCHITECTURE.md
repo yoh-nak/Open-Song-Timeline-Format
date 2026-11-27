@@ -93,6 +93,8 @@ A TypeScript/Python package may expose only the operations it implements. Do not
 
 ## 8. Proposed source layout
 
+The optional [OSTF Tools draft](OSTF_TOOLS_DRAFT.ja.md) uses the capability negotiation and change transaction boundaries above. Its first binding is VST3 component discovery. Host adoption and file conformance can advance independently.
+
 Use `spec/6.0/` for authored decisions and new text, `registry/` for development metadata, `sdk/` for language implementations, and `reference/ostf-5.4.0/` only for generated read-only baseline extraction. Keep tests/examples tied to their declared source version. Do not edit generated baseline files to fix an SDK failure.
 
 Independent package versions allow later SDK extraction into a separate repository. Nothing in this architecture requires a new remote repository, a separate account, a specific IDE or a Studio rewrite.
