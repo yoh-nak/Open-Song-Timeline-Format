@@ -143,6 +143,30 @@ function arrayItemToken(decoded: string, open: RegExpExecArray, index: number): 
   throw new SdkError("SDK.INVALID_STRUCTURE", "Missing array member for scoped edit.");
 }
 
+/** Recover a selected numeric token as an exact, bounded integer ratio. */
+export function scopedDecimalRatio(source: Uint8Array, path: readonly (string | number)[]): readonly [bigint, bigint] {
+  parseJson(source);
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const scanner = new RegExp(tokenPattern);
+  scanner.lastIndex = decoded.search(/[^ \t\r\n]/u);
+  let token = scanner.exec(decoded)!;
+  for (const part of path) {
+    if (typeof part === "number" && token[0] === "[") token = arrayItemToken(decoded, token, part);
+    else if (typeof part === "string" && token[0] === "{") token = objectFieldToken(decoded, token.index, part);
+    else throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid path to a JSON number.");
+  }
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/u.exec(token[0]);
+  if (!match) throw new SdkError("SDK.INVALID_STRUCTURE", "Selected JSON value must be a number.");
+  const fraction = match[3] ?? "";
+  const digits = match[2]! + fraction;
+  const scale = Number(match[4] ?? "0") - fraction.length;
+  if (!Number.isSafeInteger(scale) || Math.abs(scale) > 768) {
+    throw new SdkError("SDK.NUMBER_RANGE", "Selected decimal exceeds the exact arithmetic bounds.");
+  }
+  const coefficient = BigInt(match[1]! + digits);
+  return scale >= 0 ? [coefficient * 10n ** BigInt(scale), 1n] : [coefficient, 10n ** BigInt(-scale)];
+}
+
 export function omitValidatedRootArrayItems(
   source: Uint8Array, field: string, omittedIndices: ReadonlySet<number>, maxByteLength: number,
 ): ByteSequence {

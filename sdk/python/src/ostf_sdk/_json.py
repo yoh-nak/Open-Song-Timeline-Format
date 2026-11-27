@@ -33,6 +33,33 @@ def _round_trip_number(token: str) -> float:
     return value
 
 
+def _scoped_decimal_ratio(source: bytes, path: tuple[str | int, ...]) -> tuple[int, int]:
+    """Recover a selected numeric token as an exact, bounded integer ratio."""
+    parse_json(source)
+    decoded = source.decode("utf-8")
+    token = _TOKEN.match(decoded, len(decoded) - len(decoded.lstrip(" \t\r\n")))
+    for part in path:
+        if type(part) is int and token[0] == "[":
+            token = next((item for index, item in enumerate(_array_value_tokens(decoded, token)) if index == part), None)
+            if token is None:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Missing array member for scoped edit.")
+        elif isinstance(part, str) and token[0] == "{":
+            token = _object_field_token(decoded, token.start(), part)
+        else:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid path to a JSON number.")
+    match = re.fullmatch(r"(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?", token[0], re.ASCII)
+    if match is None:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Selected JSON value must be a number.")
+    sign, whole, fraction, exponent = match.groups()
+    fraction = fraction or ""
+    digits = whole + fraction
+    scale = int(exponent or "0") - len(fraction)
+    if abs(scale) > 768:
+        raise SdkError("SDK.NUMBER_RANGE", "Selected decimal exceeds the exact arithmetic bounds.")
+    coefficient = int(sign + digits)
+    return (coefficient * 10**scale, 1) if scale >= 0 else (coefficient, 10**-scale)
+
+
 def _object_field_token(decoded: str, start: int, key: str) -> re.Match[str]:
     depth = 0
     for match in _TOKEN.finditer(decoded, start):

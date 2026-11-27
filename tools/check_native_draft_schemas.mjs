@@ -11,6 +11,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline,
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
+import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
 
 const [directory, validatorModule, python] = process.argv.slice(2);
 if (!directory || !validatorModule) {
@@ -21,6 +22,47 @@ const { default: Ajv2020 } = await import(pathToFileURL(resolve(validatorModule)
 const validator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
 const base = pathToFileURL(resolve(directory) + sep);
 const uri = name => new URL(name, base).href;
+const decimalInput = Buffer.from(' {"tempoChanges":[{"bpm":0.3000},{"bpm":1.875e2}],"limit":9.60e-1,"name":"0.96"}');
+const decimalCases = [
+  [["tempoChanges", 0, "bpm"], ["3000", "10000"]],
+  [["tempoChanges", 1, "bpm"], ["1875", "10"]],
+  [["limit"], ["960", "1000"]],
+  [["name"], "SDK.INVALID_STRUCTURE"],
+  [["tempoChanges", 2, "bpm"], "SDK.INVALID_STRUCTURE"],
+];
+const boundedDecimalInput = Buffer.from('{"bpm":0e-769}');
+function checkDecimal(input, path, expected) {
+  try {
+    const ratio = scopedDecimalRatio(input, path).map(String);
+    if (!isDeepStrictEqual(ratio, expected)) throw new Error(`Unexpected decimal ratio at ${JSON.stringify(path)}`);
+  } catch (error) {
+    if (typeof expected !== "string" || error.diagnostic?.code !== expected) throw error;
+  }
+}
+for (const [path, expected] of decimalCases) checkDecimal(decimalInput, path, expected);
+checkDecimal(boundedDecimalInput, ["bpm"], "SDK.NUMBER_RANGE");
+if (python) {
+  const result = spawnSync(python, ["-c", `
+import json
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import SdkError
+from ostf_sdk._json import _scoped_decimal_ratio
+for source, path, expected in json.load(sys.stdin):
+    try:
+        actual = list(map(str, _scoped_decimal_ratio(source.encode(), tuple(path))))
+    except SdkError as error:
+        actual = error.diagnostic.code
+    if actual != expected:
+        raise RuntimeError(f"Unexpected scoped decimal {path}: {actual}")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
+    input: JSON.stringify([...decimalCases.map(([path, expected]) => [decimalInput.toString(), path, expected]),
+      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]]), encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python decimal checks failed: ${result.stderr}`);
+}
+console.log(`PASS scoped exact decimal tokens (${python ? "TypeScript and Python" : "TypeScript"})`);
 
 async function readRepositoryJson(path) {
   return JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));

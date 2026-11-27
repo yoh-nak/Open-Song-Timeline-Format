@@ -329,6 +329,7 @@
     "generationMissingSegmentTempo": "Both SDKs precheck tempo at every selected source segment start. Shared Offer cases confirmed order-independent unconfirmed results and accepted the first known tempo boundary.",
     "generationFractionalTempoBoundary": "Both SDKs matched on five public Offer checks around exact rational durations and adjacent binary64 limits.",
     "generationDecimalThresholdCompatibility": "Six Offer comparisons against a decimal rational oracle identified two changed boundary results. Existing fixed Generation Exchange 1.1 API comparisons remain unchanged.",
-    "nextAction": "Design scoped retrieval of original JSON numeric tokens and bounded decimal arithmetic diagnostics for a versioned draft comparison."
+    "scopedDecimalTokenRatio": "Both SDKs implemented and checked scoped exact ratios for original JSON number tokens with structural and scale diagnostics. Public Offer comparison remains unchanged.",
+    "nextAction": "Implement a draft single-interval duration comparison with bounded exact arithmetic and explicit limit diagnostics."
   }
 }
