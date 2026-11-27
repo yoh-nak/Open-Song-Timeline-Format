@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 十進時間比較の対応版と正式採用条件
+
+D6-104とSDKリファレンスに、対応版、数値の解釈、既存Generation Exchange 1.1との互換性を記録した。両SDKの公開試作APIは固定5.4.0と `6.0.0-draft.1` のScoreを扱い、別形式や未確定の正式版文字列 `6.0.0` は `SDK.UNSUPPORTED_FORMAT` で拒否する。正式版識別子が確定した時点で対応する検査例を追加する。
+
+両SDKの共通検査で2つの対応版の受理と、別形式・未対応版の拒否を確認した。TypeScriptのビルドと45件、Pythonの36件、Ajv 8.17.1を含む共通検査が通過した。配布物の再構築は未実施。
+
+次はD6-103の採用判断に向け、試作Manifestの履歴とアクティブな文書の責務、5.4への投影条件、検証済みの証拠を整理する。
+
 ## 2026-11-28 — 十進Visit時間比較の公開試作API
 
 `compareDraftVisitDurationLimit` と `compare_draft_visit_duration_limit` をパッケージの公開入口に追加した。Scoreと選択済みOfferの原本、文書ごとのバイト上限、有限Visit・範囲を指定する。D6-104とSDK APIリファレンスに呼び出し例と診断を記載した。既存の固定Generation Exchange 1.1の相関・時間判定は従来どおり。

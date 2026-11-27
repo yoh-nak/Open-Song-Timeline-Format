@@ -335,6 +335,7 @@
     "draftDecimalVisitSelection": "Both SDK prototypes validate Score JSON once and split a finite Visit range by source segments and tempo boundaries. Shared cases cover exact full and partial durations and Visit crossing refusal.",
     "draftDecimalVisitBoundaries": "Both SDKs matched for tempo transitions, missing start tempo, a start at the first effective tempo and the 128/129 split count boundary.",
     "publicDraftDecimalVisitDuration": "Both SDKs export a bounded draft decimal Visit duration comparison. Existing Generation Exchange 1.1 Offer correlation behavior is unchanged. Offline npm and wheel installations passed public API and CLI checks.",
-    "nextAction": "Document adoption and compatibility conditions for the public draft decimal comparison under D6-104."
+    "draftDecimalVersionBoundary": "Both public draft decimal APIs accept OSTF 5.4.0 and 6.0.0-draft.1 and reject unsupported format and version discriminators. D6-104 records remaining adoption conditions.",
+    "nextAction": "Map D6-103 Manifest history, active document ownership and projection behavior to verified evidence."
   }
 }

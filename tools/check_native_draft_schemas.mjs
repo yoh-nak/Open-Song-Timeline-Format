@@ -54,7 +54,7 @@ const comparisonCases = [
   [accumulatedTempo, Array.from({ length: 8 }, (_, index) => [index, 1]), '{"limit":1}', "SDK.NUMBER_RANGE"],
   [segmentedTempo, Array.from({ length: 129 }, () => [0, 1]), '{"limit":1}', "SDK.RESOURCE_LIMIT"],
 ];
-const visitDecimalScore = JSON.stringify({ ppq: 960,
+const visitDecimalScore = JSON.stringify({ format: "OSTF", version: "5.4.0", ppq: 960,
   timeline: { duration: 3840, sections: [{ id: "early", start: 0, duration: 960 }, { id: "late", start: 1920, duration: 960 }],
     tempoChanges: [{ at: 0, bpm: 62.5 }, { at: 1920, bpm: 240 }] },
   performancePlans: [{ id: "plan", mode: "orderedFinite", visits: [
@@ -69,6 +69,9 @@ const visitDecimalCases = [
   [959, 1920, '{"limit":10}', "SDK.UNRESOLVED_RESOURCE"],
   [960, 1920, '{}', "SDK.INVALID_STRUCTURE"],
   [960, 1920, '{"limit":1.21}', "SDK.RESOURCE_LIMIT", visitDecimalScore, 32],
+  [960, 1920, '{"limit":1.21}', "within-limit", visitDecimalScore.replace('"5.4.0"', '"6.0.0-draft.1"')],
+  [960, 1920, '{"limit":1.21}', "SDK.UNSUPPORTED_FORMAT", visitDecimalScore.replace('"5.4.0"', '"6.0.0"')],
+  [960, 1920, '{"limit":1.21}', "SDK.UNSUPPORTED_FORMAT", visitDecimalScore.replace('"OSTF"', '"OTHER"')],
 ];
 const tempoChangeScore = JSON.parse(visitDecimalScore);
 tempoChangeScore.timeline.tempoChanges.splice(1, 0, { at: 480, bpm: 125 });

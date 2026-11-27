@@ -1372,7 +1372,7 @@ export function compareDraftVisitDurationLimit(
 }
 
 /** Resolve one finite Visit's Performance Tick range for the draft decimal comparison. */
-export function compareDraftDecimalVisitDuration(
+function compareDraftDecimalVisitDuration(
   source: Uint8Array, planId: string, visitId: string, start: number, length: number,
   offer: Uint8Array, limitPath: readonly (string | number)[],
 ) {
@@ -1381,6 +1381,9 @@ export function compareDraftDecimalVisitDuration(
   }
   const reader = scopedDecimalReader(source);
   const score = object(reader.value);
+  if (score.format !== "OSTF" || (score.version !== "5.4.0" && score.version !== "6.0.0-draft.1")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF 5.4.0 or 6.0.0-draft.1 Score.");
+  }
   const duration = object(score.timeline).duration;
   const window = count(duration) ? finiteVisitWindow(score, duration, planId, visitId) : null;
   if (!window || start < window.offset || start + length > window.offset + window.length) {

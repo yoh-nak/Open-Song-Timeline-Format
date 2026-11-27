@@ -1772,6 +1772,8 @@ def _compare_draft_decimal_visit_duration(source, plan_id, visit_id, start, leng
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Performance Tick interval.")
     value, read_ratio = _scoped_decimal_reader(source)
     score = _object(value)
+    if score.get("format") != "OSTF" or score.get("version") not in ("5.4.0", "6.0.0-draft.1"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF 5.4.0 or 6.0.0-draft.1 Score.")
     duration = _object(score.get("timeline")).get("duration")
     window = _finite_visit_window(score, int(duration), plan_id, visit_id) if _count(duration) else None
     if window is None or start < window[0] or start + length > window[0] + window[1]:
