@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Exercise unequal and out-of-range explicit windows on mixed packaged and external PCM evidence."
+    "nextAction": "Exercise and document sample-rate and channel mismatches for mixed packaged and external PCM evidence."
   }
 }

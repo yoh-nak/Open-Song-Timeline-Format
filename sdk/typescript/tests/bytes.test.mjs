@@ -1058,6 +1058,21 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(offsetResult.measurementConsistency.status, "match");
   await assert.rejects(recomputePackagedObservation(...offsetArgs, mixed.totalByteLength - 1, 1, offsetOptions),
     errorCode("SDK.RESOURCE_LIMIT"));
+  for (const invalidWindow of offset.invalidReferenceWindows) {
+    offsetClaim.reference.selector.window = invalidWindow.window;
+    const rejectedMember = ByteSequence.capture(encode(offsetReport), 65536);
+    pcmManifest.documents.find(row => row.path === reportDescriptor.path).sha256 = (await rejectedMember.identify()).sha256;
+    pcmMembers.set(reportDescriptor.path, rejectedMember);
+    const rejectedZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+      ByteSequence.capture(encode(pcmManifest), graphLimits.maxExpandedBytes), project.score.original,
+      [...pcmManifest.documents, ...pcmManifest.assets].map(({ path }) => [path, pcmMembers.get(path) ?? project.readMember(path)]),
+      graphLimits);
+    const rejected = await inspectOstfp(rejectedZip.copyBytes(), graphLimits);
+    claim.evidence[0] = await reference(rejectedMember.copyBytes(), "observation", "expected-retention");
+    await assert.rejects(recomputePackagedObservation(encode(profile), 16384, claim.id, 0, rejected,
+      reportDescriptor.path, 65536, 65536, mixed.totalByteLength, 2, offsetOptions),
+    error => errorCode(invalidWindow.code)(error) && error.pointer === invalidWindow.pointer);
+  }
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };
   const rms = await comparePcm();

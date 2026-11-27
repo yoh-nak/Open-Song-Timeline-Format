@@ -768,14 +768,14 @@ export async function recomputeImplementationObservationEquality(source: Uint8Ar
 
 export const pcmWaveS16leDecoder = "ostf-sdk-riff-wave-s16le-v1";
 
-function pcmFrameWindow(value: unknown, total: number) {
+function pcmFrameWindow(value: unknown, total: number, path: string) {
   if (value === undefined) return { startFrame: 0, frameCount: total };
-  const window = object(value, "/report/claims/window");
+  const window = object(value, path);
   const { startFrame, frameCount } = window;
   if (typeof startFrame !== "number" || !Number.isSafeInteger(startFrame) || startFrame < 0 ||
-      typeof frameCount !== "number" || !Number.isSafeInteger(frameCount) || frameCount < 1) invalid("/report/claims/window");
+      typeof frameCount !== "number" || !Number.isSafeInteger(frameCount) || frameCount < 1) invalid(path);
   if (frameCount > total - startFrame) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.");
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.", path.slice(7));
   }
   return { startFrame, frameCount };
 }
@@ -807,7 +807,8 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
   const reference = object(claim.reference, "/report/claims/reference");
   if ((subject.selector === undefined) !== (reference.selector === undefined) ||
       (criterion.window !== undefined && subject.selector !== undefined)) invalid("/report/claims/window");
-  const read = (resourceId: string, operand: Row) => {
+  const claimIndex = (report.claims as Row[]).indexOf(claim);
+  const read = (resourceId: string, operand: Row, role: "subject" | "reference") => {
     const bytes = verified.bindings.find(row => row.resourceId === resourceId)!.original;
     const row = (report.resources as Row[]).find(item => item.id === resourceId)!;
     const declared = object(row.decodedAudio, "/report/resources/decodedAudio");
@@ -821,15 +822,17 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
       throw new SdkError("SDK.STALE_ARTIFACT", "Decoded PCM metadata differs from the bound WAVE bytes.");
     }
     let requested = criterion.window;
+    let path = `/report/claims/${claimIndex}/criterion/window`;
     if (operand.selector !== undefined) {
       const selector = object(operand.selector, "/report/claims/selector");
       if (selector.kind !== "audio-frames") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an audio-frame selector.");
       if (selector.window === undefined) invalid("/report/claims/selector/window");
       requested = selector.window;
+      path = `/report/claims/${claimIndex}/${role}/selector/window`;
     }
-    return { bytes, wave, ...pcmFrameWindow(requested, wave.frameCount) };
+    return { bytes, wave, ...pcmFrameWindow(requested, wave.frameCount, path) };
   };
-  const left = read(verified.subjectId, subject), right = read(verified.referenceId, reference);
+  const left = read(verified.subjectId, subject, "subject"), right = read(verified.referenceId, reference, "reference");
   if (left.wave.sampleRate !== right.wave.sampleRate || left.wave.channels !== right.wave.channels || left.frameCount !== right.frameCount) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "PCM comparison requires equal rates, channels and selected frame counts.");
   }

@@ -1569,6 +1569,20 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as bounded_offset:
             recompute_packaged_observation(*offset_args, budget - 1, 1, external_resources={external_id: offset_wave})
         self.assertEqual(bounded_offset.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        for invalid_window in offset["invalidReferenceWindows"]:
+            offset_claim["reference"]["selector"]["window"] = invalid_window["window"]
+            rejected_member = ByteSequence.capture(json.dumps(offset_report).encode(), 65536)
+            pcm_descriptor["sha256"] = rejected_member.identify().sha256
+            rejected_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                ByteSequence.capture(json.dumps(pcm_manifest).encode(), limits.max_expanded_bytes), project.score.original,
+                [(path, rejected_member if path == pcm_descriptor["path"] else data) for path, data in pcm_members], limits)
+            rejected_project = inspect_ostfp(rejected_zip.copy_bytes(), limits)
+            claim["evidence"][0] = reference(rejected_member.copy_bytes(), "observation", "expected-retention")
+            with self.assertRaises(SdkError) as rejected_window:
+                recompute_packaged_observation(json.dumps(profile).encode(), 16384, claim["id"], 0, rejected_project,
+                    pcm_descriptor["path"], 65536, 65536, budget, 2, external_resources={external_id: offset_wave})
+            self.assertEqual(rejected_window.exception.diagnostic.code, invalid_window["code"])
+            self.assertEqual(rejected_window.exception.pointer, invalid_window.get("pointer"))
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")

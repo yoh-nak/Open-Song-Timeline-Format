@@ -15,7 +15,12 @@
       "subjectWindow": {"startFrame": 1, "frameCount": 1},
       "referenceWindow": {"startFrame": 0, "frameCount": 1},
       "tolerance": 0.375,
-      "expectedRms": 0.375
+      "expectedRms": 0.375,
+      "invalidReferenceWindows": [
+        {"window": {"startFrame": 0, "frameCount": 2}, "code": "SDK.UNSUPPORTED_FORMAT"},
+        {"window": {"startFrame": 1, "frameCount": 2}, "code": "SDK.UNRESOLVED_RESOURCE",
+          "pointer": "/claims/0/reference/selector/window"}
+      ]
     }
   }
 }

@@ -821,16 +821,16 @@ def recompute_implementation_observation_equality(
 PCM_WAVE_S16LE_DECODER = "ostf-sdk-riff-wave-s16le-v1"
 
 
-def _pcm_frame_window(window, total):
+def _pcm_frame_window(window, total, path):
     if window is None:
         return 0, total
-    value = _object(window, "/report/claims/window")
+    value = _object(window, path)
     start, count = value.get("startFrame"), value.get("frameCount")
     if (type(start) is not float or not start.is_integer() or not 0 <= start <= MAX_SAFE_INTEGER
             or type(count) is not float or not count.is_integer() or not 1 <= count <= MAX_SAFE_INTEGER):
-        _invalid("/report/claims/window")
+        _invalid(path)
     if count > total - start:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "PCM frame window exceeds the bound resource.", pointer=path[7:])
     return int(start), int(count)
 
 
@@ -869,7 +869,9 @@ def recompute_implementation_observation_pcm(
     if "window" in criterion and criterion["window"] is None:
         _invalid("/report/claims/window")
 
-    def read(resource_id, operand):
+    claim_index = report["claims"].index(claim)
+
+    def read(resource_id, operand, role):
         original = next(row["original"] for row in verified["bindings"] if row["resourceId"] == resource_id)
         descriptor = next(row for row in report["resources"] if row["id"] == resource_id)
         declared = _object(descriptor.get("decodedAudio"), "/report/resources/decodedAudio")
@@ -882,6 +884,7 @@ def recompute_implementation_observation_pcm(
                 for key, actual in (("sampleRateHz", rate), ("audioChannels", channels), ("frameCount", frame_count)))):
             raise SdkError("SDK.STALE_ARTIFACT", "Decoded PCM metadata differs from the bound WAVE bytes.")
         requested = criterion.get("window")
+        path = f"/report/claims/{claim_index}/criterion/window"
         if "selector" in operand:
             selector = _object(operand["selector"], "/report/claims/selector")
             if selector.get("kind") != "audio-frames":
@@ -889,11 +892,12 @@ def recompute_implementation_observation_pcm(
             if selector.get("window") is None:
                 _invalid("/report/claims/selector/window")
             requested = selector["window"]
-        start, selected_count = _pcm_frame_window(requested, frame_count)
+            path = f"/report/claims/{claim_index}/{role}/selector/window"
+        start, selected_count = _pcm_frame_window(requested, frame_count, path)
         return original, rate, channels, selected_count, offset + start * channels * 2
 
-    first, rate, channels, frames, first_offset = read(verified["subjectId"], subject)
-    second, second_rate, second_channels, second_frames, second_offset = read(verified["referenceId"], reference)
+    first, rate, channels, frames, first_offset = read(verified["subjectId"], subject, "subject")
+    second, second_rate, second_channels, second_frames, second_offset = read(verified["referenceId"], reference, "reference")
     if (rate, channels, frames) != (second_rate, second_channels, second_frames):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "PCM comparison requires equal rates, channels and selected frame counts.")
     if frames > max_compared_frames:
