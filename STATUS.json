@@ -315,6 +315,7 @@
     "draftUnicodeMemberNames": "Both SDKs accepted an exact NFC ZIP member name and rejected decomposed spelling and a Unicode case-fold collision on shared inputs.",
     "draftZipDirectoryNames": "Both SDKs read explicit and implicit ZIP directories and rejected a regular file colliding with the parent directory after case folding.",
     "draftAssetIdentity": "Both SDKs accepted matching asset metadata and rejected path, length, same-length digest and undeclared resource binding mismatches.",
-    "nextAction": "Verify successful Core binding resolution and document-side media type, digest and length mismatches on shared draft OSTFP inputs."
+    "draftCoreResourceBinding": "Both SDKs resolved the exact asset bytes for a shared Core resource and rejected a conflicting document-side digest.",
+    "nextAction": "Check document-side media type and byte length against shared draft Expression resource bindings."
   }
 }

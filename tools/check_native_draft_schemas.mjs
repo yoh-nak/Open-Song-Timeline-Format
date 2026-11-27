@@ -113,7 +113,7 @@ const wrap = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), l
 const core = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url))).core;
 const score = wrap({ ...core, version: "6.0.0-draft.1", document: { id: "song", revisionId: "r1" },
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
-    visits: [{ id: "start", sourceRange: { start: 0, duration: 960 }, parts: [] }] }] });
+    visits: [{ id: "start", ordinal: 0, sourceRange: { start: 0, duration: 960 }, parts: [] }] }] });
 const scoreIdentity = await score.identify();
 const bareManifest = { packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "schema-check",
   title: "Schema check", score: { path: "score.json", format: "OSTF", version: "6.0.0-draft.1", sha256: scoreIdentity.sha256 },
@@ -155,10 +155,22 @@ function packAsset(descriptor, payload = assetBytes, bindings = []) {
 const wrongAssetPath = { ...asset, path: "media/Data.json" };
 const wrongAssetSize = { ...asset, sizeBytes: asset.sizeBytes + 1 };
 const undeclaredResource = { documentPath: "score.json", resourceKind: "coreResource", resourceId: "missing", assetId: asset.id };
+const resource = { id: "bound-resource", kind: "other", uri: "logical-source.json", sha256: asset.sha256 };
+const binding = { ...undeclaredResource, resourceId: resource.id };
+async function packBoundCore(declaration) {
+  const root = { ...JSON.parse(Buffer.from(score.copyBytes()).toString("utf8")), resources: [declaration] };
+  check("native-core.draft-1.schema.json", root, "Core resource declaration has valid shape");
+  const boundScore = wrap(root);
+  const manifest = { ...bareManifest, assets: [asset], bindings: [binding],
+    score: { ...bareManifest.score, sha256: (await boundScore.identify()).sha256 } };
+  return writeStoredOstfp("score.json", mime, wrap(manifest), boundScore, [[asset.path, assetBytes]], limits);
+}
+const boundCore = await packBoundCore(resource);
+const mismatchedCore = await packBoundCore({ ...resource, sha256: "0".repeat(64) });
 for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetPath], ["wrong size", wrongAssetSize]]) {
   check(manifestSchema, { ...bareManifest, assets: [descriptor] }, `Asset descriptor shape: ${label}`);
 }
-for (const [label, archive, expectedCode, expectedPath = ""] of [
+for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = ""] of [
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
   ["exact NFC member path", unicodePackage, "", unicodeScorePath],
@@ -172,11 +184,17 @@ for (const [label, archive, expectedCode, expectedPath = ""] of [
   ["asset length disagrees", packAsset(wrongAssetSize), "SDK.INVALID_MANIFEST"],
   ["asset SHA-256 disagrees at identical length", packAsset(asset, wrap({ label: "modified" })), "SDK.INVALID_MANIFEST"],
   ["asset binding points to an undeclared resource", packAsset(asset, assetBytes, [undeclaredResource]), "SDK.INVALID_MANIFEST"],
+  ["Core binding resolves exact asset bytes", boundCore, "", "score.json", Buffer.from(assetBytes.copyBytes()).toString("hex")],
+  ["Core resource digest disagrees with the asset", mismatchedCore, "SDK.INVALID_MANIFEST"],
 ]) {
   const input = archive.copyBytes();
   try {
     const inspected = await inspectNativeOstfpDraft(input, limits);
     if (expectedCode || inspected.scorePath !== expectedPath) throw new Error(`Unexpected acceptance: ${label}`);
+    if (expectedResourceHex) {
+      const resolved = inspected.resolveResource(expectedPath, "coreResource", resource.id);
+      if (Buffer.from(resolved.copyBytes()).toString("hex") !== expectedResourceHex) throw new Error("Incorrect Core binding bytes");
+    }
   } catch (error) {
     if (!expectedCode || error.diagnostic?.code !== expectedCode) throw error;
   }
@@ -185,7 +203,7 @@ for (const [label, archive, expectedCode, expectedPath = ""] of [
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
-expected_code, expected_path = sys.argv[2:]
+expected_code, expected_path, resource_id, expected_resource = sys.argv[2:]
 try:
     limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
     inspection = inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
@@ -195,7 +213,12 @@ except SdkError as error:
 else:
     if expected_code or inspection.score_path != expected_path:
         raise RuntimeError("Unexpected ZIP member reference acceptance")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath], { input, encoding: "utf8" });
+    if expected_resource:
+        resolved = inspection.resolve_resource(expected_path, "coreResource", resource_id)
+        if resolved.copy_bytes().hex() != expected_resource:
+            raise RuntimeError("Incorrect Core binding bytes")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath, resource.id, expectedResourceHex],
+    { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);
   }
