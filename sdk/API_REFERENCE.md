@@ -576,6 +576,8 @@ The result's `measurementConsistency` checks the observation's matching metric s
 
 The shared stereo sample in `sdk/fixtures/pcm-observation-comparison.json` compares two frames at 48000 Hz. It yields maximum absolute error 0.5 and RMS error approximately 0.3535533905932738. A maximum-error tolerance of 0.5 yields `met`.
 
+The same fixture's `mixedPackage` case binds `reference-a` in the package and supplies the complete WAVE bytes for `reference-b` through the external resource map. A shared byte limit of 104 and frame limit of 2 permit maximum-error recomputation. A byte limit of 103, a frame limit of 1 or an altered reference produces an SDK error.
+
 For `identified-method` or `human-protocol`, supply the complete method or protocol artifact under its criterion resource ID when calling the binding verifier. The returned `externalCriterion` carries the method unit, comparison and threshold, or the human question. A human protocol requires a `human-decision` basis. For a method report, `reportedMethodMeasurement` describes the internal calculation only. For example, a reported value of 3 points meets a threshold of 3 under `greater-or-equal`. This check uses the reported value and leaves the method artifact opaque.
 
 Pass a final `true` in TypeScript or `include_dependencies=True` in Python to verify the reachable resource dependency graph. The result's scope becomes `implementation-observation-transitive-bindings`. It includes `directResourceIds` and each binding's `dependencies`. For example, when the subject and protocol both depend on one saved state, supply the state bytes once under that ID. The verifier counts its length once against the aggregate limit and reports both dependency links.

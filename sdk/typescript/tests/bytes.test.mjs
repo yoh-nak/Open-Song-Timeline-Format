@@ -1002,6 +1002,34 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const pcmArgs = [encode(profile), 16384, claim.id, 0, pcmProject, reportDescriptor.path, 65536, 65536, 65536];
   await assert.rejects(recomputePackagedObservation(...pcmArgs), errorCode("SDK.INVALID_ARGUMENT"));
   assert.equal((await recomputePackagedObservation(...pcmArgs, 2)).computedValue, pcm.expectedMaximum);
+  const mixed = pcm.mixedPackage;
+  const externalBinding = pcmManifest.bindings.find(row =>
+    row.resourceKind === "reproducibilityResource" && row.resourceId === mixed.externalResourceId);
+  pcmManifest.bindings = pcmManifest.bindings.filter(row => row !== externalBinding);
+  pcmManifest.assets = pcmManifest.assets.filter(row => row.id !== externalBinding.assetId);
+  const mixedZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(pcmManifest), graphLimits.maxExpandedBytes), project.score.original,
+    [...pcmManifest.documents, ...pcmManifest.assets].map(({ path }) => [path, pcmMembers.get(path) ?? project.readMember(path)]),
+    graphLimits);
+  const mixedPcm = await inspectOstfp(mixedZip.copyBytes(), graphLimits);
+  const mixedArgs = [encode(profile), 16384, claim.id, 0, mixedPcm, reportDescriptor.path, 65536, 65536];
+  const externalWave = audio.get(mixed.externalResourceId);
+  const mixedOptions = { externalResources: new Map([[mixed.externalResourceId, externalWave]]) };
+  const mixedPeak = await recomputePackagedObservation(...mixedArgs, mixed.totalByteLength, mixed.frameCount, mixedOptions);
+  assert.equal(mixedPeak.computedValue, pcm.expectedMaximum);
+  assert.equal(mixedPeak.comparedFrames, mixed.frameCount);
+  assert.deepEqual(mixedPeak.bindings.map(row => row.resourceId), [mixed.localResourceId, mixed.externalResourceId]);
+  assert.deepEqual(mixedPeak.externallySuppliedResourceIds, [mixed.externalResourceId]);
+  await assert.rejects(recomputePackagedObservation(...mixedArgs, mixed.totalByteLength, mixed.frameCount),
+    errorCode("SDK.UNRESOLVED_RESOURCE"));
+  await assert.rejects(recomputePackagedObservation(...mixedArgs, mixed.totalByteLength - 1, mixed.frameCount, mixedOptions),
+    errorCode("SDK.RESOURCE_LIMIT"));
+  await assert.rejects(recomputePackagedObservation(...mixedArgs, mixed.totalByteLength, mixed.frameCount - 1, mixedOptions),
+    errorCode("SDK.RESOURCE_LIMIT"));
+  const modifiedWave = Buffer.from(externalWave);
+  modifiedWave[modifiedWave.length - 1] ^= 1;
+  await assert.rejects(recomputePackagedObservation(...mixedArgs, mixed.totalByteLength, mixed.frameCount,
+    { externalResources: new Map([[mixed.externalResourceId, modifiedWave]]) }), errorCode("SDK.STALE_ARTIFACT"));
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };
   const rms = await comparePcm();

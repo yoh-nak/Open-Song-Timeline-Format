@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Add shared validation vectors for packaged PCM recomputation with explicitly supplied external evidence."
+    "nextAction": "Exercise RMS and different explicit operand windows with mixed packaged and external PCM evidence."
   }
 }

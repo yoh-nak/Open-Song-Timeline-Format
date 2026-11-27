@@ -4,5 +4,11 @@
   "subjectSamples": [0, 0, 16384, -16384],
   "referenceSamples": [0, 0, 0, 0],
   "expectedMaximum": 0.5,
-  "expectedRms": 0.3535533905932738
+  "expectedRms": 0.3535533905932738,
+  "mixedPackage": {
+    "localResourceId": "reference-a",
+    "externalResourceId": "reference-b",
+    "frameCount": 2,
+    "totalByteLength": 104
+  }
 }

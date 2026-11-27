@@ -1499,6 +1499,46 @@ class ByteContractTests(unittest.TestCase):
 
         peak = compare_pcm()
         self.assertEqual((peak["computedValue"], peak["computedStatus"]), (pcm["expectedMaximum"], "met"))
+        mixed = pcm["mixedPackage"]
+        local_id, external_id = mixed["localResourceId"], mixed["externalResourceId"]
+        pcm_manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        pcm_report = ByteSequence.capture(json.dumps(executed).encode(), 65536)
+        pcm_descriptor = next(row for row in pcm_manifest["documents"] if row["role"] == "reproducibility")
+        pcm_descriptor["sha256"] = pcm_report.identify().sha256
+        evidence_bindings = {row["resourceId"]: row for row in pcm_manifest["bindings"]
+                             if row["resourceKind"] == "reproducibilityResource"}
+        external_binding = evidence_bindings[external_id]
+        pcm_manifest["bindings"].remove(external_binding)
+        pcm_manifest["assets"] = [row for row in pcm_manifest["assets"] if row["id"] != external_binding["assetId"]]
+        local_asset = next(row for row in pcm_manifest["assets"] if row["id"] == evidence_bindings[local_id]["assetId"])
+        local_wave = ByteSequence.capture(audio[local_id], 65536)
+        local_asset.update(sha256=local_wave.identify().sha256, sizeBytes=local_wave.byte_length, mediaType="audio/wav")
+        replaced = {local_asset["path"]: local_wave, pcm_descriptor["path"]: pcm_report}
+        pcm_members = [(row["path"], replaced[row["path"]] if row["path"] in replaced else project.read_member(row["path"]))
+                       for row in pcm_manifest["documents"] + pcm_manifest["assets"]]
+        mixed_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(pcm_manifest).encode(), limits.max_expanded_bytes), project.score.original,
+            pcm_members, limits)
+        mixed_project = inspect_ostfp(mixed_zip.copy_bytes(), limits)
+        claim["evidence"][0] = reference(pcm_report.copy_bytes(), "observation", "expected-retention")
+        mixed_args = (json.dumps(profile).encode(), 16384, claim["id"], 0, mixed_project, pcm_descriptor["path"], 65536, 65536)
+        external_wave = audio[external_id]
+        mixed_options = {external_id: external_wave}
+        budget, frames = mixed["totalByteLength"], mixed["frameCount"]
+        mixed_peak = recompute_packaged_observation(*mixed_args, budget, frames, external_resources=mixed_options)
+        self.assertEqual((mixed_peak["computedValue"], mixed_peak["comparedFrames"]), (pcm["expectedMaximum"], frames))
+        self.assertEqual(tuple(row["resourceId"] for row in mixed_peak["bindings"]), (local_id, external_id))
+        self.assertEqual(mixed_peak["externallySuppliedResourceIds"], (external_id,))
+        modified = external_wave[:-1] + bytes([external_wave[-1] ^ 1])
+        for available, byte_limit, frame_limit, code in (
+            ({}, budget, frames, "SDK.UNRESOLVED_RESOURCE"),
+            (mixed_options, budget - 1, frames, "SDK.RESOURCE_LIMIT"),
+            (mixed_options, budget, frames - 1, "SDK.RESOURCE_LIMIT"),
+            ({external_id: modified}, budget, frames, "SDK.STALE_ARTIFACT"),
+        ):
+            with self.assertRaises(SdkError) as rejected_pcm:
+                recompute_packaged_observation(*mixed_args, byte_limit, frame_limit, external_resources=available)
+            self.assertEqual(rejected_pcm.exception.diagnostic.code, code)
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
