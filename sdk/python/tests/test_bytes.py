@@ -1604,6 +1604,16 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(failure.verified_evidence["bindings"][1]["original"].copy_bytes(), data)
             self.assertEqual(failure.verified_evidence["observedStatus"], "met")
             self.assertNotIn("computedStatus", failure.verified_evidence)
+            audit = json.loads(json.dumps(failure.to_audit_record()))
+            self.assertEqual((audit["kind"], audit["comparison"], audit["observationId"]),
+                             ("ostf-sdk-pcm-comparison-audit", "unavailable", "expected-retention"))
+            self.assertEqual(audit["reportIdentity"], failure.verified_evidence["reportIdentity"].as_dict())
+            self.assertEqual(audit["verifiedResources"],
+                             [dict(resourceId=row["resourceId"], identity=row["identity"].as_dict())
+                              for row in failure.verified_evidence["bindings"]])
+            self.assertEqual(audit["externallySuppliedResourceIds"], [external_id])
+            self.assertEqual(audit["reportedStatus"], "met")
+            self.assertNotIn("computedValue", audit)
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")

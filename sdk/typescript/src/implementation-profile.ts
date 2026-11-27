@@ -795,6 +795,26 @@ export class PcmComparisonUnavailableError extends SdkError {
     super("SDK.UNSUPPORTED_FORMAT", message);
     this.name = "PcmComparisonUnavailableError";
   }
+
+  /** Describe this local check without embedding original report or resource bytes. */
+  toAuditRecord() {
+    const evidence = this.verifiedEvidence;
+    return Object.freeze({
+      kind: "ostf-sdk-pcm-comparison-audit" as const,
+      version: 1 as const,
+      comparison: "unavailable" as const,
+      reportIdentity: evidence.reportIdentity,
+      observationId: evidence.reference.recordId,
+      claimId: evidence.linkedClaimId,
+      reportedStatus: evidence.observedStatus,
+      reportedBasis: evidence.basis,
+      diagnostic: this.diagnostic,
+      mismatch: this.mismatch,
+      verifiedResources: Object.freeze(evidence.bindings.map(({ resourceId, identity }) =>
+        Object.freeze({ resourceId, identity }))),
+      externallySuppliedResourceIds: this.externallySuppliedResourceIds,
+    });
+  }
 }
 
 /** Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder. */

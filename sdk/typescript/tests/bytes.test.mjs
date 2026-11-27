@@ -1098,6 +1098,16 @@ test("Implementation Profile evidence preserves the exact report and distinguish
       assert.deepEqual(error.verifiedEvidence.bindings[1].original.copyBytes(), new Uint8Array(bytes));
       assert.equal(error.verifiedEvidence.observedStatus, "met");
       assert.equal("computedStatus" in error.verifiedEvidence, false);
+      const audit = JSON.parse(JSON.stringify(error.toAuditRecord()));
+      assert.equal(audit.kind, "ostf-sdk-pcm-comparison-audit");
+      assert.equal(audit.comparison, "unavailable");
+      assert.equal(audit.observationId, "expected-retention");
+      assert.equal(audit.reportedStatus, "met");
+      assert.deepEqual(audit.reportIdentity, error.verifiedEvidence.reportIdentity);
+      assert.deepEqual(audit.verifiedResources, error.verifiedEvidence.bindings.map(({ resourceId, identity }) =>
+        ({ resourceId, identity })));
+      assert.deepEqual(audit.externallySuppliedResourceIds, [mixed.externalResourceId]);
+      assert.equal("computedValue" in audit, false);
       return true;
     });
   }

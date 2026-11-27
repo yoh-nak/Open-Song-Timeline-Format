@@ -305,6 +305,6 @@
     "progressLog": "docs/PROGRESS.md",
     "firstPrompt": "prompts/START_CODEX.ja.txt",
     "resumePrompt": "prompts/RESUME_CODEX.ja.txt",
-    "nextAction": "Design a local audit representation for verified evidence and unavailable comparison without authoring an Observation."
+    "nextAction": "Define how locally saved PCM audit records can be rechecked against original report and resource identities."
   }
 }

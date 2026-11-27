@@ -847,6 +847,25 @@ class PcmComparisonUnavailableError(SdkError):
         self.mismatch = {"field": field, "subject": subject, "reference": reference}
         self.externally_supplied_resource_ids: tuple[str, ...] = ()
 
+    def to_audit_record(self) -> dict[str, object]:
+        """Describe this local check without embedding original report or resource bytes."""
+        evidence = self.verified_evidence
+        return {
+            "kind": "ostf-sdk-pcm-comparison-audit",
+            "version": 1,
+            "comparison": "unavailable",
+            "reportIdentity": evidence["reportIdentity"].as_dict(),
+            "observationId": evidence["reference"]["recordId"],
+            "claimId": evidence["linkedClaimId"],
+            "reportedStatus": evidence["observedStatus"],
+            "reportedBasis": evidence["basis"],
+            "diagnostic": {"code": self.diagnostic.code, "message": self.diagnostic.message},
+            "mismatch": dict(self.mismatch),
+            "verifiedResources": [{"resourceId": row["resourceId"], "identity": row["identity"].as_dict()}
+                                  for row in evidence["bindings"]],
+            "externallySuppliedResourceIds": list(self.externally_supplied_resource_ids),
+        }
+
 
 def recompute_implementation_observation_pcm(
     source: bytes | bytearray, max_profile_bytes: int, claim_id: str, evidence_index: int,
