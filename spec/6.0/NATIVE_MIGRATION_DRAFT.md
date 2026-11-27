@@ -70,6 +70,8 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 ## 素材の完全性と束縛
 
+Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `mediaType`、`byteLength`、`sha256` を継承する。例えば `expressionResource` でJSON素材を束縛すると、文書側の媒体型・長さ・SHA-256が素材と一致する場合に実バイトを返す。Expressionの媒体型だけを `text/plain` に変更した場合や、長さを1バイト増やした場合は、構造上有効でも `SDK.INVALID_MANIFEST` を返す。
+
 `coreResource` の解決は、Scoreのメンバーパス、束縛種別、Coreの資源IDの組を使う。例えば `uri: "logical-source.json"` の資源に `media/data.json` の素材を束縛すると、両SDKはその素材の完全バイトを返す。Coreに `sha256` があればManifestの素材と一致させる。異なる場合は、素材自体がManifestと一致していても `SDK.INVALID_MANIFEST` を返す。継承したCoreの `#/$defs/resource` は媒体型と長さを宣言しない。両項目を持つ補助文書の資源は、対応する補助文書の規則で検査する。
 
 素材の完全性検査は、Manifestのパスに対応するZIPメンバーを特定し、その実バイトの長さとSHA-256を宣言に照合する。例えば素材を同じ長さの別内容に差し替え、ZIP側の整合性を保っていても、宣言のハッシュが旧内容のままなら両SDKは `SDK.INVALID_MANIFEST` を返す。素材自体が一致していても、束縛の `resourceId` が対象文書に宣言されていなければ同じ診断を返す。

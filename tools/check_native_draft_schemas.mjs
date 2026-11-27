@@ -167,10 +167,32 @@ async function packBoundCore(declaration) {
 }
 const boundCore = await packBoundCore(resource);
 const mismatchedCore = await packBoundCore({ ...resource, sha256: "0".repeat(64) });
+const expressionPath = document.path;
+const expression = JSON.parse(Buffer.from(inspection.readMember(expressionPath).copyBytes()).toString("utf8"));
+const expressionResource = { ...resource, mediaType: asset.mediaType, byteLength: asset.sizeBytes };
+async function packBoundExpression(declaration) {
+  const root = { ...expression, resources: [...expression.resources, declaration] };
+  check(roleSchemas.get("expression"), root, "Expression resource declaration has valid shape");
+  const body = wrap(root);
+  const manifest = structuredClone(candidate);
+  manifest.documents.find(row => row.path === expressionPath).sha256 = (await body.identify()).sha256;
+  manifest.assets.push(asset);
+  manifest.bindings.push({ ...binding, documentPath: expressionPath, resourceKind: "expressionResource" });
+  const members = inspection.memberPaths
+    .filter(path => !["mimetype", "manifest.json", inspection.scorePath, expressionPath].includes(path))
+    .map(path => [path, inspection.readMember(path)]);
+  return writeStoredOstfp(inspection.scorePath, mime, wrap(manifest), inspection.readMember(inspection.scorePath),
+    [...members, [expressionPath, body], [asset.path, assetBytes]], limits);
+}
+const boundExpression = await packBoundExpression(expressionResource);
+const wrongExpressionType = await packBoundExpression({ ...expressionResource, mediaType: "text/plain" });
+const wrongExpressionLength = await packBoundExpression({ ...expressionResource, byteLength: asset.sizeBytes + 1 });
+const assetHex = Buffer.from(assetBytes.copyBytes()).toString("hex");
 for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetPath], ["wrong size", wrongAssetSize]]) {
   check(manifestSchema, { ...bareManifest, assets: [descriptor] }, `Asset descriptor shape: ${label}`);
 }
-for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = ""] of [
+for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = "",
+  ownerPath = expectedPath, ownerKind = "coreResource"] of [
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["non-exact Manifest member path", mismatchedPackage, "SDK.INVALID_MANIFEST"],
   ["exact NFC member path", unicodePackage, "", unicodeScorePath],
@@ -184,16 +206,19 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
   ["asset length disagrees", packAsset(wrongAssetSize), "SDK.INVALID_MANIFEST"],
   ["asset SHA-256 disagrees at identical length", packAsset(asset, wrap({ label: "modified" })), "SDK.INVALID_MANIFEST"],
   ["asset binding points to an undeclared resource", packAsset(asset, assetBytes, [undeclaredResource]), "SDK.INVALID_MANIFEST"],
-  ["Core binding resolves exact asset bytes", boundCore, "", "score.json", Buffer.from(assetBytes.copyBytes()).toString("hex")],
+  ["Core binding resolves exact asset bytes", boundCore, "", "score.json", assetHex],
   ["Core resource digest disagrees with the asset", mismatchedCore, "SDK.INVALID_MANIFEST"],
+  ["Expression binding resolves exact asset bytes", boundExpression, "", inspection.scorePath, assetHex, expressionPath, "expressionResource"],
+  ["Expression resource media type disagrees", wrongExpressionType, "SDK.INVALID_MANIFEST"],
+  ["Expression resource length disagrees", wrongExpressionLength, "SDK.INVALID_MANIFEST"],
 ]) {
   const input = archive.copyBytes();
   try {
     const inspected = await inspectNativeOstfpDraft(input, limits);
     if (expectedCode || inspected.scorePath !== expectedPath) throw new Error(`Unexpected acceptance: ${label}`);
     if (expectedResourceHex) {
-      const resolved = inspected.resolveResource(expectedPath, "coreResource", resource.id);
-      if (Buffer.from(resolved.copyBytes()).toString("hex") !== expectedResourceHex) throw new Error("Incorrect Core binding bytes");
+      const resolved = inspected.resolveResource(ownerPath, ownerKind, resource.id);
+      if (Buffer.from(resolved.copyBytes()).toString("hex") !== expectedResourceHex) throw new Error("Incorrect binding bytes");
     }
   } catch (error) {
     if (!expectedCode || error.diagnostic?.code !== expectedCode) throw error;
@@ -203,7 +228,7 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
-expected_code, expected_path, resource_id, expected_resource = sys.argv[2:]
+expected_code, expected_path, resource_id, expected_resource, owner_path, owner_kind = sys.argv[2:]
 try:
     limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
     inspection = inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
@@ -214,10 +239,11 @@ else:
     if expected_code or inspection.score_path != expected_path:
         raise RuntimeError("Unexpected ZIP member reference acceptance")
     if expected_resource:
-        resolved = inspection.resolve_resource(expected_path, "coreResource", resource_id)
+        resolved = inspection.resolve_resource(owner_path, owner_kind, resource_id)
         if resolved.copy_bytes().hex() != expected_resource:
-            raise RuntimeError("Incorrect Core binding bytes")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath, resource.id, expectedResourceHex],
+            raise RuntimeError("Incorrect binding bytes")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath, resource.id,
+    expectedResourceHex, ownerPath, ownerKind],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);
