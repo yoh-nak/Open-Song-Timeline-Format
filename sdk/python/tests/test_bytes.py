@@ -1539,6 +1539,36 @@ class ByteContractTests(unittest.TestCase):
             with self.assertRaises(SdkError) as rejected_pcm:
                 recompute_packaged_observation(*mixed_args, byte_limit, frame_limit, external_resources=available)
             self.assertEqual(rejected_pcm.exception.diagnostic.code, code)
+        offset = mixed["offsetRms"]
+        offset_wave = wave(offset["referenceSamples"])
+        offset_report = json.loads(pcm_report.copy_bytes())
+        offset_claim = offset_report["claims"][0]
+        metric = "pcm-root-mean-square-error"
+        offset_claim["criterion"] = dict(kind=metric, alignment="none", tolerance=offset["tolerance"])
+        offset_claim["subject"]["selector"] = dict(kind="audio-frames", window=offset["subjectWindow"])
+        offset_claim["reference"]["selector"] = dict(kind="audio-frames", window=offset["referenceWindow"])
+        external_row = next(row for row in offset_report["resources"] if row["id"] == external_id)
+        external_row.update(ByteSequence.capture(offset_wave, 65536).identify().as_dict())
+        offset_report["observations"][0]["measurements"] = [
+            dict(metric=metric, unit="normalized-linear-amplitude", value=offset["expectedRms"],
+                 comparedFrames=offset["subjectWindow"]["frameCount"], comparedChannels=channels)
+        ]
+        offset_member = ByteSequence.capture(json.dumps(offset_report).encode(), 65536)
+        pcm_descriptor["sha256"] = offset_member.identify().sha256
+        offset_zip = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(pcm_manifest).encode(), limits.max_expanded_bytes), project.score.original,
+            [(path, offset_member if path == pcm_descriptor["path"] else data) for path, data in pcm_members], limits)
+        offset_project = inspect_ostfp(offset_zip.copy_bytes(), limits)
+        claim["evidence"][0] = reference(offset_member.copy_bytes(), "observation", "expected-retention")
+        offset_args = (json.dumps(profile).encode(), 16384, claim["id"], 0, offset_project,
+                       pcm_descriptor["path"], 65536, 65536)
+        offset_result = recompute_packaged_observation(*offset_args, budget, 1, external_resources={external_id: offset_wave})
+        self.assertEqual((offset_result["computedValue"], offset_result["computedStatus"], offset_result["comparedFrames"]),
+                         (offset["expectedRms"], "met", 1))
+        self.assertEqual(offset_result["measurementConsistency"]["status"], "match")
+        with self.assertRaises(SdkError) as bounded_offset:
+            recompute_packaged_observation(*offset_args, budget - 1, 1, external_resources={external_id: offset_wave})
+        self.assertEqual(bounded_offset.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
         with self.assertRaises(SdkError) as bounded:
             compare_pcm(1)
         self.assertEqual(bounded.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")

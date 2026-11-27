@@ -9,6 +9,13 @@
     "localResourceId": "reference-a",
     "externalResourceId": "reference-b",
     "frameCount": 2,
-    "totalByteLength": 104
+    "totalByteLength": 104,
+    "offsetRms": {
+      "referenceSamples": [4096, -4096, 16384, -16384],
+      "subjectWindow": {"startFrame": 1, "frameCount": 1},
+      "referenceWindow": {"startFrame": 0, "frameCount": 1},
+      "tolerance": 0.375,
+      "expectedRms": 0.375
+    }
   }
 }

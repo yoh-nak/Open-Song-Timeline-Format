@@ -1030,6 +1030,34 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   modifiedWave[modifiedWave.length - 1] ^= 1;
   await assert.rejects(recomputePackagedObservation(...mixedArgs, mixed.totalByteLength, mixed.frameCount,
     { externalResources: new Map([[mixed.externalResourceId, modifiedWave]]) }), errorCode("SDK.STALE_ARTIFACT"));
+  const offset = mixed.offsetRms;
+  const offsetWave = wave(offset.referenceSamples);
+  const offsetReport = JSON.parse(encode(executed));
+  const offsetClaim = offsetReport.claims[0];
+  offsetClaim.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: offset.tolerance };
+  offsetClaim.subject.selector = { kind: "audio-frames", window: offset.subjectWindow };
+  offsetClaim.reference.selector = { kind: "audio-frames", window: offset.referenceWindow };
+  Object.assign(offsetReport.resources.find(row => row.id === mixed.externalResourceId), await identifyBytes(offsetWave, 65536));
+  offsetReport.observations[0].measurements = [{ metric: offsetClaim.criterion.kind, unit: "normalized-linear-amplitude",
+    value: offset.expectedRms, comparedFrames: offset.subjectWindow.frameCount, comparedChannels: pcm.audioChannels }];
+  const offsetMember = ByteSequence.capture(encode(offsetReport), 65536);
+  pcmManifest.documents.find(row => row.path === reportDescriptor.path).sha256 = (await offsetMember.identify()).sha256;
+  pcmMembers.set(reportDescriptor.path, offsetMember);
+  const offsetZip = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(encode(pcmManifest), graphLimits.maxExpandedBytes), project.score.original,
+    [...pcmManifest.documents, ...pcmManifest.assets].map(({ path }) => [path, pcmMembers.get(path) ?? project.readMember(path)]),
+    graphLimits);
+  const offsetProject = await inspectOstfp(offsetZip.copyBytes(), graphLimits);
+  claim.evidence[0] = await reference(offsetMember.copyBytes(), "observation", "expected-retention");
+  const offsetArgs = [encode(profile), 16384, claim.id, 0, offsetProject, reportDescriptor.path, 65536, 65536];
+  const offsetOptions = { externalResources: new Map([[mixed.externalResourceId, offsetWave]]) };
+  const offsetResult = await recomputePackagedObservation(...offsetArgs, mixed.totalByteLength, 1, offsetOptions);
+  assert.equal(offsetResult.computedValue, offset.expectedRms);
+  assert.equal(offsetResult.computedStatus, "met");
+  assert.equal(offsetResult.comparedFrames, 1);
+  assert.equal(offsetResult.measurementConsistency.status, "match");
+  await assert.rejects(recomputePackagedObservation(...offsetArgs, mixed.totalByteLength - 1, 1, offsetOptions),
+    errorCode("SDK.RESOURCE_LIMIT"));
   await assert.rejects(comparePcm(1), errorCode("SDK.RESOURCE_LIMIT"));
   target.criterion = { kind: "pcm-root-mean-square-error", alignment: "none", tolerance: 0.3 };
   const rms = await comparePcm();
