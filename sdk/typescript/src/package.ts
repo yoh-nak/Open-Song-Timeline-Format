@@ -559,7 +559,18 @@ export function inspectResourceDependencies(index: Map<string, RecordValue>,
       if (count === 0) ready.push(consumer);
     }
   }
-  if (resolved !== index.size) throw new SdkError(code, `Cyclic Reproducibility ${subject} dependencies.`);
+  if (resolved !== index.size) {
+    let current = [...remaining].find(([, count]) => count > 0)![0];
+    const visited = new Map<string, number>();
+    // Each remaining node has an edge to another remaining node.
+    while (!visited.has(current)) {
+      visited.set(current, visited.size);
+      current = (index.get(current)!.dependencies as string[]).find(id => remaining.get(id)! > 0)!;
+    }
+    const cycle = [...visited.keys()].slice(visited.get(current));
+    const witness = cycle.slice(0, 16).map(id => JSON.stringify(id.slice(0, 80))).join(" → ");
+    throw new SdkError(code, `Cyclic Reproducibility ${subject} dependencies: ${witness}${cycle.length > 16 ? " (partial cycle)" : ""}.`);
+  }
 }
 
 

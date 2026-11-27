@@ -411,6 +411,23 @@ def _environment_artifact_ids(environment, registered, path="/report/environment
     return tuple(ids)
 
 
+def _inspect_dependency_list(value, targets, path, check):
+    entries = check(_list, value, path)
+    resolved = {}
+
+    def resolve(entry, pointer):
+        key, = _references([entry], targets, pointer)
+        if key in resolved:
+            _invalid(pointer)
+        return key
+
+    for i, entry in enumerate(entries or ()):
+        target = check(resolve, entry, f"{path}/{i}")
+        if target is not None:
+            resolved[target] = None
+    return tuple(resolved), entries is not None and len(entries) == len(resolved)
+
+
 def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, max_findings: int | None = None) -> dict[str, object]:
     """Validate document-local declarations without selecting or executing an observation."""
     if max_findings is not None and (type(max_findings) is not int or not 1 <= max_findings <= MAX_SAFE_INTEGER):
@@ -447,9 +464,9 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
     resources = registry("resources")
     resource_graph = {}
     for i, (key, row) in enumerate(resources.items()):
-        dependencies = check(_references, row.get("dependencies", []), resources,
-                             f"/report/resources/{i}/dependencies")
-        resource_graph[key] = {"dependencies": list(dependencies or ())}
+        dependencies, _ = _inspect_dependency_list(row.get("dependencies", []), resources,
+                                                   f"/report/resources/{i}/dependencies", check)
+        resource_graph[key] = {"dependencies": list(dependencies)}
     check(_inspect_resource_dependencies, resource_graph, "SDK.INVALID_STRUCTURE")
     environments = registry("environments")
     for i, environment in enumerate(environments.values()):
@@ -512,12 +529,13 @@ def _inspect_process_references(report, claim, observation, resource_ids, check=
         if process is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Report Process {process_id} is absent.")
         path = f"/report/processes/{process_indices[process_id]}"
-        dependencies = check(_references, process.get("dependsOnProcessIds", []), processes, path + "/dependsOnProcessIds")
-        for dependency in dependencies or ():
+        dependencies, complete = _inspect_dependency_list(process.get("dependsOnProcessIds", []), processes,
+                                                          path + "/dependsOnProcessIds", check)
+        for dependency in dependencies:
             if dependency not in pending:
                 pending[dependency] = None
                 queue.append(dependency)
-        graph[process_id] = {"dependencies": list(dependencies or ())}
+        graph[process_id] = {"dependencies": list(dependencies)}
 
         def inspect_row():
             environment_id = _id(process.get("environmentId"), path + "/environmentId")
@@ -556,7 +574,7 @@ def _inspect_process_references(report, claim, observation, resource_ids, check=
                     "streamIds": stream_ids, "dependencies": dependencies, "resourceIds": tuple(bindings)}
 
         row = check(inspect_row)
-        if row is not None and dependencies is not None:
+        if row is not None and complete:
             checked.append(row)
     check(_inspect_resource_dependencies, graph, "SDK.INVALID_STRUCTURE", "Process")
     return tuple(checked)

@@ -383,6 +383,22 @@ function environmentArtifactIds(environment: Row, registered: ReadonlySet<string
   return [...ids];
 }
 
+function inspectDependencyList(value: unknown, targets: ReadonlySet<string>, path: string,
+  check: <T>(operation: () => T) => T | undefined) {
+  const entries = check(() => list(value === undefined ? [] : value, path));
+  const resolved = new Set<string>();
+  for (const [i, entry] of (entries ?? []).entries()) {
+    const pointer = `${path}/${i}`;
+    const target = check(() => {
+      const key = references([entry], targets, pointer)[0];
+      if (resolved.has(key)) invalid(pointer);
+      return key;
+    });
+    if (target !== undefined) resolved.add(target);
+  }
+  return { dependencies: [...resolved], complete: entries !== undefined && entries.length === resolved.size };
+}
+
 /** Validate document-local declarations without selecting or executing an observation. */
 export function validateReproducibilityGraph(source: Uint8Array, maxBytes: number, maxFindings?: number) {
   if (maxFindings !== undefined && (!Number.isSafeInteger(maxFindings) || maxFindings < 1)) {
@@ -416,9 +432,8 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   const resourceIds = new Set(resources.keys());
   const resourceGraph = new Map<string, Row>();
   for (const [i, [key, row]] of [...resources].entries()) {
-    const dependencies = check(() => references(row.dependencies === undefined ? [] : row.dependencies,
-      resourceIds, `/report/resources/${i}/dependencies`));
-    resourceGraph.set(key, { dependencies: dependencies ?? [] });
+    const { dependencies } = inspectDependencyList(row.dependencies, resourceIds, `/report/resources/${i}/dependencies`, check);
+    resourceGraph.set(key, { dependencies });
   }
   check(() => inspectResourceDependencies(resourceGraph, "SDK.INVALID_STRUCTURE"));
   const environments = registry("environments");
@@ -480,9 +495,9 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
     const path = `/report/processes/${processIndices.get(processId)}`;
     const process = processes.get(processId);
     if (!process) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Report Process ${processId} is absent.`);
-    const dependencies = check(() => references(optional(process.dependsOnProcessIds), registered, `${path}/dependsOnProcessIds`));
-    for (const dependency of dependencies ?? []) processIds.add(dependency);
-    graph.set(processId, { dependencies: dependencies ?? [] });
+    const { dependencies, complete } = inspectDependencyList(process.dependsOnProcessIds, registered, `${path}/dependsOnProcessIds`, check);
+    for (const dependency of dependencies) processIds.add(dependency);
+    graph.set(processId, { dependencies });
     const row = check(() => {
       const environmentId = id(process.environmentId, `${path}/environmentId`);
       const environment = environments.get(environmentId);
@@ -521,7 +536,7 @@ function inspectProcessReferences(report: Row, claim: Row, observation: Row, res
       }
       return Object.freeze({ processId, environmentId, softwareId, streamIds, dependencies, resourceIds: Object.freeze([...bindings]) });
     });
-    if (row && dependencies) checked.push(row);
+    if (row && complete) checked.push(row);
   }
   check(() => inspectResourceDependencies(graph, "SDK.INVALID_STRUCTURE", "Process"));
   return Object.freeze(checked);

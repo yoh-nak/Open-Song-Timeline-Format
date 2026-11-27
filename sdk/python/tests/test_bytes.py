@@ -1597,9 +1597,15 @@ class ByteContractTests(unittest.TestCase):
         comparison["dependsOnProcessIds"] = ["missing-process"]
         failures = validate_reproducibility_graph(json.dumps(executed).encode(), 65536, 8)
         self.assertEqual(tuple(item["pointer"] for item in failures["findings"]),
-                         ("/resources/0/dependencies", "/processes/0/softwareId",
-                          "/processes/1/dependsOnProcessIds", "/observations/0/claimId"))
+                         ("/resources/0/dependencies/0", "/processes/0/softwareId",
+                          "/processes/1/dependsOnProcessIds/0", "/observations/0/claimId"))
         self.assertEqual(failures["provenance"], ())
+        subject["dependencies"].extend([evidence["id"], evidence["id"]])
+        evidence["dependencies"] = [evidence["id"]]
+        with_cycle = validate_reproducibility_graph(json.dumps(executed).encode(), 65536, 8)["findings"]
+        self.assertEqual(with_cycle[1]["pointer"], "/resources/0/dependencies/2")
+        self.assertIn(json.dumps(evidence["id"]), with_cycle[2]["message"])
+        self.assertNotIn(json.dumps(subject["id"]), with_cycle[2]["message"])
 
     def test_baseline_session_checkpoint_shared_vector_and_corruption(self):
         directory = Path(__file__).resolve().parents[2] / "fixtures"

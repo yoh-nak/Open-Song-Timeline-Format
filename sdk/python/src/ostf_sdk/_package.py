@@ -750,7 +750,16 @@ def _inspect_resource_dependencies(index: dict[str, dict[str, object]], code: st
             if remaining[consumer] == 0:
                 ready.append(consumer)
     if resolved != len(index):
-        raise SdkError(code, f"Cyclic Reproducibility {subject} dependencies.")
+        current = next(key for key, count in remaining.items() if count > 0)
+        visited = {}
+        # Each remaining node has an edge to another remaining node.
+        while current not in visited:
+            visited[current] = len(visited)
+            current = next(key for key in index[current]["dependencies"] if remaining[key] > 0)
+        cycle = list(visited)[visited[current]:]
+        witness = " → ".join(json.dumps(key[:80], ensure_ascii=False) for key in cycle[:16])
+        suffix = " (partial cycle)" if len(cycle) > 16 else ""
+        raise SdkError(code, f"Cyclic Reproducibility {subject} dependencies: {witness}{suffix}.")
 
 
 

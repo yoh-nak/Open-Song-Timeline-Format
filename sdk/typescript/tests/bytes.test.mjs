@@ -1040,9 +1040,16 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   stage.softwareId = "missing-software";
   comparison.dependsOnProcessIds = ["missing-process"];
   const failures = validateReproducibilityGraph(encode(executed), 65536, 8);
-  assert.deepEqual(failures.findings.map(item => item.pointer), ["/resources/0/dependencies",
-    "/processes/0/softwareId", "/processes/1/dependsOnProcessIds", "/observations/0/claimId"]);
+  assert.deepEqual(failures.findings.map(item => item.pointer), ["/resources/0/dependencies/0",
+    "/processes/0/softwareId", "/processes/1/dependsOnProcessIds/0", "/observations/0/claimId"]);
   assert.deepEqual(failures.provenance, []);
+  subject.dependencies.push(evidence.id, evidence.id);
+  evidence.dependencies = [evidence.id];
+  const withCycle = validateReproducibilityGraph(encode(executed), 65536, 8).findings;
+  assert.equal(withCycle[1].pointer, "/resources/0/dependencies/2");
+  assert.match(withCycle[2].message, /Cyclic Reproducibility resource dependencies/);
+  assert.ok(withCycle[2].message.includes(JSON.stringify(evidence.id)));
+  assert.ok(!withCycle[2].message.includes(JSON.stringify(subject.id)));
 });
 
 test("fixed 0.7 checkpoint matches the shared byte vector and rejects corrupt records", async () => {
