@@ -12,6 +12,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
 import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
+import { compareDraftDecimalInterval } from "../sdk/typescript/dist/generation_exchange.js";
 
 const [directory, validatorModule, python] = process.argv.slice(2);
 if (!directory || !validatorModule) {
@@ -41,6 +42,14 @@ function checkDecimal(input, path, expected) {
 }
 for (const [path, expected] of decimalCases) checkDecimal(decimalInput, path, expected);
 checkDecimal(boundedDecimalInput, ["bpm"], "SDK.NUMBER_RANGE");
+const extremeTempo = '{"ppq":960,"timeline":{"tempoChanges":[{"bpm":1e-320}]}}';
+const extremeLimit = '{"maxDurationSeconds":1e-320}';
+try {
+  compareDraftDecimalInterval(Buffer.from(extremeTempo), 0, 960, Buffer.from(extremeLimit), ["maxDurationSeconds"]);
+  throw new Error("Accepted a duration comparison above the arithmetic ceiling");
+} catch (error) {
+  if (error.diagnostic?.code !== "SDK.NUMBER_RANGE" || !error.message.includes("2048")) throw error;
+}
 if (python) {
   const result = spawnSync(python, ["-c", `
 import json
@@ -48,16 +57,25 @@ import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import SdkError
 from ostf_sdk._json import _scoped_decimal_ratio
-for source, path, expected in json.load(sys.stdin):
+from ostf_sdk._generation_exchange import _compare_draft_decimal_interval
+cases, extreme_tempo, extreme_limit = json.load(sys.stdin)
+for source, path, expected in cases:
     try:
         actual = list(map(str, _scoped_decimal_ratio(source.encode(), tuple(path))))
     except SdkError as error:
         actual = error.diagnostic.code
     if actual != expected:
         raise RuntimeError(f"Unexpected scoped decimal {path}: {actual}")
+try:
+    _compare_draft_decimal_interval(extreme_tempo.encode(), 0, 960, extreme_limit.encode(), ("maxDurationSeconds",))
+except SdkError as error:
+    if error.diagnostic.code != "SDK.NUMBER_RANGE" or "2048" not in str(error):
+        raise
+else:
+    raise RuntimeError("Accepted a duration comparison above the arithmetic ceiling")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
-    input: JSON.stringify([...decimalCases.map(([path, expected]) => [decimalInput.toString(), path, expected]),
-      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]]), encoding: "utf8",
+    input: JSON.stringify([[...decimalCases.map(([path, expected]) => [decimalInput.toString(), path, expected]),
+      [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]], extremeTempo, extremeLimit]), encoding: "utf8",
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python decimal checks failed: ${result.stderr}`);
@@ -546,6 +564,9 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
   if (expected === "within-limit" ? findings.length !== 0 : findings.length !== 1 || findings[0].status !== expected) {
     throw new Error(`TypeScript Generation Exchange did not return ${expected}: ${label}`);
   }
+  const limitPath = ["payload", "capabilities", 0, "offers", 0, "maxDurationSeconds"];
+  if (decimalExpected && compareDraftDecimalInterval(contextScore.copyBytes(), 0, durationTicks, wrap(reply).copyBytes(),
+    limitPath) !== decimalExpected) throw new Error(`TypeScript exact duration differs from the decimal expectation: ${label}`);
   if (python) {
     const result = spawnSync(python, ["-c", `
 import base64
@@ -554,6 +575,7 @@ import sys
 from fractions import Fraction
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
+from ostf_sdk._generation_exchange import _compare_draft_decimal_interval
 message = base64.b64decode(sys.argv[2])
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = inspect_generation_submit_binding(message, 100000, 100000, sys.stdin.buffer.read(), limits, "resources/request.json")
@@ -574,6 +596,10 @@ if len(sys.argv) > 5:
     decimal_status = "incompatible" if elapsed > offer["maxDurationSeconds"] else "within-limit"
     if decimal_status != expected_decimal:
         raise RuntimeError("Unexpected exact decimal Offer comparison")
+    score = result.base_context.read_member(result.base_context.score_path).copy_bytes()
+    if _compare_draft_decimal_interval(score, 0, int(ticks), reply,
+            ("payload", "capabilities", 0, "offers", 0, "maxDurationSeconds")) != decimal_status:
+        raise RuntimeError("Python exact duration differs from the decimal oracle")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
     JSON.stringify(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : []),
     ...(decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq), String(root.timeline.tempoChanges[0].bpm)] : [])],

@@ -13,7 +13,7 @@ from threading import Lock
 from typing import Callable
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
-from ._json import _append_validated_root_array_member, _equal_json, _resolve_pointer, parse_json
+from ._json import _append_validated_root_array_member, _equal_json, _resolve_pointer, _scoped_decimal_ratio, parse_json
 from ._package import OstfpInspection, _source_tempos, inspect_ostfp
 from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges
 from ._zip import OstfpLimits, _write_stored_ostfp
@@ -1717,6 +1717,26 @@ def _verify_capability_resources(
         if any(expected[key] != actual.get(key) for key in ("kind", "mediaType", "sha256", "byteLength")):
             raise SdkError("SDK.STALE_ARTIFACT", "Advertised capability resource identity differs from the frozen Submit.")
     return ids
+
+
+def _compare_draft_decimal_interval(
+    score: bytes, tempo_index: int, tick_count: int, offer: bytes, limit_path: tuple[str | int, ...],
+) -> str:
+    """Draft arithmetic for one caller-selected step-tempo interval."""
+    if type(tick_count) is not int or not 0 < tick_count <= MAX_SAFE_INTEGER or (
+            type(tempo_index) is not int or not 0 <= tempo_index <= MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Tick count and nonnegative tempo index.")
+    ppq = Fraction(*_scoped_decimal_ratio(score, ("ppq",)))
+    bpm = Fraction(*_scoped_decimal_ratio(score, ("timeline", "tempoChanges", tempo_index, "bpm")))
+    maximum = Fraction(*_scoped_decimal_ratio(offer, limit_path))
+    if ppq <= 0 or ppq.denominator != 1 or not 0 < bpm <= 1000 or maximum <= 0:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ, BPM and a positive duration limit.")
+    duration = Fraction(60 * tick_count, ppq.numerator) / bpm
+    elapsed_product = duration.numerator * maximum.denominator
+    limit_product = maximum.numerator * duration.denominator
+    if max(elapsed_product.bit_length(), limit_product.bit_length()) > 2048:
+        raise SdkError("SDK.NUMBER_RANGE", "Exact duration comparison exceeds 2048 bits.")
+    return "incompatible" if elapsed_product > limit_product else "within-limit"
 
 
 def _compare_offer_duration(
