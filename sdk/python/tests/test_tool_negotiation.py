@@ -1,12 +1,14 @@
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+installed = os.environ.get("OSTF_TEST_INSTALLED_PYTHON")
+sys.path.insert(0, str(Path(installed).resolve() if installed else Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities

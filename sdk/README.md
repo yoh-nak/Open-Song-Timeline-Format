@@ -153,6 +153,8 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 検査はネットワークなしでTypeScriptをビルドしてnpmアーカイブを作り、Python wheelもビルドする。両方を `artifacts/sdk-distribution-*` 内の新規ディレクトリへインストールして同じCLI検査を実行し、成功時に処理系の版と両配布物のSHA-256・長さを `verification.json` へ記録する。配布物と検証用ディレクトリはGitの管理外に置く。
 
+配布検査は同じOSTF Toolsの試験をインストール済みのnpmとwheelに対して実行する。後続Clipの拡張依存衝突で一括編集を拒否し、元のOSTFPをそのまま再読込できるケースも含む。結果は `installedToolsEditingTests` に記録する。
+
 生成済みの試作スキーマの場所とAjv 2020のモジュールを末尾の2引数として追加すると、配布版を使った試作検査も行う。通常のpipを使う場合は、第3引数に空文字を指定する。インストール先を明示し、Pythonは隔離モードで実行する。この検査では両SDKのPortable DSPフォールバック置換、並行再送、改訂競合も実行し、実行結果を `installedDraftSchemaAndSdkChecks` に記録する。
 
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。

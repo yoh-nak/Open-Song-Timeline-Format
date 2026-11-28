@@ -68,6 +68,12 @@ assert.equal(historyExample.changedNoteCount, 1);
 assert.deepEqual(historyExample.archivedExpressionReportPaths, ["expression.json"]);
 console.log("PASS Generation history example using installed npm package");
 
+env.OSTF_TEST_INSTALLED_NPM = installed;
+env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
+console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-negotiation.test.mjs")]));
+run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
+console.log("PASS OSTF Tools editing tests against both installed SDKs");
+
 if (schemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), resolve(schemas),
     resolve(ajv), python, installed, pythonTarget]));
@@ -80,6 +86,7 @@ async function identify(path) {
 const verification = {
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+  installedToolsEditingTests: "passed",
   installedGenerationHistoryExample: historyExample,
   installedDraftSchemaAndSdkChecks: schemas ? "passed" : "not-run",
 };

@@ -2,13 +2,21 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
-import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
-  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
-import { writeStoredOstfp } from "../dist/zip.js";
-import { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } from "../dist/index.js";
-import { validateOstfpAudioTakeGroups, parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "../dist/index.js";
+
+const installed = process.env.OSTF_TEST_INSTALLED_NPM;
+const sdkModule = name => installed
+  ? pathToFileURL(resolve(installed, "dist", name)).href
+  : new URL(`../dist/${name}`, import.meta.url).href;
+const sdk = await import(sdkModule("index.js"));
+
+const { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
+  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } = sdk;
+const { writeStoredOstfp } = await import(sdkModule("zip.js"));
+const { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } = sdk;
+const { validateOstfpAudioTakeGroups, parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } = sdk;
 
 test("standalone Note split rewrites only the selected direct Note", async () => {
   const { source, target } = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
@@ -77,10 +85,10 @@ test("Note Splitter checks ordered strokes against the selected Note intervals",
       error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
   }
 });
-import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+const { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } = sdk;
 
 test("Scale Editor additions stay inside the host range", async () => {
-  const { encodeDraftScaleContext, readDraftScaleContext } = await import("../dist/index.js");
+  const { encodeDraftScaleContext, readDraftScaleContext } = sdk;
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
   const encode = value => Buffer.from(JSON.stringify(value));
   assert.deepEqual(parseDraftScaleAdditions(encode([scale]), 480, 960), [scale]);
@@ -273,7 +281,7 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   const draftResult = writeDraftCoreNoteVelocities(Buffer.from(draft), 100000, target, selection, changes);
   assert.equal(draftResult.inspection.version, "6.0.0-draft.1");
   assert.equal(Buffer.from(draftResult.output.copyBytes()).toString(), expected.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"'));
-  const { migrateCoreToNativeDraft, projectDraftCoreToBaseline } = await import("../dist/index.js");
+  const { migrateCoreToNativeDraft, projectDraftCoreToBaseline } = sdk;
   const withExtension = text => text.replace("{\n", "{\n" + extensionMember);
   for (const versionSource of [input, draft]) {
     const dependent = withExtension(versionSource).replace('"unverified"', '"current"').replace('"none"', '"document"');
@@ -474,7 +482,7 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
 });
 
 test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset bytes", async () => {
-  const { readDraftScaleContext } = await import("../dist/index.js");
+  const { readDraftScaleContext } = sdk;
   const { source, expected, selection, target, changes, extensionMember } =
     JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 32 };
@@ -594,7 +602,7 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.equal(savedManifest.documents[0].sha256, (await savedProduction.identify()).sha256);
   const sharedResult = JSON.parse(Buffer.from(reopenedShared.score.original.copyBytes()));
   assert.deepEqual(sharedResult, { ...sharedRoot, harmony: { ...sharedRoot.harmony, scales: [scale] } });
-  const { migrateOstfpToNativeDraft, projectDraftOstfpToBaseline, restoreDraftMigrationSource } = await import("../dist/index.js");
+  const { migrateOstfpToNativeDraft, projectDraftOstfpToBaseline, restoreDraftMigrationSource } = sdk;
   const migratedShared = await migrateOstfpToNativeDraft(savedShared.copyBytes(), limits);
   const projectedShared = await projectDraftOstfpToBaseline(migratedShared.output.copyBytes(), limits);
   const restoredShared = await restoreDraftMigrationSource(migratedShared.output.copyBytes(), limits, limits);
