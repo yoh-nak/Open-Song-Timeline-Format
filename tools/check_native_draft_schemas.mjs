@@ -12,7 +12,7 @@ if (!directory || !validatorModule || process.argv.length > 7 || (pythonSite && 
 const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, name)).href
   : new URL(`../sdk/typescript/${name}`, import.meta.url).href;
 const pythonSdkPath = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
-const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
+const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, attachDraftSessionSnapshot, authorDraftEvidence, authorDraftGenerationCandidate,
   authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit, initializeDraftAdoption, readDraftAdoption,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
@@ -1621,4 +1621,55 @@ const outcomeSchema = "native-generation-outcome.draft-1.schema.json";
 check(outcomeSchema, outcome, "authored generation outcome");
 check(outcomeSchema, { ...outcome, outputContext: { ...outcome.outputContext, artifact: { sha256: "0".repeat(64), byteLength: 0 } } },
   "outcome rejects zero-length output context", false);
+const sessionWithSnapshot = await attachDraftSessionSnapshot(sessionProject.copyBytes(), limits,
+  pinnedSnapshot.copyBytes(), 4096, "session-version-check", "session.json");
+const withClaim = await attachDraftPackageEvidence(evidenced.copyBytes(), limits,
+  "reproducibility", "claim-version-check", "claim.json", limits.maxExpandedBytes);
+const payloadCases = [];
+for (const [role, project, code] of [
+  ["productionSession", fallback, "SDK.INVALID_MANIFEST"],
+  ["expression", inspection, "SDK.INVALID_MANIFEST"],
+  ["dsp", fallback, "SDK.INVALID_MANIFEST"],
+  ["distributedSession", await inspectNativeOstfpDraft(sessionWithSnapshot.copyBytes(), limits), "SDK.INVALID_STRUCTURE"],
+  ["generation", evidenceProject, "SDK.INVALID_STRUCTURE"],
+  ["reproducibility", await inspectNativeOstfpDraft(withClaim.copyBytes(), limits), "SDK.INVALID_STRUCTURE"],
+]) {
+  const declared = decodeMember(project, "manifest.json");
+  const descriptor = declared.documents.find(row => row.role === role);
+  const value = decodeMember(project, descriptor.path);
+  value.profileVersion = descriptor.version.replace(/-draft\.1$/u, "");
+  check(migration.companionSchemaFiles[role][0], value, `schema rejects a wrong ${role} payload version`, false);
+  const body = wrap(value);
+  descriptor.sha256 = (await body.identify()).sha256;
+  const trailing = project.memberPaths.filter(path => !["mimetype", "manifest.json", project.scorePath].includes(path))
+    .map(path => [path, path === descriptor.path ? body : project.readMember(path)]);
+  const archive = writeStoredOstfp(project.scorePath, mime, wrap(declared), project.score.original, trailing, limits);
+  const bytes = archive.copyBytes();
+  try {
+    await inspectNativeOstfpDraft(bytes, limits);
+    throw new Error(`Unexpected acceptance of wrong ${role} payload version`);
+  } catch (error) {
+    if (error.diagnostic?.code !== code) throw error;
+  }
+  payloadCases.push({ role, code, bytes: Buffer.from(bytes).toString("base64") });
+}
+if (python) {
+  const checked = spawnSync(python, ["-I", "-c", `
+from base64 import b64decode
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+for case in json.load(sys.stdin):
+    try:
+        inspect_native_ostfp_draft(b64decode(case["bytes"]), limits)
+    except SdkError as error:
+        assert error.diagnostic.code == case["code"], (case["role"], error)
+    else:
+        raise RuntimeError("Unexpected acceptance: " + case["role"])
+`, pythonSdkPath], { input: JSON.stringify(payloadCases), encoding: "utf8" });
+  if (checked.error) throw checked.error;
+  if (checked.status !== 0) throw new Error(checked.stderr);
+}
+console.log(`PASS companion payload version checks (${python ? "TypeScript and Python" : "TypeScript"})`);
 if (failures) process.exitCode = 1;

@@ -32,6 +32,7 @@
     "draftSchemaIdentifierRehearsal": "Ajv compiled 18 schemas in a separate offline rehearsal namespace, preserved inherited IDs and matched structural witness outcomes against the original bundle.",
     "draftSchemaReferenceAudit": "The generated bundle audit resolved 65 cross-file references including their JSON Pointers and rejected a missing migration-history fragment.",
     "draftCompanionSchemaFiles": "The draft registry maps all six Manifest roles to schema filenames. The bundle builder and audit share the mapping and the regenerated bundle is byte-identical to the previous bundle.",
+    "draftCompanionPayloadVersions": "Ajv and both SDKs reject mismatched internal versions for all six active draft companion roles even when Manifest descriptors carry the expected versions and updated hashes.",
     "draftManifestRoleChecks": "Ajv validates the expected family and version and rejects duplicates for all six active draft roles. Both SDK readers reject a package carrying the wrong descriptor version for each role and diagnose duplicate active roles before companion payload interpretation.",
     "draftInheritanceBoundaries": "All 19 fixed baseline families map to draft treatment and checked references where applicable. These are not final version decisions or SDK claims.",
     "draftSchemaBundleCatalog": "18 generated or inherited draft bundle schemas and one inherited license were identified on disk. Modified inherited license rejected. Public native schema IDs remain undecided.",

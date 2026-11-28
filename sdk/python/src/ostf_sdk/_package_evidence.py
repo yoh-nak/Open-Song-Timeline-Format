@@ -23,5 +23,9 @@ def build_package_evidence(manifest: dict[str, object], role: str, identifier: s
 
 
 def verify_package_evidence_member(manifest: dict[str, object], role: str, identifier: str, member: ByteSequence) -> None:
-    if not _equal_json(parse_json(member.copy_bytes(), require_number_round_trip=True), build_package_evidence(manifest, role, identifier)):
+    value = parse_json(member.copy_bytes(), require_number_round_trip=True)
+    if (not isinstance(value, dict) or value.get("profile") != PACKAGE_EVIDENCE_FAMILY
+            or value.get("profileVersion") != PACKAGE_EVIDENCE_VERSION):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a draft package evidence profile and version.")
+    if not _equal_json(value, build_package_evidence(manifest, role, identifier)):
         raise SdkError("SDK.STALE_ARTIFACT", "Package evidence does not match its declared active subject.")

@@ -20,7 +20,11 @@ export function buildPackageEvidence(manifest: Record<string, unknown>, role: Pa
 }
 
 export function verifyPackageEvidenceMember(manifest: Record<string, unknown>, role: PackageEvidenceRole, id: string, member: ByteSequence) {
-  if (!equalJson(parseJson(member.copyBytes(), "round-trip"), buildPackageEvidence(manifest, role, id))) {
+  const value = parseJson(member.copyBytes(), "round-trip") as Record<string, unknown> | null;
+  if (value?.profile !== packageEvidenceFamily || value.profileVersion !== packageEvidenceVersion) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a draft package evidence profile and version.");
+  }
+  if (!equalJson(value, buildPackageEvidence(manifest, role, id))) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Package evidence does not match its declared active subject.");
   }
 }
