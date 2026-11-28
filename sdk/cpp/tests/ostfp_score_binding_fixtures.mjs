@@ -148,6 +148,20 @@ for (const [name, resources] of [
   if (name === "valid") {
     writeDescriptorFixtures(archive.copyBytes());
     writeZip64Fixtures(archive.copyBytes());
+    for (const [label, paths] of [
+      ["japanese", ["assets/音声.txt"]],
+      ["fold-collision", ["assets/Straße.txt", "assets/STRASSE.txt"]],
+    ]) {
+      const assets = paths.map((path, index) => ({ ...descriptor, path, id: "asset-" + index }));
+      const unicodeManifest = json({ packageFormat: "OSTFP", packageVersion: "2.0.0",
+        score: { format: "OSTF", version: "6.0.0", path: "score.ostf", sha256: sha256(score) },
+        documents: [], assets,
+        bindings: [{ documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "sample", assetId: "asset-0" }],
+      });
+      const unicodeArchive = writeStoredOstfp("score.ostf", capture(Buffer.from("application/vnd.ostf-project+zip")),
+        capture(unicodeManifest), capture(score), paths.map(path => [path, capture(asset)]), limits);
+      writeFileSync(join(output, `ostfp-unicode-${label}.ostfp`), unicodeArchive.copyBytes());
+    }
   }
 }
 

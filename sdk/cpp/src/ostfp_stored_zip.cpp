@@ -116,6 +116,42 @@ std::string pathKey(std::string_view path) {
     return key;
 }
 
+std::string unicodeAwarePathKey(std::string_view path, std::uint32_t flags, const OstfpUnicodePathKey& key) {
+    if (!key) return pathKey(path);
+    if (path.empty() || path.size() > 4096) invalid();
+    std::size_t count = 0;
+    for (std::size_t at = 0; at < path.size();) {
+        const auto lead = static_cast<unsigned char>(path[at++]);
+        std::uint32_t value = lead;
+        if (lead >= 0x80) {
+            if ((flags & 0x0800) == 0) unsupported();
+            if (lead < 0xc2 || lead > 0xf4) invalid();
+            const unsigned width = lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+            const auto minimum = width == 2 ? 0x80U : width == 3 ? 0x800U : 0x10000U;
+            value = lead & (0x7fU >> width);
+            for (unsigned index = 1; index < width; ++index) {
+                if (at == path.size()) invalid();
+                const auto next = static_cast<unsigned char>(path[at++]);
+                if ((next & 0xc0U) != 0x80U) invalid();
+                value = (value << 6) | (next & 0x3fU);
+            }
+            if (value < minimum || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff)) invalid();
+        }
+        if (++count > 1024 || value < 0x20 || (value >= 0x7f && value <= 0x9f) ||
+            value == '\\' || value == ':' || value == '%') invalid();
+    }
+    for (std::size_t start = 0;;) {
+        const auto slash = path.find('/', start);
+        const auto part = path.substr(start, slash == std::string_view::npos ? slash : slash - start);
+        if (part.empty() || part == "." || part == "..") invalid();
+        if (slash == std::string_view::npos) break;
+        start = slash + 1;
+    }
+    auto folded = key(path);
+    if (folded.empty()) invalid();
+    return folded;
+}
+
 std::size_t findEnd(const ByteSequence::Bytes& source) {
     if (source.size() < 22) invalid();
     const auto last = source.size() - 22;
@@ -142,7 +178,7 @@ OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source
 
 static OstfpStoredZipInspection inspectZip(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
-    const InflateOstfpMember& inflate, bool zip64) {
+    const InflateOstfpMember& inflate, bool zip64, const OstfpUnicodePathKey& unicodePathKey) {
     if (maxMembers > maxCount || maxExpandedBytes > maxCount) throw ByteError("SDK.INVALID_ARGUMENT");
     auto prefix = inspectOstfpPrefix(source, maxArchiveBytes);
     const auto [count, central, centralSize, tail] = readDirectoryExtent(source, findEnd(source), zip64);
@@ -191,7 +227,7 @@ static OstfpStoredZipInspection inspectZip(const ByteSequence::Bytes& source,
         if ((!deflated && packed != size) || local > central || central - local < 30) invalid();
         if (offset != local) invalid();
         const std::string path(reinterpret_cast<const char*>(source.data() + entry + 46), nameLength);
-        if (!names.insert(pathKey(path)).second) invalid();
+        if (!names.insert(unicodeAwarePathKey(path, flags, unicodePathKey)).second) invalid();
         if ((index == 0 && path != "mimetype") || (index == 1 && path != "manifest.json")) invalid();
         if (size > maxExpandedBytes - expanded) throw ByteError("SDK.RESOURCE_LIMIT");
         expanded += size;
@@ -210,7 +246,8 @@ static OstfpStoredZipInspection inspectZip(const ByteSequence::Bytes& source,
         readWideFields(source, local + 30 + nameLength, localExtra, zip64, {&localSize, &localPacked});
         if (!matchesLocal(localPacked, packed) || !matchesLocal(localSize, size)) invalid();
         const auto data = local + 30 + nameLength + localExtra;
-        if (!std::equal(path.begin(), path.end(), source.data() + local + 30) || packed > central - data) invalid();
+        const std::string_view localPath(reinterpret_cast<const char*>(source.data() + local + 30), nameLength);
+        if (path != localPath || packed > central - data) invalid();
         local = data + packed;
         if (descriptor) {
             const auto next = index + 1 == count ? central : directory[index + 1].first;
@@ -243,13 +280,19 @@ static OstfpStoredZipInspection inspectZip(const ByteSequence::Bytes& source,
 OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
     const InflateOstfpMember& inflate) {
-    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, false);
+    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, false, {});
 }
 
 OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
     const InflateOstfpMember& inflate) {
-    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, true);
+    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, true, {});
+}
+
+OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source,
+    std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
+    const InflateOstfpMember& inflate, const OstfpUnicodePathKey& unicodePathKey) {
+    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, true, unicodePathKey);
 }
 
 } // namespace ostf

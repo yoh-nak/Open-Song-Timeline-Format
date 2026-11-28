@@ -33,6 +33,10 @@ OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source
 using InflateOstfpMember = std::function<bool(const std::uint8_t* input, std::size_t inputSize,
     std::uint8_t* output, std::size_t outputSize)>;
 
+/// Validate Unicode 15 repertoire and NFC, then return the Unicode 15 full case-folded collision key.
+/// Reject invalid names with ByteError. The original UTF-8 bytes remain the member's lookup name.
+using OstfpUnicodePathKey = std::function<std::string(std::string_view)>;
+
 /// Validate stored or Deflate ZIP32 members while retaining the exact original archive.
 OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
@@ -42,6 +46,11 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
 OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
     const InflateOstfpMember& inflate = {});
+
+/// Read with host-provided Unicode 15 path validation and collision keys.
+OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source,
+    std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
+    const InflateOstfpMember& inflate, const OstfpUnicodePathKey& unicodePathKey);
 
 } // namespace ostf
 

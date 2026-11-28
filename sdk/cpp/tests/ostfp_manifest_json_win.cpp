@@ -7,6 +7,32 @@
 #include <iterator>
 
 namespace {
+void checkUnicodeFixture(const std::string& directory, const std::string& name, bool valid) {
+    std::ifstream file(directory + "/ostfp-unicode-" + name + ".ostfp", std::ios::binary);
+    assert(file);
+    const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
+    // Policy limited to the exact Unicode paths used by these fixtures.
+    const auto key = [](std::string_view path) {
+        if (path == u8"assets/\u97f3\u58f0.txt") return std::string(path);
+        if (path == u8"assets/Stra\u00dfe.txt") return std::string("assets/strasse.txt");
+        std::string result(path);
+        for (auto& byte : result) {
+            if (static_cast<unsigned char>(byte) >= 0x80) throw ostf::ByteError("SDK.UNSUPPORTED_FORMAT");
+            if (byte >= 'A' && byte <= 'Z') byte += 'a' - 'A';
+        }
+        return result;
+    };
+    try {
+        const auto archive = ostf::inspectOstfpZip(bytes, 65536, 16, 65536, {}, key);
+        const auto asset = ostf::readOstfpEmbeddedAsset(archive, "asset-0", 65536, 65536);
+        assert(valid && archive.members.back().path == u8"assets/\u97f3\u58f0.txt");
+        assert(asset.copyBytes() == archive.readMember(u8"assets/\u97f3\u58f0.txt", 65536).copyBytes());
+    } catch (const ostf::ByteError& error) {
+        if (valid) std::cerr << name << " " << error.code() << '\n';
+        assert(!valid && std::string_view(error.code()) == "SDK.INVALID_PACKAGE_HEADER");
+    }
+}
+
 ostf::OstfpStoredZipInspection openArchive(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
     assert(file);
@@ -80,6 +106,8 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 
 int main(int argc, char** argv) {
     if (argc != 4) return 2;
+    checkUnicodeFixture(argv[2], "japanese", true);
+    checkUnicodeFixture(argv[2], "fold-collision", false);
     const std::uint8_t emptyDeflate[] = {0x03, 0x00, 0x00};
     std::uint8_t output{};
     assert(ostf::inflateOstfpWithZlib(emptyDeflate, 2, nullptr, 0));
