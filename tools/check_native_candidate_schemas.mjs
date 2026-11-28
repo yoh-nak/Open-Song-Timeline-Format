@@ -438,6 +438,42 @@ print(projection.output_identity.sha256)
 }
 console.log("Preserved shared Core and Expression asset bindings through candidate edit and 5.4 projection.");
 
+const foreignHistory = validPackage.copyBytes();
+const foreignEntry = { id: "source", path: "history/foreign.ostfp", kind: "project",
+  formatVersion: registry.baseline.manifest.packageVersion, sha256: hash(foreignHistory), byteLength: foreignHistory.length };
+const foreignDeclaration = { ...manifest, history: [foreignEntry], migration: { sourceHistoryId: foreignEntry.id } };
+const foreignArchive = writeStoredOstfp(manifest.score.path, mime, encode(foreignDeclaration), encode(score),
+  [[foreignEntry.path, capture(foreignHistory)]], limits).copyBytes();
+const preservedHistory = await inspectNativeOstfpCandidate(foreignArchive, limits);
+assert.deepEqual(preservedHistory.readMember(foreignEntry.path).copyBytes(), foreignHistory);
+await assert.rejects(restoreCandidateMigrationSource(foreignArchive, limits, limits),
+  error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
+const withoutForeignHistory = await projectCandidateOstfpToBaseline(foreignArchive, limits);
+assert.deepEqual(withoutForeignHistory.omittedHistoryIds, [foreignEntry.id]);
+assert.ok(!withoutForeignHistory.inspection.memberPaths.includes(foreignEntry.path));
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, project_candidate_ostfp_to_baseline, restore_candidate_migration_source
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+source = sys.stdin.buffer.read()
+candidate = inspect_native_ostfp_candidate(source, limits)
+assert candidate.read_member("history/foreign.ostfp").identify().sha256 == sys.argv[2]
+try:
+    restore_candidate_migration_source(source, limits, limits)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.INVALID_MANIFEST"
+else:
+    raise AssertionError("Mislabeled historical ZIP restored")
+projected = project_candidate_ostfp_to_baseline(source, limits)
+assert projected.omitted_history_ids == ("source",)
+assert "history/foreign.ostfp" not in projected.inspection.member_paths
+`, pythonSource, foreignEntry.sha256], { input: Buffer.from(foreignArchive), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log("Checked deferred history version validation in the candidate reader, restoration and projection.");
+
 const opaqueBytes = Buffer.from([0, 255, 130, 10]);
 const opaqueAsset = { id: "opaque-asset", path: "assets/opaque.bin", purpose: "other",
   sha256: hash(opaqueBytes), sizeBytes: opaqueBytes.length, mediaType: "application/octet-stream" };
