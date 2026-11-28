@@ -303,7 +303,7 @@ try {
   const candidateMembers = candidate.inspection;
   const candidateManifestBytes = candidateMembers.readMember("manifest.json").copyBytes();
   const candidateManifestValue = JSON.parse(Buffer.from(candidateManifestBytes));
-  const specialTrackCases = [];
+  const referenceCases = [];
   for (const [name, tracks] of [["empty", []], ["unresolved-vocal", [
     { id: "choir", name: "Choir", kind: "chorus", memberTrackIds: ["missing-vocal"] },
   ]]]) {
@@ -315,10 +315,43 @@ try {
       documents: [], assets: [], bindings: [] };
     const archive = writeStoredOstfp(candidateMembers.scorePath, candidateMembers.readMember("mimetype"),
       ByteSequence.capture(Buffer.from(JSON.stringify(declaration)), candidateLimits.maxExpandedBytes), data, [], candidateLimits);
-    specialTrackCases.push({
+    referenceCases.push({
       expected: tracks.length ? "SDK.UNRESOLVED_RESOURCE" : null,
       core: await store(`special-${name}.ostf`, data.copyBytes()),
       package: await store(`special-${name}.ostfp`, archive.copyBytes()),
+    });
+  }
+  const candidateScore = JSON.parse(Buffer.from(candidateMembers.score.original.copyBytes()));
+  const zero = { numerator: 0, denominator: 1 };
+  const one = { numerator: 1, denominator: 1 };
+  const model = { id: "model", profileVersion: "1.0.0", objects: [], relations: [], occurrences: [],
+    clocks: [{ id: "score-clock", unit: "quarter", role: "sourceScore" },
+      { id: "target-clock", unit: "quarter", role: "sourceScore" }],
+    timeMaps: [{ id: "map", kind: "alignment", fromClockId: "score-clock", toClockId: "missing-clock",
+      anchors: [{ source: zero, target: zero }, { source: one, target: one }],
+      interpolation: "linear", accuracy: "exact", status: "valid" }] };
+  const notation = { id: "notation", profileVersion: "1.0.0",
+    parts: [{ id: "part", name: "Part", order: 0 }],
+    staves: [{ id: "staff", partId: "part", number: 1, kind: "standard" }],
+    voices: [{ id: "voice", partId: "part" }],
+    measures: [{ id: "measure", partId: "part", order: 0, label: "1", durationQuarter: one }],
+    events: [], spans: [{ id: "span", kind: "slur", status: "resolved",
+      start: { eventId: "missing-event", edge: "start" }, end: { measureId: "measure", offsetQuarter: one } }] };
+  for (const [name, fields, expected] of [
+    ["missing-clock", { musicalModel: model }, "SDK.UNRESOLVED_RESOURCE"],
+    ["resolved-clock", { musicalModel: { ...model, timeMaps: [{ ...model.timeMaps[0], toClockId: "target-clock" }] } }, null],
+    ["missing-anchor", { notation }, "SDK.UNRESOLVED_RESOURCE"],
+    ["resolved-anchor", { notation: { ...notation, spans: [{ ...notation.spans[0],
+      start: { measureId: "measure", offsetQuarter: zero } }] } }, null],
+  ]) {
+    const data = bytes(JSON.stringify({ ...candidateScore, ...fields }));
+    const declaration = { packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "score-references",
+      title: "Score references", score: { ...candidateManifestValue.score, sha256: (await data.identify()).sha256 },
+      documents: [], assets: [], bindings: [] };
+    const archive = writeStoredOstfp(candidateMembers.scorePath, mime, bytes(JSON.stringify(declaration)), data, [], candidateLimits);
+    referenceCases.push({ expected,
+      core: await store(name + ".ostf", data.copyBytes()),
+      package: await store(name + ".ostfp", archive.copyBytes()),
     });
   }
   const productionDeclaration = candidateManifestValue.documents.find(doc => doc.role === "productionSession");
@@ -924,7 +957,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
     assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,
       candidateCore: { version: "6.0.0", ...await candidate.inspection.score.original.identify() } });
-    for (const fixture of specialTrackCases) {
+    for (const fixture of referenceCases) {
       for (const [path, stage, mode, autoMode] of [
         [fixture.core, "candidate-core", "--candidate-core", "--auto-core"],
         [fixture.package, "candidate-package", "--candidate", "--auto"],
@@ -940,7 +973,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         assert.deepEqual(JSON.parse(automatic.stdout), report);
       }
     }
-    console.log(`${label}: candidate Special Tracks reference diagnostics verified for Core and OSTFP`);
+    console.log(`${label}: candidate Special Tracks, Musical Model and Notation reference diagnostics verified for Core and OSTFP`);
     for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
       [malformedCandidateCorePath, "--candidate-core", 1]]) {
       const explicit = run("ostf-validate", mode, path);
