@@ -14,6 +14,15 @@ struct OstfpDeclaredVersions final {
 OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes);
 
+struct OstfpReadOnlyScore final {
+    OstfpVersionFamily family;
+    ByteSequence score;
+};
+
+/// Verify the package members and Score header before handing exact Score bytes to a read-only host view.
+OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
 /// Decode local Manifest declarations using the optional jsoncons backend.
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest);
 

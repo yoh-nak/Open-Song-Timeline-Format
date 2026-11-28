@@ -8,6 +8,11 @@
 
 namespace ostf {
 
+enum class OstfpVersionFamily { baseline54, candidate60, unsupported };
+
+/// Match an exact version pair supported by the SDK member verifier.
+OstfpVersionFamily classifyOstfpVersions(std::string_view packageVersion, std::string_view scoreVersion) noexcept;
+
 struct OstfpMemberDeclaration final {
     std::string path;
     std::string sha256;

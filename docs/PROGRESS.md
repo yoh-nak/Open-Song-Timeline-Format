@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Studio向け参照専用Scoreの受け渡し
+
+C++ SDKに5.4と6.0候補の版組み合わせの判定と、全宣言メンバー・Scoreヘッダーを検査してScore原本バイトを返す参照専用APIを追加した。Windows C++17で5.4配布OSTFP 6件と6.0候補、旧Studioデモの版識別、混在版の分類を確認した。次はStudio本体での参照専用表示と、その前提となるScore全体の意味検証。
+
 ## 2026-11-29 — Studio読込経路に向けたC++版識別
 
 Studioの `src/ui/OstfpPreview.cpp` のManifest版制限を確認し、C++ SDKに版宣言を読む制御スレッド向けAPIを追加した。Windows C++17でStudioデモ実ファイル2件のOSTFP 1.1.0／Core 5.1.0、OSTFP 1.2.0／Core 5.2.0と、候補OSTFP 2.0.0／Score 6.0.0を識別した。既存SDK試験も通過した。次はStudio本体側の読込先分岐と参照専用表示の統合。

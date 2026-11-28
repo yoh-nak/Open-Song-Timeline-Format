@@ -232,26 +232,50 @@ ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset sele
 }
 }
 
+namespace {
+OstfpManifestProjection projectManifest(const Json& root) {
+    const auto& score = required(root, "score");
+    OstfpManifestProjection manifest{text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
+        text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
+        members(root, "assets", "sizeBytes", false, true), members(root, "history", "byteLength", true)};
+    decodeBindings(root, manifest);
+    return manifest;
+}
+
+OstfpDeclaredVersions declaredVersions(const Json& root) {
+    const auto& score = required(root, "score");
+    if (text(root, "packageFormat") != "OSTFP" || text(score, "format") != "OSTF") invalid();
+    OstfpDeclaredVersions versions{text(root, "packageVersion"), text(score, "version")};
+    if (versions.packageVersion.empty() || versions.scoreVersion.empty()) invalid();
+    return versions;
+}
+}
+
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
-    return readManifestJson(manifest, [](const Json& root) {
-        const auto& score = required(root, "score");
-        OstfpManifestProjection manifest{ text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
-                text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
-                members(root, "assets", "sizeBytes", false, true), members(root, "history", "byteLength", true)};
-        decodeBindings(root, manifest);
-        return manifest;
-    });
+    return readManifestJson(manifest, projectManifest);
 }
 
 OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes) {
-    return readManifestJson(archive.readMember("manifest.json", maxManifestBytes), [](const Json& root) {
-        const auto& score = required(root, "score");
-        if (text(root, "packageFormat") != "OSTFP" || text(score, "format") != "OSTF") invalid();
-        OstfpDeclaredVersions versions{text(root, "packageVersion"), text(score, "version")};
-        if (versions.packageVersion.empty() || versions.scoreVersion.empty()) invalid();
-        return versions;
+    return readManifestJson(archive.readMember("manifest.json", maxManifestBytes), declaredVersions);
+}
+
+OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    OstfpDeclaredVersions versions;
+    auto score = verifyOstfpManifestMembers(archive, [&](const ByteSequence& manifest) {
+        return readManifestJson(manifest, [&](const Json& root) {
+            versions = declaredVersions(root);
+            if (classifyOstfpVersions(versions.packageVersion, versions.scoreVersion) == OstfpVersionFamily::unsupported)
+                throw ByteError("SDK.UNSUPPORTED_FORMAT");
+            return projectManifest(root);
+        });
+    }, maxManifestBytes, maxMemberBytes);
+    readManifestJson(score, [&](const Json& root) {
+        if (text(root, "format") != "OSTF" || text(root, "version") != versions.scoreVersion) invalid();
+        return true;
     });
+    return {classifyOstfpVersions(versions.packageVersion, versions.scoreVersion), std::move(score)};
 }
 
 ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,

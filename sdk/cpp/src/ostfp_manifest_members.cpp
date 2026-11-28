@@ -4,12 +4,17 @@
 
 namespace ostf {
 
+OstfpVersionFamily classifyOstfpVersions(std::string_view packageVersion, std::string_view scoreVersion) noexcept {
+    if (packageVersion == "1.4.0" && scoreVersion == "5.4.0") return OstfpVersionFamily::baseline54;
+    if (packageVersion == "2.0.0" && scoreVersion == "6.0.0") return OstfpVersionFamily::candidate60;
+    return OstfpVersionFamily::unsupported;
+}
+
 ByteSequence verifyOstfpManifestMembers(const OstfpStoredZipInspection& archive,
     const DecodeOstfpManifest& decode, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
     const auto manifest = decode(archive.readMember("manifest.json", maxManifestBytes));
     if (manifest.packageFormat != "OSTFP" || manifest.scoreFormat != "OSTF" ||
-        !((manifest.packageVersion == "1.4.0" && manifest.scoreVersion == "5.4.0") ||
-          (manifest.packageVersion == "2.0.0" && manifest.scoreVersion == "6.0.0"))) {
+        classifyOstfpVersions(manifest.packageVersion, manifest.scoreVersion) == OstfpVersionFamily::unsupported) {
         throw ByteError("SDK.UNSUPPORTED_FORMAT");
     }
 

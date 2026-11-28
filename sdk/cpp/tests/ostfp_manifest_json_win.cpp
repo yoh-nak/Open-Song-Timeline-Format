@@ -67,6 +67,9 @@ void checkBaselineFixture(const std::string& directory, std::string_view name, s
     assert(archive.original.copyBytes() == bytes);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
     assert(manifest.packageVersion == "1.4.0" && manifest.scoreVersion == "5.4.0");
+    const auto view = ostf::prepareOstfpReadOnlyScore(archive, 65536, 2'000'000);
+    assert(view.family == ostf::OstfpVersionFamily::baseline54);
+    assert(view.score.copyBytes() == archive.readMember(manifest.score.path, 2'000'000).copyBytes());
     assert(manifest.bindings.size() == count);
     ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     for (const auto& binding : manifest.bindings) {
@@ -102,6 +105,7 @@ int main(int argc, char** argv) {
         assert(legacy11.packageVersion == "1.1.0" && legacy11.scoreVersion == "5.1.0");
         const auto legacy12 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/four-notes-pitch-study.ostfp"), 65536);
         assert(legacy12.packageVersion == "1.2.0" && legacy12.scoreVersion == "5.2.0");
+        assert(ostf::classifyOstfpVersions(legacy11.packageVersion, legacy11.scoreVersion) == ostf::OstfpVersionFamily::unsupported);
     }
     assert(ostf::ostfpUnicode15PathKey(u8"\uac01") == u8"\uac01");
     assert(ostf::ostfpUnicode15PathKey(u8"\u00c5") == u8"\u00e5");
@@ -165,6 +169,9 @@ int main(int argc, char** argv) {
     const auto archive = openArchive(argv[1]);
     const auto versions = ostf::identifyOstfpDeclaredVersions(archive, 65536);
     assert(versions.packageVersion == "2.0.0" && versions.scoreVersion == "6.0.0");
+    const auto view = ostf::prepareOstfpReadOnlyScore(archive, 65536, 2'000'000);
+    assert(view.family == ostf::OstfpVersionFamily::candidate60);
+    assert(ostf::classifyOstfpVersions("1.4.0", "6.0.0") == ostf::OstfpVersionFamily::unsupported);
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
     assert(score.identify().sha256 == manifest.score.sha256);
