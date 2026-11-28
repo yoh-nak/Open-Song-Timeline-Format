@@ -19,7 +19,7 @@ const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspe
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
-  inspectNativeOstfpCandidate, replaceCandidateScoreTitle } =
+  inspectNativeOstfpCandidate, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -274,6 +274,9 @@ try {
   auditFiles.push(candidateCliOutput);
   const candidateTitle = "Studio acceptance title";
   const candidateEdit = await replaceCandidateScoreTitle(candidate.output.copyBytes(), candidateLimits, candidateTitle);
+  const expectedProjection = await projectCandidateOstfpToBaseline(candidateEdit.output.copyBytes(), candidateLimits);
+  const projectedCandidatePath = join(directory, "candidate-projected.ostfp");
+  auditFiles.push(projectedCandidatePath);
   const candidateReport = { reportVersion: 1, stage: "candidate-package", diagnostics: [], error: null,
     candidatePackage: { packageVersion: "2.0.0", archive: candidate.outputIdentity,
       score: { path: candidate.inspection.scorePath, version: "6.0.0", ...await candidate.inspection.score.original.identify() } } };
@@ -670,6 +673,16 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const saved = await inspectNativeOstfpCandidate(await readFile(candidateCliOutput), candidateLimits);
     assert.equal(saved.score.title, candidateTitle);
     assert.deepEqual(saved.original.copyBytes(), candidateEdit.output.copyBytes());
+    const projectedCandidate = run("ostf-convert", "project-candidate", candidateCliOutput, projectedCandidatePath);
+    assert.equal(projectedCandidate.status, 0, projectedCandidate.error?.message ?? projectedCandidate.stderr);
+    assert.deepEqual(JSON.parse(projectedCandidate.stdout), { reportVersion: 1, operation: "project-candidate",
+      sourceIdentity: expectedProjection.originalIdentity, identity: expectedProjection.outputIdentity,
+      targetPackageVersion: "1.4.0", targetScoreVersion: "5.4.0", omittedHistoryIds: ["source"] });
+    const occupiedProjection = run("ostf-convert", "project-candidate", candidateCliOutput, projectedCandidatePath);
+    assert.equal(occupiedProjection.status, 1);
+    assert.match(occupiedProjection.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(new Uint8Array(await readFile(projectedCandidatePath)), expectedProjection.output.copyBytes());
+    await unlink(projectedCandidatePath);
     await unlink(candidateCliOutput);
     const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);
     const verifiedAudit = runAudit(externalPairs);

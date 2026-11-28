@@ -2,7 +2,7 @@
 import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
-  migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline,
+  migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   replaceCandidateScoreTitle, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
@@ -17,6 +17,7 @@ const usage = [
   "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT",
   "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT",
+  "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
@@ -79,6 +80,7 @@ async function main(args) {
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
   const editCandidate = operation === "set-candidate-score-title" && args.length === 4;
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
+  const projectCandidate = operation === "project-candidate" && args.length === 3;
   const maxHops = args.length === 3 ? 16 : Number(args[4]);
   const trace = operation === "trace-render" && !!args[2] && (args.length === 3 ||
     (args.length === 5 && args[3] === "--max-hops" && /^[0-9]+$/u.test(args[4]) && Number.isSafeInteger(maxHops)));
@@ -89,7 +91,8 @@ async function main(args) {
   const required = planOnly ? 2 : 3;
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
-  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace && !migrationCommand && !candidate && !editCandidate && !candidateCore &&
+  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
+      !migrationCommand && !candidate && !editCandidate && !candidateCore && !projectCandidate &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -126,6 +129,12 @@ async function main(args) {
         console.log(JSON.stringify({ ...report, status: "invalid", verified: null, error: error.diagnostic }));
         return 1;
       }
+    } else if (projectCandidate) {
+      const result = await projectCandidateOstfpToBaseline(source, limits);
+      await writeNew(args[2], result.output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity: result.originalIdentity,
+        identity: result.outputIdentity, targetPackageVersion: "1.4.0", targetScoreVersion: result.inspection.score.version,
+        omittedHistoryIds: result.omittedHistoryIds }));
     } else if (candidateCore) {
       const convert = operation === "migrate-candidate-core" ? migrateDraftCoreToCandidate : projectCandidateCoreToBaseline;
       const result = await convert(source, limits.maxArchiveBytes);
