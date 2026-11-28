@@ -9,7 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 from . import (SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
-               migrate_ostfp_to_native_draft, plan_native_ostfp_migration, restore_draft_history_snapshot, restore_draft_migration_source,
+               migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
+               restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_draft)
 from ._cli_input import _LIMITS, _read_bounded
@@ -21,6 +22,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
           "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]")
 
@@ -123,10 +125,11 @@ def main(argv: list[str] | None = None) -> int:
                 hop_count = int(digits)
     plan_only = operation == "plan-migration"
     migrate = operation == "migrate-draft"
+    candidate = operation == "migrate-candidate" and (len(args) == 3 or args[3:] == ["--reissue-audio-renders"])
     required = 2 if plan_only else 3
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
-    if (not extract_review and not restore and not restore_snapshot and not verify_renders and hop_count is None and not migration_command
+    if (not extract_review and not restore and not restore_snapshot and not verify_renders and hop_count is None and not migration_command and not candidate
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
         return 2
@@ -145,7 +148,13 @@ def main(argv: list[str] | None = None) -> int:
             report, status = _migration_report(operation, data, options, None if plan_only else args[2])
             print(json.dumps(report))
             return status
-        if extract_review:
+        if candidate:
+            migrated = migrate_draft_ostfp_to_candidate(data, _LIMITS, reissue_audio_renders=len(args) == 4)
+            _write_new(Path(args[2]), migrated.output.copy_bytes())
+            report = {"reportVersion": 1, "operation": operation, "sourceIdentity": migrated.original_identity.as_dict(),
+                      "identity": migrated.output_identity.as_dict(), "targetPackageVersion": "2.0.0",
+                      "targetScoreVersion": migrated.inspection.score.version}
+        elif extract_review:
             path, output = args[2:]
             extraction = extract_ostfp_migration_review_companions(data, _LIMITS, _LIMITS.max_expanded_bytes)
             entry = next((item for item in extraction.entries if item.blocker.path == path), None)

@@ -261,6 +261,9 @@ try {
   const candidateDraft = await migrateOstfpToNativeDraft(candidateSource, candidateLimits);
   const candidate = await migrateDraftOstfpToCandidate(candidateDraft.output.copyBytes(), candidateLimits);
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
+  const candidateDraftPath = await store("candidate-draft.ostfp", candidateDraft.output.copyBytes());
+  const candidateCliOutput = join(directory, "candidate-cli.ostfp");
+  auditFiles.push(candidateCliOutput);
   const candidateReport = { reportVersion: 1, stage: "candidate-package", diagnostics: [], error: null,
     candidatePackage: { packageVersion: "2.0.0", archive: candidate.outputIdentity,
       score: { path: candidate.inspection.scorePath, version: "6.0.0", ...await candidate.inspection.score.original.identify() } } };
@@ -605,6 +608,16 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const wrongCandidateVersion = run("ostf-validate", "--candidate", source);
     assert.equal(wrongCandidateVersion.status, 1, wrongCandidateVersion.error?.message ?? wrongCandidateVersion.stderr);
     assert.equal(JSON.parse(wrongCandidateVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");
+    const convertedCandidate = run("ostf-convert", "migrate-candidate", candidateDraftPath, candidateCliOutput);
+    assert.equal(convertedCandidate.status, 0, convertedCandidate.error?.message ?? convertedCandidate.stderr);
+    assert.deepEqual(JSON.parse(convertedCandidate.stdout), { reportVersion: 1, operation: "migrate-candidate",
+      sourceIdentity: candidate.originalIdentity, identity: candidate.outputIdentity,
+      targetPackageVersion: "2.0.0", targetScoreVersion: "6.0.0" });
+    const occupiedCandidate = run("ostf-convert", "migrate-candidate", candidateDraftPath, candidateCliOutput);
+    assert.equal(occupiedCandidate.status, 1);
+    assert.match(occupiedCandidate.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(new Uint8Array(await readFile(candidateCliOutput)), candidate.output.copyBytes());
+    await unlink(candidateCliOutput);
     const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);
     const verifiedAudit = runAudit(externalPairs);
     assert.equal(verifiedAudit.status, 0, verifiedAudit.error?.message ?? (verifiedAudit.stderr || verifiedAudit.stdout));

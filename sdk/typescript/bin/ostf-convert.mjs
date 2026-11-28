@@ -2,7 +2,7 @@
 import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
-  planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError, validateDraftAudioRenderMigrations } from "../dist/index.js";
+  migrateDraftOstfpToCandidate, planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError, validateDraftAudioRenderMigrations } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 
 const usage = [
@@ -12,6 +12,7 @@ const usage = [
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
   "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
+  "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]",
 ].join("\n");
@@ -74,10 +75,12 @@ async function main(args) {
     (args.length === 5 && args[3] === "--max-hops" && /^[0-9]+$/u.test(args[4]) && Number.isSafeInteger(maxHops)));
   const planOnly = operation === "plan-migration";
   const migrate = operation === "migrate-draft";
+  const candidate = operation === "migrate-candidate" &&
+    (args.length === 3 || (args.length === 4 && args[3] === "--reissue-audio-renders"));
   const required = planOnly ? 2 : 3;
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
-  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !trace && !migrationCommand &&
+  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !trace && !migrationCommand && !candidate &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -103,6 +106,11 @@ async function main(args) {
       const status = diagnostics.length ? "invalid" : verified.length ? "verified" : "absent";
       console.log(JSON.stringify({ reportVersion: 1, operation, status, verified, diagnostics }));
       return status === "verified" ? 0 : 1;
+    } else if (candidate) {
+      const result = await migrateDraftOstfpToCandidate(source, limits, { reissueAudioRenders: args.length === 4 });
+      await writeNew(args[2], result.output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity: result.originalIdentity,
+        identity: result.outputIdentity, targetPackageVersion: "2.0.0", targetScoreVersion: result.inspection.score.version }));
     } else if (migrationCommand) {
       const plan = planNativeOstfpMigration(await inspectOstfpMigrationSource(source, limits), options);
       const report = { reportVersion: 1, operation, eligible: plan.eligible, blockers: plan.blockers,

@@ -193,3 +193,4 @@ ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N] は保存され�
 ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した試作版の履歴プロジェクトを完全バイトで新規出力する。成功時は履歴IDとidentityをJSONで返す。固定5.4.0の移行元を取り出す場合は restore-source を使用する。
 単体Coreの候補変換にはTypeScriptの `migrateDraftCoreToCandidate` またはPythonの `migrate_draft_core_to_candidate` を使う。入力は5.4に投影して完全バイトで再現できる `6.0.0-draft.1` のCore。両操作は原本、候補出力、両方の識別子を返す。
 配布CLIの試験では `ostf-validate --candidate FILE.ostfp` の報告を候補ファイルの識別子と照合し、固定5.4のOSTFPを候補モードに渡した場合の拒否も確認する。
+草案OSTFPを候補版へ書き出すには `ostf-convert migrate-candidate DRAFT.ostfp OUTPUT` を使う。保存Renderの再発行を明示する場合は末尾に `--reissue-audio-renders` を指定する。成功時は入力と出力のバイト識別子、出力のManifest・Score版をJSONで返す。既存の出力があれば `CLI.OUTPUT_EXISTS` を返す。

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補OSTFPへの変換を両配布CLIに追加
+
+`ostf-convert migrate-candidate` を追加した。隔離インストール済みnpmとwheelで固定例04由来の草案を変換し、報告、出力バイト、既存出力の非上書きを照合した。保存RenderオプションはCLIに公開したが、この配布試験には保存Render付き入力を含めていない。ローカル記録は `artifacts/sdk-distribution-Oj3eSi/verification.json`。次工程は候補Renderの履歴検証をCLIから操作できるようにする。
+
 ## 2026-11-28 — 隔離配布版の候補Validatorを検証
 
 インストール済みnpmで固定例04から候補OSTFPを生成し、配布npmとwheelのCLIから版・長さ・SHA-256が同じ報告で返ることを確認した。固定5.4を候補モードに渡した場合の拒否と、通常モードでの受理も確認した。ローカル記録は `artifacts/sdk-distribution-W5jJ4K/verification.json`。今回はCLIとOSTF Toolsの配布試験を実施し、スキーマ試験の再実行は行っていない。次工程は候補パッケージの変換を配布CLIから操作できるようにする。
