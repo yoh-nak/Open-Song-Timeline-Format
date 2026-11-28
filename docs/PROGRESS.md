@@ -2,7 +2,7 @@
 
 ## 2026-11-29 — 候補参照診断の配布試験を追加
 
-隔離npmとwheelに対し、Musical ModelのクロックとNotationのSpanアンカーが解決できる例と欠落する例を単体ScoreとOSTFPで試すケースを追加した。明示指定と自動判定で終了コードと診断JSONを照合する。試験スクリプトの構文検査、現行草案スキーマの生成と目録検査、TypeScript 5.9.3のビルドは通過。隔離CLIの結果を確認してからSDK対応表へ反映する。
+隔離npmとwheelに対し、Musical ModelのクロックとNotationのSpanアンカーが解決できる例と欠落する例を単体ScoreとOSTFPで試すケースを追加した。明示指定と自動判定で終了コードと診断JSONを照合する。試験スクリプトの構文検査、現行草案スキーマの生成と目録検査、TypeScript 5.9.3のビルドは通過。隔離npmとwheelの両Validatorで対象ケースの一致を確認した（`artifacts/sdk-distribution-9rMPVv`）。全体検証はこの確認後、Python CLIの後続試験中に既定の180秒で時間切れとなり、検証目録は未生成。制限を600秒にして全体検証を再実行し、完走後に成果物を再照合する。
 
 ## 2026-11-29 — 候補Musical Model・Notationの参照検査
 
