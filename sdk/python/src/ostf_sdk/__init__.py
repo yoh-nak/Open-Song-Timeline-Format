@@ -298,10 +298,10 @@ from ._conversion import MigratedReproducibilitySubject, author_migrated_reprodu
 
 from ._conversion import RestoredDraftMigrationSource, restore_draft_history_snapshot, restore_draft_migration_source
 
-from ._tool_negotiation import DRAFT_VST3_TOOL_DISCOVERY_ID, ToolAgreement, ToolCapabilities, ToolOperation, negotiate_draft_tool
+from ._tool_negotiation import DRAFT_VST3_TOOL_DISCOVERY_ID, ToolAgreement, ToolCapabilities, ToolOperation, negotiate_draft_tool, parse_draft_tool_description
 
 __all__ += [
-    "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "negotiate_draft_tool",
+    "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "negotiate_draft_tool", "parse_draft_tool_description",
 ]
 
 from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, write_draft_core_note_velocities

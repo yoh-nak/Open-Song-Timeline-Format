@@ -667,3 +667,6 @@ In TypeScript, pass `includeDependencies` followed by `true` for `includeProcess
 const profile = inspectImplementationProfile(profileBytes, 16_384);
 const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-offer");
 ```
+### VST3 OSTF Tools descriptor decoding
+
+`parseDraftToolDescription(bytes)` / `parse_draft_tool_description(bytes)` decodes the UTF-8 bytes obtained from the discovery interface, with a 65,536-byte limit. It checks JSON and the revision, operation, target and required-feature fields. Pass the returned capabilities to `negotiateDraftTool` / `negotiate_draft_tool` with the host's capabilities, target and available features.

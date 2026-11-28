@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool
+from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_tool_description
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -16,11 +16,23 @@ class ToolNegotiationTest(unittest.TestCase):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-negotiation-cases.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(DRAFT_VST3_TOOL_DISCOVERY_ID, fixture["discoveryId"])
+        decoded = parse_draft_tool_description(json.dumps(fixture["tool"]).encode())
         for row in fixture["cases"]:
             with self.subTest(target=row["target"], features=row["features"], revisions=row.get("toolRevisions")):
                 host = {**fixture["host"], "revisions": row.get("hostRevisions", fixture["host"]["revisions"])}
-                tool = {**fixture["tool"], "revisions": row.get("toolRevisions", fixture["tool"]["revisions"])}
+                tool = {**decoded, "revisions": row.get("toolRevisions", decoded["revisions"])}
                 self.assertEqual(negotiate_draft_tool(host, tool, row["target"], row["features"]), row["agreement"])
+
+    def test_invalid_descriptor_bytes(self):
+        for source, code in (
+            (b'{"revisions":[true],"operations":[]}', "SDK.INVALID_STRUCTURE"),
+            (b'{"revisions":[1],"operations":[{"operation":"edit","target":"note-selection"}]}', "SDK.INVALID_STRUCTURE"),
+            (b'{"revisions":[1],"revisions":[2],"operations":[]}', "SDK.DUPLICATE_KEY"),
+            (b" " * 65537, "SDK.RESOURCE_LIMIT"),
+        ):
+            with self.subTest(code=code), self.assertRaises(SdkError) as error:
+                parse_draft_tool_description(source)
+            self.assertEqual(error.exception.diagnostic.code, code)
 
     def test_core_velocity_round_trip_matches_shared_bytes(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"

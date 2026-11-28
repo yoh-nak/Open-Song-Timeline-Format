@@ -4,20 +4,30 @@ import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool,
+import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
   const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
   assert.equal(draftVst3ToolDiscoveryId, fixture.discoveryId);
+  const tool = parseDraftToolDescription(Buffer.from(JSON.stringify(fixture.tool)));
   for (const row of fixture.cases) {
     assert.deepEqual(negotiateDraftTool(
       { ...fixture.host, revisions: row.hostRevisions ?? fixture.host.revisions },
-      { ...fixture.tool, revisions: row.toolRevisions ?? fixture.tool.revisions },
+      { ...tool, revisions: row.toolRevisions ?? tool.revisions },
       row.target, new Set(row.features),
     ), row.agreement);
   }
+});
+
+test("OSTF Tools description rejects malformed wire data", () => {
+  for (const [input, code] of [
+    ['{"revisions":[true],"operations":[]}', "SDK.INVALID_STRUCTURE"],
+    ['{"revisions":[1],"operations":[{"operation":"edit","target":"note-selection"}]}', "SDK.INVALID_STRUCTURE"],
+    ['{"revisions":[1],"revisions":[2],"operations":[]}', "SDK.DUPLICATE_KEY"],
+    [" ".repeat(65537), "SDK.RESOURCE_LIMIT"],
+  ]) assert.throws(() => parseDraftToolDescription(Buffer.from(input)), error => error.diagnostic.code === code);
 });
 
 const velocity = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };

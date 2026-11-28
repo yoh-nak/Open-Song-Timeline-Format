@@ -179,7 +179,7 @@ export { inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEffici
 export { saveEfficientCheckpoint } from "./efficient_checkpoint_storage.js";
 export type { EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCheckpointWrite } from "./efficient_checkpoint_storage.js";
 export { compareDraftVisitDurationLimit } from "./generation_exchange.js";
-export { draftVst3ToolDiscoveryId, negotiateDraftTool } from "./tool-negotiation.js";
+export { draftVst3ToolDiscoveryId, negotiateDraftTool, parseDraftToolDescription } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation } from "./tool-negotiation.js";
 export { DraftVelocityHost, writeDraftCoreNoteVelocities } from "./tool-velocity-host.js";
 export type { DraftToolTake, DraftVelocityChange } from "./tool-velocity-host.js";

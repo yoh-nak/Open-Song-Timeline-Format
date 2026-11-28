@@ -3,7 +3,8 @@
 from collections.abc import Collection, Sequence
 from typing import TypedDict
 
-from . import MAX_SAFE_INTEGER
+from . import MAX_SAFE_INTEGER, SdkError
+from ._json import parse_json
 
 DRAFT_VST3_TOOL_DISCOVERY_ID = "20fda269-4a56-44e5-9749-5ef691965433"
 
@@ -22,6 +23,28 @@ class ToolCapabilities(TypedDict):
 class ToolAgreement(TypedDict):
     revision: int
     operations: list[str]
+
+
+def parse_draft_tool_description(source: bytes) -> ToolCapabilities:
+    """Decode the bounded UTF-8 descriptor before attempting negotiation."""
+    if len(source) > 65536:
+        raise SdkError("SDK.RESOURCE_LIMIT", "OSTF Tools descriptor exceeds 65536 bytes.")
+    value = parse_json(source, require_number_round_trip=True)
+    if (not isinstance(value, dict) or not isinstance(value.get("revisions"), list)
+            or not isinstance(value.get("operations"), list)
+            or not all(type(revision) in (int, float) and 0 < revision <= MAX_SAFE_INTEGER
+                       and revision == int(revision) for revision in value["revisions"])):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid OSTF Tools capability declaration.")
+    operations: list[ToolOperation] = []
+    for row in value["operations"]:
+        if (not isinstance(row, dict) or not isinstance(row.get("operation"), str) or not row["operation"]
+                or not isinstance(row.get("target"), str) or not row["target"]
+                or not isinstance(row.get("requiredHostFeatures"), list)
+                or not all(isinstance(feature, str) and feature for feature in row["requiredHostFeatures"])):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid OSTF Tools operation declaration.")
+        operations.append({"operation": row["operation"], "target": row["target"],
+                           "requiredHostFeatures": tuple(row["requiredHostFeatures"])})
+    return {"revisions": tuple(int(revision) for revision in value["revisions"]), "operations": tuple(operations)}
 
 
 def negotiate_draft_tool(
