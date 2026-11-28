@@ -190,3 +190,9 @@ node examples/sdk/studio_ostfp_acceptance.mjs artifacts/studio-acceptance-run
 ```
 
 固定例05の原本、6.0草案に移行したZIP、5.4へ投影したZIP、およびSDKによる期待値JSONを出力する。上記のPreview実装では3件ともManifestの版で拒否される見込み。対応したStudioのビルドでは、対応表に該当するファイルを実際に開き、ファイル名ごとに受理結果、保存済み代替音声のRegion ID、再生に使われた素材の識別子を期待値と照合する。製品試験結果にはStudioのビルド識別子を記録する。SDKの検査合格と製品での再生確認はそれぞれ記録する。
+
+## Scale Editor製品の公開IIDでの受入
+
+Studioのコミット `e9f97ca54831e467b3029a47e140ac5cdd3d4f76` で確認した `src/plugins/scale/ScaleEditor.cpp` の `Processor::queryIAudioProcessor` は、Studio内の `trackToolId` と `projectScalesId` を実装し、他のIIDはJUCEの既定処理に渡す。Windowsの既存Effects版・Synth版では、最小ホストによるOSTF Toolsの公開IID照会が `tresult 1` を返した。試験したバイナリの識別子は [進捗記録](PROGRESS.md) を参照する。
+
+この受入試験で使うScale Editorは、同じVST3コンポーネントから [OSTF Toolsの発見とScale提案の公開契約](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) を提供する。ホストが作成したコードを含む選択範囲を公開契約で渡し、提案をホストの明示操作で確定する。候補 `.ostf` ではScaleイベントを、候補 `.ostfp` ではScaleイベントと対応するツール構成を保存し、再読込した内容を照合する。公開IIDの照会を通過する製品ビルドで、競合拒否とUndoも確認する。
