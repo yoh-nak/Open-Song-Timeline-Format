@@ -117,14 +117,21 @@ if (generatedDirectory) {
   const transitions = draft.companionVersionTransitions;
   assert.deepEqual(new Set(Object.keys(transitions)), new Set(active.map(entry => entry.role)), "Companion version transition coverage");
   const baselineFamilies = new Map(plan.families.map(family => [family.key, family]));
-  for (const { role } of active) {
-    const { baselineFamily, baselineVersion, draftMode, releaseVersion } = transitions[role];
+  for (const { role, version } of active) {
+    const { baselineFamily, baselineVersion, draftMode, releaseVersion, candidateVersion } = transitions[role];
     const family = baselineFamilies.get(baselineFamily);
     assert.ok(family, `Missing baseline family for ${role}`);
     assert.equal(baselineVersion, family.baselineVersion, `Baseline version for ${role}`);
     assert.ok(["scoped-rebind", "author-prepared-snapshot", "retain-history-and-author-evidence"].includes(draftMode),
       `Unrecognized draft transition mode for ${role}`);
     assert.equal(releaseVersion, null, `The draft catalog cannot declare a release version for ${role}`);
+    if (draftMode === "scoped-rebind") {
+      assert.match(candidateVersion, /^\d+\.\d+\.\d+$/u, `Candidate version for ${role}`);
+      assert.notEqual(candidateVersion, baselineVersion, `Candidate must distinguish the new Score pin for ${role}`);
+      assert.equal(version, `${candidateVersion}-draft.${draft.draftRevision}`, `Candidate draft series for ${role}`);
+    } else {
+      assert.equal(candidateVersion, undefined, `Candidate family and version remain open for ${role}`);
+    }
   }
   for (const { role, family, version } of active) {
     const files = companionSchemas[role];

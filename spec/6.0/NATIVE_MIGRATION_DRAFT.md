@@ -291,3 +291,8 @@ Core 5.4.0の `extensions` 宣言を維持する。ベロシティの限定編�
 Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0の文書ルート `extensions` に未知の名前空間がある場合、固定版で読み出した文書と元ZIPを保持する。草案への限定再束縛は、拡張の動作や新しいScoreとの関係を検証できるまで対象パス付きで保留する。ExpressionとDSPの文書ルート、およびDSPグラフの拡張欄が空オブジェクトの場合は、未知のデータが存在しないため移行と逆投影でその欄を保持できる。素材束縛や別文書のハッシュが正しくても、この条件は適用する。固定例03・05から派生した適合試験は固定版スキーマに通る拡張を用いる。
 
 レビュー用の抽出操作は、限定再束縛の確認が必要な元コンパニオンの完全バイトとSHA-256・長さ、および元ZIPの識別子を返す。抽出上限は対象文書の合計に適用し、ZIP検査の上限とは独立に扱う。抽出した文書は元ZIPからの保存資料であり、新Scoreへの束縛や草案への移行を発生させない。
+### M5の再束縛対象と版候補
+
+Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0.8.0、Musical Expression 1.1.0、Portable DSP 1.1.0を再束縛先の候補とする。系列名は固定5.4から継承する。例えばProduction 0.7.0のScore pinは5.4.0に固定されているため、新しいScoreと組み合わせる場合はProduction 0.8.0の候補スキーマで版とScore pinを検査する。同じパッケージのExpressionとDSPにProductionのダイジェストがある場合は、新しいProductionの完全バイトから再計算する。元の文書と識別情報は移行履歴で回収できるようにする。
+
+Distributed Sessionの準備済みスナップショットとGeneration・Reproducibilityの埋込証拠は、既存系列の全面的な移行と区別する。これらの候補系列名と版は未確定。台帳の `candidateVersion` は草案から対応先を確認するために使う。候補スキーマと両SDKの候補書込経路は未実装。
