@@ -9,7 +9,8 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
-  const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire } = registry;
+  const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire,
+    companionVersionTransitions: transitions, target } = registry;
   assert.equal(catalog.namespace, proposal.base, "Candidate namespace from migration registry");
   const namespace = new URL(catalog.namespace);
   const version = namespace.pathname.match(/\/schema\/(\d+\.\d+\.\d+)\/$/u)?.[1];
@@ -51,14 +52,42 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     schemas.set(entry.id, { schema, inherited: entry.inherited });
   }
   assert.ok(paths.has("baseline/LICENSE.baseline"));
-  const core = schemas.get(proposedSchemaId("native-core.candidate.schema.json", proposal))?.schema;
-  const manifest = schemas.get(proposedSchemaId("native-ostfp-manifest.candidate.schema.json", proposal))?.schema;
+  const candidateSchema = name => schemas.get(proposedSchemaId(name, proposal))?.schema;
+  const core = candidateSchema("native-core.candidate.schema.json");
+  const manifest = candidateSchema("native-ostfp-manifest.candidate.schema.json");
   assert.equal(core?.properties?.format?.const, wire.score.format, "Candidate Core format");
   assert.equal(core?.properties?.version?.const, wire.score.version, "Candidate Core version");
   assert.equal(manifest?.properties?.packageFormat?.const, wire.manifest.packageFormat, "Candidate Manifest format");
   assert.equal(manifest?.properties?.packageVersion?.const, wire.manifest.packageVersion, "Candidate Manifest version");
   assert.equal(manifest?.$defs?.score?.properties?.version?.const, wire.score.version, "Candidate Manifest Score version");
   assert.equal(wire.manifest.scoreVersion, wire.score.version, "Candidate registry Score version");
+  const authoredPayloads = {
+    distributedSession: "native-session-snapshot.candidate.schema.json",
+    generation: "native-package-evidence.candidate.schema.json",
+    reproducibility: "native-package-evidence.candidate.schema.json",
+  };
+  const companions = [
+    ...target.initialActiveCompanionRoles.map(role => ({
+      role, family: target[role].family, version: transitions[role].candidateVersion,
+      filename: registry.companionSchemaFiles[role][0].replace(".draft-1.", ".candidate."),
+    })),
+    ...target.authorableActiveCompanions.map(({ role }) => ({
+      role, family: transitions[role].candidateFamily, version: transitions[role].candidateVersion,
+      filename: authoredPayloads[role],
+    })),
+  ];
+  for (const { role, family, version: companionVersion, filename } of companions) {
+    const properties = candidateSchema(filename)?.properties;
+    assert.equal(properties?.profile?.const, family, `Candidate ${role} payload family`);
+    assert.equal(properties?.profileVersion?.const, companionVersion, `Candidate ${role} payload version`);
+  }
+  const descriptorRules = [...companions, ...target.preservedOptionalSupplements.map(supplement => ({
+    ...supplement, role: "supplement",
+  }))].map(({ role, family, version: companionVersion }) => ({ properties: {
+    role: { const: role }, family: { const: family }, version: { const: companionVersion },
+    ...(role === "supplement" ? { required: { const: false } } : {}),
+  } }));
+  assert.deepEqual(manifest.$defs.document.allOf, [{ oneOf: descriptorRules }], "Candidate Manifest companion descriptors");
   for (const folder of ["baseline", schemaDirectory]) {
     const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();
     const actual = (await readdir(join(directory, folder))).map(name => `${folder}/${name}`).sort();

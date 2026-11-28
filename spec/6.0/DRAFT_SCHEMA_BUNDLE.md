@@ -101,6 +101,8 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 `node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH` は、その目録に対しファイル一覧、識別情報、IDと配置パスの対応、参照先を照合し、スキーマをオフラインでコンパイルする。配布検証では生成直後にこれを実行し、目録自体のSHA-256と長さを保存する。
 
 候補配置の名前空間は、検証に使用するチェックアウトの移行契約台帳に記録した公開予定の値と一致させる。CoreとManifestの形式・版、およびManifestが参照するScoreの版も台帳に照合する。変更したスキーマのSHA-256と長さを目録に反映しても、台帳と版が異なる配置は拒否する。
+
+アクティブなCompanionは、Manifestが許可する各 `role`・`family`・`version` の組み合わせと、対応する本文スキーマの `profile`・`profileVersion` を台帳から照合する。任意補足文書では許可したファミリーと版に加え、記述子の `required: false` を照合する。
 ### 公開予定の配置と仕様の対応
 
 以下のパスはローカルで生成する候補公開配置の相対パス。表の仕様に基づいて適合範囲を確認する。
