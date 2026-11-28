@@ -377,6 +377,7 @@
     "draftToolVelocityTargetRange": "Both SDKs resolve Core Chord and Section IDs to Score ticks, intersect host bounds and diagnose ambiguous IDs.",
     "draftToolVelocityOwnerSpans": "Both SDKs partition an edit range from explicit host Take/Clip ownership, sort intersecting spans and reject gaps or overlaps.",
     "draftToolVelocityOwnerNotes": "Both SDKs resolve candidate Notes by exact Track/Clip/Take ownership with scoped selections, and reject missing or duplicate owner sources.",
-    "nextAction": "Map scoped Note candidates to verified direct Score write owners and test Studio integration; investigate OSTFP companion rebinding for Scale edits."
+    "draftToolVelocityClipPlan": "Both SDKs map scoped owner proposals to explicit direct Clip edit batches and reject missing mappings or repeated destination Notes.",
+    "nextAction": "Verify the owner-to-batch path end to end with Studio-style comp snapshots and supported direct destinations; investigate OSTFP companion rebinding for Scale edits."
   }
 }

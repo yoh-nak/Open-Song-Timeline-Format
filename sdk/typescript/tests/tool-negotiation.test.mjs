@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -99,6 +99,16 @@ test("adopted Take ownership partitions edit ranges without filling gaps", () =>
   const secondSource = { ...second, notes, selectedNoteIds: ["boundary"] };
   const resolved = resolveDraftVelocityOwnerNotes(240, 720, [second, first], [secondSource, firstSource], 96);
   assert.deepEqual(resolved.map(row => [row.clipId, row.takeId, row.notes[0].before]), [["c1", "a", 60], ["c2", "b", null]]);
+  const targets = [{ ...first, targetTrackId: "t", targetClipId: "c1" },
+    { ...second, targetTrackId: "t", targetClipId: "c2" }];
+  const proposals = [{ ...first, change: { noteId: "boundary", before: 60, after: 70 } },
+    { ...second, change: { noteId: "boundary", before: null, after: 80 } }];
+  assert.deepEqual(planDraftVelocityClipEdits(resolved, targets, proposals).map(edit => [edit.clipId, edit.changes[0].after]),
+    [["c1", 70], ["c2", 80]]);
+  assert.throws(() => planDraftVelocityClipEdits(resolved, [targets[0]], proposals),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+  assert.throws(() => planDraftVelocityClipEdits(resolved, [targets[0], { ...targets[1], targetClipId: "c1" }], proposals),
+    error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
   assert.throws(() => resolveDraftVelocityOwnerNotes(240, 720, [first, second], [firstSource], 96),
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
   assert.throws(() => resolveDraftVelocityOwnerNotes(240, 720, [first, second], [firstSource, firstSource], 96),

@@ -90,20 +90,54 @@ def resolve_draft_velocity_owner_spans(
     return tuple(clipped)
 
 
+def _owner_key(row):
+    return row["trackId"], row["clipId"], row["takeId"]
+
+
+def plan_draft_velocity_clip_edits(
+    candidates: Sequence[Mapping[str, object]], targets: Sequence[Mapping[str, object]],
+    proposals: Sequence[Mapping[str, object]],
+) -> tuple[DraftClipVelocityEdit, ...]:
+    """Bind validated host-owned candidates to explicit direct Score destinations."""
+    writable = {_owner_key(target): target for target in targets}
+    if len(writable) != len(targets):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Duplicate velocity write target.")
+    entries = [((_owner_key(span), note["noteId"]), note) for span in candidates for note in span["notes"]]
+    notes = dict(entries)
+    if len(notes) != len(entries):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate scoped Note.")
+    edits: dict[tuple[str, str], dict[str, DraftVelocityChange]] = {}
+    for proposal in proposals:
+        owner = _owner_key(proposal)
+        target = writable.get(owner)
+        change = proposal["change"]
+        note = notes.get((owner, change.note_id))
+        if not target or not target.get("targetTrackId") or not target.get("targetClipId") or note is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing writable Clip or scoped Note.")
+        if type(change.before) is bool or note["before"] != change.before:
+            raise SdkError("SDK.STALE_ARTIFACT", "Original velocity has changed.")
+        if not _velocity(change.after):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid proposed velocity.")
+        key = target["targetTrackId"], target["targetClipId"]
+        changes = edits.setdefault(key, {})
+        if change.note_id in changes:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Repeated destination Note.")
+        changes[change.note_id] = change
+    return tuple(DraftClipVelocityEdit(track, clip, tuple(changes), tuple(changes.values()))
+                 for (track, clip), changes in edits.items())
+
+
 def resolve_draft_velocity_owner_notes(
     start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]],
     owners: Sequence[Mapping[str, object]], default_velocity: int,
 ) -> tuple[dict, ...]:
     """Resolve Note candidates for each adopted ownership interval."""
-    def key(row):
-        return row["trackId"], row["clipId"], row["takeId"]
-
-    by_owner = {key(owner): owner for owner in owners}
+    by_owner = {_owner_key(owner): owner for owner in owners}
     if len(by_owner) != len(owners):
         raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate Take note source.")
     results = []
     for span in resolve_draft_velocity_owner_spans(start_tick, end_tick, spans):
-        owner = by_owner.get(key(span))
+        owner = by_owner.get(_owner_key(span))
         if owner is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing notes for adopted Take owner.")
         notes = resolve_draft_velocity_scope(

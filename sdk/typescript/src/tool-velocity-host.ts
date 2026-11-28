@@ -69,17 +69,63 @@ export interface DraftVelocityOwnerNotes extends Pick<DraftVelocityOwnerSpan, "t
   readonly selectedNoteIds?: readonly string[];
 }
 
+export interface DraftVelocityWriteTarget extends Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId"> {
+  readonly targetTrackId: string;
+  readonly targetClipId: string;
+}
+
+export interface DraftOwnedVelocityChange extends Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId"> {
+  readonly change: DraftVelocityChange;
+}
+
+/** Bind validated host-owned candidates to explicit direct Score destinations. */
+export function planDraftVelocityClipEdits(
+  candidates: ReturnType<typeof resolveDraftVelocityOwnerNotes>, targets: readonly DraftVelocityWriteTarget[],
+  proposals: readonly DraftOwnedVelocityChange[],
+): readonly DraftClipVelocityEdit[] {
+  const writable = new Map(targets.map(target => [velocityOwnerKey(target), target]));
+  if (writable.size !== targets.length) throw new SdkError("SDK.INVALID_ARGUMENT", "Duplicate velocity write target.");
+  const entries = candidates.flatMap(span => span.notes.map(note =>
+    [JSON.stringify([velocityOwnerKey(span), note.noteId]), note] as const));
+  const notes = new Map(entries);
+  if (notes.size !== entries.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Duplicate scoped Note.");
+  const edits = new Map<string, { trackId: string; clipId: string; changes: DraftVelocityChange[]; ids: Set<string> }>();
+  for (const proposal of proposals) {
+    const owner = velocityOwnerKey(proposal);
+    const target = writable.get(owner);
+    const change = proposal.change;
+    const note = notes.get(JSON.stringify([owner, change.noteId]));
+    if (!target?.targetTrackId || !target.targetClipId || !note) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing writable Clip or scoped Note.");
+    }
+    if (note.before !== change.before) throw new SdkError("SDK.STALE_ARTIFACT", "Original velocity has changed.");
+    if (!validVelocity(change.after)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid proposed velocity.");
+    const trackId = target.targetTrackId;
+    const clipId = target.targetClipId;
+    const key = JSON.stringify([trackId, clipId]);
+    const edit = edits.get(key) ?? { trackId, clipId, changes: [], ids: new Set<string>() };
+    if (edit.ids.has(change.noteId)) throw new SdkError("SDK.INVALID_ARGUMENT", "Repeated destination Note.");
+    edit.ids.add(change.noteId);
+    edit.changes.push(Object.freeze({ ...change }));
+    edits.set(key, edit);
+  }
+  return Object.freeze([...edits.values()].map(({ trackId, clipId, changes, ids }) =>
+    Object.freeze({ trackId, clipId, changes: Object.freeze(changes), selectedNoteIds: Object.freeze([...ids]) })));
+}
+
+function velocityOwnerKey({ trackId, clipId, takeId }: Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId">) {
+  return JSON.stringify([trackId, clipId, takeId]);
+}
+
 /** Resolve Note candidates for each adopted ownership interval. */
 export function resolveDraftVelocityOwnerNotes(
   startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[],
   owners: readonly DraftVelocityOwnerNotes[], defaultVelocity: number,
 ) {
-  const key = ({ trackId, clipId, takeId }: Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId">) =>
-    JSON.stringify([trackId, clipId, takeId]);
-  const byOwner = new Map(owners.map(owner => [key(owner), owner]));
+  const byOwner = new Map(owners.map(owner => [velocityOwnerKey(owner), owner]));
   if (byOwner.size !== owners.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Duplicate Take note source.");
   return Object.freeze(resolveDraftVelocityOwnerSpans(startTick, endTick, spans).map(span => {
-    const owner = byOwner.get(key(span));
+    const owner = byOwner.get(velocityOwnerKey(span));
     if (!owner) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing notes for adopted Take owner.");
     const notes = resolveDraftVelocityScope(owner.notes, span.startTick, span.endTick, defaultVelocity, owner.selectedNoteIds);
     return Object.freeze({ ...span, notes });
