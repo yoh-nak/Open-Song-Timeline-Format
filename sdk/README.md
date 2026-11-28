@@ -172,11 +172,11 @@ ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT
 
 ostf-convert restore-source DRAFT.ostfp OUTPUT は試作ZIPに記録された移行元を出力する。成功時のJSONには historyId と元ZIPの identity が含まれる。他のConverter操作と同じ入力上限・排他的出力を使う。TypeScriptソースからは --converter restore-source DRAFT.ostfp OUTPUT を指定する。
 
-ostf-convert plan-migration FILE.ostfp は移行元の識別子、対象版、移行可否と診断をJSONで返す。ostf-convert migrate-draft FILE.ostfp OUTPUT は移行可能な場合だけ試作ZIPを書き出し、出力識別子を追加する。両コマンドに --archive-reproducibility PATH を指定すると、その文書を元ZIPとともに履歴へ保持する。既存の出力先は上書きしない。計画の終了コードは可で0、不可で1、引数形式の誤りで2。
+ostf-convert plan-migration FILE.ostfp は移行元の識別子、対象版、移行可否と診断をJSONで返す。ostf-convert migrate-draft FILE.ostfp OUTPUT は移行可能な場合だけ試作ZIPを書き出し、出力識別子を追加する。両コマンドに `--archive-reproducibility PATH` または `--archive-generation PATH` を指定すると、その役割に該当する文書を元ZIPとともに履歴へ保持する。例えば固定例12は `ostf-convert migrate-draft 12-generation-candidate.ostfp migrated.ostfp --archive-generation generation.json` で移行できる。出力の `archiveGenerationPath` に選択パスを記録し、`restore-source` で元ZIPを復元できる。既存の出力先は上書きしない。計画の終了コードは可で0、不可で1、引数形式の誤りで2。
 
 Special Tracksの参照やIDに不整合がある場合、`blockers` に `special-track-references-unverified`、Scoreのメンバーパス、`/specialTracks`、SDK診断が入る。ID衝突の診断文は相手側の宣言箇所を示す。
 
-plan-migration と migrate-draft に --reissue-audio-renders を指定すると、既存SDKの限定条件でAudio Renderの記録を再発行する。JSONの reissueAudioRenders に指定値を返す。保存済み出力を利用し、再レンダリングは行わない。--archive-reproducibility と併用でき、重複指定は引数エラーになる。
+plan-migration と migrate-draft に --reissue-audio-renders を指定すると、既存SDKの限定条件でAudio Renderの記録を再発行する。JSONの reissueAudioRenders に指定値を返す。保存済み出力を利用し、再レンダリングは行わない。`--archive-reproducibility` や `--archive-generation` と併用でき、重複指定は引数エラーになる。
 
 ostf-convert verify-render-migrations DRAFT.ostfp は移行由来のRender記録を照合し、元Render IDと履歴ZIP・出力バイトの識別子をJSONで返す。statusは verified、invalid、absent のいずれか。終了コードは verified のとき0、invalid・absentのとき1。出力ファイルは作成しない。
 

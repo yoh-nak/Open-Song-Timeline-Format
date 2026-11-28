@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Generation履歴移行を両Converter CLIへ接続
+
+`plan-migration` と `migrate-draft` に `--archive-generation PATH` を追加した。固定例12では、明示指定なしの保留、指定時の計画と移行、同じ指定の重複拒否を確認した。移行後のアクティブなGeneration文書は除かれ、両CLIの `restore-source` で元ZIPが完全一致した。
+
+Ajv・両SDKの草案適合性検査とCLI試験を実行した。次工程はローカル配布物を再構築し、追加したCLI操作を配布物から再実行する。
+
 ## 2026-11-28 — Converter CLIから移行レビュー文書を抽出
 
 TypeScript・PythonのConverterに `extract-migration-review` を追加した。明示したメンバーパスの元文書だけを新規ファイルに書き出し、診断と元ZIP・文書の識別子をJSONで返す。共通試験では、両CLIの報告、出力バイト、対象外パスの拒否、既存出力の非上書きを確認した。

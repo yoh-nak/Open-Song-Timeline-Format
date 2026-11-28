@@ -19,8 +19,8 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
           "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
-          "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--reissue-audio-renders]\n"
-          "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]")
 
@@ -34,7 +34,7 @@ def _migration_report(operation: str, data: bytearray, options: dict, output: st
     report = {"reportVersion": 1, "operation": operation, "eligible": plan.eligible, "blockers": blockers,
               "sourceIdentity": plan.history_identity.as_dict(), "targetPackageVersion": plan.target_package_version,
               "targetScoreVersion": plan.target_score_version, "archiveReproducibilityPath": plan.archive_reproducibility_path,
-              "reissueAudioRenders": plan.reissue_audio_renders}
+              "archiveGenerationPath": plan.archive_generation_path, "reissueAudioRenders": plan.reissue_audio_renders}
     if not plan.eligible or output is None:
         return report, 0 if plan.eligible else 1
     result = migrate_ostfp_to_native_draft(data, _LIMITS, **options)
@@ -45,15 +45,16 @@ def _migration_report(operation: str, data: bytearray, options: dict, output: st
 
 def _read_migration_options(args: list[str]) -> dict | None:
     options = {}
+    path_options = {"--archive-reproducibility": "archive_reproducibility_path", "--archive-generation": "archive_generation_path"}
     remaining = iter(args)
     for flag in remaining:
         if flag == "--reissue-audio-renders" and "reissue_audio_renders" not in options:
             options["reissue_audio_renders"] = True
-        elif flag == "--archive-reproducibility" and "archive_reproducibility_path" not in options:
+        elif flag in path_options and path_options[flag] not in options:
             path = next(remaining, "")
             if not path or path.startswith("--"):
                 return None
-            options["archive_reproducibility_path"] = path
+            options[path_options[flag]] = path
         else:
             return None
     return options

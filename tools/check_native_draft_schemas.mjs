@@ -1804,6 +1804,9 @@ console.log(`PASS baseline companion extension migration review (${python ? "Typ
 const reviewDirectory = await mkdtemp(join(tmpdir(), "ostf-migration-review-"));
 const reviewInput = join(reviewDirectory, "source.ostfp");
 const reviewOutput = join(reviewDirectory, "companion.json");
+const generationInput = fileURLToPath(new URL("../reference/ostf-5.4.0/examples/12-generation-candidate.ostfp", import.meta.url));
+const migrationOutput = join(reviewDirectory, "migrated.ostfp");
+const restorationOutput = join(reviewDirectory, "restored.ostfp");
 const [reviewFixture] = reviewCases;
 const reviewArchive = Buffer.from(reviewFixture.bytes, "base64");
 const reviewBody = Buffer.from(reviewFixture.body, "base64");
@@ -1814,8 +1817,12 @@ if (python) converters.push([python, ["-I", "-c",
 try {
   await writeFile(reviewInput, reviewArchive, { flag: "wx" });
   for (const [executable, prefix] of converters) {
-    const invoke = path => spawnSync(executable,
-      [...prefix, "extract-migration-review", reviewInput, path, reviewOutput], { encoding: "utf8" });
+    const runConverter = (...args) => {
+      const result = spawnSync(executable, [...prefix, ...args], { encoding: "utf8" });
+      if (result.error) throw result.error;
+      return result;
+    };
+    const invoke = path => runConverter("extract-migration-review", reviewInput, path, reviewOutput);
     const missing = invoke("not-a-member.json");
     if (missing.error) throw missing.error;
     if (missing.status !== 1 || !missing.stderr.startsWith("SDK.UNRESOLVED_RESOURCE:")) throw new Error(missing.stderr);
@@ -1831,11 +1838,39 @@ try {
     if (repeated.status !== 1 || !repeated.stderr.startsWith("CLI.OUTPUT_EXISTS:")) throw new Error(repeated.stderr);
     compare(await readFile(reviewOutput), reviewBody, "Untouched CLI destination");
     await rm(reviewOutput);
+
+    const selection = ["--archive-generation", "generation.json"];
+    const implicitPlan = runConverter("plan-migration", generationInput);
+    if (implicitPlan.status !== 1 || JSON.parse(implicitPlan.stdout).eligible) {
+      throw new Error("Expected Generation evidence to block default CLI migration.");
+    }
+    const explicitPlan = runConverter("plan-migration", generationInput, ...selection);
+    if (explicitPlan.status !== 0) throw new Error(explicitPlan.stderr);
+    const selectedPlan = JSON.parse(explicitPlan.stdout);
+    if (!selectedPlan.eligible || selectedPlan.archiveGenerationPath !== "generation.json" || selectedPlan.blockers.length) {
+      throw new Error("Incorrect planned Generation archival.");
+    }
+    if (runConverter("plan-migration", generationInput, ...selection, ...selection).status !== 2) {
+      throw new Error("Expected duplicate archive option rejection.");
+    }
+    const migrated = runConverter("migrate-draft", generationInput, migrationOutput, ...selection);
+    if (migrated.status !== 0) throw new Error(migrated.stderr);
+    const project = await inspectNativeOstfpDraft(await readFile(migrationOutput), limits);
+    if (project.memberPaths.includes("generation.json")) throw new Error("Generation document is still active.");
+    const restored = runConverter("restore-source", migrationOutput, restorationOutput);
+    if (restored.status !== 0) throw new Error(restored.stderr);
+    compare(await readFile(restorationOutput), await readFile(generationInput), "Exact CLI Generation archive restoration");
+    await rm(migrationOutput);
+    await rm(restorationOutput);
+
   }
 } finally {
   await rm(reviewOutput, { force: true });
   await rm(reviewInput, { force: true });
+  await rm(migrationOutput, { force: true });
+  await rm(restorationOutput, { force: true });
   await rmdir(reviewDirectory);
 }
 console.log(`PASS migration review CLI exact extraction and no overwrite (${python ? "TypeScript and Python" : "TypeScript"})`);
+console.log(`PASS CLI Generation archival migration and exact restoration (${python ? "TypeScript and Python" : "TypeScript"})`);
 if (failures) process.exitCode = 1;

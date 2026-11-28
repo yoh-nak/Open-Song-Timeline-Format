@@ -10,8 +10,8 @@ const usage = [
   "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
-  "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--reissue-audio-renders]",
-  "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--reissue-audio-renders]",
+  "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
+  "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]",
 ].join("\n");
@@ -35,12 +35,14 @@ async function writeNew(destination, bytes) {
 
 function readMigrationOptions(args) {
   const options = {};
+  const pathOptions = new Map([["--archive-reproducibility", "archiveReproducibilityPath"], ["--archive-generation", "archiveGenerationPath"]]);
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--reissue-audio-renders" && !options.reissueAudioRenders) {
+    const flag = args[i];
+    const pathOption = pathOptions.get(flag);
+    if (flag === "--reissue-audio-renders" && !options.reissueAudioRenders) {
       options.reissueAudioRenders = true;
-    } else if (args[i] === "--archive-reproducibility" && options.archiveReproducibilityPath === undefined &&
-        args[i + 1] && !args[i + 1].startsWith("--")) {
-      options.archiveReproducibilityPath = args[++i];
+    } else if (pathOption && options[pathOption] === undefined && args[i + 1] && !args[i + 1].startsWith("--")) {
+      options[pathOption] = args[++i];
     } else {
       return null;
     }
@@ -106,7 +108,7 @@ async function main(args) {
       const report = { reportVersion: 1, operation, eligible: plan.eligible, blockers: plan.blockers,
         sourceIdentity: plan.historyIdentity, targetPackageVersion: plan.targetPackageVersion,
         targetScoreVersion: plan.targetScoreVersion, archiveReproducibilityPath: plan.archiveReproducibilityPath ?? null,
-        reissueAudioRenders: plan.reissueAudioRenders };
+        archiveGenerationPath: plan.archiveGenerationPath ?? null, reissueAudioRenders: plan.reissueAudioRenders };
       if (!plan.eligible || planOnly) {
         console.log(JSON.stringify(report));
         return plan.eligible ? 0 : 1;
