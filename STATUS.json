@@ -355,6 +355,7 @@
     "d6HistoryInspectionBoundary": "D6-103 records outer identity validation and separately bounded inner ZIP validation for explicit restoration. Supported format/version combinations still need a release conformance matrix.",
     "d6HistoryRestoreMatrix": "Both SDKs restored exact sampled OSTFP 1.4.0 migration sources and selected OSTFP 2.0.0-draft.1 snapshots through their respective APIs. Shared schema and behavioral checks passed.",
     "d6HistorySnapshotRejections": "Both snapshot APIs reject standalone Core, OSTFP 1.4.0 declarations and baseline ZIPs declared as draft snapshots. Shared schema and behavioral checks passed.",
-    "nextAction": "Check exact archive, expanded-byte and member-count boundaries on the draft snapshot restoration API, and verify the Studio Tools round trip when actual host and tool builds are available."
+    "d6HistorySnapshotBounds": "Both snapshot APIs accepted the exact inner ZIP archive, expanded-byte and member-count limits and rejected each independent one-unit deficit with SDK.RESOURCE_LIMIT.",
+    "nextAction": "Extend draft snapshot conformance to compressed inner members and check Studio Tools round trip when actual host and tool builds are available."
   }
 }

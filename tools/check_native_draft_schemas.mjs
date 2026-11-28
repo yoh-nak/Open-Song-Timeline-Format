@@ -10,7 +10,7 @@ import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationR
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftHistorySnapshot, restoreDraftMigrationSource,
   projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
-import { writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
+import { readZip, writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
 import { compareDraftDecimalIntervals } from "../sdk/typescript/dist/generation_exchange.js";
 
@@ -375,12 +375,32 @@ for (const [label, replacement, declaredVersion, expected, snapshotCode, kind = 
   } catch (error) {
     if (!expectedSnapshotCode || error.diagnostic?.code !== expectedSnapshotCode) throw error;
   }
+  let snapshotBounds;
+  if (!expectedSnapshotCode) {
+    const members = await readZip(replacement, limits);
+    snapshotBounds = {
+      maxArchiveBytes: replacement.byteLength,
+      maxExpandedBytes: [...members.values()].reduce((total, member) => total + member.byteLength, 0),
+      maxMembers: members.size,
+    };
+    await restoreDraftHistorySnapshot(input, limits, sourceHistory.id, snapshotBounds);
+    for (const key of Object.keys(snapshotBounds)) {
+      try {
+        await restoreDraftHistorySnapshot(input, limits, sourceHistory.id,
+          { ...snapshotBounds, [key]: snapshotBounds[key] - 1 });
+        throw new Error(`TypeScript restored a snapshot above ${key}`);
+      } catch (error) {
+        if (error.diagnostic?.code !== "SDK.RESOURCE_LIMIT") throw error;
+      }
+    }
+  }
   if (python) {
     const result = spawnSync(python, ["-c", `
-import sys
+import json, sys
+from dataclasses import replace
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft, project_draft_ostfp_to_baseline, restore_draft_history_snapshot, restore_draft_migration_source
-history_id, path, expected, snapshot_code = sys.argv[2:]
+history_id, path, expected, snapshot_code, bounds_json = sys.argv[2:]
 source = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 opened = inspect_native_ostfp_draft(source, limits)
@@ -404,7 +424,21 @@ except SdkError as error:
 else:
     if snapshot_code or snapshot.output.copy_bytes() != opened.read_member(path).copy_bytes() or snapshot.output_identity != member:
         raise RuntimeError("Python did not restore the exact draft snapshot")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), sourceHistory.id, sourceHistory.path, expected, expectedSnapshotCode],
+if bounds_json:
+    bounds = json.loads(bounds_json)
+    exact = OstfpLimits(max_archive_bytes=bounds["maxArchiveBytes"],
+                        max_expanded_bytes=bounds["maxExpandedBytes"], max_members=bounds["maxMembers"])
+    restore_draft_history_snapshot(source, limits, history_id, exact)
+    for key in ("max_archive_bytes", "max_expanded_bytes", "max_members"):
+        try:
+            restore_draft_history_snapshot(source, limits, history_id, replace(exact, **{key: getattr(exact, key) - 1}))
+        except SdkError as error:
+            if error.diagnostic.code != "SDK.RESOURCE_LIMIT":
+                raise
+        else:
+            raise RuntimeError(f"Python restored a snapshot above {key}")
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), sourceHistory.id, sourceHistory.path, expected, expectedSnapshotCode,
+      snapshotBounds ? JSON.stringify(snapshotBounds) : ""],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python history opening check failed: ${result.stderr}`);

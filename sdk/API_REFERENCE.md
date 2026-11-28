@@ -591,6 +591,8 @@ restoreDraftMigrationSource と restore_draft_migration_source は、試作パ�
 restoreDraftHistorySnapshot と restore_draft_history_snapshot は試作OSTFPの履歴IDを指定し、検査済みの試作履歴ZIPと識別子を返す。呼出側は外側と内側のZIP上限を指定できる。
 
 例えば、`restoreDraftHistorySnapshot(currentBytes, limits, historyId, historyLimits)` で、選択した編集前のOSTFP 2.0.0-draft.1の完全バイトを取得できる。単体Coreの履歴、宣言版が1.4.0の履歴、試作版を宣言して実際には基準版のZIPを含む履歴は `SDK.UNSUPPORTED_FORMAT` になる。
+
+内側のZIPは、アーカイブの長さ、メンバーの展開後バイト数の合計、メンバー数をそれぞれ `historyLimits` と照合する。各値が上限と等しい場合は許容し、いずれかが超過すると `SDK.RESOURCE_LIMIT` を返す。外側のZIPには引き続き `limits` を適用する。
 ### Implementation Profile 1.0 declarations
 
 `validateReproducibilityGraph(bytes, maxBytes)` / `validate_reproducibility_graph(bytes, max_bytes)` checks local references and dependency graphs in a standalone Reproducibility 1.0.0 report. For example, fixed example 09 can be inspected with this API while retaining its authored fixture and exact original bytes. The result includes registry counts and resolved Process references. The caller can separately check complete asset bytes or recompute a selected observation.
