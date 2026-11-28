@@ -39,7 +39,9 @@ async function describeDeclaredBuild() {
 function checkScoreEdit(original, edited) {
   const originalScore = readJson(original.original);
   const savedScore = readJson(edited.original);
-  assert.notEqual(originalScore.song.title, title, "The acceptance edit must change the title");
+  if (subtitle === undefined) {
+    assert.notEqual(originalScore.song.title, title, "The acceptance edit must change the title");
+  }
   const song = { ...originalScore.song, title };
   if (subtitle !== undefined) {
     assert.notEqual(song.subtitle, subtitle, "The acceptance edit must change the subtitle");

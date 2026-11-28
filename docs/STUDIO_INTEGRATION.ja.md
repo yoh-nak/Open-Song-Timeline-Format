@@ -150,7 +150,9 @@ Portable DSP例04のScoreタイトルだけを変更する受入ケースでは�
 
 曲名と副題を変更したケースでは、単体OSTF・OSTFPともに末尾へ `--subtitle EXPECTED_SUBTITLE` を追加する。例えば `node examples/sdk/check_studio_candidate_roundtrip.mjs expected.json saved.ostf "新しい曲名" --subtitle "新しい副題"` を使用する。配布試験では隔離npmのConverterで両形式を作り、Scoreの完全バイト識別子とOSTFPから復元した元ZIPを照合する。対照試験の実行結果は `studioCandidateFixture.sdkSubtitleControlChecks` に記録する。
 
-配布試験では、初期状態・曲名編集後・副題編集後の3組について、単体Coreのほか、OSTFP内のManifest、Score、Production Session、Portable DSPを公開予定スキーマでも検査する。結果は `studioCandidateFixture.publicSchemaChecks` に記録する。
+曲名を維持して副題だけを変更した場合も、現在の曲名と `--subtitle EXPECTED_SUBTITLE` を指定する。チェッカーは副題の変更と曲名の保持を照合する。配布試験でこのケースを実行した結果は `studioCandidateFixture.sdkSubtitleOnlyControlChecks` に記録する。
+
+配布試験では、初期状態・曲名のみ編集・曲名と副題を編集・副題のみ編集の4組について、単体Coreのほか、OSTFP内のManifest、Score、Production Session、Portable DSPを公開予定スキーマでも検査する。結果は `studioCandidateFixture.publicSchemaChecks` に記録する。
 
 単体OSTFを読み込んで同じタイトル編集を行った場合は、上のコマンドに `SAVED.ostf` を渡す。候補Coreとして読めること、元の単体Scoreが期待値およびパッケージ内Scoreの識別子と一致すること、タイトル以外のJSON値が維持されることを検査する。
 

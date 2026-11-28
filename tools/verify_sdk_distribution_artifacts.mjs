@@ -102,6 +102,10 @@ if (report.studioCandidateFixture) {
     assert.equal(report.studioCandidateFixture.sdkSubtitleControlChecks, "passed", "Missing subtitle control fixture");
     assert.ok(report.candidatePublicLayoutCatalog, "Missing public schema catalog");
   }
+  if (report.studioCandidateFixture.sdkSubtitleOnlyControlChecks !== undefined) {
+    assert.equal(report.studioCandidateFixture.sdkSubtitleOnlyControlChecks, "passed", "Studio SDK subtitle-only control check status");
+    assert.equal(report.studioCandidateFixture.sdkSubtitleControlChecks, "passed", "Missing Studio SDK combined metadata control check");
+  }
   if (expected.restoredSource !== undefined) {
     assert.equal(expected.sourceFixture, "04-portable-dsp.ostfp", "Studio source fixture");
     const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url), "utf8"));

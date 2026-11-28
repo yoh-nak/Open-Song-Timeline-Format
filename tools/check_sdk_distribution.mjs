@@ -177,6 +177,18 @@ if (validatedSchemas) {
   assert.equal(scoreSubtitleCheck.subtitle, subtitle);
   assert.deepEqual(packageSubtitleCheck.restoredSource, expected.restoredSource);
   assert.deepEqual(packageSubtitleCheck.score, scoreSubtitleCheck.saved);
+  const subtitleOnlyPackage = join(work, "studio-control-subtitle-only.ostfp");
+  const subtitleOnlyScore = join(work, "studio-control-subtitle-only.ostf");
+  const originalScore = join(acceptance, expected.standaloneScore.filename);
+  const originalTitle = JSON.parse(await readFile(originalScore, "utf8")).song.title;
+  run(process.execPath, [converter, "set-candidate-score-subtitle", join(acceptance, expected.candidate.filename), subtitle, subtitleOnlyPackage]);
+  run(process.execPath, [converter, "set-candidate-core-subtitle", originalScore, subtitle, subtitleOnlyScore]);
+  const checkSubtitleOnly = path => JSON.parse(run(process.execPath,
+    [checker, expectedPath, path, originalTitle, sdkEntry, "--subtitle", subtitle]));
+  const packageSubtitleOnlyCheck = checkSubtitleOnly(subtitleOnlyPackage);
+  const scoreSubtitleOnlyCheck = checkSubtitleOnly(subtitleOnlyScore);
+  assert.deepEqual(packageSubtitleOnlyCheck.restoredSource, expected.restoredSource);
+  assert.deepEqual(packageSubtitleOnlyCheck.score, scoreSubtitleOnlyCheck.saved);
   const publicSchemas = await verifyPublicSchemaLayout(publicLayout);
   const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajv)));
   const validator = new Ajv2020({ strict: false, validateFormats: false });
@@ -193,6 +205,7 @@ if (validatedSchemas) {
     [join(acceptance, expected.candidate.filename), join(acceptance, expected.standaloneScore.filename)],
     [editedPackage, editedScore],
     [subtitledPackage, subtitledScore],
+    [subtitleOnlyPackage, subtitleOnlyScore],
   ]) {
     validate("core", await readFile(scorePath), scorePath);
     const project = await inspectNativeOstfpCandidate(await readFile(packagePath), limits);
@@ -210,7 +223,7 @@ if (validatedSchemas) {
   }
   console.log("PASS Studio acceptance checker on SDK-generated standalone and packaged Scores");
   studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath),
-    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed", publicSchemaChecks: "passed" };
+    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed", sdkSubtitleOnlyControlChecks: "passed", publicSchemaChecks: "passed" };
 }
 
 async function identify(path) {
