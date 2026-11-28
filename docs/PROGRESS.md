@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Scale Editorの和声範囲と追加提案
+
+固定Core 5.4.0の `schema/ostf-5.4.0.schema.json` の `$defs/scale` と `spelledPitchClass` を参照した。書き込み可能な半開Tick区間と、その区間に重なる和声文脈をホストが渡す試作契約をOSTF Tools草案に記載した。TypeScriptとPythonの公開APIで、標準Scaleの必須項目だけを持つ追加配列の形式と範囲を検査する。Coreの継承スキーマは変更していない。
+
+TypeScriptビルドと対象7件、Pythonの対象5件が通過した。区間終端に一致するScaleを受理し、1 tickの範囲超過、主音の間隔0を含まない配列、重複IDを拒否した。次は、現在の改訂・既存Scaleや参照との競合をホスト側で照合し、追加を確定する経路を実装する。置換・削除、個別targets、VST3経由のScale提案、実製品の編集往復は未実装または未検証。
+
 ## 2026-11-28 — ベロシティ提案を取得するVST3試作ABI
 
 OSTF Tools草案に改訂1の提案用IID、選択スナップショットのJSON、ホスト所有の出力バッファ規則を追加した。C++ SDKの `readVelocityProposal` と匿名Windows VST3を実装した。最小ホストでは想定する選択で2件の提案を取得し、別の選択では `kResultFalse` を確認した。

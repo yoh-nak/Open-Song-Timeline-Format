@@ -367,6 +367,7 @@
     "vst3ProbeLifecycleErrors": "The NDEBUG Windows probe passed the anonymous fixture, reported missing-module load failure and preserved queryInterface tresult 1 diagnostics for both local Studio product modules.",
     "draftToolVelocityProposalBytes": "Both SDKs decode bounded JSON change arrays, reject duplicate Note IDs and tool-supplied context fields, and pass decoded changes to existing host edit paths. TypeScript 51 and Python 40 tests passed.",
     "draftToolVelocityProposalVst3": "A native anonymous Windows VST3 returned bounded velocity proposal JSON through the separate proposal IID and declined a different selection. Installed TypeScript and Python consumed the VST3 output and reopened each other's OSTF and OSTFP edits.",
-    "nextAction": "Wire discovery and velocity proposal interfaces into the Studio Velocity Shaper and verify the real product; define the separate scale request and proposal contract."
+    "draftToolScaleAdditions": "TypeScript and Python validate bounded add-only Scale proposals derived from Core 5.4.0, including write-range containment and proposal ID uniqueness.",
+    "nextAction": "Implement host-side Scale staging with current revision and existing harmony checks. Verify real Studio tool discovery and editing with compatible builds."
   }
 }

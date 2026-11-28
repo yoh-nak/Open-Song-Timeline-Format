@@ -5,13 +5,22 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_tool_description
+from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_scale_additions_stay_inside_host_range(self):
+        scale = {"id": "scale.1", "start": 480, "duration": 480, "tonic": {"step": "C", "alter": 0},
+                 "intervals": [0, 2, 4, 7, 9]}
+        self.assertEqual(parse_draft_scale_additions(json.dumps([scale]).encode(), 480, 960), (scale,))
+        for rows in ([{**scale, "duration": 481}], [{**scale, "intervals": [2, 4]}], [scale, scale]):
+            with self.assertRaises(SdkError) as error:
+                parse_draft_scale_additions(json.dumps(rows).encode(), 480, 960)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
     def test_shared_vectors(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-negotiation-cases.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))

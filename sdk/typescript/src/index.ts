@@ -183,5 +183,7 @@ export { draftVst3ToolDiscoveryId, negotiateDraftTool, parseDraftToolDescription
 export type { ToolCapabilities, ToolOperation } from "./tool-negotiation.js";
 export { DraftVelocityHost, parseDraftVelocityChanges, writeDraftCoreNoteVelocities } from "./tool-velocity-host.js";
 export type { DraftToolTake, DraftVelocityChange } from "./tool-velocity-host.js";
+export { parseDraftScaleAdditions } from "./tool-scale.js";
+export type { DraftScaleAddition } from "./tool-scale.js";
 export { inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpNoteVelocities } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";

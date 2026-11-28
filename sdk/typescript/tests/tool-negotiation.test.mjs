@@ -7,6 +7,16 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
+import { parseDraftScaleAdditions } from "../dist/index.js";
+
+test("Scale Editor additions stay inside the host range", () => {
+  const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
+  const encode = value => Buffer.from(JSON.stringify(value));
+  assert.deepEqual(parseDraftScaleAdditions(encode([scale]), 480, 960), [scale]);
+  for (const rows of [[{ ...scale, duration: 481 }], [{ ...scale, intervals: [2, 4] }], [scale, scale]]) {
+    assert.throws(() => parseDraftScaleAdditions(encode(rows), 480, 960), error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
+  }
+});
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
   const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
