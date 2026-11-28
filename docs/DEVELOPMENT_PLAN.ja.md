@@ -109,6 +109,11 @@ Studio統合の詳細は [`STUDIO_INTEGRATION.ja.md`](STUDIO_INTEGRATION.ja.md) 
 
 ### M6：任意のOSTF Tools相互運用
 
+SDKの優先順位はStudioの実装に合わせる。最初に別プロジェクトで動いている操作を棚卸しし、次いでStudioで現在実装中の操作の共通APIを整備する。それらの契約・対応範囲・利用先での検証を進めた後、残りのSDK APIへ移る。
+
+- Studioの `d6cb481` までに実装されたScale同期・書き戻しと、Note・Chord・Section・Take別ベロシティ編集を優先する。ベロシティ編集の各入口がどのNoteとTakeへ展開されるかを利用先と照合する。
+- 現在のStudio作業ツリーにあるScale Editor・Track Tools・OSTFP Previewの変更から、ノート分割、グローバル・オーディオスコープ、セッション内のグローバルツール状態をAPI候補として追跡する。作業中の実装を根拠とし、公開契約は実際の読み書き・適用範囲を確認してから定める。
+
 1. [OSTF Tools試作仕様](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) で能力交渉、編集と演奏の経路、互換性を定義し、Studio非依存の参照コードを検証する。
 2. VST3の試作IIDに対応するABIとC++ヘッダーを具体化し、最小ホストと同一のテスト用VST3で発見を検証する。
 3. Scale EditorとVelocity Shaperの提案を編集トランザクションへ接続し、確定・Undo・競合・プロジェクト分離を検証する。Production Sessionで表現できるチェーンの範囲を照合する。

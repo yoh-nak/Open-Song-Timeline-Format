@@ -2,9 +2,40 @@
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
-from . import MAX_SAFE_INTEGER, SdkError
-from ._json import parse_json
+from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
+from ._core import CoreInspection, _inspect_core_value
+from ._json import _append_validated_array_members, parse_json
+
+@dataclass(frozen=True, slots=True)
+class DraftCoreScaleOutput:
+    original: ByteSequence
+    output: ByteSequence
+    inspection: CoreInspection
+
+
+def write_draft_core_scale_additions(
+    source: bytes, expected_identity: ArtifactIdentity, max_byte_length: int,
+    start_tick: int, end_tick: int, proposal: bytes,
+) -> DraftCoreScaleOutput:
+    """Build a standalone Score with only the selected Scale array extended."""
+    original = ByteSequence.capture(source, max_byte_length)
+    if original.identify() != expected_identity:
+        raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Scale selection.")
+    data = original.copy_bytes()
+    value = parse_json(data)
+    version = value.get("version") if isinstance(value, dict) else None
+    if version not in ("5.4.0", "6.0.0-draft.1"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.")
+    _inspect_core_value(original, value, version)
+    harmony = value.get("harmony")
+    existing = harmony.get("scales") if isinstance(harmony, dict) else None
+    if not isinstance(existing, list) or any(not isinstance(row, dict) or not isinstance(row.get("id"), str) for row in existing):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.")
+    additions = _check_scale_placements(parse_draft_scale_additions(proposal, start_tick, end_tick), existing)
+    output = _append_validated_array_members(data, ("harmony", "scales"), additions, max_byte_length)
+    return DraftCoreScaleOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes()), version))
 
 
 def _integer(value, low, high):
@@ -20,7 +51,10 @@ def stage_draft_scale_additions(
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.")
     if expected_revision != current_revision:
         raise SdkError("SDK.STALE_ARTIFACT", "Scale selection revision changed.")
-    additions = parse_draft_scale_additions(source, start_tick, end_tick)
+    return _check_scale_placements(parse_draft_scale_additions(source, start_tick, end_tick), existing)
+
+
+def _check_scale_placements(additions, existing):
     existing_ids = {row["id"] for row in existing}
     placements = [(row, False) for row in existing] + [(row, True) for row in additions]
     for row, added in placements:
@@ -52,6 +86,7 @@ def parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -
     if not isinstance(rows, list) or not rows:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected scale additions.")
     ids: set[str] = set()
+    additions = []
     for row in rows:
         if not isinstance(row, dict) or row.keys() != {"id", "start", "duration", "tonic", "intervals"}:
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid scale addition.")
@@ -64,4 +99,7 @@ def parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -
                 or 0 not in intervals or len(set(intervals)) != len(intervals)):
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid scale addition or write range.")
         ids.add(identifier)
-    return tuple(rows)
+        additions.append({"id": identifier, "start": int(start), "duration": int(duration),
+                          "tonic": {"step": tonic["step"], "alter": int(tonic["alter"])},
+                          "intervals": [int(value) for value in intervals]})
+    return tuple(additions)

@@ -7,9 +7,9 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, stageDraftScaleAdditions } from "../dist/index.js";
+import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions } from "../dist/index.js";
 
-test("Scale Editor additions stay inside the host range", () => {
+test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
   const encode = value => Buffer.from(JSON.stringify(value));
   assert.deepEqual(parseDraftScaleAdditions(encode([scale]), 480, 960), [scale]);
@@ -24,6 +24,13 @@ test("Scale Editor additions stay inside the host range", () => {
     assert.throws(() => stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 3, [existing]),
       error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
   }
+  const { source } = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
+  const bytes = Buffer.from(source);
+  const identity = await ByteSequence.capture(bytes, 100000).identify();
+  const written = await writeDraftCoreScaleAdditions(bytes, identity, 100000, 480, 960, encode([scale]));
+  assert.equal(Buffer.from(written.output.copyBytes()).toString(), source.replace('"scales": []', `"scales": [${JSON.stringify(scale)}]`));
+  await assert.rejects(writeDraftCoreScaleAdditions(written.output.copyBytes(), identity, 100000, 480, 960, encode([scale])),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
 });
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {

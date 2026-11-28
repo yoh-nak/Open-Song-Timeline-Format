@@ -95,8 +95,20 @@ function objectFieldToken(decoded: string, start: number, key: string): RegExpEx
 }
 
 export function appendValidatedRootArrayMember(source: Uint8Array, key: string, value: object, maxByteLength: number): ByteSequence {
+  return appendValidatedArrayMembers(source, [key], [value], maxByteLength);
+}
+
+export function appendValidatedArrayMembers(
+  source: Uint8Array, path: readonly string[], values: readonly object[], maxByteLength: number,
+): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  const open = objectFieldToken(decoded, 0, key);
+  let offset = 0;
+  let open: RegExpExecArray | undefined;
+  for (const key of path) {
+    open = objectFieldToken(decoded, offset, key);
+    offset = open.index;
+  }
+  if (!open) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an array field path.");
   if (open[0] !== "[") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.");
   const tokens = new RegExp(tokenPattern);
   tokens.lastIndex = open.index + 1;
@@ -105,7 +117,7 @@ export function appendValidatedRootArrayMember(source: Uint8Array, key: string, 
   for (let match = tokens.exec(decoded); match !== null; match = tokens.exec(decoded)) {
     const token = match[0];
     if (token === "]" && depth === 0) {
-      const next = decoded.slice(0, match.index) + (occupied ? "," : "") + JSON.stringify(value) + decoded.slice(match.index);
+      const next = decoded.slice(0, match.index) + (occupied ? "," : "") + values.map(value => JSON.stringify(value)).join(",") + decoded.slice(match.index);
       return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
     }
     if (token === "[" || token === "{") depth++;

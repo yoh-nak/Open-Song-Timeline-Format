@@ -678,3 +678,5 @@ For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from
 `parseDraftScaleAdditions(bytes, startTick, endTick)` / `parse_draft_scale_additions(bytes, start_tick, end_tick)` checks a bounded, add-only Scale payload against a host-owned half-open Score tick range. The host still checks the current Score and revision before committing.
 
 `stageDraftScaleAdditions(bytes, startTick, endTick, expectedRevision, currentRevision, existing)` / `stage_draft_scale_additions(...)` accepts the current Score's complete list of Scale placements (`id`, `start`, `duration`). It rejects stale revisions, duplicate IDs against current Scales and overlapping additions. The operation returns checked additions for the host to commit under its revision guard.
+
+`writeDraftCoreScaleAdditions(source, expectedIdentity, maxBytes, startTick, endTick, proposal)` / `write_draft_core_scale_additions(...)` checks the selected Score's exact identity and appends validated additions to `harmony.scales` in a standalone Core 5.4.0 or 6.0.0-draft.1 document. It returns the original, edited bytes and a reopened inspection. The host owns revision-guarded persistence.

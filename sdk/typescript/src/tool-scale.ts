@@ -1,5 +1,7 @@
 import { SdkError } from "./errors.js";
-import { parseJson } from "./json.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
+import { inspectCoreVersion } from "./core.js";
+import { appendValidatedArrayMembers, parseJson } from "./json.js";
 
 export interface DraftScaleAddition {
   readonly id: string;
@@ -15,6 +17,32 @@ export interface DraftScalePlacement {
   readonly duration: number;
 }
 
+/** Build a standalone Score with only the selected Scale array extended. */
+export async function writeDraftCoreScaleAdditions(
+  source: Uint8Array, expectedIdentity: ArtifactIdentity, maxByteLength: number,
+  startTick: number, endTick: number, proposal: Uint8Array,
+) {
+  const original = ByteSequence.capture(source, maxByteLength);
+  const identity = await original.identify();
+  if (identity.sha256 !== expectedIdentity.sha256 || identity.byteLength !== expectedIdentity.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Scale selection.");
+  }
+  const bytes = original.copyBytes();
+  const value = parseJson(bytes) as { version?: unknown; harmony?: { scales?: DraftScalePlacement[] } } | null;
+  const version = value?.version;
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
+  }
+  inspectCoreVersion(original, value, version);
+  const existing = value?.harmony?.scales;
+  if (!Array.isArray(existing) || existing.some(row => !row || typeof row.id !== "string")) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.");
+  }
+  const additions = checkScalePlacements(parseDraftScaleAdditions(proposal, startTick, endTick), existing);
+  const output = appendValidatedArrayMembers(bytes, ["harmony", "scales"], additions, maxByteLength);
+  return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), version) });
+}
+
 /** Stage additions against the host's current revision and existing Scale placements. */
 export function stageDraftScaleAdditions(
   source: Uint8Array, startTick: number, endTick: number, expectedRevision: number, currentRevision: number,
@@ -24,7 +52,10 @@ export function stageDraftScaleAdditions(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.");
   }
   if (expectedRevision !== currentRevision) throw new SdkError("SDK.STALE_ARTIFACT", "Scale selection revision changed.");
-  const additions = parseDraftScaleAdditions(source, startTick, endTick);
+  return checkScalePlacements(parseDraftScaleAdditions(source, startTick, endTick), existing);
+}
+
+function checkScalePlacements(additions: readonly DraftScaleAddition[], existing: readonly DraftScalePlacement[]) {
   const existingIds = new Set(existing.map(row => row.id));
   const placements = [
     ...existing.map(row => ({ row, added: false })),

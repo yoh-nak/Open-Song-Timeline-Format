@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 利用先優先のAPI順序とCoreへのScale保存
+
+Studioのコミット `d6cb481` と作業ツリーを調査した。Scale同期とNote・Chord・Section・Take別ベロシティ編集を先行対象とし、ノート分割、グローバル・オーディオスコープ、OSTFP内のグローバルツール状態は実装中のAPI候補としてM6開発計画に記録した。利用先の実装済み・実装中の操作を先に進める。
+
+TypeScriptとPythonに単体CoreのScale保存APIを追加した。元ScoreのSHA-256と長さを確認し、`harmony.scales` への挿入箇所以外のバイトを保持する。PythonではJSON数値の内部表現を整数へ正規化し、追加するScaleのバイト列を両SDKで揃えた。TypeScriptビルドと全52件、Python全41件が通過した。次はOSTFPのScale保存、Studioが利用するベロシティ対象範囲、実装中のツール状態との照合を進める。Studio製品との往復は未検証。
+
 ## 2026-11-28 — Scale追加提案の改訂・競合検査
 
 TypeScriptとPythonに、ホストが保持する改訂と現在のScale配置一覧を使って追加候補を検査する公開APIを追加した。既存IDとの衝突と、追加を含む区間重複を拒否する。既存Scale同士の関係は変更しない。OSTF Tools草案とSDK APIリファレンスに、確定時の改訂確認も記載した。

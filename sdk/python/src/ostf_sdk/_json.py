@@ -93,8 +93,15 @@ _FIELD_COLON = re.compile(r"[ \t\r\n]*:[ \t\r\n]*")
 
 
 def _append_validated_root_array_member(source: bytes, key: str, value: object, max_byte_length: int) -> ByteSequence:
+    return _append_validated_array_members(source, (key,), (value,), max_byte_length)
+
+
+def _append_validated_array_members(source, path, values, max_byte_length):
     decoded = source.decode("utf-8")
-    opening = _object_field_token(decoded, 0, key)
+    offset = 0
+    for key in path:
+        opening = _object_field_token(decoded, offset, key)
+        offset = opening.start()
     if opening[0] != "[":
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.")
     depth = 0
@@ -102,7 +109,7 @@ def _append_validated_root_array_member(source: bytes, key: str, value: object, 
     for match in _TOKEN.finditer(decoded, opening.end()):
         token = match[0]
         if token == "]" and depth == 0:
-            added = ("," if occupied else "") + json.dumps(value, separators=(",", ":"))
+            added = ("," if occupied else "") + ",".join(json.dumps(value, separators=(",", ":")) for value in values)
             return ByteSequence.capture((decoded[:match.start()] + added + decoded[match.start():]).encode("utf-8"), max_byte_length)
         if token in ("[", "{"):
             depth += 1
