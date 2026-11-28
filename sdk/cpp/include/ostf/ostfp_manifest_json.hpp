@@ -19,6 +19,9 @@ struct OstfpReadOnlyScore final {
     ByteSequence score;
 };
 
+/// Read the declared version of bounded standalone or embedded Score bytes.
+std::string identifyOstfScoreVersion(const ByteSequence& score);
+
 /// Verify the package members and Score header before handing exact Score bytes to a read-only host view.
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);

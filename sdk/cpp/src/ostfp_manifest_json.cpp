@@ -260,6 +260,15 @@ OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspecti
     return readManifestJson(archive.readMember("manifest.json", maxManifestBytes), declaredVersions);
 }
 
+std::string identifyOstfScoreVersion(const ByteSequence& score) {
+    return readManifestJson(score, [](const Json& root) {
+        if (text(root, "format") != "OSTF") invalid();
+        auto version = text(root, "version");
+        if (version.empty()) invalid();
+        return version;
+    });
+}
+
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
     OstfpDeclaredVersions versions;
@@ -271,10 +280,7 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
             return projectManifest(root);
         });
     }, maxManifestBytes, maxMemberBytes);
-    readManifestJson(score, [&](const Json& root) {
-        if (text(root, "format") != "OSTF" || text(root, "version") != versions.scoreVersion) invalid();
-        return true;
-    });
+    if (identifyOstfScoreVersion(score) != versions.scoreVersion) invalid();
     return {classifyOstfpVersions(versions.packageVersion, versions.scoreVersion), std::move(score)};
 }
 

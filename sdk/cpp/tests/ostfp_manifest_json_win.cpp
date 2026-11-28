@@ -124,6 +124,16 @@ int main(int argc, char** argv) {
     assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 1, nullptr, 0));
     assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 2, &output, 1));
     checkScoreFixture(argv[2], "valid", true);
+    const auto wrongVersion = openArchive(std::string(argv[2]) + "/ostfp-score-binding-wrong-score-version.ostfp");
+    const auto verifiedBytes = ostf::verifyOstfpManifestMembers(wrongVersion, ostf::decodeOstfpManifestJson, 65536, 65536);
+    assert(ostf::identifyOstfScoreVersion(verifiedBytes) == "5.4.0");
+    assert(ostf::identifyOstfpDeclaredVersions(wrongVersion, 65536).scoreVersion == "6.0.0");
+    try {
+        ostf::prepareOstfpReadOnlyScore(wrongVersion, 65536, 65536);
+        assert(false && "Expected a mismatched Score version diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_MANIFEST");
+    }
     checkScoreFixture(argv[2], "descriptor-signed", true);
     checkScoreFixture(argv[2], "descriptor-unsigned", true);
     checkScoreFixture(argv[2], "descriptor-deflate", true);

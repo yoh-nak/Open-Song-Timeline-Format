@@ -135,8 +135,9 @@ for (const [name, resources] of [
   ["duplicate", [resource, resource]],
   ["wrong-kind", [{ ...resource, kind: "coefficients" }]],
   ["missing-uri", [{ ...resource, uri: undefined }]],
+  ["wrong-score-version", [resource]],
 ]) {
-  const score = json({ format: "OSTF", version: "6.0.0", resources });
+  const score = json({ format: "OSTF", version: name === "wrong-score-version" ? "5.4.0" : "6.0.0", resources });
   const manifest = json({ packageFormat: "OSTFP", packageVersion: "2.0.0",
     score: { format: "OSTF", version: "6.0.0", path: "score.ostf", sha256: sha256(score) },
     documents: [], assets: [descriptor],
