@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note SplitterでexplicitScaleのimprovisationを保持
+
+Core 5.4.0の編集対象TrackにあるimprovisationのexplicitScaleを保持する。主音の綴り、0を含む重複のない半音間隔、strict/preferred、半開Tick範囲、同種Directionの非重複を検査する。元Noteの音高は変更しない。仕様草案、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。OSTFP 1.4の分割・再読込後もDirectionと音高が一致し、間隔0の欠落と間隔の重複を拒否した。Studio実製品での往復と配布物の再構築は未実施。
+
+次工程として固定5.4.0資料を確認した。effectiveKeyScaleは有効なKeyとKey変更を使い、songScaleは明示のSong音階を要する。harmonyScalesは参照されたScaleの時刻を使い、重なった参照に配列順の優先はない。これら参照型の保存と拡張Directionへの対応は未完了。
+
 ## 2026-11-28 — Note SplitterでpitchRange Directionを保持
 
 Core 5.4.0の編集対象TrackにあるpitchRangeを維持する。両SDKで半開Tick区間、同種区間の非重複、0〜127の上下限順序、指定された楽器音域への包含を検査する。演奏・生成の音域指定は原文で保持し、具体的なNote分割で元の音高を変更しない。仕様、API、使用例を更新した。

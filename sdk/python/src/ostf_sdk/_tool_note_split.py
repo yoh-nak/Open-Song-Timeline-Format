@@ -155,6 +155,7 @@ def write_draft_core_note_splits(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.")
     role_directions(track)
     pitch_intervals = []
+    improvisation_intervals = []
 
     def pitch_bounds(value):
         low, high = value.get("lowPitch"), value.get("highPitch")
@@ -166,12 +167,33 @@ def write_draft_core_note_splits(
         kind = direction.get("type")
         if kind == "playingRole":
             continue
+        if (not fields(direction, "id start duration label instruction type parameters")
+                or any(key in direction and not isinstance(direction[key], str) for key in ("label", "instruction"))):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Direction fields for Note split.")
+        interval = _visit_tick_range(direction.get("start"), direction.get("duration"))
+        parameters = direction.get("parameters")
+        if kind == "improvisation":
+            if (not fields(parameters, "pitchSource adherence") or parameters.get("adherence") not in ("strict", "preferred")
+                    or not fields(parameters.get("pitchSource"), "type scale scaleIds")):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid improvisation Direction for Note split.")
+            source = parameters["pitchSource"]
+            if source.get("type") != "explicitScale":
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only explicitScale improvisation is supported on the edited Track.")
+            scale = source.get("scale")
+            if not fields(source, "type scale") or not fields(scale, "tonic intervals label"):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.")
+            tonic, intervals = scale.get("tonic"), scale.get("intervals")
+            if (("label" in scale and not isinstance(scale["label"], str)) or not fields(tonic, "step alter")
+                    or tonic.get("step") not in ("A", "B", "C", "D", "E", "F", "G")
+                    or not _integer(tonic.get("alter"), -2, 2) or not isinstance(intervals, list)
+                    or any(not _integer(value, 0, 11) for value in intervals)
+                    or 0 not in intervals or len(set(intervals)) != len(intervals)):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.")
+            improvisation_intervals.append(interval)
+            continue
         if kind != "pitchRange":
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported Direction type on the edited Track.")
-        parameters = direction.get("parameters")
-        if (not fields(direction, "id start duration label instruction type parameters")
-                or any(key in direction and not isinstance(direction[key], str) for key in ("label", "instruction"))
-                or not fields(parameters, "lowPitch highPitch constraint")
+        if (not fields(parameters, "lowPitch highPitch constraint")
                 or parameters.get("constraint") not in ("strict", "preferred")):
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid pitchRange Direction for Note split.")
         low, high = pitch_bounds(parameters)
@@ -183,10 +205,11 @@ def write_draft_core_note_splits(
             playable_low, playable_high = pitch_bounds(capability)
             if low < playable_low or high > playable_high:
                 raise SdkError("SDK.INVALID_STRUCTURE", "Direction exceeds the instrument playable pitch range.")
-        pitch_intervals.append(_visit_tick_range(direction.get("start"), direction.get("duration")))
-    pitch_intervals.sort()
-    if any(current[0] < previous[1] for previous, current in zip(pitch_intervals, pitch_intervals[1:])):
-        raise SdkError("SDK.INVALID_STRUCTURE", "Overlapping pitchRange Directions on the edited Track.")
+        pitch_intervals.append(interval)
+    for kind, ranges in (("pitchRange", pitch_intervals), ("improvisation", improvisation_intervals)):
+        ranges.sort()
+        if any(current[0] < previous[1] for previous, current in zip(ranges, ranges[1:])):
+            raise SdkError("SDK.INVALID_STRUCTURE", f"Overlapping {kind} Directions on the edited Track.")
     selected, positions = [], {}
     for identifier in selected_ids:
         matches = [(i, note) for i, note in enumerate(clip["notes"]) if isinstance(note, dict) and note.get("id") == identifier]

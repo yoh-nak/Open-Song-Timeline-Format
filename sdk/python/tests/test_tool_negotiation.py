@@ -530,7 +530,10 @@ class ToolNegotiationTest(unittest.TestCase):
                     owner["directions"] = [{"id": "role-direction", "type": "playingRole", "start": 800, "duration": 240,
                                              "parameters": {"role": "backing"}},
                         {"id": "register", "type": "pitchRange", "start": 800, "duration": 240,
-                         "parameters": {"lowPitch": 61, "highPitch": 70, "constraint": "preferred"}}]
+                         "parameters": {"lowPitch": 61, "highPitch": 70, "constraint": "preferred"}},
+                        {"id": "improv", "type": "improvisation", "start": 800, "duration": 240,
+                         "parameters": {"adherence": "strict", "pitchSource": {"type": "explicitScale",
+                             "scale": {"tonic": {"step": "D", "alter": -1}, "intervals": [0, 2, 7]}}}}]
                 if output_gain >= 15:
                     planned["timeline"]["sections"] = [{"id": "section", "name": "Verse", "start": 800, "duration": 240}]
                 planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
@@ -625,6 +628,14 @@ class ToolNegotiationTest(unittest.TestCase):
                         with self.assertRaisesRegex(SdkError, "Invalid Note split pitch range bounds"):
                             write_draft_core_note_splits(invalid_pitch.copy_bytes(), invalid_pitch.identify(), 100000, *split_args)
                         params["highPitch"] = 70
+                        scale = owner["directions"][2]["parameters"]["pitchSource"]["scale"]
+                        for intervals in ([2, 7], [0, 2, 2]):
+                            scale["intervals"] = intervals
+                            invalid_scale = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                            with self.assertRaisesRegex(SdkError, "Invalid explicitScale"):
+                                write_draft_core_note_splits(invalid_scale.copy_bytes(), invalid_scale.identify(), 100000,
+                                                             *split_args)
+                        scale["intervals"] = [0, 2, 7]
                         before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
                         invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
                         with self.assertRaisesRegex(SdkError, "Visit ordinals"):

@@ -136,6 +136,7 @@ export async function writeDraftCoreNoteSplits(
   }
   roleDirections(track);
   const pitchIntervals: (readonly [number, number])[] = [];
+  const improvisationIntervals: (readonly [number, number])[] = [];
   const pitchBounds = (range: Record<string, unknown>) => {
     const { lowPitch, highPitch } = range;
     if (typeof lowPitch !== "number" || typeof highPitch !== "number" || !Number.isInteger(lowPitch) ||
@@ -146,13 +147,38 @@ export async function writeDraftCoreNoteSplits(
   };
   for (const direction of Array.isArray(track.directions) ? track.directions : []) {
     if (direction.type === "playingRole") continue;
+    if (!fields(direction, "id start duration label instruction type parameters") ||
+        (direction.label !== undefined && typeof direction.label !== "string") ||
+        (direction.instruction !== undefined && typeof direction.instruction !== "string")) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Direction fields for Note split.");
+    }
+    const interval = visitTickRange(direction.start, direction.duration);
+    if (direction.type === "improvisation") {
+      const parameters = direction.parameters;
+      if (!fields(parameters, "pitchSource adherence") || (parameters.adherence !== "strict" && parameters.adherence !== "preferred") ||
+          !fields(parameters.pitchSource, "type scale scaleIds")) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid improvisation Direction for Note split.");
+      }
+      const source = parameters.pitchSource;
+      if (source.type !== "explicitScale") {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only explicitScale improvisation is supported on the edited Track.");
+      }
+      const scale = source.scale;
+      if (!fields(source, "type scale") || !fields(scale, "tonic intervals label") ||
+          (scale.label !== undefined && typeof scale.label !== "string") || !fields(scale.tonic, "step alter") ||
+          !["A", "B", "C", "D", "E", "F", "G"].includes(scale.tonic.step as string) ||
+          typeof scale.tonic.alter !== "number" || !Number.isInteger(scale.tonic.alter) || Math.abs(scale.tonic.alter) > 2 ||
+          !Array.isArray(scale.intervals) || !scale.intervals.includes(0) || new Set(scale.intervals).size !== scale.intervals.length ||
+          scale.intervals.some(value => !Number.isInteger(value) || value < 0 || value > 11)) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.");
+      }
+      improvisationIntervals.push(interval);
+      continue;
+    }
     if (direction.type !== "pitchRange") {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported Direction type on the edited Track.");
     }
-    if (!fields(direction, "id start duration label instruction type parameters") ||
-        (direction.label !== undefined && typeof direction.label !== "string") ||
-        (direction.instruction !== undefined && typeof direction.instruction !== "string") ||
-        !fields(direction.parameters, "lowPitch highPitch constraint") ||
+    if (!fields(direction.parameters, "lowPitch highPitch constraint") ||
         (direction.parameters.constraint !== "strict" && direction.parameters.constraint !== "preferred")) {
       throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid pitchRange Direction for Note split.");
     }
@@ -165,11 +191,13 @@ export async function writeDraftCoreNoteSplits(
         throw new SdkError("SDK.INVALID_STRUCTURE", "Direction exceeds the instrument playable pitch range.");
       }
     }
-    pitchIntervals.push(visitTickRange(direction.start, direction.duration));
+    pitchIntervals.push(interval);
   }
-  pitchIntervals.sort((a, b) => a[0] - b[0]);
-  if (pitchIntervals.some(([start], i) => i > 0 && start < pitchIntervals[i - 1]![1])) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Overlapping pitchRange Directions on the edited Track.");
+  for (const [kind, ranges] of [["pitchRange", pitchIntervals], ["improvisation", improvisationIntervals]] as const) {
+    ranges.sort((a, b) => a[0] - b[0]);
+    if (ranges.some(([start], i) => i > 0 && start < ranges[i - 1]![1])) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", `Overlapping ${kind} Directions on the edited Track.`);
+    }
   }
   const selected = selectedIds.map(noteId => {
     const matches = clip.notes.filter(note => note?.id === noteId);

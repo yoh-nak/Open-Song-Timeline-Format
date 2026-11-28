@@ -527,6 +527,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
         { id: "role-direction", type: "playingRole", start: 800, duration: 240, parameters: { role: "backing" } },
         { id: "register", type: "pitchRange", start: 800, duration: 240,
           parameters: { lowPitch: 61, highPitch: 70, constraint: "preferred" } },
+        { id: "improv", type: "improvisation", start: 800, duration: 240, parameters: { adherence: "strict",
+          pitchSource: { type: "explicitScale", scale: { tonic: { step: "D", alter: -1 }, intervals: [0, 2, 7] } } } },
       ];
       if (outputGain >= 15) planned.timeline.sections = [{ id: "section", name: "Verse", start: 800, duration: 240 }];
       savedScore = wrap(JSON.stringify({ ...planned, performancePlans: [{
@@ -616,6 +618,14 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           await assert.rejects(writeDraftCoreNoteSplits(invalidPitch.copyBytes(), await invalidPitch.identify(), limits.maxExpandedBytes,
             target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Invalid Note split pitch range bounds/u);
           params.highPitch = 70;
+          const scale = owner.directions[2].parameters.pitchSource.scale;
+          for (const intervals of [[2, 7], [0, 2, 2]]) {
+            scale.intervals = intervals;
+            const invalidScale = wrap(JSON.stringify(beforeScore));
+            await assert.rejects(writeDraftCoreNoteSplits(invalidScale.copyBytes(), await invalidScale.identify(), limits.maxExpandedBytes,
+              target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Invalid explicitScale/u);
+          }
+          scale.intervals = [0, 2, 7];
           beforeScore.performancePlans[0].visits[1].ordinal = 0;
           const invalid = wrap(JSON.stringify(beforeScore));
           await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,
