@@ -16,7 +16,7 @@ if (!directory || !ajvPath || process.argv.length > 8 || Boolean(npmDirectory) !
 const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dist", name)).href
   : new URL(`../sdk/typescript/dist/${name}`, import.meta.url).href;
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
-const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
+const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
   await import(npmEntry("index.js"));
@@ -317,6 +317,31 @@ async function checkPackage(archive) {
 
 const validPackage = packageBytes(packageManifest, production, expression);
 await checkPackage(validPackage);
+const unresolvedSpecialTrack = { ...score, specialTracks: { profileVersion: "1.0.0", id: "special",
+  tracks: [{ id: "choir", kind: "chorus", name: "Choir", memberTrackIds: ["missing-vocal"] }] } };
+check("core", unresolvedSpecialTrack, true, "Candidate Special Tracks shaped Chorus with unresolved member");
+const specialScore = encode(unresolvedSpecialTrack);
+const specialManifest = { ...manifest, score: { ...manifest.score, sha256: hash(specialScore.copyBytes()) } };
+const specialArchive = writeStoredOstfp(manifest.score.path, mime, encode(specialManifest), specialScore, [], limits);
+const unresolvedSpecialTarget = error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE";
+assert.throws(() => inspectNativeCoreCandidate(specialScore.copyBytes(), limits.maxExpandedBytes), unresolvedSpecialTarget);
+await assert.rejects(inspectNativeOstfpCandidate(specialArchive.copyBytes(), limits), unresolvedSpecialTarget);
+checkPythonCandidate(specialArchive.copyBytes(), "SDK.UNRESOLVED_RESOURCE", "Candidate Chorus member resolution", true);
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import SdkError, inspect_native_core_candidate
+try:
+    inspect_native_core_candidate(sys.stdin.buffer.read(), 2000000)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE"
+else:
+    raise AssertionError("Candidate Score accepted a missing Chorus member")
+`, pythonSource], { input: Buffer.from(specialScore.copyBytes()), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log("Checked candidate standalone and packaged Special Tracks reference resolution.");
 const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
 assert.equal(inspection.score.version, wire.score.version);
 assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));

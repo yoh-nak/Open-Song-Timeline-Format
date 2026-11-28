@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 継承Profileの照合と候補Special Tracks参照検査
+
+固定5.4の19系列と候補スキーマ・Readerの範囲をSDK対応表に整理した。候補の単体ScoreとOSTFPで、Special Tracksの参照検査に既存の検証処理を適用した。スキーマ上は妥当でも存在しないVocalを指すChorusは、両SDKがSDK.UNRESOLVED_RESOURCEで拒否した。次は候補Validatorの配布版で同じ参照拒否を確認する。Studio実製品は未検証。
+
 ## 2026-11-29 — Validator診断の実測例と利用手順
 
 隔離npmとwheelに草案CoreとPPQが0の候補Coreを渡し、両方が終了コード1と同じJSONを返すことを確認した。実測JSON、判定の流れ、終了コード、段階別の対処を使用例へ掲載した。次は固定5.4から継承する各Profileについて、候補Reader・スキーマ・Validatorの対応範囲を照合する。

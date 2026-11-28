@@ -179,6 +179,8 @@ def _inspect_native_core_version(source: bytes | bytearray, max_byte_length: int
     root = _object(parse_json(original.copy_bytes()))
     inspection = _inspect_core_value(original, root, version)
     _validate_song_reference_value(root)
+    if version == "6.0.0":
+        _inspect_core_special_track_references(root)
     return inspection
 
 

@@ -3564,6 +3564,8 @@ def _inspect_ostfp_members(
     score_path, score_data, score_sha = add_member(score_descriptor)
     score_root = _record(parse_json(score_data.copy_bytes()))
     score = _inspect_core_value(score_data, score_root, score_version)
+    if candidate:
+        _inspect_core_special_track_references(score_root)
     score_document = _record(score_root.get("document", {}))
     registries = {score_path: ("coreResource", _index_resources("coreResource", score_root.get("resources")))}
     opaque = []

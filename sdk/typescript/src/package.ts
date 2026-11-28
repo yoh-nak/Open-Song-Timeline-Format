@@ -3237,6 +3237,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const scoreMember = await addMember(scoreDescriptor);
   const scoreRoot = record(parseJson(scoreMember.data.copyBytes()));
   const score = inspectCoreVersion(scoreMember.data, scoreRoot, scoreVersion);
+  if (candidate) inspectCoreSpecialTrackReferences(scoreRoot);
   const scoreDocument = scoreRoot.document === undefined ? {} : record(scoreRoot.document);
   const registries = new Map<string, { kind: string; resources: Map<string, RecordValue> }>([
     [scoreMember.path, { kind: "coreResource", resources: indexResources("coreResource", scoreRoot.resources) }],

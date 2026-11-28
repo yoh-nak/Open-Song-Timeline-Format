@@ -15,6 +15,20 @@
 
 **Planning document · Starter 0.1.0 · 2026-11-26**
 
+### 固定5.4から継承する系列と候補検査
+
+| 適合性台帳の系列 | 候補の形式・検証範囲 |
+|---|---|
+| Core・OSTFP Manifest | 候補Core `6.0.0` とManifest `2.0.0`。候補Readerが実メンバーの版、SHA-256、明示素材束縛を照合する。 |
+| Production・Audio Model・プラグイン文脈 | Production `0.8.0` と継承Audio Modelスキーマ。保存済み参照とローカル状態を検査する。プラグイン実行と音の再現は製品側の別の試験を要する。 |
+| Musical Expression・Portable DSP | 候補 `1.1.0` の同梱文書でScore参照と素材束縛を検査する。音響処理や表現の実演は別の適合項目。 |
+| Distributed Session | 候補の準備済みスナップショット `0.1.0` のScoreと計画への束縛を検査する。固定0.7のイベント系列とは異なる版結合を持つ。 |
+| Generative Music・Reproducibility | 候補の埋込証拠 `0.1.0` と固定資料の履歴保持を検査する。固定プロフィールの全動作を候補の証拠読み取りで表明しない。 |
+| Common・Musical Model・Notation・Interchange・Special Tracks | 固定5.4の依存スキーマを候補の公開予定配置に同梱する。読込時の関係検査は系列によって異なる。Special Tracksの候補Readerは歌詞・ボーカル・コーラスの参照先を検査する。 |
+| Generation Exchange・Efficient Exchange・Implementation Profile・Lite | 固定の規範・スキーマと系列ごとの実装証拠を適合性台帳で追跡する。候補Core/OSTFPのValidator合格から交換プロトコルやLite変換全体の適合は判定できない。 |
+
+[19系列の適合性台帳](../registry/conformance-inventory.json) · [候補スキーマと固定依存の対応](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
+
 This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
 
 **Starter history:** the starter supplies development scaffolding. The authored TypeScript/Python `ByteSequence`, byte-identity, bounded-copy and diagnostic helpers in `sdk/` do not establish any complete entry point below. All seventeen music entry points remain unimplemented. `sdk/SCOPE.json` records this source scope as development metadata, not as a native Implementation Profile. Consult [`../sdk/README.md`](../sdk/README.md) for the exact authored source scope and [`../STATUS.json`](../STATUS.json) for actual work state. No SDK build or runtime verification was performed while preparing this starter.

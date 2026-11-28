@@ -154,6 +154,7 @@ function inspectNativeCoreVersion<Version extends CoreReadVersion>(source: Uint8
   const root = object(parseJson(original.copyBytes()));
   const inspection = inspectCoreVersion(original, root, version);
   validateSongReferenceValue(root);
+  if (version === "6.0.0") inspectCoreSpecialTrackReferences(root);
   return inspection;
 }
 
