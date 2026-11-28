@@ -2570,11 +2570,17 @@ print(verified.output_identity.sha256)
       status: "absent", verified: [], diagnostics: [] });
     assert.equal(runCli("plan-migration", cliSource, "--reissue-audio-renders", "--reissue-audio-renders").status, 2);
     await writeFile(cliOutput, renderWithEvidence.copyBytes());
-    const candidateCommands = [runCli];
+    const candidateCommands = [process.env.OSTF_TEST_INSTALLED_NPM
+      ? (...args) => spawnSync(process.execPath, [join(process.env.OSTF_TEST_INSTALLED_NPM, "bin", "ostf-convert.mjs"), ...args],
+        { encoding: "utf8" })
+      : runCli];
     if (process.env.OSTF_TEST_PYTHON) {
+      const installedPython = process.env.OSTF_TEST_INSTALLED_PYTHON;
+      const entry = installedPython
+        ? "import importlib.metadata as m, sys; sys.path.insert(0, sys.argv.pop(1)); entry = next(e for e in m.distribution('ostf-sdk-development').entry_points if e.group == 'console_scripts' and e.name == 'ostf-convert'); sys.exit(entry.load()(sys.argv[1:]))"
+        : "import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.convert_cli import main; sys.exit(main(sys.argv[1:]))";
       candidateCommands.push((...args) => spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c",
-        "import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.convert_cli import main; sys.exit(main(sys.argv[1:]))",
-        fileURLToPath(new URL("../../python/src", import.meta.url)), ...args], { encoding: "utf8" }));
+        entry, installedPython ?? fileURLToPath(new URL("../../python/src", import.meta.url)), ...args], { encoding: "utf8" }));
     }
     for (const run of candidateCommands) {
       const conversion = run("migrate-candidate", cliOutput, cliCandidate, "--reissue-audio-renders");

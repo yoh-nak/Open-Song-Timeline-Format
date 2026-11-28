@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 配布Converterで候補Renderの再発行と履歴照合
+
+隔離インストールしたnpmとwheelのConverterに、保存Renderと埋込証拠を含む同じ草案OSTFPを入力した。両方が同じ候補ZIPを生成し、指定した履歴からの完全再現を検証した。変更済みManifestは両方がSTALE_ARTIFACTで拒否した。配布検証記録は `artifacts/sdk-distribution-DVNzhI/verification.json`。次工程は配布CLIと候補スキーマの正式版候補の組み合わせを製品受入資料へ反映する。
+
 ## 2026-11-28 — 候補Renderの履歴検証CLI
 
 両Converterに `verify-candidate-render` を追加した。保存Renderと両証拠を持つ入力をCLIから候補版へ再発行し、両CLIで候補ZIPと履歴からの再現結果が一致することを確認した。編集済みManifestは両CLIがSTALE_ARTIFACTで拒否した。今回は開発CLIの試験。次工程は保存Render付き候補の変換と履歴検証を配布CLIでも実行する。

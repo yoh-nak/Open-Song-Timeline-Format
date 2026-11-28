@@ -195,3 +195,4 @@ ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した�
 配布CLIの試験では `ostf-validate --candidate FILE.ostfp` の報告を候補ファイルの識別子と照合し、固定5.4のOSTFPを候補モードに渡した場合の拒否も確認する。
 草案OSTFPを候補版へ書き出すには `ostf-convert migrate-candidate DRAFT.ostfp OUTPUT` を使う。保存Renderの再発行を明示する場合は末尾に `--reissue-audio-renders` を指定する。成功時は入力と出力のバイト識別子、出力のManifest・Score版をJSONで返す。既存の出力があれば `CLI.OUTPUT_EXISTS` を返す。
 保存Renderの候補移行を履歴から検証するには `ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID` を使う。履歴から再発行してZIP全体が一致すれば、入力履歴と候補出力の識別子を `status: "verified"` のJSONで返す。一致しない場合は `status: "invalid"`、構造化された診断、終了コード1を返す。
+配布試験は保存Renderと埋込証拠を含む同一入力を両Converterへ渡し、候補版への変換、履歴からのZIP再現、後編集したZIPの拒否も確認する。結果は `verification.json` の `installedCandidateRenderCliChecks` に記録する。
