@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 配布SDK再構築とStudio Scale Editor製品受け入れ検査
+
+Scale要求エンコーダーを含むnpm・wheelを固定依存でオフライン構築し、独立Windows試験VST3のScale往復、Studio製Velocity Shaperの提案確定、両SDKの相互読込と配布CLIを再検証した。
+
+tools/check_installed_sdk_clis.mjsにOSTF_STUDIO_SCALE_MODULEを追加した。指定VST3から公開IIDで提案を取得し、同じ提案を適用した単体CoreとOSTFPのScore、およびUndo後のZIPを照合する。試験VST3を入力した場合は完走した。Studioのpiano-dynamics-windows同梱Scale Editor（SHA-256 7b8ec62d1fa4c33a37a960eec51c20bdd582129e300d09a76493974c33a3dfc6）は検査で公開IID照会時にkResultFalseを返したため、製品適合は未確認。次工程は公開アダプターを含む製品ビルドでの再検証とStudio本体での再読込。
+
+
 ## 2026-11-28 — 公開Scale要求のSDKエンコードとStudio接続箇所
 
 TypeScript・Pythonに公開Scale要求のエンコーダーを追加した。PPQ、半開区間、コード、スケールだけを送信し、原本や改訂はホストに保持する。UTF-8で65,536バイトを超える要求を拒否する。StudioのScaleEditor.cppのVST3照会点と、既存のProjectWriter経路を確認し、公開アダプターの接続と受け入れ条件を公式リポジトリに記録した。

@@ -26,8 +26,11 @@ let descriptor = JSON.stringify(host);
 let nativeProposal;
 let toolClassId = "fixture-utility";
 let instrumentClassId = "fixture-instrument";
-const { OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module, OSTF_STUDIO_VELOCITY_MODULE: studioVelocity } = process.env;
-if (studioVelocity) assert.ok(probe, "Set OSTF_VST3_PROBE for the Studio product check");
+const {
+  OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module,
+  OSTF_STUDIO_VELOCITY_MODULE: studioVelocity, OSTF_STUDIO_SCALE_MODULE: studioScale,
+} = process.env;
+if (studioVelocity || studioScale) assert.ok(probe, "Set OSTF_VST3_PROBE for the Studio product check");
 if (probe || module) {
   assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
   const result = spawnSync(resolve(probe), [resolve(module), "--fixture"], { encoding: "utf8", timeout: 30000 });
@@ -299,6 +302,36 @@ try {
     assert.equal(undone.revision, committed.revision + 1);
     assert.deepEqual(undone.archive.copyBytes(), archive.copyBytes());
     await assert.rejects(archiveHost.stage(context, payload), /base revision has changed/u);
+    if (studioScale) {
+      const modulePath = resolve(studioScale);
+      const product = spawnSync(resolve(probe), [modulePath], { encoding: "utf8", timeout: 30000 });
+      assert.equal(product.status, 0, product.error?.message ?? product.stderr);
+      const cid = /^OSTF Tools class ID: ([0-9A-F]{32})\r?$/mu.exec(product.stdout)?.[1];
+      const descriptor = /^OSTF Tools descriptor: (.+)$/mu.exec(product.stdout)?.[1];
+      assert.ok(cid && descriptor, "Studio Scale Editor must expose its public discovery IID");
+      assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [scaleOperation] },
+        parseDraftToolDescription(Buffer.from(descriptor)), scaleOperation.target,
+        new Set(scaleOperation.requiredHostFeatures)), { revision: 1, operations: [scaleOperation.operation] });
+      const productHost = new DraftOstfpScaleHost(archive.copyBytes(), limits);
+      const productSelection = await productHost.select(480, 960);
+      const productRequest = await store("studio-scale-context.json", encodeDraftScaleContext(productSelection));
+      const response = spawnSync(resolve(probe), [modulePath, "--class-id", cid, "--scale-context", productRequest],
+        { encoding: "utf8", timeout: 30000 });
+      assert.equal(response.status, 0, response.error?.message ?? response.stderr);
+      const result = /^OSTF Tools scale proposal: (.+)$/mu.exec(response.stdout)?.[1];
+      assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
+      const changes = Buffer.from(result);
+      const standalone = await writeDraftCoreScaleAdditions(score.copyBytes(), await score.identify(),
+        limits.maxExpandedBytes, 480, 960, changes);
+      const committed = productHost.commit(await productHost.stage(productSelection, changes));
+      const reopened = await inspectOstfp(committed.archive.copyBytes(), limits);
+      assert.deepEqual(reopened.score.original.copyBytes(), standalone.output.copyBytes());
+      const harmony = readDraftScaleContext(reopened.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
+      assert.deepEqual(harmony.chords, [chord]);
+      assert.ok(harmony.scales.length > 0);
+      assert.deepEqual(productHost.undo().archive.copyBytes(), archive.copyBytes());
+      console.log("Studio Scale Editor product proposal committed, reopened and undone");
+    }
     if (python) {
       const originalPath = await store("scale-original.ostfp", archive.copyBytes());
       const proposalPath = await store("native-scale-proposal.json", payload);
