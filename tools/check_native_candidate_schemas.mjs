@@ -734,6 +734,9 @@ console.log("Migrated a prepared Distributed Session and projected it to fixed 0
 const fixedDsp = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
 const draftDsp = await migrateOstfpToNativeDraft(fixedDsp, migrationLimits);
 const candidateDsp = await migrateDraftOstfpToCandidate(draftDsp.output.copyBytes(), migrationLimits);
+const unchangedTitle = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, candidateDsp.inspection.score.title);
+assert.deepEqual(unchangedTitle.output.copyBytes(), candidateDsp.output.copyBytes());
+assert.deepEqual(unchangedTitle.rebound, []);
 const editedDsp = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, "Studio accept title");
 const reopenedDsp = await inspectNativeOstfpCandidate(editedDsp.output.copyBytes(), migrationLimits);
 const subtitleValues = ["補足 🎼", "Revised subtitle", null];
@@ -751,6 +754,13 @@ for (const subtitle of subtitleValues) {
   assert.deepEqual(standaloneSubtitle.copyBytes(), inspected.score.original.copyBytes());
   assert.equal(song.title, candidateDsp.inspection.score.title);
   assert.deepEqual(inspected.history, candidateDsp.inspection.history);
+  if (subtitle !== null) {
+    const unchanged = await setCandidateScoreSubtitle(subtitleSource, migrationLimits, subtitle);
+    assert.deepEqual(unchanged.output.copyBytes(), subtitleSource);
+    assert.deepEqual(unchanged.rebound, []);
+  } else {
+    await assert.rejects(setCandidateScoreSubtitle(subtitleSource, migrationLimits, null), /requires an existing subtitle/u);
+  }
   const original = await restoreCandidateMigrationSource(subtitleSource, migrationLimits, migrationLimits);
   assert.deepEqual(Buffer.from(original.output.copyBytes()), fixedDsp);
   subtitleDigests.push((await edited.output.identify()).sha256);
@@ -760,11 +770,14 @@ if (python) {
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, restore_candidate_migration_source, set_candidate_score_subtitle, set_candidate_core_subtitle
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, replace_candidate_score_title, restore_candidate_migration_source, set_candidate_score_subtitle, set_candidate_core_subtitle
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 source = sys.stdin.buffer.read()
 digests = []
-standalone = inspect_native_ostfp_candidate(source, limits).score.original
+initial = inspect_native_ostfp_candidate(source, limits)
+standalone = initial.score.original
+unchanged_title = replace_candidate_score_title(source, limits, initial.score.title)
+assert unchanged_title["output"].copy_bytes() == source and not unchanged_title["rebound"]
 for subtitle in json.loads(sys.argv[2]):
     edited = set_candidate_score_subtitle(source, limits, subtitle)
     source = edited["output"].copy_bytes()
@@ -773,6 +786,16 @@ for subtitle in json.loads(sys.argv[2]):
     assert song.get("subtitle") == subtitle
     standalone = set_candidate_core_subtitle(standalone.copy_bytes(), standalone.identify(), subtitle, limits.max_expanded_bytes)
     assert standalone.copy_bytes() == inspected.score.original.copy_bytes()
+    if subtitle is not None:
+        unchanged = set_candidate_score_subtitle(source, limits, subtitle)
+        assert unchanged["output"].copy_bytes() == source and not unchanged["rebound"]
+    else:
+        try:
+            set_candidate_score_subtitle(source, limits, None)
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+        else:
+            raise AssertionError("An absent subtitle cannot be removed")
     assert restore_candidate_migration_source(source, limits, limits).output_identity.sha256 == sys.argv[3]
     digests.append(edited["output"].identify().sha256)
 print(json.dumps(digests))

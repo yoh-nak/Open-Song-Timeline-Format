@@ -3081,7 +3081,13 @@ async function editDraftMetadataAndReissueEvidence(
   const scoreBytes = edit.target !== "manifest-title" ? project.score.original.copyBytes() : undefined;
   const previousSubtitle = edit.target === "score-subtitle" ? record(record(parseJson(scoreBytes!)).song).subtitle ?? null : null;
   const previous = edit.target === "manifest-title" ? manifest.title : edit.target === "score-title" ? project.score.title : previousSubtitle;
-  if (previous === edit.value) throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
+  if (previous === edit.value) {
+    if (!candidate) throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
+    if (edit.value === null) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Core subtitle edit requires an existing subtitle.");
+    const unchanged: readonly never[] = Object.freeze([]);
+    return Object.freeze({ original: project.original, output: project.original,
+      reissued: unchanged, rebound: unchanged, renderHistoryId: null });
+  }
   const documents = records(manifest.documents);
   if (candidate && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.");

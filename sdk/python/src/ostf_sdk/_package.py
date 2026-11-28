@@ -3404,7 +3404,12 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     previous_subtitle = _record(_record(parse_json(score_bytes))["song"]).get("subtitle") if target == "score-subtitle" else None
     previous = {"manifest-title": manifest["title"], "score-title": project.score.title, "score-subtitle": previous_subtitle}[target]
     if previous == value:
-        raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
+        if not candidate:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
+        if value is None:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Core subtitle edit requires an existing subtitle.")
+        return {"original": project.original, "output": project.original, "reissued": (), "rebound": (),
+                "renderHistoryId": None}
     documents = _records(manifest["documents"])
     if candidate and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
                          for doc in documents):
