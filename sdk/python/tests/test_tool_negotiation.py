@@ -896,6 +896,28 @@ class ToolNegotiationTest(unittest.TestCase):
                     self.assertEqual(after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
                                      rendered.copy_bytes())
                     if output_gain == 10:
+                        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft
+
+                        planned_draft = migrate_ostfp_to_native_draft(audio.copy_bytes(), limits)
+                        planned_candidate = migrate_draft_ostfp_to_candidate(planned_draft.output.copy_bytes(), limits)
+                        candidate_before = planned_candidate.inspection
+                        candidate_split = write_ostfp_note_splits(planned_candidate.output.copy_bytes(),
+                            planned_candidate.output_identity, limits, *split_args, candidate=True)
+                        candidate_after = inspect_native_ostfp_candidate(candidate_split.copy_bytes(), limits)
+                        for visit in ("first", "second", "third"):
+                            self.assertEqual(candidate_after.inspect_visit_playback("linear", visit, 120, 1000).visit,
+                                             candidate_before.inspect_visit_playback("linear", visit, 120, 1000).visit)
+                        self.assertEqual(candidate_after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
+                                         rendered.copy_bytes())
+                        candidate_score_before = json.loads(candidate_before.score.original.copy_bytes())
+                        candidate_score_after = json.loads(candidate_after.score.original.copy_bytes())
+                        self.assertEqual(candidate_score_after["performancePlans"], candidate_score_before["performancePlans"])
+                        self.assertEqual(candidate_score_after["tracks"][0]["directions"], candidate_score_before["tracks"][0]["directions"])
+                        candidate_score_before["performancePlans"][0]["visits"][2]["parts"][0]["replacesDirectionIds"] = ["missing"]
+                        invalid_candidate = ByteSequence.capture(json.dumps(candidate_score_before).encode(), limits.max_expanded_bytes)
+                        with self.assertRaisesRegex(SdkError, "Invalid playingRole Direction or Visit replacement"):
+                            write_draft_core_note_splits(invalid_candidate.copy_bytes(), invalid_candidate.identify(),
+                                                        limits.max_expanded_bytes, *split_args)
                         split = write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
                         reopened = inspect_ostfp(split.copy_bytes(), limits)
                         before_score = json.loads(saved_score.copy_bytes())

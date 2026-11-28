@@ -855,6 +855,27 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
         }
         assert.deepEqual(after.resolveResource("production.json", "productionAsset", "render").copyBytes(), rendered.copyBytes());
         if (outputGain === 10) {
+          const plannedDraft = await sdk.migrateOstfpToNativeDraft(audio.copyBytes(), limits);
+          const plannedCandidate = await sdk.migrateDraftOstfpToCandidate(plannedDraft.output.copyBytes(), limits);
+          const candidateBefore = plannedCandidate.inspection;
+          const candidateSplit = await writeOstfpNoteSplits(plannedCandidate.output.copyBytes(), plannedCandidate.outputIdentity, limits,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"], { candidate: true });
+          const candidateAfter = await sdk.inspectNativeOstfpCandidate(candidateSplit.copyBytes(), limits);
+          const candidateScoreBefore = JSON.parse(Buffer.from(candidateBefore.score.original.copyBytes()));
+          const candidateScoreAfter = JSON.parse(Buffer.from(candidateAfter.score.original.copyBytes()));
+          assert.deepEqual(candidateScoreAfter.performancePlans, candidateScoreBefore.performancePlans);
+          assert.deepEqual(candidateScoreAfter.tracks[0].directions, candidateScoreBefore.tracks[0].directions);
+          candidateScoreBefore.performancePlans[0].visits[2].parts[0].replacesDirectionIds = ["missing"];
+          const invalidCandidate = wrap(JSON.stringify(candidateScoreBefore));
+          await assert.rejects(writeDraftCoreNoteSplits(invalidCandidate.copyBytes(), await invalidCandidate.identify(),
+            limits.maxExpandedBytes, target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]),
+          /Invalid playingRole Direction or Visit replacement/u);
+          for (const visit of ["first", "second", "third"]) {
+            assert.deepEqual(candidateAfter.inspectVisitPlayback("linear", visit, 120, 1000).visit,
+              candidateBefore.inspectVisitPlayback("linear", visit, 120, 1000).visit);
+          }
+          assert.deepEqual(candidateAfter.resolveResource("production.json", "productionAsset", "render").copyBytes(),
+            rendered.copyBytes());
           const split = await writeOstfpNoteSplits(audio.copyBytes(), await audio.identify(), limits,
             target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
           const reopened = await inspectOstfp(split.copyBytes(), limits);

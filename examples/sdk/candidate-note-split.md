@@ -29,6 +29,6 @@ edited = write_ostfp_note_splits(
 reopened = inspect_native_ostfp_candidate(edited.copy_bytes(), limits)
 ```
 
-元のノートIDは最初の分割片に残ります。元ノートを指すHarmony Scaleは、その参照に続けて追加の分割片も参照します。ホストは自身のトランザクションで確定直前の改訂を確認し、Undo用に元のZIPを保持します。
+元のノートIDは最初の分割片に残ります。元ノートを指すHarmony Scaleは、その参照に続けて追加の分割片も参照します。対応範囲内の有限Performance Planでは、Visitの離散順序、Track Directionの差し替え、保存済みComp選択とVisitの明示的な無音を維持します。参照先が解決しないDirection差し替えは拒否します。ホストは自身のトランザクションで確定直前の改訂を確認し、Undo用に元のZIPを保持します。
 
 [SDK APIリファレンス](../../sdk/API_REFERENCE.md)

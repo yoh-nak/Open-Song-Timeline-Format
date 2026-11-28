@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Note Splitterの有限Performance Plan保持
+
+固定5.4のPerformance Plan付き音声プロジェクトを候補OSTFPへ移行し、分割前後の計画、Track Direction、3つのVisitのComp選択、既存レンダーの素材バイトを比較した。無音の明示指定、保存済み選択、Visit固有の選択は保持され、存在しないDirectionを差し替える候補Scoreは拒否された。ソースと隔離インストール済みの両環境でTypeScript 13件、Python 11件が通過。次は候補Score編集の適合範囲とリリース対象一覧を照合する。
+
 ## 2026-11-29 — 候補Note Splitterの配布版相互再読込
 
 同じ候補OSTFPを隔離インストールしたnpmとwheelで分割し、両方向の再読込でScoreバイトの一致とVST3状態の保持を確認した。候補Note Splitterの両言語向け使用例を追加した。公開予定スキーマを含む一括配布検証も通過した。`artifacts/sdk-distribution-THIOzk/verification.json` の配布物・目録・候補ログの識別子を再照合した。Studio製品での動作は未検証。次は候補形式での有限Performance Planと分割参照の適合性を照合する。
