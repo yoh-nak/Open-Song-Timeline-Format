@@ -32,6 +32,19 @@ for (const member of members.values()) {
   assert.equal(sha256(extracted), member.sha256, `Extracted member digest: ${member.path}`);
 }
 const familyKeys = new Set(plan.families.map((family) => family.key));
+assert.deepEqual(new Set(Object.keys(audit.draftBoundaries)), familyKeys, "Draft boundary family coverage");
+const treatments = new Set(["baseline-only", "inherited-schema", "draft-structure-with-inheritance",
+  "draft-subset", "draft-evidence-and-history"]);
+for (const [family, boundary] of Object.entries(audit.draftBoundaries)) {
+  assert.ok(treatments.has(boundary.treatment), `Unknown draft treatment for ${family}`);
+  assert.equal(boundary.draftReferences.length > 0, boundary.treatment !== "baseline-only", family);
+  for (const reference of boundary.draftReferences) {
+    const [path, heading] = reference.split(" §");
+    assert.match(path, /^spec\/6\.0\/[A-Z0-9_.-]+\.md$/u);
+    const lines = read(path).toString("utf8").split(/\r?\n/u);
+    if (heading) assert.ok(lines.some(line => line.replace(/^#+\s+/u, "") === heading), reference);
+  }
+}
 for (const key of Object.keys(audit.families)) {
   if (!familyKeys.has(key)) throw new Error(`Unknown family: ${key}`);
 }

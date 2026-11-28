@@ -1,5 +1,113 @@
 {
   "baselineVersion": "5.4.0",
+  "draftBoundaries": {
+    "core": {
+      "treatment": "draft-structure-with-inheritance",
+      "draftReferences": [
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §CoreとManifestのスキーマ継承"
+      ]
+    },
+    "production": {
+      "treatment": "draft-subset",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "distributed": {
+      "treatment": "draft-subset",
+      "draftReferences": [
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §アクティブコンパニオン移行の設計案"
+      ]
+    },
+    "manifest": {
+      "treatment": "draft-structure-with-inheritance",
+      "draftReferences": [
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §CoreとManifestのスキーマ継承",
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §Manifestの履歴領域"
+      ]
+    },
+    "plugin-context": {
+      "treatment": "baseline-only",
+      "draftReferences": []
+    },
+    "common": {
+      "treatment": "inherited-schema",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "musical-model": {
+      "treatment": "inherited-schema",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "notation": {
+      "treatment": "inherited-schema",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "interchange": {
+      "treatment": "inherited-schema",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "audio-model": {
+      "treatment": "draft-subset",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "special-tracks": {
+      "treatment": "inherited-schema",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "generative-music": {
+      "treatment": "draft-evidence-and-history",
+      "draftReferences": [
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §生成と再現性の証拠",
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §アクティブな要求と結果の設計案"
+      ]
+    },
+    "generation-exchange": {
+      "treatment": "baseline-only",
+      "draftReferences": []
+    },
+    "musical-expression": {
+      "treatment": "draft-subset",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "portable-dsp": {
+      "treatment": "draft-subset",
+      "draftReferences": [
+        "spec/6.0/DRAFT_SCHEMA_BUNDLE.md"
+      ]
+    },
+    "reproducibility": {
+      "treatment": "draft-evidence-and-history",
+      "draftReferences": [
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §生成と再現性の証拠"
+      ]
+    },
+    "implementation-profile": {
+      "treatment": "baseline-only",
+      "draftReferences": []
+    },
+    "lite": {
+      "treatment": "baseline-only",
+      "draftReferences": []
+    },
+    "efficient-exchange": {
+      "treatment": "baseline-only",
+      "draftReferences": []
+    }
+  },
   "families": {
     "core": {
       "normativeMembers": [

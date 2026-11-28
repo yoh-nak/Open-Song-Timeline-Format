@@ -77,3 +77,9 @@ Noteの変更前後の区間は要求の半開区間内に収まる必要があ�
 preparedセッションを含むNote候補では、対応するScoreの完全バイト識別子だけを更新した構造値からスナップショットを再生成する。元の文書・改訂ID、有限計画、全Visitの開始情報、選択Visit、セッションIDと権限者を保持する。例えば元と権限者が異なる候補は、候補ZIPの束縛自体が成立していても変更範囲外として拒否する。Noteの追加・削除を伴う候補は既存の同梱文書制約に従う。
 
 同梱の生成・再現性証拠は、Note更新候補で各役割の新規IDを明示した場合に再発行できる。元の証拠文書のパス、役割、版を維持し、更新した音楽状態と依存文書のManifest射影を対象とする。例えば生成と再現性の両方を持つ候補では両方に異なる新規IDが必要であり、再現性の主張はunknownのまま。元の証拠は元プロジェクトに残る。
+
+## 版の検討に使う継承境界
+
+`registry/conformance-inventory.json` の `draftBoundaries` は、固定5.4の規範資料と照合する19系列を対象とする。CoreとManifestは継承した構造への試作差分を参照する。Common、Musical Model、Notation、Interchange、Special Tracksは固定スキーマの参照を維持する。Production、Distributed Session、Audio Model、Expression、Portable DSPは、別途記載した試作範囲を持つ。GenerationとReproducibilityは、固定版の規則に加えて新状態の証拠と履歴の試作規則を持つ。Plugin Context、Generation Exchange、Implementation Profile、Lite、Efficient Exchangeの行は固定版の規範資料と版を参照する。
+
+この分類は今回の草案と固定5.4を対応付けるためのもので、SDKのサポート宣言や6.0正式版での採否を表さない。例えばLiteの現行展開先はCore 5.4.0であり、試作Coreを入力として扱えるかは別の契約で決める。
