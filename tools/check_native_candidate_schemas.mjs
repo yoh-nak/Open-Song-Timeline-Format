@@ -27,6 +27,7 @@ function check(name, value, expected, label) {
 }
 
 const { core } = await readRepositoryJson("sdk/fixtures/lite-collapse-cases.json");
+const jsonHash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const score = { ...core, version: wire.score.version };
 check("core", score, true, "Candidate Core");
 check("core", core, false, "Reject fixed Core version");
@@ -37,7 +38,7 @@ const manifest = {
   title: "Candidate check",
   score: {
     path: "score.json", format: wire.score.format, version: wire.manifest.scoreVersion,
-    sha256: createHash("sha256").update(JSON.stringify(score)).digest("hex"),
+    sha256: jsonHash(score),
   },
   documents: [], assets: [], bindings: [],
 };
@@ -62,4 +63,39 @@ for (const companion of target.authorableActiveCompanions) {
   const descriptor = { ...documents[0], ...companion };
   check("ostfp-manifest", { ...manifest, documents: [descriptor] }, false, `Reject unresolved candidate role ${companion.role}`);
 }
-console.log(`Compiled ${names.length} schemas and checked candidate Core and Manifest version combinations.`);
+
+const scorePin = { formatVersion: manifest.score.version, sha256: manifest.score.sha256 };
+const [productionDescriptor, expressionDescriptor, dspDescriptor] = documents;
+const production = {
+  profile: productionDescriptor.family, profileVersion: productionDescriptor.version, score: scorePin,
+  channels: [{ id: "master", kind: "master", audioChannels: 2, gainDb: 0, pan: 0,
+    mute: false, solo: false, soloSafe: false, deviceIds: [], sends: [] }],
+};
+const dsp = {
+  profile: dspDescriptor.family, profileVersion: dspDescriptor.version, id: dspDescriptor.id,
+  score: scorePin, productionSha256: jsonHash(production), resources: [], graphs: [],
+};
+const expression = {
+  profile: expressionDescriptor.family, profileVersion: expressionDescriptor.version, id: expressionDescriptor.id,
+  score: scorePin, productionSha256: jsonHash(production), resources: [],
+  vocabularies: [{ id: "basic", namespace: "urn:ostf:expression:basic:1", version: "1.0.0",
+    dimensions: [{ id: "energy", label: "Energy", definition: "Desired musical intensity.",
+      quantity: "relative-intent", unit: "normalized", minimum: 0, maximum: 1, neutral: 0.5 }] }],
+  lanes: [{ id: "energy.main", dimension: { vocabularyId: "basic", dimensionId: "energy" },
+    scope: { target: { kind: "entities", refs: [{ domain: "core", type: "track", id: core.tracks[0].id }] },
+      range: { kind: "source-ticks", startTick: 0, durationTicks: 480 } },
+    adherence: "preferred", priority: 10, interpolation: "step", points: [{ atTick: 0, value: 0.5 }] }],
+};
+for (const [name, role, payload] of [["production", "productionSession", production],
+  ["expression", "expression", expression], ["portable-dsp", "dsp", dsp]]) {
+  check(name, payload, true, `Candidate ${role} payload`);
+  check(name, { ...payload, profileVersion: transitions[role].baselineVersion }, false, `Reject fixed ${role} payload`);
+  check(name, { ...payload, profileVersion: target[role].version }, false, `Reject draft ${role} payload`);
+  check(name, { ...payload, score: { ...scorePin, formatVersion: target.score.version } }, false, `Reject draft Score pin in ${role}`);
+}
+check("ostfp-manifest", { ...manifest, documents: [
+  { ...productionDescriptor, sha256: jsonHash(production) },
+  { ...expressionDescriptor, sha256: jsonHash(expression) },
+  { ...dspDescriptor, sha256: jsonHash(dsp) },
+] }, true, "Candidate Manifest with scoped companion payload digests");
+console.log(`Compiled ${names.length} schemas and checked candidate Core, Manifest and scoped companion payload versions.`);
