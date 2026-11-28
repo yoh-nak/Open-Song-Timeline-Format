@@ -3009,6 +3009,15 @@ export async function replaceDraftScoreTitleAndReissueEvidence(
   return editDraftMetadataAndReissueEvidence(source, limits, { target: "score-title", value: title }, newIds, maxDocumentBytes, options);
 }
 
+/** Edit the candidate Manifest title and explicitly reissue its embedded evidence. */
+export async function replaceCandidatePackageTitleAndReissueEvidence(
+  source: Uint8Array, limits: OstfpLimits, title: string,
+  newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number,
+) {
+  return editDraftMetadataAndReissueEvidence(source, limits, { target: "manifest-title", value: title },
+    newIds, maxDocumentBytes, {}, true);
+}
+
 /** Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract. */
 export async function replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: string) {
   return editDraftMetadataAndReissueEvidence(source, limits, { target: "score-title", value: title }, {},
@@ -3093,17 +3102,20 @@ async function editDraftMetadataAndReissueEvidence(
   const previousSubtitle = edit.target === "score-subtitle" ? record(record(parseJson(scoreBytes!)).song).subtitle ?? null : null;
   const previous = edit.target === "manifest-title" ? manifest.title : edit.target === "score-title" ? project.score.title : previousSubtitle;
   if (previous === edit.value) {
-    if (!candidate) throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
+    if (!candidate || edit.target === "manifest-title") {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
+    }
     if (edit.value === null) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Core subtitle edit requires an existing subtitle.");
     const unchanged: readonly never[] = Object.freeze([]);
     return Object.freeze({ original: project.original, output: project.original,
       reissued: unchanged, rebound: unchanged, renderHistoryId: null });
   }
   const documents = records(manifest.documents);
-  if (candidate && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
+  if (candidate && edit.target !== "manifest-title" && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.");
   }
-  const evidence = documents.filter(doc => doc.family === packageEvidenceFamily);
+  const evidenceFamily = candidate ? candidatePackageEvidenceFamily : packageEvidenceFamily;
+  const evidence = documents.filter(doc => doc.family === evidenceFamily);
   if (ids.size !== evidence.length || evidence.some(doc => !ids.has(requiredString(doc.role)))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Supply a new ID for each embedded evidence role.");
   }
@@ -3176,7 +3188,7 @@ async function editDraftMetadataAndReissueEvidence(
   }
   const reissued = [];
   for (const [index, doc] of documents.entries()) {
-    if (doc.family !== packageEvidenceFamily) continue;
+    if (doc.family !== evidenceFamily) continue;
     const role = doc.role as PackageEvidenceRole;
     const id = ids.get(role)!;
     const path = requiredString(doc.path);

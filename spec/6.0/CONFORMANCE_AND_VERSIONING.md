@@ -305,7 +305,7 @@ Audio Modelのdeltaレンダー置換では、新しい出力を再生用領域�
 | `generation` | `OSTF-Package-Evidence` | `0.1.0` |
 | `reproducibility` | `OSTF-Package-Evidence` | `0.1.0` |
 
-GenerationとReproducibilityは同じ系列・版を使う。各文書の証拠種別は宣言された役割に一致させる。 両証拠の対象は、同じManifestから証拠系列の文書宣言を除いたものとする。Production、Expression、DSP、Prepared Distributed Sessionの宣言と素材束縛は対象に残る。対象となる宣言を変えた場合は、証拠の対象を再照合し、必要な再発行を行う。旧文書の保持・移行には [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。
+GenerationとReproducibilityは同じ系列・版を使う。各文書の証拠種別は宣言された役割に一致させる。 両証拠の対象は、同じManifestから証拠系列の文書宣言を除いたものとする。Production、Expression、DSP、Prepared Distributed Sessionの宣言と素材束縛は対象に残る。対象となる宣言を変えた場合は、証拠の対象を再照合し、必要な再発行を行う。Manifestタイトルのみを更新する操作は、各証拠役割に新しいIDを割り当て、更新後の対象を使って本文とManifestのダイジェストを再発行できる。旧証拠を呼び出し側へ返し、他の文書と素材の完全バイトを維持する。旧文書の保持・移行には [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。
 
 | 不一致 | SDKの診断 |
 |---|---|

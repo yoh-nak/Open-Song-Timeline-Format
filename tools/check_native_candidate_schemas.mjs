@@ -18,7 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -1124,6 +1124,53 @@ await assert.rejects(inspectNativeOstfpCandidate(staleCombined.copyBytes(), migr
   error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
 checkPythonCandidate(staleCombined.copyBytes(), "SDK.STALE_ARTIFACT", "Reject stale evidence with six companions", true);
 console.log("Verified a candidate OSTFP with all six active roles, bound asset and shared evidence subject.");
+const newEvidenceIds = { generation: "generation-v2", reproducibility: "reproducibility-v2" };
+const reissuedTitle = "Reissued package title";
+const reissuedPackage = await replaceCandidatePackageTitleAndReissueEvidence(
+  combinedArchive.copyBytes(), migrationLimits, reissuedTitle, newEvidenceIds, 16384);
+assert.deepEqual(reissuedPackage.original.copyBytes(), combinedArchive.copyBytes());
+assert.deepEqual(reissuedPackage.rebound, []);
+assert.equal(reissuedPackage.reissued.length, 2);
+const reissuedView = await inspectNativeOstfpCandidate(reissuedPackage.output.copyBytes(), migrationLimits);
+assert.deepEqual(reissuedView.score.original.copyBytes(), preparedScore.copyBytes());
+for (const [path, bytes] of combinedMembers) {
+  const replaced = reissuedPackage.reissued.find(item => item.path === path);
+  if (replaced) {
+    assert.deepEqual(replaced.original.copyBytes(), bytes.copyBytes());
+    const body = JSON.parse(Buffer.from(reissuedView.readMember(path).copyBytes()));
+    assert.equal(body.id, newEvidenceIds[replaced.role]);
+    assert.equal(body.subject.title, reissuedTitle);
+  } else assert.deepEqual(reissuedView.readMember(path).copyBytes(), bytes.copyBytes());
+}
+await assert.rejects(replaceCandidatePackageTitleAndReissueEvidence(
+  combinedArchive.copyBytes(), migrationLimits, reissuedTitle, { generation: "single" }, 16384),
+error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import base64, json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_package_title_and_reissue_evidence
+source = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+result = replace_candidate_package_title_and_reissue_evidence(source, limits, sys.argv[2], json.loads(sys.argv[3]), 16384)
+assert result["original"].copy_bytes() == source
+assert len(result["reissued"]) == 2 and not result["rebound"]
+inspect_native_ostfp_candidate(result["output"].copy_bytes(), limits)
+print(base64.b64encode(result["output"].copy_bytes()).decode("ascii"))
+`, pythonSource, reissuedTitle,
+    JSON.stringify(newEvidenceIds)], { input: Buffer.from(combinedArchive.copyBytes()), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  const pythonView = await inspectNativeOstfpCandidate(Buffer.from(result.stdout.trim(), "base64"), migrationLimits);
+  assert.deepEqual(pythonView.score.original.copyBytes(), reissuedView.score.original.copyBytes());
+  for (const [path, bytes] of combinedMembers) {
+    const member = pythonView.readMember(path).copyBytes();
+    if (reissuedPackage.reissued.some(item => item.path === path))
+      assert.deepEqual(JSON.parse(Buffer.from(member)), JSON.parse(Buffer.from(reissuedView.readMember(path).copyBytes())));
+    else assert.deepEqual(member, bytes.copyBytes());
+  }
+}
+console.log("Reissued candidate evidence after a Manifest title edit while preserving all other members.");
+
 
 
 const fixedDsp = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));

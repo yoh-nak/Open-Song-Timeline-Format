@@ -217,6 +217,8 @@ ostf-convert set-candidate-core-subtitle CANDIDATE.ostf "補足" WITH_SUBTITLE.o
 ostf-convert remove-candidate-core-subtitle WITH_SUBTITLE.ostf WITHOUT_SUBTITLE.ostf
 ```
 
+候補OSTFPのManifestタイトルを変更するには、TypeScriptの `replaceCandidatePackageTitleAndReissueEvidence` またはPythonの `replace_candidate_package_title_and_reissue_evidence` を使う。入力ZIP、読込上限、新しいタイトル、既存の証拠役割それぞれの新しいID、証拠文書ごとのバイト上限を渡す。戻り値の `output` は再検査済みのZIPで、`reissued` で旧証拠の完全バイトと新しい識別情報を取得できる。ScoreやPrepared Distributed Session、素材は元のバイトを保持する。
+
 保存Renderの候補移行を履歴から検証するには `ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID` を使う。履歴から再発行してZIP全体が一致すれば、入力履歴と候補出力の識別子を `status: "verified"` のJSONで返す。一致しない場合は `status: "invalid"`、構造化された診断、終了コード1を返す。
 
 候補OSTFPから変換した5.4の保存Renderは、元の候補ZIPを指定して検証できます。埋込証拠付きの例では、投影時と同様に証拠バイト上限を指定します。

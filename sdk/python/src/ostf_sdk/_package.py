@@ -3320,6 +3320,16 @@ def replace_draft_package_title_and_reissue_evidence(
     return _edit_draft_metadata_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes, target="manifest-title")
 
 
+def replace_candidate_package_title_and_reissue_evidence(
+    source: bytes | bytearray, limits: OstfpLimits, title: str,
+    new_ids: Mapping[str, str], max_document_bytes: int,
+):
+    """Edit the candidate Manifest title and explicitly reissue embedded evidence."""
+    return _edit_draft_metadata_and_reissue_evidence(
+        source, limits, title, new_ids, max_document_bytes, target="manifest-title", candidate=True,
+    )
+
+
 def replace_draft_score_title_and_reissue_evidence(
     source: bytes | bytearray, limits: OstfpLimits, title: str, new_ids: Mapping[str, str], max_document_bytes: int,
     *, reissue_audio_renders: bool = False,
@@ -3411,17 +3421,18 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     previous_subtitle = _record(_record(parse_json(score_bytes))["song"]).get("subtitle") if target == "score-subtitle" else None
     previous = {"manifest-title": manifest["title"], "score-title": project.score.title, "score-subtitle": previous_subtitle}[target]
     if previous == value:
-        if not candidate:
+        if not candidate or target == "manifest-title":
             raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
         if value is None:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Core subtitle edit requires an existing subtitle.")
         return {"original": project.original, "output": project.original, "reissued": (), "rebound": (),
                 "renderHistoryId": None}
     documents = _records(manifest["documents"])
-    if candidate and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
+    if candidate and target != "manifest-title" and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
                          for doc in documents):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.")
-    evidence = [doc for doc in documents if doc["family"] == PACKAGE_EVIDENCE_FAMILY]
+    evidence_family = CANDIDATE_PACKAGE_EVIDENCE_FAMILY if candidate else PACKAGE_EVIDENCE_FAMILY
+    evidence = [doc for doc in documents if doc["family"] == evidence_family]
     if ids.keys() != {doc["role"] for doc in evidence}:
         raise SdkError("SDK.INVALID_ARGUMENT", "Supply a new ID for each embedded evidence role.")
     occupied = {doc["id"] for doc in documents}
@@ -3495,7 +3506,7 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
         updated = _replace_validated_nested_string(old_manifest, None, "title", value, limit)
     reissued = []
     for index, doc in enumerate(documents):
-        if doc["family"] != PACKAGE_EVIDENCE_FAMILY:
+        if doc["family"] != evidence_family:
             continue
         role, path = doc["role"], doc["path"]
         identifier = ids[role]
