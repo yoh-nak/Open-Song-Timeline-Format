@@ -42,7 +42,7 @@ M5の検討はM0から継続します。表の順序は「それ以前は6.0に�
 | SDK機能と適合性 | TypeScriptおよびPythonの対象テストと、ローカル配布CLIの監査・Validator・Converter検査が成功した。 | SDK Contractの未実装機能を進め、正式版で対応を表明するモジュール・操作・版を確定し実測する。 |
 | 配布と利用先 | npm、wheelのローカル配布検査を再実行できる。 | 対象環境ごとのビルドとインストールを検証し、Studioとの共通利用に必要な境界とC++・Rustの段階的な対応範囲を記録する。 |
 
-実行結果と未実装項目は `STATUS.json`、仕様の対応関係は `registry/conformance-inventory.json` と `docs/SDK_COVERAGE_PLAN.md` で管理する。
+成果物別の検証範囲と正式版の残条件は [公開方針](RELEASE_POLICY.ja.md#1-現在の状態) に記録する。実行結果と未実装項目は `STATUS.json`、仕様の対応関係は `registry/conformance-inventory.json` と `docs/SDK_COVERAGE_PLAN.md` で管理する。
 
 ### M0：基準資料の固定
 
