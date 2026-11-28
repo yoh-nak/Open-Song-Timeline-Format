@@ -295,10 +295,6 @@ for (const kind of ["generationResource", "reproducibilityResource"]) {
   invalid.bindings.push({ documentPath: "evidence.json", resourceKind: kind, resourceId: "source", assetId: "asset" });
   check(manifestSchema, invalid, `draft manifest rejects ${kind}`, false);
 }
-const duplicated = structuredClone(candidate);
-const document = duplicated.documents.find(row => row.role === "expression");
-duplicated.documents.push({ ...document, id: "second-expression", path: "second-expression.json" });
-check(manifestSchema, duplicated, "draft manifest rejects multiple active Expression documents", false);
 const missingOwner = structuredClone(candidate);
 missingOwner.documents = missingOwner.documents.filter(row => row.role !== "expression");
 missingOwner.bindings.push({ documentPath: "expression.json", resourceKind: "expressionResource",
@@ -315,6 +311,28 @@ const bareManifest = { packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", 
   documents: [], assets: [], bindings: [] };
 const bare = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
   wrap(bareManifest), score, [], limits);
+const draftRoleDescriptors = [
+  ...migration.target.initialActiveCompanionRoles.map(role => ({ role, ...migration.target[role] })),
+  ...migration.target.authorableActiveCompanions,
+];
+const wrongRoleVersions = [];
+const descriptorBody = wrap({});
+const descriptorHash = (await descriptorBody.identify()).sha256;
+for (const active of draftRoleDescriptors) {
+  const descriptor = { id: "companion", path: "companion.json", sha256: descriptorHash, ...active };
+  const wrongVersion = { ...descriptor, version: active.version.replace(/-draft\.1$/u, "") };
+  const wrongVersionManifest = { ...bareManifest, documents: [wrongVersion] };
+  check(manifestSchema, { ...bareManifest, documents: [descriptor] }, `draft Manifest accepts the ${active.role} descriptor`);
+  check(manifestSchema, wrongVersionManifest, `draft Manifest rejects a wrong ${active.role} version`, false);
+  check(manifestSchema, { ...bareManifest, documents: [{ ...descriptor, family: "OSTF-Mismatched" }] },
+    `draft Manifest rejects a wrong ${active.role} family`, false);
+  check(manifestSchema, { ...bareManifest, documents: [descriptor, { ...descriptor, id: "second", path: "second.json" }] },
+    `draft Manifest rejects duplicate ${active.role} roles`, false);
+  const packageBytes = writeStoredOstfp("score.json", ByteSequence.capture(
+    Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(wrongVersionManifest), score,
+    [[descriptor.path, descriptorBody]], limits);
+  wrongRoleVersions.push([`runtime rejects a wrong ${active.role} version`, packageBytes, "SDK.INVALID_MANIFEST"]);
+}
 const migrationRef = { sourceHistoryId: "missing-source" };
 check(manifestSchema, { ...bareManifest, migration: migrationRef }, "Manifest requires history with migration", false);
 const danglingMigration = { ...bareManifest, migration: migrationRef, history: [] };
@@ -562,7 +580,7 @@ async function packBoundCore(declaration) {
 }
 const boundCore = await packBoundCore(resource);
 const mismatchedCore = await packBoundCore({ ...resource, sha256: "0".repeat(64) });
-const expressionPath = document.path;
+const expressionPath = candidate.documents.find(row => row.role === "expression").path;
 const expression = JSON.parse(Buffer.from(inspection.readMember(expressionPath).copyBytes()).toString("utf8"));
 const expressionResource = { ...resource, mediaType: asset.mediaType, byteLength: asset.sizeBytes };
 const legacyExpressionProject = await inspectOstfp(originalHistoryFixture, limits);
@@ -1094,6 +1112,7 @@ for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetP
 }
 for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = "",
   ownerPath = expectedPath, ownerKind = "coreResource", resourceIds = [resource.id]] of [
+  ...wrongRoleVersions,
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["standalone Core history is accepted", coreHistoryPackage, "", "score.json"],
   ["migration source must be project history", wrongHistoryKindPackage, "SDK.INVALID_MANIFEST"],
