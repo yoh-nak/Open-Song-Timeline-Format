@@ -15,7 +15,7 @@ from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, Type
 
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
-from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _remove_validated_nested_string, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
+from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
@@ -5566,6 +5566,27 @@ def replace_candidate_production_host_extension(
     namespace: str, version: str, payload: bytes,
 ) -> ByteSequence:
     """Replace one existing opaque payload in candidate OSTFP without rebinding Score."""
+    return _edit_candidate_production_host_extension(source, expected, limits, namespace, version, "replace", payload)
+
+
+def add_candidate_production_host_extension(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    namespace: str, version: str, payload: bytes,
+) -> ByteSequence:
+    """Append a new host extension to an existing candidate Production member."""
+    return _edit_candidate_production_host_extension(source, expected, limits, namespace, version, "add", payload)
+
+
+def remove_candidate_production_host_extension(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, namespace: str, version: str,
+) -> ByteSequence:
+    """Remove a uniquely identified host extension from candidate Production."""
+    return _edit_candidate_production_host_extension(source, expected, limits, namespace, version, "remove")
+
+
+def _edit_candidate_production_host_extension(source, expected, limits, namespace, version, action, payload=None):
+    if re.fullmatch(r"[A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)+", namespace) is None or not version:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.")
     project = inspect_native_ostfp_candidate(source, limits)
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the host extension edit.")
@@ -5579,10 +5600,12 @@ def replace_candidate_production_host_extension(
     value = _record(parse_json(production.copy_bytes()))
     extensions = _records(value.get("hostExtensions", []))
     matches = [item for item in extensions if item.get("namespace") == namespace and item.get("version") == version]
-    if not matches:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production host extension.")
-    if len(matches) != 1:
+    if len(matches) > 1:
         raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.")
+    if action == "add" and matches:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Production host extension already exists.")
+    if action != "add" and not matches:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production host extension.")
     renders = _records(_record(value.get("audioModel", {})).get("renders", []))
     if renders or any(doc.get("family") == CANDIDATE_PACKAGE_EVIDENCE_FAMILY
                       or (doc.get("role") in ("expression", "dsp")
@@ -5590,9 +5613,21 @@ def replace_candidate_production_host_extension(
                       for doc in documents):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependencies require separate host extension edit review.")
     limit = limits.max_expanded_bytes
-    data = _record(parse_json(ByteSequence.capture(payload, limit).copy_bytes(), require_number_round_trip=True))
-    updated = _rewrite_validated_object_array(production.copy_bytes(), None, "hostExtensions",
-        [({}, "namespace", {}, {"data": data} if item is matches[0] else {}) for item in extensions], limit)
+    source_bytes = production.copy_bytes()
+    if action == "remove":
+        position = next(i for i, item in enumerate(extensions) if item is matches[0])
+        updated = _omit_validated_root_array_items(source_bytes, "hostExtensions", {position}, limit)
+    else:
+        data = _record(parse_json(ByteSequence.capture(payload, limit).copy_bytes(), require_number_round_trip=True))
+        if action == "add":
+            extension = {"namespace": namespace, "version": version, "data": data}
+            if "hostExtensions" in value:
+                updated = _append_validated_root_array_member(source_bytes, "hostExtensions", extension, limit)
+            else:
+                updated = _insert_validated_nested_string(source_bytes, None, "profileVersion", "hostExtensions", [extension], limit)
+        else:
+            updated = _rewrite_validated_object_array(source_bytes, None, "hostExtensions",
+                [({}, "namespace", {}, {"data": data} if item is matches[0] else {}) for item in extensions], limit)
     digest = updated.identify().sha256
     if digest == production.identify().sha256:
         return project.original

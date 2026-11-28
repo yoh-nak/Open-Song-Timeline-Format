@@ -18,7 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -432,13 +432,17 @@ assert.deepEqual(hostExtension.data, opaqueHostData);
 assert.deepEqual(hostExtension.production.copyBytes(), encode(withHostExtension).copyBytes());
 assert.deepEqual(hostExtension.original.copyBytes(), hostPackage.copyBytes());
 await assert.rejects(projectCandidateOstfpToBaseline(hostPackage.copyBytes(), limits), /host extensions require separate projection review/u);
+await assert.rejects(replaceCandidateProductionHostExtension(hostPackage.copyBytes(), await hostPackage.identify(),
+  limits, "org.ostf.studio", "1.0", Buffer.from('{"globalTools":[]}')),
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /Production dependencies/u.test(error.message));
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import json
 import sys
 
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_ostfp_production_host_extension, project_candidate_ostfp_to_baseline
+from ostf_sdk import (OstfpLimits, SdkError, inspect_ostfp_production_host_extension,
+                      project_candidate_ostfp_to_baseline, replace_candidate_production_host_extension)
 
 source = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=int(sys.argv[2]), max_expanded_bytes=int(sys.argv[3]), max_members=int(sys.argv[4]))
@@ -453,11 +457,19 @@ except SdkError as error:
     assert "host extensions require separate projection review" in str(error)
 else:
     raise AssertionError("Projection accepted an unreviewed host extension")
+try:
+    replace_candidate_production_host_extension(source, result.original.identify(), limits,
+                                                "org.ostf.studio", "1.0", b'{"globalTools":[]}')
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    assert "Production dependencies" in str(error)
+else:
+    raise AssertionError("Host extension edit accepted dependent Production pins")
 `, pythonSource, String(limits.maxArchiveBytes), String(limits.maxExpandedBytes), String(limits.maxMembers),
   JSON.stringify(opaqueHostData), hostProductionDigest], { input: Buffer.from(hostPackage.copyBytes()), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
-console.log("Verified candidate Production host extension schema, opaque read, and projection review.");
+console.log("Verified candidate Production host extension schema, opaque read, projection review, and dependent edit rejection.");
 
 await assert.rejects(projectCandidateCoreToBaseline(encode(sharedScore).copyBytes(), limits.maxExpandedBytes),
   /standalone-resource-unverified/u);

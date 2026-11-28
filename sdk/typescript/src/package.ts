@@ -10,7 +10,7 @@ import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageE
 import { appendValidatedRootArrayMember } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
-import { insertValidatedNestedString, parseJson, removeValidatedNestedString, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
+import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
 import { finiteVisit, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
 import { inspectCoreResourceStructure, inspectCoreSpecialTrackReferences, inspectCoreTakeGroups, inspectManifestAssetStructure, inspectManifestStructure, inspectProductionAssetRows, inspectResourceRows } from "./validation.js";
 import { auditClipChoiceDependencies, auditTakeIntervals, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
@@ -5057,6 +5057,31 @@ export async function replaceCandidateProductionHostExtension(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   namespace: string, version: string, payload: Uint8Array,
 ): Promise<ByteSequence> {
+  return editCandidateProductionHostExtension(source, expected, limits, namespace, version, "replace", payload);
+}
+
+/** Append a new host extension to an existing candidate Production member. */
+export function addCandidateProductionHostExtension(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  namespace: string, version: string, payload: Uint8Array,
+): Promise<ByteSequence> {
+  return editCandidateProductionHostExtension(source, expected, limits, namespace, version, "add", payload);
+}
+
+/** Remove a uniquely identified host extension from candidate Production. */
+export function removeCandidateProductionHostExtension(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string,
+): Promise<ByteSequence> {
+  return editCandidateProductionHostExtension(source, expected, limits, namespace, version, "remove");
+}
+
+async function editCandidateProductionHostExtension(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string,
+  action: "add" | "replace" | "remove", payload?: Uint8Array,
+): Promise<ByteSequence> {
+  if (!/^[A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)+$/u.test(namespace) || !version) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.");
+  }
   const project = await inspectNativeOstfpCandidate(source, limits);
   const identity = await project.original.identify();
   if (identity.sha256 !== expected.sha256 || identity.byteLength !== expected.byteLength) {
@@ -5071,8 +5096,9 @@ export async function replaceCandidateProductionHostExtension(
   const value = record(parseJson(production.copyBytes()));
   const extensions = records(value.hostExtensions ?? []);
   const matches = extensions.filter(item => item.namespace === namespace && item.version === version);
-  if (!matches.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production host extension.");
-  if (matches.length !== 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.");
+  if (matches.length > 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.");
+  if (action === "add" && matches.length) throw new SdkError("SDK.INVALID_ARGUMENT", "Production host extension already exists.");
+  if (action !== "add" && !matches.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production host extension.");
   const renders = records(record(value.audioModel ?? {}).renders ?? []);
   if (renders.length || documents.some(doc => doc.family === candidatePackageEvidenceFamily ||
       (["expression", "dsp"].includes(doc.role as string) &&
@@ -5080,10 +5106,23 @@ export async function replaceCandidateProductionHostExtension(
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependencies require separate host extension edit review.");
   }
   const limit = limits.maxExpandedBytes;
-  const data = record(parseJson(ByteSequence.capture(payload, limit).copyBytes(), "round-trip"));
-  const updated = rewriteValidatedObjectArray(production.copyBytes(), null, "hostExtensions", extensions.map(item => ({
-    strings: {}, appendAfter: "namespace", added: {}, ...(item === matches[0] ? { objects: { data } } : {}),
-  })), limit);
+  const bytes = production.copyBytes();
+  let updated: ByteSequence;
+  if (action === "remove") {
+    updated = omitValidatedRootArrayItems(bytes, "hostExtensions", new Set([extensions.indexOf(matches[0]!)]), limit);
+  } else {
+    const data = record(parseJson(ByteSequence.capture(payload!, limit).copyBytes(), "round-trip"));
+    if (action === "add") {
+      const extension = { namespace, version, data };
+      updated = value.hostExtensions === undefined
+        ? insertValidatedNestedString(bytes, null, "profileVersion", "hostExtensions", [extension], limit)
+        : appendValidatedRootArrayMember(bytes, "hostExtensions", extension, limit);
+    } else {
+      updated = rewriteValidatedObjectArray(bytes, null, "hostExtensions", extensions.map(item => ({
+        strings: {}, appendAfter: "namespace", added: {}, ...(item === matches[0] ? { objects: { data } } : {}),
+      })), limit);
+    }
+  }
   const digest = (await updated.identify()).sha256;
   if (digest === (await production.identify()).sha256) return project.original;
   const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", digest, limit, index);

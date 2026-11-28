@@ -1261,9 +1261,23 @@ class ToolNegotiationTest(unittest.TestCase):
         with self.assertRaisesRegex(SdkError, "host extensions require separate projection review") as error:
             project_candidate_ostfp_to_baseline(host_candidate.copy_bytes(), limits)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
-        from ostf_sdk import replace_candidate_production_host_extension
+        from ostf_sdk import (add_candidate_production_host_extension, remove_candidate_production_host_extension,
+                              replace_candidate_production_host_extension)
 
         replacement_data = {"globalTools": [], "future": {"marker": "retained"}}
+        added = add_candidate_production_host_extension(routed_candidate.copy_bytes(), routed_candidate.identify(),
+            limits, "org.example.new-tool", "1", json.dumps(replacement_data).encode())
+        added_identity = added.identify()
+        added_extension = inspect_ostfp_production_host_extension(added.copy_bytes(), limits, "org.example.new-tool", "1",
+                                                                candidate=True)
+        self.assertEqual(added_extension.data, replacement_data)
+        with self.assertRaises(SdkError) as error:
+            add_candidate_production_host_extension(added.copy_bytes(), added_identity, limits, "org.example.new-tool", "1", b"{}")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        removed = remove_candidate_production_host_extension(added.copy_bytes(), added_identity, limits, "org.example.new-tool", "1")
+        self.assertIsNone(inspect_ostfp_production_host_extension(removed.copy_bytes(), limits, "org.example.new-tool", "1", candidate=True))
+        self.assertEqual(inspect_native_ostfp_candidate(removed.copy_bytes(), limits).score.original.copy_bytes(),
+                         routed_before.score.original.copy_bytes())
         host_identity = host_candidate.identify()
         updated = replace_candidate_production_host_extension(host_candidate.copy_bytes(), host_identity, limits,
             "org.ostf.studio", "1.0", json.dumps(replacement_data).encode())

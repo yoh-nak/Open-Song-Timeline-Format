@@ -1198,6 +1198,17 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   await assert.rejects(sdk.projectCandidateOstfpToBaseline(hostCandidate.copyBytes(), limits),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /host extensions require separate projection review/u.test(error.message));
   const replacementData = { globalTools: [], future: { marker: "retained" } };
+  const added = await sdk.addCandidateProductionHostExtension(routedCandidate.copyBytes(), await routedCandidate.identify(),
+    limits, "org.example.new-tool", "1", Buffer.from(JSON.stringify(replacementData)));
+  const addedIdentity = await added.identify();
+  assert.deepEqual((await inspectOstfpProductionHostExtension(added.copyBytes(), limits, "org.example.new-tool", "1",
+    { candidate: true })).data, replacementData);
+  await assert.rejects(sdk.addCandidateProductionHostExtension(added.copyBytes(), addedIdentity, limits,
+    "org.example.new-tool", "1", Buffer.from("{}")), error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+  const removed = await sdk.removeCandidateProductionHostExtension(added.copyBytes(), addedIdentity, limits, "org.example.new-tool", "1");
+  assert.equal(await inspectOstfpProductionHostExtension(removed.copyBytes(), limits, "org.example.new-tool", "1", { candidate: true }), null);
+  assert.deepEqual((await sdk.inspectNativeOstfpCandidate(removed.copyBytes(), limits)).score.original.copyBytes(),
+    routedBefore.score.original.copyBytes());
   const hostIdentity = await hostCandidate.identify();
   const updatedHostCandidate = await sdk.replaceCandidateProductionHostExtension(hostCandidate.copyBytes(),
     hostIdentity, limits, "org.ostf.studio", "1.0", Buffer.from(JSON.stringify(replacementData)));
