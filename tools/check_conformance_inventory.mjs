@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { parseBundleReference, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path));
@@ -134,13 +135,25 @@ if (generatedDirectory) {
     }
     files.push({ filename, byteLength: bytes.length, sha256: sha256(bytes), inheritedPath, schemaId });
   }
+  const schemas = new Map(files.filter(file => file.filename.endsWith(".schema.json"))
+    .map(({ filename }) => [filename, json(resolve(generatedDirectory, filename))]));
+  const crossFileReferences = [];
+  for (const [source, value] of schemas) {
+    for (const reference of [...new Set(schemaReferences(value))].sort()) {
+      const { target, pointer } = parseBundleReference(source, reference);
+      assert.ok(schemas.has(target), `Missing schema dependency: ${source} ${reference}`);
+      requireBundlePointer(schemas.get(target), pointer, source, reference);
+      if (source !== target) crossFileReferences.push({ source, reference, target });
+    }
+  }
+
   if (catalogPath) {
     writeFileSync(resolve(catalogPath), JSON.stringify({
       kind: "OSTF Draft Schema Bundle Catalog", draftRevision: draft.draftRevision,
       baselineVersion: lock.sourceRelease,
-      companions: active.map(entry => ({ ...entry, schemaFiles: companionSchemas[entry.role] })), files,
+      companions: active.map(entry => ({ ...entry, schemaFiles: companionSchemas[entry.role] })), files, crossFileReferences,
     }, null, 2) + "\n", { flag: "wx" });
   }
-  console.log(`Draft bundle identities checked for ${files.length} files.`);
+  console.log(`Draft bundle identities checked for ${files.length} files and ${crossFileReferences.length} cross-file schema references.`);
 }
 console.log("SDK conformance was not evaluated.");

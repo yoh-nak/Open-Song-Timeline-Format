@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { parseBundleReference, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
 const [directory] = process.argv.slice(2);
 if (!directory) throw new Error("Usage: node tools/build_native_draft_schemas.mjs NEW_DIRECTORY");
@@ -116,29 +117,14 @@ const authoredFiles = ["native-migration-history.draft-1.schema.json", "native-e
   ...registry.target.authorableActiveCompanions.flatMap(({ role }) => registry.companionSchemaFiles[role])];
 for (const filename of new Set(authoredFiles)) output.set(filename, await read(`spec/6.0/${filename}`));
 
-function* references(value) {
-  if (!value || typeof value !== "object") return;
-  if (typeof value.$ref === "string") yield value.$ref;
-  for (const child of Object.values(value)) yield* references(child);
-}
-
 for (const [name, bytes] of output) {
-  for (const reference of new Set(references(JSON.parse(bytes)))) {
-    const [dependency, pointer = ""] = reference.split("#", 2);
-    const file = dependency || name;
-    if (!output.has(file)) {
-      if (!/^ostf-[a-z0-9.-]+\.schema\.json$/u.test(file)) throw new Error(`Unsupported schema reference: ${reference}`);
-      output.set(file, await baseline(`schema/${file}`));
+  for (const reference of new Set(schemaReferences(JSON.parse(bytes)))) {
+    const { target, pointer } = parseBundleReference(name, reference);
+    if (!output.has(target)) {
+      if (!target.startsWith("ostf-")) throw new Error(`Missing draft schema: ${target}`);
+      output.set(target, await baseline(`schema/${target}`));
     }
-    if (pointer) {
-      if (!pointer.startsWith("/")) throw new Error(`Unsupported schema fragment: ${reference}`);
-      let target = JSON.parse(output.get(file));
-      for (const part of pointer.slice(1).split("/")) {
-        const key = decodeURIComponent(part).replace(/~1/g, "/").replace(/~0/g, "~");
-        if (target === null || typeof target !== "object" || !Object.hasOwn(target, key)) throw new Error(`Missing schema fragment: ${name} ${reference}`);
-        target = target[key];
-      }
-    }
+    requireBundlePointer(JSON.parse(output.get(target)), pointer, name, reference);
   }
 }
 output.set("LICENSE.baseline", await baseline("LICENSE"));
