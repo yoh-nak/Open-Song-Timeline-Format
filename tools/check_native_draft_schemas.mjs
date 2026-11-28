@@ -1886,6 +1886,30 @@ try {
       compare(await readFile(reviewOutput), reviewBody, "Untouched CLI destination");
       await rm(reviewOutput);
       compare(await readFile(reviewInput), reviewArchive, "Untouched CLI source");
+      if (opaqueReviewCases.includes(reviewFixture)) {
+        const option = ["--archive-optional-supplement", reviewFixture.path];
+        const plan = runConverter("plan-migration", reviewInput, ...option);
+        if (reviewFixture.code === "required-opaque-document") {
+          if (plan.status !== 1 || !plan.stderr.startsWith("SDK.INVALID_ARGUMENT:")) throw new Error(plan.stderr);
+        } else {
+          if (plan.status !== 0 || JSON.parse(plan.stdout).archiveOptionalSupplementPath !== reviewFixture.path) {
+            throw new Error(plan.stderr || plan.stdout);
+          }
+          const migrated = runConverter("migrate-draft", reviewInput, migrationOutput, ...option);
+          if (migrated.status !== 0) throw new Error(migrated.stderr);
+          const restored = runConverter("restore-source", migrationOutput, restorationOutput);
+          if (restored.status !== 0) throw new Error(restored.stderr);
+          compare(await readFile(restorationOutput), reviewArchive, "Exact CLI supplement restoration");
+          await rm(restorationOutput);
+          const promoted = runConverter("migrate-candidate", migrationOutput, restorationOutput);
+          if (promoted.status !== 0) throw new Error(promoted.stderr);
+          const stored = await readZip(ByteSequence.capture(await readFile(restorationOutput), limits.maxArchiveBytes), limits);
+          if (stored.has(reviewFixture.path)) throw new Error("Archived supplement is still active");
+          compare(Buffer.from(stored.get("history/source.ostfp").copyBytes()), reviewArchive, "Exact candidate source history");
+          await rm(restorationOutput);
+          await rm(migrationOutput);
+        }
+      }
       await rm(reviewInput);
     }
 

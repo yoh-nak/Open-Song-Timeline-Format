@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Converterで任意補足の退避と履歴復元を照合
+
+両Converterの `plan-migration` と `migrate-draft` に `--archive-optional-supplement PATH` を追加した。隔離npm・wheelで、退避指定の報告、必須文書の拒否、`restore-source` による5.4 ZIPの完全復元、候補OSTFP移行後の元ZIPの完全バイト保持を確認した。スキーマ付き配布検証と成果物の再照合も通過した。配布記録は `artifacts/sdk-distribution-4McXK0/verification.json`。次工程は候補OSTFPの履歴復元を公開SDK経由で扱う条件の整理。Studio実製品は未検証。
+
 ## 2026-11-28 — 明示選択した任意補足文書を履歴へ退避
 
 両SDKの5.4移行に任意補足文書のパス指定を追加した。未知の任意文書をアクティブな構成から外し、元ZIPを完全バイトで履歴に保持することを確認した。必須文書の退避指定は拒否した。TypeScriptのビルドと草案スキーマ適合試験が通過。ログは `artifacts/optional-supplement-archive.log`。この変更はソースSDKで検証済み。次工程はConverterのオプション、履歴復元、候補OSTFPへの継承を隔離配布版で照合する。Studio実製品は未検証。

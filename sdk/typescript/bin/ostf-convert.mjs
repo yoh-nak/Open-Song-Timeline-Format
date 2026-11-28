@@ -13,8 +13,8 @@ const usage = [
   "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
-  "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
-  "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
+  "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
+  "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT",
   "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT",
@@ -47,7 +47,8 @@ async function writeNew(destination, bytes) {
 
 function readMigrationOptions(args) {
   const options = {};
-  const pathOptions = new Map([["--archive-reproducibility", "archiveReproducibilityPath"], ["--archive-generation", "archiveGenerationPath"]]);
+  const pathOptions = new Map([["--archive-reproducibility", "archiveReproducibilityPath"], ["--archive-generation", "archiveGenerationPath"],
+    ["--archive-optional-supplement", "archiveOptionalSupplementPath"]]);
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     const pathOption = pathOptions.get(flag);
@@ -223,7 +224,8 @@ async function main(args) {
       const report = { reportVersion: 1, operation, eligible: plan.eligible, blockers: plan.blockers,
         sourceIdentity: plan.historyIdentity, targetPackageVersion: plan.targetPackageVersion,
         targetScoreVersion: plan.targetScoreVersion, archiveReproducibilityPath: plan.archiveReproducibilityPath ?? null,
-        archiveGenerationPath: plan.archiveGenerationPath ?? null, reissueAudioRenders: plan.reissueAudioRenders };
+        archiveGenerationPath: plan.archiveGenerationPath ?? null, reissueAudioRenders: plan.reissueAudioRenders,
+        ...(plan.archiveOptionalSupplementPath === undefined ? {} : { archiveOptionalSupplementPath: plan.archiveOptionalSupplementPath }) };
       if (!plan.eligible || planOnly) {
         console.log(JSON.stringify(report));
         return plan.eligible ? 0 : 1;

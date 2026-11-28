@@ -23,8 +23,8 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
           "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
-          "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
-          "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]\n"
+          "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT\n"
           "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT\n"
@@ -48,6 +48,8 @@ def _migration_report(operation: str, data: bytearray, options: dict, output: st
               "sourceIdentity": plan.history_identity.as_dict(), "targetPackageVersion": plan.target_package_version,
               "targetScoreVersion": plan.target_score_version, "archiveReproducibilityPath": plan.archive_reproducibility_path,
               "archiveGenerationPath": plan.archive_generation_path, "reissueAudioRenders": plan.reissue_audio_renders}
+    if plan.archive_optional_supplement_path is not None:
+        report["archiveOptionalSupplementPath"] = plan.archive_optional_supplement_path
     if not plan.eligible or output is None:
         return report, 0 if plan.eligible else 1
     result = migrate_ostfp_to_native_draft(data, _LIMITS, **options)
@@ -58,7 +60,8 @@ def _migration_report(operation: str, data: bytearray, options: dict, output: st
 
 def _read_migration_options(args: list[str]) -> dict | None:
     options = {}
-    path_options = {"--archive-reproducibility": "archive_reproducibility_path", "--archive-generation": "archive_generation_path"}
+    path_options = {"--archive-reproducibility": "archive_reproducibility_path", "--archive-generation": "archive_generation_path",
+                    "--archive-optional-supplement": "archive_optional_supplement_path"}
     remaining = iter(args)
     for flag in remaining:
         if flag == "--reissue-audio-renders" and "reissue_audio_renders" not in options:
