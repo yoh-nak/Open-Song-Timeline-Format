@@ -23,6 +23,7 @@
     "candidateFixtureExpressionAssetBindingVerified": true,
     "candidateStandaloneCoreMigrationVerified": true,
     "candidateScopedOstfpReaderFixtureVerified": true,
+    "candidateOstfpMigrationFixedDspFixtureVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",

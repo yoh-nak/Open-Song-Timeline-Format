@@ -7,6 +7,7 @@ import { companionNeedsDraftMigrationReview, draftAuthoredDspExample, draftCompa
 import { renderScoreEditNamespace, rewriteDraftScoreEditProduction, rewriteDraftScoreMetadata } from "./package.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedObjectField, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
 import { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
+import { inspectNativeOstfpCandidate } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { authorBoundBaselinePreparedSession, type BaselineSessionParticipant } from "./native-session.js";
 import { zipPathKey } from "./zip-path.js";
@@ -474,6 +475,47 @@ export async function migrateOstfpToNativeDraft(source: Uint8Array, limits: Ostf
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), manifest, score, trailing, limits);
   const inspection = await inspectNativeOstfpDraft(output.copyBytes(), limits);
   return Object.freeze({ plan, output: inspection.original, outputIdentity: await inspection.original.identify(), inspection });
+}
+
+/** Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes. */
+export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: OstfpLimits) {
+  const project = await inspectNativeOstfpDraft(source, limits);
+  const oldManifest = project.readMember("manifest.json").copyBytes();
+  const { documents } = parseJson(oldManifest) as { documents: { role: string; path: string }[] };
+  if (documents.some(({ role }) => role !== "supplement" && !draftCompanionVersions.has(role))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration does not support an active companion role.");
+  }
+  const limit = limits.maxExpandedBytes;
+  const { output: score, outputIdentity: scoreIdentity } = await migrateDraftCoreToCandidate(project.score.original.copyBytes(), limit);
+  let manifest = replaceValidatedNestedString(oldManifest, null, "packageVersion", "2.0.0", limit);
+  manifest = replaceValidatedNestedString(manifest.copyBytes(), "score", "version", "6.0.0", limit);
+  manifest = replaceValidatedNestedString(manifest.copyBytes(), "score", "sha256", scoreIdentity.sha256, limit);
+  const updated = new Map<string, ByteSequence>();
+  const ordered = documents.map((document, index) => ({ ...document, index }))
+    .sort((a, b) => Number(b.role === "productionSession") - Number(a.role === "productionSession"));
+  let productionDigest: string | undefined;
+  for (const { role, path, index } of ordered) {
+    const draftVersion = draftCompanionVersions.get(role);
+    if (draftVersion === undefined) continue;
+    const oldDocument = project.readMember(path).copyBytes();
+    if ((parseJson(oldDocument) as OriginalCompanion).audioModel?.renders?.length) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration of stored Audio Model renders requires separate review.");
+    }
+    const version = draftVersion.replace(/-draft\.1$/u, "");
+    const document = rewriteMigrationCompanion(oldDocument, version, "6.0.0", scoreIdentity.sha256, limit, productionDigest);
+    const identity = await document.identify();
+    if (role === "productionSession") productionDigest = identity.sha256;
+    updated.set(path, document);
+    manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "version", version, limit, index);
+    manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", identity.sha256, limit, index);
+  }
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(path => !reserved.has(path))
+    .map((path): [string, ByteSequence] => [path, updated.get(path) ?? project.readMember(path)]);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), manifest, score, trailing, limits);
+  const inspection = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  return Object.freeze({ original: project.original, originalIdentity: await project.original.identify(),
+    output: inspection.original, outputIdentity: await inspection.original.identify(), inspection });
 }
 
 /** Preserve baseline observations in history and author an unknown assertion for the migrated subject. */

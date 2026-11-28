@@ -11,7 +11,8 @@ from ._generation_exchange import _inspect_context
 from ._native_evidence import author_draft_evidence, verify_draft_evidence
 from ._native_generation import _encode_request, author_draft_generation_request
 from ._package import (
-    MigrationBlocker, MigrationProfileDeclaration, OstfpInspection, OstfpMigrationSource, inspect_native_ostfp_draft, inspect_ostfp,
+    MigrationBlocker, MigrationProfileDeclaration, OstfpInspection, OstfpMigrationSource, inspect_native_ostfp_candidate,
+    inspect_native_ostfp_draft, inspect_ostfp,
     inspect_ostfp_migration_source,
     _DRAFT_AUTHORED_DSP_EXAMPLE, _DRAFT_COMPANION_VERSIONS, _companion_needs_draft_migration_review,
     _is_draft_authored_dsp_example, _record, _records, _inspect_declared_resource_registry, _RENDER_SCORE_EDIT_NAMESPACE,
@@ -1023,6 +1024,55 @@ def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest, score, trailing, limits)
     inspection = inspect_native_ostfp_draft(output.copy_bytes(), limits)
     return NativeOstfpMigration(plan, inspection.original, inspection.original.identify(), inspection)
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateOstfpMigration:
+    original: ByteSequence
+    original_identity: ArtifactIdentity
+    output: ByteSequence
+    output_identity: ArtifactIdentity
+    inspection: OstfpInspection
+
+
+def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits) -> CandidateOstfpMigration:
+    """Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes."""
+    project = inspect_native_ostfp_draft(source, limits)
+    old_manifest = project.read_member("manifest.json").copy_bytes()
+    documents = _record(parse_json(old_manifest))["documents"]
+    if any(row["role"] != "supplement" and row["role"] not in _DRAFT_COMPANION_VERSIONS for row in documents):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration does not support an active companion role.")
+    limit = limits.max_expanded_bytes
+    core = migrate_draft_core_to_candidate(project.score.original.copy_bytes(), limit)
+    score_sha = core.output_identity.sha256
+    manifest = _replace_validated_nested_string(old_manifest, None, "packageVersion", "2.0.0", limit)
+    manifest = _replace_validated_nested_string(manifest.copy_bytes(), "score", "version", "6.0.0", limit)
+    manifest = _replace_validated_nested_string(manifest.copy_bytes(), "score", "sha256", score_sha, limit)
+    updated = {}
+    production_digest = None
+    for index, row in sorted(enumerate(documents), key=lambda entry: entry[1]["role"] != "productionSession"):
+        role, path = row["role"], row["path"]
+        draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
+        if draft_version is None:
+            continue
+        old_document = project.read_member(path).copy_bytes()
+        if _record(_record(parse_json(old_document)).get("audioModel", {})).get("renders"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration of stored Audio Model renders requires separate review.")
+        version = draft_version.removesuffix("-draft.1")
+        document = _rewrite_migration_companion(old_document, version, "6.0.0", score_sha, limit, production_digest)
+        digest = document.identify().sha256
+        if role == "productionSession":
+            production_digest = digest
+        updated[path] = document
+        manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "version", version, limit, index=index)
+        manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", digest, limit, index=index)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(path, updated[path] if path in updated else project.read_member(path))
+                for path in project.member_paths if path not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest, core.output, trailing, limits)
+    inspection = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+    return CandidateOstfpMigration(project.original, project.original.identify(), inspection.original,
+                                   inspection.original.identify(), inspection)
 
 
 @dataclass(frozen=True, slots=True)

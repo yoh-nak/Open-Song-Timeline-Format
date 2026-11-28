@@ -9,7 +9,8 @@ const [directory, ajvPath, python] = process.argv.slice(2);
 if (!directory || !ajvPath || process.argv.length > 5) {
   throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON]");
 }
-const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate } =
+const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
+  migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate } =
   await import("../sdk/typescript/dist/index.js");
 const { writeStoredOstfp, readZip } = await import("../sdk/typescript/dist/zip.js");
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -209,3 +210,32 @@ for (const [staleExpression, diagnostic] of [
 console.log(`Compiled ${names.length} schemas and checked candidate Core, Manifest and scoped companion payload versions.`);
 console.log("Checked candidate OSTFP member digests and rejected stale Score and Production references.");
 console.log("Checked candidate Expression asset resolution and rejected changed bytes and unknown resource IDs.");
+
+const baseline = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
+const migrationLimits = { ...limits, maxMembers: 100 };
+const draft = await migrateOstfpToNativeDraft(baseline, migrationLimits);
+const candidate = await migrateDraftOstfpToCandidate(draft.output.copyBytes(), migrationLimits);
+assert.deepEqual(candidate.original.copyBytes(), draft.output.copyBytes());
+const candidateManifest = JSON.parse(Buffer.from(candidate.inspection.readMember("manifest.json").copyBytes()));
+check("ostfp-manifest", candidateManifest, true, "Migrated candidate Manifest");
+check("core", JSON.parse(Buffer.from(candidate.inspection.score.original.copyBytes())), true, "Migrated candidate Score");
+for (const { path } of [...candidateManifest.assets, ...candidateManifest.history]) {
+  assert.deepEqual(candidate.inspection.readMember(path).copyBytes(), draft.inspection.readMember(path).copyBytes());
+}
+assert.ok(candidateManifest.assets.length > 0 && candidateManifest.history.length > 0);
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate
+source = sys.stdin.buffer.read()
+result = migrate_draft_ostfp_to_candidate(source, OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100))
+assert result.original.copy_bytes() == source
+print(result.output_identity.sha256)
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))],
+  { input: Buffer.from(draft.output.copyBytes()), encoding: "utf8" });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), candidate.outputIdentity.sha256, "Cross-SDK candidate ZIP bytes");
+}
+console.log("Migrated fixed Portable DSP through draft to candidate with exact asset and history bytes.");
