@@ -136,6 +136,22 @@ int main(int argc, char** argv) {
     assert(ostf::ostfElapsedScoreSeconds(displayClock, 240, 720) == 0.75);
     assert(ostf::ostfElapsedScoreSeconds(displayClock, 480, 960) == 1.0);
     assert(ostf::ostfElapsedScoreSeconds(displayClock, 960, 960) == 0.0);
+    const auto mixedFrames = ostf::ostfElapsedSampleFrames(displayClock, 0, 1440, 48000);
+    assert(mixedFrames.numerator == 84000 && mixedFrames.denominator == 1);
+    auto sampleClock = displayClock;
+    sampleClock.timeline.tempos = {{0, 128}};
+    const auto exact = ostf::ostfElapsedSampleFrames(sampleClock, 0, 1, 44100);
+    assert(exact.numerator == 11025 && exact.denominator == 256);
+    sampleClock.timeline.tempos.front().bpm = 89.5;
+    const auto fractionalBpm = ostf::ostfElapsedSampleFrames(sampleClock, 0, 1, 44100);
+    assert(fractionalBpm.numerator == 11025 && fractionalBpm.denominator == 179);
+    sampleClock.timeline.tempos.front().bpm = 1e-100;
+    try {
+        ostf::ostfElapsedSampleFrames(sampleClock, 0, 1, 44100);
+        assert(false && "Expected a bounded fraction diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.RESOURCE_LIMIT");
+    }
     displayClock.timeline.tempos.front().atTick = 120;
     try {
         ostf::ostfElapsedScoreSeconds(displayClock, 0, 480);

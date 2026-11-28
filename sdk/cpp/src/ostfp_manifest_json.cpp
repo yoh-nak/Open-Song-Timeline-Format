@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <limits>
+#include <numeric>
 #include <set>
 #include <tuple>
 #include <unordered_map>
@@ -440,7 +442,9 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
     }
 }
 
-double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick) {
+namespace {
+template<class Visit>
+void forEachTempoSegment(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick, Visit visit) {
     if (startTick > endTick || endTick > static_cast<std::uint64_t>(maxScoreTick))
         throw ByteError("SDK.INVALID_ARGUMENT");
     if (score.ppq == 0 || score.ppq > 960000) throw ByteError("SDK.INVALID_STRUCTURE");
@@ -452,22 +456,91 @@ double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t sta
             !(tempo.bpm > 0 && tempo.bpm <= 1000)) throw ByteError("SDK.INVALID_STRUCTURE");
         previous = tempo.atTick;
     }
-    if (startTick == endTick) return 0;
+    if (startTick == endTick) return;
     const auto firstLater = std::upper_bound(tempos.begin(), tempos.end(), startTick,
         [](auto tick, const auto& tempo) { return tick < tempo.atTick; });
     if (firstLater == tempos.begin()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
     auto active = std::prev(firstLater);
     auto tick = startTick;
-    long double seconds = 0;
     for (auto next = firstLater; tick < endTick; ++next) {
         const auto boundary = next == tempos.end() ? endTick : std::min(endTick, next->atTick);
-        seconds += (60.0L * (boundary - tick) / score.ppq) / active->bpm;
+        visit(boundary - tick, active->bpm);
         tick = boundary;
         if (tick == endTick) break;
         active = next;
     }
+}
+
+std::uint64_t multiply(std::uint64_t left, std::uint64_t right) {
+    if (right != 0 && left > std::numeric_limits<std::uint64_t>::max() / right)
+        throw ByteError("SDK.RESOURCE_LIMIT");
+    return left * right;
+}
+
+void reduce(std::uint64_t& left, std::uint64_t& right) {
+    const auto divisor = std::gcd(left, right);
+    left /= divisor;
+    right /= divisor;
+}
+
+OstfSampleFrameFraction frameSegment(std::uint64_t ticks, double bpm, std::uint32_t ppq, std::uint32_t rate) {
+    static_assert(std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits == 53);
+    int exponent = 0;
+    const auto significand = std::frexp(bpm, &exponent);
+    auto bpmInteger = static_cast<std::uint64_t>(std::ldexp(significand, 53));
+    auto power = exponent - 53;
+    while ((bpmInteger & 1) == 0) {
+        bpmInteger >>= 1;
+        ++power;
+    }
+    std::uint64_t factors[] = {60, rate, ticks};
+    auto quarter = static_cast<std::uint64_t>(ppq);
+    for (auto& factor : factors) {
+        reduce(factor, quarter);
+        reduce(factor, bpmInteger);
+        while (power > 0 && (factor & 1) == 0) {
+            factor >>= 1;
+            --power;
+        }
+    }
+    while (power < 0 && (quarter & 1) == 0) {
+        quarter >>= 1;
+        ++power;
+    }
+    if (power <= -64 || power >= 64) throw ByteError("SDK.RESOURCE_LIMIT");
+    auto numerator = multiply(multiply(factors[0], factors[1]), factors[2]);
+    auto denominator = multiply(quarter, bpmInteger);
+    if (power < 0) numerator = multiply(numerator, std::uint64_t{1} << -power);
+    else denominator = multiply(denominator, std::uint64_t{1} << power);
+    return {numerator, denominator};
+}
+}
+
+double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick) {
+    long double seconds = 0;
+    forEachTempoSegment(score, startTick, endTick, [&](std::uint64_t ticks, double bpm) {
+        seconds += (60.0L * ticks / score.ppq) / bpm;
+    });
     const auto result = static_cast<double>(seconds);
     if (!std::isfinite(result)) throw ByteError("SDK.RESOURCE_LIMIT");
+    return result;
+}
+
+OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score,
+    std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz) {
+    if (sampleRateHz == 0 || sampleRateHz > 768000) throw ByteError("SDK.INVALID_ARGUMENT");
+    OstfSampleFrameFraction result{0, 1};
+    forEachTempoSegment(score, startTick, endTick, [&](std::uint64_t ticks, double bpm) {
+        const auto segment = frameSegment(ticks, bpm, score.ppq, sampleRateHz);
+        const auto shared = std::gcd(result.denominator, segment.denominator);
+        const auto left = multiply(result.numerator, segment.denominator / shared);
+        const auto right = multiply(segment.numerator, result.denominator / shared);
+        if (right > std::numeric_limits<std::uint64_t>::max() - left) throw ByteError("SDK.RESOURCE_LIMIT");
+        auto numerator = left + right;
+        auto cancel = shared;
+        reduce(numerator, cancel);
+        result = {numerator, multiply(result.denominator / shared, multiply(segment.denominator / shared, cancel))};
+    });
     return result;
 }
 
