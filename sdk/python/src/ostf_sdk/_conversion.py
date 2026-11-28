@@ -481,6 +481,17 @@ def restore_draft_history_snapshot(source: bytes | bytearray, limits: OstfpLimit
                                         ArtifactIdentity(entry.sha256, entry.byte_length))
 
 
+def restore_candidate_history_snapshot(
+    source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits,
+) -> RestoredDraftMigrationSource:
+    """Restore the exact bytes of a selected candidate project history member."""
+    candidate = inspect_native_ostfp_candidate(source, limits)
+    entry, member = _read_draft_history_project(candidate, history_id, history_limits, "2.0.0")
+    project = inspect_native_ostfp_candidate(member.copy_bytes(), history_limits)
+    return RestoredDraftMigrationSource(candidate.original, entry.id, project.original,
+                                        ArtifactIdentity(entry.sha256, entry.byte_length))
+
+
 def _read_draft_history_project(draft, history_id, limits, version):
     entry = next((item for item in draft.history.entries if item.id == history_id), None) if draft.history else None
     if entry is None:

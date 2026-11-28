@@ -365,6 +365,17 @@ export async function restoreDraftHistorySnapshot(
     outputIdentity: Object.freeze({ sha256: entry.sha256, byteLength: entry.byteLength }) });
 }
 
+/** Restore the exact bytes of a selected candidate project history member. */
+export async function restoreCandidateHistorySnapshot(
+  source: Uint8Array, limits: OstfpLimits, historyId: string, historyLimits: OstfpLimits,
+) {
+  const candidate = await inspectNativeOstfpCandidate(source, limits);
+  const { entry, member } = await readNativeHistoryProject(candidate, historyId, historyLimits, "2.0.0");
+  const project = await inspectNativeOstfpCandidate(member.copyBytes(), historyLimits);
+  return Object.freeze({ original: candidate.original, historyId: entry.id, output: project.original,
+    outputIdentity: Object.freeze({ sha256: entry.sha256, byteLength: entry.byteLength }) });
+}
+
 async function readNativeHistoryProject(draft: OstfpInspection<"6.0.0-draft.1" | "6.0.0">, historyId: string,
   limits: OstfpLimits, version: string) {
   const entry = draft.history?.entries.find(item => item.id === historyId);

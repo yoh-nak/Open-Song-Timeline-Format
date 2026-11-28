@@ -108,6 +108,8 @@ Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `medi
 
 ## Manifestの履歴領域
 
+候補OSTFPに格納した候補版のスナップショットは、`kind: "project"`、`formatVersion: "2.0.0"` の履歴IDで選ぶ。復元処理は外側を検査し、選択したZIPの長さとSHA-256を照合した後、内側を独立したZIP上限で候補OSTFPとして検査する。返すのは格納済みZIPの完全バイトである。元の5.4移行元の復元、5.4への投影、ホストのUndo適用はそれぞれ別の操作とする。
+
 `migration` を宣言する場合は `history` が必要であり、`sourceHistoryId` が指す項目は履歴内に存在しなければならない。例えば `history: []` と `migration: {"sourceHistoryId":"missing-source"}` の組は構造検査を通過するが、両SDKのパッケージ読み込みは `SDK.INVALID_MANIFEST` を返す。開発時の共通入力は `tools/check_native_draft_schemas.mjs` が組み立てる。検査コマンドの第3引数にPython実行ファイルを指定すると、同じZIPをPython SDKでも照合する。
 
 `history` は任意の配列、`migration` は任意のオブジェクトとする。移行で作ったパッケージには両方を置き、`migration.sourceHistoryId` が直前の元パッケージを表す履歴レコードを指す。

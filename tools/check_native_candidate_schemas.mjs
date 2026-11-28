@@ -18,7 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -738,6 +738,41 @@ assert "history/foreign.ostfp" not in projected.inspection.member_paths
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
 console.log("Checked deferred history version validation in the candidate reader, restoration and projection.");
+const candidateHistoryEntry = { ...foreignEntry, formatVersion: wire.manifest.packageVersion };
+const candidateSnapshotContainer = writeStoredOstfp(manifest.score.path, mime,
+  encode({ ...manifest, history: [candidateHistoryEntry] }), encode(score),
+  [[candidateHistoryEntry.path, capture(foreignHistory)]], limits).copyBytes();
+const restoredCandidateSnapshot = await restoreCandidateHistorySnapshot(candidateSnapshotContainer, limits, candidateHistoryEntry.id, limits);
+assert.deepEqual(restoredCandidateSnapshot.output.copyBytes(), foreignHistory);
+assert.equal(restoredCandidateSnapshot.outputIdentity.sha256, candidateHistoryEntry.sha256);
+await assert.rejects(restoreCandidateHistorySnapshot(foreignArchive, limits, foreignEntry.id, limits),
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+await assert.rejects(restoreCandidateHistorySnapshot(candidateSnapshotContainer, limits, candidateHistoryEntry.id,
+  { ...limits, maxArchiveBytes: foreignHistory.length - 1 }), error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, restore_candidate_history_snapshot
+outer = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+size = int(sys.argv[3])
+source = sys.stdin.buffer.read()
+restored = restore_candidate_history_snapshot(source, outer, "source", outer)
+assert restored.original.copy_bytes() == source
+assert restored.output.identify().sha256 == sys.argv[2]
+try:
+    restore_candidate_history_snapshot(source, outer, "source",
+        OstfpLimits(max_archive_bytes=size - 1, max_expanded_bytes=2000000, max_members=16))
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.RESOURCE_LIMIT"
+else:
+    raise AssertionError("Historical archive exceeded its independent limit")
+`, pythonSource, candidateHistoryEntry.sha256,
+    String(foreignHistory.length)], { input: Buffer.from(candidateSnapshotContainer), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log("Restored a selected candidate history snapshot under independent nested limits.");
+
 
 const opaqueBytes = Buffer.from([0, 255, 130, 10]);
 const opaqueAsset = { id: "opaque-asset", path: "assets/opaque.bin", purpose: "other",
