@@ -15,7 +15,7 @@ const packageDirectory = resolve(npmDirectory);
 const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
-const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
+const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   recomputePackagedObservation } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
@@ -59,6 +59,27 @@ const manifest = bytes(JSON.stringify({
 const archive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), manifest, core,
   [["materials/source.xml", original]], limits);
 const sourceIdentity = await archive.identify();
+assert.deepEqual(await inspectOstfpVelocityEditScope(archive.copyBytes(), limits), {
+  archiveIdentity: sourceIdentity, packageReviewRequired: false, reviews: [],
+});
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import base64, sys
+site, archive, sha256 = sys.argv[1:]
+if site:
+    sys.path.insert(0, site)
+from ostf_sdk import OstfpLimits, inspect_ostfp_velocity_edit_scope
+payload = base64.b64decode(archive)
+report = inspect_ostfp_velocity_edit_scope(payload, OstfpLimits(
+    max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16))
+assert report.archive_identity.sha256 == sha256
+assert report.archive_identity.byte_length == len(payload)
+assert not report.package_review_required and report.reviews == ()
+`, pythonSite ? resolve(pythonSite) : "", Buffer.from(archive.copyBytes()).toString("base64"), sourceIdentity.sha256],
+  { encoding: "utf8", timeout: 30000 });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log("Installed OSTFP velocity edit preflight API verified");
 const interop = JSON.parse(await readFile(new URL("../sdk/fixtures/draft-interop-cases.json", import.meta.url), "utf8"));
 const prior = await inspectNativeOstfpDraft(Buffer.from(interop.replacement.base.project, "base64"), limits);
 const parse = member => JSON.parse(Buffer.from(member.copyBytes()).toString("utf8"));

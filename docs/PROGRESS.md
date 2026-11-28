@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — SDK配布物の保存前照会とD6-103履歴照合
+
+`tools/check_sdk_distribution.mjs` でnpmとwheelを再構築し、隔離環境にオフラインでインストールした。Node 24.19.0、TypeScript 5.9.3、Python 3.13.9、setuptools 77.0.3を使用した。両SDKの公開APIで、同じOSTFP 1.4から同一のSHA-256・長さと空のレビュー結果を取得した。Validator、PCM監査、抽出、移行、Render監査、復元および既存出力の保護も配布CLIで通過した。初回は既存ビルド依存の読み取り制限、次は追加テストのPython上限引数の順序で失敗した。アクセスを承認済みの実行に切り替え、上限はキーワード引数に修正して再実行した。
+
+`sdk/API_REFERENCE.md` とStudio連携仕様に保存前照会の使用例とホストによる書き込み時の改訂確認を記載した。D6-103は、外側の履歴識別子の検査と、復元時の内側ZIPの独立した形式・版・上限検査を明文化した。次は復元経路ごとの対応版と適合テストの対応表を詰める。実製品DAWとStudio製ツールの往復検証は未実施。
+
 ## 2026-11-28 — OSTFPベロシティ編集の保存前照会
 
 `spec/6.0/OSTF_TOOLS_DRAFT.ja.md` と `sdk/API_REFERENCE.md` にOSTFP 1.4の保存前照会を追加した。TypeScriptの `inspectOstfpVelocityEditScope` とPythonの `inspect_ostfp_velocity_edit_scope` は、保存と共通のCompanion判定を使い、アーカイブ識別情報、Manifest全体の再確認フラグ、文書ごとの理由を返す。保存時には対象選択と変更前の値を再検証する。
