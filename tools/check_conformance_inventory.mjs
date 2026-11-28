@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { parseBundleReference, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
+import { parseBundleReference, proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path));
@@ -124,7 +124,7 @@ if (generatedDirectory) {
   }
   console.log(`Generated draft version combinations checked for Core, OSTFP and ${active.length} active roles.`);
   const files = [];
-  const inheritedIds = new Set();
+  const schemaIds = new Set();
   const filenames = readdirSync(generatedDirectory).sort();
   assert.ok(filenames.includes("LICENSE.baseline"), "Missing baseline license");
   for (const filename of filenames) {
@@ -142,10 +142,14 @@ if (generatedDirectory) {
     const schemaId = filename.endsWith(".schema.json") ? JSON.parse(bytes).$id : undefined;
     if (schemaId !== undefined) {
       assert.ok(inheritedPath, `A draft must not claim a public schema ID: ${filename}`);
-      assert.ok(!inheritedIds.has(schemaId), `Duplicate inherited schema ID: ${schemaId}`);
-      inheritedIds.add(schemaId);
     }
-    files.push({ filename, byteLength: bytes.length, sha256: sha256(bytes), inheritedPath, schemaId });
+    const proposedId = inheritedPath ? undefined : proposedSchemaId(filename, draft.publicSchemaNamespaceProposal);
+    const identifier = schemaId ?? proposedId;
+    if (identifier) {
+      assert.ok(!schemaIds.has(identifier), `Duplicate schema ID: ${identifier}`);
+      schemaIds.add(identifier);
+    }
+    files.push({ filename, byteLength: bytes.length, sha256: sha256(bytes), inheritedPath, schemaId, proposedId });
   }
   const schemas = new Map(files.filter(file => file.filename.endsWith(".schema.json"))
     .map(({ filename }) => [filename, json(resolve(generatedDirectory, filename))]));

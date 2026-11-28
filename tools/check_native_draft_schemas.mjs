@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { parseBundleReference } from "./schema_bundle_references.mjs";
+import { parseBundleReference, proposedSchemaId } from "./schema_bundle_references.mjs";
 const [directory, validatorModule, python, npmDirectory, pythonSite] = process.argv.slice(2);
 if (!directory || !validatorModule || process.argv.length > 7 || (pythonSite && !python)) {
   throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY [PYTHON_SITE]]]");
@@ -216,7 +216,7 @@ for (const name of await readdir(base)) {
 }
 const identifiedValidator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
 const rehearsalIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
-  new URL(name.replace(/^native-/u, "").replace(".draft-1.", "."), "https://schema-rehearsal.invalid/ostf/6.0.0/").href]));
+  proposedSchemaId(name, migration.publicSchemaNamespaceProposal)]));
 
 function identifyDraftReferences(value, name) {
   if (!value || typeof value !== "object") return;

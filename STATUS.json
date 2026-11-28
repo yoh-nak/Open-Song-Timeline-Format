@@ -39,6 +39,7 @@
     "baselineCompanionExtensionReview": "Both SDKs preserve exact baseline Production, Expression and DSP extension members and reject unsupported scoped draft rebinding. The fixed profile schemas validate all three source documents.",
     "companionVersionTransitions": "The draft bundle catalog records the pinned baseline family, baseline schema, and migration treatment for all six active roles. Release versions remain unset.",
     "manifestScoreVersionSeparation": "Both SDK readers passed seven complete ZIP fixtures covering baseline, native draft, mixed descriptor/member versions, and rejection of unissued versions.",
+    "publicSchemaNamespaceProposal": "A versioned namespace under the official repository name is recorded as a proposal. Ajv verifies it offline without changing the inherited IDs or publishing a schema.",
     "draftSchemaIdentifierRehearsal": "Ajv compiled 18 schemas in a separate offline rehearsal namespace, preserved inherited IDs and matched structural witness outcomes against the original bundle.",
     "draftSchemaReferenceAudit": "The generated bundle audit resolved 65 cross-file references including their JSON Pointers and rejected a missing migration-history fragment.",
     "draftCompanionSchemaFiles": "The draft registry maps all six Manifest roles to schema filenames. The bundle builder and audit share the mapping and the regenerated bundle is byte-identical to the previous bundle.",

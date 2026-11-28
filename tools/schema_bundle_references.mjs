@@ -26,3 +26,13 @@ export function requireBundlePointer(schema, pointer, source, reference) {
     value = value[key];
   }
 }
+
+export function proposedSchemaId(filename, proposal) {
+  if (proposal.status !== "proposed") throw new Error("Expected a proposed schema namespace.");
+  const base = new URL(proposal.base);
+  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash ||
+      !base.pathname.endsWith("/") || !/^native-[a-z0-9-]+\.draft-1\.schema\.json$/u.test(filename)) {
+    throw new Error(`Invalid proposed schema namespace or filename: ${filename}`);
+  }
+  return new URL(filename.replace(/^native-/u, "").replace(".draft-1.", "."), base).href;
+}
