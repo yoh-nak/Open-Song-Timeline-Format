@@ -306,18 +306,44 @@ if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
 original = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 project = inspect_native_ostfp_candidate(original, limits)
 assert project.original.copy_bytes() == original
 assert project.score.version == "6.0.0"
 assert project.read_member(sys.argv[2]).identify().sha256 == sys.argv[3]
-`, pythonSource, asset.path, asset.sha256],
+path, kind, resource_id = sys.argv[4:7]
+assert project.resolve_resource(path, kind, resource_id).identify().sha256 == sys.argv[3]
+for wrong_owner in (sys.argv[7], path.upper()):
+    try:
+        project.resolve_resource(wrong_owner, kind, resource_id)
+    except SdkError:
+        pass
+    else:
+        raise AssertionError("wrong document owner resolved")
+`, pythonSource, asset.path, asset.sha256, binding.documentPath, binding.resourceKind, binding.resourceId, productionDescriptor.path],
   { input: Buffer.from(validPackage.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
 }
+assert.deepEqual(inspection.resolveResource(binding.documentPath, binding.resourceKind, binding.resourceId).copyBytes(),
+  new Uint8Array(assetBytes));
+for (const path of [productionDescriptor.path, binding.documentPath.toUpperCase()]) {
+  assert.throws(() => inspection.resolveResource(path, binding.resourceKind, binding.resourceId), { name: "SdkError" });
+}
+for (const [label, bindings] of [
+  ["missing local resource", [{ ...binding, resourceId: "missing" }]],
+  ["wrong document owner", [{ ...binding, documentPath: productionDescriptor.path }]],
+  ["case-mismatched owner", [{ ...binding, documentPath: binding.documentPath.toUpperCase() }]],
+  ["duplicate binding", [binding, binding]],
+  ["missing package asset", [{ ...binding, assetId: "missing" }]],
+]) {
+  const archive = packageBytes({ ...packageManifest, bindings }, production, expression).copyBytes();
+  await assert.rejects(inspectNativeOstfpCandidate(archive, limits), { name: "SdkError" }, label);
+  checkPythonCandidate(archive, "rejected", label);
+}
+console.log("Rejected five invalid Expression binding tables in both candidate reader paths when enabled.");
 const changedBytes = Buffer.from(assetBytes);
 changedBytes[0] ^= 1;
 const badAssetPackage = packageBytes(packageManifest, production, expression, changedBytes);

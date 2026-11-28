@@ -64,6 +64,7 @@
     "candidateManifestScoreVersionPairMatrixVerified": true,
     "candidateCompanionVersionAndDigestRejectionVerified": true,
     "candidateActualScoreFormatAndVersionRejectionVerified": true,
+    "candidateExpressionAssetBindingOwnershipVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
