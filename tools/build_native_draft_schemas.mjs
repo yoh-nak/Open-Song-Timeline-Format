@@ -3,8 +3,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseBundleReference, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
-const [directory] = process.argv.slice(2);
-if (!directory) throw new Error("Usage: node tools/build_native_draft_schemas.mjs NEW_DIRECTORY");
+const [directory, mode, extra] = process.argv.slice(2);
+if (!directory || extra !== undefined || (mode !== undefined && mode !== "--candidate-rebind")) {
+  throw new Error("Usage: node tools/build_native_draft_schemas.mjs NEW_DIRECTORY [--candidate-rebind]");
+}
+const candidate = mode === "--candidate-rebind";
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root));
 const lock = JSON.parse(await read("baseline.lock.json"));
@@ -29,17 +32,32 @@ const filenames = {
   dsp: registry.companionSchemaFiles.dsp[0],
   audio: "native-audio-model.draft-1.schema.json",
 };
+if (candidate) {
+  for (const name of ["core", "manifest", "production", "expression", "dsp"]) {
+    filenames[name] = filenames[name].replace(".draft-1.", ".candidate.");
+  }
+}
 async function derive(filename, source, title, modify) {
   const schema = JSON.parse(await baseline(`schema/${source}`));
   delete schema.$id;
-  schema.title = title;
+  schema.title = candidate ? title.replace(/draft 1/u, "candidate rebind subset") : title;
   delete schema.description;
   schema.$comment = `Local draft structure derived from OSTF ${lock.sourceRelease} schema/${source}. Semantic conformance requires separate checks.`;
   modify(schema);
   output.set(filename, Buffer.from(JSON.stringify(schema, null, 2) + "\n"));
 }
 
-const { target } = registry;
+const target = structuredClone(registry.target);
+if (candidate) {
+  const { score, manifest } = registry.releaseCandidateWireVersions;
+  target.score = score;
+  target.manifest.packageVersion = manifest.packageVersion;
+  target.authorableActiveCompanions = [];
+  for (const role of target.initialActiveCompanionRoles) {
+    target[role].version = registry.companionVersionTransitions[role].candidateVersion;
+    if (!target[role].version) throw new Error(`Missing candidate version: ${role}`);
+  }
+}
 await derive(filenames.core, "ostf-5.4.0.schema.json", "OSTF Core 6.0 draft 1", schema => {
   schema.properties.version = { const: target.score.version };
 });
@@ -113,10 +131,23 @@ await derive(filenames.manifest, "ostf-package-manifest-1.4.schema.json", "OSTFP
   schema.dependentRequired = { migration: ["history"] };
 });
 
-const authoredFiles = ["native-migration-history.draft-1.schema.json", "native-evidence.draft-1.schema.json",
-  "native-generation-request.draft-1.schema.json", "native-generation-outcome.draft-1.schema.json",
-  ...registry.target.authorableActiveCompanions.flatMap(({ role }) => registry.companionSchemaFiles[role])];
-for (const filename of new Set(authoredFiles)) output.set(filename, await read(`spec/6.0/${filename}`));
+const authoredFiles = ["native-migration-history.draft-1.schema.json", "native-evidence.draft-1.schema.json"];
+if (!candidate) {
+  authoredFiles.push("native-generation-request.draft-1.schema.json", "native-generation-outcome.draft-1.schema.json",
+    ...target.authorableActiveCompanions.flatMap(({ role }) => registry.companionSchemaFiles[role]));
+}
+for (const filename of new Set(authoredFiles)) {
+  const bytes = await read(`spec/6.0/${filename}`);
+  if (!candidate) {
+    output.set(filename, bytes);
+    continue;
+  }
+  const schema = JSON.parse(bytes, (key, value) =>
+    key === "$ref" && typeof value === "string" && value.startsWith("native-ostfp-manifest.draft-1.schema.json#")
+      ? value.replace("native-ostfp-manifest.draft-1.schema.json", filenames.manifest)
+      : value);
+  output.set(filename, Buffer.from(JSON.stringify(schema, null, 2) + "\n"));
+}
 
 for (const [name, bytes] of output) {
   for (const reference of new Set(schemaReferences(JSON.parse(bytes)))) {

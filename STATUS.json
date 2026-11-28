@@ -16,6 +16,7 @@
     "migrationAcceptanceCases": "docs/DEVELOPMENT_PLAN.ja.md",
     "releaseCandidateWireVersions": "registry/native-migration-draft-1.json#releaseCandidateWireVersions",
     "candidateScopedRebindVersions": "registry/native-migration-draft-1.json#companionVersionTransitions",
+    "candidateRebindSchemaCompilationVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
