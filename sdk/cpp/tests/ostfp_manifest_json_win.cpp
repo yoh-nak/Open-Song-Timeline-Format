@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <fstream>
+#include <iostream>
 #include <iterator>
 
 namespace {
@@ -30,6 +31,25 @@ void checkCompanionFixture(const std::string& directory, const std::string& role
     assert(checked.copyBytes() == ostf::readOstfpEmbeddedAsset(archive, "asset", 65536, 65536).copyBytes());
 }
 
+void checkBaselineFixture(const std::string& directory, std::string_view name, std::size_t count) {
+    const auto archive = openArchive(directory + "/baseline-stored-" + std::string(name) + ".ostfp");
+    const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
+    assert(manifest.packageVersion == "1.4.0" && manifest.scoreVersion == "5.4.0");
+    assert(manifest.bindings.size() == count);
+    ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
+    for (const auto& binding : manifest.bindings) {
+        try {
+            const auto checked = ostf::readOstfpDeclaredResource(archive, binding.documentPath,
+                binding.resourceKind, binding.resourceId, 65536, 2'000'000);
+            const auto direct = ostf::readOstfpEmbeddedAsset(archive, binding.assetId, 65536, 2'000'000);
+            assert(checked.copyBytes() == direct.copyBytes());
+        } catch (const ostf::ByteError& error) {
+            std::cerr << name << " " << binding.documentPath << " " << binding.resourceId << " " << error.code() << '\n';
+            throw;
+        }
+    }
+}
+
 void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_MANIFEST") {
     try {
         const ostf::ByteSequence::Bytes input(text.begin(), text.end());
@@ -53,6 +73,12 @@ int main(int argc, char** argv) {
     checkCompanionFixture(argv[2], "expression");
     checkCompanionFixture(argv[2], "generation");
     checkCompanionFixture(argv[2], "reproducibility");
+    checkBaselineFixture(argv[2], "03-musical-expression", 0);
+    checkBaselineFixture(argv[2], "04-portable-dsp", 2);
+    checkBaselineFixture(argv[2], "05-dsp-fallback", 2);
+    checkBaselineFixture(argv[2], "09-reproducibility", 2);
+    checkBaselineFixture(argv[2], "10-generative-portable-project", 4);
+    checkBaselineFixture(argv[2], "12-generation-candidate", 5);
     const auto archive = openArchive(argv[1]);
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));

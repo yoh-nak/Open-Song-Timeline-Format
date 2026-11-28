@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — C++ SDKで5.4正式配布例の素材照合
+
+固定配布ZIPと6件の展開済みOSTFPのSHA-256をロックと照合した。TypeScript SDKで各OSTFPを展開して非圧縮ZIP32に再格納し、全メンバーのバイト完全一致を確認した。Windows C++17で6件のManifest宣言と全ローカルメンバー、15件の素材バインディングの照合に成功した。配布時のOSTFP原本はいずれも圧縮メンバーを含む。原本のC++読込に必要なDeflate対応と、リソース依存グラフの検証が残る。
+
 ## 2026-11-29 — C++ SDKの付属文書リソース種別の照合
 
 固定5.4と候補の版組み合わせをC++の参照解決で検査し、候補Musical Expressionおよび固定5.4のGenerative MusicとReproducibilityに対応した。Windows C++17で生成した3件の付属文書フィクスチャ、ScoreのURI欠落と不正種別の拒否、既存の候補Production SessionとPortable DSPの解決を確認した。次は実際の固定5.4配布例と依存グラフを検証する。
