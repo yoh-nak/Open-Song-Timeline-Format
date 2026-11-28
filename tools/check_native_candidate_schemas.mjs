@@ -157,6 +157,24 @@ const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
 
+function checkPythonCandidate(bytes, expected, label) {
+  if (!python) return;
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+try:
+    project = inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
+except SdkError:
+    print("rejected")
+else:
+    print(project.score.version)
+`, pythonSource], { input: Buffer.from(bytes), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  assert.equal(result.stdout.trim(), expected, label);
+}
+
 const wirePairs = [[registry.baseline.manifest.packageVersion, registry.baseline.score.version],
   [target.manifest.packageVersion, target.score.version], [wire.manifest.packageVersion, wire.score.version]];
 for (const [packageVersion] of wirePairs) {
@@ -174,25 +192,25 @@ for (const [packageVersion] of wirePairs) {
     } else {
       await assert.rejects(inspectNativeOstfpCandidate(bytes, limits), { name: "SdkError" }, label);
     }
-    if (python) {
-      const result = spawnSync(resolve(python), ["-I", "-c", `
-import sys
-sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
-limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
-try:
-    project = inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
-except SdkError:
-    print("rejected")
-else:
-    print(project.score.version)
-`, pythonSource], { input: Buffer.from(bytes), encoding: "utf8" });
-      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-      assert.equal(result.stdout.trim(), accepted ? wire.score.version : "rejected", label);
-    }
+    checkPythonCandidate(bytes, accepted ? wire.score.version : "rejected", label);
   }
 }
 console.log("Checked nine Manifest and Score version pairs in the candidate reader and schema.");
+
+for (const payload of [{ ...score, version: registry.baseline.score.version },
+  { ...score, version: target.score.version }, { ...score, format: "OTHER" }]) {
+  const label = `Candidate Score declaration with actual ${payload.format} ${payload.version}`;
+  check("core", payload, false, label);
+  for (const digestMatches of [false, true]) {
+    const declaration = { ...manifest, score: { ...manifest.score,
+      sha256: digestMatches ? jsonHash(payload) : manifest.score.sha256 } };
+    check("ostfp-manifest", declaration, true, label);
+    const bytes = writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(payload), [], limits).copyBytes();
+    await assert.rejects(inspectNativeOstfpCandidate(bytes, limits), { name: "SdkError" }, label);
+    checkPythonCandidate(bytes, "rejected", label);
+  }
+}
+console.log("Rejected six candidate manifests whose actual Score format or version differs.");
 
 function packageBytes(declaration, productionPayload, expressionPayload, material = assetBytes) {
   return writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(score), [
