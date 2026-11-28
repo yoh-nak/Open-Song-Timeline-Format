@@ -615,49 +615,63 @@ const externalAssets = ["pinned", "unpinned"].map(id => ({
 const externalCandidate = writeStoredOstfp(manifest.score.path, mime, encode({ ...opaqueManifest, externalAssets }),
   capture(opaqueScore), opaqueMembers, limits);
 const externalProject = await inspectNativeOstfpCandidate(externalCandidate.copyBytes(), limits);
-const supplied = await inspectSuppliedOstfpExternalAsset(externalProject, "pinned", Buffer.from(opaqueBytes), 16);
-assert.deepEqual(supplied.archiveIdentity, await externalCandidate.identify());
-assert.equal(supplied.identity.sha256, supplied.declaredSha256);
-assert.deepEqual(Buffer.from(supplied.bytes.copyBytes()), opaqueBytes);
-assert.equal((await inspectSuppliedOstfpExternalAsset(externalProject, "unpinned", opaqueBytes, 16)).declaredSha256, null);
-for (const [id, bytes, cap, code] of [
-  ["pinned", new Uint8Array([1]), 16, "SDK.STALE_ARTIFACT"],
-  ["opaque-asset", opaqueBytes, 16, "SDK.UNRESOLVED_RESOURCE"],
-  ["pinned", opaqueBytes, 1, "SDK.RESOURCE_LIMIT"],
-]) {
-  await assert.rejects(inspectSuppliedOstfpExternalAsset(externalProject, id, bytes, cap),
-    error => error.diagnostic.code === code);
+const externalBaseline = (await projectCandidateOstfpToBaseline(externalCandidate.copyBytes(), limits)).inspection;
+assert.equal(externalBaseline.score.version, "5.4.0");
+for (const project of [externalProject, externalBaseline]) {
+  const source = Buffer.from(opaqueBytes);
+  const supplied = await inspectSuppliedOstfpExternalAsset(project, "pinned", source, 16);
+  source.fill(0);
+  assert.deepEqual(supplied.archiveIdentity, await project.original.identify());
+  assert.equal(supplied.identity.sha256, supplied.declaredSha256);
+  assert.deepEqual(Buffer.from(supplied.bytes.copyBytes()), opaqueBytes);
+  assert.equal((await inspectSuppliedOstfpExternalAsset(project, "unpinned", opaqueBytes, 16)).declaredSha256, null);
+  for (const [id, bytes, cap, code] of [
+    ["pinned", new Uint8Array([1]), 16, "SDK.STALE_ARTIFACT"],
+    ["opaque-asset", opaqueBytes, 16, "SDK.UNRESOLVED_RESOURCE"],
+    ["pinned", opaqueBytes, 1, "SDK.RESOURCE_LIMIT"],
+  ]) {
+    await assert.rejects(inspectSuppliedOstfpExternalAsset(project, id, bytes, cap),
+      error => error.diagnostic.code === code);
+  }
+  assert.deepEqual(project.unresolvedExternalAssetIds, ["pinned", "unpinned"]);
 }
-assert.deepEqual(externalProject.unresolvedExternalAssetIds, ["pinned", "unpinned"]);
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_supplied_ostfp_external_asset
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_supplied_ostfp_external_asset, project_candidate_ostfp_to_baseline
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
-project = inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
-source = bytes([0, 255, 130, 10])
-supplied = inspect_supplied_ostfp_external_asset(project, "pinned", source, 16)
-assert supplied["archiveIdentity"] == project.original.identify().as_dict()
-assert supplied["identity"]["sha256"] == supplied["declaredSha256"]
-assert supplied["bytes"].copy_bytes() == source
-assert inspect_supplied_ostfp_external_asset(project, "unpinned", source, 16)["declaredSha256"] is None
-for asset, data, cap, code in (
-    ("pinned", b"x", 16, "SDK.STALE_ARTIFACT"),
-    ("opaque-asset", source, 16, "SDK.UNRESOLVED_RESOURCE"),
-    ("pinned", source, 1, "SDK.RESOURCE_LIMIT"),
-):
-    try:
-        inspect_supplied_ostfp_external_asset(project, asset, data, cap)
-    except SdkError as error:
-        assert error.diagnostic.code == code
-    else:
-        raise AssertionError(code)
-assert project.unresolved_external_asset_ids == ("pinned", "unpinned")
-`, pythonSource], { input: Buffer.from(externalCandidate.copyBytes()), encoding: "utf8" });
+archive = sys.stdin.buffer.read()
+candidate = inspect_native_ostfp_candidate(archive, limits)
+baseline = project_candidate_ostfp_to_baseline(archive, limits).inspection
+assert baseline.score.version == "5.4.0"
+assert baseline.original.identify().sha256 == sys.argv[2]
+original = bytes([0, 255, 130, 10])
+for project in (candidate, baseline):
+    source = bytearray(original)
+    supplied = inspect_supplied_ostfp_external_asset(project, "pinned", source, 16)
+    source[:] = bytes(len(source))
+    assert supplied["archiveIdentity"] == project.original.identify().as_dict()
+    assert supplied["identity"]["sha256"] == supplied["declaredSha256"]
+    assert supplied["bytes"].copy_bytes() == original
+    assert inspect_supplied_ostfp_external_asset(project, "unpinned", original, 16)["declaredSha256"] is None
+    for asset, data, cap, code in (
+        ("pinned", b"x", 16, "SDK.STALE_ARTIFACT"),
+        ("opaque-asset", original, 16, "SDK.UNRESOLVED_RESOURCE"),
+        ("pinned", original, 1, "SDK.RESOURCE_LIMIT"),
+    ):
+        try:
+            inspect_supplied_ostfp_external_asset(project, asset, data, cap)
+        except SdkError as error:
+            assert error.diagnostic.code == code
+        else:
+            raise AssertionError(code)
+    assert project.unresolved_external_asset_ids == ("pinned", "unpinned")
+`, pythonSource, (await externalBaseline.original.identify()).sha256],
+  { input: Buffer.from(externalCandidate.copyBytes()), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
-console.log("Checked host-supplied external bytes without resolving saved bindings.");
+console.log("Checked bounded host-supplied external bytes for candidate and 5.4 packages without resolving saved bindings.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {

@@ -99,6 +99,7 @@
     "installedCandidateExternalAssetEditAndProjectionBoundariesVerified": true,
     "installedCandidateOptionalExternalAssetBaselineProjectionVerified": true,
     "candidateHostSuppliedExternalAssetInspectionVerified": true,
+    "installedHostSuppliedExternalAssetCandidateAndBaselineVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,
