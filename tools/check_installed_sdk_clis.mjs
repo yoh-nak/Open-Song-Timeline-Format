@@ -262,6 +262,19 @@ try {
   const candidateSource = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
   const candidateDraft = await migrateOstfpToNativeDraft(candidateSource, candidateLimits);
   const candidate = await migrateDraftOstfpToCandidate(candidateDraft.output.copyBytes(), candidateLimits);
+  const addExternalAsset = async onMissing => {
+    const project = candidate.inspection;
+    const manifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+    manifest.externalAssets = [{ id: "external-preview", uri: "https://example.invalid/preview.wav",
+      purpose: "other", onMissing, authorizationRequired: true }];
+    const basePaths = new Set(["mimetype", "manifest.json", project.scorePath]);
+    const members = project.memberPaths.filter(path => !basePaths.has(path)).map(path => [path, project.readMember(path)]);
+    const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), bytes(JSON.stringify(manifest)),
+      project.score.original, members, candidateLimits);
+    return { path: await store(`candidate-external-${onMissing}.ostfp`, output.copyBytes()), output };
+  };
+  const externalWarn = await addExternalAsset("warn");
+  const externalFail = await addExternalAsset("fail");
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
   const candidateCorePath = await store("candidate.ostf", candidate.inspection.score.original.copyBytes());
   const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
@@ -659,6 +672,14 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.deepEqual(JSON.parse(host.stdout), { packageVersion: "2.0.0", scoreVersion: "6.0.0",
       archive: candidate.outputIdentity, localBindingCount: inventory.bindings.length,
       unresolvedExternalAssetIds: [], migrationSource: inventory.history.entries.find(row => row.id === "source") });
+    const hostWithExternal = hostInventory(externalWarn.path);
+    assert.equal(hostWithExternal.status, 0, hostWithExternal.error?.message ?? hostWithExternal.stderr);
+    assert.deepEqual(JSON.parse(hostWithExternal.stdout), { ...JSON.parse(host.stdout),
+      archive: await externalWarn.output.identify(), unresolvedExternalAssetIds: ["external-preview"] });
+    const hostMissingRequired = hostInventory(externalFail.path);
+    assert.equal(hostMissingRequired.status, 1, hostMissingRequired.error?.message ?? hostMissingRequired.stderr);
+    assert.equal(hostMissingRequired.stdout, "");
+    assert.equal(JSON.parse(hostMissingRequired.stderr).code, "SDK.UNRESOLVED_RESOURCE");
     const rejectedHost = hostInventory(source);
     assert.equal(rejectedHost.status, 1, rejectedHost.error?.message ?? rejectedHost.stderr);
     assert.equal(rejectedHost.stdout, "");

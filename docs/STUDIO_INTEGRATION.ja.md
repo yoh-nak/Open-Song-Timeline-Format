@@ -111,6 +111,8 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 
 `node examples/sdk/candidate_host_inventory.mjs FILE.ostfp` は、インベントリと検査結果のアーカイブ識別子、およびScoreのパス・版・SHA-256を照合してから概要を出力する。固定5.4ファイルを候補として指定すると、Validatorの診断を標準エラーに返す。JSONを返さない起動コマンドでは `HOST.INVALID_VALIDATOR_RESPONSE` を返す。ローカル束縛数と未解決の外部素材IDは、その場で再生や編集が可能かを判断する際の入力になる。
 
+外部素材の取得には利用者の認可が必要になる。候補Validatorは取得を行わず、`onMissing: "warn"` の未解決素材は `unresolvedExternalAssetIds` に含める。ローカル素材に対する束縛数は増えない。`onMissing: "fail"` の素材が供給されていない場合、ホスト例は一覧の代わりに `SDK.UNRESOLVED_RESOURCE` を標準エラーに返す。
+
 ```text
 node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
 ```履歴の中身を開く場合は復元操作を使用する。
