@@ -676,3 +676,5 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from the draft proposal IID. After negotiating the operation, supply a snapshot such as `[{"noteId":"n1","before":60}]`. [Windows fixture and distribution check](cpp/README.md)
 
 `parseDraftScaleAdditions(bytes, startTick, endTick)` / `parse_draft_scale_additions(bytes, start_tick, end_tick)` checks a bounded, add-only Scale payload against a host-owned half-open Score tick range. The host still checks the current Score and revision before committing.
+
+`stageDraftScaleAdditions(bytes, startTick, endTick, expectedRevision, currentRevision, existing)` / `stage_draft_scale_additions(...)` accepts the current Score's complete list of Scale placements (`id`, `start`, `duration`). It rejects stale revisions, duplicate IDs against current Scales and overlapping additions. The operation returns checked additions for the host to commit under its revision guard.

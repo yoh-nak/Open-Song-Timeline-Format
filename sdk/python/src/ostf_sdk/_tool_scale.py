@@ -1,6 +1,7 @@
 """Draft Scale Editor additions for a host-owned score tick range."""
 
 import re
+from collections.abc import Mapping, Sequence
 
 from . import MAX_SAFE_INTEGER, SdkError
 from ._json import parse_json
@@ -8,6 +9,37 @@ from ._json import parse_json
 
 def _integer(value, low, high):
     return type(value) in (int, float) and low <= value <= high and value == int(value)
+
+
+def stage_draft_scale_additions(
+    source: bytes, start_tick: int, end_tick: int, expected_revision: int, current_revision: int,
+    existing: Sequence[Mapping[str, object]],
+) -> tuple[dict, ...]:
+    """Stage additions against the host's current revision and existing Scale placements."""
+    if not all(_integer(value, 0, MAX_SAFE_INTEGER) for value in (expected_revision, current_revision)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.")
+    if expected_revision != current_revision:
+        raise SdkError("SDK.STALE_ARTIFACT", "Scale selection revision changed.")
+    additions = parse_draft_scale_additions(source, start_tick, end_tick)
+    existing_ids = {row["id"] for row in existing}
+    placements = [(row, False) for row in existing] + [(row, True) for row in additions]
+    for row, added in placements:
+        start, duration = row["start"], row["duration"]
+        if not _integer(start, 0, MAX_SAFE_INTEGER) or not _integer(duration, 1, MAX_SAFE_INTEGER - start):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid existing Scale placement.")
+        if added and row["id"] in existing_ids:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Scale ID already exists.")
+    existing_end = addition_end = 0
+    for row, added in sorted(placements, key=lambda entry: entry[0]["start"]):
+        start = row["start"]
+        if start < addition_end or (added and start < existing_end):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Scale addition overlaps another Scale.")
+        end = start + row["duration"]
+        if added:
+            addition_end = end
+        else:
+            existing_end = max(existing_end, end)
+    return additions
 
 
 def parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -> tuple[dict, ...]:

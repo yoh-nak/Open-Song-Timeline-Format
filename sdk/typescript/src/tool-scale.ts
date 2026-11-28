@@ -9,6 +9,48 @@ export interface DraftScaleAddition {
   readonly intervals: readonly number[];
 }
 
+export interface DraftScalePlacement {
+  readonly id: string;
+  readonly start: number;
+  readonly duration: number;
+}
+
+/** Stage additions against the host's current revision and existing Scale placements. */
+export function stageDraftScaleAdditions(
+  source: Uint8Array, startTick: number, endTick: number, expectedRevision: number, currentRevision: number,
+  existing: readonly DraftScalePlacement[],
+): readonly DraftScaleAddition[] {
+  if (![expectedRevision, currentRevision].every(value => Number.isSafeInteger(value) && value >= 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.");
+  }
+  if (expectedRevision !== currentRevision) throw new SdkError("SDK.STALE_ARTIFACT", "Scale selection revision changed.");
+  const additions = parseDraftScaleAdditions(source, startTick, endTick);
+  const existingIds = new Set(existing.map(row => row.id));
+  const placements = [
+    ...existing.map(row => ({ row, added: false })),
+    ...additions.map(row => ({ row, added: true })),
+  ];
+  for (const { row, added } of placements) {
+    if (!Number.isSafeInteger(row.start) || row.start < 0 || !Number.isSafeInteger(row.duration) ||
+        row.duration <= 0 || row.duration > Number.MAX_SAFE_INTEGER - row.start) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid existing Scale placement.");
+    }
+    if (added && existingIds.has(row.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Scale ID already exists.");
+  }
+  placements.sort((a, b) => a.row.start - b.row.start);
+  let existingEnd = 0;
+  let additionEnd = 0;
+  for (const { row, added } of placements) {
+    if (row.start < additionEnd || (added && row.start < existingEnd)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Scale addition overlaps another Scale.");
+    }
+    const end = row.start + row.duration;
+    if (added) additionEnd = end;
+    else existingEnd = Math.max(existingEnd, end);
+  }
+  return additions;
+}
+
 /** Decode additions for a host-owned half-open score tick range. */
 export function parseDraftScaleAdditions(source: Uint8Array, startTick: number, endTick: number): readonly DraftScaleAddition[] {
   if (!Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) || startTick < 0 || endTick <= startTick) {

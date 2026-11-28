@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Scale追加提案の改訂・競合検査
+
+TypeScriptとPythonに、ホストが保持する改訂と現在のScale配置一覧を使って追加候補を検査する公開APIを追加した。既存IDとの衝突と、追加を含む区間重複を拒否する。既存Scale同士の関係は変更しない。OSTF Tools草案とSDK APIリファレンスに、確定時の改訂確認も記載した。
+
+TypeScriptビルドと対象7件、Pythonの対象5件が通過した。接する区間は受理し、1 tickの重複、ID衝突、改訂の不一致を拒否した。次はCoreの元バイトを保持する保存経路と、保存時の改訂ガードを実装する。Scaleの実ファイルへの適用とVST3経由の製品往復は未検証。
+
 ## 2026-11-28 — Scale Editorの和声範囲と追加提案
 
 固定Core 5.4.0の `schema/ostf-5.4.0.schema.json` の `$defs/scale` と `spelledPitchClass` を参照した。書き込み可能な半開Tick区間と、その区間に重なる和声文脈をホストが渡す試作契約をOSTF Tools草案に記載した。TypeScriptとPythonの公開APIで、標準Scaleの必須項目だけを持つ追加配列の形式と範囲を検査する。Coreの継承スキーマは変更していない。

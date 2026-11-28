@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions } from "../dist/index.js";
+import { parseDraftScaleAdditions, stageDraftScaleAdditions } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -15,6 +15,14 @@ test("Scale Editor additions stay inside the host range", () => {
   assert.deepEqual(parseDraftScaleAdditions(encode([scale]), 480, 960), [scale]);
   for (const rows of [[{ ...scale, duration: 481 }], [{ ...scale, intervals: [2, 4] }], [scale, scale]]) {
     assert.throws(() => parseDraftScaleAdditions(encode(rows), 480, 960), error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
+  }
+  const adjacent = { id: "old", start: 0, duration: 480 };
+  assert.deepEqual(stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 3, [adjacent]), [scale]);
+  assert.throws(() => stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 4, []),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  for (const existing of [{ ...adjacent, duration: 481 }, { ...adjacent, id: scale.id }]) {
+    assert.throws(() => stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 3, [existing]),
+      error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
   }
 });
 

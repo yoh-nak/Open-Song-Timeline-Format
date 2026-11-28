@@ -368,6 +368,7 @@
     "draftToolVelocityProposalBytes": "Both SDKs decode bounded JSON change arrays, reject duplicate Note IDs and tool-supplied context fields, and pass decoded changes to existing host edit paths. TypeScript 51 and Python 40 tests passed.",
     "draftToolVelocityProposalVst3": "A native anonymous Windows VST3 returned bounded velocity proposal JSON through the separate proposal IID and declined a different selection. Installed TypeScript and Python consumed the VST3 output and reopened each other's OSTF and OSTFP edits.",
     "draftToolScaleAdditions": "TypeScript and Python validate bounded add-only Scale proposals derived from Core 5.4.0, including write-range containment and proposal ID uniqueness.",
-    "nextAction": "Implement host-side Scale staging with current revision and existing harmony checks. Verify real Studio tool discovery and editing with compatible builds."
+    "draftToolScaleStaging": "Both SDKs stage add-only Scale proposals against the host revision and current Scale intervals, allowing adjacent ranges and rejecting stale revisions, ID collisions and overlaps.",
+    "nextAction": "Implement revision-guarded Scale persistence with byte-preserving Core changes and verify real Studio tool discovery and editing with compatible builds."
   }
 }
