@@ -101,3 +101,12 @@ For host routing, identifyOstfpDeclaredVersions reads the Manifest package and S
 After building the TypeScript SDK, generate sample-frame vectors with `node sdk/cpp/tests/ostf_sample_frame_vectors.mjs artifacts/ostf-sample-frame-vectors.txt`. Pass the vector file as the fifth argument to the Windows Manifest test executable, after the Studio demo-song directory. This compares C++ fractions with the TypeScript SDK's BigInt arithmetic inside the tested C++ bounds.
 
 The [read-only OSTFP host example](../../examples/sdk/inspect_ostfp_read_only.cpp) uses the same SDK source files and dependencies as the Manifest test. Replace the test source with the example when building, then pass one OSTFP filename. It prints JSON on success and an SDK diagnostic on failure. A `requires-host-reader` result carries declared versions for the host to evaluate with its own legacy policy.
+
+## CMake targets
+
+Add `sdk/cpp` with `add_subdirectory` and link `ostf::zip` for ZIP inspection and Unicode path keys. On Windows, configure `OSTF_CPP_BUILD_PACKAGE_READER=ON` to link `ostf::package` for JSON, Deflate and CNG identity checks. Supply zlib through CMake's `FindZLIB` and point `OSTF_CPP_JSONCONS_INCLUDE_DIR` to the directory containing `jsoncons/json.hpp`. Set `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` to build `inspect_ostfp_read_only` as well.
+
+```sh
+cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR=PATH_TO_JSONCONS_INCLUDE
+cmake --build artifacts/cpp-host --config Release
+```
