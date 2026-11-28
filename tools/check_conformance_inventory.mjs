@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path));
@@ -11,6 +12,7 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const plan = json("registry/specification-plan.json");
 const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
+const draft = json("registry/native-migration-draft-1.json");
 const archive = read(lock.archive);
 if (audit.baselineVersion !== lock.sourceRelease ||
     plan.baseline.version !== lock.sourceRelease ||
@@ -22,6 +24,13 @@ if (audit.baselineVersion !== lock.sourceRelease ||
 }
 
 const members = new Map(lock.members.map((member) => [member.path, member]));
+assert.equal(members.size, lock.repositoryFileCount, "Pinned member count");
+assert.equal(lock.members.length, members.size, "Duplicate pinned member");
+for (const member of members.values()) {
+  const extracted = read(resolve(root, lock.extractTo, member.path));
+  assert.equal(extracted.length, member.byteLength, `Extracted member length: ${member.path}`);
+  assert.equal(sha256(extracted), member.sha256, `Extracted member digest: ${member.path}`);
+}
 const familyKeys = new Set(plan.families.map((family) => family.key));
 for (const key of Object.keys(audit.families)) {
   if (!familyKeys.has(key)) throw new Error(`Unknown family: ${key}`);
@@ -34,6 +43,14 @@ for (const family of plan.families) {
   for (const path of record.normativeMembers) {
     if (!members.has(path)) throw new Error(`Unpinned normative member: ${path}`);
   }
+  for (const section of record.normativeSections ?? []) {
+    const [path, heading] = section.split(" §");
+    if (!record.normativeMembers.includes(path) ||
+        !read(resolve(root, lock.extractTo, path)).toString("utf8").split(/\r?\n/u)
+          .some(line => line.replace(/^#+\s+/u, "") === heading.replace(/^(\d+) /u, "$1. "))) {
+      throw new Error(`Missing pinned normative section for ${family.key}: ${section}`);
+    }
+  }
   const schema = family.baselineSchema;
   if (members.get(schema.archiveMember)?.sha256 !== schema.sha256) {
     throw new Error(`Schema pin mismatch for ${family.key}`);
@@ -44,4 +61,39 @@ for (const family of plan.families) {
     }
   }
 }
-console.log(`Inventory references checked for ${familyKeys.size} families. SDK conformance was not evaluated.`);
+console.log(`Inventory references checked for ${familyKeys.size} families and ${members.size} extracted baseline members.`);
+
+const [generatedDirectory] = process.argv.slice(2);
+if (generatedDirectory) {
+  const schema = name => json(resolve(generatedDirectory, `native-${name}.draft-1.schema.json`));
+  const core = schema("core");
+  const manifest = schema("ostfp-manifest");
+  assert.equal(core.properties.format.const, draft.target.score.format, "Draft Core format");
+  assert.equal(core.properties.version.const, draft.target.score.version, "Draft Core version");
+  assert.equal(manifest.properties.packageFormat.const, draft.target.manifest.packageFormat, "Draft package format");
+  assert.equal(manifest.properties.packageVersion.const, draft.target.manifest.packageVersion, "Draft package version");
+  assert.equal(manifest.$defs.score.properties.version.const, draft.target.score.version, "Manifest Score pin");
+  const { initialActiveCompanionRoles, authorableActiveCompanions, preservedOptionalSupplements } = draft.target;
+  const active = [...initialActiveCompanionRoles.map(role => ({ role, ...draft.target[role] })), ...authorableActiveCompanions];
+  const expected = [...active, ...preservedOptionalSupplements.map(item => ({ role: "supplement", ...item, required: false }))];
+  const rules = manifest.$defs.document.allOf.flatMap(rule => rule.oneOf ?? []);
+  const actual = rules.map(({ properties }) => Object.fromEntries(
+    Object.entries(properties).map(([key, constraint]) => [key, constraint.const])));
+  const byIdentity = (a, b) => `${a.role}/${a.family}/${a.version}`.localeCompare(`${b.role}/${b.family}/${b.version}`);
+  assert.deepEqual(actual.sort(byIdentity), expected.sort(byIdentity),
+    "Manifest draft role and version combinations");
+  assert.equal(new Set(active.map(entry => entry.role)).size, active.length, "Duplicate active draft role");
+  const companionSchemas = {
+    productionSession: ["production"], expression: ["expression"], dsp: ["portable-dsp"],
+    distributedSession: ["session-snapshot", "session-event"], generation: ["package-evidence"], reproducibility: ["package-evidence"],
+  };
+  for (const { role, family, version } of active) {
+    for (const name of companionSchemas[role]) {
+      const { profile, profileVersion } = schema(name).properties;
+      assert.equal(profile.const, family, `Draft companion family: ${name}`);
+      assert.equal(profileVersion.const, version, `Draft companion version: ${name}`);
+    }
+  }
+  console.log(`Generated draft version combinations checked for Core, OSTFP and ${active.length} active roles.`);
+}
+console.log("SDK conformance was not evaluated.");

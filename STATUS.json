@@ -15,7 +15,8 @@
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
     "releaseReady": false,
-    "conformanceInventory": "registry/conformance-inventory.json"
+    "conformanceInventory": "registry/conformance-inventory.json",
+    "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
     "version": "0.1.0-dev.0",

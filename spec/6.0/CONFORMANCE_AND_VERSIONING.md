@@ -103,6 +103,8 @@ Node 24.19.0のTypeScriptソース実行23件が通過した。TypeScript 5.9.3�
 
 ## 1. 規格と SDK を独立して版管理する
 
+試作版の組み合わせは [移行契約台帳](../../registry/native-migration-draft-1.json) に記録する。`python tools/bootstrap_baseline.py` で基準資料を展開し、`node tools/build_native_draft_schemas.mjs SCHEMA_DIRECTORY` で試作スキーマを生成する。生成先を `node tools/check_conformance_inventory.mjs SCHEMA_DIRECTORY` に渡すと、固定した5.4.0の展開原本と19 familyの参照を照合した上で、Coreの版、ManifestによるScoreの版固定、文書role・family・versionの組み合わせ、対応するCompanionスキーマの定数を確認する。この検査の対象は版結合と参照の整合性で、SDKの適合宣言は操作ごとの検証に基づく。
+
 | 対象 | 開始時点 | 意味 |
 |---|---|---|
 | 基準規格 | OSTF 5.4.0 | 正確な既存資料と Schema の参照元 |

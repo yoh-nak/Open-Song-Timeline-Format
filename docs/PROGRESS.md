@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 固定基準資料と6.0試作の版結合を照合
+
+適合性台帳の確認に、5.4.0展開原本89件の長さとSHA-256、対象19 familyと記載された規範節見出しの照合を追加した。生成スキーマを指定すると、移行契約台帳に対しCoreの版、OSTFPからのScore版固定、6種類のアクティブCompanionと任意補足文書の版結合を確認する。正式識別子は変更していない。
+
+18スキーマを再生成し、版結合の検査と既存のcheck_native_draft_schemas.mjsをTypeScript・Pythonで実行して成功した。生成したExpressionスキーマからdraftサフィックスを除いた派生例は拒否された。次工程は、固定Manifestの共有素材を複数の文書から参照したまま片方を編集する互換性試験。正式版の適合性宣言とStudio製Scale Editorの公開アダプターは残作業。
+
+
 ## 2026-11-28 — 配布SDK再構築とStudio Scale Editor製品受け入れ検査
 
 Scale要求エンコーダーを含むnpm・wheelを固定依存でオフライン構築し、独立Windows試験VST3のScale往復、Studio製Velocity Shaperの提案確定、両SDKの相互読込と配布CLIを再検証した。
