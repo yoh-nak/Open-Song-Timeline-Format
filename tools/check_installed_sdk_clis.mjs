@@ -23,6 +23,8 @@ const operation = { operation: "edit-note-velocity", target: "note-selection", r
 const host = { revisions: [1], operations: [operation] };
 let descriptor = JSON.stringify(host);
 let nativeProposal;
+let toolClassId = "fixture-utility";
+let instrumentClassId = "fixture-instrument";
 const { OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module } = process.env;
 if (probe || module) {
   assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
@@ -36,6 +38,15 @@ if (probe || module) {
   const proposals = result.stdout.split(/\r?\n/u).filter(line => line.startsWith(proposalPrefix));
   assert.equal(proposals.length, 1);
   nativeProposal = proposals[0].slice(proposalPrefix.length);
+  const classIdFrom = prefix => {
+    const matches = result.stdout.split(/\r?\n/u).filter(line => line.startsWith(prefix));
+    assert.equal(matches.length, 1);
+    const id = matches[0].slice(prefix.length);
+    assert.match(id, /^[0-9A-F]{32}$/u);
+    return id;
+  };
+  toolClassId = classIdFrom("OSTF Tools class ID: ");
+  instrumentClassId = classIdFrom("Ordinary VST3 class ID: ");
 }
 const capability = parseDraftToolDescription(Buffer.from(descriptor));
 const agreement = negotiateDraftTool(host, capability, operation.target, new Set(operation.requiredHostFeatures));
@@ -263,9 +274,9 @@ try {
     ].map(channel => ({ audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false, ...channel })),
     devices: [
       { id: "instrument", role: "instrument", enabled: true, bypass: false,
-        plugin: { format: "vst3", pluginId: "fixture-instrument", name: "Fixture instrument" } },
+        plugin: { format: "vst3", pluginId: instrumentClassId, name: "Fixture instrument" } },
       { id: "tool", role: "utility", enabled: true, bypass: false, onUnavailable: "preserveAndBypass", stateAssetId: "state",
-        plugin: { format: "vst3", pluginId: "fixture-utility", name: "Fixture utility" } },
+        plugin: { format: "vst3", pluginId: toolClassId, name: "Fixture utility" } },
     ],
     assets: [{ id: "state", purpose: "pluginState", uri: "state.bin", sha256: stateHash, byteLength: stateBytes.byteLength }],
   }));
@@ -283,6 +294,7 @@ try {
   const checkSavedChain = project => {
     const chain = project.inspectProductionDeviceChain("track");
     assert.deepEqual(chain.map(slot => slot.deviceId), ["tool", "instrument"]);
+    assert.deepEqual(chain.map(slot => slot.plugin.pluginId), [toolClassId, instrumentClassId]);
     assert.equal(chain[0].onUnavailable, "preserveAndBypass");
     assert.deepEqual(chain[0].stateBytes.copyBytes(), stateBytes.copyBytes());
   };
@@ -294,6 +306,22 @@ try {
   const reopenedArchive = await inspectOstfp(await readFile(editedArchivePath), limits);
   assert.equal(Buffer.from(reopenedArchive.score.original.copyBytes()).toString(), velocity.expected);
   checkSavedChain(reopenedArchive);
+  if (probe) {
+    const [tool, instrument] = reopenedArchive.inspectProductionDeviceChain("track");
+    const reload = id => spawnSync(resolve(probe), [resolve(module), "--fixture", "--class-id", id],
+      { encoding: "utf8", timeout: 30000 });
+    const selectedTool = reload(tool.plugin.pluginId.toLowerCase());
+    assert.equal(selectedTool.status, 0, selectedTool.error?.message ?? selectedTool.stderr);
+    assert.ok(selectedTool.stdout.includes(`OSTF Tools class ID: ${toolClassId}`));
+    assert.ok(selectedTool.stdout.includes(`OSTF Tools proposal: ${nativeProposal}`));
+    assert.ok(selectedTool.stdout.includes("ordinary audio components: 0"));
+    const selectedInstrument = reload(instrument.plugin.pluginId);
+    assert.equal(selectedInstrument.status, 3, selectedInstrument.error?.message ?? selectedInstrument.stderr);
+    assert.ok(selectedInstrument.stdout.includes(`Ordinary VST3 class ID: ${instrumentClassId}`));
+    const unknown = reload("00000000000000000000000000000000");
+    assert.equal(unknown.status, 3, unknown.error?.message ?? unknown.stderr);
+    assert.ok(unknown.stdout.includes("OSTF Tools components: 0; ordinary audio components: 0"));
+  }
   console.log("Installed TypeScript host saved and reopened scoped velocity edits in OSTF and OSTFP");
   if (python) {
     const velocityPath = await store("velocity-proposal.json", JSON.stringify(velocity));

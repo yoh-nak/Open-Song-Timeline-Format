@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 保存済みVST3クラスIDで試験ホストを再接続
+
+Windows試験ホストはVST3ファクトリーから得るクラスIDをGUIDフィールド順で出力する。Core 5.4.0／OSTFP 1.4の配布試験で、取得した値をProduction Session 0.7.0のpluginIdに保存し、再オープン後に一致するクラスだけを生成した。試験ツールの能力と提案を再取得し、通常クラスとの区別、未知IDの拒否、16進表記の大文字小文字を確認した。既存の任意pluginId表記と規格スキーマは維持した。
+
+固定コンパイラでWindows試験モジュールとホストを再構築し、tools/check_sdk_distribution.mjs のオフラインnpm・wheel構築、相互再読込、配布CLI検査が成功した。通常環境からコンパイラを実行できなかったため承認済みの実行で再試行した。次工程は実コンポーネントへの状態適用の試験。Studio実製品は未検証。
+
+
 ## 2026-11-28 — Windows VST3の提案を配布SDKで保存・相互再読込
 
 Windowsの独立ホストが試験VST3バイナリのIIDを発見し、返されたVelocity提案をインストール済みnpm・wheelで検査した。Core 5.4.0／OSTFP 1.4の保存後、相手側SDKでも同じScoreを読めることを確認した。OSTFPにはProduction Session 0.7.0のutilityとinstrument、ローカル状態素材を同梱し、順序・方針・原本バイトも再読込で照合した。

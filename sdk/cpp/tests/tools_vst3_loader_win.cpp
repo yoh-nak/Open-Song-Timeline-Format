@@ -9,11 +9,43 @@
 using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
 
+namespace {
+std::string classId(const TUID& id) {
+    constexpr char hex[] = "0123456789ABCDEF";
+    // Windows uses COM byte order for the first three fields of a TUID.
+    constexpr int order[] = {3, 2, 1, 0, 5, 4, 7, 6, 8, 9, 10, 11, 12, 13, 14, 15};
+    std::string result;
+    result.reserve(32);
+    for (const auto index : order) {
+        const auto byte = static_cast<unsigned char>(id[index]);
+        result.push_back(hex[byte >> 4]);
+        result.push_back(hex[byte & 15]);
+    }
+    return result;
+}
+}
+
 int wmain(int argc, wchar_t** argv) {
-    const bool fixture = argc == 3 && std::wstring_view(argv[2]) == L"--fixture";
-    if (argc != 2 && !fixture) {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture]\n";
+    bool fixture = false;
+    std::string selected;
+    const auto usage = [] {
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--class-id HEX]\n";
         return 2;
+    };
+    if (argc < 2) return usage();
+    for (int index = 2; index < argc; ++index) {
+        const std::wstring_view option(argv[index]);
+        if (option == L"--fixture" && !fixture) {
+            fixture = true;
+        } else if (option == L"--class-id" && selected.empty() && index + 1 < argc) {
+            const std::wstring_view input(argv[++index]);
+            if (input.size() != 32) return usage();
+            for (auto digit : input) {
+                if (digit >= L'a' && digit <= L'f') digit -= L'a' - L'A';
+                if (!(digit >= L'0' && digit <= L'9') && !(digit >= L'A' && digit <= L'F')) return usage();
+                selected.push_back(static_cast<char>(digit));
+            }
+        } else return usage();
     }
     HMODULE module = LoadLibraryW(argv[1]);
     if (!module) {
@@ -40,6 +72,7 @@ int wmain(int argc, wchar_t** argv) {
     int discovered = 0;
     int ordinary = 0;
     int probeErrors = 0;
+    int matched = 0;
     const auto classCount = factory->countClasses();
     for (int32 index = 0; index < classCount; ++index) {
         PClassInfo info{};
@@ -49,6 +82,13 @@ int wmain(int argc, wchar_t** argv) {
             continue;
         }
         if (std::strncmp(info.category, "Audio Module Class", sizeof(info.category)) != 0) continue;
+        const auto id = classId(info.cid);
+        if (!selected.empty() && id != selected) continue;
+        if (++matched > 1 && !selected.empty()) {
+            ++probeErrors;
+            std::cerr << "Ambiguous VST3 audio class ID\n";
+            continue;
+        }
         void* raw = nullptr;
         if (factory->createInstance(info.cid, INLINE_UID_OF(Vst::IComponent), &raw) != kResultOk || !raw) {
             ++probeErrors;
@@ -67,6 +107,7 @@ int wmain(int argc, wchar_t** argv) {
         const auto result = draft::readToolDescription(*component, description, &stage);
         if (result == kResultOk) {
             ++discovered;
+            std::cout << "OSTF Tools class ID: " << id << '\n';
             if (fixture && description.find("edit-note-velocity") == std::string::npos) ++probeErrors;
             std::cout << "OSTF Tools descriptor: " << description << '\n';
             if (fixture) {
@@ -81,6 +122,7 @@ int wmain(int argc, wchar_t** argv) {
             }
         } else if (stage == draft::DiscoveryStage::queryInterface && result == kNoInterface && description.empty()) {
             ++ordinary;
+            std::cout << "Ordinary VST3 class ID: " << id << '\n';
         } else {
             ++probeErrors;
             const char* stages[] = {"queryInterface", "description size", "description copy"};
@@ -104,6 +146,6 @@ int wmain(int argc, wchar_t** argv) {
     }
     std::cout << "OSTF Tools components: " << discovered << "; ordinary audio components: " << ordinary << '\n';
     if (probeErrors > 0) return 4;
-    if (fixture) return discovered == 1 && ordinary == 1 ? 0 : 1;
+    if (fixture && selected.empty()) return discovered == 1 && ordinary == 1 ? 0 : 1;
     return discovered > 0 ? 0 : 3;
 }
