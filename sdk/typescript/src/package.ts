@@ -4894,7 +4894,7 @@ function collectMusicalScoreEditReviews(
     if (role === "productionSession") {
       const production = record(parseJson(inspection.readMember(documentPath).copyBytes()));
       const channels = records(production.channels);
-      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions"].includes(key)) &&
+      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
           (production.devices === undefined || (Array.isArray(production.devices) && !production.devices.length)) &&
           channels.every(channel =>
@@ -4927,10 +4927,16 @@ function collectMusicalScoreEditReviews(
         if (inspection.productionRouting?.cycleStatus !== "not-detected") {
           reasons.push("production-routing-invalid");
         } else {
-          if (!reasons.length && production.audioRegions !== undefined) {
+          const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
+          if (groups.some(group => group.activeCompId !== null || !Array.isArray(group.comps) || group.comps.length ||
+              ["sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
+            reasons.push("production-audio-state");
+          }
+          if (!reasons.length && (production.audioRegions !== undefined || groups.length)) {
             const assetsById = new Map(assets.map(asset => [requiredString(asset.id), asset]));
             const channelsById = new Map(channels.map(channel => [requiredString(channel.id), channel]));
-            for (const region of records(production.audioRegions)) {
+            const regions = records(production.audioRegions === undefined ? [] : production.audioRegions);
+            for (const region of regions) {
               closed(region, "Production audio region",
                 "id channelId sourceAssetId startTick durationTicks sourceStartFrame sourceFrameCount playbackMode gainDb mute",
                 "pitchPolicy fadeInTicks fadeOutTicks");
@@ -4947,6 +4953,32 @@ function collectMusicalScoreEditReviews(
                   audioMemberIssue(region, assetsById, durationTicks) !== null) {
                 invalid("Invalid Production audio region channel, source frames or fades.");
               }
+            }
+            if (groups.length) {
+              if (inspection.playback?.selectionIssues.length !== 0) invalid("Invalid Production audio Take membership.");
+              for (const group of groups) {
+                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name");
+                identifier(group.id);
+                identifier(group.channelId);
+                const { startTick, durationTicks } = group;
+                if (!integerIn(startTick, 0, Number.MAX_SAFE_INTEGER) ||
+                    !integerIn(durationTicks, 1, Number.MAX_SAFE_INTEGER - startTick) ||
+                    (group.name !== undefined && typeof group.name !== "string")) invalid("Invalid Production audio Take Group.");
+                const takes = indexTakes(group, () => {});
+                if (!takes.size) invalid("Production audio Take Group requires a candidate.");
+                for (const take of takes.values()) {
+                  closed(take, "Production audio Take candidate", "id kind audioRegionIds", "name laneOrder");
+                  identifier(take.id);
+                  if (!["take", "variation", "alternative"].includes(take.kind as string) ||
+                      (take.name !== undefined && typeof take.name !== "string") ||
+                      (take.laneOrder !== undefined && !integerIn(take.laneOrder, 0, Number.MAX_SAFE_INTEGER)) ||
+                      !Array.isArray(take.audioRegionIds) || !take.audioRegionIds.length) invalid("Invalid Production audio Take candidate.");
+                  for (const ref of take.audioRegionIds) identifier(ref);
+                }
+              }
+              auditTakeIntervals(production, true, () => {}, (code, pointer) => {
+                throw new SdkError("SDK.INVALID_STRUCTURE", `Production audio Take interval: ${code}.`, pointer);
+              });
             }
           }
           const lanes = records(production.automation === undefined ? [] : production.automation);
@@ -4969,7 +5001,8 @@ function collectMusicalScoreEditReviews(
           channels.some(channel => Array.isArray(channel.deviceIds) && channel.deviceIds.length)) {
         reasons.push("production-device-routing");
       }
-      if (["audioModel", "audioRegions", "audioTakeGroups"].some(key => Object.hasOwn(production, key))) {
+      if (!reasons.includes("production-audio-state") &&
+          ["audioModel", "audioRegions", "audioTakeGroups"].some(key => Object.hasOwn(production, key))) {
         reasons.push("production-audio-state");
       }
       if (!reasons.length) reasons.push("production-configuration");

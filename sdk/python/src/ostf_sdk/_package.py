@@ -5389,7 +5389,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
         if role == "productionSession":
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
-            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions"}
+            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"}
                     and ("notes" not in production or isinstance(production["notes"], str))
                     and production.get("devices", []) == [] and all(
                     channel.get("kind") in ("track", "audioTrack", "bus", "master") and channel.get("deviceIds") == [] and
@@ -5421,10 +5421,16 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                 if inspection.production_routing is None or inspection.production_routing.cycle_status != "not-detected":
                     reasons.append("production-routing-invalid")
                 elif not reasons:
-                    if "audioRegions" in production:
+                    groups = _records(production.get("audioTakeGroups", []))
+                    if any(group.get("activeCompId") is not None or group.get("comps") != []
+                           or group.keys() & {"sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"}
+                           for group in groups):
+                        reasons.append("production-audio-state")
+                    if not reasons and ("audioRegions" in production or groups):
                         assets_by_id = {asset["id"]: asset for asset in assets}
                         channels_by_id = {channel["id"]: channel for channel in channels}
-                        for region in _records(production["audioRegions"]):
+                        regions = _records(production.get("audioRegions", []))
+                        for region in regions:
                             _closed(region, "Production audio region",
                                     "id channelId sourceAssetId startTick durationTicks sourceStartFrame sourceFrameCount playbackMode gainDb mute",
                                     "pitchPolicy fadeInTicks fadeOutTicks")
@@ -5440,6 +5446,39 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                             if (owner is None or owner.get("kind") not in ("track", "audioTrack")
                                     or _audio_member_issue(region, assets_by_id, int(duration)) is not None):
                                 raise _invalid("Invalid Production audio region channel, source frames or fades.")
+                        if groups:
+                            if inspection.playback is None or inspection.playback.selection_issues:
+                                raise _invalid("Invalid Production audio Take membership.")
+                            for group in groups:
+                                _closed(group, "Production audio Take Group",
+                                        "id channelId startTick durationTicks takes comps activeCompId", "name")
+                                _identifier(group["id"])
+                                _identifier(group["channelId"])
+                                start, duration = group["startTick"], group["durationTicks"]
+                                if (not _integer_in(start, 0, MAX_SAFE_INTEGER)
+                                        or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start)
+                                        or ("name" in group and not isinstance(group["name"], str))):
+                                    raise _invalid("Invalid Production audio Take Group.")
+                                takes = _index_takes(group, lambda: None)
+                                if not takes:
+                                    raise _invalid("Production audio Take Group requires a candidate.")
+                                for take in takes.values():
+                                    _closed(take, "Production audio Take candidate", "id kind audioRegionIds", "name laneOrder")
+                                    _identifier(take["id"])
+                                    refs = take["audioRegionIds"]
+                                    if (take["kind"] not in ("take", "variation", "alternative")
+                                            or ("name" in take and not isinstance(take["name"], str))
+                                            or ("laneOrder" in take and not _integer_in(take["laneOrder"], 0, MAX_SAFE_INTEGER))
+                                            or not isinstance(refs, list) or not refs):
+                                        raise _invalid("Invalid Production audio Take candidate.")
+                                    for ref in refs:
+                                        _identifier(ref)
+                            def reject_interval(code, pointer):
+                                raise SdkError("SDK.INVALID_STRUCTURE", f"Production audio Take interval: {code}.", pointer=pointer)
+                            _audit_take_intervals(production, True, lambda: None, reject_interval)
+                    if reasons:
+                        reviews.append(OstfpVelocityEditReview(path, role, tuple(reasons)))
+                        continue
                     lanes = _records(production.get("automation", []))
                     if any(_record(lane.get("target")).get("kind") not in ("channel", "send") for lane in lanes):
                         reasons.append("production-automation-target")
