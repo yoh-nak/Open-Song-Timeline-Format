@@ -4,21 +4,23 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
+const [directory, validatorModule, python, npmDirectory, pythonSite] = process.argv.slice(2);
+if (!directory || !validatorModule || process.argv.length > 7 || (pythonSite && !python)) {
+  throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY [PYTHON_SITE]]]");
+}
+const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, name)).href
+  : new URL(`../sdk/typescript/${name}`, import.meta.url).href;
+const pythonSdkPath = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
+const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
   authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit, initializeDraftAdoption, readDraftAdoption,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftHistorySnapshot, restoreDraftMigrationSource,
-  projectDraftSessionLifecycleToBaseline, verifyDraftDspFallbackReplacement } from "../sdk/typescript/dist/index.js";
-import { readZip, writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
-import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
-import { compareDraftDecimalIntervals } from "../sdk/typescript/dist/generation_exchange.js";
-
-const [directory, validatorModule, python] = process.argv.slice(2);
-if (!directory || !validatorModule) {
-  throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON]");
-}
+  projectDraftSessionLifecycleToBaseline, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
+const { readZip, writeStoredOstfp } = await import(npmEntry("dist/zip.js"));
+const { scopedDecimalRatio } = await import(npmEntry("dist/json.js"));
+const { compareDraftDecimalIntervals } = await import(npmEntry("dist/generation_exchange.js"));
 
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(validatorModule)).href);
 const validator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
@@ -118,7 +120,7 @@ try {
   if (error.diagnostic?.code !== "SDK.NUMBER_RANGE" || !error.message.includes("2048")) throw error;
 }
 if (python) {
-  const result = spawnSync(python, ["-c", `
+  const result = spawnSync(python, ["-I", "-c", `
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
@@ -157,7 +159,7 @@ for start, length, offer, expected, *options in visit_cases:
         actual = error.diagnostic.code
     if actual != expected:
         raise RuntimeError(f"Unexpected Python Visit comparison: {actual}, expected {expected}")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], {
+`, pythonSdkPath], {
     input: JSON.stringify([[...decimalCases.map(([path, expected]) => [decimalInput.toString(), path, expected]),
       [boundedDecimalInput.toString(), ["bpm"], "SDK.NUMBER_RANGE"]], extremeTempo, extremeLimit, comparisonCases,
     visitDecimalScore, visitDecimalCases]), encoding: "utf8",
@@ -307,7 +309,7 @@ for (const historyLimits of [
   }
 }
 if (python) {
-  const result = spawnSync(python, ["-c", `
+  const result = spawnSync(python, ["-I", "-c", `
 import json
 import sys
 from dataclasses import replace
@@ -333,7 +335,7 @@ for history_limits in (replace(limits, max_archive_bytes=len(original) - 1),
             raise
     else:
         raise RuntimeError("Opened migration history above its independent bounds")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), fileURLToPath(historyFixture), editedTitle],
+`, pythonSdkPath, fileURLToPath(historyFixture), editedTitle],
     { input: editedHistoryFixture, encoding: "utf8" });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python history restore/projection check failed: ${result.stderr}`);
@@ -348,7 +350,7 @@ const historyCases = [
   ["standalone Core is ineligible for project restoration", score, "6.0.0-draft.1", "SDK.UNRESOLVED_RESOURCE", "SDK.UNSUPPORTED_FORMAT", "core"],
 ];
 if (python) {
-  const compressed = spawnSync(python, ["-c", `
+  const compressed = spawnSync(python, ["-I", "-c", `
 import io, sys
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 
@@ -417,7 +419,7 @@ for (const [label, replacement, declaredVersion, expected, snapshotCode, kind = 
     }
   }
   if (python) {
-    const result = spawnSync(python, ["-c", `
+    const result = spawnSync(python, ["-I", "-c", `
 import json, sys
 from dataclasses import replace
 sys.path.insert(0, sys.argv[1])
@@ -459,7 +461,7 @@ if bounds_json:
                 raise
         else:
             raise RuntimeError(f"Python restored a snapshot above {key}")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), sourceHistory.id, sourceHistory.path, expected, expectedSnapshotCode,
+`, pythonSdkPath, sourceHistory.id, sourceHistory.path, expected, expectedSnapshotCode,
       snapshotBounds ? JSON.stringify(snapshotBounds) : ""],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
@@ -575,7 +577,7 @@ const sharedCandidate = await authorDraftGenerationCandidate(sharedBase, limits,
   wrap(sharedCandidateScore).copyBytes(), { contextId: "shared-expression-candidate", outcomeId: "shared-expression-outcome",
     maxDocumentBytes: 4096, archiveExpressionReports: [legacyExpressionEntry.path] });
 const sharedOutput = { project: sharedCandidate.candidate.copyBytes(), context: sharedCandidate.context.copyBytes() };
-const { SqliteEfficientCheckpointStorage } = await import("../sdk/typescript/storage/sqlite.mjs");
+const { SqliteEfficientCheckpointStorage } = await import(npmEntry("storage/sqlite.mjs"));
 const sharedStorage = new SqliteEfficientCheckpointStorage(":memory:", 2000000);
 try {
   await initializeDraftAdoption(sharedStorage, "shared-expression", sharedBase.project, limits, 2000000);
@@ -597,7 +599,7 @@ try {
   sharedStorage.close();
 }
 if (python) {
-  const result = spawnSync(python, ["-c", `
+  const result = spawnSync(python, ["-I", "-c", `
 import json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import (DraftGenerationArtifacts, OstfpLimits, SqliteEfficientCheckpointStorage,
@@ -650,7 +652,7 @@ try:
     assert restore_draft_migration_source(stored.project.copy_bytes(), limits, limits).output.copy_bytes() == source
 finally:
     storage.close()
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), JSON.stringify(sharedBindings),
+`, pythonSdkPath, JSON.stringify(sharedBindings),
     Buffer.from(assetBytes.copyBytes()).toString("hex")], { input: sharedLegacyArchive.copyBytes(), encoding: "utf8" });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python shared Core–Expression migration failed: ${result.stderr}`);
@@ -733,7 +735,7 @@ try {
 if (python) {
   const encodeArtifact = artifact => ({ project: Buffer.from(artifact.project).toString("base64"),
     context: Buffer.from(artifact.context).toString("base64") });
-  const result = spawnSync(python, ["-c", `
+  const result = spawnSync(python, ["-I", "-c", `
 from base64 import b64decode
 import json, sys
 sys.path.insert(0, sys.argv[1])
@@ -771,7 +773,7 @@ try:
         ("original", "bound"), ("new-output", "bound")]
 finally:
     storage.close()
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { encoding: "utf8", input: JSON.stringify({
+`, pythonSdkPath], { encoding: "utf8", input: JSON.stringify({
     base: encodeArtifact(renderBase), output: encodeArtifact(renderOutput), retargeted: encodeArtifact(retargetedRender),
     request: Buffer.from(renderRequest).toString("base64"), outcome: Buffer.from(renderOutcome).toString("base64"),
     badOutcome: Buffer.from(badOutcome).toString("base64"), renderIds,
@@ -892,7 +894,7 @@ for (const [mode, code] of [["stale-production", "SDK.INVALID_MANIFEST"], ["regi
   }
 }
 if (python) {
-  const result = spawnSync(python, ["-c", `
+  const result = spawnSync(python, ["-I", "-c", `
 from base64 import b64decode
 from concurrent.futures import ThreadPoolExecutor
 import json, sys
@@ -955,7 +957,7 @@ for invalid, code in data["negative"]:
         assert error.diagnostic.code == code
     else:
         raise AssertionError(f"Accepted incomplete fallback: {code}")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { encoding: "utf8", input: JSON.stringify({
+`, pythonSdkPath], { encoding: "utf8", input: JSON.stringify({
     base: Buffer.from(fallbackBase.copyBytes()).toString("base64"), unrelated: Buffer.from(unrelatedFallback.copyBytes()).toString("base64"),
     different: Buffer.from(differentFallback.copyBytes()).toString("base64"),
     replacement: Buffer.from(fallbackReplacement.copyBytes()).toString("base64"), source: fallbackSource.toString("base64"),
@@ -1064,7 +1066,7 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
     if (!expectedCode || error.diagnostic?.code !== expectedCode) throw error;
   }
   if (python) {
-    const result = spawnSync(python, ["-c", `
+    const result = spawnSync(python, ["-I", "-c", `
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
@@ -1083,7 +1085,7 @@ else:
         resolved = inspection.resolve_resource(owner_path, owner_kind, resource_id)
         if resolved.copy_bytes().hex() != expected_resource:
             raise RuntimeError("Incorrect binding bytes")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), expectedCode, expectedPath, JSON.stringify(resourceIds),
+`, pythonSdkPath, expectedCode, expectedPath, JSON.stringify(resourceIds),
     expectedResourceHex, ownerPath, ownerKind],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
@@ -1130,7 +1132,7 @@ for (const [label, family, required, payload, expectedBlocker] of [
     }
   }
   if (python) {
-    const result = spawnSync(python, ["-c", `
+    const result = spawnSync(python, ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft, plan_native_ostfp_migration, project_draft_ostfp_to_baseline
@@ -1149,7 +1151,7 @@ if not blocker:
     for result in (migrated, projected):
         if result.inspection.read_member(path).copy_bytes().hex() != expected:
             raise RuntimeError("Python changed an optional supplement during migration or projection")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), supplementPath, expectedBlocker,
+`, pythonSdkPath, supplementPath, expectedBlocker,
     Buffer.from(payload.copyBytes()).toString("hex")], { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python supplement check failed (${label}): ${result.stderr}`);
@@ -1311,7 +1313,7 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
     }
   }
   if (python) {
-    const result = spawnSync(python, ["-c", `
+    const result = spawnSync(python, ["-I", "-c", `
 import base64
 import json
 import sys
@@ -1346,7 +1348,7 @@ if len(sys.argv) > 5:
     if compare_draft_visit_duration_limit(score, base64.b64decode(selected_offer), 100000,
             performance_plan_id="plan", visit_id=visit_id, start_tick=int(start), duration_ticks=int(ticks)) != decimal_status:
         raise RuntimeError("Python public draft duration differs from the decimal oracle")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), Buffer.from(message).toString("base64"), expected,
+`, pythonSdkPath, Buffer.from(message).toString("base64"), expected,
     JSON.stringify(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : []),
     ...(decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq), String(root.timeline.tempoChanges[0].bpm),
       String(startTick), visitId, Buffer.from(wrap(reply.payload.capabilities[0].offers[0]).copyBytes()).toString("base64")] : [])],
@@ -1363,7 +1365,7 @@ if (!Buffer.from(migratedSessionScore.output.copyBytes()).equals(scoreWithNext.c
   throw new Error("TypeScript changed the out-of-order Visit array during Core migration or projection");
 }
 if (python) {
-  const result = spawnSync(python, ["-c", `
+  const result = spawnSync(python, ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import migrate_core_to_native_draft, project_draft_core_to_baseline
@@ -1373,7 +1375,7 @@ projected = project_draft_core_to_baseline(draft, 2000000).output.copy_bytes()
 if projected != source:
     raise RuntimeError("Python did not restore exact Core bytes")
 sys.stdout.buffer.write(draft)
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { input: baselineSessionScore });
+`, pythonSdkPath], { input: baselineSessionScore });
   if (result.error) throw result.error;
   if (result.status !== 0 || !result.stdout.equals(scoreWithNext.copyBytes())) {
     throw new Error(`Python changed the out-of-order Visit array: ${result.stderr}`);

@@ -146,12 +146,14 @@ PCM監査の一括照合では `ostf-validate --pcm-audit [--scope SCOPE] AUDIT.
 リポジトリのルートで固定5.4.0資料を展開し、Node/npm、TypeScript 5.9.3、Python 3.11以上、setuptools 77.0.3 を準備する。前回の環境は Node 24.19.0 と Python 3.13.9。npmの依存準備とPythonビルド依存の準備を先に済ませ、次のコマンドで実行する。
 
 ```text
-node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP]
+node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTORY AJV_2020_MODULE_PATH]]
 ```
 
 `TSC_JS` は固定コンパイラの `typescript/bin/tsc`、`PYTHON` は準備した環境のPython実行ファイル。通常はPython環境のpipを使い、埋め込み環境では用意した `pip.pyz` を第3引数に指定できる。
 
 検査はネットワークなしでTypeScriptをビルドしてnpmアーカイブを作り、Python wheelもビルドする。両方を `artifacts/sdk-distribution-*` 内の新規ディレクトリへインストールして同じCLI検査を実行し、成功時に処理系の版と両配布物のSHA-256・長さを `verification.json` へ記録する。配布物と検証用ディレクトリはGitの管理外に置く。
+
+生成済みの試作スキーマの場所とAjv 2020のモジュールを末尾の2引数として追加すると、配布版を使った試作検査も行う。通常のpipを使う場合は、第3引数に空文字を指定する。インストール先を明示し、Pythonは隔離モードで実行する。この検査では両SDKのPortable DSPフォールバック置換、並行再送、改訂競合も実行し、実行結果を `installedDraftSchemaAndSdkChecks` に記録する。
 
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。
 

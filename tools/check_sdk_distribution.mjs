@@ -5,9 +5,9 @@ import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promis
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const [compilerArgument, pythonArgument, pipZipapp] = process.argv.slice(2);
-if (!compilerArgument || !pythonArgument || process.argv.length > 5) {
-  console.error("Usage: node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP]");
+const [compilerArgument, pythonArgument, pipZipapp, schemas, ajv] = process.argv.slice(2);
+if (!compilerArgument || !pythonArgument || process.argv.length > 7 || Boolean(schemas) !== Boolean(ajv)) {
+  console.error("Usage: node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTORY AJV_2020_MODULE_PATH]]");
   process.exit(2);
 }
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -61,6 +61,10 @@ pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
 const result = run(process.execPath, [join(root, "tools", "check_installed_sdk_clis.mjs"), installed, python, pythonTarget]);
 console.log(result);
+if (schemas) {
+  console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), resolve(schemas),
+    resolve(ajv), python, installed, pythonTarget]));
+}
 
 async function identify(path) {
   const contents = await readFile(path);
@@ -69,6 +73,7 @@ async function identify(path) {
 const verification = {
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+  installedDraftSchemaAndSdkChecks: schemas ? "passed" : "not-run",
 };
 await writeFile(join(work, "verification.json"), JSON.stringify(verification, null, 2) + "\n");
 console.log(work);
