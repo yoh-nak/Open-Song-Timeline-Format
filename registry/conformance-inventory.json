@@ -36,9 +36,12 @@
       ],
       "witnessPaths": [
         "sdk/typescript/tests/bytes.test.mjs",
-        "sdk/python/tests/test_bytes.py"
+        "sdk/python/tests/test_bytes.py",
+        "sdk/typescript/tests/tool-negotiation.test.mjs",
+        "sdk/python/tests/test_tool_negotiation.py"
       ],
-      "nextWitness": "Check a shared asset bound by multiple resource scopes after changing one owner",
+      "verifiedWitness": "Core and Production share one asset through document-scoped memo bindings after Scale edit, draft migration, projection and exact source restore",
+      "nextWitness": "Verify retained shared-resource ownership across an edit that reissues an active Expression or DSP companion",
       "normativeSections": [
         "docs/PACKAGE_AND_MIGRATION.md §1 File forms and exact family combinations",
         "docs/PACKAGE_AND_MIGRATION.md §2 Native companion descriptors",

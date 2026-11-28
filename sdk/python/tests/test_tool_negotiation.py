@@ -486,6 +486,42 @@ class ToolNegotiationTest(unittest.TestCase):
         binding = {"documentPath": "production.json", "resourceKind": "productionAsset", "resourceId": "memo", "assetId": "asset"}
         routed_manifest = {**manifest, "bindings": [binding], "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
             "family": "OSTF-Production-Session", "version": "0.7.0", "sha256": production.identify().sha256}]}
+        shared_root = json.loads(score.copy_bytes())
+        shared_root["resources"] = [{"id": "memo", "kind": "other", "uri": "asset.bin", "sha256": manifest["assets"][0]["sha256"]}]
+        shared_score = ByteSequence.capture(json.dumps(shared_root).encode(), 100000)
+        shared_score_hash = shared_score.identify().sha256
+        shared_production_text = production_text.replace(manifest["score"]["sha256"], shared_score_hash)
+        shared_production = ByteSequence.capture(shared_production_text.encode(), 100000)
+        shared_manifest = {**routed_manifest, "score": {**manifest["score"], "sha256": shared_score_hash},
+                           "bindings": [{"documentPath": "score.ostf", "resourceKind": "coreResource",
+                                         "resourceId": "memo", "assetId": "asset"}, binding],
+                           "documents": [{**routed_manifest["documents"][0], "sha256": shared_production.identify().sha256}]}
+        shared_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(shared_manifest).encode(), 100000), shared_score,
+            [("production.json", shared_production), ("asset.bin", asset)], limits)
+        saved_shared = write_ostfp_scale_additions(shared_archive.copy_bytes(), shared_archive.identify(), limits, 480, 960, proposal)
+        reopened_shared = inspect_ostfp(saved_shared.copy_bytes(), limits)
+        self.assertEqual(reopened_shared.resolve_resource("score.ostf", "coreResource", "memo").copy_bytes(), asset.copy_bytes())
+        self.assertEqual(reopened_shared.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(), asset.copy_bytes())
+        with self.assertRaisesRegex(SdkError, "No explicit package binding"):
+            reopened_shared.resolve_resource("score.ostf", "productionAsset", "memo")
+        saved_manifest = json.loads(reopened_shared.read_member("manifest.json").copy_bytes())
+        self.assertEqual(saved_manifest["assets"], shared_manifest["assets"])
+        self.assertEqual(saved_manifest["bindings"], shared_manifest["bindings"])
+        saved_production = reopened_shared.read_member("production.json")
+        self.assertEqual(saved_production.copy_bytes().decode(),
+                         shared_production_text.replace(shared_score_hash, saved_manifest["score"]["sha256"]))
+        self.assertEqual(saved_manifest["documents"][0]["sha256"], saved_production.identify().sha256)
+        self.assertEqual(json.loads(reopened_shared.score.original.copy_bytes()),
+                         {**shared_root, "harmony": {**shared_root["harmony"], "scales": [scale]}})
+        from ostf_sdk import migrate_ostfp_to_native_draft, project_draft_ostfp_to_baseline, restore_draft_migration_source
+        migrated_shared = migrate_ostfp_to_native_draft(saved_shared.copy_bytes(), limits)
+        projected_shared = project_draft_ostfp_to_baseline(migrated_shared.output.copy_bytes(), limits)
+        restored_shared = restore_draft_migration_source(migrated_shared.output.copy_bytes(), limits, limits)
+        self.assertEqual(restored_shared.output.copy_bytes(), saved_shared.copy_bytes())
+        for project in (migrated_shared.inspection, projected_shared.inspection):
+            self.assertEqual(project.resolve_resource("score.ostf", "coreResource", "memo").copy_bytes(), asset.copy_bytes())
+            self.assertEqual(project.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(), asset.copy_bytes())
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)

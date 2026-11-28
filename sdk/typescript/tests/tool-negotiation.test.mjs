@@ -486,6 +486,41 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     ...manifest, bindings: [productionBinding], documents: [{ id: "production", path: "production.json", role: "productionSession",
       family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
   })), score, [["production.json", production], ["asset.bin", asset]], limits);
+  const sharedRoot = JSON.parse(Buffer.from(score.copyBytes()).toString());
+  sharedRoot.resources = [{ id: "memo", kind: "other", uri: "asset.bin", sha256: manifest.assets[0].sha256 }];
+  const sharedScore = wrap(JSON.stringify(sharedRoot));
+  const sharedScoreHash = (await sharedScore.identify()).sha256;
+  const sharedProductionText = productionText.replace(manifest.score.sha256, sharedScoreHash);
+  const sharedProduction = wrap(sharedProductionText);
+  const sharedManifest = { ...manifest, score: { ...manifest.score, sha256: sharedScoreHash },
+    bindings: [{ documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "memo", assetId: "asset" }, productionBinding],
+    documents: [{ id: "production", path: "production.json", role: "productionSession",
+      family: "OSTF-Production-Session", version: "0.7.0", sha256: (await sharedProduction.identify()).sha256 }] };
+  const sharedArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(sharedManifest)),
+    sharedScore, [["production.json", sharedProduction], ["asset.bin", asset]], limits);
+  const savedShared = await writeOstfpScaleAdditions(sharedArchive.copyBytes(), await sharedArchive.identify(), limits, 480, 960, proposal);
+  const reopenedShared = await inspectOstfp(savedShared.copyBytes(), limits);
+  assert.deepEqual(reopenedShared.resolveResource("score.ostf", "coreResource", "memo").copyBytes(), asset.copyBytes());
+  assert.deepEqual(reopenedShared.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
+  assert.throws(() => reopenedShared.resolveResource("score.ostf", "productionAsset", "memo"), /No explicit package binding/u);
+  const savedManifest = JSON.parse(Buffer.from(reopenedShared.readMember("manifest.json").copyBytes()));
+  assert.deepEqual(savedManifest.assets, sharedManifest.assets);
+  assert.deepEqual(savedManifest.bindings, sharedManifest.bindings);
+  const savedProduction = reopenedShared.readMember("production.json");
+  assert.equal(Buffer.from(savedProduction.copyBytes()).toString(),
+    sharedProductionText.replace(sharedScoreHash, savedManifest.score.sha256));
+  assert.equal(savedManifest.documents[0].sha256, (await savedProduction.identify()).sha256);
+  const sharedResult = JSON.parse(Buffer.from(reopenedShared.score.original.copyBytes()));
+  assert.deepEqual(sharedResult, { ...sharedRoot, harmony: { ...sharedRoot.harmony, scales: [scale] } });
+  const { migrateOstfpToNativeDraft, projectDraftOstfpToBaseline, restoreDraftMigrationSource } = await import("../dist/index.js");
+  const migratedShared = await migrateOstfpToNativeDraft(savedShared.copyBytes(), limits);
+  const projectedShared = await projectDraftOstfpToBaseline(migratedShared.output.copyBytes(), limits);
+  const restoredShared = await restoreDraftMigrationSource(migratedShared.output.copyBytes(), limits, limits);
+  assert.deepEqual(restoredShared.output.copyBytes(), savedShared.copyBytes());
+  for (const project of [migratedShared.inspection, projectedShared.inspection]) {
+    assert.deepEqual(project.resolveResource("score.ostf", "coreResource", "memo").copyBytes(), asset.copyBytes());
+    assert.deepEqual(project.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
+  }
   const routedSplit = await writeOstfpNoteSplits(withRouting.copyBytes(), await withRouting.identify(), limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
   const reopenedSplit = await inspectOstfp(routedSplit.copyBytes(), limits);
