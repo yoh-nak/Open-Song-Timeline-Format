@@ -19,7 +19,7 @@ const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspe
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
-  inspectNativeOstfpCandidate, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
+  inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
@@ -645,6 +645,15 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
     assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
     assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);
+    const candidateInventory = run("ostf-validate", "--candidate-inventory", candidatePath);
+    assert.equal(candidateInventory.status, 0, candidateInventory.error?.message ?? candidateInventory.stderr);
+    assert.deepEqual(JSON.parse(candidateInventory.stdout),
+      { ...candidateReport, inventory: await inspectOstfpHostInventory(candidate.inspection) });
+    const baselineInventory = run("ostf-validate", "--candidate-inventory", source);
+    assert.equal(baselineInventory.status, 1);
+    const rejectedInventory = JSON.parse(baselineInventory.stdout);
+    assert.equal(rejectedInventory.error.code, "SDK.UNSUPPORTED_FORMAT");
+    assert.equal(rejectedInventory.inventory, undefined);
     const validatedCandidateCore = run("ostf-validate", "--candidate-core", candidateCorePath);
     assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
     assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import (MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp,
+from . import (MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
                validate_core_resource_structure, validate_core_song_references, validate_core_take_groups,
                validate_ostfp, verify_packaged_pcm_audit)
 from ._json import parse_json
@@ -15,6 +15,7 @@ from ._validation import validate_core_interchange, validate_core_special_track_
 from ._cli_input import _LIMITS, _read_bounded
 _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
           "       ostf-validate --candidate FILE.ostfp\n"
+          "       ostf-validate --candidate-inventory FILE.ostfp\n"
           "       ostf-validate --candidate-core FILE.ostf\n"
           "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
           "       SCOPE: direct or a comma-separated selection of dependencies,process,environment")
@@ -107,9 +108,10 @@ def main(argv: list[str] | None = None) -> int:
     if args and args[0] == "--pcm-audit":
         return _validate_pcm_audit(args[1:])
     core = len(args) == 2 and args[0] == "--core"
-    candidate = len(args) == 2 and args[0] == "--candidate"
+    candidate_inventory = len(args) == 2 and args[0] == "--candidate-inventory"
+    candidate = candidate_inventory or (len(args) == 2 and args[0] == "--candidate")
     candidate_core = len(args) == 2 and args[0] == "--candidate-core"
-    if not core and not candidate and not candidate_core and (len(args) != 1 or args[0] in ("--core", "--candidate", "--candidate-core")):
+    if not core and not candidate and not candidate_core and (len(args) != 1 or args[0] in ("--core", "--candidate", "--candidate-core", "--candidate-inventory")):
         print(_USAGE, file=sys.stderr)
         return 2
     try:
@@ -133,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
                         "score": {"path": project.score_path, "version": project.score.version,
                                   **project.score.original.identify().as_dict()},
                     }
+                    if candidate_inventory:
+                        availability["inventory"] = inspect_ostfp_host_inventory(project)
                 error = None
             except SdkError as exc:
                 error = asdict(exc.diagnostic)

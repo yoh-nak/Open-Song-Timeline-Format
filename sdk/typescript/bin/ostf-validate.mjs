@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+import { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 
 const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
   + "       ostf-validate --candidate FILE.ostfp\n"
+  + "       ostf-validate --candidate-inventory FILE.ostfp\n"
   + "       ostf-validate --candidate-core FILE.ostf\n"
   + "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
   + "       SCOPE: direct or a comma-separated selection of dependencies,process,environment";
@@ -100,9 +101,10 @@ export async function main(args) {
   }
   if (args[0] === "--pcm-audit") return validatePcmAudit(args.slice(1));
   const core = args.length === 2 && args[0] === "--core";
-  const candidate = args.length === 2 && args[0] === "--candidate";
+  const candidateInventory = args.length === 2 && args[0] === "--candidate-inventory";
+  const candidate = candidateInventory || (args.length === 2 && args[0] === "--candidate");
   const candidateCore = args.length === 2 && args[0] === "--candidate-core";
-  if (!core && !candidate && !candidateCore && (args.length !== 1 || ["--core", "--candidate", "--candidate-core"].includes(args[0]))) {
+  if (!core && !candidate && !candidateCore && (args.length !== 1 || ["--core", "--candidate", "--candidate-core", "--candidate-inventory"].includes(args[0]))) {
     console.error(usage);
     return 2;
   }
@@ -128,7 +130,8 @@ export async function main(args) {
       const project = await inspectNativeOstfpCandidate(source, limits);
       const candidatePackage = { packageVersion: "2.0.0", archive: await project.original.identify(),
         score: { path: project.scorePath, version: project.score.version, ...await project.score.original.identify() } };
-      console.log(JSON.stringify({ ...report, error: null, candidatePackage }));
+      const inventory = candidateInventory ? await inspectOstfpHostInventory(project) : undefined;
+      console.log(JSON.stringify({ ...report, error: null, candidatePackage, inventory }));
       return 0;
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;

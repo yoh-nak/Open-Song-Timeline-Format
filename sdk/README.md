@@ -167,6 +167,8 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。
 
+候補OSTFPのホスト向け一覧は `ostf-validate --candidate-inventory FILE.ostfp` で取得できる。通常の候補検査に加え、成功時だけ `inventory` に素材・文書・履歴などの一覧を返す。
+
 ### OSTFP保持原本の出力
 
 ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT は、検証した原本を新しいファイルに書く。成功時は原本のSHA-256とバイト長をJSONで報告する。入力と展開の制限はValidatorと共通。出力先の親ディレクトリはハードリンクをサポートする必要がある。既存の出力先への書き込みはエラーになる。ソースからは Node 24のチェックコマンドで --validator の代わりに --converter extract-original FILE.ostfp SOURCE_ID OUTPUT を指定する。
