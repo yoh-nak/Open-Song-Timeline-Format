@@ -10,12 +10,18 @@ class MockComponent final : public draft::IToolDiscovery {
 public:
     bool exposesDiscovery = true;
     bool changesSize = false;
+    bool nullOnSuccess = false;
+    tresult queryFailure = kResultOk;
+    tresult sizeFailure = kResultOk;
+    tresult copyFailure = kResultOk;
     uint32 references = 1;
     uint32 reportedSize = 2;
 
     tresult PLUGIN_API queryInterface(const TUID iid, void** object) override {
         *object = nullptr;
+        if (queryFailure != kResultOk) return queryFailure;
         if (!exposesDiscovery || std::memcmp(iid, draft::discovery_iid, sizeof(TUID)) != 0) return kNoInterface;
+        if (nullOnSuccess) return kResultOk;
         *object = static_cast<draft::IToolDiscovery*>(this);
         addRef();
         return kResultOk;
@@ -27,7 +33,8 @@ public:
     tresult PLUGIN_API getToolDescription(char* buffer, uint32 capacity, uint32* size) override {
         if (!size) return kInvalidArgument;
         *size = reportedSize;
-        if (!buffer) return capacity == 0 ? kResultOk : kInvalidArgument;
+        if (!buffer) return capacity == 0 ? sizeFailure : kInvalidArgument;
+        if (copyFailure != kResultOk) return copyFailure;
         if (capacity < reportedSize) return kResultFalse;
         if (reportedSize != 2) return kInternalError;
         std::memcpy(buffer, "{}", 2);
@@ -64,4 +71,25 @@ int main() {
     component.exposesDiscovery = false;
     assert(draft::readToolDescription(component, output) == kNoInterface);
     assert(output == "original" && component.references == 1);
+
+    component = MockComponent{};
+    draft::DiscoveryStage stage{};
+    component.queryFailure = kResultFalse;
+    assert(draft::readToolDescription(component, output, &stage) == kResultFalse);
+    assert(stage == draft::DiscoveryStage::queryInterface && output == "original" && component.references == 1);
+
+    component.queryFailure = kResultOk;
+    component.nullOnSuccess = true;
+    assert(draft::readToolDescription(component, output, &stage) == kInternalError);
+    assert(stage == draft::DiscoveryStage::queryInterface && output == "original" && component.references == 1);
+
+    component.nullOnSuccess = false;
+    component.sizeFailure = kNoInterface;
+    assert(draft::readToolDescription(component, output, &stage) == kNoInterface);
+    assert(stage == draft::DiscoveryStage::descriptionSize && output == "original" && component.references == 1);
+
+    component.sizeFailure = kResultOk;
+    component.copyFailure = kNoInterface;
+    assert(draft::readToolDescription(component, output, &stage) == kNoInterface);
+    assert(stage == draft::DiscoveryStage::descriptionCopy && output == "original" && component.references == 1);
 }

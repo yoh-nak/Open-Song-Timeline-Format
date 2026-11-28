@@ -10,7 +10,7 @@ c++ -std=c++17 -I sdk/cpp/include -isystem "$VST3_SDK_ROOT" \
 ./artifacts/ostf-tools-vst3-discovery
 ```
 
-The host validates and negotiates the decoded JSON separately. The native fixture covers reference ownership, successful copy, inconsistent reported length, a size above the bound and a component that lacks the IID. See the [interop draft](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) for the wire contract and outstanding real plug-in checks.
+The host validates and negotiates the decoded JSON separately. The native fixture covers reference ownership, successful copy, inconsistent reported length, a size above the bound and a component that lacks the IID. It also distinguishes a failed query, success with a null interface, a failed size read, and a failed copy. Failure cases preserve the caller’s output and release any acquired reference. See the [interop draft](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) for the wire contract and outstanding real plug-in checks.
 
 For a plug-in adapter, expose `IToolDiscovery` from the audio component's `queryInterface` using `discovery_iid` and the component's reference-ownership convention. Implement `getToolDescription` by returning `writeToolDescription(stableJson, buffer, capacity, size)`. Supply stable UTF-8 JSON for the operations the plug-in actually implements. The helper serves the bytes and enforces the buffer contract. The host negotiates the declared operations separately.
 
