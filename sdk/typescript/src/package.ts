@@ -4894,7 +4894,7 @@ function collectMusicalScoreEditReviews(
     if (role === "productionSession") {
       const production = record(parseJson(inspection.readMember(documentPath).copyBytes()));
       const channels = records(production.channels);
-      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices"].includes(key)) &&
+      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
           (production.devices === undefined || (Array.isArray(production.devices) && !production.devices.length)) &&
           channels.every(channel =>
@@ -4903,13 +4903,28 @@ function collectMusicalScoreEditReviews(
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
         validateDraftCompanionShape(role, production, record(parseJson(inspection.score.original.copyBytes())));
+        const assets = records(production.assets === undefined ? [] : production.assets);
+        if (assets.some(asset => asset.purpose !== "other")) {
+          reasons.push("production-asset-purpose");
+        } else {
+          for (const asset of assets) {
+            closed(asset, "Production attachment", "id purpose uri sha256", "mediaType byteLength");
+            try {
+              inspection.resolveResource(documentPath, "productionAsset", requiredString(asset.id));
+            } catch (error) {
+              if (!(error instanceof SdkError) || error.diagnostic.code !== "SDK.UNRESOLVED_RESOURCE") throw error;
+              reasons.push("production-asset-unbound");
+              break;
+            }
+          }
+        }
         if (inspection.productionRouting?.cycleStatus !== "not-detected") {
           reasons.push("production-routing-invalid");
         } else {
           const lanes = records(production.automation === undefined ? [] : production.automation);
-          if (lanes.some(lane => !["channel", "send"].includes(record(lane.target).kind as string))) {
+          if (!reasons.length && lanes.some(lane => !["channel", "send"].includes(record(lane.target).kind as string))) {
             reasons.push("production-automation-target");
-          } else {
+          } else if (!reasons.length) {
             for (const lane of lanes) {
               closed(lane, "Production mixer automation lane", "id target valueType interpolation points");
               const target = record(lane.target);

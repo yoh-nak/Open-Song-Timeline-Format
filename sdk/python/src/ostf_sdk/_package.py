@@ -5389,7 +5389,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
         if role == "productionSession":
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
-            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices"}
+            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets"}
                     and ("notes" not in production or isinstance(production["notes"], str))
                     and production.get("devices", []) == [] and all(
                     channel.get("kind") in ("track", "bus", "master") and channel.get("deviceIds") == [] and
@@ -5397,9 +5397,22 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                        "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"}
                     for channel in channels)):
                 _validate_draft_companion_shape(role, production, _record(parse_json(inspection.score.original.copy_bytes())))
+                assets = _records(production.get("assets", []))
+                if any(asset.get("purpose") != "other" for asset in assets):
+                    reasons.append("production-asset-purpose")
+                else:
+                    for asset in assets:
+                        _closed(asset, "Production attachment", "id purpose uri sha256", "mediaType byteLength")
+                        try:
+                            inspection.resolve_resource(path, "productionAsset", _string(asset["id"]))
+                        except SdkError as error:
+                            if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                                raise
+                            reasons.append("production-asset-unbound")
+                            break
                 if inspection.production_routing is None or inspection.production_routing.cycle_status != "not-detected":
                     reasons.append("production-routing-invalid")
-                else:
+                elif not reasons:
                     lanes = _records(production.get("automation", []))
                     if any(_record(lane.get("target")).get("kind") not in ("channel", "send") for lane in lanes):
                         reasons.append("production-automation-target")

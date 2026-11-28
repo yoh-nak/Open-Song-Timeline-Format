@@ -444,10 +444,12 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       { ...channel, id: "bus", kind: "bus", outputChannelId: "master" },
       { ...channel, id: "master", kind: "master" }],
     notes: "Mixer settings", devices: [],
+    assets: [{ id: "memo", purpose: "other", uri: "asset.bin", sha256: manifest.assets[0].sha256, byteLength: asset.byteLength }],
     automation: JSON.parse(readFileSync(new URL("../../fixtures/tool-mixer-automation.json", import.meta.url))) }, null, 2);
   const production = wrap(productionText);
+  const productionBinding = { documentPath: "production.json", resourceKind: "productionAsset", resourceId: "memo", assetId: "asset" };
   const withRouting = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify({
-    ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
+    ...manifest, bindings: [productionBinding], documents: [{ id: "production", path: "production.json", role: "productionSession",
       family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
   })), score, [["production.json", production], ["asset.bin", asset]], limits);
   const routedSplit = await writeOstfpNoteSplits(withRouting.copyBytes(), await withRouting.identify(), limits,
@@ -455,7 +457,15 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const reopenedSplit = await inspectOstfp(routedSplit.copyBytes(), limits);
   assert.deepEqual(reopenedSplit.score.original.copyBytes(), directSplit.output.copyBytes());
   assert.deepEqual(reopenedSplit.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  assert.deepEqual(reopenedSplit.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
+  const unboundManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
+  unboundManifest.bindings = [];
+  const unbound = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(unboundManifest)),
+    score, [["production.json", production], ["asset.bin", asset]], limits);
+  assert.deepEqual((await inspectOstfpVelocityEditScope(unbound.copyBytes(), limits)).reviews[0].reasons, ["production-asset-unbound"]);
+  await assert.rejects(writeOstfpNoteSplits(unbound.copyBytes(), await unbound.identify(), limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /companion review/u);
   const automation = reopenedSplit.inspectProductionAutomation(480);
   assert.deepEqual(automation, originalRouting.inspectProductionAutomation(480));
   assert.deepEqual(automation.map(lane => lane.value), [-6, false]);
@@ -470,7 +480,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     else invalidRouting.channels[1].outputChannelId = busOutput;
     const invalidProduction = wrap(JSON.stringify(invalidRouting));
     const invalidArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify({
-      ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
+      ...manifest, bindings: [productionBinding], documents: [{ id: "production", path: "production.json", role: "productionSession",
         family: "OSTF-Production-Session", version: "0.7.0", sha256: (await invalidProduction.identify()).sha256 }],
     })), score, [["production.json", invalidProduction], ["asset.bin", asset]], limits);
     if (busOutput === null) {

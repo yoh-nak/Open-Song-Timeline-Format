@@ -1,0 +1,15 @@
+# OSTFP 1.4のProduction添付資料
+
+デバイスや音声領域を含まないProduction Session 0.7.0に添付資料を収録し、Score編集後も同じ素材を取り出す例です。Productionの `assets` に次の宣言を追加します。以下の `sha256` には `asset.bin` の実際のSHA-256を入れます。
+
+```json
+{"id":"memo","purpose":"other","uri":"asset.bin","sha256":"<asset.binのSHA-256>"}
+```
+
+Manifestの `assets` に同じSHA-256を持つローカルメンバー `asset.bin` を素材ID `asset` で登録し、`bindings` に次の項目を追加します。
+
+```json
+{"documentPath":"production.json","resourceKind":"productionAsset","resourceId":"memo","assetId":"asset"}
+```
+
+Score編集の保存候補を読み直し、TypeScriptでは `resolveResource("production.json", "productionAsset", "memo")`、Pythonでは `resolve_resource("production.json", "productionAsset", "memo")` で元の素材を取得できます。ProductionのScore参照とManifestの文書ハッシュは更新され、添付資料の宣言、束縛、メンバーのバイトは維持されます。

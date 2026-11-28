@@ -439,10 +439,13 @@ class ToolNegotiationTest(unittest.TestCase):
                          {**channel, "id": "bus", "kind": "bus", "outputChannelId": "master"},
                          {**channel, "id": "master", "kind": "master"}],
             "notes": "Mixer settings", "devices": [],
+            "assets": [{"id": "memo", "purpose": "other", "uri": "asset.bin",
+                        "sha256": manifest["assets"][0]["sha256"], "byteLength": asset.byte_length}],
             "automation": json.loads((Path(__file__).resolve().parents[2] / "fixtures/tool-mixer-automation.json").read_text(encoding="utf-8"))},
             indent=2)
         production = ByteSequence.capture(production_text.encode(), 100000)
-        routed_manifest = {**manifest, "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
+        binding = {"documentPath": "production.json", "resourceKind": "productionAsset", "resourceId": "memo", "assetId": "asset"}
+        routed_manifest = {**manifest, "bindings": [binding], "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
             "family": "OSTF-Production-Session", "version": "0.7.0", "sha256": production.identify().sha256}]}
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
@@ -451,7 +454,16 @@ class ToolNegotiationTest(unittest.TestCase):
         reopened_split = inspect_ostfp(routed_split.copy_bytes(), limits)
         self.assertEqual(reopened_split.score.original.copy_bytes(), split_package.score.original.copy_bytes())
         self.assertEqual(reopened_split.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        self.assertEqual(reopened_split.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(),
+                         asset.copy_bytes())
         original_routing = inspect_ostfp(routed.copy_bytes(), limits)
+        unbound = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps({**routed_manifest, "bindings": []}).encode(), 100000), score,
+            [("production.json", production), ("asset.bin", asset)], limits)
+        review = inspect_ostfp_velocity_edit_scope(unbound.copy_bytes(), limits).reviews[0]
+        self.assertEqual(review.reasons, ("production-asset-unbound",))
+        with self.assertRaisesRegex(SdkError, "companion review"):
+            write_ostfp_note_splits(unbound.copy_bytes(), unbound.identify(), limits, *split_args)
         automation = reopened_split.inspect_production_automation(480)
         self.assertEqual(automation, original_routing.inspect_production_automation(480))
         self.assertEqual([lane.value for lane in automation], [-6, False])
