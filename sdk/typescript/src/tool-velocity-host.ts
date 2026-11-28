@@ -64,6 +64,28 @@ export interface DraftVelocityOwnerSpan {
   readonly takeId: string;
 }
 
+export interface DraftVelocityOwnerNotes extends Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId"> {
+  readonly notes: readonly DraftVelocityScopeNote[];
+  readonly selectedNoteIds?: readonly string[];
+}
+
+/** Resolve Note candidates for each adopted ownership interval. */
+export function resolveDraftVelocityOwnerNotes(
+  startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[],
+  owners: readonly DraftVelocityOwnerNotes[], defaultVelocity: number,
+) {
+  const key = ({ trackId, clipId, takeId }: Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId">) =>
+    JSON.stringify([trackId, clipId, takeId]);
+  const byOwner = new Map(owners.map(owner => [key(owner), owner]));
+  if (byOwner.size !== owners.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Duplicate Take note source.");
+  return Object.freeze(resolveDraftVelocityOwnerSpans(startTick, endTick, spans).map(span => {
+    const owner = byOwner.get(key(span));
+    if (!owner) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing notes for adopted Take owner.");
+    const notes = resolveDraftVelocityScope(owner.notes, span.startTick, span.endTick, defaultVelocity, owner.selectedNoteIds);
+    return Object.freeze({ ...span, notes });
+  }));
+}
+
 /** Partition an edit range using the host's adopted Take/Clip ownership. */
 export function resolveDraftVelocityOwnerSpans(
   startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[],

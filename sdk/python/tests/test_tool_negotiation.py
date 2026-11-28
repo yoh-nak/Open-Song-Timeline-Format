@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -22,6 +22,15 @@ class ToolNegotiationTest(unittest.TestCase):
         notes = [{"id": "boundary", "startTick": 480}]
         self.assertEqual([len(resolve_draft_velocity_scope(notes, row["startTick"], row["endTick"], 96)) for row in spans],
                          [0, 1])
+        first_source = {**first, "notes": [{"id": "boundary", "startTick": 300, "velocity": 60}]}
+        second_source = {**second, "notes": notes, "selectedNoteIds": ["boundary"]}
+        resolved = resolve_draft_velocity_owner_notes(240, 720, [second, first], [second_source, first_source], 96)
+        self.assertEqual([(row["clipId"], row["takeId"], row["notes"][0]["before"]) for row in resolved],
+                         [("c1", "a", 60), ("c2", "b", None)])
+        for owners, code in (([first_source], "SDK.UNRESOLVED_RESOURCE"), ([first_source, first_source], "SDK.INVALID_STRUCTURE")):
+            with self.assertRaises(SdkError) as error:
+                resolve_draft_velocity_owner_notes(240, 720, [first, second], owners, 96)
+            self.assertEqual(error.exception.diagnostic.code, code)
         for start, code in ((481, "SDK.UNRESOLVED_RESOURCE"), (479, "SDK.INVALID_STRUCTURE")):
             with self.assertRaises(SdkError) as error:
                 resolve_draft_velocity_owner_spans(240, 720, [first, {**second, "startTick": start}])

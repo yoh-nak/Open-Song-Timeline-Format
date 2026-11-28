@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { parseDraftScaleAdditions, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -95,6 +95,14 @@ test("adopted Take ownership partitions edit ranges without filling gaps", () =>
   assert.deepEqual(spans, [{ ...first, startTick: 240 }, { ...second, endTick: 720 }]);
   const notes = [{ id: "boundary", startTick: 480 }];
   assert.deepEqual(spans.map(span => resolveDraftVelocityScope(notes, span.startTick, span.endTick, 96).length), [0, 1]);
+  const firstSource = { ...first, notes: [{ id: "boundary", startTick: 300, velocity: 60 }] };
+  const secondSource = { ...second, notes, selectedNoteIds: ["boundary"] };
+  const resolved = resolveDraftVelocityOwnerNotes(240, 720, [second, first], [secondSource, firstSource], 96);
+  assert.deepEqual(resolved.map(row => [row.clipId, row.takeId, row.notes[0].before]), [["c1", "a", 60], ["c2", "b", null]]);
+  assert.throws(() => resolveDraftVelocityOwnerNotes(240, 720, [first, second], [firstSource], 96),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+  assert.throws(() => resolveDraftVelocityOwnerNotes(240, 720, [first, second], [firstSource, firstSource], 96),
+    error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
   assert.throws(() => resolveDraftVelocityOwnerSpans(240, 720, [first, { ...second, startTick: 481 }]),
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
   assert.throws(() => resolveDraftVelocityOwnerSpans(240, 720, [first, { ...second, startTick: 479 }]),

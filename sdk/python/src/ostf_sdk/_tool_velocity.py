@@ -90,6 +90,29 @@ def resolve_draft_velocity_owner_spans(
     return tuple(clipped)
 
 
+def resolve_draft_velocity_owner_notes(
+    start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]],
+    owners: Sequence[Mapping[str, object]], default_velocity: int,
+) -> tuple[dict, ...]:
+    """Resolve Note candidates for each adopted ownership interval."""
+    def key(row):
+        return row["trackId"], row["clipId"], row["takeId"]
+
+    by_owner = {key(owner): owner for owner in owners}
+    if len(by_owner) != len(owners):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate Take note source.")
+    results = []
+    for span in resolve_draft_velocity_owner_spans(start_tick, end_tick, spans):
+        owner = by_owner.get(key(span))
+        if owner is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing notes for adopted Take owner.")
+        notes = resolve_draft_velocity_scope(
+            owner["notes"], span["startTick"], span["endTick"], default_velocity, owner.get("selectedNoteIds"),
+        )
+        results.append({**span, "notes": notes})
+    return tuple(results)
+
+
 def resolve_draft_velocity_target_range(
     source: bytes, max_byte_length: int, kind: str, identifier: str, bounds: tuple[int, int] | None = None,
 ) -> dict[str, int] | None:
