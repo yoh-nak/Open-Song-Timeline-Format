@@ -1,6 +1,17 @@
 # SDK coverage plan / SDK対応範囲計画
 
-候補OSTFPの単一Clipベロシティ保存はTypeScript・Pythonのソース試験で確認済み。候補Productionの参照ハッシュ、ツール順序、バイパス、ローカル状態の保持も両SDKの試験で確認済み。複数Clipの一括保存は候補パッケージの素材・履歴保持と競合拒否を両SDKで確認済み。候補Comp出力は対象Noteの再読込と範囲外Noteの拒否を両SDKで確認済み。候補Core・OSTFPのScale Editorはホスト作成コードからの保存往復を確認済み。候補Scale参照ホストは確定・競合拒否・Undoを両SDKのソース試験で確認済み。候補ベロシティの事前検査と保存制約の一致は両SDKの対象試験で確認済み。製品連携の検証は継続中。
+## 候補Score・Production編集の検証範囲
+
+対象版はCore 6.0.0候補、Manifest 2.0.0候補、同梱する場合はProduction 0.8.0候補。TypeScriptとPythonの開発版SDKについて、実行した操作を示す。
+
+| 操作 | 単体OSTF | OSTFP | 実行した検査 |
+|---|---|---|---|
+| ベロシティ変更 | 直接Note、複数Clip、指定Compの出力Note | 同じ対象。事前検査でパッケージレビュー要否とZIP識別子を取得 | 選択時と保存時の値を照合し、範囲外Noteと競合を拒否。対応構成で素材、Production参照、ツール状態を保持 |
+| スケール追加 | ホスト作成コードを読み、指定範囲に追加 | 同じ提案を保存。参照ホストで競合拒否とUndo | 匿名VST3から取得した提案を両配布SDKで確定・再読込。UndoでZIP原本を復元 |
+| ノート分割 | 直接Noteを分割し、追加片を指すHarmony Scale参照を追加 | 対応するProduction、素材および有限Performance Planを保持 | 両配布SDKが互いの出力を再読込しScoreバイトが一致。3つのVisitのComp選択と無音指定を保持し、未解決のDirection差し替えを拒否 |
+| Productionホスト拡張 | Productionはパッケージに同梱 | 読み取り、登録、既存データの置換、削除、レビュー済みデータの移行 | 元ZIPと移行先ZIPの識別子を照合し、Scoreを保持。Production参照を持つ依存文書のある構成では更新を拒否 |
+
+最新のスキーマ付き配布証拠は `artifacts/sdk-distribution-THIOzk/verification.json`。匿名VST3のScale提案は `sdk-distribution-P8Oao1`、有限Visitの追加ケースは `THIOzk` の隔離npmとwheelを使った対象試験に記録した。Studio製Scale Editorでの公開IIDによる発見と、第三者DAWとStudioの製品間往復は引き続き適合確認が必要。各操作の対応外の依存は [APIリファレンス](../sdk/API_REFERENCE.md) を参照。
 
 **Planning document · Starter 0.1.0 · 2026-11-26**
 

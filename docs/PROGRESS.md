@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補編集の操作別適合範囲を照合
+
+候補CoreとOSTFPの編集を操作別に照合し、対象版・対応範囲と根拠をSDK対応表へ集約した。隔離npm、wheel、公開予定15スキーマ、候補適合ログの識別子を再照合した。匿名VST3の検証、有限Visitの追加検証とStudio実製品の残条件を記録した。次は公開予定の候補Core・Manifest・Productionの版結合と診断の表明を整理する。
+
 ## 2026-11-29 — 候補Note Splitterの有限Performance Plan保持
 
 固定5.4のPerformance Plan付き音声プロジェクトを候補OSTFPへ移行し、分割前後の計画、Track Direction、3つのVisitのComp選択、既存レンダーの素材バイトを比較した。無音の明示指定、保存済み選択、Visit固有の選択は保持され、存在しないDirectionを差し替える候補Scoreは拒否された。ソースと隔離インストール済みの両環境でTypeScript 13件、Python 11件が通過。次は候補Score編集の適合範囲とリリース対象一覧を照合する。
