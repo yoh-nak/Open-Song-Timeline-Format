@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Velocity Shaper製品提案の候補OSTFP保存
+
+公開IIDで発見した既存のStudio Velocity Shaperからの実提案を、隔離npmの候補OSTFP Writerで確定した。再読込で選択したノートの変更、非対象ノート、保存済みVST3状態バイトを照合し、古いアーカイブ識別子を使った再編集を拒否した。最小ホストの検証であり、第三者DAWやStudio本体の実行検証は残る。
+
 ## 2026-11-29 — 証拠再発行のSDK保存例
 
 配布npm・wheel（sdk-distribution-Y57Hdd）で、同じ候補OSTFPからガイド記載の両コード例を実行した。出力を候補Validatorで再読込し、両方で診断なし、ScoreのSHA-256一致を確認した。サンプルをSDK利用手順から案内した。次は公開IIDを備えたScale Editorビルドで製品受入を進める。

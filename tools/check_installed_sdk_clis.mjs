@@ -674,7 +674,18 @@ for candidate, archive_path, expected_path in ((False, *paths[:2]), (True, *path
       .clips.find(clip => clip.id === velocity.target.clipId).notes;
     assert.deepEqual(notes(readScore), notes(sourceScore).map(note => note.id === "n1" ? { ...note, velocity: 70 } : note));
     assert.deepEqual(productResult.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
-    console.log("Studio Velocity Shaper product proposal applied and reopened in OSTFP");
+    const productDraft = await migrateOstfpToNativeDraft(productBundle.copyBytes(), limits);
+    const productCandidate = await migrateDraftOstfpToCandidate(productDraft.output.copyBytes(), limits);
+    const candidateSaved = await writeOstfpNoteVelocities(
+      productCandidate.output.copyBytes(), productCandidate.outputIdentity, limits,
+      velocity.target, velocity.selection, productChanges, { candidate: true });
+    const candidateProductResult = await inspectNativeOstfpCandidate(candidateSaved.copyBytes(), limits);
+    assert.deepEqual(notes(parse(candidateProductResult.score.original)), notes(readScore));
+    assert.deepEqual(candidateProductResult.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
+    await assert.rejects(writeOstfpNoteVelocities(candidateSaved.copyBytes(), productCandidate.outputIdentity, limits,
+      velocity.target, velocity.selection, productChanges, { candidate: true }),
+    error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+    console.log("Studio Velocity Shaper product proposal applied and reopened in baseline and candidate OSTFP");
   }
   const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
     velocity.target, velocity.selection, changes);
