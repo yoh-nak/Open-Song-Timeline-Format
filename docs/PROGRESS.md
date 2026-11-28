@@ -2,7 +2,7 @@
 
 ## 2026-11-29 — 候補単体ScoreのInterchange検査
 
-TypeScriptとPythonの候補単体Readerを既存のInterchange検査に接続した。固定5.4のInterchange 1.0で規定する添付リソースへの参照、SHA-256と親Sourceの整合性を読み込み時に照合する。単体ファイルから外部素材を読み込む処理は追加していない。TypeScriptの型検査と差分検査は通過。両SDKで、候補スキーマに適合する3例を実行した。妥当なSourceは受理し、欠落リソースはSDK.UNRESOLVED_RESOURCE、不一致ダイジェストはSDK.STALE_ARTIFACTを返した。次は現行コミットから新たにビルドした配布物で確認する。
+TypeScriptとPythonの候補単体Readerを既存のInterchange検査に接続した。固定5.4のInterchange 1.0で規定する添付リソースへの参照、SHA-256と親Sourceの整合性を読み込み時に照合する。単体ファイルから外部素材を読み込む処理は追加していない。TypeScriptの型検査と差分検査は通過。両SDKで、候補スキーマに適合する3例を実行した。妥当なSourceは受理し、欠落リソースはSDK.UNRESOLVED_RESOURCE、不一致ダイジェストはSDK.STALE_ARTIFACTを返した。適合性草案で単体Readerが照合する宣言とOSTFPが照合する実バイトの境界を明記した。現行実装を含む配布検証を開始した。
 
 ## 2026-11-29 — 候補参照診断の配布試験を追加
 
