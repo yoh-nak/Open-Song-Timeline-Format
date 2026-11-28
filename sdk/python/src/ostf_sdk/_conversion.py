@@ -1483,7 +1483,10 @@ def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_arch
         version = _BASELINE_PROJECTION_VERSIONS[role]
         source_bytes = draft.read_member(path).copy_bytes()
         document = _rewrite_migration_companion(source_bytes, version, "5.4.0", score_sha, limit, production_digest)
-        renders = _record(_record(parse_json(source_bytes)).get("audioModel", {})).get("renders", [])
+        parsed = _record(parse_json(source_bytes))
+        if role == "productionSession" and parsed.get("hostExtensions"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Production host extensions require separate projection review at {path}.")
+        renders = _record(parsed.get("audioModel", {})).get("renders", [])
         if role == "productionSession" and renders:
             if candidate:
                 history_ids = [

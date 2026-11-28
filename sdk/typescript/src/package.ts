@@ -451,6 +451,16 @@ function validateDraftCompanionShape(role: string, document: RecordValue, score:
   if (role === "productionSession") {
     closed(document, "Draft Production", "profile profileVersion score channels",
       "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel");
+    if (document.hostExtensions !== undefined) {
+      for (const extension of records(document.hostExtensions)) {
+        closed(extension, "Production host extension", "namespace data", "version");
+        if (!/^[A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)+$/u.test(requiredString(extension.namespace))) {
+          invalid("Invalid Production host extension namespace.");
+        }
+        if (extension.version !== undefined) requiredString(extension.version);
+        record(extension.data);
+      }
+    }
     const channels = records(document.channels);
     if (!channels.length) invalid("Draft Production requires at least one channel.");
     const tracks = new Map<string, number>();
@@ -3310,7 +3320,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     const doc = record(parseJson(data.copyBytes()));
     if (doc.profile !== family) invalid("Companion profile disagrees with Manifest.");
     if (native) validateDraftCompanionShape(role, doc, scoreRoot);
-    if (native && companionNeedsScoreReview(role, doc, true, true)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
+    if (native && companionNeedsScoreReview(role, doc, true, true, candidate)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
     if (role === "distributedSession") {
       const planId = requiredString(doc.performancePlanId);
       if (doc.scoreSha256 !== scoreMember.sha256 || (doc.recordType !== "snapshot" && doc.recordType !== "event") ||
@@ -3828,10 +3838,10 @@ export interface OstfpScoreSubtitleEditPreview extends OstfpScoreEditPreview<Cor
 
 export interface OstfpScoreSubtitlePresenceEditPreview extends OstfpScoreEditPreview<CoreSubtitlePresenceEditPreview> {}
 
-function companionNeedsScoreReview(role: string, document: RecordValue, draftMigration = false, allowAudioModel = false): boolean {
+function companionNeedsScoreReview(role: string, document: RecordValue, draftMigration = false, allowAudioModel = false, allowOpaqueHostExtensions = false): boolean {
   if (role === "productionSession") {
     return (!allowAudioModel && document.audioModel !== undefined) ||
-      records(document.hostExtensions === undefined ? [] : document.hostExtensions).length !== 0;
+      (!allowOpaqueHostExtensions && records(document.hostExtensions === undefined ? [] : document.hostExtensions).length !== 0);
   }
   const needsExtensionReview = (value: RecordValue) =>
     value.extensions !== undefined && (!draftMigration || Object.keys(record(value.extensions)).length !== 0);
@@ -5002,15 +5012,16 @@ export async function inspectOstfpVelocityEditScope(
 /** Read one opaque Production host extension without changing the package or its source bytes. */
 export async function inspectOstfpProductionHostExtension(
   source: Uint8Array, limits: OstfpLimits, namespace: string, version: string,
+  options: { readonly candidate?: boolean } = {},
 ) {
   if (!namespace || !version) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.");
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
   const members = await readZip(original, limits);
   const manifest = record(parseJson(members.get("manifest.json")!.copyBytes()));
   const score = record(manifest.score);
-  const legacy = manifest.packageFormat === "OSTFP" && manifest.packageVersion === "1.1.0" &&
+  const legacy = !options.candidate && manifest.packageFormat === "OSTFP" && manifest.packageVersion === "1.1.0" &&
     score.format === "OSTF" && score.version === "5.1.0";
-  if (!legacy) await inspectOstfpMembers(original, members, "5.4.0");
+  if (!legacy) await inspectOstfpMembers(original, members, options.candidate ? "6.0.0" : "5.4.0");
   const descriptors = records(manifest.documents).filter(document => document.role === "productionSession");
   if (descriptors.length > 1) invalid("Ambiguous Production document.");
   const descriptor = descriptors[0];

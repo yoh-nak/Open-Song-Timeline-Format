@@ -1186,8 +1186,17 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     wrap(JSON.stringify(candidateManifest)), routedBefore.score.original,
     routedBefore.memberPaths.filter(path => !["manifest.json", "mimetype", routedBefore.scorePath].includes(path))
       .map(path => [path, path === "production.json" ? candidateProduction : routedBefore.readMember(path)]), limits);
-  await assert.rejects(sdk.inspectNativeOstfpCandidate(hostCandidate.copyBytes(), limits),
-    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /companion requires separate review/u.test(error.message));
+  const candidateExtension = await inspectOstfpProductionHostExtension(hostCandidate.copyBytes(), limits,
+    "org.ostf.studio", "1.0", { candidate: true });
+  assert.deepEqual(candidateExtension.data, { globalTools });
+  assert.deepEqual(candidateExtension.production.copyBytes(), candidateProduction.copyBytes());
+  assert.deepEqual(candidateExtension.original.copyBytes(), hostCandidate.copyBytes());
+  assert.equal(await inspectOstfpProductionHostExtension(hostCandidate.copyBytes(), limits,
+    "org.ostf.studio", "2.0", { candidate: true }), null);
+  await assert.rejects(writeOstfpNoteVelocities(hostCandidate.copyBytes(), await hostCandidate.identify(),
+    limits, target, selection, changes, { candidate: true }), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+  await assert.rejects(sdk.projectCandidateOstfpToBaseline(hostCandidate.copyBytes(), limits),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /host extensions require separate projection review/u.test(error.message));
   const legacyScore = wrap(Buffer.from(score.copyBytes()).toString().replace('"5.4.0"', '"5.1.0"'));
   const legacyPin = { formatVersion: "5.1.0", sha256: (await legacyScore.identify()).sha256 };
   const legacyProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(hostProduction.copyBytes())),

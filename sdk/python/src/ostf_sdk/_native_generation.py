@@ -304,6 +304,8 @@ def _outside_package():
 def _rebind_candidate_companion(member, record, old_digest, score_digest, production_digest, limit):
     output = member
     if old_digest != score_digest:
+        if record.get("hostExtensions"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production host extensions require separate Score edit review.")
         output = _replace_validated_nested_string(member.copy_bytes(), "score", "sha256", score_digest, limit)
     old_production = record.get("productionSha256")
     if isinstance(old_production, str) and old_production != production_digest:

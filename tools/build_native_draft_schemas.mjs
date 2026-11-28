@@ -83,7 +83,7 @@ await derive(filenames.production, "ostf-production-session-0.7.schema.json", "O
   schema.properties.profileVersion = { const: target.productionSession.version };
   schema.$defs.score.properties.formatVersion = { const: target.score.version };
   schema.properties.audioModel = { $ref: filenames.audio };
-  schema.properties.hostExtensions.maxItems = 0;
+  if (!candidate) schema.properties.hostExtensions.maxItems = 0;
 });
 await derive(filenames.audio, "ostf-audio-model-1.0.schema.json", "OSTF Audio Model draft subset", schema => {
   schema.$defs.EditPlan.allOf.push({

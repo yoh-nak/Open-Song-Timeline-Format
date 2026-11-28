@@ -635,6 +635,13 @@ def _validate_draft_companion_shape(role: str, document: dict[str, object], scor
     if role == "productionSession":
         _closed(document, "Draft Production", "profile profileVersion score channels",
                 "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel")
+        for extension in _records(document.get("hostExtensions", [])):
+            _closed(extension, "Production host extension", "namespace data", "version")
+            if re.fullmatch(r"[A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)+", _string(extension["namespace"])) is None:
+                raise _invalid("Invalid Production host extension namespace.")
+            if "version" in extension:
+                _string(extension["version"])
+            _record(extension["data"])
         channels = _records(document["channels"])
         if not channels:
             raise _invalid("Draft Production requires at least one channel.")
@@ -3647,7 +3654,8 @@ def _inspect_ostfp_members(
             raise _invalid("Companion profile disagrees with Manifest.")
         if native:
             _validate_draft_companion_shape(role, doc, score_root)
-        if native and _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True):
+        if native and _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True,
+                                                     allow_opaque_host_extensions=candidate):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.")
         if role == "distributedSession":
             plan_id = _string(doc.get("performancePlanId"))
@@ -4269,9 +4277,10 @@ def _has_unbound_draft_graphs(document: dict[str, object], graph_ids: set[str], 
 
 
 def _companion_needs_score_review(role: str, document: dict[str, object], *, draft_migration: bool = False,
-                                  allow_audio_model: bool = False) -> bool:
+                                  allow_audio_model: bool = False, allow_opaque_host_extensions: bool = False) -> bool:
     if role == "productionSession":
-        return (not allow_audio_model and "audioModel" in document) or bool(_records(document.get("hostExtensions", [])))
+        return ((not allow_audio_model and "audioModel" in document)
+                or (not allow_opaque_host_extensions and bool(_records(document.get("hostExtensions", [])))))
     def needs_extension_review(value):
         return "extensions" in value and (not draft_migration or bool(_record(value["extensions"])))
 
@@ -5507,7 +5516,7 @@ class OstfpProductionHostExtension:
 
 
 def inspect_ostfp_production_host_extension(
-    source: bytes | bytearray, limits: OstfpLimits, namespace: str, version: str,
+    source: bytes | bytearray, limits: OstfpLimits, namespace: str, version: str, *, candidate: bool = False,
 ) -> OstfpProductionHostExtension | None:
     """Read one opaque Production host extension and retain the source bytes."""
     if not namespace or not version:
@@ -5516,10 +5525,10 @@ def inspect_ostfp_production_host_extension(
     members = read_zip(original, limits)
     manifest = _record(parse_json(members["manifest.json"].copy_bytes()))
     score = _record(manifest.get("score"))
-    legacy = (manifest.get("packageFormat") == "OSTFP" and manifest.get("packageVersion") == "1.1.0"
+    legacy = (not candidate and manifest.get("packageFormat") == "OSTFP" and manifest.get("packageVersion") == "1.1.0"
               and score.get("format") == "OSTF" and score.get("version") == "5.1.0")
     if not legacy:
-        _inspect_ostfp_members(original, members)
+        _inspect_ostfp_members(original, members, "6.0.0" if candidate else "5.4.0")
     descriptors = [document for document in _records(manifest.get("documents")) if document.get("role") == "productionSession"]
     if len(descriptors) > 1:
         raise _invalid("Ambiguous Production document.")

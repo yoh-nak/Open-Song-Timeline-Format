@@ -1246,8 +1246,20 @@ class ToolNegotiationTest(unittest.TestCase):
             ByteSequence.capture(json.dumps(candidate_manifest).encode(), limits.max_expanded_bytes), routed_before.score.original,
             [(path, candidate_production if path == "production.json" else routed_before.read_member(path))
              for path in routed_before.member_paths if path not in ("manifest.json", "mimetype", routed_before.score_path)], limits)
-        with self.assertRaisesRegex(SdkError, "companion requires separate review") as error:
-            inspect_native_ostfp_candidate(host_candidate.copy_bytes(), limits)
+        candidate_extension = inspect_ostfp_production_host_extension(host_candidate.copy_bytes(), limits,
+                                                                    "org.ostf.studio", "1.0", candidate=True)
+        self.assertEqual(candidate_extension.data, {"globalTools": global_tools})
+        self.assertEqual(candidate_extension.production.copy_bytes(), candidate_production.copy_bytes())
+        self.assertEqual(candidate_extension.original.copy_bytes(), host_candidate.copy_bytes())
+        self.assertIsNone(inspect_ostfp_production_host_extension(host_candidate.copy_bytes(), limits,
+                                                                "org.ostf.studio", "2.0", candidate=True))
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_velocities(host_candidate.copy_bytes(), host_candidate.identify(), limits, candidate=True, **args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        from ostf_sdk import project_candidate_ostfp_to_baseline
+
+        with self.assertRaisesRegex(SdkError, "host extensions require separate projection review") as error:
+            project_candidate_ostfp_to_baseline(host_candidate.copy_bytes(), limits)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         legacy_score = ByteSequence.capture(score.copy_bytes().replace(b'"5.4.0"', b'"5.1.0"', 1), 100000)
         legacy_pin = {"formatVersion": "5.1.0", "sha256": legacy_score.identify().sha256}

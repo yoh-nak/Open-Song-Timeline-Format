@@ -857,7 +857,11 @@ async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLim
     const version = baselineProjectionVersions.get(role)!;
     const bytes = draft.readMember(path).copyBytes();
     let document = rewriteMigrationCompanion(bytes, version, "5.4.0", scoreIdentity.sha256, limit, productionDigest);
-    const renders = (parseJson(bytes) as OriginalCompanion).audioModel?.renders;
+    const parsed = parseJson(bytes) as OriginalCompanion & { hostExtensions?: unknown[] };
+    if (role === "productionSession" && parsed.hostExtensions?.length) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production host extensions require separate projection review at " + path + ".");
+    }
+    const renders = parsed.audioModel?.renders;
     if (role === "productionSession" && renders?.length) {
       if (candidate) {
         const historyId = renders[0]?.extensions?.[renderCandidateMigrationNamespace]?.data?.sourceHistoryId;

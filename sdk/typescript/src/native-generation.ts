@@ -268,6 +268,9 @@ export async function verifyDraftGenerationPackageScope(
 
 function rebindCandidateCompanion(member: ByteSequence, record: ScoreObject, oldDigest: string, scoreDigest: string,
   productionDigest: string | undefined, limit: number): ByteSequence {
+  if (oldDigest !== scoreDigest && Array.isArray(record.hostExtensions) && record.hostExtensions.length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production host extensions require separate Score edit review.");
+  }
   let output = oldDigest === scoreDigest ? member : replaceValidatedNestedString(member.copyBytes(), "score", "sha256", scoreDigest, limit);
   if (typeof record.productionSha256 === "string" && record.productionSha256 !== productionDigest) {
     if (productionDigest === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing candidate Production binding.");

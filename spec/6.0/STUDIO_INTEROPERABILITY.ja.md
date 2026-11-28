@@ -29,7 +29,7 @@ OSTF Toolsを試す際は、対応する第三者DAWが作成した `.ostf` ま�
 
 OSTFP 1.4で選択ノートのベロシティを保存する場合、Studioはパッケージを開いた時点で保存前照会を呼び出せる。Manifest全体の再確認フラグや文書ごとの理由を編集画面に表示し、確定時には照会で得たアーカイブ識別情報を保存APIに渡す。保存時に古い識別情報を拒否された場合は現在のバイト列を開き直し、対象を選び直す。保存APIが新しいZIPを返した後の書き込みも、ホストが改訂の一致を確認して確定する。 [SDK APIリファレンスと使用例](../../sdk/API_REFERENCE.md)
 
-現行StudioはProductionの `hostExtensions` にある名前空間 `org.ostf.studio`、版 `1.0` の `data.globalTools` にツールの順序と状態を記録する。試作SDKはこのペイロードの読み取りと元バイトの取得を提供する。製品固有の状態は所有ホストが解釈する。空でないホスト拡張を含む候補Productionは、現時点では候補スキーマと候補Readerの対応範囲外である。拡張を伴うProductionのScore再束縛は依存の確認が必要であり、現在のScope編集保存の対象外とする。
+現行StudioはProductionの `hostExtensions` にある名前空間 `org.ostf.studio`、版 `1.0` の `data.globalTools` にツールの順序と状態を記録する。試作SDKはこのペイロードの読み取りと元バイトの取得を提供する。製品固有の状態は所有ホストが解釈する。候補Productionは固定5.4と同じホスト拡張の外側の構造を受理し、内容と原本バイトを保持する。候補の公開予定スキーマにも同じ構造を適用する。旧試作版では空でない欄を拒否する。候補からの逆投影とScoreを変える生成候補作成でも、拡張の依存関係を確認するまで変更を拒否する。拡張を伴うProductionのScore再束縛は依存の確認が必要であり、現在のScope編集保存の対象外とする。
 
 TypeScript SDKをビルドした後、リポジトリルートで `node tools/check_studio_host_extension.mjs PROJECT.ostfp PYTHON` を実行すると、両SDKで拡張の有無、ProductionのSHA-256、ツール件数を比較できる。検査結果にはプラグインの状態値を出力しない。拡張がない場合と未対応版は、拡張の検出成功と区別して終了値1を返す。
 
