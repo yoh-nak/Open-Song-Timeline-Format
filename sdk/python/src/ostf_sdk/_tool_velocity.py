@@ -1,9 +1,11 @@
 """Byte-preserving standalone Core output for scoped tool velocity changes."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
+from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _rewrite_validated_note_velocities, parse_json
 
@@ -13,6 +15,34 @@ class DraftVelocityChange:
     note_id: str
     before: int | None
     after: int
+
+
+@dataclass(frozen=True, slots=True)
+class DraftClipVelocityEdit:
+    track_id: str
+    clip_id: str
+    selected_note_ids: Sequence[str]
+    changes: Sequence[DraftVelocityChange]
+
+
+def write_draft_core_velocity_batch(
+    source: bytes | bytearray, expected: ArtifactIdentity, max_byte_length: int,
+    edits: Sequence[DraftClipVelocityEdit],
+) -> DraftCoreVelocityOutput:
+    """Prepare one candidate for distinct direct Clip owners on a pinned Score."""
+    original = ByteSequence.capture(source, max_byte_length)
+    if original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the velocity selection.")
+    if not edits or len({(edit.track_id, edit.clip_id) for edit in edits}) != len(edits):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected one velocity edit per distinct Clip owner.")
+    output = original
+    for edit in edits:
+        result = write_draft_core_note_velocities(
+            output.copy_bytes(), max_byte_length, track_id=edit.track_id, clip_id=edit.clip_id,
+            selected_note_ids=edit.selected_note_ids, changes=edit.changes,
+        )
+        output = result.output
+    return DraftCoreVelocityOutput(original, output, result.inspection)
 
 
 @dataclass(frozen=True, slots=True)

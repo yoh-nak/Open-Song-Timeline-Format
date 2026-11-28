@@ -1,5 +1,5 @@
 import { SdkError } from "./errors.js";
-import { ByteSequence } from "./index.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { parseJson, rewriteValidatedNoteVelocities } from "./json.js";
 
@@ -19,6 +19,35 @@ export interface DraftVelocityChange {
   readonly noteId: string;
   readonly before: number | null;
   readonly after: number;
+}
+
+export interface DraftClipVelocityEdit {
+  readonly trackId: string;
+  readonly clipId: string;
+  readonly selectedNoteIds: readonly string[];
+  readonly changes: readonly DraftVelocityChange[];
+}
+
+/** Prepare one candidate for distinct direct Clip owners on a pinned Score. */
+export async function writeDraftCoreVelocityBatch(
+  source: Uint8Array, expected: ArtifactIdentity, maxByteLength: number, edits: readonly DraftClipVelocityEdit[],
+) {
+  const original = ByteSequence.capture(source, maxByteLength);
+  const actual = await original.identify();
+  if (actual.sha256 !== expected.sha256 || actual.byteLength !== expected.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the velocity selection.");
+  }
+  const [first, ...remaining] = edits;
+  const owners = new Set(edits.map(edit => JSON.stringify([edit.trackId, edit.clipId])));
+  if (!first || owners.size !== edits.length) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one velocity edit per distinct Clip owner.");
+  }
+  let result = writeDraftCoreNoteVelocities(original.copyBytes(), maxByteLength,
+    { trackId: first.trackId, clipId: first.clipId }, first.selectedNoteIds, first.changes);
+  for (const { trackId, clipId, selectedNoteIds, changes } of remaining) {
+    result = writeDraftCoreNoteVelocities(result.output.copyBytes(), maxByteLength, { trackId, clipId }, selectedNoteIds, changes);
+  }
+  return Object.freeze({ ...result, original });
 }
 
 export interface DraftVelocityScopeNote {

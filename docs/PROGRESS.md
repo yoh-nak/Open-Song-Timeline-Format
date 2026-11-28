@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 複数Clipのベロシティ編集候補
+
+TypeScriptとPythonに、選択時のCore完全バイト識別子を照合し、複数のTrack/Clip所有者の直接Noteを一つの候補にまとめるAPIを追加した。各Clipは既存の明示選択・元値検証を通る。同じ所有者の重複や途中の失敗は、候補を返さず拒否する。OSTF Tools草案とAPIリファレンスを更新した。
+
+TypeScriptビルドと対象9件、Pythonの対象7件が通過した。2つのClipの編集、変更済みScoreでの再試行、2つ目のClipの元値が異なる場合、同じClipの重複を照合した。Pythonの初回実行で未定義の戻り値型参照を検出し、型注釈の遅延評価で修正した。次はOSTFPの保存経路へ接続し、StudioのChord・Section区間と照合する。実製品でのUndoと複数Clip保存の往復は未検証。
+
 ## 2026-11-28 — Studio向けベロシティ編集範囲の解決
 
 Studioの `src/ui/TrackTools.cpp` で使う発音開始TickとTake選択に合わせ、ホストが解決した半開のScore Tick区間と明示選択から、編集候補を返すAPIを両SDKに追加した。未設定の元値はnullで保持し、計算用の既定値は引数で指定する。仕様とAPIリファレンスを更新した。

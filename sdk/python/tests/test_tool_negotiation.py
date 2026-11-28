@@ -7,12 +7,36 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
+from ostf_sdk import DraftClipVelocityEdit, write_draft_core_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_velocity_batch_checks_clip_owners_and_score_identity(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
+        score = json.loads(json.loads(path.read_text(encoding="utf-8"))["source"])
+        track = score["tracks"][0]
+        clip = track["clips"][0]
+        other = {**clip, "id": "other", "notes": [{**note, "id": note["id"] + ".other"} for note in clip["notes"]]}
+        track["clips"].append(other)
+        source = json.dumps(score).encode()
+        identity = ByteSequence.capture(source, 100000).identify()
+        first = DraftClipVelocityEdit(track["id"], clip["id"], ["n1"], [DraftVelocityChange("n1", 60, 70)])
+        second = DraftClipVelocityEdit(track["id"], "other", ["n1.other"], [DraftVelocityChange("n1.other", 60, 80)])
+        output = write_draft_core_velocity_batch(source, identity, 100000, [first, second])
+        changed = json.loads(output.output.copy_bytes())
+        self.assertEqual([entry["notes"][0]["velocity"] for entry in changed["tracks"][0]["clips"]], [70, 80])
+        stale = DraftClipVelocityEdit(track["id"], "other", ["n1.other"], [DraftVelocityChange("n1.other", 61, 80)])
+        for data, edits, code in ((source, [first, first], "SDK.INVALID_ARGUMENT"),
+                                  (source, [first, stale], "SDK.STALE_ARTIFACT"),
+                                  (output.output.copy_bytes(), [first, second], "SDK.STALE_ARTIFACT")):
+            with self.assertRaises(SdkError) as error:
+                write_draft_core_velocity_batch(data, identity, 100000, edits)
+            self.assertEqual(error.exception.diagnostic.code, code)
+        self.assertEqual(output.original.copy_bytes(), source)
+
     def test_velocity_scope_retains_missing_authored_values(self):
         notes = [{"id": "earlier", "startTick": 479}, {"id": "at-start", "startTick": 480},
                  {"id": "inside", "startTick": 750, "velocity": 60}, {"id": "at-end", "startTick": 960, "velocity": 70}]

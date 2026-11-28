@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeOstfpScaleAdditions } from "../dist/index.js";
+import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -145,6 +145,31 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   }
   assert.throws(() => writeDraftCoreNoteVelocities(result.output.copyBytes(), 100000, target, selection, changes),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+});
+
+test("velocity batch validates distinct Clip edits against one Core identity", async () => {
+  const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
+  const score = JSON.parse(fixture.source);
+  const track = score.tracks[0];
+  const other = structuredClone(track.clips[0]);
+  other.id = "other";
+  other.notes.forEach(note => { note.id += ".other"; });
+  track.clips.push(other);
+  const source = Buffer.from(JSON.stringify(score));
+  const identity = await ByteSequence.capture(source, 100000).identify();
+  const edits = [{ ...fixture.target, selectedNoteIds: ["n1"], changes: [{ noteId: "n1", before: 60, after: 70 }] },
+    { trackId: track.id, clipId: "other", selectedNoteIds: ["n1.other"], changes: [{ noteId: "n1.other", before: 60, after: 80 }] }];
+  const batch = await writeDraftCoreVelocityBatch(source, identity, 100000, edits);
+  const changed = JSON.parse(Buffer.from(batch.output.copyBytes()));
+  assert.deepEqual(changed.tracks[0].clips.map(clip => clip.notes[0].velocity), [70, 80]);
+  await assert.rejects(writeDraftCoreVelocityBatch(source, identity, 100000, [edits[0], edits[0]]),
+    error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+  await assert.rejects(writeDraftCoreVelocityBatch(batch.output.copyBytes(), identity, 100000, edits),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  const stale = { ...edits[1], changes: [{ ...edits[1].changes[0], before: 61 }] };
+  await assert.rejects(writeDraftCoreVelocityBatch(source, identity, 100000, [edits[0], stale]),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  assert.deepEqual(Buffer.from(batch.original.copyBytes()), source);
 });
 
 test("OSTFP velocity save updates the Score pin and retains unrelated asset bytes", async () => {
