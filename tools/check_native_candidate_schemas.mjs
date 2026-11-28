@@ -127,10 +127,24 @@ for (const document of documents) {
   check("ostfp-manifest", { ...manifest, documents: [document, { ...document, id: "duplicate", path: "duplicate.json" }] },
     false, `Reject duplicate ${role}`);
 }
-for (const companion of target.authorableActiveCompanions) {
-  const descriptor = { ...documents[0], ...companion };
-  check("ostfp-manifest", { ...manifest, documents: [descriptor] }, false, `Reject unresolved candidate role ${companion.role}`);
+const additionalDocuments = target.authorableActiveCompanions.map(({ role }) => ({
+  ...documents[0], role, family: transitions[role].candidateFamily, version: transitions[role].candidateVersion,
+  id: role, path: role + ".json",
+}));
+check("ostfp-manifest", { ...manifest, documents: [...documents, ...additionalDocuments] },
+  true, "Accept all six candidate roles together");
+for (const [index, companion] of target.authorableActiveCompanions.entries()) {
+  const document = additionalDocuments[index];
+  const { role } = document;
+  for (const change of [{ family: companion.family }, { version: companion.version },
+    { version: transitions[role].baselineVersion }]) {
+    check("ostfp-manifest", { ...manifest, documents: [{ ...document, ...change }] }, false,
+      "Reject candidate role " + role + " with " + JSON.stringify(change));
+  }
+  check("ostfp-manifest", { ...manifest, documents: [document, { ...document, id: "duplicate", path: "duplicate.json" }] },
+    false, "Reject duplicate " + role);
 }
+console.log("Checked all six candidate Manifest role, family and version combinations.");
 
 const scorePin = { formatVersion: manifest.score.version, sha256: manifest.score.sha256 };
 const [productionDescriptor, expressionDescriptor, dspDescriptor] = documents;

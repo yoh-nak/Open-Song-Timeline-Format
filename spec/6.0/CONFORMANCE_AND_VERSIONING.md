@@ -294,6 +294,19 @@ Audio Modelのdeltaレンダー置換では、新しい出力を再生用領域�
 
 候補の組み合わせはCore `6.0.0`、OSTFP Manifest `2.0.0`、Production Sessionを含む場合は `0.8.0` とする。ManifestのScore宣言、実際のScore本文、Production本文のScore参照は同じCore版を指す。ProductionのManifest宣言と本文は同じProduction版を持つ。
 
+候補Manifestのアクティブ文書は、役割ごとに次の系列と版を宣言する。同一役割は最大1件とし、文書本文の系列と版も照合する。下表の値は候補版の組み合わせとして [移行台帳](../../registry/native-migration-draft-1.json) に記録する。
+
+| 役割 | 系列 | 候補版 |
+|---|---|---|
+| `productionSession` | `OSTF-Production-Session` | `0.8.0` |
+| `expression` | `OSTF-Musical-Expression` | `1.1.0` |
+| `dsp` | `OSTF-Portable-DSP` | `1.1.0` |
+| `distributedSession` | `OSTF-Prepared-Distributed-Session` | `0.1.0` |
+| `generation` | `OSTF-Package-Evidence` | `0.1.0` |
+| `reproducibility` | `OSTF-Package-Evidence` | `0.1.0` |
+
+GenerationとReproducibilityは同じ系列・版を使う。各文書の証拠種別は宣言された役割に一致させる。旧文書の保持・移行には [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。
+
 | 不一致 | SDKの診断 |
 |---|---|
 | 候補Readerに旧版のManifestまたは旧版のCore宣言を渡す | `SDK.UNSUPPORTED_FORMAT` |

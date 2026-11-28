@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Manifestの6役割の版照合
+
+移行台帳から6役割の系列と版を適合性草案に掲載した。候補スキーマのローカル配置と公開予定配置で、6役割の共存、追加3役割の旧版・草案版・草案系列および重複の拒否を確認した。sdk-distribution-gIKAJ3の隔離npmとwheelを指定した候補適合試験は終了コード0。次はManifestの宣言だけでなく同梱する追加3役割の本文について、旧版・草案版の組み合わせを検査する。
+
 ## 2026-11-29 — 候補単体ScoreのInterchange検査
 
 TypeScriptとPythonの候補単体Readerを既存のInterchange検査に接続した。固定5.4のInterchange 1.0で規定する添付リソースへの参照、SHA-256と親Sourceの整合性を読み込み時に照合する。単体ファイルから外部素材を読み込む処理は追加していない。TypeScriptの型検査と差分検査は通過。両SDKで、候補スキーマに適合する3例を実行した。妥当なSourceは受理し、欠落リソースはSDK.UNRESOLVED_RESOURCE、不一致ダイジェストはSDK.STALE_ARTIFACTを返した。適合性草案で単体Readerが照合する宣言とOSTFPが照合する実バイトの境界を明記した。現行実装を含む隔離npm・wheelの配布検証が終了コード0で完了した。sdk-distribution-gIKAJ3の候補適合ログ、npm、wheel、草案・候補・公開予定スキーマ、Studio試験フィクスチャの同一性を再照合した。Validatorの診断例にInterchangeの確認箇所を追記した。次は規範本文と未確定の版結合を照合する。
