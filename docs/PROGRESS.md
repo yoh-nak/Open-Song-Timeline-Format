@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio製Velocity Shaperの非ゼロ編集をOSTFPで検証
+
+前回と同じStudio製Windows VST3（SHA-256 28098708a8c9a3a3cf45a6579e6b5de5f30c7128f177bbb3bb1dc69cced7ab73）を使用した。テスト用にSelection offset +10を指定した製品固有のJUCE状態を、OSTFP 1.4の明示束縛から取得して独立ホストで適用した。公開IIDが返した60→70の提案を配布版TypeScript SDKで保存し、対象外ノートと元値未指定ノート、状態素材を維持して再読込した。
+
+tools/check_sdk_distribution.mjs のオフラインnpm・wheel構築、製品バイナリの追加試験、既存の匿名VST3の両SDK往復と配布CLI検査が成功した。製品の編集確定はTypeScript経路で検証した。Studio本体での再読込とUndo、Scale Editorの公開IID対応は次工程。
+
+
 ## 2026-11-28 — Studio製Velocity Shaperの公開IIDと変更なし提案を検証
 
 Studioのpiano-dynamics-windows配下のVelocity Shaper（SHA-256 28098708a8c9a3a3cf45a6579e6b5de5f30c7128f177bbb3bb1dc69cced7ab73）を独立Windowsホストで発見した。公開提案IIDは既定値で空配列を返し、従来の両SDKは拒否していた。空配列を変更なしとして読めるようにし、Undoや保存を発行しない契約を草案に追記した。

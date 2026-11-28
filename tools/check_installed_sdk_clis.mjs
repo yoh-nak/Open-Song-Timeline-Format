@@ -25,7 +25,8 @@ let descriptor = JSON.stringify(host);
 let nativeProposal;
 let toolClassId = "fixture-utility";
 let instrumentClassId = "fixture-instrument";
-const { OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module } = process.env;
+const { OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module, OSTF_STUDIO_VELOCITY_MODULE: studioVelocity } = process.env;
+if (studioVelocity) assert.ok(probe, "Set OSTF_VST3_PROBE for the Studio product check");
 if (probe || module) {
   assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
   const result = spawnSync(resolve(probe), [resolve(module), "--fixture"], { encoding: "utf8", timeout: 30000 });
@@ -300,6 +301,51 @@ try {
   };
   checkSavedChain(await inspectOstfp(velocityArchive.copyBytes(), limits));
   const editScope = await inspectOstfpVelocityEditScope(velocityArchive.copyBytes(), limits);
+  if (studioVelocity) {
+    const modulePath = resolve(studioVelocity);
+    const product = spawnSync(resolve(probe), [modulePath], { encoding: "utf8", timeout: 30000 });
+    assert.equal(product.status, 0, product.error?.message ?? product.stderr);
+    const cid = /^OSTF Tools class ID: ([0-9A-F]{32})\r?$/mu.exec(product.stdout)?.[1];
+    assert.ok(cid);
+    const xml = Buffer.from('<BeatVelocity><PARAM id="selection-offset" value="10.0"/></BeatVelocity>');
+    const header = Buffer.alloc(8);
+    header.writeUInt32LE(0x21324356);
+    header.writeUInt32LE(xml.length, 4);
+    const productState = bytes(Buffer.concat([header, xml, Buffer.alloc(1)]));
+    const productStateHash = (await productState.identify()).sha256;
+    const configuration = parse(productionForEdit);
+    configuration.devices.find(device => device.id === "tool").plugin.pluginId = cid;
+    Object.assign(configuration.assets[0], { sha256: productStateHash, byteLength: productState.byteLength });
+    const configBytes = bytes(JSON.stringify(configuration));
+    const productManifest = parse(velocityManifest);
+    productManifest.documents[0].sha256 = (await configBytes.identify()).sha256;
+    Object.assign(productManifest.assets[0], { sha256: productStateHash, sizeBytes: productState.byteLength });
+    const productBundle = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
+      bytes(JSON.stringify(productManifest)), originalScore, [[productionPath, configBytes], ["state.bin", productState]], limits);
+    const opened = await inspectOstfp(productBundle.copyBytes(), limits);
+    const slot = opened.inspectProductionDeviceChain("track")[0];
+    const statePath = await store("studio-velocity-state.bin", slot.stateBytes.copyBytes());
+    const requested = spawnSync(resolve(probe), [modulePath, "--class-id", slot.plugin.pluginId, "--state", statePath,
+      "--velocity-proposal"], { encoding: "utf8", timeout: 30000 });
+    assert.equal(requested.status, 0, requested.error?.message ?? requested.stderr);
+    const descriptor = /^OSTF Tools descriptor: (.+)$/mu.exec(requested.stdout)?.[1];
+    const proposal = /^OSTF Tools proposal: (.+)$/mu.exec(requested.stdout)?.[1];
+    assert.ok(descriptor && proposal);
+    assert.deepEqual(negotiateDraftTool(host, parseDraftToolDescription(Buffer.from(descriptor)), operation.target,
+      new Set(operation.requiredHostFeatures)), { revision: 1, operations: [operation.operation] });
+    const productChanges = parseDraftVelocityChanges(Buffer.from(proposal));
+    assert.deepEqual(productChanges, [{ noteId: "n1", before: 60, after: 70 }]);
+    const productSaved = await writeOstfpNoteVelocities(productBundle.copyBytes(), await productBundle.identify(), limits,
+      velocity.target, velocity.selection, productChanges);
+    const productResult = await inspectOstfp(productSaved.copyBytes(), limits);
+    const readScore = parse(productResult.score.original);
+    const sourceScore = parse(originalScore);
+    const notes = score => score.tracks.find(track => track.id === velocity.target.trackId)
+      .clips.find(clip => clip.id === velocity.target.clipId).notes;
+    assert.deepEqual(notes(readScore), notes(sourceScore).map(note => note.id === "n1" ? { ...note, velocity: 70 } : note));
+    assert.deepEqual(productResult.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
+    console.log("Studio Velocity Shaper product proposal applied and reopened in OSTFP");
+  }
   const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
     velocity.target, velocity.selection, changes);
   const editedArchivePath = await store("edited-velocity.ostfp", editedArchive.copyBytes());
