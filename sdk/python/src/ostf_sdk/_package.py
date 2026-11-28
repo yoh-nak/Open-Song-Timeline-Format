@@ -5577,6 +5577,24 @@ def add_candidate_production_host_extension(
     return _edit_candidate_production_host_extension(source, expected, limits, namespace, version, "add", payload)
 
 
+def transfer_reviewed_production_host_extension(
+    source: bytes | bytearray, expected_source: ArtifactIdentity, target: bytes | bytearray,
+    expected_target: ArtifactIdentity, limits: OstfpLimits,
+    namespace: str, version: str, reviewed_payload: bytes,
+) -> ByteSequence:
+    """Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate."""
+    source_bytes = ByteSequence.capture(source, limits.max_archive_bytes)
+    target_bytes = ByteSequence.capture(target, limits.max_archive_bytes)
+    payload = ByteSequence.capture(reviewed_payload, limits.max_expanded_bytes)
+    if source_bytes.identify() != expected_source:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original source OSTFP identity does not match the migration review.")
+    extension = inspect_ostfp_production_host_extension(source_bytes.copy_bytes(), limits, namespace, version)
+    if extension is None or extension.inspection_scope != "package":
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "No matching host extension in reviewed OSTFP 1.4 source.")
+    return add_candidate_production_host_extension(target_bytes.copy_bytes(), expected_target, limits,
+                                                   namespace, version, payload.copy_bytes())
+
+
 def remove_candidate_production_host_extension(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, namespace: str, version: str,
 ) -> ByteSequence:

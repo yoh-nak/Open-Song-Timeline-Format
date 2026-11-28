@@ -1277,9 +1277,23 @@ class ToolNegotiationTest(unittest.TestCase):
             project_candidate_ostfp_to_baseline(host_candidate.copy_bytes(), limits)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         from ostf_sdk import (add_candidate_production_host_extension, remove_candidate_production_host_extension,
-                              replace_candidate_production_host_extension)
+                              replace_candidate_production_host_extension, transfer_reviewed_production_host_extension)
 
         replacement_data = {"globalTools": [], "future": {"marker": "retained"}}
+        reviewed_payload = json.dumps(replacement_data).encode()
+        source_pin, target_pin = host_archive.identify(), routed_candidate.identify()
+        transferred = transfer_reviewed_production_host_extension(host_archive.copy_bytes(), source_pin,
+            routed_candidate.copy_bytes(), target_pin, limits, "org.ostf.studio", "1.0", reviewed_payload)
+        transferred_extension = inspect_ostfp_production_host_extension(transferred.copy_bytes(), limits,
+                                                                       "org.ostf.studio", "1.0", candidate=True)
+        self.assertEqual(transferred_extension.data, replacement_data)
+        self.assertEqual(inspect_native_ostfp_candidate(transferred.copy_bytes(), limits).score.original.copy_bytes(),
+                         routed_before.score.original.copy_bytes())
+        for old_source, old_target in ((target_pin, target_pin), (source_pin, source_pin)):
+            with self.assertRaises(SdkError) as error:
+                transfer_reviewed_production_host_extension(host_archive.copy_bytes(), old_source,
+                    routed_candidate.copy_bytes(), old_target, limits, "org.ostf.studio", "1.0", reviewed_payload)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         added = add_candidate_production_host_extension(routed_candidate.copy_bytes(), routed_candidate.identify(),
             limits, "org.example.new-tool", "1", json.dumps(replacement_data).encode())
         added_identity = added.identify()

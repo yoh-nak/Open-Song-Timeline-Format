@@ -1208,6 +1208,21 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   await assert.rejects(sdk.projectCandidateOstfpToBaseline(hostCandidate.copyBytes(), limits),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /host extensions require separate projection review/u.test(error.message));
   const replacementData = { globalTools: [], future: { marker: "retained" } };
+  const reviewedPayload = Buffer.from(JSON.stringify(replacementData));
+  const sourcePin = await hostArchive.identify();
+  const targetPin = await routedCandidate.identify();
+  const transferred = await sdk.transferReviewedProductionHostExtension(hostArchive.copyBytes(), sourcePin,
+    routedCandidate.copyBytes(), targetPin, limits, "org.ostf.studio", "1.0", reviewedPayload);
+  const transferredExtension = await inspectOstfpProductionHostExtension(transferred.copyBytes(), limits,
+    "org.ostf.studio", "1.0", { candidate: true });
+  assert.deepEqual(transferredExtension.data, replacementData);
+  assert.deepEqual((await sdk.inspectNativeOstfpCandidate(transferred.copyBytes(), limits)).score.original.copyBytes(),
+    routedBefore.score.original.copyBytes());
+  for (const [oldSource, oldTarget] of [[targetPin, targetPin], [sourcePin, sourcePin]]) {
+    await assert.rejects(sdk.transferReviewedProductionHostExtension(hostArchive.copyBytes(), oldSource,
+      routedCandidate.copyBytes(), oldTarget, limits, "org.ostf.studio", "1.0", reviewedPayload),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  }
   const added = await sdk.addCandidateProductionHostExtension(routedCandidate.copyBytes(), await routedCandidate.identify(),
     limits, "org.example.new-tool", "1", Buffer.from(JSON.stringify(replacementData)));
   const addedIdentity = await added.identify();

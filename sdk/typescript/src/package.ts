@@ -5068,6 +5068,28 @@ export function addCandidateProductionHostExtension(
   return editCandidateProductionHostExtension(source, expected, limits, namespace, version, "add", payload);
 }
 
+/** Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate. */
+export async function transferReviewedProductionHostExtension(
+  source: Uint8Array, expectedSource: Readonly<ArtifactIdentity>, target: Uint8Array,
+  expectedTarget: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  namespace: string, version: string, reviewedPayload: Uint8Array,
+): Promise<ByteSequence> {
+  const sourceBytes = ByteSequence.capture(source, limits.maxArchiveBytes);
+  const targetBytes = ByteSequence.capture(target, limits.maxArchiveBytes);
+  const payload = ByteSequence.capture(reviewedPayload, limits.maxExpandedBytes);
+  const sourcePin = { ...expectedSource };
+  const targetPin = { ...expectedTarget };
+  const identity = await sourceBytes.identify();
+  if (identity.sha256 !== sourcePin.sha256 || identity.byteLength !== sourcePin.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Original source OSTFP identity does not match the migration review.");
+  }
+  const extension = await inspectOstfpProductionHostExtension(sourceBytes.copyBytes(), limits, namespace, version);
+  if (!extension || extension.inspectionScope !== "package") {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No matching host extension in reviewed OSTFP 1.4 source.");
+  }
+  return addCandidateProductionHostExtension(targetBytes.copyBytes(), targetPin, limits, namespace, version, payload.copyBytes());
+}
+
 /** Remove a uniquely identified host extension from candidate Production. */
 export function removeCandidateProductionHostExtension(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, namespace: string, version: string,

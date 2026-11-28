@@ -40,4 +40,4 @@ saved = inspect_ostfp_production_host_extension(output.copy_bytes(), limits, nam
 
 固定5.4のOSTFPでProductionにホスト拡張がある場合、標準の草案移行は対象文書をレビューに回します。TypeScriptでは `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)`、Pythonでは `extract_ostfp_migration_review_companions(source, limits, max_extracted_bytes)` を使うと、元ZIPの識別子とレビュー対象のProduction原本を取得できます。診断 `draft-production-review-required` の文書パスを基に、移行担当者が対象を特定できます。
 
-移行を進めるには、拡張の所有ホストが、参照するScoreのID、改訂、範囲、外部状態を確認します。新しいScoreで依存が成立することを確認できた場合に限り、所有ホストが候補側の現在のZIP識別子を使って対応する拡張を登録します。元のZIPとレビュー対象文書は、判断結果を追跡できるよう保持してください。
+移行を進めるには、拡張の所有ホストが、参照するScoreのID、改訂、範囲、外部状態を確認します。新しいScoreで依存が成立することを確認できた場合に限り、所有ホストが `transferReviewedProductionHostExtension` または `transfer_reviewed_production_host_extension` にレビュー時の元ZIPと候補ZIPの識別子、対象の名前空間と版、レビュー済みJSONを渡して登録します。依存確認の結果に応じて、所有ホストは元のペイロードを使うか、候補用に調整したペイロードを渡せます。元のZIPとレビュー対象文書は、判断結果を追跡できるよう保持してください。
