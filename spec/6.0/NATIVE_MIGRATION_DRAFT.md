@@ -298,3 +298,5 @@ Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0
 Distributed Sessionの準備済みスナップショットとGeneration・Reproducibilityの埋込証拠は、既存系列の全面的な移行と区別する。これらの候補系列名と版は未確定。台帳の `candidateVersion` は草案から対応先を確認するために使う。
 
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。Manifestは上記3役割と任意補足を扱う。候補は公開IDを付けず、両SDKの候補書込経路は未実装。
+
+`node tools/check_native_candidate_schemas.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH` で、候補Core・Manifestの構造と、固定5.4や草案の版を持つ記述子の拒否を検査できる。検査対象はJSON文書とManifestの宣言。ZIPメンバーの実バイトと宣言されたハッシュの照合は別途行う。
