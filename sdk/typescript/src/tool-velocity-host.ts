@@ -142,10 +142,11 @@ function readDraftCoreComp(source: Uint8Array, maxBytes: number, maxChecks: numb
       noteLinks?: { sourceNoteId: string; outputNoteId: string }[];
     }[] }[];
   }) | null;
-  if (!root || root.format !== "OSTF" || (root.version !== "5.2.0" && root.version !== "5.4.0")) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0 or 5.4.0 for Comp inspection.");
+  if (!root || root.format !== "OSTF" || (root.version !== "5.2.0" && root.version !== "5.4.0" &&
+      root.version !== "6.0.0-draft.1" && root.version !== "6.0.0")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0, 5.4.0, 6.0.0-draft.1 or 6.0.0 for Comp inspection.");
   }
-  if (root.version === "5.4.0") inspectCoreVersion(original, root, "5.4.0");
+  if (root.version !== "5.2.0") inspectCoreVersion(original, root, root.version);
   const issue = auditCoreTakeGroups(root, maxChecks)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", `Core Take Group ${issue.code} at ${issue.pointer}.`);
   const group = root.takeGroups?.find(row => row.id === groupId);

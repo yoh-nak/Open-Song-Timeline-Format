@@ -132,10 +132,10 @@ def _read_draft_core_comp(source: bytes, max_byte_length: int, max_checks: int, 
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.")
     original = ByteSequence.capture(source, max_byte_length)
     root = parse_json(original.copy_bytes())
-    if not isinstance(root, dict) or root.get("format") != "OSTF" or root.get("version") not in ("5.2.0", "5.4.0"):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0 or 5.4.0 for Comp inspection.")
-    if root["version"] == "5.4.0":
-        _inspect_core_value(original, root)
+    if not isinstance(root, dict) or root.get("format") != "OSTF" or root.get("version") not in ("5.2.0", "5.4.0", "6.0.0-draft.1", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0, 5.4.0, 6.0.0-draft.1 or 6.0.0 for Comp inspection.")
+    if root["version"] != "5.2.0":
+        _inspect_core_value(original, root, root["version"])
     diagnostics = _audit_core_take_groups(root, max_checks)
     if diagnostics:
         issue = diagnostics[0]

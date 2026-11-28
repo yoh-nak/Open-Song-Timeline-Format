@@ -5375,6 +5375,7 @@ def write_ostfp_velocity_batch(
 def write_ostfp_comp_output_velocities(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, max_checks: int,
     group_id: str, comp_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange],
+    *, candidate: bool = False,
 ) -> ByteSequence:
     """Prepare an OSTFP velocity edit restricted to the named Comp's output Notes."""
     def replace_score(score, identity, _value, max_bytes):
@@ -5383,8 +5384,9 @@ def write_ostfp_comp_output_velocities(
         ).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="velocity")
-    inspect_ostfp(output.copy_bytes(), limits)
+                                         replace_score=replace_score, edit_kind="velocity", candidate=candidate)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspect(output.copy_bytes(), limits)
     return output
 
 

@@ -4877,12 +4877,14 @@ export async function writeOstfpVelocityBatch(
 export async function writeOstfpCompOutputVelocities(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, maxChecks: number,
   groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[],
+  options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, identity, _value, maxBytes) =>
       (await writeDraftCoreCompOutputVelocities(score, identity, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)).output,
-    "velocity");
-  await inspectOstfp(output.copyBytes(), limits);
+    "velocity", inspect);
+  await inspect(output.copyBytes(), limits);
   return output;
 }
 

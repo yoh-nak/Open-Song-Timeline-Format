@@ -412,6 +412,16 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     productionText.replace(previewIdentity.sha256, (await reopenedPackage.score.original.identify()).sha256));
   await assert.rejects(writeOstfpCompOutputVelocities(savedPreview.copyBytes(), previewArchiveIdentity,
     previewLimits, 10000, "group", "preview", ["preview.note"], editsPreview), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  const previewDraft = await sdk.migrateOstfpToNativeDraft(previewArchive.copyBytes(), previewLimits);
+  const { output: previewCandidate } = await sdk.migrateDraftOstfpToCandidate(previewDraft.output.copyBytes(), previewLimits);
+  const previewCandidateIdentity = await previewCandidate.identify();
+  const savedPreviewCandidate = await writeOstfpCompOutputVelocities(previewCandidate.copyBytes(), previewCandidateIdentity,
+    previewLimits, 10000, "group", "preview", ["preview.note"], editsPreview, { candidate: true });
+  const reopenedPreviewCandidate = await sdk.inspectNativeOstfpCandidate(savedPreviewCandidate.copyBytes(), previewLimits);
+  assert.equal(resolveDraftCoreCompOutputNotes(reopenedPreviewCandidate.score.original.copyBytes(), 100000, 10000, "group", "preview", ["preview.note"])[0].before, 74);
+  await assert.rejects(writeOstfpCompOutputVelocities(previewCandidate.copyBytes(), previewCandidateIdentity,
+    previewLimits, 10000, "group", "preview", ["n2"], [{ noteId: "n2", before: 60, after: 74 }], { candidate: true }),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
   adopted.version = "5.2.0";
   assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
     spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));

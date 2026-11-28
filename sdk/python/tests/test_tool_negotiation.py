@@ -248,6 +248,19 @@ class ToolNegotiationTest(unittest.TestCase):
             write_ostfp_comp_output_velocities(saved_preview.copy_bytes(), preview_archive_identity,
                 preview_limits, 10000, "group", "preview", ["preview.note"], preview_edits)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft
+
+        draft = migrate_ostfp_to_native_draft(preview_archive.copy_bytes(), preview_limits)
+        archive = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), preview_limits).output
+        saved = write_ostfp_comp_output_velocities(archive.copy_bytes(), archive.identify(),
+            preview_limits, 10000, "group", "preview", ["preview.note"], preview_edits, candidate=True)
+        candidate = inspect_native_ostfp_candidate(saved.copy_bytes(), preview_limits)
+        notes = resolve_draft_core_comp_output_notes(candidate.score.original.copy_bytes(), 100000, 10000, "group", "preview", ["preview.note"])
+        self.assertEqual(notes[0]["before"], 74)
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_comp_output_velocities(archive.copy_bytes(), archive.identify(),
+                preview_limits, 10000, "group", "preview", ["n2"], [DraftVelocityChange("n2", 60, 74)], candidate=True)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         adopted["version"] = "5.2.0"
         self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
                          "group", "selected", span["startTick"], span["endTick"]),
