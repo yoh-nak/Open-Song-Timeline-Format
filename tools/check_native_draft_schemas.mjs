@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { adoptDraftGenerationCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
+import { adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
   authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit, initializeDraftAdoption, readDraftAdoption,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
@@ -656,6 +656,130 @@ finally:
   if (result.status !== 0) throw new Error(`Python shared Core–Expression migration failed: ${result.stderr}`);
 }
 console.log(`PASS shared Core–Expression material in migration, projection, candidate adoption and restoration (${python ? "TypeScript and Python" : "TypeScript"})`);
+
+const replacementFixture = JSON.parse(await readFile(new URL("../sdk/fixtures/draft-interop-cases.json", import.meta.url))).replacement;
+async function withSharedRenderEvidence(encoded, assetId = "old-output") {
+  const project = await inspectNativeOstfpDraft(Buffer.from(encoded, "base64"), limits);
+  const manifest = decodeMember(project, "manifest.json");
+  const production = manifest.documents.find(row => row.role === "productionSession");
+  const asset = manifest.assets.find(row => row.id === assetId);
+  const excluded = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const members = project.memberPaths.filter(path => !excluded.has(path)).map(path => [path, project.readMember(path)]);
+  for (const [role, profile, fields] of [
+    ["expression", "OSTF-Musical-Expression", { vocabularies: [], lanes: [] }],
+    ["dsp", "OSTF-Portable-DSP", { graphs: [] }],
+  ]) {
+    const path = role + ".json";
+    const body = wrap({ profile, profileVersion: "1.1.0-draft.1", id: role, ...fields,
+      score: { formatVersion: "6.0.0-draft.1", sha256: manifest.score.sha256 }, productionSha256: production.sha256,
+      resources: [{ id: "render-evidence", kind: "evidence", uri: asset.path, sha256: asset.sha256,
+        mediaType: asset.mediaType, byteLength: asset.sizeBytes }] });
+    manifest.bindings.push({ documentPath: path, resourceKind: role + "Resource", resourceId: "render-evidence", assetId });
+    manifest.documents.push({ role, id: role, path, family: profile, version: "1.1.0-draft.1", sha256: (await body.identify()).sha256 });
+    members.push([path, body]);
+  }
+  return writeStoredOstfp(project.scorePath, project.readMember("mimetype"), wrap(manifest), project.score.original, members, limits);
+}
+const sharedRenderBaseArchive = await withSharedRenderEvidence(replacementFixture.base.project);
+const sharedRenderOutputArchive = await withSharedRenderEvidence(replacementFixture.output.project);
+const retargetedRenderArchive = await withSharedRenderEvidence(replacementFixture.output.project, "new-output");
+async function renderArtifacts(archive, id) {
+  const project = archive.copyBytes();
+  const context = wrap(await authorDraftEvidence(project, limits, { kind: "generation-context", id })).copyBytes();
+  return { project, context };
+}
+const renderBase = await renderArtifacts(sharedRenderBaseArchive, "shared-render-base");
+const renderOutput = await renderArtifacts(sharedRenderOutputArchive, "shared-render-output");
+const retargetedRender = await renderArtifacts(retargetedRenderArchive, "shared-render-retargeted");
+const renderBaseInspection = await inspectNativeOstfpDraft(renderBase.project, limits);
+const renderScore = decodeMember(renderBaseInspection, renderBaseInspection.scorePath);
+const renderTrack = renderScore.tracks[0], renderClip = renderTrack.clips[0], renderNote = renderClip.notes[0];
+const renderRequest = wrap(await authorDraftGenerationRequest(renderBase.project, limits, renderBase.context, 4096, {
+  id: "shared-render-request", trackId: renderTrack.id, startTick: renderClip.start + renderNote.start,
+  durationTicks: renderNote.duration, instruction: "Change the first pitch.",
+})).copyBytes();
+const renderOutcome = wrap(await authorDraftGenerationOutcome(renderBase, renderOutput, limits, renderRequest,
+  4096, "shared-render-outcome")).copyBytes();
+const badOutcome = wrap(await authorDraftGenerationOutcome(renderBase, retargetedRender, limits, renderRequest,
+  4096, "shared-render-retargeted-outcome")).copyBytes();
+const renderIds = [replacementFixture.expected.previousRenderId, replacementFixture.expected.replacementRenderId];
+const renderStore = new SqliteEfficientCheckpointStorage(":memory:", 2000000);
+try {
+  await initializeDraftAdoption(renderStore, "shared-render", renderBase.project, limits, 2000000);
+  try {
+    await adoptDraftRenderReplacementCandidate(renderStore, "shared-render", 2000000, "retarget",
+      renderBase, retargetedRender, limits, renderRequest, badOutcome, 4096, ...renderIds);
+    throw new Error("Retargeting shared render evidence should be refused");
+  } catch (error) {
+    if (error.diagnostic?.code !== "SDK.UNSUPPORTED_FORMAT") throw error;
+  }
+  const original = await readDraftAdoption(renderStore, "shared-render", 2000000);
+  compare(original.project.copyBytes(), renderBase.project, "Rejected render replacement changed checkpoint");
+  const receipt = await adoptDraftRenderReplacementCandidate(renderStore, "shared-render", 2000000, "adopt",
+    renderBase, renderOutput, limits, renderRequest, renderOutcome, 4096, ...renderIds);
+  compare(receipt.state, "adopted", "Shared render replacement was not adopted");
+  const after = await readDraftAdoption(renderStore, "shared-render", 2000000);
+  const project = await inspectNativeOstfpDraft(after.project.copyBytes(), limits);
+  const oldBytes = renderBaseInspection.readMember("old-output.wav").copyBytes();
+  for (const role of ["expression", "dsp"]) {
+    compare(project.resolveResource(role + ".json", role + "Resource", "render-evidence").copyBytes(),
+      oldBytes, "Render replacement changed shared historical evidence bytes");
+  }
+  compare(project.inspectPlaybackAt(0).regions.map(region => [region.assetId, region.status]),
+    [["original", "bound"], ["new-output", "bound"]], "Unexpected post-adoption playback selection");
+} finally {
+  renderStore.close();
+}
+if (python) {
+  const encodeArtifact = artifact => ({ project: Buffer.from(artifact.project).toString("base64"),
+    context: Buffer.from(artifact.context).toString("base64") });
+  const result = spawnSync(python, ["-c", `
+from base64 import b64decode
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (DraftGenerationArtifacts, OstfpLimits, SdkError, SqliteEfficientCheckpointStorage,
+    adopt_draft_render_replacement_candidate, initialize_draft_adoption, inspect_native_ostfp_draft, read_draft_adoption)
+
+data = json.load(sys.stdin)
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+def artifacts(key):
+    item = data[key]
+    return DraftGenerationArtifacts(b64decode(item["project"]), b64decode(item["context"]))
+
+base = artifacts("base")
+storage = SqliteEfficientCheckpointStorage(":memory:", 2000000)
+try:
+    initialize_draft_adoption(storage, "shared-render", base.project, limits, 2000000)
+    def adopt(identifier, output, outcome):
+        return adopt_draft_render_replacement_candidate(storage, "shared-render", 2000000, identifier, base,
+            artifacts(output), limits, b64decode(data["request"]), b64decode(data[outcome]), 4096, *data["renderIds"])
+
+    try:
+        adopt("retarget", "retargeted", "badOutcome")
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    else:
+        raise AssertionError("Retargeting shared render evidence should be refused")
+    assert read_draft_adoption(storage, "shared-render", 2000000).project.copy_bytes() == base.project
+    assert adopt("adopt", "output", "outcome")["state"] == "adopted"
+    after = read_draft_adoption(storage, "shared-render", 2000000)
+    project = inspect_native_ostfp_draft(after.project.copy_bytes(), limits)
+    old = inspect_native_ostfp_draft(base.project, limits).read_member("old-output.wav").copy_bytes()
+    for role in ("expression", "dsp"):
+        assert project.resolve_resource(role + ".json", role + "Resource", "render-evidence").copy_bytes() == old
+    assert [(region.asset_id, region.status) for region in project.inspect_playback_at(0).regions] == [
+        ("original", "bound"), ("new-output", "bound")]
+finally:
+    storage.close()
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { encoding: "utf8", input: JSON.stringify({
+    base: encodeArtifact(renderBase), output: encodeArtifact(renderOutput), retargeted: encodeArtifact(retargetedRender),
+    request: Buffer.from(renderRequest).toString("base64"), outcome: Buffer.from(renderOutcome).toString("base64"),
+    badOutcome: Buffer.from(badOutcome).toString("base64"), renderIds,
+  }) });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python shared render replacement failed: ${result.stderr}`);
+}
+console.log(`PASS shared Expression and DSP evidence stays bound while render replacement changes playback (${python ? "TypeScript and Python" : "TypeScript"})`);
 
 async function packBoundExpression(declarations, bindingIds = declarations.map(entry => entry.id)) {
   const root = { ...expression, resources: [...expression.resources, ...declarations] };

@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — レンダー置換でExpressionとDSPの共有証拠を保持
+
+draft-interop-cases.jsonのAudio Model deltaレンダー置換に、旧出力を共有するExpressionとPortable DSPの証拠素材を追加した。TypeScriptとPythonの採用経路で、再生計画が元入力と新出力を参照し、両Companionは旧出力の原本を参照し続けることを確認した。証拠の束縛も新出力へ変更する候補は両SDKが拒否し、保存済みプロジェクトを維持した。音響レンダリングは行っていない。
+
+check_native_draft_schemas.mjsがAjvと両SDKで成功し、19 familyの台帳も照合した。スキーマ変更はない。次工程はAudio Modelの置換とは別に、Portable DSPが選ぶフォールバックレンダーそのものの置換と参照保持を確認する。
+
+
 ## 2026-11-28 — 候補採用と旧Expression報告の履歴化で共有素材を保持
 
 固定例03の共有素材派生ケースに対し、試作移行後に最初のNoteのピッチを変更する生成候補を作成した。著者作成の旧Expression報告を履歴化し、両SDKのSQLite採用経路から保存済みプロジェクトを再読込した。現行Expressionは採用済みScoreのSHA-256を参照し、CoreとExpressionから共有素材の元バイトを取得できた。旧報告を含む移行元ZIPは履歴から完全復元した。
