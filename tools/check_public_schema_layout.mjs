@@ -12,6 +12,8 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const version = namespace.pathname.match(/\/schema\/(\d+\.\d+\.\d+)\/$/u)?.[1];
   assert.ok(namespace.protocol === "https:" && version && !namespace.search && !namespace.hash && !namespace.username && !namespace.password);
   const schemaDirectory = `schema/${version}`;
+  const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url)));
+  const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
   const schemas = new Map();
   const paths = new Set();
   for (const entry of catalog.files) {
@@ -23,7 +25,15 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     paths.add(entry.path);
     const bytes = await readFile(join(directory, entry.path));
     assert.equal(bytes.length, entry.byteLength, `Byte length: ${entry.path}`);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), entry.sha256, `SHA-256: ${entry.path}`);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    assert.equal(digest, entry.sha256, `SHA-256: ${entry.path}`);
+    if (entry.inherited) {
+      const pinnedPath = name === "LICENSE.baseline" ? "LICENSE" : `schema/${name}`;
+      const pinned = pinnedMembers.get(pinnedPath);
+      assert.ok(pinned, `Unpinned inherited file: ${entry.path}`);
+      assert.equal(bytes.length, pinned.byteLength, `Inherited byte length: ${entry.path}`);
+      assert.equal(digest, pinned.sha256, `Inherited SHA-256: ${entry.path}`);
+    }
     if (name === "LICENSE.baseline") {
       assert.equal(entry.inherited, true);
       assert.equal(entry.id, undefined);
