@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補出典のRender再検証を配布CLIから実行
+
+両Converterに `verify-candidate-render-projection` を追加した。隔離インストールしたnpm・wheelの両方で、埋込証拠付き5.4投影から候補出典とRenderを照合し、異なる候補をSDK.STALE_ARTIFACTで拒否することを確認した。配布記録は `artifacts/sdk-distribution-8KPC7T/verification.json`。この実行ではスキーマ一括試験とStudio実製品の往復を実施していない。次工程はStudioの現行版で製品往復の前提を再確認し、不足する連携を優先する。
+
 ## 2026-11-28 — 5.4保存Renderの候補出典を再検証
 
 両SDKのRender投影検証に候補OSTFPの指定を追加した。出典ZIPを照合し、5.4の全メンバーを再投影して比較する。共有試験で埋込証拠付き変換の再現を両SDKで確認し、一括検証と単体検証の一致も両SDKで確認した。隔離npm・wheelの配布検証も通過した。配布記録は `artifacts/sdk-distribution-ri95Zj/verification.json`。新しい候補出典オプションはソースの共有試験で確認した。次工程はConverter CLIへの5.4出力の候補出典検証の追加。

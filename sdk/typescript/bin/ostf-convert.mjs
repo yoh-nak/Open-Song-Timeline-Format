@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
-  replaceCandidateScoreTitle, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
+  replaceCandidateScoreTitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
 
@@ -23,6 +23,7 @@ const usage = [
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
+  "       ostf-convert verify-candidate-render-projection BASELINE.ostfp CANDIDATE.ostfp [--max-archived-evidence-bytes N] [--prepared-session FILE.json]",
   "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]",
 ].join("\n");
 
@@ -75,6 +76,19 @@ function readProjectionOptions(args) {
   return options;
 }
 
+async function resolveProjectionOptions(parsed) {
+  const { sessionFile, ...options } = parsed;
+  if (sessionFile) {
+    const value = parseJson(await readBounded(sessionFile));
+    if (!value || Object.keys(value).length !== 2 || !Array.isArray(value.participants) ||
+        !Number.isSafeInteger(value.maxDocumentBytes) || value.maxDocumentBytes < 1) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected participants and a positive maxDocumentBytes in the prepared session options.");
+    }
+    options.preparedSession = value;
+  }
+  return options;
+}
+
 async function auditRenderMigrations(source) {
   try {
     return await validateDraftAudioRenderMigrations(source, limits, limits);
@@ -99,6 +113,8 @@ async function main(args) {
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
   const projectionOptions = operation === "project-candidate" && args.length >= 3 ? readProjectionOptions(args.slice(3)) : null;
   const projectCandidate = projectionOptions !== null;
+  const replayOptions = operation === "verify-candidate-render-projection" && args.length >= 3
+    ? readProjectionOptions(args.slice(3)) : null;
   const extractCandidateEvidence = operation === "extract-candidate-evidence" && args.length === 4;
   const maxHops = args.length === 3 ? 16 : Number(args[4]);
   const trace = operation === "trace-render" && !!args[2] && (args.length === 3 ||
@@ -111,7 +127,7 @@ async function main(args) {
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
   if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
-      !migrationCommand && !candidate && !editCandidate && !candidateCore && !projectCandidate && !extractCandidateEvidence &&
+      !migrationCommand && !candidate && !editCandidate && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -137,6 +153,14 @@ async function main(args) {
       const status = diagnostics.length ? "invalid" : verified.length ? "verified" : "absent";
       console.log(JSON.stringify({ reportVersion: 1, operation, status, verified, diagnostics }));
       return status === "verified" ? 0 : 1;
+    } else if (replayOptions !== null) {
+      const candidateBytes = await readBounded(args[2]);
+      const { verified, diagnostics } = await validateBaselineAudioRenderProjections(source, limits,
+        candidateBytes, limits, { ...await resolveProjectionOptions(replayOptions), candidateSource: true });
+      const status = diagnostics.length ? "invalid" : verified.length ? "verified" : "absent";
+      const records = verified.map(({ draftIdentity, ...record }) => ({ ...record, sourceIdentity: draftIdentity }));
+      console.log(JSON.stringify({ reportVersion: 1, operation, status, verified: records, diagnostics }));
+      return status === "verified" ? 0 : 1;
     } else if (verifyCandidate) {
       const report = { reportVersion: 1, operation };
       try {
@@ -159,15 +183,7 @@ async function main(args) {
       console.log(JSON.stringify({ reportVersion: 1, operation, path, role: descriptor.role,
         sourceIdentity: await project.original.identify(), identity: await member.identify() }));
     } else if (projectCandidate) {
-      const { sessionFile, ...options } = projectionOptions;
-      if (sessionFile) {
-        const value = parseJson(await readBounded(sessionFile));
-        if (!value || Object.keys(value).length !== 2 || !Array.isArray(value.participants) ||
-            !Number.isSafeInteger(value.maxDocumentBytes) || value.maxDocumentBytes < 1) {
-          throw new SdkError("SDK.INVALID_ARGUMENT", "Expected participants and a positive maxDocumentBytes in the prepared session options.");
-        }
-        options.preparedSession = value;
-      }
+      const options = await resolveProjectionOptions(projectionOptions);
       const result = await projectCandidateOstfpToBaseline(source, limits, options);
       const archivedEvidence = result.archivedEvidence?.entries.map(({ blocker, identity }) =>
         ({ path: blocker.path, role: blocker.role, identity }));

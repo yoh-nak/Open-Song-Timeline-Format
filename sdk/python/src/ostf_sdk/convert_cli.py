@@ -14,7 +14,7 @@ from . import (BaselinePreparedSessionProjection, MAX_SAFE_INTEGER, SdkError, ex
                restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title,
-               verify_candidate_audio_render_migration)
+               validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
 from ._cli_input import _LIMITS, _read_bounded
 from ._json import parse_json
 
@@ -33,6 +33,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID\n"
+          "       ostf-convert verify-candidate-render-projection BASELINE.ostfp CANDIDATE.ostfp [--max-archived-evidence-bytes N] [--prepared-session FILE.json]\n"
           "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]")
 
 
@@ -131,6 +132,21 @@ def _read_projection_options(args: list[str]) -> dict | None:
     return options
 
 
+def _resolve_projection_options(parsed: dict) -> dict:
+    projection_options = dict(parsed)
+    session_file = projection_options.pop("session_file", None)
+    if session_file:
+        value = parse_json(_read_bounded(Path(session_file)))
+        if (not isinstance(value, dict) or set(value) != {"participants", "maxDocumentBytes"}
+                or not isinstance(value["participants"], list) or type(value["maxDocumentBytes"]) not in (int, float)
+                or not 1 <= value["maxDocumentBytes"] <= MAX_SAFE_INTEGER
+                or value["maxDocumentBytes"] % 1 != 0):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected participants and a positive maxDocumentBytes in the prepared session options.")
+        projection_options["prepared_session"] = BaselinePreparedSessionProjection(
+            participants=tuple(value["participants"]), max_document_bytes=int(value["maxDocumentBytes"]))
+    return projection_options
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) == 1 and args[0] in ("-h", "--help"):
@@ -146,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
     candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
     projection_options = _read_projection_options(args[3:]) if operation == "project-candidate" and len(args) >= 3 else None
     project_candidate = projection_options is not None
+    replay_options = (_read_projection_options(args[3:])
+                      if operation == "verify-candidate-render-projection" and len(args) >= 3 else None)
     extract_candidate_evidence = operation == "extract-candidate-evidence" and len(args) == 4
     hop_count = None
     if operation == "trace-render" and len(args) in (3, 5) and args[2]:
@@ -163,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     migration_command = options is not None
     if (not extract_review and not restore and not restore_snapshot and not verify_renders and not verify_candidate
             and hop_count is None and not migration_command and not candidate and not edit_candidate and not candidate_core
-            and not project_candidate and not extract_candidate_evidence
+            and not project_candidate and replay_options is None and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
         return 2
@@ -178,6 +196,19 @@ def main(argv: list[str] | None = None) -> int:
             report, status = _verify_render_migrations(data)
             print(json.dumps(report))
             return status
+        if replay_options is not None:
+            candidate_bytes = _read_bounded(Path(args[2]))
+            audit = validate_baseline_audio_render_projections(data, _LIMITS, candidate_bytes, _LIMITS,
+                                                               candidate_source=True, **_resolve_projection_options(replay_options))
+            records = [{"renderId": row.render_id, "sourceRenderId": row.source_render_id,
+                        "sourceIdentity": row.draft_identity.as_dict(), "baselineIdentity": row.baseline_identity.as_dict(),
+                        "productionPath": row.production_path} for row in audit.verified]
+            diagnostics = [{"code": row.code, "message": row.message, "documentPath": row.document_path,
+                            "pointer": row.pointer} for row in audit.diagnostics]
+            status = "invalid" if diagnostics else "verified" if records else "absent"
+            print(json.dumps({"reportVersion": 1, "operation": operation, "status": status,
+                              "verified": records, "diagnostics": diagnostics}))
+            return 0 if status == "verified" else 1
         if verify_candidate:
             report = {"reportVersion": 1, "operation": operation}
             try:
@@ -206,16 +237,7 @@ def main(argv: list[str] | None = None) -> int:
             report = {"reportVersion": 1, "operation": operation, "path": path, "role": descriptor["role"],
                       "sourceIdentity": project.original.identify().as_dict(), "identity": member.identify().as_dict()}
         elif project_candidate:
-            session_file = projection_options.pop("session_file", None)
-            if session_file:
-                value = parse_json(_read_bounded(Path(session_file)))
-                if (not isinstance(value, dict) or set(value) != {"participants", "maxDocumentBytes"}
-                        or not isinstance(value["participants"], list) or type(value["maxDocumentBytes"]) not in (int, float)
-                        or not 1 <= value["maxDocumentBytes"] <= MAX_SAFE_INTEGER
-                        or value["maxDocumentBytes"] % 1 != 0):
-                    raise SdkError("SDK.INVALID_ARGUMENT", "Expected participants and a positive maxDocumentBytes in the prepared session options.")
-                projection_options["prepared_session"] = BaselinePreparedSessionProjection(
-                    participants=tuple(value["participants"]), max_document_bytes=int(value["maxDocumentBytes"]))
+            projection_options = _resolve_projection_options(projection_options)
             projected = project_candidate_ostfp_to_baseline(data, _LIMITS, **projection_options)
             _write_new(Path(args[2]), projected.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": projected.original_identity.as_dict(),

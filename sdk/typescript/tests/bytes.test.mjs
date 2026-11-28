@@ -2610,6 +2610,8 @@ print(baseline.output_identity.sha256)
       candidateCommands.push((...args) => spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c",
         entry, installedPython ?? fileURLToPath(new URL("../../python/src", import.meta.url)), ...args], { encoding: "utf8" }));
     }
+    await writeFile(cliSource, baselineCandidate.output.copyBytes());
+    const projectionCommand = "verify-candidate-render-projection";
     for (const run of candidateCommands) {
       const conversion = run("migrate-candidate", cliOutput, cliCandidate, "--reissue-audio-renders");
       assert.equal(conversion.status, 0, conversion.stderr);
@@ -2618,7 +2620,15 @@ print(baseline.output_identity.sha256)
       assert.equal(replay.status, 0, replay.stderr);
       assert.deepEqual(JSON.parse(replay.stdout), { reportVersion: 1, operation: "verify-candidate-render",
         status: "verified", verified: combinedReplay, error: null });
+      const checked = run(projectionCommand, cliSource, cliCandidate, "--max-archived-evidence-bytes", String(evidenceCap));
+      assert.equal(checked.status, 0, checked.stderr);
+      const { draftIdentity, ...record } = verifiedBaseline;
+      assert.deepEqual(JSON.parse(checked.stdout), { reportVersion: 1, operation: projectionCommand,
+        status: "verified", verified: [{ ...record, sourceIdentity: draftIdentity }], diagnostics: [] });
       await writeFile(cliCandidate, editedArchive.copyBytes());
+      const wrongSource = run(projectionCommand, cliSource, cliCandidate, "--max-archived-evidence-bytes", String(evidenceCap));
+      assert.equal(wrongSource.status, 1, wrongSource.stderr);
+      assert.equal(JSON.parse(wrongSource.stdout).diagnostics[0].code, "SDK.STALE_ARTIFACT");
       const refusedReplay = run("verify-candidate-render", cliCandidate, candidateHistory.id);
       assert.equal(refusedReplay.status, 1, refusedReplay.stderr);
       assert.equal(JSON.parse(refusedReplay.stdout).error.code, "SDK.STALE_ARTIFACT");
