@@ -573,6 +573,21 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(reopened.readMember("asset.bin").copyBytes(), asset.copyBytes());
   const pinned = JSON.parse(Buffer.from(reopened.readMember("manifest.json").copyBytes()));
   assert.equal(pinned.score.sha256, (await reopened.score.original.identify()).sha256);
+  const draft = await sdk.migrateOstfpToNativeDraft(archive.copyBytes(), limits);
+  const { output: candidate } = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  const candidateIdentity = await candidate.identify();
+  const savedCandidate = await writeOstfpNoteVelocities(candidate.copyBytes(), candidateIdentity, limits, target, selection, changes, { candidate: true });
+  const candidateBefore = await sdk.inspectNativeOstfpCandidate(candidate.copyBytes(), limits);
+  const candidateAfter = await sdk.inspectNativeOstfpCandidate(savedCandidate.copyBytes(), limits);
+  for (const path of candidateBefore.memberPaths) {
+    if (path !== candidateBefore.scorePath && path !== "manifest.json") {
+      assert.deepEqual(candidateAfter.readMember(path).copyBytes(), candidateBefore.readMember(path).copyBytes());
+    }
+  }
+  assert.deepEqual(candidateAfter.score.original.copyBytes(), writeDraftCoreNoteVelocities(
+    candidateBefore.score.original.copyBytes(), limits.maxExpandedBytes, target, selection, changes).output.copyBytes());
+  await assert.rejects(writeOstfpNoteVelocities(savedCandidate.copyBytes(), candidateIdentity, limits, target, selection, changes, { candidate: true }),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const channel = { audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false, deviceIds: [] };
   const productionText = JSON.stringify({ profile: "OSTF-Production-Session", profileVersion: "0.7.0",
     score: { formatVersion: "5.4.0", sha256: manifest.score.sha256 },

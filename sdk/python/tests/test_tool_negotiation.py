@@ -593,6 +593,21 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(reopened.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         pinned = json.loads(reopened.read_member("manifest.json").copy_bytes())
         self.assertEqual(pinned["score"]["sha256"], reopened.score.original.identify().sha256)
+        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft
+
+        draft = migrate_ostfp_to_native_draft(archive.copy_bytes(), limits)
+        candidate = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits).output
+        candidate_before = inspect_native_ostfp_candidate(candidate.copy_bytes(), limits)
+        saved = write_ostfp_note_velocities(candidate.copy_bytes(), candidate.identify(), limits, candidate=True, **args)
+        candidate_after = inspect_native_ostfp_candidate(saved.copy_bytes(), limits)
+        for path in candidate_before.member_paths:
+            if path not in (candidate_before.score_path, "manifest.json"):
+                self.assertEqual(candidate_after.read_member(path).copy_bytes(), candidate_before.read_member(path).copy_bytes())
+        expected_core = write_draft_core_note_velocities(candidate_before.score.original.copy_bytes(), limits.max_expanded_bytes, **args)
+        self.assertEqual(candidate_after.score.original.copy_bytes(), expected_core.output.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_velocities(saved.copy_bytes(), candidate.identify(), limits, candidate=True, **args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         channel = {"audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False, "solo": False, "soloSafe": False, "deviceIds": []}
         production_text = json.dumps({"profile": "OSTF-Production-Session", "profileVersion": "0.7.0",
             "score": {"formatVersion": "5.4.0", "sha256": manifest["score"]["sha256"]},

@@ -5343,7 +5343,7 @@ def _remove_score_subtitle(score: bytes, identity: ArtifactIdentity, _value: str
 
 def write_ostfp_note_velocities(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, *,
-    track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange],
+    track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange], candidate: bool = False,
 ) -> ByteSequence:
     """Write direct Score Note velocity changes with optional routing-only Production."""
     def replace_score(score, _identity, _value, max_bytes):
@@ -5351,8 +5351,9 @@ def write_ostfp_note_velocities(
                                                selected_note_ids=selected_note_ids, changes=changes).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="velocity")
-    inspect_ostfp(output.copy_bytes(), limits)
+                                         replace_score=replace_score, edit_kind="velocity", candidate=candidate)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspect(output.copy_bytes(), limits)
     return output
 
 
@@ -5417,13 +5418,14 @@ def write_ostfp_note_splits(
 def _replace_ostfp_score_string(
     source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
     replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
-    edit_kind: str | None = None,
+    edit_kind: str | None = None, candidate: bool = False,
 ) -> ByteSequence:
     if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
             or type(expected.byte_length) is not int or not 0 <= expected.byte_length <= MAX_SAFE_INTEGER):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a SHA-256 and byte length for the original OSTFP.")
-    inspection = inspect_ostfp(source, limits)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspection = inspect(source, limits)
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
@@ -5446,6 +5448,9 @@ def _replace_ostfp_score_string(
     if _manifest_needs_score_review(manifest) or outside_minimal:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP members or metadata are outside the supported Score edit scope.")
     updated_manifest, score, trailing_members, _ = _prepare_ostfp_score_members(inspection, edited_score, limits)
+    if candidate:
+        handled = {"mimetype", "manifest.json", inspection.score_path, *(path for path, _ in trailing_members)}
+        trailing_members.extend((path, inspection.read_member(path)) for path in inspection.member_paths if path not in handled)
     return _write_stored_ostfp(
         inspection.score_path, inspection.read_member("mimetype"), updated_manifest, score, trailing_members, limits)
 

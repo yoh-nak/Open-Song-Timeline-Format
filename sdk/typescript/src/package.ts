@@ -4850,12 +4850,13 @@ const removeScoreSubtitle: typeof replaceCoreTitle =
 export async function writeOstfpNoteVelocities(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[],
-  changes: readonly DraftVelocityChange[],
+  changes: readonly DraftVelocityChange[], options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, _identity, _value, maxBytes) =>
-      writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, "velocity");
-  await inspectOstfp(output.copyBytes(), limits);
+      writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, "velocity", inspect);
+  await inspect(output.copyBytes(), limits);
   return output;
 }
 
@@ -4911,6 +4912,7 @@ export async function writeOstfpNoteSplits(
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
   replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split",
+  inspect: (source: Uint8Array, limits: OstfpLimits) => Promise<OstfpInspection<CoreReadVersion>> = inspectOstfp,
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original OSTFP identity.");
@@ -4920,7 +4922,7 @@ async function replaceOstfpScoreString(
       !Number.isSafeInteger(byteLength) || byteLength < 0) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a SHA-256 and byte length for the original OSTFP.");
   }
-  const inspection = await inspectOstfp(source, limits);
+  const inspection = await inspect(source, limits);
   const actual = await inspection.original.identify();
   if (actual.sha256 !== sha256 || actual.byteLength !== byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.");
@@ -4950,6 +4952,12 @@ async function replaceOstfpScoreString(
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP members or metadata are outside the supported Score edit scope.");
   }
   const prepared = await prepareOstfpScoreMembers(inspection, editedScore, limits);
+  if (inspect === inspectNativeOstfpCandidate) {
+    const handled = new Set(["mimetype", "manifest.json", inspection.scorePath, ...prepared.trailingMembers.map(([path]) => path)]);
+    for (const path of inspection.memberPaths) {
+      if (!handled.has(path)) prepared.trailingMembers.push([path, inspection.readMember(path)]);
+    }
+  }
   return writeStoredOstfp(inspection.scorePath, inspection.readMember("mimetype"),
     prepared.manifest, prepared.score, prepared.trailingMembers, limits);
 }
@@ -5042,7 +5050,7 @@ function preservableNativeVst3Devices(value: unknown): boolean {
 }
 
 function collectMusicalScoreEditReviews(
-  inspection: OstfpInspection, documents: RecordValue[],
+  inspection: OstfpInspection<CoreReadVersion>, documents: RecordValue[],
 ): readonly OstfpVelocityEditReview[] {
   const reviews: OstfpVelocityEditReview[] = [];
   for (const descriptor of documents) {
@@ -5274,7 +5282,7 @@ function collectMusicalScoreEditReviews(
   return Object.freeze(reviews);
 }
 
-async function prepareOstfpScoreMembers(inspection: OstfpInspection, score: ByteSequence, limits: OstfpLimits) {
+async function prepareOstfpScoreMembers(inspection: OstfpInspection<CoreReadVersion>, score: ByteSequence, limits: OstfpLimits) {
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
   const documents = records(manifest.documents);

@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+候補OSTFPの単一Clipベロシティ保存はTypeScript・Pythonのソース試験で確認済み。候補Production付き構成と製品連携の検証は継続中。
+
 **Planning document · Starter 0.1.0 · 2026-11-26**
 
 This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
