@@ -11,6 +11,7 @@
     "state": "draft-design",
     "nativeFormatDefined": false,
     "nativeSchemaIssued": false,
+    "candidateIdentifierDecision": "D6-101 accepted for development: Core 6.0.0, Manifest 2.0.0 and the versioned public-layout candidate namespace. Formal specification issuance remains pending.",
     "draftWireVersionCatalogVerified": true,
     "installedSdkDraftWireVersionEvidenceVerified": true,
     "migrationAcceptanceCases": "docs/DEVELOPMENT_PLAN.ja.md",

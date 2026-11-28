@@ -4,10 +4,10 @@
 
 ## 版とスコープ
 
-| 成果物 | 基準 | 試作先 |
-|---|---|---|
-| 単体Score | `format: "OSTF"`, `version: "5.4.0"` | `format: "OSTF"`, `version: "6.0.0-draft.1"` |
-| パッケージ | `packageFormat: "OSTFP"`, `packageVersion: "1.4.0"` | `packageFormat: "OSTFP"`, `packageVersion: "2.0.0-draft.1"` |
+| 成果物 | 固定5.4 | 第1草案 | 6.0候補 |
+|---|---|---|---|
+| 単体Score | `format: "OSTF"`, `version: "5.4.0"` | `format: "OSTF"`, `version: "6.0.0-draft.1"` | `format: "OSTF"`, `version: "6.0.0"` |
+| パッケージ | `packageFormat: "OSTFP"`, `packageVersion: "1.4.0"` | `packageFormat: "OSTFP"`, `packageVersion: "2.0.0-draft.1"` | `packageFormat: "OSTFP"`, `packageVersion: "2.0.0"` |
 
 ZIPの物理形式、mimetype、パス、メンバーの完全バイト識別子、素材バインディングの所有者は基準版の規則を継承する。試作版のManifestは履歴メンバーの明示と、直前の移行元への参照を追加する。Coreの音楽構造は基準版のルート版制約以外を継承し、各埋め込みProfileの版・所有関係は原典に従う。新しい伴奏・歌声・レンダー・モデルの処理はこの契約で発生しない。
 
