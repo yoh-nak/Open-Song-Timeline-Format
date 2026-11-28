@@ -747,3 +747,7 @@ TypeScriptとPythonの `DraftOstfpScaleHost` は、単一OSTFP向けのインメ
 verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、原本OSTFP、原本のSHA-256と長さ、作成済み候補OSTFP、読み取り上限、代替IDを受け取る。対象代替、対応するProduction領域、新規ローカル音声と明示束縛、関連するハッシュだけを更新した候補を受理する。新旧素材のメディア型、サンプルレート、フレーム数、チャンネル数、宣言済み長さは一致させる。成功時は候補バイトと新素材の識別子を返す。永続化直前の競合照合と保存はホストが管理する。
 
 ストレージへの確定には adoptDraftDspFallbackReplacement／adopt_draft_dsp_fallback_replacement を使用する。既存のDraft Adoptionチェックポイントを初期化してから確定IDと同じ原本・候補を渡す。検証後にストレージの改訂で比較交換し、プロジェクトと確定受領記録を一括保存する。再送では同じ受領記録を返し、同一IDを異なる候補に使うと SDK.IDEMPOTENCY_CONFLICT を返す。受領記録の dspFallbackReplacement.alternativeId は置換対象を表す。生成採用の outcome はこの操作には存在しない。
+
+## OSTFP host inventory
+
+`await inspectOstfpHostInventory(project)` / `inspect_ostfp_host_inventory(project)` takes the result of the matching 5.4 or native draft package inspection. The report includes the original ZIP identity, saved Manifest and companion versions, asset descriptors, and local bindings with exact member paths and identities. Match bindings by `documentPath`, `resourceKind`, and `resourceId` together. Unbound resources, unresolved external assets, and required opaque documents remain visible in the report. The API describes saved state and leaves host support decisions and media decoding to the caller.

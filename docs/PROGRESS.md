@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio向けのOSTFP版・素材束縛一覧
+
+TypeScriptとPythonに、検査済みOSTFPから元ZIP識別子、Manifest・Score・付随文書の保存版、素材束縛を取得するAPIを追加した。束縛のキーは文書パス、リソース種別、リソースIDの組で、未束縛・外部未解決・必須不透明の各項目を確認できる。Manifestの既存の表現を利用した。Studio連携資料に使用例を記載した。
+
+TypeScriptビルドと `check_native_draft_schemas.mjs` が成功した。Manifest 1.4.0への投影ZIPを両SDKで検査し、出力一覧が一致し、Productionの新音声とDSPの旧音声がそれぞれ正しい素材へ解決されることを確認した。次工程は未束縛・外部参照を含む一覧例と、Studio側のManifest 1.4.0受理条件の検証。Studio実製品での読込・再生は未検証。
+
 ## 2026-11-28 — フォールバック置換の5.4投影とStudio読込条件を照合
 
 両SDKで置換済み試作OSTFPを5.4へ投影し、Manifest 1.4.0、Production 0.7.0、Portable DSP 1.0.0を確認した。再読込後も元ソースはミュートされ、新しい保持音声が対象領域を担当し、旧音声は証拠として同じバイトを取得できた。PythonはTypeScriptが投影したZIPも再読込した。

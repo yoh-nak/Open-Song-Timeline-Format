@@ -85,3 +85,18 @@ Studio側の確認対象は、Studioで作成していないScoreでのコード
 両SDKは、置換済みの試作OSTFPをCore 5.4.0、Manifest 1.4.0、Production 0.7.0、Portable DSP 1.0.0へ投影し、新しい保持音声、ソースチャンネルのミュート、旧音声への証拠束縛を再読込で確認しました。試作側の履歴は投影元とともに保持します。
 
 参照したStudio作業ツリーの `src/ui/OstfpPreview.cpp` の読込分岐はManifest 1.0.0・1.1.0・1.2.0を受理するため、この1.4.0成果物の読込にはStudio側の形式対応が必要です。再生選択のStudio受け入れ試験では、対象領域の新素材、元トラックのミュート、旧音声の証拠としての取得を個別に照合します。SDKの再読込結果はStudio本体の実行結果として扱いません。
+
+## OSTFPの版と素材束縛の確認
+
+ホストで受理条件を確認する場合は、入力を該当するSDKのOSTFP検査に渡してから、`inspectOstfpHostInventory`（TypeScript）または `inspect_ostfp_host_inventory`（Python）を呼ぶ。Manifest、Score、付随文書の保存版と、元ZIPの識別子が得られる。素材を特定するときは文書パス・リソース種別・リソースIDを組み合わせ、返されたメンバーパスを検査結果の読込APIに渡す。未束縛リソース、未解決の外部素材、必須の不透明文書はホストの受理判定に使う。Studioの読込対応版はStudio側で検証する。
+
+```ts
+const project = await inspectOstfp(bytes, limits);
+const report = await inspectOstfpHostInventory(project);
+const binding = report.bindings.find(row =>
+  row.documentPath === "production.json" &&
+  row.resourceKind === "productionAsset" &&
+  row.resourceId === selectedResourceId
+);
+const asset = binding && project.readMember(binding.memberPath);
+```

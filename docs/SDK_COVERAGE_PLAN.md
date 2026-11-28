@@ -471,3 +471,5 @@ Production Session 0.7.0では、有効・無効またはバイパス状態を�
 
 
 再オープン時の保存済みデバイス列は channel.deviceIds の順序で取得する。enabled、bypass、プラグイン記述子、onUnavailable、状態素材の解決状況を返し、解決済みのローカル素材だけを元のバイトで取得できる。これは保存時点の値であり、オートメーション適用後の状態は別途評価する。 TypeScriptでは project.inspectProductionDeviceChain(channelId)、Pythonでは project.inspect_production_device_chain(channel_id) を使う。
+
+Both SDKs expose a read-only host inventory for inspected OSTFPs. It reports declared versions and scoped local asset bindings with original ZIP identity. The baseline fallback projection witness compares both reports on the same ZIP. Studio acceptance and playback remain separate integration work.

@@ -17,7 +17,7 @@ const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDr
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftHistorySnapshot, restoreDraftMigrationSource,
-  projectDraftSessionLifecycleToBaseline, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
+  projectDraftSessionLifecycleToBaseline, inspectOstfpHostInventory, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
 const { readZip, writeStoredOstfp } = await import(npmEntry("dist/zip.js"));
 const { scopedDecimalRatio } = await import(npmEntry("dist/json.js"));
 const { compareDraftDecimalIntervals } = await import(npmEntry("dist/generation_exchange.js"));
@@ -864,6 +864,15 @@ for (const project of [replacedFallback, reopenedFallback]) {
     "Replacement fallback bytes changed");
 }
 const fallback54 = decodeMember(reopenedFallback, "manifest.json");
+const projectedHostInventory = await inspectOstfpHostInventory(reopenedFallback);
+compare(projectedHostInventory.identity, await fallbackProjection.output.identify(), "Host inventory lost exact package identity");
+compare(projectedHostInventory.documents, fallback54.documents, "Host inventory changed companion versions");
+const foundHistorical = projectedHostInventory.bindings.find(row => row.documentPath === "dsp.json" &&
+  row.resourceKind === "dspResource" && row.resourceId === "historical-audio");
+compare(foundHistorical?.memberPath, retained.path, "Host inventory changed the historical asset bound to DSP");
+const foundActive = projectedHostInventory.bindings.find(row => row.documentPath === "production.json" &&
+  row.resourceKind === "productionAsset" && row.resourceId === alternativeId);
+compare(foundActive?.memberPath, alternativePath, "Host inventory changed the active asset bound to Production");
 compare(fallback54.packageVersion, "1.4.0", "Projection produced an unexpected Manifest version");
 compare(fallback54.documents.find(doc => doc.role === "productionSession").version, "0.7.0",
   "Projection produced an unexpected Production version");
@@ -909,7 +918,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, SqliteEfficientCheckpointStorage, adopt_draft_dsp_fallback_replacement,
-                      initialize_draft_adoption, inspect_native_ostfp_draft, inspect_ostfp, project_draft_ostfp_to_baseline,
+                      initialize_draft_adoption, inspect_native_ostfp_draft, inspect_ostfp, inspect_ostfp_host_inventory, project_draft_ostfp_to_baseline,
                       read_draft_adoption, restore_draft_migration_source,
                       verify_draft_dsp_fallback_replacement)
 
@@ -933,6 +942,7 @@ for expected, candidate, code in (
 projected = project_draft_ostfp_to_baseline(replacement, limits)
 baseline = inspect_ostfp(projected.output.copy_bytes(), limits)
 from_typescript = inspect_ostfp(b64decode(data["projection"]), limits)
+assert inspect_ostfp_host_inventory(from_typescript) == data["inventory"]
 for project in (inspect_native_ostfp_draft(replacement, limits), baseline, from_typescript):
     assert project.stored_renderers.alternatives[0].asset_id == "retained-next"
     assert project.stored_renderers.alternatives[0].saved_region_ids == ("retained-region",)
@@ -974,6 +984,7 @@ for invalid, code in data["negative"]:
 `, pythonSdkPath], { encoding: "utf8", input: JSON.stringify({
     base: Buffer.from(fallbackBase.copyBytes()).toString("base64"), unrelated: Buffer.from(unrelatedFallback.copyBytes()).toString("base64"),
     projection: Buffer.from(fallbackProjection.output.copyBytes()).toString("base64"),
+    inventory: projectedHostInventory,
     different: Buffer.from(differentFallback.copyBytes()).toString("base64"),
     replacement: Buffer.from(fallbackReplacement.copyBytes()).toString("base64"), source: fallbackSource.toString("base64"),
     oldBytes: Buffer.from(retainedBytes).toString("base64"), newBytes: Buffer.from(alternativeBytes).toString("base64"),
