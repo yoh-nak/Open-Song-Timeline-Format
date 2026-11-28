@@ -20,9 +20,16 @@ const metadata = JSON.parse(await readFile(join(typescript, "package.json"), "ut
 const pythonProject = join(pythonSource, "pyproject.toml");
 const npmCli = process.env.npm_execpath || join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
 const env = { ...process.env, npm_config_offline: "true", PIP_NO_INDEX: "1", PIP_DISABLE_PIP_VERSION_CHECK: "1" };
+const processTimeoutMs = Number(process.env.OSTF_DISTRIBUTION_TIMEOUT_MS ?? 180000);
+assert.ok(Number.isInteger(processTimeoutMs) && processTimeoutMs > 0 && processTimeoutMs <= 2147483647,
+  "OSTF_DISTRIBUTION_TIMEOUT_MS must be a positive 32-bit integer in milliseconds");
 
 function run(executable, args) {
-  const result = spawnSync(executable, args, { cwd: root, env, encoding: "utf8", timeout: 180000 });
+  const result = spawnSync(executable, args, { cwd: root, env, encoding: "utf8", timeout: processTimeoutMs });
+  if (result.error?.code === "ETIMEDOUT") {
+    throw new Error(`Timed out after ${processTimeoutMs} ms: ${[executable, ...args].join(" ")}\n${result.stdout}${result.stderr}`,
+      { cause: result.error });
+  }
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${executable} failed (${result.status})\n${result.stdout}${result.stderr}`);
   return result.stdout.trim();
