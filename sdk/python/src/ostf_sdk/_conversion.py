@@ -1114,6 +1114,32 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
 
 
 @dataclass(frozen=True, slots=True)
+class CandidateAudioRenderMigrationVerification:
+    source_history_id: str
+    source_identity: ArtifactIdentity
+    output_identity: ArtifactIdentity
+
+
+def verify_candidate_audio_render_migration(source: bytes | bytearray, limits: OstfpLimits, history_id: str,
+                                            history_limits: OstfpLimits) -> CandidateAudioRenderMigrationVerification:
+    """Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration."""
+    candidate = inspect_native_ostfp_candidate(source, limits)
+    entry = next((row for row in candidate.history.entries if row.id == history_id), None) if candidate.history else None
+    if entry is None or entry.kind != "project" or entry.format_version != "2.0.0-draft.1":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a draft OSTFP Render migration history entry.")
+    archived = candidate.read_member(entry.path)
+    archived_project = inspect_native_ostfp_draft(archived.copy_bytes(), history_limits)
+    replay = migrate_draft_ostfp_to_candidate(archived.copy_bytes(), limits, reissue_audio_renders=True)
+    if ((archived_project.history and any(row.id == history_id for row in archived_project.history.entries)) or
+            not (replay.inspection.history and any(row.id == history_id and row.path == entry.path
+                                                  for row in replay.inspection.history.entries))):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The archived draft project has no stored Render to reissue.")
+    if candidate.original.identify() != replay.output_identity:
+        raise SdkError("SDK.STALE_ARTIFACT", "Candidate ZIP differs from the archived Render migration replay.")
+    return CandidateAudioRenderMigrationVerification(history_id, replay.original_identity, replay.output_identity)
+
+
+@dataclass(frozen=True, slots=True)
 class MigratedReproducibilitySubject:
     migration: NativeOstfpMigration
     evidence: ByteSequence

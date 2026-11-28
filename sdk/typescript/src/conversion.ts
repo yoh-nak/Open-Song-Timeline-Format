@@ -550,6 +550,28 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
     output: inspection.original, outputIdentity: await inspection.original.identify(), inspection });
 }
 
+/** Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration. */
+export async function verifyCandidateAudioRenderMigration(source: Uint8Array, limits: OstfpLimits,
+  historyId: string, historyLimits: OstfpLimits) {
+  const candidate = await inspectNativeOstfpCandidate(source, limits);
+  const entry = candidate.history?.entries.find(row => row.id === historyId);
+  if (!entry || entry.kind !== "project" || entry.formatVersion !== "2.0.0-draft.1") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a draft OSTFP Render migration history entry.");
+  }
+  const archived = candidate.readMember(entry.path);
+  const archivedProject = await inspectNativeOstfpDraft(archived.copyBytes(), historyLimits);
+  const replay = await migrateDraftOstfpToCandidate(archived.copyBytes(), limits, { reissueAudioRenders: true });
+  if (archivedProject.history?.entries.some(row => row.id === historyId) ||
+      !replay.inspection.history?.entries.some(row => row.id === historyId && row.path === entry.path)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The archived draft project has no stored Render to reissue.");
+  }
+  if (!await matchesMigrationHistoryMember(candidate.original, replay.outputIdentity)) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Candidate ZIP differs from the archived Render migration replay.");
+  }
+  return Object.freeze({ sourceHistoryId: historyId, sourceIdentity: replay.originalIdentity,
+    outputIdentity: replay.outputIdentity });
+}
+
 /** Preserve baseline observations in history and author an unknown assertion for the migrated subject. */
 export async function authorMigratedReproducibilitySubject(
   source: Uint8Array, limits: OstfpLimits,

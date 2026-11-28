@@ -26,6 +26,7 @@
     "candidateOstfpMigrationFixedDspFixtureVerified": true,
     "candidateOstfpMigrationFixedExamples03Through05Verified": true,
     "candidateStoredRenderReissueFixtureVerified": true,
+    "candidateStoredRenderMigrationReplayVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",

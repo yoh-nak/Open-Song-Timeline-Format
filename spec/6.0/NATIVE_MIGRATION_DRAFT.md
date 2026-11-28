@@ -301,7 +301,7 @@ Distributed Sessionの準備済みスナップショットとGeneration・Reprod
 
 両SDKの候補変換は草案OSTFPを検査した後、Score、Production、Productionを参照する文書、Manifestの順に版とハッシュを更新する。既存の素材・履歴・対応する補足文書は完全バイトで保持し、変換前の外側ZIPも結果に返す。候補版のReaderで書き出したZIPを再検査する。候補の版が未確定のアクティブ文書は診断を返す。
 
-保存Renderの再発行は明示的に有効にする。草案ZIP全体を新しいproject履歴として保持し、Renderに新規ID、候補ScoreのSHA-256、`stored-output-only` を設定する。音声と入出力参照を保持する。`org.ostf.render-candidate-migration` 1.0.0には履歴ID、元Productionパス、元Render ID、元Scoreのハッシュを記録する。元の拡張は履歴に残り、未知のRender拡張を含む場合は変換を拒否する。書込後のReader検査に加え、履歴からの再現照合は次工程で扱う。
+保存Renderの再発行は明示的に有効にする。草案ZIP全体を新しいproject履歴として保持し、Renderに新規ID、候補ScoreのSHA-256、`stored-output-only` を設定する。音声と入出力参照を保持する。`org.ostf.render-candidate-migration` 1.0.0には履歴ID、元Productionパス、元Render ID、元Scoreのハッシュを記録する。元の拡張は履歴に残り、未知のRender拡張を含む場合は変換を拒否する。完全一致の検証では選択した履歴を独立したZIP上限で開き、再発行を実行して候補ZIP全体の識別子を比較する。
 
 固定例03（Expression）、04（Portable DSP）、05（DSP fallback）は両SDKで同じ候補ZIPを生成した。草案にアクティブなGeneration証拠を追加した例は両SDKで `SDK.UNSUPPORTED_FORMAT` となる。
 

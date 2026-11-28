@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } from "../dist/index.js";
 
 import { writeStoredOstfp } from "../dist/zip.js";
+import { verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { validateCoreSpecialTrackReferences } from "../dist/index.js";
 import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory } from "../dist/index.js";
 import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
@@ -2478,14 +2479,30 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   assert.deepEqual(candidateRender.inspection.readMember(candidateHistory.path).copyBytes(), migratedRender.output.copyBytes());
   assert.deepEqual(candidateRender.inspection.resolveResource("production.json", "productionAsset", asset.id).copyBytes(),
     wave.copyBytes());
+  const verifiedCandidate = await verifyCandidateAudioRenderMigration(candidateRender.output.copyBytes(), limits, candidateHistory.id, limits);
+  assert.deepEqual(verifiedCandidate.outputIdentity, candidateRender.outputIdentity);
+  await assert.rejects(verifyCandidateAudioRenderMigration(candidateRender.output.copyBytes(), limits, candidateHistory.id,
+    { ...limits, maxArchiveBytes: migratedRender.output.byteLength - 1 }),
+  error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+  const candidateView = candidateRender.inspection;
+  const editedManifest = { ...object(candidateView.readMember("manifest.json")), title: "Changed after migration" };
+  const reserved = new Set(["mimetype", "manifest.json", candidateView.scorePath]);
+  const editedArchive = writeStoredOstfp(candidateView.scorePath, candidateView.readMember("mimetype"),
+    ByteSequence.capture(Buffer.from(JSON.stringify(editedManifest)), limits.maxExpandedBytes), candidateView.score.original,
+    candidateView.memberPaths.filter(path => !reserved.has(path)).map(path => [path, candidateView.readMember(path)]), limits);
+  await assert.rejects(verifyCandidateAudioRenderMigration(editedArchive.copyBytes(), limits, candidateHistory.id, limits),
+    error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
   if (process.env.OSTF_TEST_PYTHON) {
     const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate
+from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate, verify_candidate_audio_render_migration
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-print(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits, reissue_audio_renders=True).output_identity.sha256)
-`, fileURLToPath(new URL("../../python/src", import.meta.url))],
+result = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits, reissue_audio_renders=True)
+verified = verify_candidate_audio_render_migration(result.output.copy_bytes(), limits, sys.argv[2], limits)
+assert verified.output_identity == result.output_identity
+print(verified.output_identity.sha256)
+`, fileURLToPath(new URL("../../python/src", import.meta.url)), candidateHistory.id],
     { input: Buffer.from(migratedRender.output.copyBytes()), encoding: "utf8" });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, result.stderr);
