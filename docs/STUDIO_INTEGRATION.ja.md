@@ -113,6 +113,8 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 
 外部素材の取得には利用者の認可が必要になる。候補Validatorは取得を行わず、`onMissing: "warn"` の未解決素材は `unresolvedExternalAssetIds` に含める。ローカル素材に対する束縛数は増えない。`onMissing: "fail"` の素材が供給されていない場合、ホスト例は一覧の代わりに `SDK.UNRESOLVED_RESOURCE` を標準エラーに返す。
 
+他の編集条件を満たす候補では、警告扱いの未解決素材を残したまま副題を編集できる。保存後も外部素材の宣言と未解決IDは維持される。現行の5.4互換投影は、同じ素材が未解決の間は `unresolved-external-asset` を理由に出力を拒否する。必須素材の欠落は、編集・投影ともに読み込み段階で拒否する。
+
 ```text
 node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
 ```履歴の中身を開く場合は復元操作を使用する。

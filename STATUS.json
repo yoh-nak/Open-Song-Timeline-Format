@@ -96,6 +96,7 @@
     "externalHostCandidateInventoryExampleVerified": true,
     "externalHostCandidateInventoryBothInstalledValidatorsVerified": true,
     "externalHostCandidateInventoryMissingExternalAssetPolicyVerified": true,
+    "installedCandidateExternalAssetEditAndProjectionBoundariesVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,
