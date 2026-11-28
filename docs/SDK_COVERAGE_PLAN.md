@@ -475,3 +475,5 @@ Production Session 0.7.0では、有効・無効またはバイパス状態を�
 Both SDKs expose a read-only host inventory for inspected OSTFPs. It reports declared versions and scoped local asset bindings with original ZIP identity. The baseline fallback projection witness compares both reports on the same ZIP. Both SDK suites also check that external declarations and unbound resources are reported independently. Studio acceptance and playback remain separate integration work.
 
 The Studio acceptance example emits a fixed baseline project, its migrated native draft, the projected baseline, and a report of each selected fallback. Both SDKs were checked against these three archives. Studio import and playback are pending.
+
+The draft conformance checker runs baseline examples 09, 10 and 12 through both SDK preflight APIs and checks the exact blocked member path and source bytes. Example 09 also verifies explicit Reproducibility archival migration and exact history restoration. Active Generation evidence reissue remains outside this verified path.
