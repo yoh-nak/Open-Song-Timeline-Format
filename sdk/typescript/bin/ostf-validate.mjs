@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+import { ByteSequence, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
+import { readZip } from "../dist/zip.js";
 
 const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
+  + "       ostf-validate --auto FILE.ostfp\n"
   + "       ostf-validate --candidate FILE.ostfp\n"
   + "       ostf-validate --candidate-inventory FILE.ostfp\n"
   + "       ostf-validate --candidate-core FILE.ostf\n"
@@ -101,21 +103,36 @@ export async function main(args) {
   }
   if (args[0] === "--pcm-audit") return validatePcmAudit(args.slice(1));
   const core = args.length === 2 && args[0] === "--core";
+  const auto = args.length === 2 && args[0] === "--auto";
   const candidateInventory = args.length === 2 && args[0] === "--candidate-inventory";
-  const candidate = candidateInventory || (args.length === 2 && args[0] === "--candidate");
+  let candidate = candidateInventory || (args.length === 2 && args[0] === "--candidate");
   const candidateCore = args.length === 2 && args[0] === "--candidate-core";
-  if (!core && !candidate && !candidateCore && (args.length !== 1 || ["--core", "--candidate", "--candidate-core", "--candidate-inventory"].includes(args[0]))) {
+  if (!auto && !core && !candidate && !candidateCore && (args.length !== 1 || ["--auto", "--core", "--candidate", "--candidate-core", "--candidate-inventory"].includes(args[0]))) {
     console.error(usage);
     return 2;
   }
   let source;
   try {
-    source = await readBounded(args[core || candidate || candidateCore ? 1 : 0]);
+    source = await readBounded(args[auto || core || candidate || candidateCore ? 1 : 0]);
   } catch (error) {
     const diagnostic = error instanceof SdkError ? error.diagnostic
       : { code: "CLI.IO", message: "Could not read the input file." };
     console.log(JSON.stringify({ reportVersion: 1, stage: "input", diagnostics: [], error: diagnostic }));
     return 2;
+  }
+  if (auto) {
+    try {
+      const members = await readZip(ByteSequence.capture(source, limits.maxArchiveBytes), limits);
+      const manifest = parseJson(members.get("manifest.json").copyBytes());
+      if (manifest?.packageFormat !== "OSTFP" || !["1.4.0", "2.0.0"].includes(manifest.packageVersion)) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTFP 1.4.0 or 2.0.0 Manifest.");
+      }
+      candidate = manifest.packageVersion === "2.0.0";
+    } catch (error) {
+      if (!(error instanceof SdkError)) throw error;
+      console.log(JSON.stringify({ reportVersion: 1, stage: "format-detection", diagnostics: [], error: error.diagnostic }));
+      return 1;
+    }
   }
   if (candidate || candidateCore) {
     const report = { reportVersion: 1, stage: candidateCore ? "candidate-core" : "candidate-package", diagnostics: [] };

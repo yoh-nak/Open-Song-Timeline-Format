@@ -303,6 +303,8 @@ Audio Modelのdeltaレンダー置換では、新しい出力を再生用領域�
 
 メンバーのSHA-256照合を通過してから、そのメンバーの版と参照を検査する。適合試験では本文の版を書き換えた後に正しいSHA-256をManifestへ反映し、ダイジェスト拒否とは別に版の不一致による拒否を確認する。公開予定スキーマの検査はManifestと本文それぞれの構造を、SDKは同梱バイトと文書間の参照まで検査する。
 
+Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManifestの `packageFormat` と `packageVersion` からReaderを選択する。OSTFP `1.4.0` は固定5.4検査、`2.0.0` は候補パッケージ検査へ送る。対応外のManifestは `format-detection` で拒否する。選択したReaderでエラーが出ても別の版へ再試行しないため、候補Manifestと旧版のScoreまたはProductionを混在させた内容は候補側の診断を返す。ファイル名だけを渡す既存の検証と `--candidate` は従来の対象版を維持する。
+
 対象の形式は候補Manifest 2.0.0とCore 6.0.0。文書の版、素材束縛、履歴の規則は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。SDKが適合と報告できる操作は、試験した入力の条件と検査範囲で特定する。
 
 | 検査範囲 | 確認する条件 | 検証記録 |

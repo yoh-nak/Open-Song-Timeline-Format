@@ -297,6 +297,39 @@ try {
   })), unboundScore, [["memo.txt", memo]], candidateLimits);
   const boundPath = await store("candidate-bound.ostfp", boundArchive.copyBytes());
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
+  const candidateMembers = candidate.inspection;
+  const candidateManifestBytes = candidateMembers.readMember("manifest.json").copyBytes();
+  const candidateManifestValue = JSON.parse(Buffer.from(candidateManifestBytes));
+  const productionDeclaration = candidateManifestValue.documents.find(doc => doc.role === "productionSession");
+  const originalProduction = JSON.parse(Buffer.from(candidateMembers.readMember(productionDeclaration.path).copyBytes()));
+  const autoCases = [];
+  for (const [name, changeDeclaration, changeProduction, expectedStage, expectedCode] of [
+    ["unsupported-manifest", declaration => { declaration.packageVersion = "2.0.0-draft.1"; }, null, "format-detection", "SDK.UNSUPPORTED_FORMAT"],
+    ["mixed-score", declaration => { declaration.score.version = "5.4.0"; }, null, "candidate-package", "SDK.UNSUPPORTED_FORMAT"],
+    ["mixed-production-descriptor", declaration => { declaration.documents.find(doc => doc.role === "productionSession").version = "0.7.0"; },
+      null, "candidate-package", "SDK.INVALID_MANIFEST"],
+    ["mixed-production-body", null, production => { production.profileVersion = "0.8.0-draft.1"; },
+      "candidate-package", "SDK.INVALID_MANIFEST"],
+    ["mixed-production-score-pin", null, production => { production.score.formatVersion = "5.4.0"; },
+      "candidate-package", "SDK.INVALID_MANIFEST"],
+  ]) {
+    const declaration = structuredClone(candidateManifestValue);
+    changeDeclaration?.(declaration);
+    let updatedProduction;
+    if (changeProduction) {
+      const production = structuredClone(originalProduction);
+      changeProduction(production);
+      updatedProduction = ByteSequence.capture(Buffer.from(JSON.stringify(production)), candidateLimits.maxExpandedBytes);
+      declaration.documents.find(doc => doc.path === productionDeclaration.path).sha256 = (await updatedProduction.identify()).sha256;
+    }
+    const reserved = new Set(["mimetype", "manifest.json", candidateMembers.scorePath]);
+    const trailing = candidateMembers.memberPaths.filter(path => !reserved.has(path)).map(path =>
+      [path, path === productionDeclaration.path && updatedProduction ? updatedProduction : candidateMembers.readMember(path)]);
+    const archive = writeStoredOstfp(candidateMembers.scorePath, candidateMembers.readMember("mimetype"),
+      ByteSequence.capture(Buffer.from(JSON.stringify(declaration)), candidateLimits.maxExpandedBytes),
+      candidateMembers.score.original, trailing, candidateLimits);
+    autoCases.push({ path: await store(`auto-${name}.ostfp`, archive.copyBytes()), expectedStage, expectedCode });
+  }
   const candidateCorePath = await store("candidate.ostf", candidate.inspection.score.original.copyBytes());
   const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
   const candidateCoreOutput = join(directory, "candidate-cli.ostf");
@@ -751,6 +784,24 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
     assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
     assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);
+    for (const [path, expected] of [[source, JSON.parse(validated.stdout)], [candidatePath, candidateReport]]) {
+      const automatic = run("ostf-validate", "--auto", path);
+      assert.equal(automatic.status, 0, automatic.error?.message ?? automatic.stderr);
+      assert.deepEqual(JSON.parse(automatic.stdout), expected);
+    }
+    for (const { path, expectedStage, expectedCode } of autoCases) {
+      const automatic = run("ostf-validate", "--auto", path);
+      assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);
+      const report = JSON.parse(automatic.stdout);
+      assert.equal(report.stage, expectedStage);
+      assert.equal(report.error.code, expectedCode);
+      assert.equal(report.candidatePackage, undefined);
+      if (expectedStage === "candidate-package") {
+        const explicit = run("ostf-validate", "--candidate", path);
+        assert.equal(explicit.status, 1);
+        assert.deepEqual(JSON.parse(explicit.stdout), report);
+      }
+    }
     const candidateInventory = run("ostf-validate", "--candidate-inventory", candidatePath);
     assert.equal(candidateInventory.status, 0, candidateInventory.error?.message ?? candidateInventory.stderr);
     assert.deepEqual(JSON.parse(candidateInventory.stdout),

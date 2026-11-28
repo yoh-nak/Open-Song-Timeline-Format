@@ -5,15 +5,17 @@ import json
 from pathlib import Path
 import sys
 
-from . import (MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
+from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
                validate_core_resource_structure, validate_core_song_references, validate_core_take_groups,
                validate_ostfp, verify_packaged_pcm_audit)
 from ._json import parse_json
 from ._validation import validate_core_interchange, validate_core_special_track_references
+from ._zip import read_zip
 
 
 from ._cli_input import _LIMITS, _read_bounded
 _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
+          "       ostf-validate --auto FILE.ostfp\n"
           "       ostf-validate --candidate FILE.ostfp\n"
           "       ostf-validate --candidate-inventory FILE.ostfp\n"
           "       ostf-validate --candidate-core FILE.ostf\n"
@@ -108,20 +110,33 @@ def main(argv: list[str] | None = None) -> int:
     if args and args[0] == "--pcm-audit":
         return _validate_pcm_audit(args[1:])
     core = len(args) == 2 and args[0] == "--core"
+    auto = len(args) == 2 and args[0] == "--auto"
     candidate_inventory = len(args) == 2 and args[0] == "--candidate-inventory"
     candidate = candidate_inventory or (len(args) == 2 and args[0] == "--candidate")
     candidate_core = len(args) == 2 and args[0] == "--candidate-core"
-    if not core and not candidate and not candidate_core and (len(args) != 1 or args[0] in ("--core", "--candidate", "--candidate-core", "--candidate-inventory")):
+    if not auto and not core and not candidate and not candidate_core and (len(args) != 1 or args[0] in ("--auto", "--core", "--candidate", "--candidate-core", "--candidate-inventory")):
         print(_USAGE, file=sys.stderr)
         return 2
     try:
-        source = _read_bounded(Path(args[1] if core or candidate or candidate_core else args[0]))
+        source = _read_bounded(Path(args[1] if auto or core or candidate or candidate_core else args[0]))
     except SdkError as exc:
         error = asdict(exc.diagnostic)
     except OSError:
         error = {"code": "CLI.IO", "message": "Could not read the input file."}
     else:
         availability = {}
+        if auto:
+            try:
+                members = read_zip(ByteSequence.capture(source, _LIMITS.max_archive_bytes), _LIMITS)
+                manifest = parse_json(members["manifest.json"].copy_bytes())
+                if (not isinstance(manifest, dict) or manifest.get("packageFormat") != "OSTFP"
+                        or manifest.get("packageVersion") not in ("1.4.0", "2.0.0")):
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTFP 1.4.0 or 2.0.0 Manifest.")
+                candidate = manifest["packageVersion"] == "2.0.0"
+            except SdkError as exc:
+                print(json.dumps({"reportVersion": 1, "stage": "format-detection", "diagnostics": [],
+                                  "error": asdict(exc.diagnostic)}))
+                return 1
         if candidate or candidate_core:
             stage, diagnostics = ("candidate-core" if candidate_core else "candidate-package"), []
             try:

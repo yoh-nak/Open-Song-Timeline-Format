@@ -165,6 +165,8 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 生成済みの試作スキーマの場所とAjv 2020のモジュールを末尾の2引数として追加すると、配布版を使った試作検査も行う。通常のpipを使う場合は、第3引数に空文字を指定する。インストール先を明示し、Pythonは隔離モードで実行する。この検査では両SDKのPortable DSPフォールバック置換、並行再送、改訂競合に加え、Converterでの移行レビュー文書抽出とGeneration履歴移行・元ZIP復元を実行する。結果は `installedDraftSchemaAndSdkChecks` に記録する。 入力スキーマは検査ディレクトリの `draft-schemas/` にコピーし、そのコピーから `schema-audit.json` を作成する。配布SDKの適合性検査も同じコピーを使い、`verification.json` の `draftSchemaCatalog` に目録のSHA-256とバイト長を記録する。
 
+`ostf-validate --auto FILE.ostfp` は固定OSTFP 1.4.0と候補2.0.0をManifestから判別する。候補として判別したパッケージの版・参照の不一致は `--candidate` と同じ診断を返す。草案Manifestは `format-detection` で対応外と報告する。
+
 `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY` で、保存済みのnpm・wheel・スキーマ目録と、目録に記録されたスキーマファイルのサイズとSHA-256を再照合できる。配布物の同一性を確認する操作であり、SDKの動作試験は別に実行する。
 
 構造検査を通過した場合は、単体CoreおよびOSTFP内のScoreに対して take-groups 段階まで検査する。診断の keyword には Take Group の診断コード、memberPath にはOSTFP内のScoreパスが入る。単体Coreでは memberPath は null。

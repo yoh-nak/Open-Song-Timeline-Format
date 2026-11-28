@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Validator CLIのOSTFP版自動判定
+
+npm・PythonのValidatorに `--auto` を追加した。固定1.4と候補2.0をManifestから選択する。判別後のエラーは選択したReaderの診断を返す。両ソースCLIで候補の成功レポートと識別子を照合した。隔離npmとwheelで、固定・候補の成功レポート、未対応Manifestの拒否、候補と旧版の宣言・本文を混在させた4組の診断を確認した。`artifacts/sdk-distribution-kSsmAb/verification.json` のnpm・wheel識別子を再照合した。今回の実行はスキーマを省略。次はValidatorの運用手順と候補リリース対象の診断一覧を照合する。
+
 ## 2026-11-29 — 候補Productionの版不一致と診断を照合
 
 固定版・草案版のProduction宣言、草案版の本文、草案Coreを指すProduction参照の4件を追加した。正しいメンバーハッシュを付けた上で、隔離npmとwheelの候補ReaderがすべてSDK.INVALID_MANIFESTを返すことと、ローカル・公開予定スキーマの構造判定を確認した。候補の版結合と診断を適合性文書へ追記した。次は同じ方式で自動検出するCLIの版・診断の組み合わせを確認する。
