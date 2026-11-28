@@ -533,6 +533,21 @@ await assert.rejects(setCandidateCoreSubtitle(dependentBytes.copyBytes(), await 
   "Needs review", limits.maxExpandedBytes), /document-dependent Core extension/u);
 const unchangedDependent = await replaceCandidateScoreTitle(dependentCandidate.copyBytes(), limits, dependentScore.song.title);
 assert.deepEqual(unchangedDependent.output.copyBytes(), dependentCandidate.copyBytes());
+const trackDependencies = { scope: "objects", refs: [{ type: "track", id: score.tracks[0].id }] };
+const trackExtension = extensionMember.replace('"unverified"', '"current"')
+  .replace('{ "scope": "none" }', JSON.stringify(trackDependencies));
+assert.notEqual(trackExtension, extensionMember);
+const trackScore = Buffer.from(`{${trackExtension}${JSON.stringify(score).slice(1)}`);
+assert.deepEqual(JSON.parse(trackScore).extensions["org.example.annotation"].dependencies, trackDependencies);
+check("core", JSON.parse(trackScore), true, "Candidate Core with current Track dependency");
+const trackManifest = { ...opaqueManifest, score: { ...opaqueManifest.score, sha256: hash(trackScore) } };
+const trackCandidate = writeStoredOstfp(manifest.score.path, mime, encode(trackManifest), capture(trackScore), opaqueMembers, limits);
+const trackEdit = await setCandidateScoreSubtitle(trackCandidate.copyBytes(), limits, "Track unchanged");
+const trackResult = await inspectNativeOstfpCandidate(trackEdit.output.copyBytes(), limits);
+const trackCoreEdit = await setCandidateCoreSubtitle(trackScore, await capture(trackScore).identify(), "Track unchanged", limits.maxExpandedBytes);
+assert.deepEqual(trackCoreEdit.copyBytes(), trackResult.score.original.copyBytes());
+assert.ok(Buffer.from(trackResult.score.original.copyBytes()).includes(Buffer.from(trackExtension)));
+assert.deepEqual(JSON.parse(Buffer.from(trackResult.score.original.copyBytes())).tracks, score.tracks);
 const undeclaredCandidate = writeStoredOstfp(manifest.score.path, mime, encode(manifest), encode(score), opaqueMembers, limits);
 await assert.rejects(inspectNativeOstfpCandidate(undeclaredCandidate.copyBytes(), limits), /Undeclared ZIP member/u);
 checkPythonCandidate(undeclaredCandidate.copyBytes(), "rejected", "Undeclared opaque member");
@@ -575,13 +590,23 @@ for change in (
         assert "document-dependent Core extension" in error.diagnostic.message
     else:
         raise AssertionError("A current document dependency requires review")
+track = base64.b64decode(sys.argv[4])
+original_score = inspect_native_ostfp_candidate(track, limits).score.original
+edited = set_candidate_score_subtitle(track, limits, "Track unchanged")["output"]
+edited_score = inspect_native_ostfp_candidate(edited.copy_bytes(), limits).score.original
+assert set_candidate_core_subtitle(original_score.copy_bytes(), original_score.identify(), "Track unchanged", limits.max_expanded_bytes).copy_bytes() == edited_score.copy_bytes()
+assert sys.argv[5].encode("utf-8") in edited_score.copy_bytes()
+assert json.loads(original_score.copy_bytes())["tracks"] == json.loads(edited_score.copy_bytes())["tracks"]
+assert edited.identify().sha256 == sys.argv[6]
 print(baseline.output_identity.sha256)
-`, pythonSource, extensionMember, Buffer.from(dependentCandidate.copyBytes()).toString("base64")],
+`, pythonSource, extensionMember, Buffer.from(dependentCandidate.copyBytes()).toString("base64"),
+  Buffer.from(trackCandidate.copyBytes()).toString("base64"), trackExtension, (await trackEdit.output.identify()).sha256],
   { input: Buffer.from(opaqueCandidate.copyBytes()), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.equal(result.stdout.trim(), opaqueBaseline.outputIdentity.sha256);
 }
 console.log("Preserved an opaque Core extension and declared unbound asset bytes; rejected an undeclared member.");
+console.log("Checked metadata edits with document-wide and Track-scoped Core extension dependencies.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {

@@ -105,6 +105,7 @@
     "installedCandidateUnchangedScoreMetadataPreservesArchiveVerified": true,
     "candidateOpaqueCoreExtensionAndAssetPreservationVerified": true,
     "candidateCurrentDocumentExtensionMetadataEditRejectionVerified": true,
+    "installedCandidateCoreExtensionMetadataEditDependenciesVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

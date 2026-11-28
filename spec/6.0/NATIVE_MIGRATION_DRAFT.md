@@ -294,6 +294,8 @@ Core 5.4.0の `extensions` 宣言を維持する。ベロシティの限定編�
 
 候補の曲名・副題を実際に変更する場合、`status: "current"` かつ `dependencies.scope: "document"` のCore拡張があれば、単体OSTF・OSTFPともに `SDK.UNSUPPORTED_FORMAT` として依存の確認を求める。拡張本文を維持したまま新しいScoreでその有効性を確認できないためである。同じ値の再指定は元バイトを返す。依存範囲の形状は固定5.4のCoreから継承し、スキーマは変更しない。
 
+固定5.4のCoreルート拡張が使う `legacy33/$defs/ref` は、曲名・副題フィールドを参照対象として定義していない。例えば `scope: "objects"` が既存Trackだけを参照する場合、曲名・副題の限定編集はTrackと拡張本文を保持する。そのTrack自体を変更する操作では、別途その依存を確認する。
+
 試作の直接Clipベロシティ編集で値が変わる場合、`status: current` かつ `dependencies.scope: document` のCore拡張があれば、文書全体に対する主張を維持できる根拠が必要になる。両SDKの限定Writerはその拡張のJSON Pointerを診断に含めて編集を拒否する。読み取りによる原本保持は可能。`dependencies.scope: objects` の現在有効な拡張については、固定Coreの型とIDで各参照を一意に解決する。変更するNoteと、そのClipおよびTrackを編集の影響範囲とする。全参照がその範囲外のNote・Clip・Trackであれば、拡張を元バイトのまま保持する。参照の不足・曖昧さ、影響範囲との交差、その他の参照種別はレビューが必要と診断する。固定Core 5.4.0の限定Note分割でも同じ条件を適用する。最初の断片が元Note IDを引き継いでも、分割前のNoteへの依存はレビューを要求する。分割の対象外と確認した拡張の内容は元バイトのまま保持する。明示選択したComp出力のベロシティ変更では、対象出力Noteへの依存はレビューを要求する。変更が及ばない元TakeのNoteだけに解決する参照は、Note Linkが両者を結んでいても、その参照と拡張のバイトを保持する。Manifest 1.4.0の限定OSTFP保存経路でも、Scoreを再束縛して再読込した際に同じScore出力を得る。独立したローカル素材は元バイトで保持する。Production Session 0.7.0のルーティングとミキサー自動化を含む作例では、ProductionのScoreハッシュだけを書き換え、ManifestにScoreとProduction両方の新しいハッシュを記録する。Productionからの素材束縛は維持する。
 
 ## 固定版コンパニオンの未知拡張を含む移行
