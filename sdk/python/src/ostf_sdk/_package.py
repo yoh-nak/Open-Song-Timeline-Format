@@ -177,7 +177,7 @@ _AudioMemberCode = Literal[
 _AudioTransitionCode = Literal[
     "invalid-transition-window", "invalid-transition-junction", "transition-outside-candidates",
     "transition-output-mode", "overlapping-transition-windows", "undeclared-output-overlap",
-    "transition-fade-mismatch", "unmatched-transition-window", "transition-output-coverage", "audio-comp-prerequisite",
+    "transition-fade-mismatch", "unmatched-transition-window", "transition-output-coverage", "rendered-output-reuses-source-asset", "audio-comp-prerequisite",
 ]
 
 
@@ -2236,7 +2236,15 @@ def _validate_audio_comp_maps(
         for i, value in enumerate(outputs):
             spend()
             output.append((*_validate_comp_audio_region(_string(value), regions, assets, bounds), i))
-        if mode != "regions":
+        if mode == "rendered":
+            candidate_assets = set()
+            for identifier in candidates:
+                spend()
+                candidate_assets.add(_string(regions[identifier].get("sourceAssetId")))
+            for _, _, region, index in output:
+                spend()
+                if _string(region.get("sourceAssetId")) in candidate_assets:
+                    raise _AudioTransitionError("rendered-output-reuses-source-asset", f"/outputAudioRegionIds/{index}")
             continue
         declared = {start: (end, pointer, junction) for start, end, pointer, junction in windows}
         output.sort(key=lambda item: (item[0], item[1]))

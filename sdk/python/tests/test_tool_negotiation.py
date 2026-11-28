@@ -463,7 +463,7 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -491,7 +491,7 @@ class ToolNegotiationTest(unittest.TestCase):
                         group["comps"][0]["compRegions"][0]["durationTicks"] = 120
                         group["comps"][0]["compRegions"].append(
                             {"id": "silence", "kind": "silence", "startTick": 920, "durationTicks": 120})
-                    if output_gain >= 3:
+                    if 3 <= output_gain <= 7:
                         document["audioRegions"][0]["durationTicks"] = 140
                         document["audioRegions"].append({**document["audioRegions"][0], "id": "right", "startTick": 900})
                         document["audioRegions"][1].update(gainDb=-3 if output_gain == 7 else 0, startTick=801 if output_gain == 4 else 800,
@@ -514,14 +514,32 @@ class ToolNegotiationTest(unittest.TestCase):
                             comp["compRegions"].append({"id": "third-segment", "kind": "source", "startTick": 1040,
                                 "durationTicks": 120, "takeId": "take3", "audioRegionId": "third"})
                             comp["outputAudioRegionIds"].append("third-output")
+            rendered = ByteSequence.capture(wave.copy_bytes()[:-2] + bytes((1, 0)), 100000)
+            rendered_hash = rendered.identify().sha256
+            if output_gain is not None and output_gain >= 8:
+                document["audioTakeGroups"][0]["comps"][0]["outputMode"] = "rendered"
+            if output_gain == 9:
+                document["assets"].append({**document["assets"][0], "id": "render", "uri": "render.wav", "sha256": rendered_hash})
+                document["audioRegions"][1]["sourceAssetId"] = "render"
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
             audio_manifest = {**routed_manifest,
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
                 "assets": [{**routed_manifest["assets"][0], "path": "source.wav", "purpose": "audioSource",
                             "mediaType": "audio/wav", "sha256": wave_hash, "sizeBytes": wave.byte_length}]}
+            members = [("production.json", payload), ("source.wav", wave)]
+            if output_gain == 9:
+                audio_manifest["assets"].append({**audio_manifest["assets"][0], "id": "render-bytes",
+                                                 "path": "render.wav", "sha256": rendered_hash})
+                audio_manifest["bindings"] = [binding, {**binding, "resourceId": "render", "assetId": "render-bytes"}]
+                members.append(("render.wav", rendered))
             audio = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                 ByteSequence.capture(json.dumps(audio_manifest).encode(), 100000), score,
-                [("production.json", payload), ("source.wav", wave)], limits)
+                members, limits)
+            if output_gain is not None and output_gain >= 8:
+                report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
+                self.assertEqual([row.code for row in report.diagnostics],
+                                 ["rendered-output-reuses-source-asset"] if output_gain == 8 else [])
+                continue
             if output_gain is not None and output_gain >= 3:
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
                 self.assertEqual(any(row.code == "transition-output-coverage" for row in report.diagnostics), output_gain == 4)

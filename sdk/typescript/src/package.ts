@@ -1874,7 +1874,7 @@ function validateCompAudioRegion(
 type AudioTransitionCode =
   "invalid-transition-window" | "invalid-transition-junction" | "transition-outside-candidates" |
   "transition-output-mode" | "overlapping-transition-windows" | "undeclared-output-overlap" |
-  "transition-fade-mismatch" | "unmatched-transition-window" | "transition-output-coverage" | "audio-comp-prerequisite";
+  "transition-fade-mismatch" | "unmatched-transition-window" | "transition-output-coverage" | "rendered-output-reuses-source-asset" | "audio-comp-prerequisite";
 
 class AudioTransitionError extends SdkError {
   constructor(readonly code: AudioTransitionCode, readonly pointer: string) {
@@ -1996,7 +1996,20 @@ function validateAudioCompMaps(
       spend();
       return { ...validateCompAudioRegion(requiredString(value), regions, assets, bounds), index };
     });
-    if (mode !== "regions") continue;
+    if (mode === "rendered") {
+      const candidateAssets = new Set<string>();
+      for (const id of candidates.keys()) {
+        spend();
+        candidateAssets.add(requiredString(regions.get(id)?.sourceAssetId));
+      }
+      for (const item of output) {
+        spend();
+        if (candidateAssets.has(requiredString(item.region.sourceAssetId))) {
+          throw new AudioTransitionError("rendered-output-reuses-source-asset", `/outputAudioRegionIds/${item.index}`);
+        }
+      }
+      continue;
+    }
     const declared = new Map(windows.map((window) => [window.start, window] as const));
     output.sort((a, b) => a.start - b.start || a.end - b.end);
     const assignments = new Map<number, { selection: number; fadeIn?: number; fadeOut?: number } | null>();
