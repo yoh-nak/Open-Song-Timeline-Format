@@ -2223,7 +2223,8 @@ def _validate_audio_comp_maps(
                 raise _AudioTransitionError("transition-output-mode", pointer + "/curve")
             windows.append((start, end, pointer))
         previous_end = bounds[0]
-        for start, end, pointer in sorted(windows, key=lambda window: window[0]):
+        windows.sort(key=lambda window: window[0])
+        for start, end, pointer in windows:
             spend()
             if start < previous_end:
                 raise _AudioTransitionError("overlapping-transition-windows", pointer)
@@ -2281,13 +2282,18 @@ def _validate_audio_comp_maps(
             if next_output != len(output):
                 raise _AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds")
         selection_index = 0
+        window_index = 0
         for start, end, region, _ in output:
             spend()
             while selection_index < len(selections) and selections[selection_index][1] <= start:
                 spend()
                 selection_index += 1
             candidate_id = None
-            if not transitions and selection_index < len(selections):
+            while window_index < len(windows) and windows[window_index][1] <= start:
+                spend()
+                window_index += 1
+            outside_window = window_index == len(windows) or end <= windows[window_index][0]
+            if outside_window and selection_index < len(selections):
                 _, selection_end, identifier, _, _ = selections[selection_index]
                 if end <= selection_end:
                     candidate_id = identifier

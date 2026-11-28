@@ -463,7 +463,7 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -504,6 +504,15 @@ class ToolNegotiationTest(unittest.TestCase):
                             "durationTicks": 120, "takeId": "take2", "audioRegionId": "right"})
                         comp["outputAudioRegionIds"].append("right-output")
                         comp["transitions"] = [{"atTick": 920, "startTick": 900, "durationTicks": 40, "curve": "linear"}]
+                        if output_gain >= 5:
+                            group["durationTicks"] = 360
+                            third = {**document["audioRegions"][0], "id": "third", "startTick": 1040, "durationTicks": 120}
+                            document["audioRegions"].extend([third, {**third, "id": "third-output", "mute": False,
+                                                                       "gainDb": -3 if output_gain == 6 else 0}])
+                            group["takes"].append({"id": "take3", "kind": "take", "audioRegionIds": ["third"]})
+                            comp["compRegions"].append({"id": "third-segment", "kind": "source", "startTick": 1040,
+                                "durationTicks": 120, "takeId": "take3", "audioRegionId": "third"})
+                            comp["outputAudioRegionIds"].append("third-output")
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
             audio_manifest = {**routed_manifest,
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
@@ -515,6 +524,7 @@ class ToolNegotiationTest(unittest.TestCase):
             if output_gain is not None and output_gain >= 3:
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
                 self.assertEqual(any(row.code == "transition-output-coverage" for row in report.diagnostics), output_gain == 4)
+                self.assertEqual(any(row.code == "crop-gain-differs" for row in report.diagnostics), output_gain == 6)
                 continue
             if sample_rate == 0:
                 with self.assertRaisesRegex(SdkError, "Invalid Production audio source sampling metadata"):

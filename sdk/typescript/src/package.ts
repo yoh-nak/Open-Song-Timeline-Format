@@ -2038,6 +2038,7 @@ function validateAudioCompMaps(
       if (next !== output.length) throw new AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds");
     }
     let selectionIndex = 0;
+    let windowIndex = 0;
     for (const { start, end, region } of output) {
       spend();
       while (selectionIndex < selections.length && selections[selectionIndex]!.end <= start) {
@@ -2045,7 +2046,12 @@ function validateAudioCompMaps(
         selectionIndex++;
       }
       const selection = selections[selectionIndex];
-      const candidateId = transitions.length === 0 && selection !== undefined && end <= selection.end
+      while (windowIndex < windows.length && windows[windowIndex]!.end <= start) {
+        spend();
+        windowIndex++;
+      }
+      const window = windows[windowIndex];
+      const candidateId = (window === undefined || end <= window.start) && selection !== undefined && end <= selection.end
         ? selection.candidateId : null;
       const candidate = candidateId === null ? undefined : regions.get(candidateId);
       let status: OstfpAudioCropCheck["status"] = "unresolved";

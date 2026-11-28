@@ -461,7 +461,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
   const wave = wrap(Buffer.from("524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000", "hex"));
   const waveHash = (await wave.identify()).sha256;
-  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2], [48000, 1, 800, 3], [48000, 1, 800, 4]]) {
+  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2], [48000, 1, 800, 3], [48000, 1, 800, 4], [48000, 1, 800, 5], [48000, 1, 800, 6]]) {
     const document = JSON.parse(productionText);
     document.assets = [{ id: "memo", purpose: "audioSource", uri: "source.wav", sha256: waveHash,
       mediaType: "audio/wav", byteLength: wave.byteLength, sampleRateHz, frameCount: 1, audioChannels: 1 }];
@@ -498,6 +498,15 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
             takeId: "take2", audioRegionId: "right" });
           comp.outputAudioRegionIds.push("right-output");
           comp.transitions = [{ atTick: 920, startTick: 900, durationTicks: 40, curve: "linear" }];
+          if (outputGain >= 5) {
+            group.durationTicks = 360;
+            const third = { ...document.audioRegions[0], id: "third", startTick: 1040, durationTicks: 120 };
+            document.audioRegions.push(third, { ...third, id: "third-output", mute: false, gainDb: outputGain === 6 ? -3 : 0 });
+            group.takes.push({ id: "take3", kind: "take", audioRegionIds: ["third"] });
+            comp.compRegions.push({ id: "third-segment", kind: "source", startTick: 1040, durationTicks: 120,
+              takeId: "take3", audioRegionId: "third" });
+            comp.outputAudioRegionIds.push("third-output");
+          }
         }
       }
     }
@@ -511,6 +520,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     if (outputGain >= 3) {
       const report = await validateOstfpAudioTakeGroups(audio.copyBytes(), limits);
       assert.equal(report.diagnostics.some(row => row.code === "transition-output-coverage"), outputGain === 4);
+      assert.equal(report.diagnostics.some(row => row.code === "crop-gain-differs"), outputGain === 6);
       continue;
     }
     const splitAudio = writeOstfpNoteSplits(audio.copyBytes(), await audio.identify(), limits,
