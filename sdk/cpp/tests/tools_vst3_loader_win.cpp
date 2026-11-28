@@ -84,10 +84,11 @@ std::string classId(const TUID& id) {
 
 int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
+    bool velocityProposal = false;
     std::string selected;
     const wchar_t* statePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--class-id HEX [--state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--class-id HEX [--state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -95,6 +96,8 @@ int wmain(int argc, wchar_t** argv) {
         const std::wstring_view option(argv[index]);
         if (option == L"--fixture" && !fixture) {
             fixture = true;
+        } else if (option == L"--velocity-proposal" && !velocityProposal) {
+            velocityProposal = true;
         } else if (option == L"--class-id" && selected.empty() && index + 1 < argc) {
             const std::wstring_view input(argv[++index]);
             if (input.size() != 32) return usage();
@@ -189,13 +192,13 @@ int wmain(int argc, wchar_t** argv) {
             std::cout << "OSTF Tools class ID: " << id << '\n';
             if (fixture && description.find("edit-note-velocity") == std::string::npos) ++probeErrors;
             std::cout << "OSTF Tools descriptor: " << description << '\n';
-            if (fixture) {
+            if (fixture || velocityProposal) {
                 std::string proposal;
                 const auto edit = draft::readVelocityProposal(*component,
                     R"([{"noteId":"n1","before":60},{"noteId":"n2","before":null}])", proposal);
                 if (edit == kResultOk) std::cout << "OSTF Tools proposal: " << proposal << '\n';
                 else ++probeErrors;
-                if (draft::readVelocityProposal(*component, R"([{"noteId":"other","before":60}])", proposal) != kResultFalse) {
+                if (fixture && draft::readVelocityProposal(*component, R"([{"noteId":"other","before":60}])", proposal) != kResultFalse) {
                     ++probeErrors;
                 }
             }

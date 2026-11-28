@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio製Velocity Shaperの公開IIDと変更なし提案を検証
+
+Studioのpiano-dynamics-windows配下のVelocity Shaper（SHA-256 28098708a8c9a3a3cf45a6579e6b5de5f30c7128f177bbb3bb1dc69cced7ab73）を独立Windowsホストで発見した。公開提案IIDは既定値で空配列を返し、従来の両SDKは拒否していた。空配列を変更なしとして読めるようにし、Undoや保存を発行しない契約を草案に追記した。
+
+C++試験ホストを再構築し、実VST3の応答を両SDKへ渡して確認した。TypeScriptビルドと関連テスト13件、Pythonの47件が成功。確認した同梱Scale EditorはIID照会でkResultFalseを返した。非ゼロ設定でのVelocity編集確定、Scale Editor発見、Studioとの往復は未検証。次工程は実Velocity設定の適用と確定。
+
+
 ## 2026-11-28 — OSTFPから試験VST3のコンポーネント状態を復元
 
 Windows試験ホストは再オープンしたOSTFP 1.4のProduction Session 0.7.0から、保存済みクラスIDと明示束縛された状態素材を取得する。同じクラスを初期化し、読み取り専用IBStreamでIComponent::setStateに状態を渡した。試験ツールでは同じ選択への提案が70から66に変わり、不適合な状態は拒否された。規格草案とC++手順を更新し、パッケージ形式は変更していない。

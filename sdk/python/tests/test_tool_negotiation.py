@@ -384,6 +384,7 @@ class ToolNegotiationTest(unittest.TestCase):
             with self.assertRaises(SdkError) as error:
                 parse_draft_velocity_changes(json.dumps(invalid).encode())
             self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        self.assertEqual(parse_draft_velocity_changes(b"[]"), ())
         changes = parse_draft_velocity_changes(json.dumps(fixture["changes"]).encode())
         args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
                 "selected_note_ids": fixture["selection"], "changes": changes}

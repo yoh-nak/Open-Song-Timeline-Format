@@ -348,8 +348,8 @@ function validVelocity(value: unknown): value is number {
 export function parseDraftVelocityChanges(source: Uint8Array): readonly DraftVelocityChange[] {
   if (source.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "Velocity proposal exceeds 65536 bytes.");
   const rows = parseJson(source, "round-trip");
-  if (!Array.isArray(rows) || rows.length === 0) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a nonempty velocity change array.");
+  if (!Array.isArray(rows)) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a velocity change array.");
   }
   const ids = new Set<string>();
   return Object.freeze(rows.map(row => {

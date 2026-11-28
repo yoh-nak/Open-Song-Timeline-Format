@@ -239,6 +239,9 @@ test("independent mock host stages scoped velocity edits and commits one Undo st
   assert.throws(() => host.stage(scope, [{ noteId: "n1", before: 60, after: 125 }]), code("SDK.INVALID_STRUCTURE"));
   const encode = value => Buffer.from(JSON.stringify(value));
   assert.throws(() => parseDraftVelocityChanges(encode([changes[0], changes[0]])), code("SDK.INVALID_STRUCTURE"));
+  const noChanges = parseDraftVelocityChanges(encode([]));
+  assert.deepEqual(noChanges, []);
+  assert.throws(() => host.stage(scope, noChanges), code("SDK.INVALID_ARGUMENT"));
   assert.throws(() => parseDraftVelocityChanges(encode([{ ...changes[0], revision: 0 }])), code("SDK.INVALID_STRUCTURE"));
   const pending = host.stage(scope, parseDraftVelocityChanges(encode(changes)));
   const competing = host.stage(scope, changes);

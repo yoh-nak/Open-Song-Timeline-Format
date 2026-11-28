@@ -319,8 +319,8 @@ def parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ..
     if len(source) > 65536:
         raise SdkError("SDK.RESOURCE_LIMIT", "Velocity proposal exceeds 65536 bytes.")
     rows = parse_json(source, require_number_round_trip=True)
-    if not isinstance(rows, list) or not rows:
-        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a nonempty velocity change array.")
+    if not isinstance(rows, list):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a velocity change array.")
     seen: set[str] = set()
     changes: list[DraftVelocityChange] = []
     for row in rows:
