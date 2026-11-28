@@ -461,7 +461,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
   const wave = wrap(Buffer.from("524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000", "hex"));
   const waveHash = (await wave.identify()).sha256;
-  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2], [48000, 1, 800, 3], [48000, 1, 800, 4], [48000, 1, 800, 5], [48000, 1, 800, 6], [48000, 1, 800, 7], [48000, 1, 800, 8], [48000, 1, 800, 9], [48000, 1, 800, 10], [48000, 1, 800, 11]]) {
+  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2], [48000, 1, 800, 3], [48000, 1, 800, 4], [48000, 1, 800, 5], [48000, 1, 800, 6], [48000, 1, 800, 7], [48000, 1, 800, 8], [48000, 1, 800, 9], [48000, 1, 800, 10], [48000, 1, 800, 11], [48000, 1, 800, 12], [48000, 1, 800, 13], [48000, 1, 800, 14]]) {
     const document = JSON.parse(productionText);
     document.assets = [{ id: "memo", purpose: "audioSource", uri: "source.wav", sha256: waveHash,
       mediaType: "audio/wav", byteLength: wave.byteLength, sampleRateHz, frameCount: 1, audioChannels: 1 }];
@@ -531,8 +531,14 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       }] }));
       document.score.sha256 = (await savedScore.identify()).sha256;
       document.audioTakeGroups[0].visitSelections = [{
-        performancePlanId: "linear", visitId: outputGain === 10 ? "first" : "missing", compId: null,
+        performancePlanId: "linear", visitId: outputGain === 11 ? "missing" : "first", compId: null,
       }, { performancePlanId: "linear", visitId: "third", compId: "comp" }];
+      if (outputGain >= 12) {
+        const group = document.audioTakeGroups[0];
+        group.liveSelection = { mode: "weighted", candidates: [{ compId: outputGain === 14 ? "missing" : "comp", weight: 2 }] };
+        group.takeSelectionHistory = [{ sequence: 1, compId: "deleted-comp" },
+          { sequence: outputGain === 13 ? 1 : 2, compId: null }];
+      }
     }
     const bytes = wrap(JSON.stringify(document));
     const audioManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
@@ -549,6 +555,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     if (outputGain >= 10) {
       const save = writeOstfpNoteVelocities(audio.copyBytes(), await audio.identify(), limits, target, selection, changes);
       if (outputGain === 11) await assert.rejects(save, /unresolved-finite-visit/u);
+      else if (outputGain === 13) await assert.rejects(save, /invalid-history-sequence/u);
+      else if (outputGain === 14) await assert.rejects(save, /unresolved-live-comp/u);
       else {
         const before = await inspectOstfp(audio.copyBytes(), limits);
         const after = await inspectOstfp((await save).copyBytes(), limits);
@@ -558,6 +566,14 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           assert.deepEqual(playback.visit.groups.map(group => [group.compId, group.source]), [[compId, selectionSource]]);
         }
         assert.deepEqual(after.resolveResource("production.json", "productionAsset", "render").copyBytes(), rendered.copyBytes());
+        if (outputGain === 12) {
+          const live = after.inspectLiveAudioComp("group", { unitDraw: 0.25 });
+          assert.equal(live.source, "weighted");
+          assert.deepEqual(live, before.inspectLiveAudioComp("group", { unitDraw: 0.25 }));
+          const beforeJson = Buffer.from(before.readMember("production.json").copyBytes()).toString();
+          const afterJson = Buffer.from(after.readMember("production.json").copyBytes()).toString();
+          assert.equal(afterJson, beforeJson.replace(document.score.sha256, (await after.score.original.identify()).sha256));
+        }
       }
       continue;
     }

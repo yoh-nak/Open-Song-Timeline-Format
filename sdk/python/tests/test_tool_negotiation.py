@@ -463,7 +463,7 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9), (48000, 1, 800, 10), (48000, 1, 800, 11)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9), (48000, 1, 800, 10), (48000, 1, 800, 11), (48000, 1, 800, 12), (48000, 1, 800, 13), (48000, 1, 800, 14)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -530,8 +530,14 @@ class ToolNegotiationTest(unittest.TestCase):
                 saved_score = ByteSequence.capture(json.dumps(planned).encode(), 100000)
                 document["score"]["sha256"] = saved_score.identify().sha256
                 document["audioTakeGroups"][0]["visitSelections"] = [{"performancePlanId": "linear",
-                    "visitId": "first" if output_gain == 10 else "missing", "compId": None},
+                    "visitId": "missing" if output_gain == 11 else "first", "compId": None},
                     {"performancePlanId": "linear", "visitId": "third", "compId": "comp"}]
+                if output_gain >= 12:
+                    group = document["audioTakeGroups"][0]
+                    group["liveSelection"] = {"mode": "weighted", "candidates": [
+                        {"compId": "missing" if output_gain == 14 else "comp", "weight": 2}]}
+                    group["takeSelectionHistory"] = [{"sequence": 1, "compId": "deleted-comp"},
+                        {"sequence": 1 if output_gain == 13 else 2, "compId": None}]
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
             audio_manifest = {**routed_manifest, "score": {**routed_manifest["score"], "sha256": document["score"]["sha256"]},
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
@@ -550,6 +556,10 @@ class ToolNegotiationTest(unittest.TestCase):
                 if output_gain == 11:
                     with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):
                         write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
+                elif output_gain in (13, 14):
+                    reason = "invalid-history-sequence" if output_gain == 13 else "unresolved-live-comp"
+                    with self.assertRaisesRegex(SdkError, reason):
+                        write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
                 else:
                     before = inspect_ostfp(audio.copy_bytes(), limits)
                     saved = write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
@@ -562,6 +572,13 @@ class ToolNegotiationTest(unittest.TestCase):
                                          [(comp_id, selection_source)])
                     self.assertEqual(after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
                                      rendered.copy_bytes())
+                    if output_gain == 12:
+                        live = after.inspect_live_audio_comp("group", unit_draw=0.25)
+                        self.assertEqual(live.source, "weighted")
+                        self.assertEqual(live, before.inspect_live_audio_comp("group", unit_draw=0.25))
+                        self.assertEqual(after.read_member("production.json").copy_bytes(),
+                            before.read_member("production.json").copy_bytes().replace(
+                                document["score"]["sha256"].encode(), after.score.original.identify().sha256.encode(), 1))
                 continue
             if output_gain is not None and output_gain >= 8:
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)

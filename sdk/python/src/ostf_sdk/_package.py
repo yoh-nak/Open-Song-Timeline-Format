@@ -5488,7 +5488,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
                     if any(any(comp.get("outputMode") not in ("regions", "rendered") for comp in _records(group.get("comps")))
-                           or group.keys() & {"sectionId", "liveSelection", "takeSelectionHistory"}
+                           or "sectionId" in group
                            for group in groups):
                         reasons.append("production-audio-state")
                     if not reasons and ("audioRegions" in production or groups):
@@ -5517,7 +5517,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                             regions_by_id = {region["id"]: region for region in regions}
                             for group in groups:
                                 _closed(group, "Production audio Take Group",
-                                        "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections")
+                                        "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections liveSelection takeSelectionHistory")
                                 for entry in _records(group.get("visitSelections", [])):
                                     _closed(entry, "Production saved Visit selection", "performancePlanId visitId compId")
                                     _identifier(entry["performancePlanId"])
@@ -5531,6 +5531,21 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                         or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start)
                                         or ("name" in group and not isinstance(group["name"], str))):
                                     raise _invalid("Invalid Production audio Take Group.")
+                                if "liveSelection" in group:
+                                    policy = _closed(group["liveSelection"], "Production live selection", "mode", "candidates")
+                                    for candidate in _records(policy.get("candidates", [])):
+                                        _closed(candidate, "Production live selection candidate", "compId", "weight")
+                                        _identifier(candidate["compId"])
+                                for entry in _records(group.get("takeSelectionHistory", [])):
+                                    _closed(entry, "Production selection history entry", "sequence compId", "actorId recordedAt reason")
+                                    if entry["compId"] is not None:
+                                        _identifier(entry["compId"])
+                                    if "actorId" in entry:
+                                        _identifier(entry["actorId"])
+                                    if any(key in entry and not isinstance(entry[key], str) for key in ("recordedAt", "reason")):
+                                        raise _invalid("Invalid Production selection history metadata.")
+                                comp_ids = {_string(comp.get("id")) for comp in _records(group["comps"])}
+                                _inspect_saved_take_selection(group, comp_ids.__contains__)
                                 takes = _index_takes(group, lambda: None)
                                 if not takes:
                                     raise _invalid("Production audio Take Group requires a candidate.")

@@ -4992,7 +4992,7 @@ function collectMusicalScoreEditReviews(
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
           if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" && comp.outputMode !== "rendered") ||
-              ["sectionId", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
+              Object.hasOwn(group, "sectionId"))) {
             reasons.push("production-audio-state");
           }
           if (!reasons.length && (production.audioRegions !== undefined || groups.length)) {
@@ -5021,7 +5021,7 @@ function collectMusicalScoreEditReviews(
               if (inspection.playback?.selectionIssues.length !== 0) invalid("Invalid Production audio Take membership.");
               const regionsById = new Map(regions.map(region => [requiredString(region.id), region]));
               for (const group of groups) {
-                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections");
+                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections liveSelection takeSelectionHistory");
                 for (const entry of records(group.visitSelections === undefined ? [] : group.visitSelections)) {
                   closed(entry, "Production saved Visit selection", "performancePlanId visitId compId");
                   identifier(entry.performancePlanId);
@@ -5034,6 +5034,22 @@ function collectMusicalScoreEditReviews(
                 if (!integerIn(startTick, 0, Number.MAX_SAFE_INTEGER) ||
                     !integerIn(durationTicks, 1, Number.MAX_SAFE_INTEGER - startTick) ||
                     (group.name !== undefined && typeof group.name !== "string")) invalid("Invalid Production audio Take Group.");
+                if (group.liveSelection !== undefined) {
+                  const policy = closed(group.liveSelection, "Production live selection", "mode", "candidates");
+                  for (const candidate of records(policy.candidates === undefined ? [] : policy.candidates)) {
+                    closed(candidate, "Production live selection candidate", "compId", "weight");
+                    identifier(candidate.compId);
+                  }
+                }
+                for (const entry of records(group.takeSelectionHistory === undefined ? [] : group.takeSelectionHistory)) {
+                  closed(entry, "Production selection history entry", "sequence compId", "actorId recordedAt reason");
+                  if (entry.compId !== null) identifier(entry.compId);
+                  if (entry.actorId !== undefined) identifier(entry.actorId);
+                  if ((entry.recordedAt !== undefined && typeof entry.recordedAt !== "string") ||
+                      (entry.reason !== undefined && typeof entry.reason !== "string")) invalid("Invalid Production selection history metadata.");
+                }
+                const compIds = new Set(records(group.comps).map(comp => requiredString(comp.id)));
+                inspectSavedTakeSelection(group, id => compIds.has(id));
                 const takes = indexTakes(group, () => {});
                 if (!takes.size) invalid("Production audio Take Group requires a candidate.");
                 for (const take of takes.values()) {
