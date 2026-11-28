@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Special Tracksの配布Validator適合
+
+隔離npmとwheelのValidatorで、空のSpecial Tracksと、存在しないVocalを参照するChorusを単体ScoreとOSTFPに入れて検査した。明示指定と自動判定で受理・拒否のJSONが一致し、欠落参照はSDK.UNRESOLVED_RESOURCEを返した。公開予定スキーマ付き配布検証が通過し、`artifacts/sdk-distribution-DhpVnc/verification.json` の配布物とスキーマ目録を再照合した。次は候補形式のMusical Model・Notationの依存参照を照合する。
+
 ## 2026-11-29 — 継承Profileの照合と候補Special Tracks参照検査
 
 固定5.4の19系列と候補スキーマ・Readerの範囲をSDK対応表に整理した。候補の単体ScoreとOSTFPで、Special Tracksの参照検査に既存の検証処理を適用した。スキーマ上は妥当でも存在しないVocalを指すChorusは、両SDKがSDK.UNRESOLVED_RESOURCEで拒否した。次は候補Validatorの配布版で同じ参照拒否を確認する。Studio実製品は未検証。

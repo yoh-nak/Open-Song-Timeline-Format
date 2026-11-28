@@ -57,6 +57,8 @@ flowchart TD
 
 この入力は候補版として判別済みです。作成元で `ppq` を有効な値に修正し、再検査します。候補OSTFPで `SDK.INVALID_MANIFEST` が出た場合は、同梱文書の版、Score・Productionへの参照、SHA-256を確認します。診断の分岐や自動処理には `stage` と `error.code` を使い、人向けの `message` は詳細の確認に使います。
 
+候補ScoreのChorusが存在しないVocalを参照する場合は `SDK.UNRESOLVED_RESOURCE` を返します。単体Scoreの段階は `candidate-core`、OSTFPでは `candidate-package` です。宣言の形がスキーマに適合していても、実際のVocalが定義されている必要があります。作成元でChorusの `memberTrackIds` と同じSpecial Tracks内のVocalのIDを照合してください。
+
 | 終了コード | 扱い |
 |---|---|
 | `0` | 指定した検証が通過。 |

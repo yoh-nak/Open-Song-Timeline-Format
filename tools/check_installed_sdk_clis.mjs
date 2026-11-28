@@ -303,6 +303,24 @@ try {
   const candidateMembers = candidate.inspection;
   const candidateManifestBytes = candidateMembers.readMember("manifest.json").copyBytes();
   const candidateManifestValue = JSON.parse(Buffer.from(candidateManifestBytes));
+  const specialTrackCases = [];
+  for (const [name, tracks] of [["empty", []], ["unresolved-vocal", [
+    { id: "choir", name: "Choir", kind: "chorus", memberTrackIds: ["missing-vocal"] },
+  ]]]) {
+    const score = { ...JSON.parse(Buffer.from(candidateMembers.score.original.copyBytes())),
+      specialTracks: { id: "special", profileVersion: "1.0.0", tracks } };
+    const data = ByteSequence.capture(Buffer.from(JSON.stringify(score)), candidateLimits.maxExpandedBytes);
+    const declaration = { packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "special-tracks",
+      title: "Special Tracks", score: { ...candidateManifestValue.score, sha256: (await data.identify()).sha256 },
+      documents: [], assets: [], bindings: [] };
+    const archive = writeStoredOstfp(candidateMembers.scorePath, candidateMembers.readMember("mimetype"),
+      ByteSequence.capture(Buffer.from(JSON.stringify(declaration)), candidateLimits.maxExpandedBytes), data, [], candidateLimits);
+    specialTrackCases.push({
+      expected: tracks.length ? "SDK.UNRESOLVED_RESOURCE" : null,
+      core: await store(`special-${name}.ostf`, data.copyBytes()),
+      package: await store(`special-${name}.ostfp`, archive.copyBytes()),
+    });
+  }
   const productionDeclaration = candidateManifestValue.documents.find(doc => doc.role === "productionSession");
   const originalProduction = JSON.parse(Buffer.from(candidateMembers.readMember(productionDeclaration.path).copyBytes()));
   const autoCases = [];
@@ -906,6 +924,23 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
     assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,
       candidateCore: { version: "6.0.0", ...await candidate.inspection.score.original.identify() } });
+    for (const fixture of specialTrackCases) {
+      for (const [path, stage, mode, autoMode] of [
+        [fixture.core, "candidate-core", "--candidate-core", "--auto-core"],
+        [fixture.package, "candidate-package", "--candidate", "--auto"],
+      ]) {
+        const explicit = run("ostf-validate", mode, path);
+        const automatic = run("ostf-validate", autoMode, path);
+        const status = fixture.expected === null ? 0 : 1;
+        assert.equal(explicit.status, status, explicit.error?.message ?? explicit.stderr);
+        assert.equal(automatic.status, status, automatic.error?.message ?? automatic.stderr);
+        const report = JSON.parse(explicit.stdout);
+        assert.equal(report.stage, stage);
+        assert.equal(report.error?.code ?? null, fixture.expected);
+        assert.deepEqual(JSON.parse(automatic.stdout), report);
+      }
+    }
+    console.log(`${label}: candidate Special Tracks reference diagnostics verified for Core and OSTFP`);
     for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
       [malformedCandidateCorePath, "--candidate-core", 1]]) {
       const explicit = run("ostf-validate", mode, path);
