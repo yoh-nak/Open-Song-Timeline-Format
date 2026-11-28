@@ -305,6 +305,8 @@ Audio Modelのdeltaレンダー置換では、新しい出力を再生用領域�
 
 Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManifestの `packageFormat` と `packageVersion` からReaderを選択する。OSTFP `1.4.0` は固定5.4検査、`2.0.0` は候補パッケージ検査へ送る。対応外のManifestは `format-detection` で拒否する。選択したReaderでエラーが出ても別の版へ再試行しないため、候補Manifestと旧版のScoreまたはProductionを混在させた内容は候補側の診断を返す。ファイル名だけを渡す既存の検証と `--candidate` は従来の対象版を維持する。
 
+単体Scoreに対する `--auto-core FILE.ostf` は、読み取ったJSONの `format` と `version` を使い、Core `5.4.0` を `--core` 相当、Core `6.0.0` を `--candidate-core` 相当に送る。試作版 `6.0.0-draft.1` など対応外の宣言は `format-detection` で拒否する。判別後に本文の検証が失敗した場合は、選択したValidatorからの診断を返す。
+
 対象の形式は候補Manifest 2.0.0とCore 6.0.0。文書の版、素材束縛、履歴の規則は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。SDKが適合と報告できる操作は、試験した入力の条件と検査範囲で特定する。
 
 | 検査範囲 | 確認する条件 | 検証記録 |

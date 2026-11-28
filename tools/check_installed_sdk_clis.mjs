@@ -297,6 +297,9 @@ try {
   })), unboundScore, [["memo.txt", memo]], candidateLimits);
   const boundPath = await store("candidate-bound.ostfp", boundArchive.copyBytes());
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
+  const malformedCandidateScore = JSON.parse(Buffer.from(candidate.inspection.score.original.copyBytes()));
+  malformedCandidateScore.ppq = 0;
+  const malformedCandidateCorePath = await store("auto-invalid-candidate-score.ostf", JSON.stringify(malformedCandidateScore));
   const candidateMembers = candidate.inspection;
   const candidateManifestBytes = candidateMembers.readMember("manifest.json").copyBytes();
   const candidateManifestValue = JSON.parse(Buffer.from(candidateManifestBytes));
@@ -335,6 +338,7 @@ try {
   const candidateCoreOutput = join(directory, "candidate-cli.ostf");
   auditFiles.push(candidateCoreOutput);
   const sourceDspProject = await inspectOstfp(candidateSource, candidateLimits);
+  const autoBaselineCorePath = await store("auto-baseline-score.ostf", sourceDspProject.score.original.copyBytes());
   const escapedCandidate = await store("escaped-candidate.ostf",
     Buffer.from(candidate.inspection.score.original.copyBytes()).toString("utf8").replace('"6.0.0"', '"\\u0036.0.0"'));
   const candidateDraftPath = await store("candidate-draft.ostfp", candidateDraft.output.copyBytes());
@@ -902,6 +906,18 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
     assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,
       candidateCore: { version: "6.0.0", ...await candidate.inspection.score.original.identify() } });
+    for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
+      [malformedCandidateCorePath, "--candidate-core", 1]]) {
+      const explicit = run("ostf-validate", mode, path);
+      const automatic = run("ostf-validate", "--auto-core", path);
+      assert.equal(explicit.status, status, explicit.error?.message ?? explicit.stderr);
+      assert.equal(automatic.status, status, automatic.error?.message ?? automatic.stderr);
+      assert.deepEqual(JSON.parse(automatic.stdout), JSON.parse(explicit.stdout));
+    }
+    const automaticDraftCore = run("ostf-validate", "--auto-core", draftCorePath);
+    assert.equal(automaticDraftCore.status, 1);
+    assert.deepEqual(JSON.parse(automaticDraftCore.stdout), { reportVersion: 1, stage: "format-detection", diagnostics: [],
+      error: { code: "SDK.UNSUPPORTED_FORMAT", message: "Expected an OSTF Core 5.4.0 or 6.0.0 Score." } });
     const wrongCandidateCoreVersion = run("ostf-validate", "--candidate-core", draftCorePath);
     assert.equal(wrongCandidateCoreVersion.status, 1, wrongCandidateCoreVersion.error?.message ?? wrongCandidateCoreVersion.stderr);
     assert.equal(JSON.parse(wrongCandidateCoreVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");

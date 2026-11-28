@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 単体CoreのValidator版自動判定
+
+両CLIに `--auto-core` を追加した。Core 5.4.0と6.0.0候補の正常入力で明示指定時と同じレポートを返し、不正な候補PPQは候補側の診断、草案版は判別工程の診断で拒否した。ソースと隔離npm・wheelで同じケースを確認した。次はCLIの診断サンプルを利用者向けの適合手順に整備する。
+
 ## 2026-11-29 — Validator CLIのOSTFP版自動判定
 
 npm・PythonのValidatorに `--auto` を追加した。固定1.4と候補2.0をManifestから選択する。判別後のエラーは選択したReaderの診断を返す。両ソースCLIで候補の成功レポートと識別子を照合した。隔離npmとwheelで、固定・候補の成功レポート、未対応Manifestの拒否、候補と旧版の宣言・本文を混在させた4組の診断を確認した。`artifacts/sdk-distribution-kSsmAb/verification.json` のnpm・wheel識別子を再照合した。今回の実行はスキーマを省略。次はValidatorの運用手順と候補リリース対象の診断一覧を照合する。
