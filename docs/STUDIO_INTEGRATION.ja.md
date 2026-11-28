@@ -115,6 +115,8 @@ const asset = binding && project.readMember(binding.memberPath);
 
 Portable DSP例04のScoreタイトルだけを変更する受入ケースでは、再保存したファイルを `node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTFP EXPECTED_TITLE` で検査できる。第4引数でインストール済みSDKの入口を指定できる。比較には、期待値ファイルと同じディレクトリにある元の候補OSTFPを使う。成功時は入出力とScoreの識別子、保持した素材・履歴の件数をJSONで返す。
 
+単体OSTFを読み込んで同じタイトル編集を行った場合は、上のコマンドに `SAVED.ostf` を渡す。候補Coreとして読めること、元の単体Scoreが期待値およびパッケージ内Scoreの識別子と一致すること、タイトル以外のJSON値が維持されることを検査する。
+
 この受入ケースに対応するSDK操作は `replaceCandidateScoreTitle` / `replace_candidate_score_title`。候補ZIPを開き、Scoreタイトルと依存ハッシュを更新して再保存する。素材と履歴は保持する。対応範囲はSDKのAPIリファレンスに記載する。
 
 同じ操作を配布CLIから呼ぶ場合は `ostf-convert set-candidate-score-title CANDIDATE.ostfp "New title" OUTPUT.ostfp` を使う。成功時のJSONには元ZIPと出力ZIPの長さ・SHA-256、再束縛した文書のパスが含まれる。既存の出力ファイルは `CLI.OUTPUT_EXISTS` で拒否する。

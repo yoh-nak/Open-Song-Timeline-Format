@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio受入チェッカーで候補の単体OSTFを検証
+
+Studioの現行コミットは引き続き `7e1dbd8`。PreviewのManifest受理範囲は1.2.0までで、候補の実製品往復は未検証。既存のタイトル編集チェッカーを単体OSTFにも対応させ、TypeScript SDKが作成した編集済み単体ScoreとOSTFPを受理し、期待タイトルと異なる単体Scoreを拒否することを確認した。パッケージ側は素材2件と履歴1件の保持も確認した。次工程はStudioの候補Reader接続を照合できるビルドで実際の入出力を採取することと、独立して進められる規格とSDKの適合範囲の整備。
+
 ## 2026-11-28 — 候補出典のRender再検証を配布CLIから実行
 
 両Converterに `verify-candidate-render-projection` を追加した。隔離インストールしたnpm・wheelの両方で、埋込証拠付き5.4投影から候補出典とRenderを照合し、異なる候補をSDK.STALE_ARTIFACTで拒否することを確認した。配布記録は `artifacts/sdk-distribution-8KPC7T/verification.json`。この実行ではスキーマ一括試験とStudio実製品の往復を実施していない。次工程はStudioの現行版で製品往復の前提を再確認し、不足する連携を優先する。
