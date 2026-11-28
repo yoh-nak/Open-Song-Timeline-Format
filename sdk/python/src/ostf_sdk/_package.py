@@ -177,7 +177,7 @@ _AudioMemberCode = Literal[
 _AudioTransitionCode = Literal[
     "invalid-transition-window", "invalid-transition-junction", "transition-outside-candidates",
     "transition-output-mode", "overlapping-transition-windows", "undeclared-output-overlap",
-    "transition-fade-mismatch", "unmatched-transition-window", "audio-comp-prerequisite",
+    "transition-fade-mismatch", "unmatched-transition-window", "transition-output-coverage", "audio-comp-prerequisite",
 ]
 
 
@@ -2256,6 +2256,30 @@ def _validate_audio_comp_maps(
             del declared[right_start]
         for _, pointer in declared.values():
             raise _AudioTransitionError("unmatched-transition-window", pointer)
+        if transitions:
+            ranges = []
+            for start, end, candidate, _, _ in selections:
+                spend()
+                if candidate is None:
+                    continue
+                if ranges and ranges[-1][1] == start:
+                    ranges[-1] = (ranges[-1][0], end)
+                else:
+                    ranges.append((start, end))
+            next_output = 0
+            for start, end in ranges:
+                cursor = start
+                while next_output < len(output) and output[next_output][0] <= cursor:
+                    spend()
+                    out_start, out_end, _, index = output[next_output]
+                    next_output += 1
+                    if out_start < start or out_end > end:
+                        raise _AudioTransitionError("transition-output-coverage", f"/outputAudioRegionIds/{index}")
+                    cursor = max(cursor, out_end)
+                if cursor != end:
+                    raise _AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds")
+            if next_output != len(output):
+                raise _AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds")
         selection_index = 0
         for start, end, region, _ in output:
             spend()

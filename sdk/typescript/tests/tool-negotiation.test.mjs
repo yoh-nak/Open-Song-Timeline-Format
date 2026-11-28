@@ -8,7 +8,7 @@ import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 import { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } from "../dist/index.js";
-import { parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "../dist/index.js";
+import { validateOstfpAudioTakeGroups, parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "../dist/index.js";
 
 test("standalone Note split rewrites only the selected direct Note", async () => {
   const { source, target } = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
@@ -461,7 +461,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
   const wave = wrap(Buffer.from("524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000", "hex"));
   const waveHash = (await wave.identify()).sha256;
-  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2]]) {
+  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2], [48000, 1, 800, 3], [48000, 1, 800, 4]]) {
     const document = JSON.parse(productionText);
     document.assets = [{ id: "memo", purpose: "audioSource", uri: "source.wav", sha256: waveHash,
       mediaType: "audio/wav", byteLength: wave.byteLength, sampleRateHz, frameCount: 1, audioChannels: 1 }];
@@ -479,11 +479,25 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
         group.comps = [{ id: "comp", outputMode: "regions", outputAudioRegionIds: ["output"],
           compRegions: [{ id: "segment", kind: "source", startTick: 800, durationTicks: 240,
             takeId: "take1", audioRegionId: "region" }] }];
-        if (outputGain > 0) {
+        if (outputGain > 0 && outputGain < 3) {
           document.audioRegions[0].durationTicks = 120;
           Object.assign(document.audioRegions[1], { durationTicks: outputGain === 1 ? 120 : 60, gainDb: 0 });
           group.comps[0].compRegions[0].durationTicks = 120;
           group.comps[0].compRegions.push({ id: "silence", kind: "silence", startTick: 920, durationTicks: 120 });
+        }
+        if (outputGain >= 3) {
+          document.audioRegions.push({ ...document.audioRegions[0], id: "right" });
+          Object.assign(document.audioRegions[1], { gainDb: 0, startTick: outputGain === 4 ? 801 : 800,
+            durationTicks: outputGain === 4 ? 139 : 140, fadeOutTicks: 40 });
+          document.audioRegions.push({ ...document.audioRegions[0], id: "right-output", startTick: 900,
+            durationTicks: 140, mute: false, fadeInTicks: 40 });
+          group.takes.push({ id: "take2", kind: "take", audioRegionIds: ["right"] });
+          const comp = group.comps[0];
+          comp.compRegions[0].durationTicks = 120;
+          comp.compRegions.push({ id: "right-segment", kind: "source", startTick: 920, durationTicks: 120,
+            takeId: "take2", audioRegionId: "right" });
+          comp.outputAudioRegionIds.push("right-output");
+          comp.transitions = [{ atTick: 920, startTick: 900, durationTicks: 40, curve: "linear" }];
         }
       }
     }
@@ -494,6 +508,11 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       mediaType: "audio/wav", sha256: waveHash, sizeBytes: wave.byteLength };
     const audio = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(audioManifest)),
       score, [["production.json", bytes], ["source.wav", wave]], limits);
+    if (outputGain >= 3) {
+      const report = await validateOstfpAudioTakeGroups(audio.copyBytes(), limits);
+      assert.equal(report.diagnostics.some(row => row.code === "transition-output-coverage"), outputGain === 4);
+      continue;
+    }
     const splitAudio = writeOstfpNoteSplits(audio.copyBytes(), await audio.identify(), limits,
       target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
     if (sampleRateHz === 0) {

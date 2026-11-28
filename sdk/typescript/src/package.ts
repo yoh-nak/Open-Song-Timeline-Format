@@ -1874,7 +1874,7 @@ function validateCompAudioRegion(
 type AudioTransitionCode =
   "invalid-transition-window" | "invalid-transition-junction" | "transition-outside-candidates" |
   "transition-output-mode" | "overlapping-transition-windows" | "undeclared-output-overlap" |
-  "transition-fade-mismatch" | "unmatched-transition-window" | "audio-comp-prerequisite";
+  "transition-fade-mismatch" | "unmatched-transition-window" | "transition-output-coverage" | "audio-comp-prerequisite";
 
 class AudioTransitionError extends SdkError {
   constructor(readonly code: AudioTransitionCode, readonly pointer: string) {
@@ -2013,6 +2013,30 @@ function validateAudioCompMaps(
       declared.delete(right.start);
     }
     for (const window of declared.values()) throw new AudioTransitionError("unmatched-transition-window", window.pointer);
+    if (transitions.length) {
+      const ranges: [number, number][] = [];
+      for (const selection of selections) {
+        spend();
+        if (selection.candidateId === null) continue;
+        const last = ranges.at(-1);
+        if (last?.[1] === selection.start) last[1] = selection.end;
+        else ranges.push([selection.start, selection.end]);
+      }
+      let next = 0;
+      for (const [start, end] of ranges) {
+        let cursor = start;
+        while (next < output.length && output[next]!.start <= cursor) {
+          spend();
+          const item = output[next++]!;
+          if (item.start < start || item.end > end) {
+            throw new AudioTransitionError("transition-output-coverage", `/outputAudioRegionIds/${item.index}`);
+          }
+          cursor = Math.max(cursor, item.end);
+        }
+        if (cursor !== end) throw new AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds");
+      }
+      if (next !== output.length) throw new AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds");
+    }
     let selectionIndex = 0;
     for (const { start, end, region } of output) {
       spend();

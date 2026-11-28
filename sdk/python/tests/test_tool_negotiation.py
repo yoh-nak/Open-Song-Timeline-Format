@@ -11,7 +11,7 @@ from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_d
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
 from ostf_sdk import write_ostfp_comp_output_velocities, write_ostfp_note_splits
-from ostf_sdk import parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
+from ostf_sdk import validate_ostfp_audio_take_groups, parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -463,7 +463,7 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -485,12 +485,25 @@ class ToolNegotiationTest(unittest.TestCase):
                     group["comps"] = [{"id": "comp", "outputMode": "regions", "outputAudioRegionIds": ["output"],
                         "compRegions": [{"id": "segment", "kind": "source", "startTick": 800, "durationTicks": 240,
                                          "takeId": "take1", "audioRegionId": "region"}]}]
-                    if output_gain > 0:
+                    if 0 < output_gain < 3:
                         document["audioRegions"][0]["durationTicks"] = 120
                         document["audioRegions"][1].update(durationTicks=120 if output_gain == 1 else 60, gainDb=0)
                         group["comps"][0]["compRegions"][0]["durationTicks"] = 120
                         group["comps"][0]["compRegions"].append(
                             {"id": "silence", "kind": "silence", "startTick": 920, "durationTicks": 120})
+                    if output_gain >= 3:
+                        document["audioRegions"].append({**document["audioRegions"][0], "id": "right"})
+                        document["audioRegions"][1].update(gainDb=0, startTick=801 if output_gain == 4 else 800,
+                                                           durationTicks=139 if output_gain == 4 else 140, fadeOutTicks=40)
+                        document["audioRegions"].append({**document["audioRegions"][0], "id": "right-output",
+                            "startTick": 900, "durationTicks": 140, "mute": False, "fadeInTicks": 40})
+                        group["takes"].append({"id": "take2", "kind": "take", "audioRegionIds": ["right"]})
+                        comp = group["comps"][0]
+                        comp["compRegions"][0]["durationTicks"] = 120
+                        comp["compRegions"].append({"id": "right-segment", "kind": "source", "startTick": 920,
+                            "durationTicks": 120, "takeId": "take2", "audioRegionId": "right"})
+                        comp["outputAudioRegionIds"].append("right-output")
+                        comp["transitions"] = [{"atTick": 920, "startTick": 900, "durationTicks": 40, "curve": "linear"}]
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
             audio_manifest = {**routed_manifest,
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
@@ -499,6 +512,10 @@ class ToolNegotiationTest(unittest.TestCase):
             audio = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                 ByteSequence.capture(json.dumps(audio_manifest).encode(), 100000), score,
                 [("production.json", payload), ("source.wav", wave)], limits)
+            if output_gain is not None and output_gain >= 3:
+                report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
+                self.assertEqual(any(row.code == "transition-output-coverage" for row in report.diagnostics), output_gain == 4)
+                continue
             if sample_rate == 0:
                 with self.assertRaisesRegex(SdkError, "Invalid Production audio source sampling metadata"):
                     write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
