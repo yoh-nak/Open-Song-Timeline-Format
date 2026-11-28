@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
+import { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
   authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit, initializeDraftAdoption, readDraftAdoption,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
@@ -798,7 +798,9 @@ async function packReplacementFallback(mode) {
   const production = decodeMember(fallback, "production.json");
   const dsp = decodeMember(fallback, "dsp.json");
   const originalAsset = production.assets.find(row => row.id === "retained-audio");
-  if (mode !== "base") production.assets.push({ ...originalAsset, id: alternativeId, uri: alternativePath, sha256: alternativeSha });
+  const payload = mode === "different" ? fallback.readMember("assets/source.wav") : alternativeAsset;
+  const digest = (await payload.identify()).sha256;
+  if (mode !== "base") production.assets.push({ ...originalAsset, id: alternativeId, uri: alternativePath, sha256: digest });
   if (mode !== "region-mismatch" && mode !== "base") {
     production.audioRegions.find(row => row.id === "retained-region").sourceAssetId = alternativeId;
   }
@@ -813,20 +815,21 @@ async function packReplacementFallback(mode) {
   const dspBytes = wrap(dsp);
   manifest.documents.find(row => row.role === "dsp").sha256 = (await dspBytes.identify()).sha256;
   if (mode !== "base") {
-    manifest.assets.push({ ...retained, id: alternativePackageId, path: alternativePath, sha256: alternativeSha });
+    manifest.assets.push({ ...retained, id: alternativePackageId, path: alternativePath, sha256: digest });
     manifest.bindings.push({ documentPath: "production.json", resourceKind: "productionAsset", resourceId: alternativeId,
       assetId: alternativePackageId });
   }
   manifest.bindings.push({ documentPath: "dsp.json", resourceKind: "dspResource", resourceId: "historical-audio", assetId: retained.id });
   const replaced = new Set(["mimetype", "manifest.json", fallback.scorePath, "production.json", "dsp.json"]);
   const members = fallback.memberPaths.filter(path => !replaced.has(path)).map(path => [path, fallback.readMember(path)]);
-  if (mode !== "base") members.push([alternativePath, alternativeAsset]);
+  if (mode !== "base") members.push([alternativePath, payload]);
   return writeStoredOstfp(fallback.scorePath, fallback.readMember("mimetype"), wrap(manifest), fallback.score.original,
     [...members, ["production.json", productionBytes], ["dsp.json", dspBytes]], limits);
 }
 const fallbackReplacement = await packReplacementFallback("matched");
 const fallbackBase = await packReplacementFallback("base");
 const unrelatedFallback = await packReplacementFallback("unrelated");
+const differentFallback = await packReplacementFallback("different");
 const fallbackBaseIdentity = await fallbackBase.identify();
 const selectionId = "retained-alternative";
 const checkedFallback = await verifyDraftDspFallbackReplacement(fallbackBase.copyBytes(), fallbackBaseIdentity,
@@ -856,6 +859,27 @@ compare(replacedFallback.resolveResource("production.json", "productionAsset", a
   "Replacement fallback bytes changed");
 compare((await restoreDraftMigrationSource(fallbackReplacement.copyBytes(), limits, limits)).output.copyBytes(),
   new Uint8Array(fallbackSource), "Fallback replacement changed exact migration history");
+const fallbackStore = new SqliteEfficientCheckpointStorage(":memory:", 2000000);
+try {
+  await initializeDraftAdoption(fallbackStore, "fallback", fallbackBase.copyBytes(), limits, 2000000);
+  const commit = (id, proposed = fallbackReplacement) => adoptDraftDspFallbackReplacement(fallbackStore, "fallback", 2000000,
+    id, fallbackBase.copyBytes(), fallbackBaseIdentity, proposed.copyBytes(), limits, selectionId);
+  const receipts = await Promise.all([commit("apply"), commit("apply")]);
+  compare(receipts.map(result => result.state), ["adopted", "adopted"], "Concurrent fallback replay did not succeed");
+  compare(receipts.map(result => result.replayed).sort(), [false, true], "Fallback was committed more than once");
+  compare((await commit("late")).state, "conflict", "Stale fallback base was accepted");
+  try {
+    await commit("apply", differentFallback);
+    throw new Error("Accepted another candidate for the same adoption ID");
+  } catch (error) {
+    if (error.diagnostic?.code !== "SDK.IDEMPOTENCY_CONFLICT") throw error;
+  }
+  const stored = await readDraftAdoption(fallbackStore, "fallback", 2000000);
+  compare(stored.receipts.length, 1, "Fallback checkpoint contains duplicate receipts");
+  compare(stored.project.copyBytes(), fallbackReplacement.copyBytes(), "Committed fallback bytes changed");
+} finally {
+  fallbackStore.close();
+}
 const invalidFallbackCases = [];
 for (const [mode, code] of [["stale-production", "SDK.INVALID_MANIFEST"], ["region-mismatch", "SDK.UNRESOLVED_RESOURCE"]]) {
   const invalid = await packReplacementFallback(mode);
@@ -870,9 +894,11 @@ for (const [mode, code] of [["stale-production", "SDK.INVALID_MANIFEST"], ["regi
 if (python) {
   const result = spawnSync(python, ["-c", `
 from base64 import b64decode
+from concurrent.futures import ThreadPoolExecutor
 import json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, inspect_native_ostfp_draft, restore_draft_migration_source,
+from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, SqliteEfficientCheckpointStorage, adopt_draft_dsp_fallback_replacement,
+                      initialize_draft_adoption, inspect_native_ostfp_draft, read_draft_adoption, restore_draft_migration_source,
                       verify_draft_dsp_fallback_replacement)
 
 data = json.load(sys.stdin)
@@ -900,6 +926,28 @@ assert [(row.id, row.asset_id, row.channel_muted) for row in project.inspect_pla
 assert project.resolve_resource("dsp.json", "dspResource", "historical-audio").copy_bytes() == b64decode(data["oldBytes"])
 assert project.resolve_resource("production.json", "productionAsset", "retained-next").copy_bytes() == b64decode(data["newBytes"])
 assert restore_draft_migration_source(replacement, limits, limits).output.copy_bytes() == b64decode(data["source"])
+storage = SqliteEfficientCheckpointStorage(":memory:", 2000000)
+try:
+    initialize_draft_adoption(storage, "fallback", base, limits, 2000000)
+    def commit(identifier, proposed=replacement):
+        return adopt_draft_dsp_fallback_replacement(storage, "fallback", 2000000, identifier,
+            base, identity, proposed, limits, "retained-alternative")
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(commit, ["apply", "apply"]))
+    assert [result["state"] for result in results] == ["adopted", "adopted"]
+    assert sorted(result["replayed"] for result in results) == [False, True]
+    assert commit("late")["state"] == "conflict"
+    try:
+        commit("apply", b64decode(data["different"]))
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.IDEMPOTENCY_CONFLICT"
+    else:
+        raise AssertionError("Accepted another candidate for the same adoption ID")
+    checkpoint = read_draft_adoption(storage, "fallback", 2000000)
+    assert len(checkpoint.receipts) == 1 and checkpoint.project.copy_bytes() == replacement
+finally:
+    storage.close()
 for invalid, code in data["negative"]:
     try:
         inspect_native_ostfp_draft(b64decode(invalid), limits)
@@ -909,6 +957,7 @@ for invalid, code in data["negative"]:
         raise AssertionError(f"Accepted incomplete fallback: {code}")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { encoding: "utf8", input: JSON.stringify({
     base: Buffer.from(fallbackBase.copyBytes()).toString("base64"), unrelated: Buffer.from(unrelatedFallback.copyBytes()).toString("base64"),
+    different: Buffer.from(differentFallback.copyBytes()).toString("base64"),
     replacement: Buffer.from(fallbackReplacement.copyBytes()).toString("base64"), source: fallbackSource.toString("base64"),
     oldBytes: Buffer.from(retainedBytes).toString("base64"), newBytes: Buffer.from(alternativeBytes).toString("base64"),
     negative: invalidFallbackCases,

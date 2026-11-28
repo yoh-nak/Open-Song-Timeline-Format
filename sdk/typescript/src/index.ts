@@ -150,7 +150,8 @@ export { authorDraftGenerationRequest, verifyDraftGenerationRequest, type DraftG
 export { inspectDraftCandidateRenderDependencies, authorDraftGenerationCandidate, authorDraftGenerationOutcome, verifyDraftGenerationOutcome, type DraftGenerationArtifacts } from "./native-generation.js";
 export { DraftCandidateReportReissueError } from "./native-generation.js";
 export { verifyDraftCandidateRenderReplacement, verifyDraftRenderReplacementPackageScope, verifyDraftGenerationNoteScope, verifyDraftGenerationPackageScope } from "./native-generation.js";
-export { adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, initializeDraftAdoption, readDraftAdoption } from "./native-adoption.js";
+export { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate,
+  initializeDraftAdoption, readDraftAdoption } from "./native-adoption.js";
 export { authorBaselinePreparedSession, attachDraftSessionSnapshot, authorDraftSessionSnapshot, verifyDraftSessionSnapshot, type BaselineSessionParticipant, type DraftSessionInput } from "./native-session.js";
 export { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory, verifyDraftSessionLifecycle, type BaselineSessionEventEvidence } from "./native-session.js";
 export { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "./baseline-session-storage.js";

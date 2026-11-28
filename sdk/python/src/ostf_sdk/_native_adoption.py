@@ -4,7 +4,8 @@ from dataclasses import dataclass
 import json
 import re
 
-from . import ByteSequence, SdkError, _require_count
+from . import ArtifactIdentity, ByteSequence, SdkError, _require_count
+from ._dsp_fallback_replacement import verify_draft_dsp_fallback_replacement
 from ._efficient_checkpoint_storage import EfficientCheckpointStorage, save_efficient_checkpoint
 from ._json import _equal_json, parse_json
 from ._native_generation import (
@@ -95,6 +96,19 @@ def adopt_draft_render_replacement_candidate(
                "outcome": verified["outcome_identity"].as_dict(),
                "renderReplacement": {"previousRenderId": previous_render_id, "replacementRenderId": replacement_render_id}}
     return _publish_adoption(storage, namespace, max_bytes, candidate, receipt)
+
+
+def adopt_draft_dsp_fallback_replacement(
+    storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str,
+    source: bytes, expected: ArtifactIdentity, candidate: bytes, limits: OstfpLimits, alternative_id: str,
+) -> dict[str, object]:
+    """Atomically adopt a verified Portable DSP fallback replacement and record its receipt."""
+    _validate_adoption_id(adoption_id)
+    verified = verify_draft_dsp_fallback_replacement(source, expected, candidate, limits, alternative_id)
+    receipt = {"id": adoption_id, "base": verified.base_identity.as_dict(),
+               "candidate": verified.output.identify().as_dict(),
+               "dspFallbackReplacement": {"alternativeId": verified.alternative_id}}
+    return _publish_adoption(storage, namespace, max_bytes, verified.output, receipt)
 
 
 def _validate_adoption_id(adoption_id):

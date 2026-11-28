@@ -4,14 +4,17 @@ import { equalJson, parseJson } from "./json.js";
 import { verifyDraftGenerationPackageScope, verifyDraftRenderReplacementPackageScope, type DraftGenerationArtifacts } from "./native-generation.js";
 import { inspectNativeOstfpDraft } from "./package.js";
 import type { OstfpLimits } from "./zip.js";
+import { verifyDraftDspFallbackReplacement } from "./dsp-fallback-replacement.js";
 
-interface AdoptionReceipt {
+type AdoptionReceipt = {
   id: string;
   base: ArtifactIdentity;
   candidate: ArtifactIdentity;
-  outcome: ArtifactIdentity;
-  renderReplacement?: Readonly<{ previousRenderId: string; replacementRenderId: string }>;
-}
+} & (
+  { outcome: ArtifactIdentity; renderReplacement?: Readonly<{ previousRenderId: string; replacementRenderId: string }>;
+    dspFallbackReplacement?: never } |
+  { outcome?: never; renderReplacement?: never; dspFallbackReplacement: Readonly<{ alternativeId: string }> }
+);
 
 function checkpoint(project: ByteSequence, receipts: readonly AdoptionReceipt[], maxBytes: number) {
   const header = new TextEncoder().encode(JSON.stringify({ format: "OSTF-Draft-Adoption-1", receipts }));
@@ -82,6 +85,20 @@ export async function adoptDraftRenderReplacementCandidate(
     candidate: verified.binding.candidateIdentity, outcome: verified.outcomeIdentity,
     renderReplacement: Object.freeze({ previousRenderId, replacementRenderId }) });
   return publishAdoption(storage, namespace, maxBytes, candidate, receipt);
+}
+
+/** Atomically adopt a verified Portable DSP fallback replacement and record its receipt. */
+export async function adoptDraftDspFallbackReplacement(
+  storage: EfficientCheckpointStorage, namespace: string, maxBytes: number, adoptionId: string,
+  source: Uint8Array, expected: ArtifactIdentity, candidate: Uint8Array, limits: OstfpLimits, alternativeId: string,
+) {
+  validateAdoptionId(adoptionId);
+  const verified = await verifyDraftDspFallbackReplacement(source, expected, candidate, limits, alternativeId);
+  const receipt = Object.freeze({
+    id: adoptionId, base: verified.baseIdentity, candidate: await verified.output.identify(),
+    dspFallbackReplacement: Object.freeze({ alternativeId: verified.alternativeId }),
+  });
+  return publishAdoption(storage, namespace, maxBytes, verified.output, receipt);
 }
 
 function validateAdoptionId(adoptionId: string) {

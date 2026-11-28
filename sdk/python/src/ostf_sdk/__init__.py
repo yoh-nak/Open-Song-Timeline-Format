@@ -32,7 +32,7 @@ __all__ = [
     "set_draft_score_subtitle_and_reissue_evidence",
     "attach_draft_session_snapshot",
     "DraftSessionSnapshotVerification", "author_draft_session_snapshot", "author_baseline_prepared_session", "BaselinePreparedSession", "verify_draft_session_snapshot", "verify_draft_session_lifecycle",
-    "DraftAdoptionCheckpoint", "adopt_draft_generation_candidate", "adopt_draft_render_replacement_candidate", "initialize_draft_adoption", "read_draft_adoption",
+    "DraftAdoptionCheckpoint", "adopt_draft_dsp_fallback_replacement", "adopt_draft_generation_candidate", "adopt_draft_render_replacement_candidate", "initialize_draft_adoption", "read_draft_adoption",
     "verify_draft_generation_note_scope", "verify_draft_generation_package_scope",
     "DraftGenerationArtifacts", "DraftGenerationOutcomeVerification", "author_draft_generation_outcome", "DraftGenerationCandidate", "author_draft_generation_candidate", "DraftCandidateReportReissueError", "DraftCandidateRenderDependencies", "CandidateRenderDependency", "inspect_draft_candidate_render_dependencies", "DraftCandidateRenderReplacementVerification", "verify_draft_candidate_render_replacement", "verify_draft_render_replacement_package_scope", "verify_draft_generation_outcome",
     "DraftGenerationRequestVerification", "author_draft_generation_request", "verify_draft_generation_request",
@@ -181,7 +181,7 @@ from ._validation import inspect_native_core_draft
 from ._native_history import NativeHistoryEntry, NativeHistoryValidation, validate_native_ostfp_history
 from ._native_evidence import DraftEvidenceVerification, author_draft_evidence, verify_draft_evidence
 from ._native_adoption import (
-    DraftAdoptionCheckpoint, adopt_draft_generation_candidate, adopt_draft_render_replacement_candidate,
+    DraftAdoptionCheckpoint, adopt_draft_dsp_fallback_replacement, adopt_draft_generation_candidate, adopt_draft_render_replacement_candidate,
     initialize_draft_adoption, read_draft_adoption,
 )
 from ._native_session import BaselinePreparedSession, author_baseline_prepared_session, DraftSessionSnapshotVerification, attach_draft_session_snapshot, author_draft_session_snapshot, verify_draft_session_lifecycle, verify_draft_session_snapshot
