@@ -130,7 +130,8 @@ export type { OstfpInspection, OstfpAutomationValue, OstfpAudioVisitInspection, 
 export type { OstfpLimits } from "./zip.js";
 export { inspectOstfpMigrationSource } from "./package.js";
 export type { CoreTakeGroupDiagnostic } from "./validation.js";
-export { inspectCoreMigrationSource, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences, validateCoreTakeGroups } from "./validation.js";
+export { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences, validateCoreTakeGroups } from "./validation.js";
+export { migrateDraftCoreToCandidate } from "./conversion.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
 export { extractOstfpInterchangeOriginal } from "./package.js";

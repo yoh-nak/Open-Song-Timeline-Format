@@ -11,7 +11,7 @@ const rootFields = new Set([
   "takeGroups", "musicalModel", "notation", "interchange", "specialTracks",
 ]);
 
-export type CoreReadVersion = "5.4.0" | "6.0.0-draft.1";
+export type CoreReadVersion = "5.4.0" | "6.0.0-draft.1" | "6.0.0";
 
 export interface CoreInspection<Version extends CoreReadVersion = "5.4.0"> {
   readonly original: ByteSequence;

@@ -6,7 +6,7 @@ import type { OstfpInspection } from "./package.js";
 import { companionNeedsDraftMigrationReview, draftAuthoredDspExample, draftCompanionVersions, inspectDeclaredResourceRegistry, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpMigrationSource, isDraftAuthoredDspExample } from "./package.js";
 import { renderScoreEditNamespace, rewriteDraftScoreEditProduction, rewriteDraftScoreMetadata } from "./package.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedObjectField, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
-import { inspectCoreMigrationSource, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
+import { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { authorBoundBaselinePreparedSession, type BaselineSessionParticipant } from "./native-session.js";
 import { zipPathKey } from "./zip-path.js";
@@ -372,6 +372,15 @@ export async function migrateCoreToNativeDraft(source: Uint8Array, maxByteLength
   const edited = replaceValidatedNestedString(preflight.original.copyBytes(), null, "version", "6.0.0-draft.1", maxByteLength);
   const inspection = inspectNativeCoreDraft(edited.copyBytes(), maxByteLength);
   return Object.freeze({ original: preflight.original, originalIdentity: preflight.identity, output: inspection.original,
+    outputIdentity: await inspection.original.identify(), inspection });
+}
+
+/** Convert a standalone draft Core in the verified baseline-compatible subset. */
+export async function migrateDraftCoreToCandidate(source: Uint8Array, maxByteLength: number) {
+  const { original, originalIdentity } = await projectDraftCoreToBaseline(source, maxByteLength);
+  const edited = replaceValidatedNestedString(original.copyBytes(), null, "version", "6.0.0", maxByteLength);
+  const inspection = inspectNativeCoreCandidate(edited.copyBytes(), maxByteLength);
+  return Object.freeze({ original, originalIdentity, output: inspection.original,
     outputIdentity: await inspection.original.identify(), inspection });
 }
 

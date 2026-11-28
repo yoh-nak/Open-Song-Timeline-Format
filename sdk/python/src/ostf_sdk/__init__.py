@@ -177,7 +177,10 @@ from ._conversion import (
     migrate_ostfp_to_native_draft,
     plan_native_ostfp_migration, project_ostfp_to_score,
 )
-from ._validation import inspect_native_core_draft
+from ._validation import inspect_native_core_candidate, inspect_native_core_draft
+from ._conversion import migrate_draft_core_to_candidate
+
+__all__ += ("inspect_native_core_candidate", "migrate_draft_core_to_candidate")
 from ._native_history import NativeHistoryEntry, NativeHistoryValidation, validate_native_ostfp_history
 from ._native_evidence import DraftEvidenceVerification, author_draft_evidence, verify_draft_evidence
 from ._native_adoption import (

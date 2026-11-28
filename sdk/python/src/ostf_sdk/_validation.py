@@ -166,9 +166,18 @@ def _inspect_core_special_track_references(root: dict[str, object]) -> None:
 
 def inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> CoreInspection:
     """Inspect draft Core metadata and Song references, retaining exact input bytes."""
+    return _inspect_native_core_version(source, max_byte_length, "6.0.0-draft.1")
+
+
+def inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -> CoreInspection:
+    """Inspect candidate Core metadata and Song references, retaining exact input bytes."""
+    return _inspect_native_core_version(source, max_byte_length, "6.0.0")
+
+
+def _inspect_native_core_version(source: bytes | bytearray, max_byte_length: int, version: str) -> CoreInspection:
     original = ByteSequence.capture(source, max_byte_length)
     root = _object(parse_json(original.copy_bytes()))
-    inspection = _inspect_core_value(original, root, "6.0.0-draft.1")
+    inspection = _inspect_core_value(original, root, version)
     _validate_song_reference_value(root)
     return inspection
 

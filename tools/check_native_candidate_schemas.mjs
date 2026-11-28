@@ -8,7 +8,7 @@ const [directory, ajvPath] = process.argv.slice(2);
 if (!directory || !ajvPath || process.argv.length !== 4) {
   throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH");
 }
-const { ByteSequence } = await import("../sdk/typescript/dist/index.js");
+const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate } = await import("../sdk/typescript/dist/index.js");
 const { writeStoredOstfp, readZip } = await import("../sdk/typescript/dist/zip.js");
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
 const readRepositoryJson = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
@@ -31,7 +31,14 @@ function check(name, value, expected, label) {
 const { core } = await readRepositoryJson("sdk/fixtures/lite-collapse-cases.json");
 const hash = value => createHash("sha256").update(value).digest("hex");
 const jsonHash = value => hash(JSON.stringify(value));
-const score = { ...core, version: wire.score.version };
+const fixedBytes = Buffer.from(JSON.stringify(core, null, 2) + "\n");
+const draftMigration = await migrateCoreToNativeDraft(fixedBytes, 2_000_000);
+const coreMigration = await migrateDraftCoreToCandidate(draftMigration.output.copyBytes(), 2_000_000);
+assert.deepEqual(Buffer.from(coreMigration.original.copyBytes()), Buffer.from(draftMigration.output.copyBytes()));
+assert.deepEqual(Buffer.from(coreMigration.output.copyBytes()),
+  Buffer.from(fixedBytes.toString().replace('"version": "5.4.0"', '"version": "6.0.0"')));
+await assert.rejects(migrateDraftCoreToCandidate(fixedBytes, 2_000_000), /Expected OSTF Core/u);
+const score = JSON.parse(Buffer.from(coreMigration.output.copyBytes()));
 check("core", score, true, "Candidate Core");
 check("core", core, false, "Reject fixed Core version");
 const manifest = {

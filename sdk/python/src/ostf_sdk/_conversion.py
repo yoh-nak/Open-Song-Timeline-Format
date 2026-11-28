@@ -21,7 +21,8 @@ from ._json import _insert_validated_nested_string, _omit_validated_root_array_i
 from ._core import CoreInspection, inspect_core
 from ._native_history import NativeHistoryEntry
 from ._native_session import BaselinePreparedSession, _author_bound_baseline_prepared_session
-from ._validation import inspect_core_migration_source, inspect_native_core_draft, validate_core_song_references
+from ._validation import (inspect_core_migration_source, inspect_native_core_candidate, inspect_native_core_draft,
+                          validate_core_song_references)
 from ._validation import validate_core_special_track_references
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -867,6 +868,16 @@ def migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int
                                                max_byte_length)
     inspection = inspect_native_core_draft(edited.copy_bytes(), max_byte_length)
     return NativeCoreMigration(preflight.original, preflight.identity, inspection.original,
+                               inspection.original.identify(), inspection)
+
+
+def migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration:
+    """Convert a standalone draft Core in the verified baseline-compatible subset."""
+    projection = project_draft_core_to_baseline(source, max_byte_length)
+    edited = _replace_validated_nested_string(projection.original.copy_bytes(), None, "version", "6.0.0",
+                                               max_byte_length)
+    inspection = inspect_native_core_candidate(edited.copy_bytes(), max_byte_length)
+    return NativeCoreMigration(projection.original, projection.original_identity, inspection.original,
                                inspection.original.identify(), inspection)
 
 

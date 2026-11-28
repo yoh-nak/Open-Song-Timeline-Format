@@ -1,6 +1,6 @@
 import { SdkError } from "./errors.js";
 import { inspectCore, inspectCoreValue, inspectCoreVersion } from "./core.js";
-import type { CoreInspection } from "./core.js";
+import type { CoreInspection, CoreReadVersion } from "./core.js";
 import { ByteSequence } from "./index.js";
 import { parseJson } from "./json.js";
 import { inspectCoreVocalReferences, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
@@ -142,9 +142,17 @@ export function inspectCoreSpecialTrackReferences(root: Record<string, unknown>)
 
 /** Inspect draft Core metadata and Song references, retaining the exact input bytes. */
 export function inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number) {
+  return inspectNativeCoreVersion(source, maxByteLength, "6.0.0-draft.1");
+}
+
+export function inspectNativeCoreCandidate(source: Uint8Array, maxByteLength: number) {
+  return inspectNativeCoreVersion(source, maxByteLength, "6.0.0");
+}
+
+function inspectNativeCoreVersion<Version extends CoreReadVersion>(source: Uint8Array, maxByteLength: number, version: Version) {
   const original = ByteSequence.capture(source, maxByteLength);
   const root = object(parseJson(original.copyBytes()));
-  const inspection = inspectCoreVersion(original, root, "6.0.0-draft.1");
+  const inspection = inspectCoreVersion(original, root, version);
   validateSongReferenceValue(root);
   return inspection;
 }
