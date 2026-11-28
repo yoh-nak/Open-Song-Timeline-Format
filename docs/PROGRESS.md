@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — C++ SDKの非圧縮ZIP32メンバー検査
+
+中央ディレクトリとローカルヘッダー、CRC、メンバー範囲、件数と展開サイズ上限を照合するC++ APIを追加した。WindowsのLLVM-MinGWで候補OSTFPを読み、原本の保持、改変CRCとローカル宣言の不一致、切断、上限超過の拒否を確認した。対応するのはASCIIパスの連続した非圧縮ZIP32。Manifest本文、素材のSHA-256、参照解決は次の範囲。
+
 ## 2026-11-29 — C++ SDKのOSTFP先頭検査
 
 固定5.4と候補OSTFPで共有するmimetypeとManifestの先頭ローカルヘッダーを認識するC++ APIを追加した。TypeScript・Pythonと同じ先頭検査の上限と診断を使用する。StudioのLLVM-MinGWで候補ZIP、バイト上限超過、mimetype名違い、descriptorフラグ、切断を検証した。中央ディレクトリとManifest本文・素材の実バイトは後続の実装対象。

@@ -32,6 +32,15 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/tests/byte_sequence.cpp -o artifac
 
 Include `ostf/ostfp_prefix.hpp` and call `inspectOstfpPrefix(bytes, maxByteLength)` to retain the input and recognize its leading mimetype and Manifest local headers. The result has scope `local-header-prefix`. Central-directory consistency, Manifest JSON, CRC, asset checks and reference resolution require the full package reader.
 
+## Stored ZIP32 member inventory
+
+`inspectOstfpStoredZip` checks central and local metadata, member CRCs and archive, member-count and expanded-byte limits. It returns exact input bytes with ordered member paths and byte ranges. The subset is contiguous stored ZIP32 file records in physical order with ordinary ASCII paths. Deflate, ZIP64, extra fields, data descriptors and directories require a broader reader. Manifest JSON, SHA-256 bindings and music references are outside this inspection.
+
+```powershell
+clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/tests/ostfp_stored_zip.cpp -o artifacts/ostf-cpp-stored-zip.exe
+& (Resolve-Path artifacts/ostf-cpp-stored-zip.exe) CANDIDATE.ostfp
+```
+
 ## Windows native module smoke test
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.
