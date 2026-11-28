@@ -4891,12 +4891,13 @@ export async function writeOstfpCompOutputVelocities(
 /** Add Scales to an OSTFP 1.4 Score with optional routing-only Production. */
 export async function writeOstfpScaleAdditions(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
-  startTick: number, endTick: number, proposal: Uint8Array,
+  startTick: number, endTick: number, proposal: Uint8Array, options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, identity, _value, maxBytes) =>
-      (await writeDraftCoreScaleAdditions(score, identity, maxBytes, startTick, endTick, proposal)).output, "scale");
-  await inspectOstfp(output.copyBytes(), limits);
+      (await writeDraftCoreScaleAdditions(score, identity, maxBytes, startTick, endTick, proposal)).output, "scale", inspect);
+  await inspect(output.copyBytes(), limits);
   return output;
 }
 

@@ -1070,6 +1070,18 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const routedDraft = await sdk.migrateOstfpToNativeDraft(toolBundle.copyBytes(), limits);
   const { output: routedCandidate } = await sdk.migrateDraftOstfpToCandidate(routedDraft.output.copyBytes(), limits);
   const routedBefore = await sdk.inspectNativeOstfpCandidate(routedCandidate.copyBytes(), limits);
+  const candidateScore = routedBefore.score.original;
+  const candidateScale = await writeDraftCoreScaleAdditions(candidateScore.copyBytes(), await candidateScore.identify(),
+    limits.maxExpandedBytes, 480, 960, proposal);
+  assert.deepEqual(readDraftScaleContext(candidateScore.copyBytes(), limits.maxExpandedBytes, 480, 960).chords, [authoredChord]);
+  const routedScale = await writeOstfpScaleAdditions(routedCandidate.copyBytes(), await routedCandidate.identify(),
+    limits, 480, 960, proposal, { candidate: true });
+  const reopenedScale = await sdk.inspectNativeOstfpCandidate(routedScale.copyBytes(), limits);
+  assert.deepEqual(reopenedScale.score.original.copyBytes(), candidateScale.output.copyBytes());
+  assert.deepEqual(readDraftScaleContext(reopenedScale.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960).scales, [scale]);
+  assert.deepEqual(reopenedScale.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
+  await assert.rejects(writeOstfpScaleAdditions(routedScale.copyBytes(), await routedCandidate.identify(),
+    limits, 480, 960, proposal, { candidate: true }), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const routedOutput = await writeOstfpNoteVelocities(routedCandidate.copyBytes(), await routedCandidate.identify(),
     limits, target, selection, changes, { candidate: true });
   const routedAfter = await sdk.inspectNativeOstfpCandidate(routedOutput.copyBytes(), limits);

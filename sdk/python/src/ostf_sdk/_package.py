@@ -5392,15 +5392,16 @@ def write_ostfp_comp_output_velocities(
 
 def write_ostfp_scale_additions(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
-    start_tick: int, end_tick: int, proposal: bytes,
+    start_tick: int, end_tick: int, proposal: bytes, *, candidate: bool = False,
 ) -> ByteSequence:
     """Add Scales to an OSTFP 1.4 Score with optional routing-only Production."""
     def replace_score(score, identity, _value, max_bytes):
         return write_draft_core_scale_additions(score, identity, max_bytes, start_tick, end_tick, proposal).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="scale")
-    inspect_ostfp(output.copy_bytes(), limits)
+                                         replace_score=replace_score, edit_kind="scale", candidate=candidate)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspect(output.copy_bytes(), limits)
     return output
 
 

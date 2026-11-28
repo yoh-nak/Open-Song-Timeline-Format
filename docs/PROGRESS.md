@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Core・OSTFPのScale Editor読み取りと保存
+
+両SDKで候補Scoreのホスト作成コードを読み、同じスケール提案を単体Scoreと候補OSTFPに保存した。再読込したScoreバイトの一致、ローカル状態の保持、古いZIP識別子の拒否を確認した。TypeScriptビルドと対象試験13件、Python対象試験11件が通過。配布物とStudio製Scale Editor実機は未検証。次は配布済みSDKで候補の編集経路を再検証する。
+
 ## 2026-11-29 — 候補OSTFPのComp出力ベロシティ保存
 
 両SDKのComp出力保存APIで候補OSTFPを扱えるようにした。Productionを含む5.4由来の候補ZIPで、選択したComp出力Noteのベロシティを保存し、再読込後の値と範囲外Noteの拒否を確認した。TypeScriptビルドと対象試験13件、Python対象試験11件が通過。配布物と製品は未検証。次工程は候補CoreとOSTFPのScale Editor用読み取り・保存経路。

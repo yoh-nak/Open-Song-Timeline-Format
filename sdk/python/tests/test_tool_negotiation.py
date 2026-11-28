@@ -1116,6 +1116,21 @@ class ToolNegotiationTest(unittest.TestCase):
         routed_draft = migrate_ostfp_to_native_draft(tool_bundle.copy_bytes(), limits)
         routed_candidate = migrate_draft_ostfp_to_candidate(routed_draft.output.copy_bytes(), limits).output
         routed_before = inspect_native_ostfp_candidate(routed_candidate.copy_bytes(), limits)
+        candidate_score = routed_before.score.original
+        self.assertEqual(read_draft_scale_context(candidate_score.copy_bytes(), 100000, 480, 960).chords, (authored_chord,))
+        candidate_scale = write_draft_core_scale_additions(candidate_score.copy_bytes(), candidate_score.identify(),
+                                                          100000, 480, 960, proposal)
+        routed_scale = write_ostfp_scale_additions(routed_candidate.copy_bytes(), routed_candidate.identify(),
+                                                  limits, 480, 960, proposal, candidate=True)
+        reopened_scale = inspect_native_ostfp_candidate(routed_scale.copy_bytes(), limits)
+        self.assertEqual(reopened_scale.score.original.copy_bytes(), candidate_scale.output.copy_bytes())
+        self.assertEqual(read_draft_scale_context(reopened_scale.score.original.copy_bytes(), 100000, 480, 960).scales, tuple(json.loads(proposal)))
+        self.assertEqual(reopened_scale.resolve_resource("production.json", "productionAsset", "scale-state").copy_bytes(),
+                         state.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_scale_additions(routed_scale.copy_bytes(), routed_candidate.identify(),
+                                       limits, 480, 960, proposal, candidate=True)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         routed_output = write_ostfp_note_velocities(routed_candidate.copy_bytes(), routed_candidate.identify(),
                                                    limits, candidate=True, **args)
         routed_after = inspect_native_ostfp_candidate(routed_output.copy_bytes(), limits)

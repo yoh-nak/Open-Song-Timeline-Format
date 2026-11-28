@@ -33,8 +33,8 @@ def read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: in
     original = ByteSequence.capture(source, max_byte_length)
     value = parse_json(original.copy_bytes())
     version = value.get("version") if isinstance(value, dict) else None
-    if version not in ("5.4.0", "6.0.0-draft.1"):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.")
+    if version not in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.")
     inspection = _inspect_core_value(original, value, version)
 
     def overlapping(rows, kind):
@@ -78,8 +78,8 @@ def write_draft_core_scale_additions(
     data = original.copy_bytes()
     value = parse_json(data)
     version = value.get("version") if isinstance(value, dict) else None
-    if version not in ("5.4.0", "6.0.0-draft.1"):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.")
+    if version not in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.")
     _inspect_core_value(original, value, version)
     harmony = value.get("harmony")
     existing = harmony.get("scales") if isinstance(harmony, dict) else None
