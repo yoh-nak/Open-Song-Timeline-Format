@@ -16,7 +16,12 @@ For a plug-in adapter, expose `IToolDiscovery` from the audio component's `query
 
 ## Original byte storage
 
-Include `ostf/byte_sequence.hpp` for an owned input snapshot and bounded range copying. `ByteSequence::capture` makes a private copy of the input vector. `copyRange` validates counts, the result limit, then the half-open interval. Inspect `ByteError::code()` for the shared SDK diagnostic. Use these APIs on a control thread. SHA-256 identities and OSTF/OSTFP readers are outside this C++ preview.
+Include `ostf/byte_sequence.hpp` for an owned input snapshot and bounded range copying. `ByteSequence::capture` makes a private copy of the input vector. `copyRange` validates counts, the result limit, then the half-open interval. Inspect `ByteError::code()` for the shared SDK diagnostic. Use these APIs on a control thread. The Windows implementation of `identify()` returns byte length and lowercase SHA-256 using [Windows CNG](https://learn.microsoft.com/en-us/windows/seccng/creating-a-hash-with-cng). Link `sdk/cpp/src/byte_identity_win.cpp` with `bcrypt`. OSTF/OSTFP readers and other platforms remain open.
+
+```powershell
+clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/byte_identity_win.cpp sdk/cpp/tests/byte_identity_win.cpp -lbcrypt -o artifacts/ostf-cpp-byte-identity.exe
+& (Resolve-Path artifacts/ostf-cpp-byte-identity.exe)
+```
 
 ```powershell
 clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/tests/byte_sequence.cpp -o artifacts/ostf-cpp-byte-sequence.exe

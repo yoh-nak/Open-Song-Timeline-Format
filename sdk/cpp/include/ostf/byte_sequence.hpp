@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -13,6 +14,11 @@ class ByteError final : public std::runtime_error {
 public:
     explicit ByteError(const char* code) : std::runtime_error(code) {}
     const char* code() const noexcept { return what(); }
+};
+
+struct ArtifactIdentity final {
+    std::uint64_t byteLength;
+    std::string sha256;
 };
 
 /// An owned original-byte snapshot for control-thread readers and editors.
@@ -30,6 +36,9 @@ public:
 
     std::uint64_t byteLength() const noexcept { return bytes_.size(); }
     Bytes copyBytes() const { return bytes_; }
+
+    /// Compute the full identity using the linked host platform implementation.
+    ArtifactIdentity identify() const;
 
     /// Copy a half-open interval without clamping, including empty ranges at the end.
     Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const {
