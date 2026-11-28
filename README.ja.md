@@ -25,6 +25,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 - [OSTF 6.0の設計と規格草案](spec/6.0/ARCHITECTURE.md) · [試作形式と5.4からの移行](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [設計判断](spec/6.0/DECISIONS.md)
 - [SDKの概要](sdk/README.md) · [APIリファレンス](sdk/API_REFERENCE.md) · [開発者マニュアル](sdk/DEVELOPER_GUIDE.ja.md) · [SDK使用例](examples/sdk/)
+- [AI開発ツールでOSTF対応DAW・OSTF Toolsを作る](docs/AI_DEVELOPMENT_GUIDE.ja.md)
 - [OSTF Studio連携仕様](spec/6.0/STUDIO_INTEROPERABILITY.ja.md) · [OSTF Tools相互運用草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [OSTF Studioリポジトリ](https://github.com/yoh-nak/OSTF-Studio)
 - [OSTF 5.4.0基準資料](baseline/) · [継承スキーマとリファレンスの索引](docs/SCHEMA_AND_DOCUMENTATION.md#comprehensive-inherited-materials)
 - [開発計画](docs/DEVELOPMENT_PLAN.ja.md) · [開発ルール](AGENTS.md)

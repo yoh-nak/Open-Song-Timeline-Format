@@ -2,6 +2,8 @@
 
 **SDK 0.1.0-dev.0 · 開発用 · 検証範囲はSTATUS.json参照**
 
+DAWやOSTF Toolsの開発を始める方は、目的別のサンプルと検証手順を確認できます。 [AI開発ツールでOSTF対応DAW・OSTF Toolsを作る](../docs/AI_DEVELOPMENT_GUIDE.ja.md)
+
 TypeScriptとPythonでCore 5.4.0の曲情報と原本を取得し、OSTFP Manifest 1.4.0のメンバーと明示素材束縛を限定検査できます。範囲と診断は [SDK API](API_REFERENCE.md)、使用手順は [開発者マニュアル](DEVELOPER_GUIDE.ja.md) を参照してください。
 
 仕様の目標は6.0.0、SDKの開発バージョンは0.1.0-dev.0です。Pythonのパッケージメタデータでは同じ開発段階をPEP 440形式の **0.1.0.dev0** で表します。規格の版、SDKの版、対応機能の範囲を別々に管理してください。

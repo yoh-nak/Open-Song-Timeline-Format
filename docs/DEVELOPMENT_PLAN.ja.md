@@ -109,6 +109,8 @@ Studio統合の詳細は [`STUDIO_INTEGRATION.ja.md`](STUDIO_INTEGRATION.ja.md) 
 
 ### M6：任意のOSTF Tools相互運用
 
+DAW本体とOSTF Toolsの開発資料は、同じリポジトリのSDK・サンプル・適合テストを参照する。 [AI開発ツール向け開発ガイド](AI_DEVELOPMENT_GUIDE.ja.md) から用途別に案内し、配布用SDKが揃ったら、その版で実行した取得・インストール・サンプル実行の画像付き手順を追加する。
+
 SDKの優先順位はStudioの実装に合わせる。最初に別プロジェクトで動いている操作を棚卸しし、次いでStudioで現在実装中の操作の共通APIを整備する。それらの契約・対応範囲・利用先での検証を進めた後、残りのSDK APIへ移る。
 
 - Studioの `d6cb481` までに実装されたScale同期・書き戻しと、Note・Chord・Section・Take別ベロシティ編集を優先する。ベロシティ編集の各入口がどのNoteとTakeへ展開されるかを利用先と照合する。

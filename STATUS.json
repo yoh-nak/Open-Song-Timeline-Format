@@ -381,6 +381,7 @@
     "draftToolAdoptedVelocityFixture": "Shared synthetic Section/Take scenario connects absolute onset mapping, owner resolution, proposal planning and package reopening in both SDKs.",
     "ostfpScaleRoutingOnlyProduction": "Both SDKs save Scale additions with routing-only Production 0.7.0, refreshing both pins while preserving other Production bytes and local assets. Fixed examples 03–05 remain outside scope.",
     "ostfpProductionHostExtensionInspection": "Both SDKs inspect namespaced Production hostExtensions in OSTFP 1.4 and preserve the exact original Production and archive bytes. Synthetic Studio globalTools was verified.",
+    "aiDevelopmentGuide": "The repository includes a Japanese guide for AI-assisted DAW and OSTF Tools development using the shared SDK, plus a screenshot plan for future released packages.",
     "nextAction": "Verify the host extension inspection against a Studio-saved project and map a real Studio comp snapshot onto the tested direct-Clip contract."
   }
 }

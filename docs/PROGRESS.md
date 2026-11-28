@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — AI開発ツール向けのDAW・OSTF Tools共通ガイド
+
+GitHubの両言語のREADMEとSDK READMEから、`docs/AI_DEVELOPMENT_GUIDE.ja.md` にたどれるようにした。DAW本体、対応ホスト、ツールプラグインの開始手順を分け、CodexやClaude Codeなどに渡せる依頼例と適合確認を記載した。SDKとサンプルは現行リポジトリで共通管理する。正式配布物が揃った段階で、対応版の取得、インストール、Core・OSTFPの読み取り、VST3検証を実行した画面を追加する。今回は文書のリンク先を確認し、SDK動作の再検証と配布用画面の撮影は行っていない。
+
 ## 2026-11-28 — Studio Productionホスト拡張の読み取り
 
 前回の `hostData` はStudio実装内の変数名だった。OSTFPに保存されるフィールドはProductionの `hostExtensions` で、Studioは `org.ostf.studio` の版 `1.0` に `data.globalTools` を格納する。両SDKに、名前空間と版からペイロードを取得し、Production文書とZIPの元バイトも返す読み取り専用APIを追加した。
