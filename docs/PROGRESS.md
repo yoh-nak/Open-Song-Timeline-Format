@@ -2,7 +2,7 @@
 
 ## 2026-11-29 — 証拠付き候補OSTFPのチェックポイント追記
 
-両SDKに、履歴追記とGeneration・Reproducibility再発行を一つの検査済み出力にまとめるAPIを追加した。6役割を含む候補ファイルで両証拠を再発行し、保存済み履歴から元のZIPを完全復元した。TypeScriptで必須ID不足の拒否も確認し、両ソースSDKの候補適合試験が終了コード0。両Converterに証拠再発行付きの追記コマンドを追加した。両ソースCLIでGeneration・Reproducibilityの新IDを指定し、互いの出力から元ZIPを復元してSHA-256一致を確認した。配布用の追記・復元回帰試験を追加し、次は再ビルドした隔離環境で実行する。
+両SDKに、履歴追記とGeneration・Reproducibility再発行を一つの検査済み出力にまとめるAPIを追加した。6役割を含む候補ファイルで両証拠を再発行し、保存済み履歴から元のZIPを完全復元した。TypeScriptで必須ID不足の拒否も確認し、両ソースSDKの候補適合試験が終了コード0。両Converterに証拠再発行付きの追記コマンドを追加した。両ソースCLIでGeneration・Reproducibilityの新IDを指定し、互いの出力から元ZIPを復元してSHA-256一致を確認した。配布用の追記・復元回帰試験を追加し、隔離npm・wheel（sdk-distribution-d8ZuWL）の配布試験が終了コード0。両証拠を再発行した別の確認でも、相互復元したZIPのSHA-256は入力と一致した。配布物、候補適合ログ、公開予定配置とGitの記録を再照合した。
 
 ## 2026-11-29 — 候補OSTFPのチェックポイント追記
 
