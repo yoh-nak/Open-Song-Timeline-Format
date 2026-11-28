@@ -181,5 +181,5 @@ export type { EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCh
 export { compareDraftVisitDurationLimit } from "./generation_exchange.js";
 export { draftVst3ToolDiscoveryId, negotiateDraftTool } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation } from "./tool-negotiation.js";
-export { DraftVelocityHost } from "./tool-velocity-host.js";
+export { DraftVelocityHost, writeDraftCoreNoteVelocities } from "./tool-velocity-host.js";
 export type { DraftToolTake, DraftVelocityChange } from "./tool-velocity-host.js";

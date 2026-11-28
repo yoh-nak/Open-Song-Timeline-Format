@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { DraftVelocityHost, draftVst3ToolDiscoveryId, negotiateDraftTool } from "../dist/index.js";
+import { DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, negotiateDraftTool, writeDraftCoreNoteVelocities } from "../dist/index.js";
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
   const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
@@ -65,4 +68,39 @@ test("independent mock host stages scoped velocity edits and commits one Undo st
   assert.deepEqual(host.undo(), { revision: 2, take });
   assert.throws(() => host.stage(scope, changes), code("SDK.STALE_ARTIFACT"));
   assert.deepEqual(other.snapshot(), { revision: 0, take });
+});
+
+test("standalone Core saves and reopens scoped Velocity Shaper changes without rewriting unrelated tokens", async () => {
+  const { core } = JSON.parse(readFileSync(new URL("../../fixtures/lite-collapse-cases.json", import.meta.url)));
+  const track = core.tracks[0], clip = track.clips[0];
+  clip.notes = [
+    { ...clip.notes[0], id: "n1", velocity: 60, velocityDeviation: 5 },
+    { ...clip.notes[0], id: "n2", start: 800 },
+    { ...clip.notes[0], id: "untouched", start: 1200, velocity: 55 },
+  ];
+  const input = JSON.stringify(core, null, 2).replace('"velocity": 55', '"velocity": 5.5e1') + "\n";
+  const selection = ["n1", "n2"];
+  const target = { trackId: track.id, clipId: clip.id };
+  const changes = [{ noteId: "n1", before: 60, after: 70 }, { noteId: "n2", before: null, after: 50 }];
+  const result = writeDraftCoreNoteVelocities(Buffer.from(input), 100000, target, selection, changes);
+  assert.equal(Buffer.from(result.original.copyBytes()).toString(), input);
+  const expected = input.replace('"velocity": 60', '"velocity": 70').replace('"id": "n2"', '"id": "n2","velocity":50');
+  assert.equal(Buffer.from(result.output.copyBytes()).toString(), expected);
+  const draft = input.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"');
+  const draftResult = writeDraftCoreNoteVelocities(Buffer.from(draft), 100000, target, selection, changes);
+  assert.equal(draftResult.inspection.version, "6.0.0-draft.1");
+  assert.equal(Buffer.from(draftResult.output.copyBytes()).toString(), expected.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"'));
+  const directory = await mkdtemp(join(tmpdir(), "ostf-tool-core-"));
+  try {
+    const path = join(directory, "edited.ostf");
+    await writeFile(path, result.output.copyBytes(), { flag: "wx" });
+    const reopened = inspectCore(await readFile(path), 100000);
+    const notes = JSON.parse(Buffer.from(reopened.original.copyBytes())).tracks[0].clips[0].notes;
+    assert.deepEqual(notes, [{ ...clip.notes[0], velocity: 70 }, { ...clip.notes[1], velocity: 50 }, clip.notes[2]]);
+  } finally {
+    await rm(join(directory, "edited.ostf"), { force: true });
+    await rmdir(directory);
+  }
+  assert.throws(() => writeDraftCoreNoteVelocities(result.output.copyBytes(), 100000, target, selection, changes),
+    error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
 });

@@ -251,6 +251,8 @@ TypeScript's `DraftVelocityHost` is a single-Take in-memory transaction referenc
 
 The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The host supplies the component and validates the returned JSON before negotiation. The C++ test exercises an in-process component mock. [C++ build instructions](cpp/README.md)
 
+TypeScript's `writeDraftCoreNoteVelocities(source, maxByteLength, {trackId, clipId}, selectedNoteIds, changes)` prepares standalone Core 5.4.0 or draft-1 output for direct Clip notes. It checks the original values, returns the original and edited byte sequences and reopens the result. The host supplies the intended base and saves the output. TakeGroup resolution and package pin updates are separate operations.
+
 ### Generation Exchange 1.1 project artifacts
 
 `inspectGenerationProjectArtifact(descriptor, source, limits)` / `inspect_generation_project_artifact(descriptor, source, limits)` validates a ProjectArtifact descriptor and checks the complete original OSTFP ZIP identity before bounded package inspection. The result exposes the archive identity and package inspection separately. The URI is inert. `verifyGenerationRequestMember(artifact, path, sha256, byteLength)` / `verify_generation_request_member(artifact, path, sha256, byte_length)` returns the preserved member after its independent exact-byte check. Shape errors use `SDK.INVALID_STRUCTURE`, mismatches use `SDK.STALE_ARTIFACT`. These APIs cover archive and selected member identity. Submit validation and candidate dependency closure are pending.

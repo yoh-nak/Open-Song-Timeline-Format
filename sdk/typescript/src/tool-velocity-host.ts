@@ -1,4 +1,7 @@
 import { SdkError } from "./errors.js";
+import { ByteSequence } from "./index.js";
+import { inspectCoreVersion } from "./core.js";
+import { parseJson, rewriteValidatedNoteVelocities } from "./json.js";
 
 export interface DraftToolTake {
   readonly trackId: string;
@@ -103,4 +106,46 @@ export class DraftVelocityHost {
     this.#revision++;
     return this.snapshot();
   }
+}
+
+/** Prepare a standalone Core edit for explicitly selected direct Clip notes. */
+export function writeDraftCoreNoteVelocities(
+  source: Uint8Array, maxByteLength: number, target: Pick<DraftToolTake, "trackId" | "clipId">,
+  selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[],
+) {
+  const original = ByteSequence.capture(source, maxByteLength);
+  const bytes = original.copyBytes();
+  const value = parseJson(bytes) as { version?: unknown; tracks: unknown[] } | null;
+  const version = value?.version;
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
+  }
+  inspectCoreVersion(original, value, version);
+  const uniqueIndex = (rows: unknown[], id: string) => {
+    const indices = rows.flatMap((row, index) => row && typeof row === "object" && "id" in row && row.id === id ? [index] : []);
+    if (indices.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Clip owner.");
+    return indices[0]!;
+  };
+  const trackIndex = uniqueIndex(value!.tracks, target.trackId);
+  const track = value!.tracks[trackIndex] as { clips?: unknown };
+  if (!Array.isArray(track.clips)) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected Track clips.");
+  const clipIndex = uniqueIndex(track.clips, target.clipId);
+  const clip = track.clips[clipIndex] as { notes?: unknown };
+  if (!Array.isArray(clip.notes) || clip.notes.some(note => !note || typeof note.id !== "string" || !note.id ||
+      (note.velocity !== undefined && !validVelocity(note.velocity)) ||
+      (note.velocityDeviation !== undefined && (!Number.isInteger(note.velocityDeviation) || note.velocity === undefined ||
+        !validVelocity(note.velocity + note.velocityDeviation))))) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid direct Clip Note IDs and velocity fields.");
+  }
+  const notes = clip.notes as DraftToolTake["notes"];
+  const host = new DraftVelocityHost({ ...target, takeId: target.clipId, notes });
+  host.commit(host.stage(host.select(selectedNoteIds), changes));
+  const byId = new Map(changes.map(change => [change.noteId, change]));
+  const updates = new Map(notes.flatMap((note, index) => {
+    const change = byId.get(note.id);
+    return change ? [[index, change] as const] : [];
+  }));
+  const output = rewriteValidatedNoteVelocities(bytes, trackIndex, clipIndex, updates, maxByteLength);
+  const inspection = inspectCoreVersion(output, parseJson(output.copyBytes()), version);
+  return Object.freeze({ original, output, inspection });
 }

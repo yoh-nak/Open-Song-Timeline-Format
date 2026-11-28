@@ -242,6 +242,35 @@ export function replaceValidatedNestedString(
   return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
 }
 
+/** Change only the selected performed Note velocity tokens in an inspected Core Clip. */
+export function rewriteValidatedNoteVelocities(
+  source: Uint8Array, trackIndex: number, clipIndex: number,
+  updates: ReadonlyMap<number, { before: number | null; after: number }>, maxByteLength: number,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const track = arrayItemToken(decoded, objectFieldToken(decoded, 0, "tracks"), trackIndex);
+  const clip = arrayItemToken(decoded, objectFieldToken(decoded, track.index, "clips"), clipIndex);
+  const notes = objectFieldToken(decoded, clip.index, "notes");
+  const fragments: string[] = [];
+  let cursor = 0, index = 0;
+  for (const item of arrayValueTokens(decoded, notes)) {
+    const update = updates.get(index++);
+    if (!update) continue;
+    if (update.before === null) {
+      const id = objectFieldToken(decoded, item.index, "id");
+      const end = id.index + id[0].length;
+      fragments.push(decoded.slice(cursor, end), ',"velocity":' + String(update.after));
+      cursor = end;
+    } else {
+      const token = objectFieldToken(decoded, item.index, "velocity");
+      fragments.push(decoded.slice(cursor, token.index), String(update.after));
+      cursor = token.index + token[0].length;
+    }
+  }
+  fragments.push(decoded.slice(cursor));
+  return ByteSequence.capture(new TextEncoder().encode(fragments.join("")), maxByteLength);
+}
+
 /** Add a member after a known string field in an already validated object. */
 export function insertValidatedNestedString(
   source: Uint8Array, ownerKey: string | null, afterKey: string, key: string, value: unknown, maxByteLength: number,
