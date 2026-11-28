@@ -5211,7 +5211,7 @@ def write_ostfp_scale_additions(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
     start_tick: int, end_tick: int, proposal: bytes,
 ) -> ByteSequence:
-    """Add Scales to an OSTFP 1.4 Score with no companion documents."""
+    """Add Scales to an OSTFP 1.4 Score with optional routing-only Production."""
     def replace_score(score, identity, _value, max_bytes):
         return write_draft_core_scale_additions(score, identity, max_bytes, start_tick, end_tick, proposal).output
 
@@ -5234,12 +5234,12 @@ def _replace_ostfp_score_string(
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
-    if edit_kind == "scale" and _records(manifest.get("documents")):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.")
-    if edit_kind == "velocity":
-        reviews = _collect_velocity_edit_companion_reviews(inspection, _records(manifest.get("documents")))
+    if edit_kind:
+        reviews = _collect_musical_score_edit_reviews(inspection, _records(manifest.get("documents")))
         if reviews:
-            raise OstfpVelocityEditReviewError(reviews)
+            if edit_kind == "velocity":
+                raise OstfpVelocityEditReviewError(reviews)
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.")
     assets = _records(manifest.get("assets"))
     outside_minimal = not allow_assets and (
         len(inspection.member_paths) != 3 or bool(assets) or bool(_records(manifest.get("bindings"))))
@@ -5286,11 +5286,11 @@ def inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLi
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     return OstfpVelocityEditScope(
         inspection.original.identify(), _manifest_needs_score_review(manifest),
-        _collect_velocity_edit_companion_reviews(inspection, _records(manifest.get("documents"))),
+        _collect_musical_score_edit_reviews(inspection, _records(manifest.get("documents"))),
     )
 
 
-def _collect_velocity_edit_companion_reviews(inspection, documents) -> tuple[OstfpVelocityEditReview, ...]:
+def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVelocityEditReview, ...]:
     reviews = []
     for descriptor in documents:
         path, role = descriptor["path"], descriptor["role"]

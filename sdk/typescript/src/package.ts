@@ -4726,7 +4726,7 @@ export async function writeOstfpVelocityBatch(
   return output;
 }
 
-/** Add Scales to an OSTFP 1.4 Score with no companion documents. */
+/** Add Scales to an OSTFP 1.4 Score with optional routing-only Production. */
 export async function writeOstfpScaleAdditions(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   startTick: number, endTick: number, proposal: Uint8Array,
@@ -4757,12 +4757,12 @@ async function replaceOstfpScoreString(
   }
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
-  if (editKind === "scale" && records(manifest.documents).length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.");
-  }
-  if (editKind === "velocity") {
-    const reviews = collectVelocityEditCompanionReviews(inspection, records(manifest.documents));
-    if (reviews.length) throw new OstfpVelocityEditReviewError(reviews);
+  if (editKind) {
+    const reviews = collectMusicalScoreEditReviews(inspection, records(manifest.documents));
+    if (reviews.length) {
+      if (editKind === "velocity") throw new OstfpVelocityEditReviewError(reviews);
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.");
+    }
   }
   const assets = records(manifest.assets);
 
@@ -4808,11 +4808,11 @@ export async function inspectOstfpVelocityEditScope(source: Uint8Array, limits: 
   return Object.freeze({
     archiveIdentity: await inspection.original.identify(),
     packageReviewRequired: manifestNeedsScoreReview(manifest),
-    reviews: collectVelocityEditCompanionReviews(inspection, records(manifest.documents)),
+    reviews: collectMusicalScoreEditReviews(inspection, records(manifest.documents)),
   });
 }
 
-function collectVelocityEditCompanionReviews(
+function collectMusicalScoreEditReviews(
   inspection: OstfpInspection, documents: RecordValue[],
 ): readonly OstfpVelocityEditReview[] {
   const reviews: OstfpVelocityEditReview[] = [];

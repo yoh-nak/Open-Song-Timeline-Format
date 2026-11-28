@@ -288,8 +288,15 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
       family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
   })), score, [["production.json", production], ["asset.bin", asset]], limits);
-  await assert.rejects(writeOstfpScaleAdditions(withRouting.copyBytes(), await withRouting.identify(), limits, 480, 960, proposal),
-    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+  const savedScaleRouting = await writeOstfpScaleAdditions(withRouting.copyBytes(), await withRouting.identify(), limits, 480, 960, proposal);
+  const reopenedScaleRouting = await inspectOstfp(savedScaleRouting.copyBytes(), limits);
+  assert.deepEqual(reopenedScaleRouting.score.original.copyBytes(), scalePackage.score.original.copyBytes());
+  assert.deepEqual(reopenedScaleRouting.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  const scaleProduction = reopenedScaleRouting.readMember("production.json");
+  assert.equal(Buffer.from(scaleProduction.copyBytes()).toString(),
+    productionText.replace(manifest.score.sha256, (await reopenedScaleRouting.score.original.identify()).sha256));
+  assert.equal(JSON.parse(Buffer.from(reopenedScaleRouting.readMember("manifest.json").copyBytes())).documents[0].sha256,
+    (await scaleProduction.identify()).sha256);
   assert.deepEqual(await inspectOstfpVelocityEditScope(withRouting.copyBytes(), limits), {
     archiveIdentity: await withRouting.identify(), packageReviewRequired: false, reviews: [],
   });
@@ -309,6 +316,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     if (existsSync(fixture)) {
       const companion = readFileSync(fixture);
       assert.deepEqual((await inspectOstfpVelocityEditScope(companion, limits)).reviews, reviews);
+      await assert.rejects(writeOstfpScaleAdditions(companion, await wrap(companion).identify(), limits, 480, 960, proposal),
+        error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
       await assert.rejects(writeOstfpNoteVelocities(companion, await wrap(companion).identify(), limits, target, selection, changes),
         error => {
           assert.ok(error instanceof OstfpVelocityEditReviewError);

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — ルーティング専用Productionを伴うScale追加保存
+
+両SDKで、ベロシティ保存で検証済みのCompanion検査と再束縛をScale保存にも適用した。Track・Masterのみのルーティング専用Production 0.7.0では、ScoreのハッシュとManifestのProduction文書ハッシュを更新し、その他のProductionバイトと素材を保持する。SDK APIリファレンスとOSTF Tools草案を更新した。
+
+TypeScriptビルドと全56件、Python全45件が通過した。合成Productionのバイトとハッシュを照合し、固定例03〜05では対象外のCompanionによる拒否を確認した。次工程として、Studioの `src/ui/OstfpPreview.cpp` で `globalTools` がProductionの名前空間付き `hostData[].data` に保存・復元されることを確認した。次はこのデータの保持を両SDKで検証する。実製品の保存往復は未検証。
+
 ## 2026-11-28 — 採用Takeの候補からOSTFP再読み込みまでの共通試験
 
 `sdk/fixtures/tool-adopted-velocity-cases.json` にStudioの所有区間を模した試験例を追加した。Section範囲の解決、Clip内Tick 320からScore Tick 800への変換、採用Takeの選択、プレビューの所有者から直接Clipへの書き込み先対応を経て、両SDKでCore・OSTFPの一括保存を検査する。選択外Noteとパッケージ内の素材の保持も確認する。

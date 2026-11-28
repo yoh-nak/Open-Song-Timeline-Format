@@ -260,9 +260,15 @@ class ToolNegotiationTest(unittest.TestCase):
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
-        with self.assertRaises(SdkError) as error:
-            write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
-        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        saved_scale_routing = write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
+        reopened_scale_routing = inspect_ostfp(saved_scale_routing.copy_bytes(), limits)
+        self.assertEqual(reopened_scale_routing.score.original.copy_bytes(), scale_package.score.original.copy_bytes())
+        self.assertEqual(reopened_scale_routing.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        scale_production = reopened_scale_routing.read_member("production.json")
+        self.assertEqual(scale_production.copy_bytes().decode(),
+                         production_text.replace(manifest["score"]["sha256"], reopened_scale_routing.score.original.identify().sha256))
+        scale_manifest = json.loads(reopened_scale_routing.read_member("manifest.json").copy_bytes())
+        self.assertEqual(scale_manifest["documents"][0]["sha256"], scale_production.identify().sha256)
         scope = inspect_ostfp_velocity_edit_scope(routed.copy_bytes(), limits)
         self.assertEqual(scope.archive_identity, routed.identify())
         self.assertFalse(scope.package_review_required)
@@ -283,6 +289,10 @@ class ToolNegotiationTest(unittest.TestCase):
             fixture_path = root.parent / f"reference/ostf-5.4.0/examples/{name}.ostfp"
             if fixture_path.is_file():
                 companion = fixture_path.read_bytes()
+                companion_identity = ByteSequence.capture(companion, limits.max_archive_bytes).identify()
+                with self.assertRaises(SdkError) as error:
+                    write_ostfp_scale_additions(companion, companion_identity, limits, 480, 960, proposal)
+                self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
                 scope = inspect_ostfp_velocity_edit_scope(companion, limits)
                 self.assertEqual([{"documentPath": row.document_path, "role": row.role, "reasons": list(row.reasons)}
                                   for row in scope.reviews], reviews)
