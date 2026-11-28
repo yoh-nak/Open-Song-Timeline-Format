@@ -304,9 +304,9 @@ __all__ += [
     "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "negotiate_draft_tool", "parse_draft_tool_description",
 ]
 
-from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, write_draft_core_note_velocities
+from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, parse_draft_velocity_changes, write_draft_core_note_velocities
 from ._package import (OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
                        inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities)
 
-__all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
+__all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_velocity_changes", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
             "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope"]

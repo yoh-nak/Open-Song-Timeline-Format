@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
-  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
+  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
@@ -66,7 +66,10 @@ test("independent mock host stages scoped velocity edits and commits one Undo st
   assert.throws(() => host.stage(scope, [changes[0], { noteId: "unselected", before: 55, after: 56 }]),
     code("SDK.INVALID_ARGUMENT"));
   assert.throws(() => host.stage(scope, [{ noteId: "n1", before: 60, after: 125 }]), code("SDK.INVALID_STRUCTURE"));
-  const pending = host.stage(scope, changes);
+  const encode = value => Buffer.from(JSON.stringify(value));
+  assert.throws(() => parseDraftVelocityChanges(encode([changes[0], changes[0]])), code("SDK.INVALID_STRUCTURE"));
+  assert.throws(() => parseDraftVelocityChanges(encode([{ ...changes[0], revision: 0 }])), code("SDK.INVALID_STRUCTURE"));
+  const pending = host.stage(scope, parseDraftVelocityChanges(encode(changes)));
   const competing = host.stage(scope, changes);
   const discarded = host.stage(scope, changes);
   assert.equal(host.discard(discarded), true);

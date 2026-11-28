@@ -26,6 +26,25 @@ def _velocity(value: object) -> bool:
     return type(value) in (int, float) and 1 <= value <= 127 and value == int(value)
 
 
+def parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]:
+    """Decode only the proposed changes. Selection and project identity belong to the host."""
+    if len(source) > 65536:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Velocity proposal exceeds 65536 bytes.")
+    rows = parse_json(source, require_number_round_trip=True)
+    if not isinstance(rows, list) or not rows:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a nonempty velocity change array.")
+    seen: set[str] = set()
+    changes: list[DraftVelocityChange] = []
+    for row in rows:
+        if (not isinstance(row, dict) or row.keys() != {"noteId", "before", "after"}
+                or not isinstance(row["noteId"], str) or not row["noteId"] or row["noteId"] in seen
+                or not (row["before"] is None or _velocity(row["before"])) or not _velocity(row["after"])):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid velocity change or duplicate Note ID.")
+        seen.add(row["noteId"])
+        changes.append(DraftVelocityChange(row["noteId"], None if row["before"] is None else int(row["before"]), int(row["after"])))
+    return tuple(changes)
+
+
 def write_draft_core_note_velocities(
     source: bytes | bytearray, max_byte_length: int, *, track_id: str, clip_id: str,
     selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange],

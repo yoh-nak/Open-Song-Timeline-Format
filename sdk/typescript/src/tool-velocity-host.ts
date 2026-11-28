@@ -26,8 +26,27 @@ interface Selection {
   readonly noteIds: readonly string[];
 }
 
-function validVelocity(value: number): boolean {
-  return Number.isInteger(value) && value >= 1 && value <= 127;
+function validVelocity(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 127;
+}
+
+/** Decode only the proposed changes. Selection and project identity belong to the host. */
+export function parseDraftVelocityChanges(source: Uint8Array): readonly DraftVelocityChange[] {
+  if (source.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "Velocity proposal exceeds 65536 bytes.");
+  const rows = parseJson(source, "round-trip");
+  if (!Array.isArray(rows) || rows.length === 0) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a nonempty velocity change array.");
+  }
+  const ids = new Set<string>();
+  return Object.freeze(rows.map(row => {
+    if (!row || typeof row !== "object" || Array.isArray(row) || Object.keys(row).length !== 3 ||
+        typeof row.noteId !== "string" || !row.noteId || ids.has(row.noteId) ||
+        !(row.before === null || validVelocity(row.before)) || !validVelocity(row.after)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid velocity change or duplicate Note ID.");
+    }
+    ids.add(row.noteId);
+    return Object.freeze({ noteId: row.noteId, before: row.before, after: row.after });
+  }));
 }
 
 /** In-memory host reference for one project instance and one editable Take. */

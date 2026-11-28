@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_tool_description
-from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, write_draft_core_note_velocities
+from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
@@ -37,7 +37,12 @@ class ToolNegotiationTest(unittest.TestCase):
     def test_core_velocity_round_trip_matches_shared_bytes(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))
-        changes = [DraftVelocityChange(row["noteId"], row["before"], row["after"]) for row in fixture["changes"]]
+        row = fixture["changes"][0]
+        for invalid in ([row, row], [{**row, "revision": 0}]):
+            with self.assertRaises(SdkError) as error:
+                parse_draft_velocity_changes(json.dumps(invalid).encode())
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        changes = parse_draft_velocity_changes(json.dumps(fixture["changes"]).encode())
         args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
                 "selected_note_ids": fixture["selection"], "changes": changes}
         for version in ("5.4.0", "6.0.0-draft.1"):

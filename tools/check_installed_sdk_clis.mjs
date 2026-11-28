@@ -16,7 +16,7 @@ const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
-  inspectCore, negotiateDraftTool, parseDraftToolDescription, recomputePackagedObservation, writeDraftCoreNoteVelocities,
+  inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   writeOstfpNoteVelocities } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -237,8 +237,9 @@ try {
   const velocity = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-velocity-core-cases.json", import.meta.url), "utf8"));
   assert.ok(agreement.operations.includes("edit-note-velocity"));
   const originalScore = bytes(velocity.source);
+  const changes = parseDraftVelocityChanges(Buffer.from(JSON.stringify(velocity.changes)));
   const edit = writeDraftCoreNoteVelocities(originalScore.copyBytes(), limits.maxExpandedBytes,
-    velocity.target, velocity.selection, velocity.changes);
+    velocity.target, velocity.selection, changes);
   const editedScorePath = await store("edited-velocity.ostf", edit.output.copyBytes());
   const reopenedScore = inspectCore(await readFile(editedScorePath), limits.maxExpandedBytes);
   assert.equal(Buffer.from(reopenedScore.original.copyBytes()).toString(), velocity.expected);
@@ -251,7 +252,7 @@ try {
   const velocityArchive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), velocityManifest, originalScore, [], limits);
   const editScope = await inspectOstfpVelocityEditScope(velocityArchive.copyBytes(), limits);
   const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
-    velocity.target, velocity.selection, velocity.changes);
+    velocity.target, velocity.selection, changes);
   const editedArchivePath = await store("edited-velocity.ostfp", editedArchive.copyBytes());
   const reopenedArchive = await inspectOstfp(await readFile(editedArchivePath), limits);
   assert.equal(Buffer.from(reopenedArchive.score.original.copyBytes()).toString(), velocity.expected);
@@ -268,12 +269,12 @@ from pathlib import Path
 site, fixture_path, archive_path, ts_score, ts_archive, py_score, py_archive = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
-from ostf_sdk import (DraftVelocityChange, OstfpLimits, inspect_core, inspect_ostfp,
-                      inspect_ostfp_velocity_edit_scope, write_draft_core_note_velocities, write_ostfp_note_velocities)
+from ostf_sdk import (OstfpLimits, inspect_core, inspect_ostfp, inspect_ostfp_velocity_edit_scope,
+                      parse_draft_velocity_changes, write_draft_core_note_velocities, write_ostfp_note_velocities)
 fixture = json.loads(Path(fixture_path).read_text(encoding="utf-8"))
 args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
         "selected_note_ids": fixture["selection"],
-        "changes": [DraftVelocityChange(row["noteId"], row["before"], row["after"]) for row in fixture["changes"]]}
+        "changes": parse_draft_velocity_changes(json.dumps(fixture["changes"]).encode())}
 limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
 expected = fixture["expected"].encode()
 score = write_draft_core_note_velocities(fixture["source"].encode(), limits.max_expanded_bytes, **args)
