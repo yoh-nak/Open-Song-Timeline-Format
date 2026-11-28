@@ -26,8 +26,12 @@ for (const [extension, identity] of [[".tgz", report.npmArchive], [".whl", repor
 
 if (report.installedDraftSchemaAndSdkChecks === "passed") {
   assert.equal(report.draftSchemaCatalog?.filename, "schema-audit.json", "Missing schema catalog identity");
-  const { kind, files } = JSON.parse(await verify(join(directory, "schema-audit.json"), report.draftSchemaCatalog));
+  const { kind, files, wireVersions } = JSON.parse(await verify(join(directory, "schema-audit.json"), report.draftSchemaCatalog));
   assert.equal(kind, "OSTF Draft Schema Bundle Catalog");
+  if (wireVersions !== undefined || report.testedDraftWireVersions !== undefined) {
+    assert.ok(wireVersions, "Missing catalog wire versions");
+    assert.deepEqual(report.testedDraftWireVersions, wireVersions, "Tested draft wire versions");
+  }
   const schemas = join(directory, "draft-schemas");
   assert.deepEqual(files.map(entry => entry.filename).sort(), (await readdir(schemas)).sort(), "Schema snapshot membership");
   for (const entry of files) {
@@ -38,5 +42,6 @@ if (report.installedDraftSchemaAndSdkChecks === "passed") {
 } else {
   assert.equal(report.installedDraftSchemaAndSdkChecks, "not-run");
   assert.equal(report.draftSchemaCatalog, null);
+  assert.equal(report.testedDraftWireVersions ?? null, null);
   console.log("Verified npm and wheel artifact identities.");
 }

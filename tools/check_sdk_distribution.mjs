@@ -43,6 +43,7 @@ env.npm_config_cache = join(work, "npm-cache");
 env.PIP_CACHE_DIR = join(work, "pip-cache");
 let validatedSchemas;
 let schemaCatalog;
+let testedDraftWireVersions;
 if (schemas) {
   validatedSchemas = join(work, "draft-schemas");
   await cp(resolve(schemas), validatedSchemas, { recursive: true, force: false, errorOnExist: true });
@@ -86,6 +87,9 @@ console.log("PASS OSTF Tools editing tests against both installed SDKs");
 if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
     resolve(ajv), python, installed, pythonTarget]));
+  const { wireVersions } = JSON.parse(await readFile(schemaCatalog, "utf8"));
+  assert.ok(wireVersions, "Missing draft wire versions in the audited catalog");
+  testedDraftWireVersions = wireVersions;
 }
 
 async function identify(path) {
@@ -98,6 +102,7 @@ const verification = {
   installedToolsEditingTests: "passed",
   installedGenerationHistoryExample: historyExample,
   installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
+  testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
 };
 await writeFile(join(work, "verification.json"), JSON.stringify(verification, null, 2) + "\n");
