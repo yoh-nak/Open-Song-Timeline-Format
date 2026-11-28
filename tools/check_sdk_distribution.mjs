@@ -194,7 +194,8 @@ if (validatedSchemas) {
   const validator = new Ajv2020({ strict: false, validateFormats: false });
   for (const { schema } of publicSchemas.values()) validator.addSchema(schema);
   const { namespace } = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
-  const { inspectNativeOstfpCandidate } = await import(pathToFileURL(sdkEntry));
+  const { ByteSequence, inspectNativeOstfpCandidate } = await import(pathToFileURL(sdkEntry));
+  const { writeStoredOstfp } = await import(pathToFileURL(join(installed, "dist", "zip.js")));
   const { limits } = await import(pathToFileURL(join(installed, "bin", "cli-input.mjs")));
   const validate = (name, bytes, label) => {
     const check = validator.getSchema(new URL(`${name}.schema.json`, namespace).href);
@@ -221,9 +222,41 @@ if (validatedSchemas) {
       validate(documentSchemas[role], project.readMember(path).copyBytes(), `${packagePath}: ${path}`);
     }
   }
+  const edited = await inspectNativeOstfpCandidate(await readFile(editedPackage), limits);
+  const readJson = path => JSON.parse(Buffer.from(edited.readMember(path).copyBytes()));
+  const originalManifest = readJson("manifest.json");
+  const productionPath = originalManifest.documents.find(({ role }) => role === "productionSession").path;
+  const dspPath = originalManifest.documents.find(({ role }) => role === "dsp").path;
+  const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limits.maxExpandedBytes);
+  const production = readJson(productionPath);
+  production.channels[0].gainDb -= 1;
+  const changedProduction = encode(production);
+  const changedDsp = encode({ ...readJson(dspPath), productionSha256: (await changedProduction.identify()).sha256 });
+  const replacements = new Map([[productionPath, changedProduction], [dspPath, changedDsp]]);
+  const changedManifest = structuredClone(originalManifest);
+  for (const document of changedManifest.documents) {
+    const replacement = replacements.get(document.path);
+    if (replacement) document.sha256 = (await replacement.identify()).sha256;
+  }
+  const corePaths = new Set(["mimetype", "manifest.json", edited.scorePath]);
+  for (const [name, manifest, members, diagnostic] of [
+    ["manifest", { ...originalManifest, title: "Unexpected package title" }, new Map(), /Preserved Manifest outside rebound digests/u],
+    ["production", changedManifest, replacements, /Preserved companion outside rebound digests/u],
+  ]) {
+    const trailing = edited.memberPaths.filter(path => !corePaths.has(path)).map(path => [path, members.get(path) ?? edited.readMember(path)]);
+    const invalidEdit = writeStoredOstfp(edited.scorePath, edited.readMember("mimetype"), encode(manifest), edited.score.original, trailing, limits);
+    await inspectNativeOstfpCandidate(invalidEdit.copyBytes(), limits);
+    const path = join(work, `studio-rejected-${name}.ostfp`);
+    await writeFile(path, invalidEdit.copyBytes(), { flag: "wx" });
+    const rejected = spawnSync(process.execPath, [checker, expectedPath, path, title, sdkEntry],
+      { cwd: root, env, encoding: "utf8", timeout: processTimeoutMs });
+    assert.equal(rejected.status, 1, rejected.error?.message ?? rejected.stderr);
+    assert.match(rejected.stderr, diagnostic);
+  }
   console.log("PASS Studio acceptance checker on SDK-generated standalone and packaged Scores");
   studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath),
-    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed", sdkSubtitleOnlyControlChecks: "passed", publicSchemaChecks: "passed" };
+    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed", sdkSubtitleOnlyControlChecks: "passed",
+    sdkUnexpectedChangesRejected: "passed", publicSchemaChecks: "passed" };
 }
 
 async function identify(path) {

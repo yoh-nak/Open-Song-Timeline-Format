@@ -156,6 +156,8 @@ Portable DSP例04のScoreタイトルだけを変更する受入ケースでは�
 
 Production SessionとPortable DSPは、編集前の本文に新しいScoreのSHA-256と、既に参照がある場合は新しいProduction SessionのSHA-256を適用した期待値と比較する。例えばミキサー設定を変えたうえで各ハッシュを正しく更新しても、曲名・副題の限定編集としては拒否する。
 
+配布試験では、候補Readerで読み込める状態に保ちながら、パッケージの題名だけを追加で変更したケースと、ミキサー設定を変更して関連ハッシュを更新したケースも作る。両方が受入チェッカーで拒否された結果は `studioCandidateFixture.sdkUnexpectedChangesRejected` に記録する。
+
 配布試験では、初期状態・曲名のみ編集・曲名と副題を編集・副題のみ編集の4組について、単体Coreのほか、OSTFP内のManifest、Score、Production Session、Portable DSPを公開予定スキーマでも検査する。結果は `studioCandidateFixture.publicSchemaChecks` に記録する。
 
 単体OSTFを読み込んで同じタイトル編集を行った場合は、上のコマンドに `SAVED.ostf` を渡す。候補Coreとして読めること、元の単体Scoreが期待値およびパッケージ内Scoreの識別子と一致すること、タイトル以外のJSON値が維持されることを検査する。

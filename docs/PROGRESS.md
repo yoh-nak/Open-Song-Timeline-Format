@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 限定編集から外れる保存結果の拒否を配布試験に組み込み
+
+候補Readerで受理できるパッケージを使い、パッケージ題名の追加変更と、参照ハッシュを正しく更新したミキサー変更をStudio受入チェッカーが拒否することを配布工程に追加した。正常な4組と併せて試験し、両SDKのスキーマ付き配布一括検証が通過した。結果は `artifacts/sdk-distribution-gFDJaD/verification.json` の `studioCandidateFixture.sdkUnexpectedChangesRejected` に記録した。Studio実製品は未検証。次工程は規格の操作別対応と実際の配布証拠を照合する。
+
 ## 2026-11-29 — Studio限定編集のCompanionを再束縛した期待値と照合
 
 受入チェッカーは、元のProduction・DSP本文のScoreハッシュと既存のProduction参照ハッシュだけを実メンバーに合わせた期待値を作り、保存済みの本文と比較するようになった。`sdk-distribution-w8D1KM` の3対照ファイルが通過した。Productionのミキサー値を変更し、DSPのProduction参照とManifestの全影響ハッシュを更新した有効な候補ZIPを作り、受入チェッカーがProductionの内容変更を拒否することを確認した。配布再構築とStudio実製品は未検証。次工程は製品受入記録と最新の規範・配布証拠を突き合わせる。

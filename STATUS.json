@@ -111,6 +111,7 @@
     "studioCandidateSubtitleOnlyDistributionControlVerified": true,
     "studioCandidateAcceptanceManifestPreservationVerified": true,
     "studioCandidateAcceptanceCompanionRebindAndPreservationVerified": true,
+    "studioCandidateUnexpectedChangesDistributionRejectionVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,
