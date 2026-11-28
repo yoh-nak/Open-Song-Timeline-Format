@@ -175,7 +175,7 @@ ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT は、検証した原�
 ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT
 ```
 
-`plan-migration` でレビュー対象として報告された文書のパスを指定する。両CLIは選択した1文書の元バイトを書き出し、診断コードと元ZIP・文書の識別子をJSONで返す。対象外のパスはエラーになり、既存の出力ファイルは上書きしない。
+`plan-migration` でレビュー対象として報告された文書のパスを指定する。両CLIは選択した1文書の元バイトを書き出し、診断コードと元ZIP・文書の識別子をJSONで返す。 例えば未知の補足文書には `draft-companion-unsupported`、必須の不透明文書には `required-opaque-document` が返る。元ZIPはそのまま保持する。対象外のパスはエラーになり、既存の出力ファイルは上書きしない。
 
 
 ostf-convert restore-source DRAFT.ostfp OUTPUT は試作ZIPに記録された移行元を出力する。成功時のJSONには historyId と元ZIPの identity が含まれる。他のConverter操作と同じ入力上限・排他的出力を使う。TypeScriptソースからは --converter restore-source DRAFT.ostfp OUTPUT を指定する。

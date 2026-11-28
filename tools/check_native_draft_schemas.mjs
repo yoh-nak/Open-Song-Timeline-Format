@@ -1278,6 +1278,7 @@ else:
   }
   console.log(`PASS ${label} (${python ? "TypeScript and Python" : "TypeScript"})`);
 }
+const opaqueReviewCases = [];
 const supplementPath = "supplement.json";
 const exampleFamily = "OSTF-Authored-DSP-Example";
 const example = wrap({ format: exampleFamily, version: "1.0.0", authorship: "authored-fixture",
@@ -1307,6 +1308,10 @@ for (const [label, family, required, payload, expectedBlocker] of [
       !Buffer.from(plan.original.copyBytes()).equals(input) ||
       !source.inspection || !Buffer.from(source.inspection.readMember(supplementPath).copyBytes()).equals(payload.copyBytes())) {
     throw new Error(`TypeScript supplement planning or preservation failed: ${label}`);
+  }
+  if (family !== exampleFamily) {
+    opaqueReviewCases.push({ path: supplementPath, code: expectedBlocker, bytes: Buffer.from(input).toString("base64"),
+      body: Buffer.from(payload.copyBytes()).toString("base64") });
   }
   const review = await extractOstfpMigrationReviewCompanions(input, limits, payload.byteLength);
   if (!Buffer.from(review.original.copyBytes()).equals(input) || review.entries.length !== Number(Boolean(expectedBlocker))) {
@@ -1823,37 +1828,40 @@ const reviewOutput = join(reviewDirectory, "companion.json");
 const generationInput = fileURLToPath(new URL("../reference/ostf-5.4.0/examples/12-generation-candidate.ostfp", import.meta.url));
 const migrationOutput = join(reviewDirectory, "migrated.ostfp");
 const restorationOutput = join(reviewDirectory, "restored.ostfp");
-const [reviewFixture] = reviewCases;
-const reviewArchive = Buffer.from(reviewFixture.bytes, "base64");
-const reviewBody = Buffer.from(reviewFixture.body, "base64");
 const identifyBytes = bytes => ({ sha256: createHash("sha256").update(bytes).digest("hex"), byteLength: bytes.length });
 const converters = [[process.execPath, [fileURLToPath(npmEntry("bin/ostf-convert.mjs"))]]];
 if (python) converters.push([python, ["-I", "-c",
   "import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.convert_cli import main; sys.exit(main())", pythonSdkPath]]);
 try {
-  await writeFile(reviewInput, reviewArchive, { flag: "wx" });
   for (const [executable, prefix] of converters) {
     const runConverter = (...args) => {
       const result = spawnSync(executable, [...prefix, ...args], { encoding: "utf8" });
       if (result.error) throw result.error;
       return result;
     };
-    const invoke = path => runConverter("extract-migration-review", reviewInput, path, reviewOutput);
-    const missing = invoke("not-a-member.json");
-    if (missing.error) throw missing.error;
-    if (missing.status !== 1 || !missing.stderr.startsWith("SDK.UNRESOLVED_RESOURCE:")) throw new Error(missing.stderr);
-    const extracted = invoke(reviewFixture.path);
-    if (extracted.error) throw extracted.error;
-    if (extracted.status !== 0) throw new Error(extracted.stderr);
-    compare(JSON.parse(extracted.stdout), { reportVersion: 1, operation: "extract-migration-review",
-      path: reviewFixture.path, code: reviewFixture.code, sourceIdentity: identifyBytes(reviewArchive),
-      identity: identifyBytes(reviewBody) }, "Migration review CLI report");
-    compare(await readFile(reviewOutput), reviewBody, "Exact CLI extraction");
-    const repeated = invoke(reviewFixture.path);
-    if (repeated.error) throw repeated.error;
-    if (repeated.status !== 1 || !repeated.stderr.startsWith("CLI.OUTPUT_EXISTS:")) throw new Error(repeated.stderr);
-    compare(await readFile(reviewOutput), reviewBody, "Untouched CLI destination");
-    await rm(reviewOutput);
+    for (const reviewFixture of [reviewCases[0], ...opaqueReviewCases]) {
+      const reviewArchive = Buffer.from(reviewFixture.bytes, "base64");
+      const reviewBody = Buffer.from(reviewFixture.body, "base64");
+      await writeFile(reviewInput, reviewArchive, { flag: "wx" });
+      const invoke = path => runConverter("extract-migration-review", reviewInput, path, reviewOutput);
+      const missing = invoke("not-a-member.json");
+      if (missing.error) throw missing.error;
+      if (missing.status !== 1 || !missing.stderr.startsWith("SDK.UNRESOLVED_RESOURCE:")) throw new Error(missing.stderr);
+      const extracted = invoke(reviewFixture.path);
+      if (extracted.error) throw extracted.error;
+      if (extracted.status !== 0) throw new Error(extracted.stderr);
+      compare(JSON.parse(extracted.stdout), { reportVersion: 1, operation: "extract-migration-review",
+        path: reviewFixture.path, code: reviewFixture.code, sourceIdentity: identifyBytes(reviewArchive),
+        identity: identifyBytes(reviewBody) }, "Migration review CLI report");
+      compare(await readFile(reviewOutput), reviewBody, "Exact CLI extraction");
+      const repeated = invoke(reviewFixture.path);
+      if (repeated.error) throw repeated.error;
+      if (repeated.status !== 1 || !repeated.stderr.startsWith("CLI.OUTPUT_EXISTS:")) throw new Error(repeated.stderr);
+      compare(await readFile(reviewOutput), reviewBody, "Untouched CLI destination");
+      await rm(reviewOutput);
+      compare(await readFile(reviewInput), reviewArchive, "Untouched CLI source");
+      await rm(reviewInput);
+    }
 
     const selection = ["--archive-generation", "generation.json"];
     const implicitPlan = runConverter("plan-migration", generationInput);
