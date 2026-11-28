@@ -1,20 +1,40 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { limits, readBounded } from "../../sdk/typescript/bin/cli-input.mjs";
 
 const args = process.argv.slice(2);
-const subtitle = args.length >= 5 && args.at(-2) === "--subtitle" ? args.splice(-2)[1] : undefined;
-const [expectedPath, savedPath, title, sdkEntry] = args;
-if (!expectedPath || !savedPath || !title || args.length > 4 || sdkEntry === "--subtitle") {
-  throw new Error("Usage: node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY] [--subtitle EXPECTED_SUBTITLE]");
+const usage = "Usage: node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY] [--subtitle EXPECTED_SUBTITLE] [--product-build BUILD_FILE]";
+const [expectedPath, savedPath, title, ...options] = args;
+const sdkEntry = options[0] !== undefined && !options[0].startsWith("--") ? options.shift() : undefined;
+const flags = new Map();
+for (let index = 0; index < options.length; index += 2) {
+  const [flag, value] = [options[index], options[index + 1]];
+  if (!["--subtitle", "--product-build"].includes(flag) || value === undefined || flags.has(flag)) throw new Error(usage);
+  flags.set(flag, value);
 }
+const subtitle = flags.get("--subtitle");
+const buildPath = flags.get("--product-build");
+if (!expectedPath || !savedPath || !title || buildPath === "") throw new Error(usage);
 const { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, restoreCandidateMigrationSource } =
   await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
 const expected = JSON.parse(await readFile(expectedPath, "utf8"));
 
 const readJson = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
+
+async function describeDeclaredBuild() {
+  if (buildPath === undefined) return undefined;
+  const digest = createHash("sha256");
+  let byteLength = 0;
+  for await (const chunk of createReadStream(buildPath)) {
+    digest.update(chunk);
+    byteLength += chunk.length;
+  }
+  return { filename: basename(buildPath), sha256: digest.digest("hex"), byteLength };
+}
 
 function checkScoreEdit(original, edited) {
   const originalScore = readJson(original.original);
@@ -37,7 +57,8 @@ async function checkStandalone() {
     "Fixture standalone and package Score identities");
   const saved = inspectNativeCoreCandidate(await readBounded(savedPath), limits.maxExpandedBytes);
   checkScoreEdit(source, saved);
-  console.log(JSON.stringify({ source: identity, saved: await saved.original.identify(), title, subtitle }));
+  console.log(JSON.stringify({ source: identity, saved: await saved.original.identify(), title, subtitle,
+    declaredProductBuild: await describeDeclaredBuild() }));
 }
 
 async function checkPackage() {
@@ -92,7 +113,8 @@ async function checkPackage() {
   assert.deepEqual(after.output.copyBytes(), before.output.copyBytes(), "Restored source ZIP");
   console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: await saved.score.original.identify(),
     restoredSource: { historyId: after.historyId, identity: after.outputIdentity },
-    title, subtitle, assetsPreserved: originalManifest.assets.length, historyPreserved: originalManifest.history.length }));
+    title, subtitle, assetsPreserved: originalManifest.assets.length, historyPreserved: originalManifest.history.length,
+    declaredProductBuild: await describeDeclaredBuild() }));
 }
 
 if (extname(savedPath).toLowerCase() === ".ostf") await checkStandalone();

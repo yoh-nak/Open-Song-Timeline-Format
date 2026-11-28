@@ -106,6 +106,7 @@
     "installedCandidateLocalCoreBindingProjectionVerified": true,
     "externalHostCandidateSubtitleSaveWithLocalBindingExampleVerified": true,
     "rebuiltDistributionHostCandidateSubtitleSaveVerified": true,
+    "studioCandidateAcceptanceDeclaredBuildIdentityVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,
