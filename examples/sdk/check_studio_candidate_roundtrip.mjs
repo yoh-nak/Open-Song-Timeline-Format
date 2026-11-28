@@ -83,16 +83,21 @@ async function checkPackage() {
   });
   assert.deepEqual(manifestWithoutReboundDigests(savedManifest),
     manifestWithoutReboundDigests(originalManifest), "Preserved Manifest outside rebound digests");
+  const scoreIdentity = await saved.score.original.identify();
+  const productionPath = originalManifest.documents.find(({ role }) => role === "productionSession")?.path;
   for (const { path, role } of originalManifest.documents) {
     if (role === "supplement") {
       assert.deepEqual(saved.readMember(path).copyBytes(), source.readMember(path).copyBytes(), `Preserved supplement: ${path}`);
       continue;
     }
-    const { productionSha256: oldProduction, score: oldPin, ...oldContent } = readJson(source.readMember(path));
-    const { productionSha256: newProduction, score: newPin, ...newContent } = readJson(saved.readMember(path));
-    assert.deepEqual(newContent, oldContent, `Preserved companion content: ${path}`);
-    assert.deepEqual({ ...newPin, sha256: oldPin.sha256 }, oldPin, `Preserved Score pin fields: ${path}`);
-    assert.equal(newProduction !== undefined, oldProduction !== undefined, `Preserved Production dependency: ${path}`);
+    const expectedCompanion = readJson(source.readMember(path));
+    expectedCompanion.score.sha256 = scoreIdentity.sha256;
+    if (Object.hasOwn(expectedCompanion, "productionSha256")) {
+      assert.ok(productionPath, `Missing Production Session for ${path}`);
+      expectedCompanion.productionSha256 = (await saved.readMember(productionPath).identify()).sha256;
+    }
+    assert.deepEqual(readJson(saved.readMember(path)), expectedCompanion,
+      `Preserved companion outside rebound digests: ${path}`);
   }
   for (const { path } of [...originalManifest.assets, ...originalManifest.history]) {
     assert.deepEqual(saved.readMember(path).copyBytes(), source.readMember(path).copyBytes(), `Preserved member bytes: ${path}`);
@@ -111,7 +116,7 @@ async function checkPackage() {
   }
   assert.equal(after.historyId, before.historyId, "Preserved migration source ID");
   assert.deepEqual(after.output.copyBytes(), before.output.copyBytes(), "Restored source ZIP");
-  console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: await saved.score.original.identify(),
+  console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: scoreIdentity,
     restoredSource: { historyId: after.historyId, identity: after.outputIdentity },
     title, subtitle, assetsPreserved: originalManifest.assets.length, historyPreserved: originalManifest.history.length,
     declaredProductBuild: await describeDeclaredBuild() }));
