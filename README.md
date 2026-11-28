@@ -1,67 +1,32 @@
-# OSTF 6 — Codex Development Starter
+# Open Song Timeline Format (OSTF)
 
-**Open Song Timeline Format · Starter 0.1.0 · 2026-11-26**
+**OSTF 6.0の規格を策定中です。API・SDKも並行して開発しています。**
 
-**OSTF 6.0の仕様とSDKを、Codexで継続開発するための開始セットです。**
+Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
 
-6.0の正式版や完成した音楽SDKではありません。基準となるOSTF 5.4.0の正式配布物、6.0の設計方針、SDKの小さな開発雛形、実装順序、引き継ぎ指示を収録しています。仕様・SDK・資料を同じ作業フォルダーで変更できる構成です。
+**[Buy Me a Coffeeで開発を支援する](https://buymeacoffee.com/yohsukenak)** · **[お問い合わせ・仕様への提案・不具合報告](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)**
 
-## 最初に開くもの
+お問い合わせはGitHub Issuesで受け付けています。投稿は公開されます。日本語・英語のどちらでも投稿できます。
 
-1. [START_HERE.ja.md](START_HERE.ja.md) — Windowsでの開始手順。
-2. [prompts/START_CODEX.ja.txt](prompts/START_CODEX.ja.txt) — Codexに最初に貼り付ける指示文。
-3. [AGENTS.md](AGENTS.md) — 開発中に継続して守るプロジェクトのルール。
-4. [docs/DEVELOPMENT_PLAN.ja.md](docs/DEVELOPMENT_PLAN.ja.md) — 段階ごとの実装内容と完了条件。
-5. [SDK開発者マニュアル](sdk/DEVELOPER_GUIDE.ja.md)と[継承資料の索引](docs/SCHEMA_AND_DOCUMENTATION.md#comprehensive-inherited-materials) — 現在のAPI、使用例、5.4の全資料。
+## 開発状況
 
-## 現在の状態
-
-| 対象 | このセットの状態 |
+| 対象 | 現在の状況 |
 |---|---|
-| 継承元 | OSTF 5.4.0の公開用ZIPを元のバイトのまま同梱 |
-| OSTF 6.0 | 設計・変更候補を記述した開発ドラフト。ネイティブ形式は未確定 |
-| TypeScript / Python SDK | Core 5.4.0とOSTFP Manifest 1.4.0の限定検査・原本保存、明示素材束縛、Score投影を実装。実行検証は未実施 |
-| C++ / Rust | 後続段階。既存Studioの実装環境を確認して優先度を決定 |
-| AI・DSP・音程編集 | 既存仕様を引き継ぐ実装対象。エンジンはこの開始セットに未収録 |
-| ビルド・テスト | このセットの作成時には実施していない |
-| GitHub / パッケージ公開 | 未実施。リモート接続や認証設定は含めていない |
+| OSTF 6.0規格 | 固定したOSTF 5.4.0を基準に、継承規則、試作形式、移行、適合性を策定中です。6.0の正式リリースは準備中です。 |
+| TypeScript / Python SDK | CoreとOSTFPの読み込み・原本保持、素材と参照の検査、対応範囲を限定した編集・保存・移行を実装し、検証を進めています。 |
+| Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
+| OSTF Studio / OSTF Tools | Studio向け連携仕様を整備し、第三者DAWとツール間の任意契約を試作しています。C++のVST3発見ABIは最小Windowsホストで試験用モジュールを検証済みです。 |
 
-## フォルダー構成
+規格とSDKは独立したバージョンで管理します。試作形式・APIを利用する際は、対応する版、操作、検証範囲を確認してください。 [開発状況](STATUS.json) · [検証・進捗記録](docs/PROGRESS.md) · [SDK対応範囲](docs/SDK_COVERAGE_PLAN.md)
 
-| 場所 | 役割 |
-|---|---|
-| `baseline/` | 正式な5.4.0配布ZIPと読み方 |
-| `baseline.lock.json` | 参照するZIP・各ファイルの正確なバイト識別情報 |
-| `reference/ostf-5.4.0/` | 固定ZIPから展開した89ファイルの参照資料 |
-| `spec/6.0/` | 6.0の開発方針、構造、継承・移行、適合性、判断記録 |
-| `registry/` | 対象バージョン・設計状態の機械可読な記録 |
-| `sdk/typescript/` | TypeScript / JavaScript用SDKの開発雛形 |
-| `sdk/python/` | Python用SDKの開発雛形 |
-| `examples/sdk/` | バイト識別とCoreの原本保存の使用例 |
-| `docs/` | 実装計画、API対応表、Studio統合、公開方針、進捗 |
-| `prompts/` | 初回と再開時の指示文 |
-| `tools/` | 基準資料の展開とソース配布用ZIP作成 |
+## 仕様・開発者資料
 
-最初はこのフォルダー全体を1つのリポジトリとして扱えます。推奨リポジトリ名は **Open-Song-Timeline-Format** です。規格とSDKは初めから別々のバージョン番号を持ち、必要になればSDKを別リポジトリへ移せます。既存の5.4以前のリポジトリやOSTF Studioは変更しません。
+- [OSTF 6.0の設計と規格草案](spec/6.0/ARCHITECTURE.md) · [試作形式と5.4からの移行](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [設計判断](spec/6.0/DECISIONS.md)
+- [SDKの概要](sdk/README.md) · [APIリファレンス](sdk/API_REFERENCE.md) · [開発者マニュアル](sdk/DEVELOPER_GUIDE.ja.md) · [SDK使用例](examples/sdk/)
+- [OSTF Studio連携仕様](spec/6.0/STUDIO_INTEROPERABILITY.ja.md) · [OSTF Tools相互運用草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [OSTF Studioリポジトリ](https://github.com/yoh-nak/OSTF-Studio)
+- [OSTF 5.4.0基準資料](baseline/) · [継承スキーマとリファレンスの索引](docs/SCHEMA_AND_DOCUMENTATION.md#comprehensive-inherited-materials)
+- [開発計画](docs/DEVELOPMENT_PLAN.ja.md) · [開発ルール](AGENTS.md)
 
-## 最初の実装目標
+## ライセンス
 
-最初に実装するのは、**正式仕様が存在する5.4のCoreとOSTFPについて、元データを失わずに読み込み・保持・書き出す処理**です。その過程で見つかる曖昧さや不整合を根拠に、6.0の必要な変更を確定します。
-
-ファイルのバージョン文字列を6.0へ一括置換することは移行ではありません。新しい形式、Profileの番号、破壊的変更は、仕様・スキーマ・移行例・SDKの変更が揃ってから決定します。
-
-## 開発と配布
-
-実装ソースは保守しやすい粒度に分けます。配布用には1個のZIPにできます。SDKの開発ファイル数に100個の上限は設けません。この開始セット自体の外側のファイル一覧は [FILE_INDEX.md](FILE_INDEX.md)、作成内容は [docs/STARTER_REPORT.md](docs/STARTER_REPORT.md) を参照してください。
-
-正本は [STATUS.json](STATUS.json) と [docs/PROGRESS.md](docs/PROGRESS.md) です。「未実装」「実装済み・未検証」「確認済み」を区別し、生成したソースだけを動作済みと扱いません。
-
-## License / Support
-
-仕様・スキーマ・仕様例はCC0 1.0、元のコードと新しいSDK・補助ツールはMITです。詳細は [LICENSE-POLICY.md](LICENSE-POLICY.md) と [NOTICE.md](NOTICE.md) を参照してください。
-
-開発支援：[Buy Me a Coffee — Yohsuke Nakano](https://buymeacoffee.com/yohsukenak)
-
----
-
-This is a development handoff, not a released OSTF 6.0 format or a complete SDK. It preserves the exact OSTF 5.4 source release, supplies draft design decisions and language scaffolding, and directs the first implementation toward faithful 5.4 reading/preservation before selecting evidence-based 6.0 changes. No SDK build, test, DSP render, AI generation or remote publication was performed while preparing this starter.
+仕様・スキーマ・仕様例はCC0 1.0、SDKと補助ツールはMITです。各ファイルのライセンスの適用範囲は [LICENSE-POLICY.md](LICENSE-POLICY.md) と [NOTICE.md](NOTICE.md) を参照してください。

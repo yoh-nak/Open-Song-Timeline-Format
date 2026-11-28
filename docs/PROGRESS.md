@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — GitHubトップREADMEを規格開発の案内に更新
+
+OSTF 6.0の策定中であることと、API・SDKの並行開発をREADMEに記載した。現行の規格草案、SDK資料、Studio連携資料への導線を整備し、OSTF Studioと同じBuy Me a Coffeeの支援先と、OSTFリポジトリの公開Issuesへの問い合わせリンクを掲載した。
+
 ## 2026-11-28 — CompanionのないOSTFP 1.4へ選択ベロシティを保存
 
 両SDKで既存のパッケージ編集経路を使い、CompanionのないOSTFP 1.4の選択Clip Noteにベロシティ変更を書き出すAPIを追加した。元ZIPの識別子、対象Noteの元値、出力のScore SHA-256を照合し、素材の実バイトを保持する。出力ZIPを読み直して返す。元ZIPの識別子が古い場合と、再束縛条件が未確定のCompanionを持つ場合を拒否する。
