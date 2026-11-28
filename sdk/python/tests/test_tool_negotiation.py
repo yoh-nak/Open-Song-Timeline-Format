@@ -7,6 +7,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, write_draft_core_note_velocities
+from ostf_sdk import ByteSequence, OstfpLimits, inspect_ostfp, write_ostfp_note_velocities
+from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
@@ -42,3 +44,36 @@ class ToolNegotiationTest(unittest.TestCase):
                 with self.assertRaises(SdkError) as error:
                     write_draft_core_note_velocities(result.output.copy_bytes(), 100_000, **args)
                 self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
+    def test_ostfp_velocity_save_rebinds_score_and_keeps_asset(self):
+        root = Path(__file__).resolve().parents[2]
+        fixture = json.loads((root / "fixtures/tool-velocity-core-cases.json").read_text(encoding="utf-8"))
+        args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
+                "selected_note_ids": fixture["selection"],
+                "changes": [DraftVelocityChange(row["noteId"], row["before"], row["after"]) for row in fixture["changes"]]}
+        limits = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=32)
+        score = ByteSequence.capture(fixture["source"].encode(), 100000)
+        asset = ByteSequence.capture(b"attachment bytes", 100000)
+        manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "velocity", "title": "Velocity",
+                    "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0", "sha256": score.identify().sha256},
+                    "documents": [], "assets": [{"id": "asset", "path": "asset.bin", "purpose": "other",
+                    "mediaType": "application/octet-stream", "sha256": asset.identify().sha256, "sizeBytes": asset.byte_length}],
+                    "bindings": []}
+        archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                                     ByteSequence.capture(json.dumps(manifest).encode(), 100000), score, [("asset.bin", asset)], limits)
+        identity = archive.identify()
+        edited = write_ostfp_note_velocities(archive.copy_bytes(), identity, limits, **args)
+        reopened = inspect_ostfp(edited.copy_bytes(), limits)
+        self.assertEqual(reopened.score.original.copy_bytes(), fixture["expected"].encode())
+        self.assertEqual(reopened.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        pinned = json.loads(reopened.read_member("manifest.json").copy_bytes())
+        self.assertEqual(pinned["score"]["sha256"], reopened.score.original.identify().sha256)
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_velocities(edited.copy_bytes(), identity, limits, **args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        fixture_path = root.parent / "reference/ostf-5.4.0/examples/03-musical-expression.ostfp"
+        if fixture_path.is_file():
+            companion = fixture_path.read_bytes()
+            with self.assertRaises(SdkError) as error:
+                write_ostfp_note_velocities(companion, ByteSequence.capture(companion, 100000).identify(), limits, **args)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")

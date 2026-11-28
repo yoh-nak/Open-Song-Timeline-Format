@@ -347,6 +347,7 @@
     "draftToolWindowsNativeDiscovery": "A standalone Windows loader opened a separate test VST3 module and discovered one of two component classes using the shared IID. Real DAW bundle discovery and edit operations remain unverified.",
     "draftToolStandaloneCoreVelocitySave": "TypeScript changes selected direct Clip velocities and preserves unrelated JSON bytes. The 5.4.0 standalone file was saved and reopened; draft-1 output and stale original values were checked.",
     "coreVelocitySaveParity": "TypeScript and Python produced identical expected bytes for standalone Core 5.4.0 and draft-1 velocity edits, reopened the saved 5.4.0 file and rejected a stale retry.",
-    "nextAction": "Reuse the existing package edit path to verify scoped velocity saves and dependent pins on supported OSTFP combinations. Continue D6-103 historical evidence mapping."
+    "ostfpScoreOnlyVelocitySave": "Both SDKs write scoped velocity changes to companion-free OSTFP 1.4, refresh the Score pin, preserve local asset bytes, and reject stale ZIP identity or companion documents.",
+    "nextAction": "Assess which Production, Expression and DSP dependencies can safely be rebound after a velocity change. Continue D6-103 historical evidence mapping."
   }
 }

@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — CompanionのないOSTFP 1.4へ選択ベロシティを保存
+
+両SDKで既存のパッケージ編集経路を使い、CompanionのないOSTFP 1.4の選択Clip Noteにベロシティ変更を書き出すAPIを追加した。元ZIPの識別子、対象Noteの元値、出力のScore SHA-256を照合し、素材の実バイトを保持する。出力ZIPを読み直して返す。元ZIPの識別子が古い場合と、再束縛条件が未確定のCompanionを持つ場合を拒否する。
+
+共通Core例からパッケージを組み立て、編集済みScoreの期待値、ManifestのScore pin、素材、古い原本の拒否を両SDKで確認した。固定例03でCompanionの拒否を確認した。TypeScript 5.9.3のビルドと全50件、Python 3.13.9の全39件が通過した。実製品VST3、OSTFP 6.0試作、配布物の再構築は未実施。
+
+次はProduction、Expression、Portable DSPのどの条件で演奏の変更が依存データに影響するか、固定例ごとに整理する。D6-103の履歴再発行の証拠整理も継続する。
+
 ## 2026-11-28 — 単体Coreベロシティ編集をPythonに実装
 
 Pythonにも、選択された直下Clip Noteの元値・ベロシティ範囲・deviationの終点を照合し、対象トークンだけを更新する公開APIを追加した。TypeScriptとPythonで共通の入力・期待出力を使い、5.4.0と6.0試作の完全バイト、5.4.0のファイル保存と再読み込み、古い元値での再適用拒否を確認した。未選択Noteの指数表記を保存する。Node 24.19.0のTypeScript対象4件とPython 3.13.9の全38件が通過した。

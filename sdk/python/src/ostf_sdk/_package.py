@@ -30,6 +30,7 @@ from ._validation import (
 )
 from ._zip import OstfpLimits, _measure_stored_ostfp, _write_stored_ostfp, read_zip
 from ._zip_path import zip_path_key
+from ._tool_velocity import DraftVelocityChange, write_draft_core_note_velocities
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
 _DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
@@ -5177,9 +5178,25 @@ def _remove_score_subtitle(score: bytes, identity: ArtifactIdentity, _value: str
     return remove_core_subtitle(score, identity, max_bytes)
 
 
+def write_ostfp_note_velocities(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, *,
+    track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange],
+) -> ByteSequence:
+    """Write direct Score Note velocity changes in an OSTFP 1.4 without companion documents."""
+    def replace_score(score, _identity, _value, max_bytes):
+        return write_draft_core_note_velocities(score, max_bytes, track_id=track_id, clip_id=clip_id,
+                                               selected_note_ids=selected_note_ids, changes=changes).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, require_score_only=True)
+    inspect_ostfp(output.copy_bytes(), limits)
+    return output
+
+
 def _replace_ostfp_score_string(
     source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
     replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
+    require_score_only: bool = False,
 ) -> ByteSequence:
     if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
@@ -5189,6 +5206,8 @@ def _replace_ostfp_score_string(
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
+    if require_score_only and _records(manifest.get("documents")):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edits with companion documents require separate review.")
     assets = _records(manifest.get("assets"))
     outside_minimal = not allow_assets and (
         len(inspection.member_paths) != 3 or bool(assets) or bool(_records(manifest.get("bindings"))))

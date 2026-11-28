@@ -16,6 +16,7 @@ import { auditClipChoiceDependencies, auditTakeIntervals, indexTakes, inspectCor
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
 import { measureStoredOstfp, readZip, writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
+import { writeDraftCoreNoteVelocities, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
 import { zipPathKey } from "./zip-path.js";
 import { createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
@@ -4700,9 +4701,22 @@ export function removeOstfpScoreSubtitle(
 const removeScoreSubtitle: typeof replaceCoreTitle =
   (score, identity, _value, maxBytes) => removeCoreSubtitle(score, identity, maxBytes);
 
+/** Write direct Score Note velocity changes in an OSTFP 1.4 without companion documents. */
+export async function writeOstfpNoteVelocities(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[],
+  changes: readonly DraftVelocityChange[],
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, _identity, _value, maxBytes) =>
+      writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, true);
+  await inspectOstfp(output.copyBytes(), limits);
+  return output;
+}
+
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle,
+  replaceScore = replaceCoreTitle, requireScoreOnly = false,
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original OSTFP identity.");
@@ -4719,6 +4733,9 @@ async function replaceOstfpScoreString(
   }
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
+  if (requireScoreOnly && records(manifest.documents).length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edits with companion documents require separate review.");
+  }
   const assets = records(manifest.assets);
 
   const outsideMinimal = !allowAssets && (inspection.memberPaths.length !== 3 ||

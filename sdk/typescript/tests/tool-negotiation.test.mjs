@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, negotiateDraftTool, writeDraftCoreNoteVelocities } from "../dist/index.js";
+import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool,
+  writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
+import { writeStoredOstfp } from "../dist/zip.js";
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
   const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
@@ -92,4 +94,34 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   }
   assert.throws(() => writeDraftCoreNoteVelocities(result.output.copyBytes(), 100000, target, selection, changes),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+});
+
+test("OSTFP velocity save updates the Score pin and retains unrelated asset bytes", async () => {
+  const { source, expected, selection, target, changes } =
+    JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
+  const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 32 };
+  const wrap = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
+  const score = wrap(source);
+  const asset = wrap("attachment bytes");
+  const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "velocity", title: "Velocity",
+    score: { path: "score.ostf", format: "OSTF", version: "5.4.0", sha256: (await score.identify()).sha256 },
+    documents: [], assets: [{ id: "asset", path: "asset.bin", purpose: "other", mediaType: "application/octet-stream",
+      sha256: (await asset.identify()).sha256, sizeBytes: asset.byteLength }], bindings: [] };
+  const archive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(manifest)), score,
+    [["asset.bin", asset]], limits);
+  const identity = await archive.identify();
+  const edited = await writeOstfpNoteVelocities(archive.copyBytes(), identity, limits, target, selection, changes);
+  const reopened = await inspectOstfp(edited.copyBytes(), limits);
+  assert.equal(Buffer.from(reopened.score.original.copyBytes()).toString(), expected);
+  assert.deepEqual(reopened.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  const pinned = JSON.parse(Buffer.from(reopened.readMember("manifest.json").copyBytes()));
+  assert.equal(pinned.score.sha256, (await reopened.score.original.identify()).sha256);
+  await assert.rejects(writeOstfpNoteVelocities(edited.copyBytes(), identity, limits, target, selection, changes),
+    error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+  const fixture = new URL("../../../reference/ostf-5.4.0/examples/03-musical-expression.ostfp", import.meta.url);
+  if (existsSync(fixture)) {
+    const companion = readFileSync(fixture);
+    await assert.rejects(writeOstfpNoteVelocities(companion, await wrap(companion).identify(), limits, target, selection, changes),
+      error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+  }
 });
