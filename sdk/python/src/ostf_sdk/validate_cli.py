@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 import sys
 
-from . import MAX_SAFE_INTEGER, SdkError, inspect_native_ostfp_candidate, inspect_ostfp, validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_ostfp, verify_packaged_pcm_audit
+from . import (MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp,
+               validate_core_resource_structure, validate_core_song_references, validate_core_take_groups,
+               validate_ostfp, verify_packaged_pcm_audit)
 from ._json import parse_json
 from ._validation import validate_core_interchange, validate_core_special_track_references
 
@@ -13,6 +15,7 @@ from ._validation import validate_core_interchange, validate_core_special_track_
 from ._cli_input import _LIMITS, _read_bounded
 _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
           "       ostf-validate --candidate FILE.ostfp\n"
+          "       ostf-validate --candidate-core FILE.ostf\n"
           "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
           "       SCOPE: direct or a comma-separated selection of dependencies,process,environment")
 
@@ -105,26 +108,31 @@ def main(argv: list[str] | None = None) -> int:
         return _validate_pcm_audit(args[1:])
     core = len(args) == 2 and args[0] == "--core"
     candidate = len(args) == 2 and args[0] == "--candidate"
-    if not core and not candidate and (len(args) != 1 or args[0] in ("--core", "--candidate")):
+    candidate_core = len(args) == 2 and args[0] == "--candidate-core"
+    if not core and not candidate and not candidate_core and (len(args) != 1 or args[0] in ("--core", "--candidate", "--candidate-core")):
         print(_USAGE, file=sys.stderr)
         return 2
     try:
-        source = _read_bounded(Path(args[1] if core or candidate else args[0]))
+        source = _read_bounded(Path(args[1] if core or candidate or candidate_core else args[0]))
     except SdkError as exc:
         error = asdict(exc.diagnostic)
     except OSError:
         error = {"code": "CLI.IO", "message": "Could not read the input file."}
     else:
         availability = {}
-        if candidate:
-            stage, diagnostics = "candidate-package", []
+        if candidate or candidate_core:
+            stage, diagnostics = ("candidate-core" if candidate_core else "candidate-package"), []
             try:
-                project = inspect_native_ostfp_candidate(source, _LIMITS)
-                availability["candidatePackage"] = {
-                    "packageVersion": "2.0.0", "archive": project.original.identify().as_dict(),
-                    "score": {"path": project.score_path, "version": project.score.version,
-                              **project.score.original.identify().as_dict()},
-                }
+                if candidate_core:
+                    score = inspect_native_core_candidate(source, _LIMITS.max_archive_bytes)
+                    availability["candidateCore"] = {"version": score.version, **score.original.identify().as_dict()}
+                else:
+                    project = inspect_native_ostfp_candidate(source, _LIMITS)
+                    availability["candidatePackage"] = {
+                        "packageVersion": "2.0.0", "archive": project.original.identify().as_dict(),
+                        "score": {"path": project.score_path, "version": project.score.version,
+                                  **project.score.original.identify().as_dict()},
+                    }
                 error = None
             except SdkError as exc:
                 error = asdict(exc.diagnostic)

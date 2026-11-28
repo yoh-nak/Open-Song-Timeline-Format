@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { inspectNativeOstfpCandidate, inspectOstfp, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+import { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 
 const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
   + "       ostf-validate --candidate FILE.ostfp\n"
+  + "       ostf-validate --candidate-core FILE.ostf\n"
   + "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
   + "       SCOPE: direct or a comma-separated selection of dependencies,process,environment";
 
@@ -100,22 +101,30 @@ export async function main(args) {
   if (args[0] === "--pcm-audit") return validatePcmAudit(args.slice(1));
   const core = args.length === 2 && args[0] === "--core";
   const candidate = args.length === 2 && args[0] === "--candidate";
-  if (!core && !candidate && (args.length !== 1 || ["--core", "--candidate"].includes(args[0]))) {
+  const candidateCore = args.length === 2 && args[0] === "--candidate-core";
+  if (!core && !candidate && !candidateCore && (args.length !== 1 || ["--core", "--candidate", "--candidate-core"].includes(args[0]))) {
     console.error(usage);
     return 2;
   }
   let source;
   try {
-    source = await readBounded(args[core || candidate ? 1 : 0]);
+    source = await readBounded(args[core || candidate || candidateCore ? 1 : 0]);
   } catch (error) {
     const diagnostic = error instanceof SdkError ? error.diagnostic
       : { code: "CLI.IO", message: "Could not read the input file." };
     console.log(JSON.stringify({ reportVersion: 1, stage: "input", diagnostics: [], error: diagnostic }));
     return 2;
   }
-  if (candidate) {
-    const report = { reportVersion: 1, stage: "candidate-package", diagnostics: [] };
+  if (candidate || candidateCore) {
+    const report = { reportVersion: 1, stage: candidateCore ? "candidate-core" : "candidate-package", diagnostics: [] };
     try {
+      if (candidateCore) {
+        const score = inspectNativeCoreCandidate(source, limits.maxArchiveBytes);
+        console.log(JSON.stringify({ ...report, error: null, candidateCore: {
+          version: score.version, ...await score.original.identify(),
+        } }));
+        return 0;
+      }
       const project = await inspectNativeOstfpCandidate(source, limits);
       const candidatePackage = { packageVersion: "2.0.0", archive: await project.original.identify(),
         score: { path: project.scorePath, version: project.score.version, ...await project.score.original.identify() } };

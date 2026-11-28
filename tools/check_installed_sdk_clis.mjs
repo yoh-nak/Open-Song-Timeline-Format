@@ -262,6 +262,8 @@ try {
   const candidateDraft = await migrateOstfpToNativeDraft(candidateSource, candidateLimits);
   const candidate = await migrateDraftOstfpToCandidate(candidateDraft.output.copyBytes(), candidateLimits);
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
+  const candidateCorePath = await store("candidate.ostf", candidate.inspection.score.original.copyBytes());
+  const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
   const candidateDraftPath = await store("candidate-draft.ostfp", candidateDraft.output.copyBytes());
   const candidateCliOutput = join(directory, "candidate-cli.ostfp");
   auditFiles.push(candidateCliOutput);
@@ -608,6 +610,13 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
     assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
     assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);
+    const validatedCandidateCore = run("ostf-validate", "--candidate-core", candidateCorePath);
+    assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
+    assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,
+      candidateCore: { version: "6.0.0", ...await candidate.inspection.score.original.identify() } });
+    const wrongCandidateCoreVersion = run("ostf-validate", "--candidate-core", draftCorePath);
+    assert.equal(wrongCandidateCoreVersion.status, 1, wrongCandidateCoreVersion.error?.message ?? wrongCandidateCoreVersion.stderr);
+    assert.equal(JSON.parse(wrongCandidateCoreVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");
     const wrongCandidateVersion = run("ostf-validate", "--candidate", source);
     assert.equal(wrongCandidateVersion.status, 1, wrongCandidateVersion.error?.message ?? wrongCandidateVersion.stderr);
     assert.equal(JSON.parse(wrongCandidateVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");

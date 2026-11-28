@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 配布Validatorで単体の候補Coreを検査
+
+`--candidate-core` を両CLIに追加した。隔離インストールしたnpmとwheelで、固定例04の候補OSTFPから取得した単体Coreの版・長さ・SHA-256が同じ報告となること、草案CoreはSDK.UNSUPPORTED_FORMATとなることを確認した。配布記録は `artifacts/sdk-distribution-PUs9wX/verification.json`。今回はCLI・OSTF ToolsとRenderの配布試験を実行した。次工程は単体Coreの候補版変換をCLIで公開する。
+
 ## 2026-11-28 — 公開用スキーマ配置を配布工程で再検証
 
 公開用配置の目録、長さ・SHA-256、IDと配置パス、参照先を照合する検査を追加した。隔離配布試験で同時に生成し、15スキーマをAjvでコンパイルした。保存済みの `artifacts/sdk-distribution-jfvKXa` でnpm、wheel、草案・候補・公開用配置とStudio受入入力を再照合した。改変した候補Coreは拒否された。公開URLへの配備と製品での受入は未実施。
