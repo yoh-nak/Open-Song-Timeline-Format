@@ -28,4 +28,4 @@ The loader opens the Windows module directly, calls its factory and queries the 
 
 To pass the native fixture's descriptor into the installed TypeScript and Python SDKs, set `OSTF_VST3_PROBE` to the loader executable and `OSTF_VST3_FIXTURE` to the rebuilt anonymous fixture, then run the distribution check. It verifies the expected revision and operation and rejects eligibility when the host omits `edit-transaction`. [Distribution check](../../tools/check_sdk_distribution.mjs)
 
-The installed TypeScript host then uses a shared velocity proposal fixture to save and reopen both an OSTF score and an OSTFP project, checking exact Score bytes. The native fixture supplies discovery metadata. The test proposal is supplied by the host harness, and the edit does not traverse a VST3 transaction ABI.
+The installed SDKs use a shared velocity proposal fixture to save an OSTF score and an OSTFP project. When Python is supplied, the test also reopens each SDK's output in the other SDK and compares exact Score bytes. The native fixture supplies discovery metadata. The test proposal is supplied by the host harness, and the edit does not traverse a VST3 transaction ABI.

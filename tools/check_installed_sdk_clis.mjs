@@ -256,6 +256,45 @@ try {
   const reopenedArchive = await inspectOstfp(await readFile(editedArchivePath), limits);
   assert.equal(Buffer.from(reopenedArchive.score.original.copyBytes()).toString(), velocity.expected);
   console.log("Installed TypeScript host saved and reopened scoped velocity edits in OSTF and OSTFP");
+  if (python) {
+    const velocityPath = await store("velocity-proposal.json", JSON.stringify(velocity));
+    const inputArchivePath = await store("velocity-input.ostfp", velocityArchive.copyBytes());
+    const pythonScorePath = join(directory, "python-edited-velocity.ostf");
+    const pythonArchivePath = join(directory, "python-edited-velocity.ostfp");
+    auditFiles.push(pythonScorePath, pythonArchivePath);
+    const result = spawnSync(resolve(python), ["-I", "-c", `
+import json, sys
+from pathlib import Path
+site, fixture_path, archive_path, ts_score, ts_archive, py_score, py_archive = sys.argv[1:]
+if site:
+    sys.path.insert(0, site)
+from ostf_sdk import (DraftVelocityChange, OstfpLimits, inspect_core, inspect_ostfp,
+                      inspect_ostfp_velocity_edit_scope, write_draft_core_note_velocities, write_ostfp_note_velocities)
+fixture = json.loads(Path(fixture_path).read_text(encoding="utf-8"))
+args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
+        "selected_note_ids": fixture["selection"],
+        "changes": [DraftVelocityChange(row["noteId"], row["before"], row["after"]) for row in fixture["changes"]]}
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+expected = fixture["expected"].encode()
+score = write_draft_core_note_velocities(fixture["source"].encode(), limits.max_expanded_bytes, **args)
+Path(py_score).write_bytes(score.output.copy_bytes())
+archive = Path(archive_path).read_bytes()
+scope = inspect_ostfp_velocity_edit_scope(archive, limits)
+edited = write_ostfp_note_velocities(archive, scope.archive_identity, limits, **args)
+Path(py_archive).write_bytes(edited.copy_bytes())
+for path in (ts_score, py_score):
+    assert inspect_core(Path(path).read_bytes(), limits.max_expanded_bytes).original.copy_bytes() == expected
+for path in (ts_archive, py_archive):
+    assert inspect_ostfp(Path(path).read_bytes(), limits).score.original.copy_bytes() == expected
+`, pythonSite ? resolve(pythonSite) : "", velocityPath, inputArchivePath, editedScorePath, editedArchivePath,
+      pythonScorePath, pythonArchivePath], { encoding: "utf8", timeout: 30000 });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.equal(Buffer.from(inspectCore(await readFile(pythonScorePath), limits.maxExpandedBytes).original.copyBytes()).toString(),
+      velocity.expected);
+    const fromPython = await inspectOstfp(await readFile(pythonArchivePath), limits);
+    assert.equal(Buffer.from(fromPython.score.original.copyBytes()).toString(), velocity.expected);
+    console.log("Installed TypeScript and Python hosts reopened each other's OSTF and OSTFP velocity edits");
+  }
   const auditPath = await store("audit.json", JSON.stringify(pcmAudit.audit));
   const profilePath = await store("profile.json", pcmAudit.profileBytes);
   const pcmPackagePath = await store("pcm-audit.ostfp", pcmAudit.archive.copyBytes());
