@@ -353,6 +353,7 @@
     "ostfpVelocityEditScope": "TypeScript and Python expose read-only OSTFP 1.4 preflight with archive identity, Manifest-level review flag and ordered companion reviews. Both SDK suites passed.",
     "ostfpVelocityPreflightDistribution": "Offline npm and wheel installations exercised the public preflight APIs on identical OSTFP 1.4 bytes. Both matched archive identity and empty review output. Installed Validator and Converter smoke checks passed.",
     "d6HistoryInspectionBoundary": "D6-103 records outer identity validation and separately bounded inner ZIP validation for explicit restoration. Supported format/version combinations still need a release conformance matrix.",
-    "nextAction": "Complete the D6-103 restore format/version conformance matrix and verify the Studio Tools round trip when actual host and tool builds are available."
+    "d6HistoryRestoreMatrix": "Both SDKs restored exact sampled OSTFP 1.4.0 migration sources and selected OSTFP 2.0.0-draft.1 snapshots through their respective APIs. Shared schema and behavioral checks passed.",
+    "nextAction": "Extend history conformance with wrong-kind and wrong-version snapshot API cases, and verify the Studio Tools round trip when actual host and tool builds are available."
   }
 }
