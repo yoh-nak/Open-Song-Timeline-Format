@@ -1140,6 +1140,21 @@ class ToolNegotiationTest(unittest.TestCase):
             write_ostfp_scale_additions(routed_scale.copy_bytes(), routed_candidate.identify(),
                                        limits, 480, 960, proposal, candidate=True)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        routed_scope = inspect_ostfp_velocity_edit_scope(routed_candidate.copy_bytes(), limits, candidate=True)
+        self.assertEqual(routed_scope.archive_identity, routed_candidate.identify())
+        self.assertFalse(routed_scope.package_review_required)
+        self.assertEqual(routed_scope.reviews, ())
+        candidate_metadata = json.loads(routed_before.read_member("manifest.json").copy_bytes())
+        candidate_metadata["metadata"] = {"description": "Requires package review"}
+        with_metadata = _write_stored_ostfp(routed_before.score_path, routed_before.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(candidate_metadata).encode(), limits.max_expanded_bytes), routed_before.score.original,
+            [(path, routed_before.read_member(path)) for path in routed_before.member_paths
+             if path not in ("manifest.json", "mimetype", routed_before.score_path)], limits)
+        flagged = inspect_ostfp_velocity_edit_scope(with_metadata.copy_bytes(), limits, candidate=True)
+        self.assertTrue(flagged.package_review_required)
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_velocities(with_metadata.copy_bytes(), flagged.archive_identity, limits, candidate=True, **args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         routed_output = write_ostfp_note_velocities(routed_candidate.copy_bytes(), routed_candidate.identify(),
                                                    limits, candidate=True, **args)
         routed_after = inspect_native_ostfp_candidate(routed_output.copy_bytes(), limits)

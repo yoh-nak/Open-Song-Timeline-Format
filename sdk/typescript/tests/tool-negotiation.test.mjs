@@ -1089,6 +1089,20 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(reopenedScale.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
   await assert.rejects(writeOstfpScaleAdditions(routedScale.copyBytes(), await routedCandidate.identify(),
     limits, 480, 960, proposal, { candidate: true }), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  const routedScope = await inspectOstfpVelocityEditScope(routedCandidate.copyBytes(), limits, { candidate: true });
+  assert.deepEqual(routedScope, {
+    archiveIdentity: await routedCandidate.identify(), packageReviewRequired: false, reviews: [],
+  });
+  const candidateMetadata = JSON.parse(Buffer.from(routedBefore.readMember("manifest.json").copyBytes()));
+  candidateMetadata.metadata = { description: "Requires package review" };
+  const withMetadata = writeStoredOstfp(routedBefore.scorePath, routedBefore.readMember("mimetype"),
+    wrap(JSON.stringify(candidateMetadata)), routedBefore.score.original,
+    routedBefore.memberPaths.filter(path => !["manifest.json", "mimetype", routedBefore.scorePath].includes(path))
+      .map(path => [path, routedBefore.readMember(path)]), limits);
+  const flagged = await inspectOstfpVelocityEditScope(withMetadata.copyBytes(), limits, { candidate: true });
+  assert.equal(flagged.packageReviewRequired, true);
+  await assert.rejects(writeOstfpNoteVelocities(withMetadata.copyBytes(), flagged.archiveIdentity, limits,
+    target, selection, changes, { candidate: true }), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   const routedOutput = await writeOstfpNoteVelocities(routedCandidate.copyBytes(), await routedCandidate.identify(),
     limits, target, selection, changes, { candidate: true });
   const routedAfter = await sdk.inspectNativeOstfpCandidate(routedOutput.copyBytes(), limits);

@@ -259,7 +259,7 @@ The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The ho
 
 When companion review blocks the write, `OstfpVelocityEditReviewError` retains the `SDK.UNSUPPORTED_FORMAT` diagnostic and adds `reviews` in Manifest order. Each entry contains the document path (`documentPath` / `document_path`), role and review reasons. A retained render in fixed example 05 adds `dsp-retained-render` alongside `dsp-graph`. A blocked write produces no edited package.
 
-`inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` performs bounded, read-only inspection of OSTFP 1.4. It returns the exact archive identity, the Manifest-level `packageReviewRequired` / `package_review_required` flag and the same ordered companion reviews used by the writer. Pass the identity to the write operation. The writer independently checks the selection, original velocity values and current archive bytes.
+`inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` performs bounded, read-only inspection of OSTFP 1.4. Pass `{ candidate: true }` as the third TypeScript argument or `candidate=True` in Python for candidate OSTFP. It returns the exact archive identity, the Manifest-level `packageReviewRequired` / `package_review_required` flag and the same ordered companion reviews used by the writer. Pass the identity to the write operation. The writer independently checks the selection, original velocity values and current archive bytes.
 
 For a host that has collected a proposed edit, a conservative save flow is:
 

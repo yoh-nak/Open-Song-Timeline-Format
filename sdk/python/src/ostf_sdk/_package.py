@@ -5484,9 +5484,12 @@ class OstfpVelocityEditScope:
     reviews: tuple[OstfpVelocityEditReview, ...]
 
 
-def inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits) -> OstfpVelocityEditScope:
+def inspect_ostfp_velocity_edit_scope(
+    source: bytes | bytearray, limits: OstfpLimits, *, candidate: bool = False,
+) -> OstfpVelocityEditScope:
     """Inspect package and companion review requirements before proposing a velocity edit."""
-    inspection = inspect_ostfp(source, limits)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspection = inspect(source, limits)
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     return OstfpVelocityEditScope(
         inspection.original.identify(), _manifest_needs_score_review(manifest),

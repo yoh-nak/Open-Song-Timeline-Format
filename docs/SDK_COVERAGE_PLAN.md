@@ -1,6 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
 
-候補OSTFPの単一Clipベロシティ保存はTypeScript・Pythonのソース試験で確認済み。候補Productionの参照ハッシュ、ツール順序、バイパス、ローカル状態の保持も両SDKの試験で確認済み。複数Clipの一括保存は候補パッケージの素材・履歴保持と競合拒否を両SDKで確認済み。候補Comp出力は対象Noteの再読込と範囲外Noteの拒否を両SDKで確認済み。候補Core・OSTFPのScale Editorはホスト作成コードからの保存往復を確認済み。候補Scale参照ホストは確定・競合拒否・Undoを両SDKのソース試験で確認済み。製品連携の検証は継続中。
+候補OSTFPの単一Clipベロシティ保存はTypeScript・Pythonのソース試験で確認済み。候補Productionの参照ハッシュ、ツール順序、バイパス、ローカル状態の保持も両SDKの試験で確認済み。複数Clipの一括保存は候補パッケージの素材・履歴保持と競合拒否を両SDKで確認済み。候補Comp出力は対象Noteの再読込と範囲外Noteの拒否を両SDKで確認済み。候補Core・OSTFPのScale Editorはホスト作成コードからの保存往復を確認済み。候補Scale参照ホストは確定・競合拒否・Undoを両SDKのソース試験で確認済み。候補ベロシティの事前検査と保存制約の一致は両SDKの対象試験で確認済み。製品連携の検証は継続中。
 
 **Planning document · Starter 0.1.0 · 2026-11-26**
 

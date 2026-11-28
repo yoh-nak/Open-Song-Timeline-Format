@@ -4986,8 +4986,11 @@ export class OstfpVelocityEditReviewError extends SdkError {
 }
 
 /** Inspect package and companion review requirements before proposing a velocity edit. */
-export async function inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits) {
-  const inspection = await inspectOstfp(source, limits);
+export async function inspectOstfpVelocityEditScope(
+  source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {},
+) {
+  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
+  const inspection = await inspect(source, limits);
   const manifest = record(parseJson(inspection.readMember("manifest.json").copyBytes()));
   return Object.freeze({
     archiveIdentity: await inspection.original.identify(),
