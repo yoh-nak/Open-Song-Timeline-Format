@@ -5359,14 +5359,16 @@ def write_ostfp_note_velocities(
 
 def write_ostfp_velocity_batch(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, edits: Sequence[DraftClipVelocityEdit],
+    *, candidate: bool = False,
 ) -> ByteSequence:
-    """Prepare one OSTFP 1.4 output for multiple direct Clip edits."""
+    """Prepare one baseline or candidate OSTFP output for multiple direct Clip edits."""
     def replace_score(score, identity, _value, max_bytes):
         return write_draft_core_velocity_batch(score, identity, max_bytes, edits).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="velocity")
-    inspect_ostfp(output.copy_bytes(), limits)
+                                         replace_score=replace_score, edit_kind="velocity", candidate=candidate)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspect(output.copy_bytes(), limits)
     return output
 
 

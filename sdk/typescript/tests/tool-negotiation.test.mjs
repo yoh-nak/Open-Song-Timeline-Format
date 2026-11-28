@@ -471,6 +471,25 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   await assert.rejects(writeOstfpVelocityBatch(archive.copyBytes(), archiveIdentity, limits, [edits[0], stale]),
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
 
+  const draft = await sdk.migrateOstfpToNativeDraft(archive.copyBytes(), limits);
+  const { output: candidate } = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  const candidateIdentity = await candidate.identify();
+  const before = await sdk.inspectNativeOstfpCandidate(candidate.copyBytes(), limits);
+  const scoreIdentity = await before.score.original.identify();
+  const expectedCandidate = await writeDraftCoreVelocityBatch(before.score.original.copyBytes(), scoreIdentity, limits.maxExpandedBytes, edits);
+  const savedCandidate = await writeOstfpVelocityBatch(candidate.copyBytes(), candidateIdentity, limits, edits, { candidate: true });
+  const after = await sdk.inspectNativeOstfpCandidate(savedCandidate.copyBytes(), limits);
+  assert.deepEqual(after.score.original.copyBytes(), expectedCandidate.output.copyBytes());
+  for (const path of before.memberPaths) {
+    if (path !== before.scorePath && path !== "manifest.json") {
+      assert.deepEqual(after.readMember(path).copyBytes(), before.readMember(path).copyBytes());
+    }
+  }
+  await assert.rejects(writeOstfpVelocityBatch(candidate.copyBytes(), candidateIdentity, limits, [edits[0], stale], { candidate: true }),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  await assert.rejects(writeOstfpVelocityBatch(savedCandidate.copyBytes(), candidateIdentity, limits, edits, { candidate: true }),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+
   const extended = wrap(JSON.stringify({ ...score, extensions: {
     "org.example.annotation": { version: "1", status: "current", data: {}, dependencies: {
       scope: "objects", refs: [{ type: "note", id: edits[1].changes[0].noteId }],

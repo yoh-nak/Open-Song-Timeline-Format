@@ -4860,14 +4860,16 @@ export async function writeOstfpNoteVelocities(
   return output;
 }
 
-/** Prepare one OSTFP 1.4 output for multiple direct Clip edits. */
+/** Prepare one baseline or candidate OSTFP output for multiple direct Clip edits. */
 export async function writeOstfpVelocityBatch(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, edits: readonly DraftClipVelocityEdit[],
+  options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, identity, _value, maxBytes) =>
-      (await writeDraftCoreVelocityBatch(score, identity, maxBytes, edits)).output, "velocity");
-  await inspectOstfp(output.copyBytes(), limits);
+      (await writeDraftCoreVelocityBatch(score, identity, maxBytes, edits)).output, "velocity", inspect);
+  await inspect(output.copyBytes(), limits);
   return output;
 }
 

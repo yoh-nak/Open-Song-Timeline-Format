@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補OSTFPの複数Clipベロシティ編集を一括保存
+
+両SDKの一括保存APIで候補Readerを指定できるようにした。異なる2つのClipを1つの候補ZIPに保存し、Scoreの編集結果、素材・履歴のバイト保持、古いZIP識別子や2件目の古い編集前値による一括拒否を検証した。TypeScriptビルドと対象試験13件、Python対象試験11件が通過。配布物とStudio実製品は未検証。次工程はComp出力の候補保存で所有関係と保存範囲を確認する。
+
 ## 2026-11-29 — 候補Production付きOSTFPの限定ベロシティ保存を検証
 
 両SDKでProduction付き5.4 ZIPを候補へ移行し、単一Clipのベロシティ編集後に再読込した。Production本文の変更がScoreのSHA-256だけであること、ManifestのProductionハッシュ、素材とプラグイン状態のバイト、ツールと音源の順序・バイパス・利用不可時ポリシーを確認した。TypeScript 13件とPython 11件が通過。配布物とStudio実製品は未検証。次工程は候補OSTFPの複数Clipを一括確定する経路。

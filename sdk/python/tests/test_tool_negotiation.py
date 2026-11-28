@@ -317,6 +317,27 @@ class ToolNegotiationTest(unittest.TestCase):
                 write_ostfp_velocity_batch(data, archive_identity, limits, edits)
             self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
 
+        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft
+
+        draft = migrate_ostfp_to_native_draft(archive.copy_bytes(), limits)
+        candidate = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits).output
+        candidate_identity = candidate.identify()
+        before = inspect_native_ostfp_candidate(candidate.copy_bytes(), limits)
+        score_bytes = before.score.original
+        expected_candidate = write_draft_core_velocity_batch(score_bytes.copy_bytes(), score_bytes.identify(),
+                                                             limits.max_expanded_bytes, [first, second])
+        saved_candidate = write_ostfp_velocity_batch(candidate.copy_bytes(), candidate_identity, limits,
+                                                    [first, second], candidate=True)
+        after = inspect_native_ostfp_candidate(saved_candidate.copy_bytes(), limits)
+        self.assertEqual(after.score.original.copy_bytes(), expected_candidate.output.copy_bytes())
+        for path in before.member_paths:
+            if path not in (before.score_path, "manifest.json"):
+                self.assertEqual(after.read_member(path).copy_bytes(), before.read_member(path).copy_bytes())
+        for data, edits in ((candidate.copy_bytes(), [first, stale]), (saved_candidate.copy_bytes(), [first, second])):
+            with self.assertRaises(SdkError) as error:
+                write_ostfp_velocity_batch(data, candidate_identity, limits, edits, candidate=True)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
         extension = {"version": "1", "status": "current", "data": {}, "dependencies": {
             "scope": "objects", "refs": [{"type": "note", "id": second.changes[0].note_id}],
         }}
