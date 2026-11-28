@@ -110,7 +110,7 @@ Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `medi
 
 候補OSTFPに格納した候補版のスナップショットは、`kind: "project"`、`formatVersion: "2.0.0"` の履歴IDで選ぶ。復元処理は外側を検査し、選択したZIPの長さとSHA-256を照合した後、内側を独立したZIP上限で候補OSTFPとして検査する。返すのは格納済みZIPの完全バイトである。元の5.4移行元の復元、5.4への投影、ホストのUndo適用はそれぞれ別の操作とする。
 
-チェックポイントを追記するときは、入力ZIPの完全バイトを新しい履歴IDとパスで格納する。既存のScore・文書・素材・履歴メンバーを保持し、Manifestの新しい履歴行を照合する。埋込証拠がある場合、Manifestを変更するとその対象も変わるため、証拠の再発行を伴う別の操作が必要になる。
+チェックポイントを追記するときは、入力ZIPの完全バイトを新しい履歴IDとパスで格納する。既存のScore・文書・素材・履歴メンバーを保持し、Manifestの新しい履歴行を照合する。埋込証拠がある場合、Manifestを変更するとその対象も変わるため、各証拠役割の新IDが明示された場合は、更新後の履歴宣言を証拠の対象に含めて再発行する。追記と再発行は一つの出力に反映し、出力全体が読み込めることを確認して返す。
 
 `migration` を宣言する場合は `history` が必要であり、`sourceHistoryId` が指す項目は履歴内に存在しなければならない。例えば `history: []` と `migration: {"sourceHistoryId":"missing-source"}` の組は構造検査を通過するが、両SDKのパッケージ読み込みは `SDK.INVALID_MANIFEST` を返す。開発時の共通入力は `tools/check_native_draft_schemas.mjs` が組み立てる。検査コマンドの第3引数にPython実行ファイルを指定すると、同じZIPをPython SDKでも照合する。
 

@@ -8,7 +8,7 @@ This reference covers byte ownership and the bounded Core and OSTFP inspection A
 
 `restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)` / `restore_candidate_history_snapshot(source, limits, history_id, history_limits)` validates the outer candidate archive and reopens the chosen candidate ZIP under independent history limits. It returns the original outer bytes, the selected history ID, the exact stored ZIP, and its byte identity.
 
-`appendCandidateHistorySnapshot(source, limits, historyId, path)` / `append_candidate_history_snapshot(source, limits, history_id, path)` builds a validated candidate OSTFP with the input archive stored at the new history ID and member path. It returns the original archive, the output archive and its identity, and the history ID. Packages with embedded evidence require evidence reissue before this history change can be committed.
+`appendCandidateHistorySnapshot(source, limits, historyId, path)` / `append_candidate_history_snapshot(source, limits, history_id, path)` builds a validated candidate OSTFP with the input archive stored at the new history ID and member path. It returns the original archive, the output archive and its identity, and the history ID. For a package with embedded evidence, use `appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId, path, newIds, maxDocumentBytes)` / `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`. Supply one new ID for every active evidence role. The result includes the replaced evidence bytes and the validated output. Restoring the checkpoint returns the input archive, including its original evidence.
 
 ## Candidate OSTFP Manifest title and evidence
 

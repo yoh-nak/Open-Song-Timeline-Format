@@ -3320,6 +3320,18 @@ def replace_draft_package_title_and_reissue_evidence(
     return _edit_draft_metadata_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes, target="manifest-title")
 
 
+def append_candidate_history_snapshot_and_reissue_evidence(
+    source: bytes | bytearray, limits: OstfpLimits, history_id: str, path: str,
+    new_ids: Mapping[str, str], max_document_bytes: int,
+):
+    """Append a candidate checkpoint and explicitly reissue the affected evidence."""
+    result = _edit_draft_metadata_and_reissue_evidence(
+        source, limits, history_id, new_ids, max_document_bytes,
+        target="checkpoint", candidate=True, checkpoint_path=path,
+    )
+    return {**result, "historyId": history_id}
+
+
 def replace_candidate_package_title_and_reissue_evidence(
     source: bytes | bytearray, limits: OstfpLimits, title: str,
     new_ids: Mapping[str, str], max_document_bytes: int,
@@ -3404,7 +3416,7 @@ def set_candidate_score_subtitle(source: bytes | bytearray, limits: OstfpLimits,
 
 
 def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, max_document_bytes, *, target,
-                                             reissue_audio_renders=False, candidate=False):
+                                             reissue_audio_renders=False, candidate=False, checkpoint_path=None):
     if target == "score-subtitle":
         if value is not None and not isinstance(value, str):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected a subtitle string or null.")
@@ -3417,10 +3429,11 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     project = inspect(source, limits)
     old_manifest = project.read_member("manifest.json").copy_bytes()
     manifest = _record(parse_json(old_manifest, require_number_round_trip=True))
-    score_bytes = project.score.original.copy_bytes() if target != "manifest-title" else None
+    score_edit = target in ("score-title", "score-subtitle")
+    score_bytes = project.score.original.copy_bytes() if score_edit else None
     previous_subtitle = _record(_record(parse_json(score_bytes))["song"]).get("subtitle") if target == "score-subtitle" else None
-    previous = {"manifest-title": manifest["title"], "score-title": project.score.title, "score-subtitle": previous_subtitle}[target]
-    if previous == value:
+    previous = {"manifest-title": manifest["title"], "score-title": project.score.title, "score-subtitle": previous_subtitle}.get(target)
+    if target != "checkpoint" and previous == value:
         if not candidate or target == "manifest-title":
             raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
         if value is None:
@@ -3428,7 +3441,7 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
         return {"original": project.original, "output": project.original, "reissued": (), "rebound": (),
                 "renderHistoryId": None}
     documents = _records(manifest["documents"])
-    if candidate and target != "manifest-title" and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
+    if candidate and score_edit and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
                          for doc in documents):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.")
     evidence_family = CANDIDATE_PACKAGE_EVIDENCE_FAMILY if candidate else PACKAGE_EVIDENCE_FAMILY
@@ -3446,7 +3459,13 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     replacements = {}
     rebound = []
     render_history_id = render_history_path = None
-    if target != "manifest-title":
+    if target == "checkpoint":
+        entry = {"id": value, "path": checkpoint_path, "kind": "project", "formatVersion": "2.0.0",
+                 **project.original.identify().as_dict()}
+        updated = (_insert_validated_nested_string(old_manifest, None, "packageVersion", "history", [entry], limit)
+                   if "history" not in manifest else _append_validated_root_array_member(old_manifest, "history", entry, limit))
+        manifest["history"] = [*_records(manifest.get("history", [])), entry]
+    elif score_edit:
         field_name = "title" if target == "score-title" else "subtitle"
         if candidate:
             _require_candidate_metadata_extension_review(score_bytes)
@@ -3523,6 +3542,8 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
                 for path in project.member_paths if path not in reserved]
     if render_history_path is not None:
         trailing.append((render_history_path, project.original))
+    if target == "checkpoint":
+        trailing.append((checkpoint_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated, score, trailing, limits)
     inspection = inspect(output.copy_bytes(), limits)
     return {"original": project.original, "output": inspection.original, "reissued": tuple(reissued), "rebound": tuple(rebound),

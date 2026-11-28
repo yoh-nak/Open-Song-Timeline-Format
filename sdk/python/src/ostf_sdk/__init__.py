@@ -28,7 +28,7 @@ __all__ = [
     "commit_baseline_session_state_event", "initialize_baseline_session_history", "read_baseline_session_history",
     "CoreSpecialTrackReferenceInspection", "validate_core_special_track_references",
     "DraftTimeMapEvaluation", "evaluate_draft_core_time_map", "evaluate_draft_ostfp_time_map",
-    "attach_draft_package_evidence", "replace_candidate_package_title_and_reissue_evidence", "replace_draft_package_title_and_reissue_evidence", "replace_draft_score_title_and_reissue_evidence",
+    "attach_draft_package_evidence", "append_candidate_history_snapshot_and_reissue_evidence", "replace_candidate_package_title_and_reissue_evidence", "replace_draft_package_title_and_reissue_evidence", "replace_draft_score_title_and_reissue_evidence",
     "set_draft_score_subtitle_and_reissue_evidence",
     "attach_draft_session_snapshot",
     "DraftSessionSnapshotVerification", "author_draft_session_snapshot", "author_baseline_prepared_session", "BaselinePreparedSession", "verify_draft_session_snapshot", "verify_draft_session_lifecycle",
@@ -210,6 +210,7 @@ from ._native_generation import (
 )
 from ._package import (
     attach_draft_package_evidence, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, set_candidate_score_subtitle,
+    append_candidate_history_snapshot_and_reissue_evidence,
     replace_candidate_package_title_and_reissue_evidence,
     replace_draft_package_title_and_reissue_evidence,
     AudioModelPlaybackError, DraftAudioModelDeferredRender, DraftAudioModelDiagnostic, DraftAudioModelValidation, validate_draft_audio_model, validate_ostfp_audio_model,

@@ -3018,6 +3018,16 @@ export async function replaceCandidatePackageTitleAndReissueEvidence(
     newIds, maxDocumentBytes, {}, true);
 }
 
+/** Append a candidate checkpoint and explicitly reissue the affected evidence. */
+export async function appendCandidateHistorySnapshotAndReissueEvidence(
+  source: Uint8Array, limits: OstfpLimits, historyId: string, path: string,
+  newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number,
+) {
+  const result = await editDraftMetadataAndReissueEvidence(source, limits,
+    { target: "checkpoint", value: historyId, path }, newIds, maxDocumentBytes, {}, true);
+  return Object.freeze({ ...result, historyId });
+}
+
 /** Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract. */
 export async function replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: string) {
   return editDraftMetadataAndReissueEvidence(source, limits, { target: "score-title", value: title }, {},
@@ -3044,7 +3054,7 @@ export interface DraftScoreMetadataEditOptions {
 }
 
 type DraftMetadataEdit = { target: "manifest-title" | "score-title"; value: string } |
-  { target: "score-subtitle"; value: string | null };
+  { target: "score-subtitle"; value: string | null } | { target: "checkpoint"; value: string; path: string };
 
 export function rewriteDraftScoreMetadata(bytes: Uint8Array, field: "title" | "subtitle", value: string | null, limit: number): ByteSequence {
   const song = record(record(parseJson(bytes)).song);
@@ -3098,10 +3108,11 @@ async function editDraftMetadataAndReissueEvidence(
   const project = await inspect(source, limits);
   const originalManifest = project.readMember("manifest.json");
   const manifest = record(parseJson(originalManifest.copyBytes(), "round-trip"));
-  const scoreBytes = edit.target !== "manifest-title" ? project.score.original.copyBytes() : undefined;
+  const scoreEdit = edit.target === "score-title" || edit.target === "score-subtitle";
+  const scoreBytes = scoreEdit ? project.score.original.copyBytes() : undefined;
   const previousSubtitle = edit.target === "score-subtitle" ? record(record(parseJson(scoreBytes!)).song).subtitle ?? null : null;
   const previous = edit.target === "manifest-title" ? manifest.title : edit.target === "score-title" ? project.score.title : previousSubtitle;
-  if (previous === edit.value) {
+  if (edit.target !== "checkpoint" && previous === edit.value) {
     if (!candidate || edit.target === "manifest-title") {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
     }
@@ -3111,7 +3122,7 @@ async function editDraftMetadataAndReissueEvidence(
       reissued: unchanged, rebound: unchanged, renderHistoryId: null });
   }
   const documents = records(manifest.documents);
-  if (candidate && edit.target !== "manifest-title" && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
+  if (candidate && scoreEdit && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.");
   }
   const evidenceFamily = candidate ? candidatePackageEvidenceFamily : packageEvidenceFamily;
@@ -3130,7 +3141,13 @@ async function editDraftMetadataAndReissueEvidence(
   const replacements = new Map<string, ByteSequence>();
   const rebound = [];
   let renderHistory: { id: string; path: string } | undefined;
-  if (edit.target !== "manifest-title") {
+  if (edit.target === "checkpoint") {
+    const entry = { id: edit.value, path: edit.path, kind: "project", formatVersion: "2.0.0", ...await project.original.identify() };
+    updated = manifest.history === undefined
+      ? insertValidatedNestedString(updated.copyBytes(), null, "packageVersion", "history", [entry], limit)
+      : appendValidatedRootArrayMember(updated.copyBytes(), "history", entry, limit);
+    manifest.history = [...records(manifest.history ?? []), entry];
+  } else if (edit.target !== "manifest-title") {
     const field = edit.target === "score-title" ? "title" : "subtitle";
     if (candidate) requireCandidateMetadataExtensionReview(scoreBytes!);
     score = rewriteDraftScoreMetadata(scoreBytes!, field, edit.value, limit);
@@ -3204,6 +3221,7 @@ async function editDraftMetadataAndReissueEvidence(
   const trailing = project.memberPaths.filter(path => !reserved.has(path)).map(path =>
     [path, replacements.get(path) ?? project.readMember(path)] as const);
   if (renderHistory) trailing.push([renderHistory.path, project.original]);
+  if (edit.target === "checkpoint") trailing.push([edit.path, project.original]);
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updated, score, trailing, limits);
   const inspection = await inspect(output.copyBytes(), limits);
   return Object.freeze({ original: project.original, output: inspection.original, reissued: Object.freeze(reissued),

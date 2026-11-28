@@ -18,7 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -1213,6 +1213,19 @@ checkPythonCandidate(staleCombined.copyBytes(), "SDK.STALE_ARTIFACT", "Reject st
 console.log("Verified a candidate OSTFP with all six active roles, bound asset and shared evidence subject.");
 const newEvidenceIds = { generation: "generation-v2", reproducibility: "reproducibility-v2" };
 const reissuedTitle = "Reissued package title";
+const checkpointPath = "history/with-evidence.ostfp";
+const checkpoint = await appendCandidateHistorySnapshotAndReissueEvidence(
+  combinedArchive.copyBytes(), migrationLimits, "with-evidence", checkpointPath, newEvidenceIds, 16384);
+assert.equal(checkpoint.reissued.length, 2);
+const verifiedCheckpoint = await inspectNativeOstfpCandidate(checkpoint.output.copyBytes(), migrationLimits);
+assert.deepEqual(verifiedCheckpoint.score.original.copyBytes(), preparedScore.copyBytes());
+assert.deepEqual(verifiedCheckpoint.readMember(asset.path).copyBytes(), capture(assetBytes).copyBytes());
+assert.equal(verifiedCheckpoint.history.entries[0].id, "with-evidence");
+assert.deepEqual((await restoreCandidateHistorySnapshot(checkpoint.output.copyBytes(), migrationLimits,
+  "with-evidence", migrationLimits)).output.copyBytes(), combinedArchive.copyBytes());
+await assert.rejects(appendCandidateHistorySnapshotAndReissueEvidence(
+  combinedArchive.copyBytes(), migrationLimits, "with-evidence", checkpointPath, {}, 16384),
+error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
 const reissuedPackage = await replaceCandidatePackageTitleAndReissueEvidence(
   combinedArchive.copyBytes(), migrationLimits, reissuedTitle, newEvidenceIds, 16384);
 assert.deepEqual(reissuedPackage.original.copyBytes(), combinedArchive.copyBytes());
@@ -1236,13 +1249,19 @@ if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import base64, json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_package_title_and_reissue_evidence
+from ostf_sdk import (OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_package_title_and_reissue_evidence,
+                      append_candidate_history_snapshot_and_reissue_evidence, restore_candidate_history_snapshot)
 source = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = replace_candidate_package_title_and_reissue_evidence(source, limits, sys.argv[2], json.loads(sys.argv[3]), 16384)
 assert result["original"].copy_bytes() == source
 assert len(result["reissued"]) == 2 and not result["rebound"]
 inspect_native_ostfp_candidate(result["output"].copy_bytes(), limits)
+checkpoint = append_candidate_history_snapshot_and_reissue_evidence(
+    source, limits, "with-evidence", "history/with-evidence.ostfp", json.loads(sys.argv[3]), 16384)
+assert len(checkpoint["reissued"]) == 2
+restored = restore_candidate_history_snapshot(checkpoint["output"].copy_bytes(), limits, "with-evidence", limits)
+assert restored.output.copy_bytes() == source
 print(base64.b64encode(result["output"].copy_bytes()).decode("ascii"))
 `, pythonSource, reissuedTitle,
     JSON.stringify(newEvidenceIds)], { input: Buffer.from(combinedArchive.copyBytes()), encoding: "utf8" });
@@ -1256,7 +1275,7 @@ print(base64.b64encode(result["output"].copy_bytes()).decode("ascii"))
     else assert.deepEqual(member, bytes.copyBytes());
   }
 }
-console.log("Reissued candidate evidence after a Manifest title edit while preserving all other members.");
+console.log("Reissued candidate evidence after a Manifest title edit and checkpoint append.");
 
 
 
