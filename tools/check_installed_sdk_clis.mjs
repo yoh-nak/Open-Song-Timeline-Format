@@ -719,6 +719,8 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), expectedBaselineScore.copyBytes());
     await unlink(candidateCoreOutput);
     let subtitleInput = candidatePath;
+    let coreSubtitleInput = candidateCorePath;
+    let coreSubtitleIdentity = await candidate.inspection.score.original.identify();
     for (const subtitle of ["補足 🎼", "Updated subtitle", null]) {
       const expected = await setCandidateScoreSubtitle(await readFile(subtitleInput), candidateLimits, subtitle);
       const operation = subtitle === null ? "remove-candidate-score-subtitle" : "set-candidate-score-subtitle";
@@ -733,6 +735,22 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
       const bytes = await readFile(candidateCliOutput);
       assert.deepEqual(new Uint8Array(bytes), expected.output.copyBytes());
       subtitleInput = await store("candidate-subtitle.ostfp", bytes);
+      const score = (await inspectNativeOstfpCandidate(bytes, candidateLimits)).score.original;
+      const coreOperation = subtitle === null ? "remove-candidate-core-subtitle" : "set-candidate-core-subtitle";
+      const coreCommand = [coreOperation, coreSubtitleInput, ...(subtitle === null ? [] : [subtitle]), candidateCoreOutput];
+      const coreEdit = run("ostf-convert", ...coreCommand);
+      assert.equal(coreEdit.status, 0, coreEdit.error?.message ?? coreEdit.stderr);
+      const scoreIdentity = await score.identify();
+      assert.deepEqual(JSON.parse(coreEdit.stdout), { reportVersion: 1, operation: coreOperation,
+        sourceIdentity: coreSubtitleIdentity, identity: scoreIdentity });
+      const occupiedCore = run("ostf-convert", ...coreCommand);
+      assert.equal(occupiedCore.status, 1);
+      assert.match(occupiedCore.stderr, /CLI\.OUTPUT_EXISTS/u);
+      const coreBytes = await readFile(candidateCoreOutput);
+      assert.deepEqual(new Uint8Array(coreBytes), score.copyBytes());
+      coreSubtitleInput = await store("candidate-subtitle.ostf", coreBytes);
+      coreSubtitleIdentity = scoreIdentity;
+      await unlink(candidateCoreOutput);
       await unlink(candidateCliOutput);
     }
     const editedCandidate = run("ostf-convert", "set-candidate-score-title", candidatePath, candidateTitle, candidateCliOutput);

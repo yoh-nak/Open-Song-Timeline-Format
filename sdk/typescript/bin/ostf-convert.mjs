@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
-  ByteSequence, replaceCandidateCoreTitle, replaceCandidateScoreTitle, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
+  ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
 
@@ -22,6 +22,8 @@ const usage = [
   "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N] [--prepared-session FILE.json]",
   "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT",
+  "       ostf-convert set-candidate-core-subtitle CANDIDATE.ostf SUBTITLE OUTPUT",
+  "       ostf-convert remove-candidate-core-subtitle CANDIDATE.ostf OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp SUBTITLE OUTPUT",
   "       ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT",
@@ -115,7 +117,9 @@ async function main(args) {
   const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
-  const editCandidateCore = operation === "set-candidate-core-title" && args.length === 4;
+  const removeCoreSubtitle = operation === "remove-candidate-core-subtitle" && args.length === 3;
+  const editCandidateCore = removeCoreSubtitle ||
+    (["set-candidate-core-title", "set-candidate-core-subtitle"].includes(operation) && args.length === 4);
   const setSubtitle = operation === "set-candidate-score-subtitle" && args.length === 4;
   const removeSubtitle = operation === "remove-candidate-score-subtitle" && args.length === 3;
   const editCandidate = (operation === "set-candidate-score-title" && args.length === 4) || setSubtitle || removeSubtitle;
@@ -211,8 +215,10 @@ async function main(args) {
         identity: result.outputIdentity, targetScoreVersion: result.inspection.version }));
     } else if (editCandidateCore) {
       const sourceIdentity = await ByteSequence.capture(source, limits.maxArchiveBytes).identify();
-      const output = await replaceCandidateCoreTitle(source, sourceIdentity, args[2], limits.maxArchiveBytes);
-      await writeNew(args[3], output.copyBytes());
+      const output = operation === "set-candidate-core-title"
+        ? await replaceCandidateCoreTitle(source, sourceIdentity, args[2], limits.maxArchiveBytes)
+        : await setCandidateCoreSubtitle(source, sourceIdentity, removeCoreSubtitle ? null : args[2], limits.maxArchiveBytes);
+      await writeNew(args.at(-1), output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity, identity: await output.identify() }));
     } else if (editCandidate) {
       const result = setSubtitle || removeSubtitle

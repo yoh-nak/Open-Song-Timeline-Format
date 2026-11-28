@@ -8,7 +8,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidate_core_title, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
+from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidate_core_title, set_candidate_core_subtitle, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
                restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source,
@@ -32,6 +32,8 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N] [--prepared-session FILE.json]\n"
           "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT\n"
+          "       ostf-convert set-candidate-core-subtitle CANDIDATE.ostf SUBTITLE OUTPUT\n"
+          "       ostf-convert remove-candidate-core-subtitle CANDIDATE.ostf OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
           "       ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp SUBTITLE OUTPUT\n"
           "       ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT\n"
@@ -166,7 +168,10 @@ def main(argv: list[str] | None = None) -> int:
     restore_snapshot = operation == "restore-snapshot" and len(args) == 4
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
-    edit_candidate_core = operation == "set-candidate-core-title" and len(args) == 4
+    remove_core_subtitle = operation == "remove-candidate-core-subtitle" and len(args) == 3
+    edit_candidate_core = remove_core_subtitle or (
+        operation in ("set-candidate-core-title", "set-candidate-core-subtitle") and len(args) == 4
+    )
     set_subtitle = operation == "set-candidate-score-subtitle" and len(args) == 4
     remove_subtitle = operation == "remove-candidate-score-subtitle" and len(args) == 3
     edit_candidate = (operation == "set-candidate-score-title" and len(args) == 4) or set_subtitle or remove_subtitle
@@ -268,8 +273,12 @@ def main(argv: list[str] | None = None) -> int:
                       "identity": migrated.output_identity.as_dict(), "targetScoreVersion": migrated.inspection.version}
         elif edit_candidate_core:
             source_identity = ByteSequence.capture(data, _LIMITS.max_archive_bytes).identify()
-            output = replace_candidate_core_title(data, source_identity, args[2], _LIMITS.max_archive_bytes)
-            _write_new(Path(args[3]), output.copy_bytes())
+            if operation == "set-candidate-core-title":
+                output = replace_candidate_core_title(data, source_identity, args[2], _LIMITS.max_archive_bytes)
+            else:
+                output = set_candidate_core_subtitle(data, source_identity, None if remove_core_subtitle else args[2],
+                                                     _LIMITS.max_archive_bytes)
+            _write_new(Path(args[-1]), output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": source_identity.as_dict(),
                       "identity": output.identify().as_dict()}
         elif edit_candidate:

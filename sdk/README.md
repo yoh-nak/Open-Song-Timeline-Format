@@ -204,6 +204,13 @@ ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した�
 
 候補OSTFPの副題を追加・置換するには `ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp "Subtitle" OUTPUT.ostfp`、削除するには `ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT.ostfp` を使う。両操作とも入力・出力の識別子と再束縛した文書のパスをJSONで返し、既存ファイルは上書きしない。
 
+単体の候補OSTFは、TypeScript版・Python版の両方で次のコマンドを使用できます。JSON応答に入力と出力のSHA-256・バイト長を返し、既存ファイルへの上書きは終了コード1で拒否します。
+
+```sh
+ostf-convert set-candidate-core-subtitle CANDIDATE.ostf "補足" WITH_SUBTITLE.ostf
+ostf-convert remove-candidate-core-subtitle WITH_SUBTITLE.ostf WITHOUT_SUBTITLE.ostf
+```
+
 保存Renderの候補移行を履歴から検証するには `ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID` を使う。履歴から再発行してZIP全体が一致すれば、入力履歴と候補出力の識別子を `status: "verified"` のJSONで返す。一致しない場合は `status: "invalid"`、構造化された診断、終了コード1を返す。
 
 候補OSTFPから変換した5.4の保存Renderは、元の候補ZIPを指定して検証できます。埋込証拠付きの例では、投影時と同様に証拠バイト上限を指定します。
