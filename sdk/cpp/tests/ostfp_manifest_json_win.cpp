@@ -1,0 +1,38 @@
+#include "ostf/ostfp_manifest_json.hpp"
+
+#include <cassert>
+#include <fstream>
+#include <iterator>
+
+namespace {
+void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_MANIFEST") {
+    try {
+        const ostf::ByteSequence::Bytes input(text.begin(), text.end());
+        ostf::decodeOstfpManifestJson(ostf::ByteSequence::capture(input, input.size()));
+    } catch (const ostf::ByteError& error) {
+        assert(error.code() == code);
+        return;
+    }
+    assert(false && "Expected a Manifest decode diagnostic");
+}
+}
+
+int main(int argc, char** argv) {
+    if (argc != 2) return 2;
+    std::ifstream file(argv[1], std::ios::binary);
+    assert(file);
+    const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
+    const auto archive = ostf::inspectOstfpStoredZip(bytes, 2'000'000, 100, 2'000'000);
+    const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
+    const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
+    assert(score.identify().sha256 == manifest.score.sha256);
+    assert(manifest.packageVersion == "2.0.0" && manifest.scoreVersion == "6.0.0");
+    assert(!manifest.assets.empty() && !manifest.history.empty());
+    const std::string valid = R"({"packageFormat":"OSTFP","packageVersion":"2.0.0","score":{"path":"score.ostf","sha256":"x","format":"OSTF","version":"6.0.0"},"documents":[],"assets":[]})";
+    expectRejected(valid + " {}");
+    expectRejected("/* comment */" + valid);
+    expectRejected(valid.substr(0, valid.size() - 1) + R"(,"\u0061ssets":[]})");
+    expectRejected(valid.substr(0, valid.size() - 1) + R"(,"extra":{"id":1,"id":2}})");
+    expectRejected(valid.substr(0, valid.size() - 1) + ",\"other\":\"" + char(0xff) + "\"}");
+    expectRejected(std::string(70, '[') + "0" + std::string(70, ']'), "SDK.RESOURCE_LIMIT");
+}

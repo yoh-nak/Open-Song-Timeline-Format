@@ -54,6 +54,10 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 `verifyOstfpManifestMembers` passes an exact, bounded Manifest snapshot to the host JSON decoder. The decoder must reject malformed or ambiguous JSON and provide the local member declarations. The SDK then checks the 5.4 or candidate version pairing, exact path coverage, lengths and SHA-256 before returning the Score bytes. Link `ostfp_manifest_members.cpp` and the identity backend. Full JSON/schema validation, external media, Score semantics and references remain separate.
 
+### Optional Manifest JSON decoder
+
+Pass `ostf::decodeOstfpManifestJson` as the decoder to `verifyOstfpManifestMembers`. Build `src/ostfp_manifest_json.cpp` with the existing Studio toolchain’s jsoncons 1.5.0 include root. jsoncons is separately obtained under the Boost Software License 1.0. The adapter rejects duplicate keys, comments, trailing data, invalid UTF-8 and nesting beyond 64 levels. It decodes the local member claims needed for byte verification. Full schema and musical reference validation remain open.
+
 ## Windows native module smoke test
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.
