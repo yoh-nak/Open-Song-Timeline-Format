@@ -90,6 +90,10 @@ if (validatedSchemas) {
   const { wireVersions } = JSON.parse(await readFile(schemaCatalog, "utf8"));
   assert.ok(wireVersions, "Missing draft wire versions in the audited catalog");
   testedDraftWireVersions = wireVersions;
+  const candidateSchemas = join(work, "candidate-schemas");
+  console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), candidateSchemas, "--candidate-rebind"]));
+  console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
+    resolve(ajv), python, installed, pythonTarget]));
 }
 
 async function identify(path) {
@@ -102,6 +106,7 @@ const verification = {
   installedToolsEditingTests: "passed",
   installedGenerationHistoryExample: historyExample,
   installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
+  installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
 };

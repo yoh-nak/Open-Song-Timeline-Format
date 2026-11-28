@@ -5,15 +5,18 @@ import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const [directory, ajvPath, python] = process.argv.slice(2);
-if (!directory || !ajvPath || process.argv.length > 5) {
-  throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON]");
+const [directory, ajvPath, python, npmDirectory, pythonSite] = process.argv.slice(2);
+if (!directory || !ajvPath || process.argv.length > 7 || Boolean(npmDirectory) !== Boolean(pythonSite)) {
+  throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY PYTHON_SITE]]");
 }
+const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dist", name)).href
+  : new URL(`../sdk/typescript/dist/${name}`, import.meta.url).href;
+const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
-  await import("../sdk/typescript/dist/index.js");
-const { writeStoredOstfp, readZip } = await import("../sdk/typescript/dist/zip.js");
+  await import(npmEntry("index.js"));
+const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
 const readRepositoryJson = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
 const registry = await readRepositoryJson("registry/native-migration-draft-1.json");
@@ -183,7 +186,7 @@ project = inspect_native_ostfp_candidate(original, limits)
 assert project.original.copy_bytes() == original
 assert project.score.version == "6.0.0"
 assert project.read_member(sys.argv[2]).identify().sha256 == sys.argv[3]
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), asset.path, asset.sha256],
+`, pythonSource, asset.path, asset.sha256],
   { input: Buffer.from(validPackage.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
@@ -213,7 +216,6 @@ console.log("Checked candidate OSTFP member digests and rejected stale Score and
 console.log("Checked candidate Expression asset resolution and rejected changed bytes and unknown resource IDs.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
-const pythonSource = fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
   const baseline = await readFile(new URL(`../reference/ostf-5.4.0/examples/${fixture}.ostfp`, import.meta.url));
   const draft = await migrateOstfpToNativeDraft(baseline, migrationLimits);
