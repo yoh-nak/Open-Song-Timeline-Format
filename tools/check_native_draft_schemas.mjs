@@ -4,7 +4,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit,
+import { adoptDraftGenerationCandidate, attachDraftPackageEvidence, authorDraftEvidence, authorDraftGenerationCandidate,
+  authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit, initializeDraftAdoption, readDraftAdoption,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
@@ -559,11 +560,50 @@ for (const project of [sharedMigrated.inspection, sharedProjected.inspection]) {
   }
 }
 compare(sharedRestored.output.copyBytes(), sharedLegacyArchive.copyBytes(), "Migration source archive changed");
+const sharedBase = { project: sharedMigrated.output.copyBytes(), context: wrap(await authorDraftEvidence(
+  sharedMigrated.output.copyBytes(), limits, { kind: "generation-context", id: "shared-expression-base" })).copyBytes() };
+const sharedCandidateScore = decodeMember(sharedMigrated.inspection, sharedMigrated.inspection.scorePath);
+const sharedTrack = sharedCandidateScore.tracks[0];
+const sharedClip = sharedTrack.clips[0];
+const sharedNote = sharedClip.notes[0];
+const sharedRequest = wrap(await authorDraftGenerationRequest(sharedBase.project, limits, sharedBase.context, 4096, {
+  id: "shared-expression-request", trackId: sharedTrack.id, startTick: sharedClip.start + sharedNote.start,
+  durationTicks: sharedNote.duration, instruction: "Change the first pitch.",
+}));
+sharedNote.pitch += 1;
+const sharedCandidate = await authorDraftGenerationCandidate(sharedBase, limits, sharedRequest.copyBytes(),
+  wrap(sharedCandidateScore).copyBytes(), { contextId: "shared-expression-candidate", outcomeId: "shared-expression-outcome",
+    maxDocumentBytes: 4096, archiveExpressionReports: [legacyExpressionEntry.path] });
+const sharedOutput = { project: sharedCandidate.candidate.copyBytes(), context: sharedCandidate.context.copyBytes() };
+const { SqliteEfficientCheckpointStorage } = await import("../sdk/typescript/storage/sqlite.mjs");
+const sharedStorage = new SqliteEfficientCheckpointStorage(":memory:", 2000000);
+try {
+  await initializeDraftAdoption(sharedStorage, "shared-expression", sharedBase.project, limits, 2000000);
+  const receipt = await adoptDraftGenerationCandidate(sharedStorage, "shared-expression", 2000000, "adopt",
+    sharedBase, sharedOutput, limits, sharedRequest.copyBytes(), sharedCandidate.outcome.copyBytes(), 4096);
+  compare(receipt.state, "adopted", "Shared Expression candidate was not adopted");
+  const stored = await readDraftAdoption(sharedStorage, "shared-expression", 2000000);
+  const adopted = await inspectNativeOstfpDraft(stored.project.copyBytes(), limits);
+  const adoptedExpression = decodeMember(adopted, legacyExpressionEntry.path);
+  compare(adoptedExpression.reports, undefined, "Historical reports remain active");
+  compare(adoptedExpression.score.sha256, (await adopted.score.original.identify()).sha256, "Expression Score pin is stale");
+  for (const { documentPath, resourceKind, resourceId } of sharedBindings) {
+    compare(adopted.resolveResource(documentPath, resourceKind, resourceId).copyBytes(), assetBytes.copyBytes(),
+      "Candidate adoption changed shared material");
+  }
+  const historical = await restoreDraftMigrationSource(stored.project.copyBytes(), limits, limits);
+  compare(historical.output.copyBytes(), sharedLegacyArchive.copyBytes(), "Candidate adoption changed the historical source");
+} finally {
+  sharedStorage.close();
+}
 if (python) {
   const result = spawnSync(python, ["-c", `
 import json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import (OstfpLimits, migrate_ostfp_to_native_draft, project_draft_ostfp_to_baseline,
+from ostf_sdk import (DraftGenerationArtifacts, OstfpLimits, SqliteEfficientCheckpointStorage,
+                      adopt_draft_generation_candidate, author_draft_evidence, author_draft_generation_candidate,
+                      author_draft_generation_request, initialize_draft_adoption, inspect_native_ostfp_draft,
+                      migrate_ostfp_to_native_draft, project_draft_ostfp_to_baseline, read_draft_adoption,
                       restore_draft_migration_source)
 bindings, asset_hex = json.loads(sys.argv[2]), sys.argv[3]
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
@@ -579,12 +619,43 @@ for project in (migrated.inspection, projected.inspection):
         data = project.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
         assert data.copy_bytes().hex() == asset_hex
 assert restore_draft_migration_source(migrated.output.copy_bytes(), limits, limits).output.copy_bytes() == source
+project_bytes = migrated.output.copy_bytes()
+encode = lambda value: json.dumps(value, separators=(",", ":")).encode()
+context = encode(author_draft_evidence(project_bytes, limits, kind="generation-context", identifier="shared-expression-base"))
+base = DraftGenerationArtifacts(project_bytes, context)
+score = json.loads(migrated.inspection.score.original.copy_bytes())
+track = score["tracks"][0]
+clip = track["clips"][0]
+note = clip["notes"][0]
+request = encode(author_draft_generation_request(base.project, limits, base.context, 4096,
+    identifier="shared-expression-request", track_id=track["id"], start_tick=clip["start"] + note["start"],
+    duration_ticks=note["duration"], instruction="Change the first pitch."))
+note["pitch"] += 1
+candidate = author_draft_generation_candidate(base, limits, request, encode(score), context_id="shared-expression-candidate",
+    outcome_id="shared-expression-outcome", max_document_bytes=4096, archive_expression_reports=(bindings[1]["documentPath"],))
+output = DraftGenerationArtifacts(candidate.candidate.copy_bytes(), candidate.context.copy_bytes())
+storage = SqliteEfficientCheckpointStorage(":memory:", 2000000)
+try:
+    initialize_draft_adoption(storage, "shared-expression", base.project, limits, 2000000)
+    receipt = adopt_draft_generation_candidate(storage, "shared-expression", 2000000, "adopt",
+        base, output, limits, request, candidate.outcome.copy_bytes(), 4096)
+    assert receipt["state"] == "adopted"
+    stored = read_draft_adoption(storage, "shared-expression", 2000000)
+    adopted = inspect_native_ostfp_draft(stored.project.copy_bytes(), limits)
+    expression = json.loads(adopted.read_member(bindings[1]["documentPath"]).copy_bytes())
+    assert "reports" not in expression and expression["score"]["sha256"] == adopted.score.original.identify().sha256
+    for binding in bindings:
+        data = adopted.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
+        assert data.copy_bytes().hex() == asset_hex
+    assert restore_draft_migration_source(stored.project.copy_bytes(), limits, limits).output.copy_bytes() == source
+finally:
+    storage.close()
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), JSON.stringify(sharedBindings),
     Buffer.from(assetBytes.copyBytes()).toString("hex")], { input: sharedLegacyArchive.copyBytes(), encoding: "utf8" });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Python shared Core–Expression migration failed: ${result.stderr}`);
 }
-console.log(`PASS shared Core–Expression material in migration, projection and restoration (${python ? "TypeScript and Python" : "TypeScript"})`);
+console.log(`PASS shared Core–Expression material in migration, projection, candidate adoption and restoration (${python ? "TypeScript and Python" : "TypeScript"})`);
 
 async function packBoundExpression(declarations, bindingIds = declarations.map(entry => entry.id)) {
   const root = { ...expression, resources: [...expression.resources, ...declarations] };

@@ -41,8 +41,8 @@
         "sdk/python/tests/test_tool_negotiation.py",
         "tools/check_native_draft_schemas.mjs"
       ],
-      "verifiedWitness": "Core and Production retain one shared asset after Scale edit, draft migration and exact restore; Core and active Expression retain one shared asset while migration and projection rewrite the Expression Score pin",
-      "nextWitness": "Verify retained shared-resource ownership across candidate adoption that archives old Expression reports or replaces active DSP renders",
+      "verifiedWitness": "Core and Production retain one shared asset after Scale edit, draft migration and exact restore; Core and active Expression retain one shared asset while migration, projection and candidate adoption rewrite the Expression Score pin and retain archived reports in the source ZIP",
+      "nextWitness": "Verify retained shared-resource ownership across candidate adoption that replaces active DSP renders",
       "normativeSections": [
         "docs/PACKAGE_AND_MIGRATION.md §1 File forms and exact family combinations",
         "docs/PACKAGE_AND_MIGRATION.md §2 Native companion descriptors",
