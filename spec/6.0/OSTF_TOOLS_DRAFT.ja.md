@@ -36,7 +36,9 @@ TypeScriptのインメモリ参照ホストは1プロジェクトインスタン
 
 単体Coreの書き出し参照実装は、指定したTrack・Clipに直接格納された選択Noteだけを対象とする。既存の `velocity` の値を置き換えるか、未指定だったNoteに `velocity` を追加する。元値は書き出し前に照合し、他のNote、保持するdeviation、その他の未変更バイトを維持する。例えば未指定のNoteへの値50の確定は標準 `velocity` に現れ、ツールなしでも読み戻せる。TakeGroupの選択、パッケージ内の文書pinの再束縛、プロジェクトの永続化はホストとの別の接続を要する。
 
-TypeScriptとPythonは同じCore入出力の例を使う。OSTFP 1.4の最初の対応構成はCompanion文書のないプロジェクトで、保存時に元ZIPの長さとSHA-256を確認し、変更したScoreのSHA-256をManifestに反映する。素材とその束縛を保持し、結果を読み直してから返す。Companion文書のある入力は拒否する。今後の拡張ではScoreを参照するアクティブ文書、さらに変更された文書を参照する依存を順に照合する。再発行できる参照と、元状態を指し続ける履歴を区別する。
+TypeScriptとPythonは同じCore入出力の例を使う。OSTFP 1.4では、元ZIPの長さとSHA-256を確認し、変更したScoreのSHA-256をManifestに反映する。素材とその束縛を保持し、結果を読み直してから返す。
+
+Companionを含む場合の最初の対応範囲は、デバイス・センドを持たないTrackとMasterのルーティングだけを宣言したProduction 0.7.0である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。Renderや音声編集、機器状態、Expression、Portable DSP、補足文書を伴う場合は保存を拒否する。これらの参照や成果物の有効性は、ベロシティ変更後に別途評価する。履歴を指す識別子の扱いも別工程とする。
 
 ## 保存と採用
 

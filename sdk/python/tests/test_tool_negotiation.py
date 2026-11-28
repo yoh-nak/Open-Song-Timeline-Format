@@ -51,7 +51,7 @@ class ToolNegotiationTest(unittest.TestCase):
         args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
                 "selected_note_ids": fixture["selection"],
                 "changes": [DraftVelocityChange(row["noteId"], row["before"], row["after"]) for row in fixture["changes"]]}
-        limits = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=32)
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=32)
         score = ByteSequence.capture(fixture["source"].encode(), 100000)
         asset = ByteSequence.capture(b"attachment bytes", 100000)
         manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "velocity", "title": "Velocity",
@@ -68,12 +68,32 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(reopened.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         pinned = json.loads(reopened.read_member("manifest.json").copy_bytes())
         self.assertEqual(pinned["score"]["sha256"], reopened.score.original.identify().sha256)
+        channel = {"audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False, "solo": False, "soloSafe": False, "deviceIds": []}
+        production_text = json.dumps({"profile": "OSTF-Production-Session", "profileVersion": "0.7.0",
+            "score": {"formatVersion": "5.4.0", "sha256": manifest["score"]["sha256"]},
+            "channels": [{**channel, "id": "channel", "kind": "track", "trackId": args["track_id"], "outputChannelId": "master"},
+                         {**channel, "id": "master", "kind": "master"}]}, indent=2)
+        production = ByteSequence.capture(production_text.encode(), 100000)
+        routed_manifest = {**manifest, "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
+            "family": "OSTF-Production-Session", "version": "0.7.0", "sha256": production.identify().sha256}]}
+        routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
+            [("production.json", production), ("asset.bin", asset)], limits)
+        saved = write_ostfp_note_velocities(routed.copy_bytes(), routed.identify(), limits, **args)
+        reopened_routing = inspect_ostfp(saved.copy_bytes(), limits)
+        updated_production = reopened_routing.read_member("production.json")
+        self.assertEqual(updated_production.copy_bytes().decode(),
+                         production_text.replace(manifest["score"]["sha256"], pinned["score"]["sha256"]))
+        updated_manifest = json.loads(reopened_routing.read_member("manifest.json").copy_bytes())
+        self.assertEqual(updated_manifest["documents"][0]["sha256"], updated_production.identify().sha256)
+        self.assertEqual(reopened_routing.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_velocities(edited.copy_bytes(), identity, limits, **args)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
-        fixture_path = root.parent / "reference/ostf-5.4.0/examples/03-musical-expression.ostfp"
-        if fixture_path.is_file():
-            companion = fixture_path.read_bytes()
-            with self.assertRaises(SdkError) as error:
-                write_ostfp_note_velocities(companion, ByteSequence.capture(companion, 100000).identify(), limits, **args)
-            self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        for name in ("03-musical-expression", "04-portable-dsp", "05-dsp-fallback"):
+            fixture_path = root.parent / f"reference/ostf-5.4.0/examples/{name}.ostfp"
+            if fixture_path.is_file():
+                companion = fixture_path.read_bytes()
+                with self.assertRaises(SdkError) as error:
+                    write_ostfp_note_velocities(companion, ByteSequence.capture(companion, limits.max_archive_bytes).identify(), limits, **args)
+                self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")

@@ -253,7 +253,7 @@ The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The ho
 
 `writeDraftCoreNoteVelocities(source, maxByteLength, {trackId, clipId}, selectedNoteIds, changes)` / `write_draft_core_note_velocities(source, max_byte_length, *, track_id, clip_id, selected_note_ids, changes)` prepares standalone Core 5.4.0 or draft-1 output for direct Clip notes. Python accepts `DraftVelocityChange(note_id, before, after)`. Both SDKs check the original values, return the original and edited byte sequences and reopen the result. The host supplies the intended base and saves the output. TakeGroup resolution and package pin updates are separate operations.
 
-`writeOstfpNoteVelocities` / `write_ostfp_note_velocities` takes an OSTFP 1.4 archive, its expected full identity, ZIP limits and the same direct Clip selection and changes. The initial package path accepts a Score with local assets and excludes companion documents. It refreshes the Score hash and reopens the resulting ZIP before returning its bytes.
+`writeOstfpNoteVelocities` / `write_ostfp_note_velocities` takes an OSTFP 1.4 archive, its expected full identity, ZIP limits and the same direct Clip selection and changes. The package path accepts a Score with local assets and optional routing-only Production 0.7.0 with device-free Track and Master channels and no sends. It refreshes the Score hash, the Production dependency and its Manifest digest when present, and reopens the resulting ZIP before returning its bytes. Other companion configurations require separate review.
 
 ### Generation Exchange 1.1 project artifacts
 

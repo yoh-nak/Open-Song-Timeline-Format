@@ -348,6 +348,7 @@
     "draftToolStandaloneCoreVelocitySave": "TypeScript changes selected direct Clip velocities and preserves unrelated JSON bytes. The 5.4.0 standalone file was saved and reopened; draft-1 output and stale original values were checked.",
     "coreVelocitySaveParity": "TypeScript and Python produced identical expected bytes for standalone Core 5.4.0 and draft-1 velocity edits, reopened the saved 5.4.0 file and rejected a stale retry.",
     "ostfpScoreOnlyVelocitySave": "Both SDKs write scoped velocity changes to companion-free OSTFP 1.4, refresh the Score pin, preserve local asset bytes, and reject stale ZIP identity or companion documents.",
-    "nextAction": "Assess which Production, Expression and DSP dependencies can safely be rebound after a velocity change. Continue D6-103 historical evidence mapping."
+    "ostfpRoutingOnlyVelocitySave": "Both SDKs rebind a routing-only Production 0.7.0 companion after a scoped velocity edit. Fixed examples 03–05 remain blocked for this edit.",
+    "nextAction": "Classify device, retained Render, Expression and DSP dependencies after velocity edits. Continue D6-103 historical evidence mapping."
   }
 }

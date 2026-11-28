@@ -4701,7 +4701,7 @@ export function removeOstfpScoreSubtitle(
 const removeScoreSubtitle: typeof replaceCoreTitle =
   (score, identity, _value, maxBytes) => removeCoreSubtitle(score, identity, maxBytes);
 
-/** Write direct Score Note velocity changes in an OSTFP 1.4 without companion documents. */
+/** Write direct Score Note velocity changes with optional routing-only Production. */
 export async function writeOstfpNoteVelocities(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   target: Pick<DraftToolTake, "trackId" | "clipId">, selectedNoteIds: readonly string[],
@@ -4716,7 +4716,7 @@ export async function writeOstfpNoteVelocities(
 
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle, requireScoreOnly = false,
+  replaceScore = replaceCoreTitle, velocityEdit = false,
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original OSTFP identity.");
@@ -4733,9 +4733,7 @@ async function replaceOstfpScoreString(
   }
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
-  if (requireScoreOnly && records(manifest.documents).length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edits with companion documents require separate review.");
-  }
+  if (velocityEdit) requireVelocityEditCompanions(inspection, records(manifest.documents));
   const assets = records(manifest.assets);
 
   const outsideMinimal = !allowAssets && (inspection.memberPaths.length !== 3 ||
@@ -4758,6 +4756,21 @@ async function replaceOstfpScoreString(
 function manifestNeedsScoreReview(manifest: RecordValue): boolean {
   return records(manifest.externalAssets === undefined ? [] : manifest.externalAssets).length !== 0 ||
     manifest.metadata !== undefined || manifest.extensions !== undefined;
+}
+
+function requireVelocityEditCompanions(inspection: OstfpInspection, documents: RecordValue[]): void {
+  for (const { path, role } of documents) {
+    if (role === "productionSession") {
+      const production = record(parseJson(inspection.readMember(requiredString(path)).copyBytes()));
+      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels"].includes(key)) &&
+          records(production.channels).every(channel =>
+            (channel.kind === "track" || channel.kind === "master") &&
+            Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
+            Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
+              "mute", "solo", "soloSafe", "deviceIds", "outputChannelId"].includes(key)))) continue;
+    }
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edit requires separate review for this companion.");
+  }
 }
 
 async function prepareOstfpScoreMembers(inspection: OstfpInspection, score: ByteSequence, limits: OstfpLimits) {

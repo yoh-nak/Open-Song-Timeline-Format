@@ -99,7 +99,7 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
 test("OSTFP velocity save updates the Score pin and retains unrelated asset bytes", async () => {
   const { source, expected, selection, target, changes } =
     JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
-  const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 32 };
+  const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 32 };
   const wrap = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
   const score = wrap(source);
   const asset = wrap("attachment bytes");
@@ -116,12 +116,32 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   assert.deepEqual(reopened.readMember("asset.bin").copyBytes(), asset.copyBytes());
   const pinned = JSON.parse(Buffer.from(reopened.readMember("manifest.json").copyBytes()));
   assert.equal(pinned.score.sha256, (await reopened.score.original.identify()).sha256);
+  const channel = { audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false, deviceIds: [] };
+  const productionText = JSON.stringify({ profile: "OSTF-Production-Session", profileVersion: "0.7.0",
+    score: { formatVersion: "5.4.0", sha256: manifest.score.sha256 },
+    channels: [{ ...channel, id: "channel", kind: "track", trackId: target.trackId, outputChannelId: "master" },
+      { ...channel, id: "master", kind: "master" }] }, null, 2);
+  const production = wrap(productionText);
+  const withRouting = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify({
+    ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
+      family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
+  })), score, [["production.json", production], ["asset.bin", asset]], limits);
+  const savedRouting = await writeOstfpNoteVelocities(withRouting.copyBytes(), await withRouting.identify(), limits,
+    target, selection, changes);
+  const routing = await inspectOstfp(savedRouting.copyBytes(), limits);
+  const updatedProduction = routing.readMember("production.json");
+  assert.equal(Buffer.from(updatedProduction.copyBytes()).toString(), productionText.replace(manifest.score.sha256, pinned.score.sha256));
+  assert.equal(JSON.parse(Buffer.from(routing.readMember("manifest.json").copyBytes())).documents[0].sha256,
+    (await updatedProduction.identify()).sha256);
+  assert.deepEqual(routing.readMember("asset.bin").copyBytes(), asset.copyBytes());
   await assert.rejects(writeOstfpNoteVelocities(edited.copyBytes(), identity, limits, target, selection, changes),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
-  const fixture = new URL("../../../reference/ostf-5.4.0/examples/03-musical-expression.ostfp", import.meta.url);
-  if (existsSync(fixture)) {
-    const companion = readFileSync(fixture);
-    await assert.rejects(writeOstfpNoteVelocities(companion, await wrap(companion).identify(), limits, target, selection, changes),
-      error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+  for (const name of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
+    const fixture = new URL(`../../../reference/ostf-5.4.0/examples/${name}.ostfp`, import.meta.url);
+    if (existsSync(fixture)) {
+      const companion = readFileSync(fixture);
+      await assert.rejects(writeOstfpNoteVelocities(companion, await wrap(companion).identify(), limits, target, selection, changes),
+        error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+    }
   }
 });

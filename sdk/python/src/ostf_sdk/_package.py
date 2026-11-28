@@ -5182,13 +5182,13 @@ def write_ostfp_note_velocities(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, *,
     track_id: str, clip_id: str, selected_note_ids: list[str], changes: list[DraftVelocityChange],
 ) -> ByteSequence:
-    """Write direct Score Note velocity changes in an OSTFP 1.4 without companion documents."""
+    """Write direct Score Note velocity changes with optional routing-only Production."""
     def replace_score(score, _identity, _value, max_bytes):
         return write_draft_core_note_velocities(score, max_bytes, track_id=track_id, clip_id=clip_id,
                                                selected_note_ids=selected_note_ids, changes=changes).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, require_score_only=True)
+                                         replace_score=replace_score, velocity_edit=True)
     inspect_ostfp(output.copy_bytes(), limits)
     return output
 
@@ -5196,7 +5196,7 @@ def write_ostfp_note_velocities(
 def _replace_ostfp_score_string(
     source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
     replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
-    require_score_only: bool = False,
+    velocity_edit: bool = False,
 ) -> ByteSequence:
     if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
@@ -5206,8 +5206,8 @@ def _replace_ostfp_score_string(
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
-    if require_score_only and _records(manifest.get("documents")):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edits with companion documents require separate review.")
+    if velocity_edit:
+        _require_velocity_edit_companions(inspection, _records(manifest.get("documents")))
     assets = _records(manifest.get("assets"))
     outside_minimal = not allow_assets and (
         len(inspection.member_paths) != 3 or bool(assets) or bool(_records(manifest.get("bindings"))))
@@ -5226,6 +5226,19 @@ def _replace_ostfp_score_string(
 
 def _manifest_needs_score_review(manifest: dict[str, object]) -> bool:
     return bool(_records(manifest.get("externalAssets", []))) or "metadata" in manifest or "extensions" in manifest
+
+
+def _require_velocity_edit_companions(inspection, documents):
+    for descriptor in documents:
+        if descriptor.get("role") == "productionSession":
+            production = _record(parse_json(inspection.read_member(descriptor["path"]).copy_bytes()))
+            if production.keys() <= {"profile", "profileVersion", "score", "channels"} and all(
+                    channel.get("kind") in ("track", "master") and channel.get("deviceIds") == [] and
+                    channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
+                                       "mute", "solo", "soloSafe", "deviceIds", "outputChannelId"}
+                    for channel in _records(production.get("channels"))):
+                continue
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edit requires separate review for this companion.")
 
 
 def _prepare_ostfp_score_members(

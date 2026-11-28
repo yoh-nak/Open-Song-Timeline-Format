@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFPベロシティ編集でルーティング専用Productionを再束縛
+
+固定5.4.0のProduction 0.7.0のScore参照を確認した。両SDKのOSTFP 1.4編集経路で、TrackとMasterのみ、デバイス・センドや他のCompanionを持たないProductionに対応した。変更後のScore SHA-256をProductionに反映し、変更したProductionのSHA-256をManifestに更新する。素材は同一バイトを保持する。
+
+同じ構成の合成例でProductionのScore pin以外のバイトと素材を保持することを両SDKで確認した。固定例03・04・05ではExpression、Portable DSP、保持Renderer代替を伴う構成を拒否した。例04・05は試験の展開上限を固定例に合わせて再実行した。TypeScript 5.9.3のビルドと全50件、Python 3.13.9の全39件が通過した。次はProductionの実行時デバイスと既存レンダー、ExpressionとDSPについて、更新の可否と必要な証拠を明確にする。
+
 ## 2026-11-28 — トップREADMEを英語・日本語で提供
 
 既定表示のREADMEを英語化し、日本語版 `README.ja.md` と相互にリンクした。既存の支援先とGitHub Issuesへ進めるリポジトリ内のSVGボタンを両ページの冒頭に配置した。
