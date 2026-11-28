@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 外部CMakeホストからのC++ SDKリンク
+
+SDKを `add_subdirectory` で取り込み、ホストが `ostf::package` だけをリンクする独立した試験プロジェクトを追加した。Windows C++17で5.4配布例と6.0候補の曲名を確認し、Studio旧版デモを既存リーダー経路に分類できた。Studio本体のUIへの組み込みは残る。
+
 ## 2026-11-29 — C++ SDKのCMakeビルド入口
 
 `ostf::zip` と任意のWindows用 `ostf::package` をCMakeターゲットとして追加した。既存のCMake、Ninja、LLVM-MinGW、zlibおよびjsonconsで最小ホストを構成・ビルドし、5.4、6.0候補、Studio旧版デモの振り分けを確認した。次はStudioのCMakeから組み込み、実アプリで読込を検証する。

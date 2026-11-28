@@ -110,3 +110,5 @@ Add `sdk/cpp` with `add_subdirectory` and link `ostf::zip` for ZIP inspection an
 cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR=PATH_TO_JSONCONS_INCLUDE
 cmake --build artifacts/cpp-host --config Release
 ```
+
+The [consumer smoke project](tests/cmake_consumer/CMakeLists.txt) verifies the external-host link boundary. Configure it with `-S sdk/cpp/tests/cmake_consumer` and the same dependency paths. Run `ostf_cpp_consumer` with the OSTFP path, expected package version, expected Score version, and expected song title. Use `host-reader` in place of the title when a legacy archive must be routed to a host reader.
