@@ -69,6 +69,16 @@ int wmain(int argc, wchar_t** argv) {
             ++discovered;
             if (fixture && description.find("edit-note-velocity") == std::string::npos) ++probeErrors;
             std::cout << "OSTF Tools descriptor: " << description << '\n';
+            if (fixture) {
+                std::string proposal;
+                const auto edit = draft::readVelocityProposal(*component,
+                    R"([{"noteId":"n1","before":60},{"noteId":"n2","before":null}])", proposal);
+                if (edit == kResultOk) std::cout << "OSTF Tools proposal: " << proposal << '\n';
+                else ++probeErrors;
+                if (draft::readVelocityProposal(*component, R"([{"noteId":"other","before":60}])", proposal) != kResultFalse) {
+                    ++probeErrors;
+                }
+            }
         } else if (stage == draft::DiscoveryStage::queryInterface && result == kNoInterface && description.empty()) {
             ++ordinary;
         } else {

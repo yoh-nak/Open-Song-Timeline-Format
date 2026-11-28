@@ -14,7 +14,7 @@ constexpr char description[] =
 
 bool sameId(FIDString a, FIDString b) { return a && std::memcmp(a, b, sizeof(TUID)) == 0; }
 
-class Component final : public Vst::IComponent, public draft::IToolDiscovery {
+class Component final : public Vst::IComponent, public draft::IToolDiscovery, public draft::IVelocityProposal {
 public:
     explicit Component(bool tool) : tool_(tool) {}
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
@@ -23,6 +23,7 @@ public:
         if (sameId(iid, INLINE_UID_OF(Vst::IComponent)) || sameId(iid, INLINE_UID_OF(FUnknown)) ||
             sameId(iid, INLINE_UID_OF(IPluginBase))) *out = static_cast<Vst::IComponent*>(this);
         else if (tool_ && sameId(iid, draft::discovery_iid)) *out = static_cast<draft::IToolDiscovery*>(this);
+        else if (tool_ && sameId(iid, draft::velocity_proposal_iid)) *out = static_cast<draft::IVelocityProposal*>(this);
         if (!*out) return kNoInterface;
         addRef();
         return kResultOk;
@@ -47,6 +48,17 @@ public:
 
     tresult PLUGIN_API getToolDescription(char* buffer, uint32 capacity, uint32* size) override {
         return draft::writeToolDescription(description, buffer, capacity, size);
+    }
+
+    tresult PLUGIN_API getVelocityProposal(const char* selection, uint32 selectionSize, char* buffer,
+                                         uint32 capacity, uint32* size) override {
+        if (!selection || selectionSize > 65536) return kInvalidArgument;
+        if (std::string_view(selection, selectionSize) != R"([{"noteId":"n1","before":60},{"noteId":"n2","before":null}])") {
+            return kResultFalse;
+        }
+        return draft::writeToolDescription(
+            R"([{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}])",
+            buffer, capacity, size);
     }
 
 private:

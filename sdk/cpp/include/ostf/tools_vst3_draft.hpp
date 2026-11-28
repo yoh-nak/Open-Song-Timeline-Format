@@ -12,6 +12,8 @@ namespace ostf::tools::vst3_draft {
 
 inline constexpr Steinberg::TUID discovery_iid =
     INLINE_UID(0x20FDA269, 0x4A5644E5, 0x97495EF6, 0x91965433);
+inline constexpr Steinberg::TUID velocity_proposal_iid =
+    INLINE_UID(0x78219BE3, 0xBD454255, 0x8BA1A3C4, 0x39356FC8);
 inline constexpr Steinberg::uint32 max_description_bytes = 65536;
 
 class IToolDiscovery : public Steinberg::FUnknown {
@@ -21,6 +23,39 @@ public:
     virtual Steinberg::tresult PLUGIN_API getToolDescription(
         char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* written_or_required) = 0;
 };
+
+class IVelocityProposal : public Steinberg::FUnknown {
+public:
+    // Control-thread, pure request. Repeat identical input for sizing and copying.
+    virtual Steinberg::tresult PLUGIN_API getVelocityProposal(
+        const char* selection, Steinberg::uint32 selectionSize, char* buffer,
+        Steinberg::uint32 capacity, Steinberg::uint32* size) = 0;
+};
+
+/** Request proposal bytes for a host-owned selection. Validate before staging. */
+inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, std::string_view selection,
+                                               std::string& proposal) {
+    using namespace Steinberg;
+    if (selection.empty() || selection.size() > 65536) return kInvalidArgument;
+    void* raw = nullptr;
+    const auto queried = component.queryInterface(velocity_proposal_iid, &raw);
+    if (queried != kResultOk) return queried;
+    if (!raw) return kInternalError;
+    const auto release = [](IVelocityProposal* value) { value->release(); };
+    const std::unique_ptr<IVelocityProposal, decltype(release)> tool(static_cast<IVelocityProposal*>(raw), release);
+    const auto inputSize = static_cast<uint32>(selection.size());
+    uint32 size = 0;
+    const auto sized = tool->getVelocityProposal(selection.data(), inputSize, nullptr, 0, &size);
+    if (sized != kResultOk) return sized;
+    if (size == 0 || size > 65536) return kInvalidArgument;
+    std::string bytes(size, '\0');
+    uint32 written = 0;
+    const auto copied = tool->getVelocityProposal(selection.data(), inputSize, bytes.data(), size, &written);
+    if (copied != kResultOk) return copied;
+    if (written != size) return kInternalError;
+    proposal = std::move(bytes);
+    return kResultOk;
+}
 
 /** Serve a stable UTF-8 declaration prepared by the plug-in. */
 inline Steinberg::tresult writeToolDescription(std::string_view declaration, char* buffer,

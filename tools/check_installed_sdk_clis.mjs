@@ -22,6 +22,7 @@ const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
 const host = { revisions: [1], operations: [operation] };
 let descriptor = JSON.stringify(host);
+let nativeProposal;
 const { OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module } = process.env;
 if (probe || module) {
   assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
@@ -31,6 +32,10 @@ if (probe || module) {
   const lines = result.stdout.split(/\r?\n/u).filter(line => line.startsWith(prefix));
   assert.equal(lines.length, 1);
   descriptor = lines[0].slice(prefix.length);
+  const proposalPrefix = "OSTF Tools proposal: ";
+  const proposals = result.stdout.split(/\r?\n/u).filter(line => line.startsWith(proposalPrefix));
+  assert.equal(proposals.length, 1);
+  nativeProposal = proposals[0].slice(proposalPrefix.length);
 }
 const capability = parseDraftToolDescription(Buffer.from(descriptor));
 const agreement = negotiateDraftTool(host, capability, operation.target, new Set(operation.requiredHostFeatures));
@@ -237,7 +242,8 @@ try {
   const velocity = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-velocity-core-cases.json", import.meta.url), "utf8"));
   assert.ok(agreement.operations.includes("edit-note-velocity"));
   const originalScore = bytes(velocity.source);
-  const changes = parseDraftVelocityChanges(Buffer.from(JSON.stringify(velocity.changes)));
+  const proposal = nativeProposal ?? JSON.stringify(velocity.changes);
+  const changes = parseDraftVelocityChanges(Buffer.from(proposal));
   const edit = writeDraftCoreNoteVelocities(originalScore.copyBytes(), limits.maxExpandedBytes,
     velocity.target, velocity.selection, changes);
   const editedScorePath = await store("edited-velocity.ostf", edit.output.copyBytes());
@@ -259,6 +265,7 @@ try {
   console.log("Installed TypeScript host saved and reopened scoped velocity edits in OSTF and OSTFP");
   if (python) {
     const velocityPath = await store("velocity-proposal.json", JSON.stringify(velocity));
+    const proposalPath = await store("velocity-changes.json", proposal);
     const inputArchivePath = await store("velocity-input.ostfp", velocityArchive.copyBytes());
     const pythonScorePath = join(directory, "python-edited-velocity.ostf");
     const pythonArchivePath = join(directory, "python-edited-velocity.ostfp");
@@ -266,7 +273,7 @@ try {
     const result = spawnSync(resolve(python), ["-I", "-c", `
 import json, sys
 from pathlib import Path
-site, fixture_path, archive_path, ts_score, ts_archive, py_score, py_archive = sys.argv[1:]
+site, fixture_path, proposal_path, archive_path, ts_score, ts_archive, py_score, py_archive = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
 from ostf_sdk import (OstfpLimits, inspect_core, inspect_ostfp, inspect_ostfp_velocity_edit_scope,
@@ -274,7 +281,7 @@ from ostf_sdk import (OstfpLimits, inspect_core, inspect_ostfp, inspect_ostfp_ve
 fixture = json.loads(Path(fixture_path).read_text(encoding="utf-8"))
 args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
         "selected_note_ids": fixture["selection"],
-        "changes": parse_draft_velocity_changes(json.dumps(fixture["changes"]).encode())}
+        "changes": parse_draft_velocity_changes(Path(proposal_path).read_bytes())}
 limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
 expected = fixture["expected"].encode()
 score = write_draft_core_note_velocities(fixture["source"].encode(), limits.max_expanded_bytes, **args)
@@ -287,7 +294,7 @@ for path in (ts_score, py_score):
     assert inspect_core(Path(path).read_bytes(), limits.max_expanded_bytes).original.copy_bytes() == expected
 for path in (ts_archive, py_archive):
     assert inspect_ostfp(Path(path).read_bytes(), limits).score.original.copy_bytes() == expected
-`, pythonSite ? resolve(pythonSite) : "", velocityPath, inputArchivePath, editedScorePath, editedArchivePath,
+`, pythonSite ? resolve(pythonSite) : "", velocityPath, proposalPath, inputArchivePath, editedScorePath, editedArchivePath,
       pythonScorePath, pythonArchivePath], { encoding: "utf8", timeout: 30000 });
     assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     assert.equal(Buffer.from(inspectCore(await readFile(pythonScorePath), limits.maxExpandedBytes).original.copyBytes()).toString(),

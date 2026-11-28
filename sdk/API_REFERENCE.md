@@ -672,3 +672,5 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 `parseDraftToolDescription(bytes)` / `parse_draft_tool_description(bytes)` decodes the UTF-8 bytes obtained from the discovery interface, with a 65,536-byte limit. It checks JSON and the revision, operation, target and required-feature fields. Pass the returned capabilities to `negotiateDraftTool` / `negotiate_draft_tool` with the host's capabilities, target and available features.
 
 `parseDraftVelocityChanges(bytes)` / `parse_draft_velocity_changes(bytes)` decodes a bounded JSON array such as `[{"noteId":"n1","before":60,"after":72}]`. Pass the decoded changes to the host's staging or save path along with its existing selection and revision information.
+
+For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from the draft proposal IID. After negotiating the operation, supply a snapshot such as `[{"noteId":"n1","before":60}]`. [Windows fixture and distribution check](cpp/README.md)
