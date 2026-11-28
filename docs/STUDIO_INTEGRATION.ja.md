@@ -126,6 +126,8 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 | 警告扱いの外部素材が未解決 | `unresolvedExternalAssetIds` に表示 | 外部宣言を保持して保存 | 外部宣言と未解決状態を維持して出力 |
 | 必須外部素材が未供給 | 読み込み時に `SDK.UNRESOLVED_RESOURCE` | 読み込み時に拒否 | 読み込み時に拒否 |
 
+[ローカル素材を保持する保存サンプル](../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs) は、選択時に控えた入力SHA-256とScoreのリソースIDを使う。実行例は `node examples/sdk/edit_candidate_subtitle_with_local_asset.mjs INPUT.ostfp ARCHIVE_SHA256 RESOURCE_ID "新しい副題" OUTPUT.ostfp`。副題編集後に対象素材を再解決してバイトを照合し、新規出力を保存・再読込する。入力が変わった場合と、出力がすでに存在する場合は拒否する。
+
 ホストが認可を得て外部素材のバイトを用意した後は、`inspectSuppliedOstfpExternalAsset` または `inspect_supplied_ostfp_external_asset` に検査済みパッケージ・素材ID・バイト列・上限を渡す。返り値の `declaredSha256` がある場合は、取得したバイトと宣言が一致している。`null` の場合は取得したバイトの識別子だけを得る。ホストが素材を取得し、SDKがそのバイトを照合する。保存済みの束縛を変更するには別の編集が必要となる。
 
 同じAPIを候補OSTFPにも、そこから投影した固定5.4のOSTFPにも使用できる。ホストが供給結果を一時保存する場合は、返された `archiveIdentity` と `assetId` を組として保持する。例えば投影前後で素材IDが同じでもアーカイブ識別子は異なるため、後者のManifestに対して改めて照合する。

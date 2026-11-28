@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
-import { limits, readBounded } from "./cli-input.mjs";
+import { limits, readBounded, writeNew } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
 
 const usage = [
@@ -32,23 +30,6 @@ const usage = [
   "       ostf-convert verify-candidate-render-projection BASELINE.ostfp CANDIDATE.ostfp [--max-archived-evidence-bytes N] [--prepared-session FILE.json]",
   "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]",
 ].join("\n");
-
-async function writeNew(destination, bytes) {
-  const staging = await mkdtemp(join(dirname(destination), ".ostf-output-"));
-  const temporary = join(staging, "artifact");
-  try {
-    await writeFile(temporary, bytes, { flag: "wx" });
-    await link(temporary, destination);
-  } finally {
-    try {
-      await unlink(temporary);
-    } catch (error) {
-      if (error?.code !== "ENOENT") throw error;
-    } finally {
-      await rmdir(staging);
-    }
-  }
-}
 
 function readMigrationOptions(args) {
   const options = {};

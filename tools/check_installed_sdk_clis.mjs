@@ -660,6 +660,28 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
   const auditArgs = ["--pcm-audit", auditPath, profilePath, pcmAudit.claimId, "0", pcmPackagePath, pcmAudit.path];
   const externalPairs = [];
   for (const [id, data] of pcmAudit.externalResources) externalPairs.push(id, await store(`audit-${id}.bin`, data));
+  const editExample = fileURLToPath(new URL("../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs", import.meta.url));
+  const runHostEdit = digest => spawnSync(process.execPath, [
+    editExample, boundPath, digest, "unbound-memo", "Host saved subtitle", candidateCliOutput,
+    join(packageDirectory, "dist", "index.js"),
+  ], { encoding: "utf8", timeout: 30000 });
+  const boundIdentity = await boundArchive.identify();
+  const staleEdit = runHostEdit((await unboundArchive.identify()).sha256);
+  assert.equal(staleEdit.status, 1, staleEdit.error?.message ?? staleEdit.stderr);
+  assert.equal(JSON.parse(staleEdit.stderr).code, "SDK.STALE_ARTIFACT");
+  await assert.rejects(readFile(candidateCliOutput), { code: "ENOENT" });
+  const hostEdit = runHostEdit(boundIdentity.sha256);
+  assert.equal(hostEdit.status, 0, hostEdit.error?.message ?? hostEdit.stderr);
+  const savedHostBytes = await readFile(candidateCliOutput);
+  const hostEditedProject = await inspectNativeOstfpCandidate(savedHostBytes, candidateLimits);
+  assert.deepEqual(JSON.parse(hostEdit.stdout), { sourceIdentity: boundIdentity,
+    identity: await hostEditedProject.original.identify(), resourceId: "unbound-memo", assetIdentity: memoIdentity, rebound: [] });
+  const occupiedHostEdit = runHostEdit(boundIdentity.sha256);
+  assert.equal(occupiedHostEdit.status, 1, occupiedHostEdit.error?.message ?? occupiedHostEdit.stderr);
+  assert.match(occupiedHostEdit.stderr, /EEXIST/u);
+  assert.deepEqual(await readFile(candidateCliOutput), savedHostBytes);
+  assert.deepEqual(new Uint8Array(await readFile(boundPath)), boundArchive.copyBytes());
+  await unlink(candidateCliOutput);
   const targets = [["npm", process.execPath, name => [join(packageDirectory, metadata.bin[name])]]];
   if (python) {
     targets.push(["Python", resolve(python), name => [
