@@ -143,7 +143,21 @@ if (validatedSchemas) {
   assert.deepEqual(expected.candidate, { filename: "portable-dsp.candidate.ostfp", ...archive });
   const standaloneScore = await identify(join(acceptance, "portable-dsp.candidate.ostf"));
   assert.deepEqual(expected.standaloneScore, { filename: "portable-dsp.candidate.ostf", ...standaloneScore });
-  studioCandidateFixture = { archive, standaloneScore, expected: await identify(join(acceptance, "expected.json")) };
+  const expectedPath = join(acceptance, "expected.json");
+  const converter = join(installed, "bin", "ostf-convert.mjs");
+  const checker = join(root, "examples", "sdk", "check_studio_candidate_roundtrip.mjs");
+  const title = "Studio acceptance SDK control";
+  const editedPackage = join(work, "studio-control.ostfp");
+  const editedScore = join(work, "studio-control.ostf");
+  run(process.execPath, [converter, "set-candidate-score-title", join(acceptance, expected.candidate.filename), title, editedPackage]);
+  run(process.execPath, [converter, "set-candidate-core-title", join(acceptance, expected.standaloneScore.filename), title, editedScore]);
+  const sdkEntry = join(installed, "dist", "index.js");
+  const packageCheck = JSON.parse(run(process.execPath, [checker, expectedPath, editedPackage, title, sdkEntry]));
+  const scoreCheck = JSON.parse(run(process.execPath, [checker, expectedPath, editedScore, title, sdkEntry]));
+  assert.deepEqual(packageCheck.restoredSource, expected.restoredSource);
+  assert.deepEqual(packageCheck.score, scoreCheck.saved);
+  console.log("PASS Studio acceptance checker on SDK-generated standalone and packaged Scores");
+  studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath), sdkControlChecks: "passed" };
 }
 
 async function identify(path) {
