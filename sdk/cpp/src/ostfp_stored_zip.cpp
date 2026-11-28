@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <initializer_list>
 #include <unordered_set>
 
 namespace ostf {
@@ -20,6 +21,58 @@ std::uint32_t read16(const ByteSequence::Bytes& source, std::size_t at) {
 
 std::uint32_t read32(const ByteSequence::Bytes& source, std::size_t at) {
     return read16(source, at) | (read16(source, at + 2) << 16);
+}
+
+std::uint64_t read64(const ByteSequence::Bytes& source, std::size_t at) {
+    return read32(source, at) | (std::uint64_t(read32(source, at + 4)) << 32);
+}
+
+struct DirectoryExtent {
+    std::uint64_t count, offset, size;
+    std::size_t end;
+};
+
+DirectoryExtent readDirectoryExtent(const ByteSequence::Bytes& source, std::size_t tail, bool zip64) {
+    const auto diskCount = read16(source, tail + 8);
+    DirectoryExtent extent{read16(source, tail + 10), read32(source, tail + 16),
+        read32(source, tail + 12), tail};
+    if (read16(source, tail + 4) != 0 || read16(source, tail + 6) != 0) unsupported();
+    const bool sentinel = extent.count == 0xffff || diskCount == 0xffff ||
+        extent.offset == 0xffffffffU || extent.size == 0xffffffffU;
+    if (!sentinel && extent.offset + extent.size == tail && diskCount == extent.count) return extent;
+    if (!zip64 && sentinel) unsupported();
+    if (!zip64 || tail < 76 || read32(source, tail - 20) != 0x07064b50) invalid();
+    const auto locator = tail - 20;
+    const auto record = locator - 56;
+    if (read32(source, locator + 4) != 0 || read32(source, locator + 16) != 1) unsupported();
+    if (read64(source, locator + 8) != record || read32(source, record) != 0x06064b50) invalid();
+    if (read64(source, record + 4) != 44 || read32(source, record + 16) != 0 ||
+        read32(source, record + 20) != 0) unsupported();
+    const DirectoryExtent wide{read64(source, record + 32), read64(source, record + 48),
+        read64(source, record + 40), record};
+    if (read64(source, record + 24) != wide.count ||
+        (diskCount != 0xffff && diskCount != wide.count) ||
+        (extent.count != 0xffff && extent.count != wide.count) ||
+        (extent.size != 0xffffffffU && extent.size != wide.size) ||
+        (extent.offset != 0xffffffffU && extent.offset != wide.offset)) invalid();
+    return wide;
+}
+
+void readWideFields(const ByteSequence::Bytes& source, std::size_t start, std::size_t length,
+    bool zip64, std::initializer_list<std::uint64_t*> fields) {
+    std::size_t needed = 0;
+    for (const auto field : fields) if (*field == 0xffffffffU) needed += 8;
+    if (!zip64 && (length || needed)) unsupported();
+    if (length == 0 && needed == 0) return;
+    if (length < 4) invalid();
+    if (read16(source, start) != 1) unsupported();
+    if (needed == 0 || length != needed + 4 || read16(source, start + 2) != needed) invalid();
+    start += 4;
+    for (const auto field : fields) {
+        if (*field != 0xffffffffU) continue;
+        *field = read64(source, start);
+        start += 8;
+    }
 }
 
 constexpr auto crcTable() {
@@ -87,30 +140,28 @@ OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source
     return inspectOstfpZip32(source, maxArchiveBytes, maxMembers, maxExpandedBytes, {});
 }
 
-OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
+static OstfpStoredZipInspection inspectZip(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
-    const InflateOstfpMember& inflate) {
+    const InflateOstfpMember& inflate, bool zip64) {
     if (maxMembers > maxCount || maxExpandedBytes > maxCount) throw ByteError("SDK.INVALID_ARGUMENT");
     auto prefix = inspectOstfpPrefix(source, maxArchiveBytes);
-    const auto tail = findEnd(source);
-    const auto count = read16(source, tail + 10);
-    const auto centralSize = read32(source, tail + 12);
-    const auto central = read32(source, tail + 16);
-    if (read16(source, tail + 4) != 0 || read16(source, tail + 6) != 0 ||
-        count == 0xffff || centralSize == 0xffffffffU || central == 0xffffffffU) unsupported();
+    const auto [count, central, centralSize, tail] = readDirectoryExtent(source, findEnd(source), zip64);
     if (count > maxMembers) throw ByteError("SDK.RESOURCE_LIMIT");
-    if (count < 2 || read16(source, tail + 8) != count || central > tail || centralSize != tail - central) invalid();
+    if (count < 2 || central > tail || centralSize != tail - central || count > centralSize / 46) invalid();
 
-    std::vector<std::pair<std::uint32_t, std::size_t>> directory;
+    std::vector<std::pair<std::uint64_t, std::size_t>> directory;
     directory.reserve(count);
     std::size_t cursor = central;
-    for (std::uint32_t index = 0; index < count; ++index) {
+    for (std::size_t index = 0; index < count; ++index) {
         if (tail - cursor < 46 || read32(source, cursor) != centralSignature) invalid();
         const auto nameLength = read16(source, cursor + 28);
         const auto extraLength = read16(source, cursor + 30);
         const auto commentLength = read16(source, cursor + 32);
         if (nameLength + extraLength + commentLength > tail - cursor - 46) invalid();
-        directory.emplace_back(read32(source, cursor + 42), cursor);
+        std::uint64_t size = read32(source, cursor + 24), packed = read32(source, cursor + 20);
+        std::uint64_t offset = read32(source, cursor + 42);
+        readWideFields(source, cursor + 46 + nameLength, extraLength, zip64, {&size, &packed, &offset});
+        directory.emplace_back(offset, cursor);
         cursor += 46 + nameLength + extraLength + commentLength;
     }
     if (cursor != tail) invalid();
@@ -120,22 +171,23 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
     std::unordered_set<std::string> names;
     std::uint64_t expanded = 0;
     std::size_t local = 0;
-    for (std::uint32_t index = 0; index < count; ++index) {
+    for (std::size_t index = 0; index < count; ++index) {
         const auto [offset, entry] = directory[index];
         const auto nameLength = read16(source, entry + 28);
         const auto extraLength = read16(source, entry + 30);
         const auto flags = read16(source, entry + 8);
         const auto method = read16(source, entry + 10);
-        const auto packed = read32(source, entry + 20);
-        const auto size = read32(source, entry + 24);
+        std::uint64_t packed = read32(source, entry + 20), size = read32(source, entry + 24);
+        auto wideOffset = std::uint64_t(read32(source, entry + 42));
+        const bool wideSizes = packed == 0xffffffffU || size == 0xffffffffU;
+        readWideFields(source, entry + 46 + nameLength, extraLength, zip64, {&size, &packed, &wideOffset});
         const auto attributes = read32(source, entry + 38);
         const auto kind = (attributes >> 16) & 0xf000;
         const bool deflated = method == 8 && bool(inflate);
         const bool descriptor = (flags & 8U) != 0;
         if ((flags & ~(deflated ? 0x080eU : 0x0808U)) != 0 || (method != 0 && !deflated) ||
-            extraLength != 0 || read16(source, entry + 34) != 0 ||
-            (attributes & 0x10) != 0 || (kind != 0 && kind != 0x8000) ||
-            size == 0xffffffffU || packed == 0xffffffffU || offset == 0xffffffffU) unsupported();
+            read16(source, entry + 34) != 0 ||
+            (attributes & 0x10) != 0 || (kind != 0 && kind != 0x8000)) unsupported();
         if ((!deflated && packed != size) || local > central || central - local < 30) invalid();
         if (offset != local) invalid();
         const std::string path(reinterpret_cast<const char*>(source.data() + entry + 46), nameLength);
@@ -145,29 +197,34 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
         expanded += size;
 
         const auto crc = read32(source, entry + 16);
-        const auto matchesLocal = [descriptor](std::uint32_t localValue, std::uint32_t expected) {
+        const auto matchesLocal = [descriptor](std::uint64_t localValue, std::uint64_t expected) {
             return localValue == expected || (descriptor && localValue == 0);
         };
         if (read32(source, local) != localSignature || read16(source, local + 6) != flags ||
             read16(source, local + 8) != method || !matchesLocal(read32(source, local + 14), crc) ||
-            !matchesLocal(read32(source, local + 18), packed) || !matchesLocal(read32(source, local + 22), size) ||
             read16(source, local + 26) != nameLength) invalid();
-        if (read16(source, local + 28) != 0) unsupported();
-        if (nameLength > central - local - 30) invalid();
-        const auto data = local + 30 + nameLength;
+        const auto localExtra = read16(source, local + 28);
+        if (nameLength + localExtra > central - local - 30) invalid();
+        std::uint64_t localPacked = read32(source, local + 18), localSize = read32(source, local + 22);
+        const bool wideDescriptor = wideSizes || localPacked == 0xffffffffU || localSize == 0xffffffffU;
+        readWideFields(source, local + 30 + nameLength, localExtra, zip64, {&localSize, &localPacked});
+        if (!matchesLocal(localPacked, packed) || !matchesLocal(localSize, size)) invalid();
+        const auto data = local + 30 + nameLength + localExtra;
         if (!std::equal(path.begin(), path.end(), source.data() + local + 30) || packed > central - data) invalid();
         local = data + packed;
         if (descriptor) {
             const auto next = index + 1 == count ? central : directory[index + 1].first;
             if (next < local || next > central) invalid();
             const auto length = next - local;
-            if (length != 12 && length != 16) invalid();
-            if (length == 16) {
+            const auto fields = wideDescriptor ? 20U : 12U;
+            if (length != fields && length != fields + 4) invalid();
+            if (length == fields + 4) {
                 if (read32(source, local) != 0x08074b50) invalid();
                 local += 4;
             }
-            if (read32(source, local) != crc || read32(source, local + 4) != packed ||
-                read32(source, local + 8) != size) invalid();
+            if (read32(source, local) != crc ||
+                (wideDescriptor ? read64(source, local + 4) : read32(source, local + 4)) != packed ||
+                (wideDescriptor ? read64(source, local + 12) : read32(source, local + 8)) != size) invalid();
             local = next;
         }
         OstfpStoredMember member{path, data, size};
@@ -181,6 +238,18 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
     }
     if (local != central) invalid();
     return {std::move(prefix.original), std::move(members)};
+}
+
+OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
+    std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
+    const InflateOstfpMember& inflate) {
+    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, false);
+}
+
+OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source,
+    std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
+    const InflateOstfpMember& inflate) {
+    return inspectZip(source, maxArchiveBytes, maxMembers, maxExpandedBytes, inflate, true);
 }
 
 } // namespace ostf

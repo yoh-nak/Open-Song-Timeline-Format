@@ -38,6 +38,11 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
     const InflateOstfpMember& inflate);
 
+/// Validate single-disk ZIP32 or ZIP64 within the supplied in-memory limits.
+OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source,
+    std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
+    const InflateOstfpMember& inflate = {});
+
 } // namespace ostf
 
 #endif
