@@ -25,7 +25,7 @@ import { authorMigratedGenerationContext, authorMigratedGenerationRequest, extra
 import { DraftCandidateReportReissueError } from "../dist/index.js";
 import { authorMigratedReproducibilitySubject, restoreDraftMigrationSource } from "../dist/index.js";
 import { inspectCoreMigrationSource, inspectOstfpMigrationSource, matchesMigrationHistoryMember, planNativeOstfpMigration } from "../dist/index.js";
-import { validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } from "../dist/index.js";
+import { migrateDraftOstfpToCandidate, validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } from "../dist/index.js";
 import { AudioModelPlaybackError, inspectDraftAudioRenderProvenance, validateDraftAudioModel, validateOstfpAudioModel, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits,
   validateBaselineAudioRenderProjections, verifyBaselineAudioRenderProjection, verifyBaselinePreparedSessionProjection, verifyDraftAudioRenderMigration, verifyDraftAudioRenderScoreEdit } from "../dist/index.js";
 import { authorDraftEvidence, verifyDraftEvidence } from "../dist/index.js";
@@ -2468,6 +2468,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const options = { reissueAudioRenders: true };
   assert.equal(planNativeOstfpMigration(legacyRenderSource, options).eligible, true);
   const migratedRender = await migrateOstfpToNativeDraft(legacyRender, limits, options);
+  await assert.rejects(migrateDraftOstfpToCandidate(migratedRender.output.copyBytes(), limits),
+    error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /stored Audio Model renders/u.test(error.message));
   const historical = await inspectDraftHistoryProject(migratedRender.inspection, "source", limits);
   assert.deepEqual(historical.project.original.copyBytes(), legacyRender);
   const oldRender = object(historical.project.inspection.readMember("production.json")).audioModel.renders[0];
