@@ -17,7 +17,7 @@ assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
-  readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
+  encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -268,9 +268,7 @@ try {
     const archive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), manifest, score, [], limits);
     const archiveHost = new DraftOstfpScaleHost(archive.copyBytes(), limits);
     const context = await archiveHost.select(480, 960);
-    const contextPath = await store("scale-context.json", JSON.stringify({
-      ppq: context.ppq, startTick: context.startTick, endTick: context.endTick, chords: context.chords, scales: context.scales,
-    }));
+    const contextPath = await store("scale-context.json", encodeDraftScaleContext(context));
     const scaleOperation = { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] };
     assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [scaleOperation] }, capability, scaleOperation.target,
       new Set(scaleOperation.requiredHostFeatures)), { revision: 1, operations: [scaleOperation.operation] });

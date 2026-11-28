@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 公開Scale要求のSDKエンコードとStudio接続箇所
+
+TypeScript・Pythonに公開Scale要求のエンコーダーを追加した。PPQ、半開区間、コード、スケールだけを送信し、原本や改訂はホストに保持する。UTF-8で65,536バイトを超える要求を拒否する。StudioのScaleEditor.cppのVST3照会点と、既存のProjectWriter経路を確認し、公開アダプターの接続と受け入れ条件を公式リポジトリに記録した。
+
+TypeScriptビルドと関連テスト13件、Pythonの47件が成功した。SDKが生成した要求をWindowsの試験VST3にそのまま渡し、Scale提案を実際に取得した。配布検査は新APIを呼ぶよう更新したが、この変更での配布物再構築は未実施。次工程はStudio側の公開アダプターと実バイナリ往復。
+
+
 ## 2026-11-28 — PythonのScale参照ホストと配布SDK間の照合
 
 Python SDKにDraftOstfpScaleHostを追加した。原本と改訂を照合してOSTFPの保存候補を作り、状態遷移をロックで保護する。別ホストの選択と競合した確定を拒否し、候補の破棄と元アーカイブへのUndoに対応する。Core／OSTFPのスキーマ変更はない。

@@ -1,5 +1,6 @@
 """Draft Scale Editor additions for a host-owned score tick range."""
 
+import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -53,6 +54,17 @@ def read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: in
     harmony = value["harmony"]
     return DraftScaleContext(original, inspection.ppq, start_tick, end_tick,
                              overlapping(harmony["chords"], "Chord"), overlapping(harmony["scales"], "Scale"))
+
+
+def encode_draft_scale_context(context: DraftScaleContext) -> bytes:
+    """Encode only the public revision 1 request fields for IScaleProposal."""
+    payload = json.dumps({
+        "ppq": context.ppq, "startTick": context.start_tick, "endTick": context.end_tick,
+        "chords": context.chords, "scales": context.scales,
+    }, ensure_ascii=False, separators=(",", ":")).encode("utf-8", errors="backslashreplace")
+    if len(payload) > 65536:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Scale context exceeds 65536 bytes.")
+    return payload
 
 
 def write_draft_core_scale_additions(

@@ -70,3 +70,12 @@ Studioのリリースには、利用したSDKの版、対応する正確なOSTF�
 最初はこのスターターの `sdk/` 内で実装を共有できます。将来SDKを別リポジトリに移す場合は、実際の履歴と公開版、パッケージ名、ライセンス、依存先を引き継ぎます。まだ作成していないGitHubリポジトリやパッケージを依存先として書き込みません。
 
 M1で利用できる入口は、Core 5.4.0の曲名・PPQと原本を取得するAPIです。Studio側の接続を調べる際は、この呼び出しを非リアルタイム処理に置き、ホスト側でファイルの所有と保存先を管理する経路から検討します。詳細は [SDK開発者マニュアル](../sdk/DEVELOPER_GUIDE.ja.md) を参照してください。
+
+
+## Scale Editorの公開VST3アダプター
+
+StudioのScale Editorは現在、ScaleEditor.cppのqueryIAudioProcessorでStudio専用のProjectScalesとTrackToolを提供しています。独立ホスト向けには、同じ照会点で既存のIToolDiscoveryと新しいIScaleProposalを公開し、edit-scale、harmony-range、edit-transactionを宣言します。公開要求の和声だけを対象に候補を返し、既存のProjectWriterによるプロジェクト同期はStudioの内部接続で使用します。 [VST3契約](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [C++ヘッダー](../sdk/cpp/include/ostf/tools_vst3_draft.hpp)
+
+ホストは参照SDKで和声文脈を選択し、TypeScriptの encodeDraftScaleContext またはPythonの encode_draft_scale_context で送信バイトを作れます。返された提案はホスト側でステージし、元の改訂に対して確定します。公開要求のバイト表記は処理系間で同一である必要はなく、JSONの数値と区間を解釈します。同じホスト呼び出し内では同一バイトをサイズ照会とコピーに使います。 [SDK API](../sdk/API_REFERENCE.md)
+
+Studio側の確認対象は、Studioで作成していないScoreでのコード読み取り、提案の公開IID経由での取得、第三者ホストでの確定、Studio本体での再読込です。Windows試験用モジュールでは発見・提案・保存・Undoを実行済みです。Studio製Scale Editorの公開アダプターは別途組み込みと検証が必要です。

@@ -49,6 +49,14 @@ export function readDraftScaleContext(source: Uint8Array, maxByteLength: number,
     scales: overlapping(value!.harmony.scales, "Scale") };
 }
 
+/** Encode only the public revision 1 request fields for IScaleProposal. */
+export function encodeDraftScaleContext(context: ReturnType<typeof readDraftScaleContext>): Uint8Array {
+  const { ppq, startTick, endTick, chords, scales } = context;
+  const payload = new TextEncoder().encode(JSON.stringify({ ppq, startTick, endTick, chords, scales }));
+  if (payload.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "Scale context exceeds 65536 bytes.");
+  return payload;
+}
+
 /** Build a standalone Score with only the selected Scale array extended. */
 export async function writeDraftCoreScaleAdditions(
   source: Uint8Array, expectedIdentity: ArtifactIdentity, maxByteLength: number,

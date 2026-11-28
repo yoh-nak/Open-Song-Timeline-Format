@@ -332,7 +332,7 @@ class ToolNegotiationTest(unittest.TestCase):
             self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
         score = json.loads(path.read_text(encoding="utf-8"))["source"]
-        from ostf_sdk import read_draft_scale_context
+        from ostf_sdk import encode_draft_scale_context, read_draft_scale_context
         context_score = json.loads(score)
         lead = {"id": "lead", "start": 0, "duration": 481, "label": "C"}
         context_score["harmony"]["chords"] = [{**lead, "id": "before", "duration": 480}, lead,
@@ -340,6 +340,12 @@ class ToolNegotiationTest(unittest.TestCase):
         context_bytes = json.dumps(context_score).encode()
         context = read_draft_scale_context(context_bytes, 100000, 480, 960)
         self.assertEqual(context.chords, (lead,))
+        self.assertEqual(json.loads(encode_draft_scale_context(context)),
+                         {"ppq": context_score["ppq"], "startTick": 480, "endTick": 960, "chords": [lead], "scales": []})
+        from dataclasses import replace
+        with self.assertRaises(SdkError) as oversized:
+            encode_draft_scale_context(replace(context, chords=({**lead, "label": "和" * 23000},)))
+        self.assertEqual(oversized.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
         self.assertEqual(context.ppq, context_score["ppq"])
         self.assertEqual(context.original.copy_bytes(), context_bytes)
         context_score["harmony"]["chords"].append(lead)

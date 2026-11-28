@@ -80,7 +80,7 @@ test("Note Splitter checks ordered strokes against the selected Note intervals",
 import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
-  const { readDraftScaleContext } = await import("../dist/index.js");
+  const { encodeDraftScaleContext, readDraftScaleContext } = await import("../dist/index.js");
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
   const encode = value => Buffer.from(JSON.stringify(value));
   assert.deepEqual(parseDraftScaleAdditions(encode([scale]), 480, 960), [scale]);
@@ -107,6 +107,10 @@ test("Scale Editor additions stay inside the host range", async () => {
   const contextBytes = encode(contextScore);
   const context = readDraftScaleContext(contextBytes, 100000, 480, 960);
   assert.deepEqual(context.chords, [lead]);
+  assert.deepEqual(JSON.parse(Buffer.from(encodeDraftScaleContext({ ...context, revision: 4 }))),
+    { ppq: contextScore.ppq, startTick: 480, endTick: 960, chords: [lead], scales: [] });
+  assert.throws(() => encodeDraftScaleContext({ ...context, chords: [{ ...lead, label: "和".repeat(23000) }] }),
+    error => error.diagnostic.code === "SDK.RESOURCE_LIMIT");
   assert.equal(context.ppq, contextScore.ppq);
   assert.deepEqual(Buffer.from(context.original.copyBytes()), contextBytes);
   contextScore.harmony.chords.push(lead);

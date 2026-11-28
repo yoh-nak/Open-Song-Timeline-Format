@@ -737,6 +737,6 @@ Production Session 0.7.0では、有効・無効またはバイパス状態を�
 
 ベロシティ提案の空配列は変更なしを表す。ホストは書き出しやUndo登録を行わず、改訂番号を進めない。
 
-VST3ホストからのScale提案取得には、C++の `readScaleProposal` と `IScaleProposal` を使用する。要求には `readDraftScaleContext` または `read_draft_scale_context` で取得したPPQ、区間、コード、スケールを渡す。返却バイトはホストでステージし、Score保存には別途、原本の識別子と改訂を照合する。 [VST3連携手順](cpp/README.md)
+VST3ホストからのScale提案取得には、C++の `readScaleProposal` と `IScaleProposal` を使用する。要求には `readDraftScaleContext` または `read_draft_scale_context` で取得したPPQ、区間、コード、スケールを渡す。`encodeDraftScaleContext` または `encode_draft_scale_context` はこの5項目だけをUTF-8 JSONにし、65,536バイト超を拒否する。返却バイトはホストでステージし、Score保存には別途、原本の識別子と改訂を照合する。 [VST3連携手順](cpp/README.md)
 
 TypeScriptとPythonの `DraftOstfpScaleHost` は、単一OSTFP向けのインメモリ参照実装です。`select` で和声文脈を取得し、`stage` で提案を検証して保存候補を準備し、`commit` で採用します。`discard` で保留候補を破棄できます。`undo` は採用前のアーカイブ全体を復元し、改訂を進めます。Pythonでは `select` の結果の `context` に和声文脈、`commit` や `undo` の結果の `archive` にアーカイブがあります。永続ストレージへの書き出しと復旧は呼び出し側が管理します。
