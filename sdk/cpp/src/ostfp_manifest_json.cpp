@@ -120,7 +120,10 @@ const OstfpResourceBinding* findBinding(const OstfpManifestProjection& manifest,
 }
 
 void checkDeclaration(const Json& root, const char* field, std::string_view id,
-    const OstfpMemberDeclaration& asset) {
+    std::string_view kind, const OstfpMemberDeclaration& asset) {
+    const bool core = kind == "coreResource";
+    const bool production = kind == "productionAsset";
+    const bool companion = !core && !production;
     const auto& rows = required(root, field);
     if (!rows.is_array()) invalid();
     std::unordered_set<std::string> ids;
@@ -130,6 +133,19 @@ void checkDeclaration(const Json& root, const char* field, std::string_view id,
         if (rowId.empty() || !ids.insert(rowId).second) invalid();
         if (rowId != id) continue;
         found = true;
+        if (text(row, "uri").empty()) invalid();
+        if (!core && !row.contains("sha256")) invalid();
+        if (companion && (text(row, "mediaType").empty() || !row.contains("byteLength"))) invalid();
+        const auto type = text(row, production ? "purpose" : "kind");
+        const auto is = [&](std::initializer_list<std::string_view> allowed) {
+            return std::find(allowed.begin(), allowed.end(), type) != allowed.end();
+        };
+        if (!(core ? is({"audio", "midi", "text", "other"}) :
+            production ? is({"pluginState", "renderedAudio", "other", "audioSource"}) :
+            kind == "dspResource" ? is({"coefficients", "state", "evidence", "other"}) :
+            kind == "expressionResource" ? is({"vocabulary", "calibration", "mapping", "evidence", "other"}) :
+            kind == "generationResource" ? is({"snapshot-project", "engine-state", "parameters", "evidence", "other"}) :
+            is({"source", "reference", "output", "recipe", "state", "environment", "evidence", "document", "other"}))) invalid();
         if ((row.contains("sha256") && text(row, "sha256") != asset.sha256) ||
             (row.contains("mediaType") && text(row, "mediaType") != asset.mediaType) ||
             (row.contains("purpose") && text(row, "purpose") != asset.purpose)) invalid();
@@ -140,6 +156,19 @@ void checkDeclaration(const Json& root, const char* field, std::string_view id,
     }
     if (!found) invalid();
 }
+
+struct RegistryProfile {
+    std::string_view role, family, resourceKind, baseline, candidate;
+    const char* field;
+};
+
+constexpr RegistryProfile profiles[] = {
+    {"productionSession", "OSTF-Production-Session", "productionAsset", "0.7.0", "0.8.0", "assets"},
+    {"dsp", "OSTF-Portable-DSP", "dspResource", "1.0.0", "1.1.0", "resources"},
+    {"expression", "OSTF-Musical-Expression", "expressionResource", "1.0.0", "1.1.0", "resources"},
+    {"generation", "OSTF-Generative-Music", "generationResource", "1.1.0", "", "resources"},
+    {"reproducibility", "OSTF-Reproducibility", "reproducibilityResource", "1.0.0", "", "resources"},
+};
 
 template<class SelectAsset>
 ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset selectAsset,
@@ -202,18 +231,19 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
             } else {
                 const auto document = std::find_if(manifest.documents.begin(), manifest.documents.end(),
                     [&](const auto& entry) { return entry.path == documentPath; });
-                if (document->role == "productionSession" && document->family == "OSTF-Production-Session") {
-                    if (resourceKind != "productionAsset") invalid();
-                    field = "assets";
-                } else if (document->role == "dsp" && document->family == "OSTF-Portable-DSP") {
-                    if (resourceKind != "dspResource") invalid();
-                } else {
-                    throw ByteError("SDK.UNSUPPORTED_FORMAT");
+                const RegistryProfile* profile = nullptr;
+                for (const auto& entry : profiles) {
+                    if (entry.role == document->role && entry.family == document->family) profile = &entry;
                 }
+                if (!profile) throw ByteError("SDK.UNSUPPORTED_FORMAT");
+                const auto version = manifest.packageVersion == "1.4.0" ? profile->baseline : profile->candidate;
+                if (version.empty() || version != document->version) throw ByteError("SDK.UNSUPPORTED_FORMAT");
+                if (resourceKind != profile->resourceKind) invalid();
+                field = profile->field;
                 if (text(root, "profile") != document->family || text(root, "profileVersion") != document->version) invalid();
             }
             for (const auto& asset : manifest.assets) {
-                if (asset.assetId == binding->assetId) checkDeclaration(root, field, resourceId, asset);
+                if (asset.assetId == binding->assetId) checkDeclaration(root, field, resourceId, resourceKind, asset);
             }
         } catch (const jsoncons::ser_error& error) {
             if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");

@@ -23,6 +23,13 @@ void checkScoreFixture(const std::string& directory, std::string_view name, bool
     }
 }
 
+void checkCompanionFixture(const std::string& directory, const std::string& role) {
+    const auto archive = openArchive(directory + "/ostfp-binding-" + role + ".ostfp");
+    const auto checked = ostf::readOstfpDeclaredResource(archive, role + ".json",
+        role + "Resource", "sample", 65536, 65536);
+    assert(checked.copyBytes() == ostf::readOstfpEmbeddedAsset(archive, "asset", 65536, 65536).copyBytes());
+}
+
 void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_MANIFEST") {
     try {
         const ostf::ByteSequence::Bytes input(text.begin(), text.end());
@@ -41,6 +48,11 @@ int main(int argc, char** argv) {
     checkScoreFixture(argv[2], "wrong-digest", false);
     checkScoreFixture(argv[2], "missing", false);
     checkScoreFixture(argv[2], "duplicate", false);
+    checkScoreFixture(argv[2], "wrong-kind", false);
+    checkScoreFixture(argv[2], "missing-uri", false);
+    checkCompanionFixture(argv[2], "expression");
+    checkCompanionFixture(argv[2], "generation");
+    checkCompanionFixture(argv[2], "reproducibility");
     const auto archive = openArchive(argv[1]);
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));

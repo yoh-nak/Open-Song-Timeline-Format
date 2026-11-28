@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — C++ SDKの付属文書リソース種別の照合
+
+固定5.4と候補の版組み合わせをC++の参照解決で検査し、候補Musical Expressionおよび固定5.4のGenerative MusicとReproducibilityに対応した。Windows C++17で生成した3件の付属文書フィクスチャ、ScoreのURI欠落と不正種別の拒否、既存の候補Production SessionとPortable DSPの解決を確認した。次は実際の固定5.4配布例と依存グラフを検証する。
+
 ## 2026-11-29 — C++ SDKのScore素材バインディング試験
 
 TypeScriptの既存ZIP32ライターでScoreのリソース宣言に絞った試験用OSTFPを4件生成した。Windows C++17で正しい宣言から素材が取得できること、Score自体のハッシュが正しくても素材SHA-256の不一致、宣言欠落、重複IDを拒否することを確認した。既存のProduction SessionとPortable DSP試験も通過した。次は他の付属文書のリソース種別と必須フィールドを規格と照合する。
