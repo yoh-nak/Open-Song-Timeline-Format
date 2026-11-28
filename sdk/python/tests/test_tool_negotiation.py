@@ -462,7 +462,8 @@ class ToolNegotiationTest(unittest.TestCase):
         wave_hash = wave.identify().sha256
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
-                (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3)):
+                (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
+                (48000, 1, 800, 1), (48000, 1, 800, 2)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -484,6 +485,12 @@ class ToolNegotiationTest(unittest.TestCase):
                     group["comps"] = [{"id": "comp", "outputMode": "regions", "outputAudioRegionIds": ["output"],
                         "compRegions": [{"id": "segment", "kind": "source", "startTick": 800, "durationTicks": 240,
                                          "takeId": "take1", "audioRegionId": "region"}]}]
+                    if output_gain > 0:
+                        document["audioRegions"][0]["durationTicks"] = 120
+                        document["audioRegions"][1].update(durationTicks=120 if output_gain == 1 else 60, gainDb=0)
+                        group["comps"][0]["compRegions"][0]["durationTicks"] = 120
+                        group["comps"][0]["compRegions"].append(
+                            {"id": "silence", "kind": "silence", "startTick": 920, "durationTicks": 120})
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
             audio_manifest = {**routed_manifest,
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
@@ -497,6 +504,9 @@ class ToolNegotiationTest(unittest.TestCase):
                     write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
             elif take_start == 801:
                 with self.assertRaisesRegex(SdkError, "candidate-outside-group"):
+                    write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+            elif output_gain == 2:
+                with self.assertRaisesRegex(SdkError, "outputs must exactly cover its source intervals"):
                     write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
             elif output_gain == -3:
                 with self.assertRaisesRegex(SdkError, "Production Comp output must match its source frames, gain and fades"):
@@ -514,10 +524,12 @@ class ToolNegotiationTest(unittest.TestCase):
                     before = inspect_ostfp(audio.copy_bytes(), limits)
                     for tick in (799, 800, 920, 1040):
                         self.assertEqual(reopened.inspect_playback_at(tick), before.inspect_playback_at(tick))
-                    self.assertEqual(reopened.inspect_playback_at(920).regions[0].id, "region")
+                    self.assertEqual(reopened.inspect_playback_at(900).regions[0].id, "region")
+                    if output_gain == 1:
+                        self.assertEqual(reopened.inspect_playback_at(920).regions, ())
                     if take_start == 800:
                         self.assertEqual(reopened.playback.regions[0].selection, "candidate")
-                    if output_gain == 0:
+                    if output_gain in (0, 1):
                         self.assertEqual(reopened.playback.regions[1].selection, "selected-comp")
         unbound = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps({**routed_manifest, "bindings": []}).encode(), 100000), score,

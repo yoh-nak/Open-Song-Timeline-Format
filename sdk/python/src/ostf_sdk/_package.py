@@ -5423,7 +5423,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                     reasons.append("production-routing-invalid")
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
-                    if any(any(comp.get("outputMode") != "regions" or len(_records(comp.get("compRegions"))) != 1
+                    if any(any(comp.get("outputMode") != "regions"
                                or bool(_records(comp.get("transitions", []))) for comp in _records(group.get("comps")))
                            or group.keys() & {"sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"}
                            for group in groups):
@@ -5482,17 +5482,38 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                     _identifier(comp["id"])
                                     if "name" in comp and not isinstance(comp["name"], str):
                                         raise _invalid("Invalid Production Comp name.")
-                                    segment = _records(comp["compRegions"])[0]
-                                    _closed(segment, "Production Comp map", "id kind startTick durationTicks",
-                                            "takeId audioRegionId" if segment.get("kind") == "source" else "")
-                                    _identifier(segment["id"])
+                                    source_ranges = []
+                                    for segment in _records(comp["compRegions"]):
+                                        _closed(segment, "Production Comp map", "id kind startTick durationTicks",
+                                                "takeId audioRegionId" if segment.get("kind") == "source" else "")
+                                        _identifier(segment["id"])
+                                        begin, end = _visit_tick_range(segment["startTick"], segment["durationTicks"])
+                                        if segment["kind"] != "source":
+                                            continue
+                                        if source_ranges and source_ranges[-1][1] == begin:
+                                            source_ranges[-1] = (source_ranges[-1][0], end)
+                                        else:
+                                            source_ranges.append((begin, end))
                                     outputs = comp["outputAudioRegionIds"]
-                                    if not isinstance(outputs, list) or len(outputs) != (1 if segment["kind"] == "source" else 0):
-                                        raise _invalid("Production region Comp requires one output for its source or none for silence.")
-                                    if outputs:
-                                        output = regions_by_id.get(_identifier(outputs[0]))
-                                        if output is None or output.get("startTick") != start or output.get("durationTicks") != duration:
-                                            raise _invalid("Production Comp output must cover its group.")
+                                    if not isinstance(outputs, list):
+                                        raise _invalid("Expected Production Comp output IDs.")
+                                    output_ranges = []
+                                    for ref in outputs:
+                                        output = regions_by_id.get(_identifier(ref))
+                                        if output is None:
+                                            raise _invalid("Missing Production Comp output.")
+                                        output_ranges.append(_visit_tick_range(output["startTick"], output["durationTicks"]))
+                                    output_ranges.sort()
+                                    next_output = 0
+                                    for begin, end in source_ranges:
+                                        cursor = begin
+                                        while cursor < end and next_output < len(output_ranges) and output_ranges[next_output][0] == cursor:
+                                            cursor = output_ranges[next_output][1]
+                                            next_output += 1
+                                        if cursor != end:
+                                            raise _invalid("Production Comp outputs must exactly cover its source intervals.")
+                                    if next_output != len(output_ranges):
+                                        raise _invalid("Production Comp outputs must exactly cover its source intervals.")
                                 if comps:
                                     crop_checks = []
                                     _validate_audio_comp_maps(group, (int(start), int(start + duration)), takes,

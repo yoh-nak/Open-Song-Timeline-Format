@@ -461,7 +461,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
   const wave = wrap(Buffer.from("524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000", "hex"));
   const waveHash = (await wave.identify()).sha256;
-  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3]]) {
+  for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2]]) {
     const document = JSON.parse(productionText);
     document.assets = [{ id: "memo", purpose: "audioSource", uri: "source.wav", sha256: waveHash,
       mediaType: "audio/wav", byteLength: wave.byteLength, sampleRateHz, frameCount: 1, audioChannels: 1 }];
@@ -479,6 +479,12 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
         group.comps = [{ id: "comp", outputMode: "regions", outputAudioRegionIds: ["output"],
           compRegions: [{ id: "segment", kind: "source", startTick: 800, durationTicks: 240,
             takeId: "take1", audioRegionId: "region" }] }];
+        if (outputGain > 0) {
+          document.audioRegions[0].durationTicks = 120;
+          Object.assign(document.audioRegions[1], { durationTicks: outputGain === 1 ? 120 : 60, gainDb: 0 });
+          group.comps[0].compRegions[0].durationTicks = 120;
+          group.comps[0].compRegions.push({ id: "silence", kind: "silence", startTick: 920, durationTicks: 120 });
+        }
       }
     }
     const bytes = wrap(JSON.stringify(document));
@@ -494,6 +500,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       await assert.rejects(splitAudio, /Invalid Production audio source sampling metadata/u);
     } else if (takeStart === 801) {
       await assert.rejects(splitAudio, /candidate-outside-group/u);
+    } else if (outputGain === 2) {
+      await assert.rejects(splitAudio, /outputs must exactly cover its source intervals/u);
     } else if (outputGain === -3) {
       await assert.rejects(splitAudio, /Production Comp output must match its source frames, gain and fades/u);
     } else if (frameCount === 2) {
@@ -507,9 +515,10 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
         for (const tick of [799, 800, 920, 1040]) {
           assert.deepEqual(reopened.inspectPlaybackAt(tick), before.inspectPlaybackAt(tick));
         }
-        assert.equal(reopened.inspectPlaybackAt(920).regions[0].id, "region");
+        assert.equal(reopened.inspectPlaybackAt(900).regions[0].id, "region");
+        if (outputGain === 1) assert.deepEqual(reopened.inspectPlaybackAt(920).regions, []);
         if (takeStart === 800) assert.equal(reopened.playback.regions[0].selection, "candidate");
-        if (outputGain === 0) assert.equal(reopened.playback.regions[1].selection, "selected-comp");
+        if (outputGain === 0 || outputGain === 1) assert.equal(reopened.playback.regions[1].selection, "selected-comp");
       }
     }
   }

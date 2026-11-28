@@ -4930,7 +4930,7 @@ function collectMusicalScoreEditReviews(
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
           if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" ||
-              records(comp.compRegions).length !== 1 || (comp.transitions !== undefined && records(comp.transitions).length > 0)) ||
+              (comp.transitions !== undefined && records(comp.transitions).length > 0)) ||
               ["sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
             reasons.push("production-audio-state");
           }
@@ -4982,20 +4982,30 @@ function collectMusicalScoreEditReviews(
                   closed(comp, "Production region Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions");
                   identifier(comp.id);
                   if (comp.name !== undefined && typeof comp.name !== "string") invalid("Invalid Production Comp name.");
-                  const segment = records(comp.compRegions)[0]!;
-                  closed(segment, "Production Comp map", "id kind startTick durationTicks",
-                    segment.kind === "source" ? "takeId audioRegionId" : "");
-                  identifier(segment.id);
-                  const outputs = comp.outputAudioRegionIds;
-                  if (!Array.isArray(outputs) || outputs.length !== (segment.kind === "source" ? 1 : 0)) {
-                    invalid("Production region Comp requires one output for its source or none for silence.");
+                  const sourceRanges: [number, number][] = [];
+                  for (const segment of records(comp.compRegions)) {
+                    closed(segment, "Production Comp map", "id kind startTick durationTicks",
+                      segment.kind === "source" ? "takeId audioRegionId" : "");
+                    identifier(segment.id);
+                    const [from, to] = visitTickRange(segment.startTick, segment.durationTicks);
+                    if (segment.kind !== "source") continue;
+                    const last = sourceRanges.at(-1);
+                    if (last !== undefined && last[1] === from) last[1] = to;
+                    else sourceRanges.push([from, to]);
                   }
-                  if (outputs.length) {
-                    const output = regionsById.get(identifier(outputs[0]));
-                    if (output?.startTick !== startTick || output.durationTicks !== durationTicks) {
-                      invalid("Production Comp output must cover its group.");
-                    }
+                  if (!Array.isArray(comp.outputAudioRegionIds)) invalid("Expected Production Comp output IDs.");
+                  const outputRanges = comp.outputAudioRegionIds.map(id => {
+                    const output = regionsById.get(identifier(id));
+                    if (output === undefined) invalid("Missing Production Comp output.");
+                    return visitTickRange(output.startTick, output.durationTicks);
+                  }).sort((a, b) => a[0] - b[0]);
+                  let next = 0;
+                  for (const [start, end] of sourceRanges) {
+                    let cursor = start;
+                    while (cursor < end && outputRanges[next]?.[0] === cursor) cursor = outputRanges[next++]![1];
+                    if (cursor !== end) invalid("Production Comp outputs must exactly cover its source intervals.");
                   }
+                  if (next !== outputRanges.length) invalid("Production Comp outputs must exactly cover its source intervals.");
                 }
                 if (records(group.comps).length) {
                   const cropChecks: OstfpAudioCropCheck[] = [];
