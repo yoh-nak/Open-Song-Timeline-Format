@@ -685,6 +685,44 @@ for candidate, archive_path, expected_path in ((False, *paths[:2]), (True, *path
     await assert.rejects(writeOstfpNoteVelocities(candidateSaved.copyBytes(), productCandidate.outputIdentity, limits,
       velocity.target, velocity.selection, productChanges, { candidate: true }),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+    if (python) {
+      const sourcePath = await store("studio-velocity-candidate-input.ostfp", productCandidate.output.copyBytes());
+      const tsPath = await store("studio-velocity-candidate-ts.ostfp", candidateSaved.copyBytes());
+      const runPython = spawnSync(resolve(python), ["-I", "-c", `
+import base64, json, sys
+from pathlib import Path
+site, source_path, target_json, selected_json, proposal, ts_path = sys.argv[1:]
+if site:
+    sys.path.insert(0, site)
+from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, inspect_native_ostfp_candidate,
+                      parse_draft_velocity_changes, write_ostfp_note_velocities)
+limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+source = Path(source_path).read_bytes()
+identity = ByteSequence.capture(source, limits.max_archive_bytes).identify()
+target = json.loads(target_json)
+args = dict(track_id=target["trackId"], clip_id=target["clipId"],
+            selected_note_ids=json.loads(selected_json), changes=parse_draft_velocity_changes(proposal.encode()),
+            candidate=True)
+output = write_ostfp_note_velocities(source, identity, limits, **args)
+own = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+other = inspect_native_ostfp_candidate(Path(ts_path).read_bytes(), limits)
+assert own.score.original.copy_bytes() == other.score.original.copy_bytes()
+try:
+    write_ostfp_note_velocities(output.copy_bytes(), identity, limits, **args)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+else:
+    raise AssertionError("Accepted stale candidate Velocity Shaper edit")
+print(base64.b64encode(output.copy_bytes()).decode("ascii"))
+`,
+        pythonSite ? resolve(pythonSite) : "", sourcePath, JSON.stringify(velocity.target),
+        JSON.stringify(velocity.selection), proposal, tsPath], { encoding: "utf8", timeout: 30000 });
+      assert.equal(runPython.status, 0, runPython.error?.message ?? runPython.stderr);
+      const pythonView = await inspectNativeOstfpCandidate(Buffer.from(runPython.stdout.trim(), "base64"), limits);
+      assert.deepEqual(pythonView.score.original.copyBytes(), candidateProductResult.score.original.copyBytes());
+      assert.deepEqual(pythonView.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
+      console.log("Installed SDKs reopened each other's candidate OSTFP edits from the Studio Velocity Shaper");
+    }
     console.log("Studio Velocity Shaper product proposal applied and reopened in baseline and candidate OSTFP");
   }
   const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,

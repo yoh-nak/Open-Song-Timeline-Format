@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Velocity Shaper製品の候補OSTFP相互読込
+
+最小Windowsホストが取得した実製品の提案を、配布npm・wheelの両SDKで同じ候補OSTFPに適用した。相互に保存結果を再読込し、Scoreの完全バイト一致とVST3保存状態の保持を確認した。両SDKが古いアーカイブ識別子を拒否。第三者DAWとStudio本体の相互運用、およびScale Editorの製品検証は残る。
+
 ## 2026-11-29 — Velocity Shaper製品提案の候補OSTFP保存
 
 公開IIDで発見した既存のStudio Velocity Shaperからの実提案を、隔離npmの候補OSTFP Writerで確定した。再読込で選択したノートの変更、非対象ノート、保存済みVST3状態バイトを照合し、古いアーカイブ識別子を使った再編集を拒否した。最小ホストの検証であり、第三者DAWやStudio本体の実行検証は残る。
