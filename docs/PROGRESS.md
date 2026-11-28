@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Coreのベロシティ編集
+
+TypeScriptとPythonで候補Core 6.0.0のChord・Section範囲解決と単体Scoreの限定ベロシティ保存を有効化した。従来の依存チェックを維持し、保存後のバイト、再読込、古い値・依存拡張の拒否を確認した。TypeScriptの対象試験13件とPythonの対象試験11件が通過。候補OSTFPへの確定とStudio実製品での往復は今回の検証対象外。次は候補OSTFPの保存契約と既存の再束縛経路を照合する。
+
 ## 2026-11-29 — 限定編集から外れる保存結果の拒否を配布試験に組み込み
 
 候補Readerで受理できるパッケージを使い、パッケージ題名の追加変更と、参照ハッシュを正しく更新したミキサー変更をStudio受入チェッカーが拒否することを配布工程に追加した。正常な4組と併せて試験し、両SDKのスキーマ付き配布一括検証が通過した。結果は `artifacts/sdk-distribution-gFDJaD/verification.json` の `studioCandidateFixture.sdkUnexpectedChangesRejected` に記録した。Studio実製品は未検証。次工程は規格の操作別対応と実際の配布証拠を照合する。

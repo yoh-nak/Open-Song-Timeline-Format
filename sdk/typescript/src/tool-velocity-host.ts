@@ -289,8 +289,8 @@ export function resolveDraftVelocityTargetRange(
     version?: unknown; harmony?: { chords?: unknown }; timeline?: { sections?: unknown };
   } | null;
   const version = value?.version;
-  if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1" && version !== "6.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1, or 6.0.0.");
   }
   inspectCoreVersion(original, value, version);
   const rows = kind === "chord" ? value?.harmony?.chords : value?.timeline?.sections;
@@ -450,8 +450,8 @@ export function writeDraftCoreNoteVelocities(
   const bytes = original.copyBytes();
   const value = parseJson(bytes) as { version?: unknown; tracks: unknown[] } | null;
   const version = value?.version;
-  if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1" && version !== "6.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1, or 6.0.0.");
   }
   inspectCoreVersion(original, value, version);
   const uniqueIndex = (rows: unknown[], id: string) => {

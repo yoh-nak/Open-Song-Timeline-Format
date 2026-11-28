@@ -144,6 +144,11 @@ class ToolNegotiationTest(unittest.TestCase):
         notes = [{**note, "startTick": note["start"]} for note in score["tracks"][0]["clips"][0]["notes"]]
         self.assertEqual(resolve_draft_velocity_scope(notes, span["startTick"], span["endTick"], 96), ())
         self.assertIsNone(resolve_draft_velocity_target_range(source, 100000, "chord", "chord.1", (960, 1200)))
+        score["version"] = "6.0.0"
+        candidate = json.dumps(score).encode()
+        self.assertEqual(resolve_draft_velocity_target_range(candidate, 100000, "chord", "chord.1", (480, 800)), span)
+        self.assertEqual(resolve_draft_velocity_target_range(candidate, 100000, "section", "lite.section.1"),
+                         {"startTick": 0, "endTick": 3840})
         score["harmony"]["chords"].append(chord)
         with self.assertRaises(SdkError) as error:
             resolve_draft_velocity_target_range(json.dumps(score).encode(), 100000, "chord", "chord.1")
@@ -438,7 +443,7 @@ class ToolNegotiationTest(unittest.TestCase):
         changes = parse_draft_velocity_changes(json.dumps(fixture["changes"]).encode())
         args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
                 "selected_note_ids": fixture["selection"], "changes": changes}
-        for version in ("5.4.0", "6.0.0-draft.1"):
+        for version in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
             with self.subTest(version=version):
                 source = fixture["source"].replace('"version": "5.4.0"', f'"version": "{version}"').encode()
                 expected = fixture["expected"].replace('"version": "5.4.0"', f'"version": "{version}"').encode()
@@ -460,7 +465,7 @@ class ToolNegotiationTest(unittest.TestCase):
         def with_extension(text):
             return text.replace("{\n", "{\n" + fixture["extensionMember"], 1).encode()
 
-        for version in ("5.4.0", "6.0.0-draft.1"):
+        for version in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
             version_source = fixture["source"].replace('"version": "5.4.0"', f'"version": "{version}"')
             dependent = with_extension(version_source).replace(b'"unverified"', b'"current"').replace(b'"none"', b'"document"')
             with self.assertRaises(SdkError) as error:

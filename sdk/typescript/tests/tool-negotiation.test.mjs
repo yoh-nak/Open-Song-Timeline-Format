@@ -181,6 +181,9 @@ test("velocity target ranges resolve Chord and Section IDs before selecting note
   const notes = score.tracks[0].clips[0].notes.map(note => ({ ...note, startTick: note.start }));
   assert.deepEqual(resolveDraftVelocityScope(notes, range.startTick, range.endTick, 96), []);
   assert.equal(resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1", { startTick: 960, endTick: 1200 }), null);
+  score.version = "6.0.0";
+  assert.deepEqual(resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1", { startTick: 480, endTick: 800 }), range);
+  assert.deepEqual(resolveDraftVelocityTargetRange(bytes(), 100000, "section", "lite.section.1"), { startTick: 0, endTick: 3840 });
   score.harmony.chords.push({ ...score.harmony.chords[0] });
   assert.throws(() => resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1"),
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
@@ -278,12 +281,17 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   assert.equal(Buffer.from(result.original.copyBytes()).toString(), input);
   assert.equal(Buffer.from(result.output.copyBytes()).toString(), expected);
   const draft = input.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"');
-  const draftResult = writeDraftCoreNoteVelocities(Buffer.from(draft), 100000, target, selection, changes);
-  assert.equal(draftResult.inspection.version, "6.0.0-draft.1");
-  assert.equal(Buffer.from(draftResult.output.copyBytes()).toString(), expected.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"'));
+  const candidate = input.replace('"version": "5.4.0"', '"version": "6.0.0"');
+  for (const [version, source] of [["6.0.0-draft.1", draft], ["6.0.0", candidate]]) {
+    const edited = writeDraftCoreNoteVelocities(Buffer.from(source), 100000, target, selection, changes);
+    assert.equal(edited.inspection.version, version);
+    assert.equal(Buffer.from(edited.output.copyBytes()).toString(), expected.replace('"version": "5.4.0"', `"version": "${version}"`));
+    assert.throws(() => writeDraftCoreNoteVelocities(edited.output.copyBytes(), 100000, target, selection, changes),
+      error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  }
   const { migrateCoreToNativeDraft, projectDraftCoreToBaseline } = sdk;
   const withExtension = text => text.replace("{\n", "{\n" + extensionMember);
-  for (const versionSource of [input, draft]) {
+  for (const versionSource of [input, draft, candidate]) {
     const dependent = withExtension(versionSource).replace('"unverified"', '"current"').replace('"none"', '"document"');
     assert.throws(() => writeDraftCoreNoteVelocities(Buffer.from(dependent), 100000, target, selection, changes),
       error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
