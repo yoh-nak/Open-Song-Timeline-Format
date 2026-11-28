@@ -839,6 +839,25 @@ class ToolNegotiationTest(unittest.TestCase):
             self.assertEqual(review.reasons, ("production-routing-invalid",))
         saved_scale_routing = write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
         reopened_scale_routing = inspect_ostfp(saved_scale_routing.copy_bytes(), limits)
+        tool_document = json.loads(production_text)
+        tool_document["channels"][0]["deviceIds"] = ["scale-slot", "velocity-slot"]
+        tool_document["devices"] = [
+            {"id": slot, "role": "utility", "enabled": True, "bypass": True,
+             "plugin": {"format": "vst3", "pluginId": slot, "name": "Test utility"}}
+            for slot in tool_document["channels"][0]["deviceIds"]
+        ]
+        tool_text = json.dumps(tool_document)
+        tool_production = ByteSequence.capture(tool_text.encode(), 100000)
+        tool_manifest = {**routed_manifest, "documents": [{**routed_manifest["documents"][0],
+                                                          "sha256": tool_production.identify().sha256}]}
+        tool_bundle = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(tool_manifest).encode(), 100000), score,
+            [("production.json", tool_production), ("asset.bin", asset)], limits)
+        saved_tools = write_ostfp_scale_additions(tool_bundle.copy_bytes(), tool_bundle.identify(), limits, 480, 960, proposal)
+        reopened_tools = inspect_ostfp(saved_tools.copy_bytes(), limits)
+        self.assertEqual(reopened_tools.score.original.copy_bytes(), scale_package.score.original.copy_bytes())
+        self.assertEqual(reopened_tools.read_member("production.json").copy_bytes().decode(),
+                         tool_text.replace(manifest["score"]["sha256"], reopened_tools.score.original.identify().sha256))
         self.assertEqual(reopened_scale_routing.score.original.copy_bytes(), scale_package.score.original.copy_bytes())
         self.assertEqual(reopened_scale_routing.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         scale_production = reopened_scale_routing.read_member("production.json")

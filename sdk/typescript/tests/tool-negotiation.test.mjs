@@ -826,6 +826,27 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   }
   const savedScaleRouting = await writeOstfpScaleAdditions(withRouting.copyBytes(), await withRouting.identify(), limits, 480, 960, proposal);
   const reopenedScaleRouting = await inspectOstfp(savedScaleRouting.copyBytes(), limits);
+  const toolDocument = JSON.parse(productionText);
+  toolDocument.channels[0].deviceIds = ["scale-slot", "velocity-slot"];
+  toolDocument.devices = toolDocument.channels[0].deviceIds.map(id => ({
+    id, role: "utility", enabled: true, bypass: true,
+    plugin: { format: "vst3", pluginId: id, name: "Test utility" },
+  }));
+  const toolProduction = wrap(JSON.stringify(toolDocument));
+  const toolManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
+  toolManifest.documents[0].sha256 = (await toolProduction.identify()).sha256;
+  const toolBundle = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(toolManifest)),
+    score, [["production.json", toolProduction], ["asset.bin", asset]], limits);
+  const discovered = mockComponent({ revisions: [1], operations: [
+    { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] },
+  ] }).queryInterface(draftVst3ToolDiscoveryId);
+  assert.deepEqual(negotiateDraftTool(host, discovered, "harmony-range", new Set(["edit-transaction"])),
+    { revision: 1, operations: ["edit-scale"] });
+  const savedTools = await writeOstfpScaleAdditions(toolBundle.copyBytes(), await toolBundle.identify(), limits, 480, 960, proposal);
+  const reopenedTools = await inspectOstfp(savedTools.copyBytes(), limits);
+  assert.deepEqual(reopenedTools.score.original.copyBytes(), scalePackage.score.original.copyBytes());
+  assert.equal(Buffer.from(reopenedTools.readMember("production.json").copyBytes()).toString(),
+    JSON.stringify(toolDocument).replace(manifest.score.sha256, (await reopenedTools.score.original.identify()).sha256));
   assert.deepEqual(reopenedScaleRouting.score.original.copyBytes(), scalePackage.score.original.copyBytes());
   assert.deepEqual(reopenedScaleRouting.readMember("asset.bin").copyBytes(), asset.copyBytes());
   const scaleProduction = reopenedScaleRouting.readMember("production.json");

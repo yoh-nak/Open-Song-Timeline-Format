@@ -4945,6 +4945,20 @@ export async function inspectOstfpProductionHostExtension(
     inspectionScope: legacy ? "legacy-production" as const : "package" as const });
 }
 
+function preservableBypassedDevices(value: unknown): boolean {
+  if (value === undefined) return true;
+  return Array.isArray(value) && value.every(device => {
+    if (!device || typeof device !== "object" ||
+        !Object.keys(device).every(key => ["id", "role", "plugin", "enabled", "bypass"].includes(key)) ||
+        device.role !== "utility" || typeof device.enabled !== "boolean" || device.bypass !== true) return false;
+    const plugin = device.plugin;
+    return plugin && plugin.format === "vst3" &&
+      ["pluginId", "name"].every(key => typeof plugin[key] === "string" && plugin[key].length > 0) &&
+      Object.entries(plugin).every(([key, item]) => ["format", "pluginId", "name", "vendor", "version", "namespace"].includes(key) &&
+        typeof item === "string" && item.length > 0);
+  });
+}
+
 function collectMusicalScoreEditReviews(
   inspection: OstfpInspection, documents: RecordValue[],
 ): readonly OstfpVelocityEditReview[] {
@@ -4958,10 +4972,12 @@ function collectMusicalScoreEditReviews(
       const channels = records(production.channels);
       if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
-          (production.devices === undefined || (Array.isArray(production.devices) && !production.devices.length)) &&
+          preservableBypassedDevices(production.devices) &&
+          (!Array.isArray(production.devices) || !production.devices.length || inspection.productionRouting?.issues.length === 0) &&
           channels.every(channel =>
             ["track", "audioTrack", "bus", "master"].includes(channel.kind as string) &&
-            Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
+            Array.isArray(channel.deviceIds) && (channel.deviceIds.length === 0 ||
+              (Array.isArray(production.devices) && production.devices.length > 0)) &&
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
         const score = record(parseJson(inspection.score.original.copyBytes()));

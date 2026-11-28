@@ -5453,10 +5453,21 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
         if role == "productionSession":
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
+            devices = production.get("devices", [])
+            bypassed_tools = isinstance(devices, list) and all(
+                isinstance(device, dict) and device.keys() <= {"id", "role", "plugin", "enabled", "bypass"}
+                and device.get("role") == "utility" and isinstance(device.get("enabled"), bool)
+                and device.get("bypass") is True and isinstance(plugin := device.get("plugin"), dict)
+                and plugin.get("format") == "vst3" and {"pluginId", "name"} <= plugin.keys()
+                and plugin.keys() <= {"format", "pluginId", "name", "vendor", "version", "namespace"}
+                and all(isinstance(item, str) and item for item in plugin.values()) for device in devices
+            )
             if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"}
                     and ("notes" not in production or isinstance(production["notes"], str))
-                    and production.get("devices", []) == [] and all(
-                    channel.get("kind") in ("track", "audioTrack", "bus", "master") and channel.get("deviceIds") == [] and
+                    and bypassed_tools and inspection.production_routing is not None
+                    and (not devices or not inspection.production_routing.issues) and all(
+                    channel.get("kind") in ("track", "audioTrack", "bus", "master") and isinstance(channel.get("deviceIds"), list) and
+                    (not channel["deviceIds"] or bool(devices)) and
                     channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
                                        "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"}
                     for channel in channels)):
