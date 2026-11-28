@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Windows VST3の提案を配布SDKで保存・相互再読込
+
+Windowsの独立ホストが試験VST3バイナリのIIDを発見し、返されたVelocity提案をインストール済みnpm・wheelで検査した。Core 5.4.0／OSTFP 1.4の保存後、相手側SDKでも同じScoreを読めることを確認した。OSTFPにはProduction Session 0.7.0のutilityとinstrument、ローカル状態素材を同梱し、順序・方針・原本バイトも再読込で照合した。
+
+tools/check_sdk_distribution.mjs のオフライン構築・インストール・配布CLI検査が成功した。旧ローダーは試験引数を受け付けなかったため、提案を実装した既存のprobeを使用した。固定Python依存は通常サンドボックスで読めなかったため、許可された実行で検証した。保存された状態とスロット識別子は試験データ。次工程では保存済みプラグインIDと実クラスの対応および状態適用を検証する。Studio実製品は未検証。
+
+
 ## 2026-11-28 — 同一TrackのVST3音源とツールをScore編集後も保持
 
 Production Session 0.7.0の既存device.roleとchannel.deviceIdsを使用し、限定Score保存にネイティブVST3 instrumentを追加した。再読込APIはonUnavailableも返し、未指定はnull／Noneとする。規格草案、API、対応表と使用例を更新した。スキーマ変更はない。

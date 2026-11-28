@@ -250,18 +250,50 @@ try {
   const reopenedScore = inspectCore(await readFile(editedScorePath), limits.maxExpandedBytes);
   assert.equal(Buffer.from(reopenedScore.original.copyBytes()).toString(), velocity.expected);
 
+  const scoreHash = (await originalScore.identify()).sha256;
+  const stateBytes = bytes(Uint8Array.of(0, 255, 42));
+  const stateHash = (await stateBytes.identify()).sha256;
+  const productionPath = "production.json";
+  const productionForEdit = bytes(JSON.stringify({
+    profile: "OSTF-Production-Session", profileVersion: "0.7.0",
+    score: { formatVersion: "5.4.0", sha256: scoreHash },
+    channels: [
+      { id: "track", kind: "track", trackId: velocity.target.trackId, outputChannelId: "master", deviceIds: ["tool", "instrument"] },
+      { id: "master", kind: "master", deviceIds: [] },
+    ].map(channel => ({ audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false, ...channel })),
+    devices: [
+      { id: "instrument", role: "instrument", enabled: true, bypass: false,
+        plugin: { format: "vst3", pluginId: "fixture-instrument", name: "Fixture instrument" } },
+      { id: "tool", role: "utility", enabled: true, bypass: false, onUnavailable: "preserveAndBypass", stateAssetId: "state",
+        plugin: { format: "vst3", pluginId: "fixture-utility", name: "Fixture utility" } },
+    ],
+    assets: [{ id: "state", purpose: "pluginState", uri: "state.bin", sha256: stateHash, byteLength: stateBytes.byteLength }],
+  }));
   const velocityManifest = bytes(JSON.stringify({
     packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "velocity-smoke", title: "Velocity smoke",
-    score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await originalScore.identify()).sha256 },
-    documents: [], assets: [], bindings: [],
+    score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: scoreHash },
+    documents: [{ id: "production", path: productionPath, role: "productionSession", family: "OSTF-Production-Session",
+      version: "0.7.0", sha256: (await productionForEdit.identify()).sha256 }],
+    assets: [{ id: "local-state", path: "state.bin", purpose: "pluginState", mediaType: "application/octet-stream",
+      sha256: stateHash, sizeBytes: stateBytes.byteLength }],
+    bindings: [{ documentPath: productionPath, resourceKind: "productionAsset", resourceId: "state", assetId: "local-state" }],
   }));
-  const velocityArchive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), velocityManifest, originalScore, [], limits);
+  const velocityArchive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), velocityManifest, originalScore,
+    [[productionPath, productionForEdit], ["state.bin", stateBytes]], limits);
+  const checkSavedChain = project => {
+    const chain = project.inspectProductionDeviceChain("track");
+    assert.deepEqual(chain.map(slot => slot.deviceId), ["tool", "instrument"]);
+    assert.equal(chain[0].onUnavailable, "preserveAndBypass");
+    assert.deepEqual(chain[0].stateBytes.copyBytes(), stateBytes.copyBytes());
+  };
+  checkSavedChain(await inspectOstfp(velocityArchive.copyBytes(), limits));
   const editScope = await inspectOstfpVelocityEditScope(velocityArchive.copyBytes(), limits);
   const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
     velocity.target, velocity.selection, changes);
   const editedArchivePath = await store("edited-velocity.ostfp", editedArchive.copyBytes());
   const reopenedArchive = await inspectOstfp(await readFile(editedArchivePath), limits);
   assert.equal(Buffer.from(reopenedArchive.score.original.copyBytes()).toString(), velocity.expected);
+  checkSavedChain(reopenedArchive);
   console.log("Installed TypeScript host saved and reopened scoped velocity edits in OSTF and OSTFP");
   if (python) {
     const velocityPath = await store("velocity-proposal.json", JSON.stringify(velocity));
@@ -301,7 +333,12 @@ Path(py_archive).write_bytes(edited.copy_bytes())
 for path in (ts_score, py_score):
     assert inspect_core(Path(path).read_bytes(), limits.max_expanded_bytes).original.copy_bytes() == expected
 for path in (ts_archive, py_archive):
-    assert inspect_ostfp(Path(path).read_bytes(), limits).score.original.copy_bytes() == expected
+    project = inspect_ostfp(Path(path).read_bytes(), limits)
+    assert project.score.original.copy_bytes() == expected
+    chain = project.inspect_production_device_chain("track")
+    assert [slot.device_id for slot in chain] == ["tool", "instrument"]
+    assert chain[0].on_unavailable == "preserveAndBypass"
+    assert chain[0].state_bytes.copy_bytes() == bytes([0, 255, 42])
 split = write_ostfp_note_splits(archive, scope.archive_identity, limits, args["track_id"], args["clip_id"],
                               ["n2"], Path(split_path).read_bytes(), ["n2.split"])
 Path(py_split).write_bytes(split.copy_bytes())
@@ -313,6 +350,7 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.equal(Buffer.from(inspectCore(await readFile(pythonScorePath), limits.maxExpandedBytes).original.copyBytes()).toString(),
       velocity.expected);
     const fromPython = await inspectOstfp(await readFile(pythonArchivePath), limits);
+    checkSavedChain(fromPython);
     assert.equal(Buffer.from(fromPython.score.original.copyBytes()).toString(), velocity.expected);
     const pythonSplit = await inspectOstfp(await readFile(pySplitPath), limits);
     const typescriptSplit = await inspectOstfp(tsSplit.copyBytes(), limits);
