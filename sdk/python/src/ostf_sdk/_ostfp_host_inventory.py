@@ -14,7 +14,7 @@ def inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]:
         bindings.append({**binding, "memberPath": asset["path"], "purpose": asset["purpose"],
                          "mediaType": asset["mediaType"], "sha256": asset["sha256"],
                          "byteLength": int(asset["sizeBytes"])})
-    return {
+    inventory = {
         "identity": project.original.identify().as_dict(),
         "packageVersion": manifest["packageVersion"],
         "score": manifest["score"],
@@ -29,3 +29,14 @@ def inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]:
         ],
         "requiredOpaqueDocumentPaths": list(project.required_opaque_document_paths),
     }
+
+    if project.history is not None:
+        inventory["history"] = {
+            "sourceHistoryId": project.history.source_history_id,
+            "entries": [
+                {"id": row.id, "path": row.path, "kind": row.kind, "formatVersion": row.format_version,
+                 "sha256": row.sha256, "byteLength": row.byte_length}
+                for row in project.history.entries
+            ],
+        }
+    return inventory

@@ -31,5 +31,6 @@ export async function inspectOstfpHostInventory(project: OstfpInspection<CoreRea
     unresolvedExternalAssetIds: project.unresolvedExternalAssetIds,
     unboundResources: project.unboundResources,
     requiredOpaqueDocumentPaths: project.requiredOpaqueDocumentPaths,
+    ...(project.history == null ? {} : { history: project.history }),
   };
 }

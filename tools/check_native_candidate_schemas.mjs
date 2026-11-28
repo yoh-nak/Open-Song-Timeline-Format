@@ -17,7 +17,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -477,6 +477,9 @@ for (const [label, declaration, members] of [
 }
 console.log("Rejected candidate history ID and path collisions.");
 const preservedHistory = await inspectNativeOstfpCandidate(foreignArchive, limits);
+const inventory = await inspectOstfpHostInventory(preservedHistory);
+assert.deepEqual(inventory.history, { sourceHistoryId: foreignEntry.id, entries: [foreignEntry] });
+assert.equal(inventory.assets.length, 0);
 assert.deepEqual(preservedHistory.readMember(foreignEntry.path).copyBytes(), foreignHistory);
 await assert.rejects(restoreCandidateMigrationSource(foreignArchive, limits, limits),
   error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
@@ -487,10 +490,12 @@ if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, project_candidate_ostfp_to_baseline, restore_candidate_migration_source
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_ostfp_host_inventory, project_candidate_ostfp_to_baseline, restore_candidate_migration_source
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 source = sys.stdin.buffer.read()
 candidate = inspect_native_ostfp_candidate(source, limits)
+import json
+assert inspect_ostfp_host_inventory(candidate)["history"] == json.loads(sys.argv[3])
 assert candidate.read_member("history/foreign.ostfp").identify().sha256 == sys.argv[2]
 try:
     restore_candidate_migration_source(source, limits, limits)
@@ -501,7 +506,7 @@ else:
 projected = project_candidate_ostfp_to_baseline(source, limits)
 assert projected.omitted_history_ids == ("source",)
 assert "history/foreign.ostfp" not in projected.inspection.member_paths
-`, pythonSource, foreignEntry.sha256], { input: Buffer.from(foreignArchive), encoding: "utf8" });
+`, pythonSource, foreignEntry.sha256, JSON.stringify(inventory.history)], { input: Buffer.from(foreignArchive), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
 console.log("Checked deferred history version validation in the candidate reader, restoration and projection.");
