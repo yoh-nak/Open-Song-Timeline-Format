@@ -310,8 +310,8 @@ __all__ += ["DraftClipVelocityEdit", "write_draft_core_velocity_batch"]
 from ._tool_scale import parse_draft_scale_additions, stage_draft_scale_additions, write_draft_core_scale_additions
 __all__ += ["parse_draft_scale_additions", "stage_draft_scale_additions", "write_draft_core_scale_additions"]
 from ._package import (OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
-                       inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities, write_ostfp_scale_additions)
+                       inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities, write_ostfp_scale_additions, write_ostfp_velocity_batch)
 
 __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_velocity_changes", "resolve_draft_velocity_scope", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
             "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope",
-            "write_ostfp_scale_additions"]
+            "write_ostfp_scale_additions", "write_ostfp_velocity_batch"]

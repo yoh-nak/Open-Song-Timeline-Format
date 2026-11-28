@@ -677,6 +677,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `writeDraftCoreVelocityBatch(source, expectedIdentity, maxBytes, edits)` / `write_draft_core_velocity_batch(...)` prepares one standalone Core candidate using one edit per distinct Track/Clip owner. Each edit supplies its selected Note IDs and changes. A failed Clip edit yields no candidate.
 
+`writeOstfpVelocityBatch(source, expectedIdentity, limits, edits)` / `write_ostfp_velocity_batch(...)` accepts the same edits with the original OSTFP 1.4 archive identity. It reuses single-Clip companion review and writes one ZIP candidate after validating all edits.
+
 For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from the draft proposal IID. After negotiating the operation, supply a snapshot such as `[{"noteId":"n1","before":60}]`. [Windows fixture and distribution check](cpp/README.md)
 
 `parseDraftScaleAdditions(bytes, startTick, endTick)` / `parse_draft_scale_additions(bytes, start_tick, end_tick)` checks a bounded, add-only Scale payload against a host-owned half-open Score tick range. The host still checks the current Score and revision before committing.

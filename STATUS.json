@@ -373,6 +373,7 @@
     "ostfpScaleAdditions": "Both SDKs save and reopen OSTFP 1.4 Scale additions with local assets and no companion documents, checking the original archive identity.",
     "draftToolVelocityScope": "Both SDKs resolve active Take note onsets against host-supplied half-open ranges and optional selections, retaining authored null separately from effective velocity.",
     "draftToolCoreVelocityBatch": "Both SDKs prepare one pinned standalone Core candidate for multiple direct Clip owners and reject duplicate owners and stale inputs. Focused TypeScript and Python suites passed.",
-    "nextAction": "Use Core velocity batches in the bounded OSTFP save path and test Studio chord and section range mapping; investigate OSTFP companion rebinding for Scale edits."
+    "ostfpVelocityBatch": "Both SDKs verified OSTFP 1.4 batch output for two direct Clips, exact output Score and asset bytes, stale ZIP identity and stale second-Clip refusal.",
+    "nextAction": "Implement and verify explicit Studio chord/section ID to score-range mapping. Keep mixed adopted Take spans separate and investigate OSTFP companion rebinding for Scale edits."
   }
 }

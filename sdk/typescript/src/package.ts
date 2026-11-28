@@ -16,7 +16,7 @@ import { auditClipChoiceDependencies, auditTakeIntervals, indexTakes, inspectCor
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
 import { measureStoredOstfp, readZip, writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
-import { writeDraftCoreNoteVelocities, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
+import { writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch, type DraftClipVelocityEdit, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { zipPathKey } from "./zip-path.js";
 import { createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
@@ -4711,6 +4711,17 @@ export async function writeOstfpNoteVelocities(
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, _identity, _value, maxBytes) =>
       writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, "velocity");
+  await inspectOstfp(output.copyBytes(), limits);
+  return output;
+}
+
+/** Prepare one OSTFP 1.4 output for multiple direct Clip edits. */
+export async function writeOstfpVelocityBatch(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, edits: readonly DraftClipVelocityEdit[],
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, identity, _value, maxBytes) =>
+      (await writeDraftCoreVelocityBatch(score, identity, maxBytes, edits)).output, "velocity");
   await inspectOstfp(output.copyBytes(), limits);
   return output;
 }

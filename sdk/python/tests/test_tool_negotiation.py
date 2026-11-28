@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, write_draft_core_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -36,6 +36,24 @@ class ToolNegotiationTest(unittest.TestCase):
                 write_draft_core_velocity_batch(data, identity, 100000, edits)
             self.assertEqual(error.exception.diagnostic.code, code)
         self.assertEqual(output.original.copy_bytes(), source)
+        limits = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=16)
+        asset = ByteSequence.capture(b"local attachment", 100000)
+        manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "batch", "title": "Batch",
+                    "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0", "sha256": identity.sha256},
+                    "documents": [], "assets": [{"id": "local", "path": "local.bin", "purpose": "other",
+                    "mediaType": "application/octet-stream", "sha256": asset.identify().sha256,
+                    "sizeBytes": asset.byte_length}], "bindings": []}
+        archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(manifest).encode(), 100000), output.original, [("local.bin", asset)], limits)
+        archive_identity = archive.identify()
+        saved = write_ostfp_velocity_batch(archive.copy_bytes(), archive_identity, limits, [first, second])
+        reopened = inspect_ostfp(saved.copy_bytes(), limits)
+        self.assertEqual(reopened.score.original.copy_bytes(), output.output.copy_bytes())
+        self.assertEqual(reopened.read_member("local.bin").copy_bytes(), asset.copy_bytes())
+        for data, edits in ((saved.copy_bytes(), [first, second]), (archive.copy_bytes(), [first, stale])):
+            with self.assertRaises(SdkError) as error:
+                write_ostfp_velocity_batch(data, archive_identity, limits, edits)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
 
     def test_velocity_scope_retains_missing_authored_values(self):
         notes = [{"id": "earlier", "startTick": 479}, {"id": "at-start", "startTick": 480},

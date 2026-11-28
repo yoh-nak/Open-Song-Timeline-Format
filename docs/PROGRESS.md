@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 複数ClipのOSTFPベロシティ保存
+
+両SDKにOSTFP 1.4一括保存APIを追加した。既存のCompanionレビューと元ZIP照合を通し、全Clipの変更を検証してから最終Scoreの識別子をManifestに反映する。ローカル素材を保持し、保存候補を再検査する。OSTF Tools草案とAPIリファレンスへ対応範囲を記載した。
+
+TypeScriptビルドと全54件、Python全43件が通過した。2つのClipの変更を再オープンし、元の素材と期待するScoreの完全バイトを照合した。元ZIPの不一致と2つ目のClipの元値不一致を拒否した。次工程としてStudioの `src/ui/SectionToolEdits.cpp` を確認した。ChordはScore内のIDとstart/duration、Sectionは選択したSectionのTick範囲に対応する。複数の採用Take区間が交差する場合があるため、範囲解決と採用Takeの選択は別に検証する。実製品との往復は未検証。
+
 ## 2026-11-28 — 複数Clipのベロシティ編集候補
 
 TypeScriptとPythonに、選択時のCore完全バイト識別子を照合し、複数のTrack/Clip所有者の直接Noteを一つの候補にまとめるAPIを追加した。各Clipは既存の明示選択・元値検証を通る。同じ所有者の重複や途中の失敗は、候補を返さず拒否する。OSTF Tools草案とAPIリファレンスを更新した。

@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions } from "../dist/index.js";
+import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -170,6 +170,25 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   await assert.rejects(writeDraftCoreVelocityBatch(source, identity, 100000, [edits[0], stale]),
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   assert.deepEqual(Buffer.from(batch.original.copyBytes()), source);
+  const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 16 };
+  const wrap = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
+  const asset = wrap("local attachment");
+  const assetIdentity = await asset.identify();
+  const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "batch", title: "Batch",
+    score: { path: "score.ostf", format: "OSTF", version: "5.4.0", sha256: identity.sha256 },
+    documents: [], assets: [{ id: "local", path: "local.bin", purpose: "other", mediaType: "application/octet-stream",
+      sha256: assetIdentity.sha256, sizeBytes: assetIdentity.byteLength }], bindings: [] };
+  const archive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(manifest)),
+    wrap(source), [["local.bin", asset]], limits);
+  const archiveIdentity = await archive.identify();
+  const saved = await writeOstfpVelocityBatch(archive.copyBytes(), archiveIdentity, limits, edits);
+  const reopened = await inspectOstfp(saved.copyBytes(), limits);
+  assert.deepEqual(reopened.score.original.copyBytes(), batch.output.copyBytes());
+  assert.deepEqual(reopened.readMember("local.bin").copyBytes(), asset.copyBytes());
+  await assert.rejects(writeOstfpVelocityBatch(saved.copyBytes(), archiveIdentity, limits, edits),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  await assert.rejects(writeOstfpVelocityBatch(archive.copyBytes(), archiveIdentity, limits, [edits[0], stale]),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
 });
 
 test("OSTFP velocity save updates the Score pin and retains unrelated asset bytes", async () => {

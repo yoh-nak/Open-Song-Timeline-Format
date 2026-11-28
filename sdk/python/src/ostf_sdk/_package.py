@@ -11,7 +11,7 @@ from math import isfinite
 import re
 from struct import iter_unpack
 from types import MappingProxyType
-from typing import Callable, Generic, Iterable, Literal, Mapping, TypeVar, cast
+from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, TypeVar, cast
 
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
@@ -30,7 +30,7 @@ from ._validation import (
 )
 from ._zip import OstfpLimits, _measure_stored_ostfp, _write_stored_ostfp, read_zip
 from ._zip_path import zip_path_key
-from ._tool_velocity import DraftVelocityChange, write_draft_core_note_velocities
+from ._tool_velocity import DraftClipVelocityEdit, DraftVelocityChange, write_draft_core_note_velocities, write_draft_core_velocity_batch
 from ._tool_scale import write_draft_core_scale_additions
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
@@ -5187,6 +5187,19 @@ def write_ostfp_note_velocities(
     def replace_score(score, _identity, _value, max_bytes):
         return write_draft_core_note_velocities(score, max_bytes, track_id=track_id, clip_id=clip_id,
                                                selected_note_ids=selected_note_ids, changes=changes).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, edit_kind="velocity")
+    inspect_ostfp(output.copy_bytes(), limits)
+    return output
+
+
+def write_ostfp_velocity_batch(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, edits: Sequence[DraftClipVelocityEdit],
+) -> ByteSequence:
+    """Prepare one OSTFP 1.4 output for multiple direct Clip edits."""
+    def replace_score(score, identity, _value, max_bytes):
+        return write_draft_core_velocity_batch(score, identity, max_bytes, edits).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
                                          replace_score=replace_score, edit_kind="velocity")
