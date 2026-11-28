@@ -1,0 +1,15 @@
+{
+  "03-musical-expression": [
+    {"documentPath": "expression.json", "role": "expression", "reasons": ["expression-state"]}
+  ],
+  "04-portable-dsp": [
+    {"documentPath": "production.json", "role": "productionSession", "reasons": ["production-device-routing", "production-audio-state"]},
+    {"documentPath": "dsp.json", "role": "dsp", "reasons": ["dsp-graph"]},
+    {"documentPath": "example.json", "role": "supplement", "reasons": ["companion-role"]}
+  ],
+  "05-dsp-fallback": [
+    {"documentPath": "production.json", "role": "productionSession", "reasons": ["production-device-routing", "production-audio-state"]},
+    {"documentPath": "dsp.json", "role": "dsp", "reasons": ["dsp-graph", "dsp-retained-render"]},
+    {"documentPath": "example.json", "role": "supplement", "reasons": ["companion-role"]}
+  ]
+}

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool,
-  writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
+  OstfpVelocityEditReviewError, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
@@ -136,12 +136,18 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   assert.deepEqual(routing.readMember("asset.bin").copyBytes(), asset.copyBytes());
   await assert.rejects(writeOstfpNoteVelocities(edited.copyBytes(), identity, limits, target, selection, changes),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
-  for (const name of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
+  const reviewCases = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-review-cases.json", import.meta.url)));
+  for (const [name, reviews] of Object.entries(reviewCases)) {
     const fixture = new URL(`../../../reference/ostf-5.4.0/examples/${name}.ostfp`, import.meta.url);
     if (existsSync(fixture)) {
       const companion = readFileSync(fixture);
       await assert.rejects(writeOstfpNoteVelocities(companion, await wrap(companion).identify(), limits, target, selection, changes),
-        error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+        error => {
+          assert.ok(error instanceof OstfpVelocityEditReviewError);
+          assert.equal(error.diagnostic.code, "SDK.UNSUPPORTED_FORMAT");
+          assert.deepEqual(error.reviews, reviews);
+          return true;
+        });
     }
   }
 });

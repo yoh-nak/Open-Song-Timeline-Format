@@ -4758,19 +4758,53 @@ function manifestNeedsScoreReview(manifest: RecordValue): boolean {
     manifest.metadata !== undefined || manifest.extensions !== undefined;
 }
 
+export interface OstfpVelocityEditReview {
+  readonly documentPath: string;
+  readonly role: string;
+  readonly reasons: readonly string[];
+}
+
+export class OstfpVelocityEditReviewError extends SdkError {
+  constructor(readonly reviews: readonly OstfpVelocityEditReview[]) {
+    super("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edit requires separate companion review.");
+    this.name = "OstfpVelocityEditReviewError";
+  }
+}
+
 function requireVelocityEditCompanions(inspection: OstfpInspection, documents: RecordValue[]): void {
-  for (const { path, role } of documents) {
+  const reviews: OstfpVelocityEditReview[] = [];
+  for (const descriptor of documents) {
+    const documentPath = requiredString(descriptor.path);
+    const role = requiredString(descriptor.role);
+    const reasons: string[] = [];
     if (role === "productionSession") {
-      const production = record(parseJson(inspection.readMember(requiredString(path)).copyBytes()));
+      const production = record(parseJson(inspection.readMember(documentPath).copyBytes()));
+      const channels = records(production.channels);
       if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels"].includes(key)) &&
-          records(production.channels).every(channel =>
+          channels.every(channel =>
             (channel.kind === "track" || channel.kind === "master") &&
             Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId"].includes(key)))) continue;
+      if (production.devices !== undefined || channels.some(channel => Array.isArray(channel.deviceIds) && channel.deviceIds.length)) {
+        reasons.push("production-device-routing");
+      }
+      if (["audioModel", "audioRegions", "audioTakeGroups"].some(key => Object.hasOwn(production, key))) {
+        reasons.push("production-audio-state");
+      }
+      if (!reasons.length) reasons.push("production-configuration");
+    } else if (role === "expression") {
+      reasons.push("expression-state");
+    } else if (role === "dsp") {
+      const dsp = record(parseJson(inspection.readMember(documentPath).copyBytes()));
+      reasons.push("dsp-graph");
+      if (records(dsp.renderAlternatives ?? []).length) reasons.push("dsp-retained-render");
+    } else {
+      reasons.push("companion-role");
     }
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edit requires separate review for this companion.");
+    reviews.push(Object.freeze({ documentPath, role, reasons: Object.freeze(reasons) }));
   }
+  if (reviews.length) throw new OstfpVelocityEditReviewError(Object.freeze(reviews));
 }
 
 async function prepareOstfpScoreMembers(inspection: OstfpInspection, score: ByteSequence, limits: OstfpLimits) {

@@ -183,4 +183,5 @@ export { draftVst3ToolDiscoveryId, negotiateDraftTool } from "./tool-negotiation
 export type { ToolCapabilities, ToolOperation } from "./tool-negotiation.js";
 export { DraftVelocityHost, writeDraftCoreNoteVelocities } from "./tool-velocity-host.js";
 export type { DraftToolTake, DraftVelocityChange } from "./tool-velocity-host.js";
-export { writeOstfpNoteVelocities } from "./package.js";
+export { OstfpVelocityEditReviewError, writeOstfpNoteVelocities } from "./package.js";
+export type { OstfpVelocityEditReview } from "./package.js";

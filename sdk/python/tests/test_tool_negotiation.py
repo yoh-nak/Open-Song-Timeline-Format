@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, write_draft_core_note_velocities
-from ostf_sdk import ByteSequence, OstfpLimits, inspect_ostfp, write_ostfp_note_velocities
+from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
@@ -90,10 +90,13 @@ class ToolNegotiationTest(unittest.TestCase):
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_velocities(edited.copy_bytes(), identity, limits, **args)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
-        for name in ("03-musical-expression", "04-portable-dsp", "05-dsp-fallback"):
+        review_cases = json.loads((root / "fixtures/tool-velocity-review-cases.json").read_text(encoding="utf-8"))
+        for name, reviews in review_cases.items():
             fixture_path = root.parent / f"reference/ostf-5.4.0/examples/{name}.ostfp"
             if fixture_path.is_file():
                 companion = fixture_path.read_bytes()
-                with self.assertRaises(SdkError) as error:
+                with self.assertRaises(OstfpVelocityEditReviewError) as error:
                     write_ostfp_note_velocities(companion, ByteSequence.capture(companion, limits.max_archive_bytes).identify(), limits, **args)
                 self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+                self.assertEqual([{"documentPath": row.document_path, "role": row.role, "reasons": list(row.reasons)}
+                                  for row in error.exception.reviews], reviews)

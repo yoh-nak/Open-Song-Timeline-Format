@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFPベロシティ編集を阻む文書の診断
+
+固定5.4.0の例03・04・05と `docs/PACKAGE_AND_MIGRATION.md` のRenderer代替の規則を参照した。両SDKの保存APIが `SDK.UNSUPPORTED_FORMAT` とともに、確認が必要な文書・役割・理由をManifest順に返すようにした。例03のExpression、例04のデバイス・Audio Region・DSP、例05の保持レンダー代替と補足文書を共通ベクトルで照合した。
+
+TypeScript 5.9.3のビルドと対象5件、Python 3.13.9の対象3件が通過した。対応済みのルーティング専用Productionは従来どおり保存できることも確認した。配布物の再構築、既存レンダーの再発行・再レンダリング、実製品VST3の検証は未実施。
+
+次は診断を保存前の読み取り専用照会で取得できるか検討し、Studioで説明と確定操作を分離できるようにする。
+
 ## 2026-11-28 — OSTFPベロシティ編集でルーティング専用Productionを再束縛
 
 固定5.4.0のProduction 0.7.0のScore参照を確認した。両SDKのOSTFP 1.4編集経路で、TrackとMasterのみ、デバイス・センドや他のCompanionを持たないProductionに対応した。変更後のScore SHA-256をProductionに反映し、変更したProductionのSHA-256をManifestに更新する。素材は同一バイトを保持する。

@@ -349,6 +349,7 @@
     "coreVelocitySaveParity": "TypeScript and Python produced identical expected bytes for standalone Core 5.4.0 and draft-1 velocity edits, reopened the saved 5.4.0 file and rejected a stale retry.",
     "ostfpScoreOnlyVelocitySave": "Both SDKs write scoped velocity changes to companion-free OSTFP 1.4, refresh the Score pin, preserve local asset bytes, and reject stale ZIP identity or companion documents.",
     "ostfpRoutingOnlyVelocitySave": "Both SDKs rebind a routing-only Production 0.7.0 companion after a scoped velocity edit. Fixed examples 03–05 remain blocked for this edit.",
-    "nextAction": "Classify device, retained Render, Expression and DSP dependencies after velocity edits. Continue D6-103 historical evidence mapping."
+    "ostfpVelocityCompanionReview": "Both SDKs report ordered review reasons for blocked companion rebindings, with shared expected results for fixed examples 03–05.",
+    "nextAction": "Consider a read-only Studio preflight for velocity save reviews and continue D6-103 historical evidence mapping."
   }
 }

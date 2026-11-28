@@ -5228,17 +5228,51 @@ def _manifest_needs_score_review(manifest: dict[str, object]) -> bool:
     return bool(_records(manifest.get("externalAssets", []))) or "metadata" in manifest or "extensions" in manifest
 
 
+@dataclass(frozen=True, slots=True)
+class OstfpVelocityEditReview:
+    document_path: str
+    role: str
+    reasons: tuple[str, ...]
+
+
+class OstfpVelocityEditReviewError(SdkError):
+    def __init__(self, reviews: tuple[OstfpVelocityEditReview, ...]):
+        super().__init__("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edit requires separate companion review.")
+        self.reviews = reviews
+
+
 def _require_velocity_edit_companions(inspection, documents):
+    reviews = []
     for descriptor in documents:
-        if descriptor.get("role") == "productionSession":
-            production = _record(parse_json(inspection.read_member(descriptor["path"]).copy_bytes()))
+        path, role = descriptor["path"], descriptor["role"]
+        reasons = []
+        if role == "productionSession":
+            production = _record(parse_json(inspection.read_member(path).copy_bytes()))
+            channels = _records(production.get("channels"))
             if production.keys() <= {"profile", "profileVersion", "score", "channels"} and all(
                     channel.get("kind") in ("track", "master") and channel.get("deviceIds") == [] and
                     channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
                                        "mute", "solo", "soloSafe", "deviceIds", "outputChannelId"}
-                    for channel in _records(production.get("channels"))):
+                    for channel in channels):
                 continue
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP velocity edit requires separate review for this companion.")
+            if "devices" in production or any(isinstance(channel.get("deviceIds"), list) and channel["deviceIds"] for channel in channels):
+                reasons.append("production-device-routing")
+            if production.keys() & {"audioModel", "audioRegions", "audioTakeGroups"}:
+                reasons.append("production-audio-state")
+            if not reasons:
+                reasons.append("production-configuration")
+        elif role == "expression":
+            reasons.append("expression-state")
+        elif role == "dsp":
+            dsp = _record(parse_json(inspection.read_member(path).copy_bytes()))
+            reasons.append("dsp-graph")
+            if _records(dsp.get("renderAlternatives", [])):
+                reasons.append("dsp-retained-render")
+        else:
+            reasons.append("companion-role")
+        reviews.append(OstfpVelocityEditReview(path, role, tuple(reasons)))
+    if reviews:
+        raise OstfpVelocityEditReviewError(tuple(reviews))
 
 
 def _prepare_ostfp_score_members(
