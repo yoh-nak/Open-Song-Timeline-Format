@@ -79,6 +79,7 @@
     "candidateCoreManifestPinnedInheritanceVerified": true,
     "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "candidatePublicLayoutInheritedBytesVerified": true,
+    "candidatePublicLayoutReferenceFragmentsVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

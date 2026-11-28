@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { schemaReferences } from "./schema_bundle_references.mjs";
+import { requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
 export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
@@ -56,8 +56,12 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     for (const reference of schemaReferences(schema)) {
       if (!inherited && !reference.startsWith("#")) assert.match(reference, /^https:\/\//u, `Published reference: ${id}`);
       const target = new URL(reference, id);
+      const pointer = decodeURIComponent(target.hash.slice(1));
+      assert.ok(!pointer || pointer.startsWith("/"), `Unsupported schema fragment: ${id} → ${reference}`);
       target.hash = "";
-      assert.ok(schemas.has(target.href), `Unbundled reference: ${id} → ${reference}`);
+      const member = schemas.get(target.href);
+      assert.ok(member, `Unbundled reference: ${id} → ${reference}`);
+      requireBundlePointer(member.schema, pointer, id, reference);
     }
   }
   return schemas;
