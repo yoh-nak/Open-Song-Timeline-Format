@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } from "../dist/index.js";
 
 import { writeStoredOstfp } from "../dist/zip.js";
-import { verifyCandidateAudioRenderMigration } from "../dist/index.js";
+import { projectCandidateOstfpToBaseline, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { validateCoreSpecialTrackReferences } from "../dist/index.js";
 import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory } from "../dist/index.js";
 import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
@@ -2492,6 +2492,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     candidateView.memberPaths.filter(path => !reserved.has(path)).map(path => [path, candidateView.readMember(path)]), limits);
   await assert.rejects(verifyCandidateAudioRenderMigration(editedArchive.copyBytes(), limits, candidateHistory.id, limits),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+  await assert.rejects(projectCandidateOstfpToBaseline(editedArchive.copyBytes(), limits),
+    error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
   const renderWithGeneration = await attachDraftPackageEvidence(migratedRender.output.copyBytes(), limits,
     "generation", "render-context", "generation.json", limits.maxExpandedBytes);
   const renderWithEvidence = await attachDraftPackageEvidence(renderWithGeneration.copyBytes(), limits,
@@ -2507,21 +2509,32 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   assert.ok(combinedClaim.subject.documents.every(row => row.family !== combinedClaim.profile));
   const combinedReplay = await verifyCandidateAudioRenderMigration(combinedCandidate.output.copyBytes(), limits, combinedSource.id, limits);
   assert.deepEqual(combinedReplay.outputIdentity, combinedCandidate.outputIdentity);
+  const evidenceCap = combinedCandidate.inspection.readMember("generation.json").byteLength +
+    combinedCandidate.inspection.readMember("claim.json").byteLength;
+  const baselineCandidate = await projectCandidateOstfpToBaseline(combinedCandidate.output.copyBytes(), limits,
+    { maxArchivedEvidenceBytes: evidenceCap });
+  const baselineRender = object(baselineCandidate.inspection.readMember("production.json")).audioModel.renders[0];
+  assert.equal(baselineRender.determinism, "stored-output-only");
+  assert.deepEqual(baselineRender.extensions["org.ostf.render-baseline-projection"].data.sourceArchive, combinedCandidate.outputIdentity);
+  assert.deepEqual(baselineCandidate.inspection.resolveResource("production.json", "productionAsset", asset.id).copyBytes(), wave.copyBytes());
+  assert.equal(baselineCandidate.archivedEvidence.extractedBytes, evidenceCap);
   if (process.env.OSTF_TEST_PYTHON) {
     const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate, verify_candidate_audio_render_migration
+from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline, verify_candidate_audio_render_migration
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits, reissue_audio_renders=True)
 verified = verify_candidate_audio_render_migration(result.output.copy_bytes(), limits, sys.argv[2], limits)
 assert verified.output_identity == result.output_identity
 print(verified.output_identity.sha256)
-`, fileURLToPath(new URL("../../python/src", import.meta.url)), combinedSource.id],
+print(project_candidate_ostfp_to_baseline(result.output.copy_bytes(), limits,
+    max_archived_evidence_bytes=int(sys.argv[3])).output_identity.sha256)
+`, fileURLToPath(new URL("../../python/src", import.meta.url)), combinedSource.id, String(evidenceCap)],
     { input: Buffer.from(renderWithEvidence.copyBytes()), encoding: "utf8" });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout.trim(), combinedCandidate.outputIdentity.sha256);
+    assert.deepEqual(result.stdout.trim().split(/\r?\n/u), [combinedCandidate.outputIdentity.sha256, baselineCandidate.outputIdentity.sha256]);
   }
   const historical = await inspectDraftHistoryProject(migratedRender.inspection, "source", limits);
   assert.deepEqual(historical.project.original.copyBytes(), legacyRender);

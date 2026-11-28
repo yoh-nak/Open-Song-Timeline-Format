@@ -31,6 +31,7 @@ from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
 
 _RENDER_MIGRATION_NAMESPACE = "org.ostf.render-migration"
+_RENDER_CANDIDATE_MIGRATION_NAMESPACE = "org.ostf.render-candidate-migration"
 _RENDER_PROJECTION_NAMESPACE = "org.ostf.render-baseline-projection"
 
 
@@ -1107,7 +1108,7 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
                 next_id += 1
                 while f"candidate-render-{next_id}" in occupied:
                     next_id += 1
-                extensions = {"extensions": {"org.ostf.render-candidate-migration": {"version": "1.0.0", "data": {
+                extensions = {"extensions": {_RENDER_CANDIDATE_MIGRATION_NAMESPACE: {"version": "1.0.0", "data": {
                     "sourceHistoryId": identifier, "productionPath": path, "renderId": render["id"],
                     "scoreSha256": render["scoreSha256"],
                 }}}}
@@ -1439,9 +1440,17 @@ def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_arch
         renders = _record(_record(parse_json(source_bytes)).get("audioModel", {})).get("renders", [])
         if role == "productionSession" and renders:
             if candidate:
-                raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Candidate stored Render requires separate 5.4 projection at {path}.")
+                history_ids = [
+                    _record(_record(_record(render.get("extensions", {}))
+                                    .get(_RENDER_CANDIDATE_MIGRATION_NAMESPACE, {})).get("data", {})).get("sourceHistoryId")
+                    for render in renders
+                ]
+                history_id = history_ids[0]
+                if not isinstance(history_id, str) or any(value != history_id for value in history_ids):
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Candidate Render projection requires a shared reissue history at {path}.")
+                verify_candidate_audio_render_migration(draft.original.copy_bytes(), limits, history_id, limits)
             document = _rewrite_validated_object_array(document.copy_bytes(), "audioModel", "renders",
-                                                       _projection_render_updates(renders, path, original_identity, score_sha), limit)
+                                                       _projection_render_updates(renders, path, original_identity, score_sha, candidate), limit)
         digest = document.identify().sha256
         if role == "productionSession":
             production_digest = digest
@@ -1460,12 +1469,13 @@ def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_arch
                                        baseline.archive_identity, baseline.inspection, tuple(entry["id"] for entry in history), issued_session, archived_evidence)
 
 
-def _projection_render_updates(renders, path, original, score_sha):
+def _projection_render_updates(renders, path, original, score_sha, candidate):
     occupied = {render["id"] for render in renders}
     next_id = 0
     updates = []
     for render in renders:
-        if set(render.get("extensions", {})) - {_RENDER_MIGRATION_NAMESPACE, _RENDER_SCORE_EDIT_NAMESPACE}:
+        supported = _RENDER_CANDIDATE_MIGRATION_NAMESPACE if candidate else _RENDER_MIGRATION_NAMESPACE
+        if set(render.get("extensions", {})) - {supported, _RENDER_SCORE_EDIT_NAMESPACE}:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline Render projection cannot rebind unknown Render extensions.")
         next_id += 1
         identifier = f"baseline-render-{next_id}"

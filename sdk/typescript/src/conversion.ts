@@ -547,7 +547,7 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
         }
         let newId: string;
         do newId = `candidate-render-${++next}`; while (occupied.has(newId));
-        const extensions = { "org.ostf.render-candidate-migration": { version: "1.0.0", data: {
+        const extensions = { [renderCandidateMigrationNamespace]: { version: "1.0.0", data: {
           sourceHistoryId: id, productionPath: path, renderId: render.id, scoreSha256: render.scoreSha256,
         } } };
         return { strings: { id: newId, scoreSha256: scoreIdentity.sha256, determinism: "stored-output-only" }, appendAfter: "id",
@@ -812,9 +812,16 @@ async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLim
     let document = rewriteMigrationCompanion(bytes, version, "5.4.0", scoreIdentity.sha256, limit, productionDigest);
     const renders = (parseJson(bytes) as OriginalCompanion).audioModel?.renders;
     if (role === "productionSession" && renders?.length) {
-      if (candidate) throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Candidate stored Render requires separate 5.4 projection at ${path}.`);
+      if (candidate) {
+        const historyId = renders[0]?.extensions?.[renderCandidateMigrationNamespace]?.data?.sourceHistoryId;
+        if (typeof historyId !== "string" ||
+            renders.some(render => render.extensions?.[renderCandidateMigrationNamespace]?.data?.sourceHistoryId !== historyId)) {
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Candidate Render projection requires a shared reissue history at ${path}.`);
+        }
+        await verifyCandidateAudioRenderMigration(draft.original.copyBytes(), limits, historyId, limits);
+      }
       document = rewriteValidatedObjectArray(document.copyBytes(), "audioModel", "renders",
-        projectionRenderUpdates(renders, path, originalIdentity, scoreIdentity.sha256), limit);
+        projectionRenderUpdates(renders, path, originalIdentity, scoreIdentity.sha256, candidate), limit);
     }
     const { sha256 } = await document.identify();
     if (role === "productionSession") productionDigest = sha256;
@@ -838,13 +845,16 @@ async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLim
 }
 
 const renderMigrationNamespace = "org.ostf.render-migration";
+const renderCandidateMigrationNamespace = "org.ostf.render-candidate-migration";
 const renderProjectionNamespace = "org.ostf.render-baseline-projection";
 
-function projectionRenderUpdates(renders: readonly ProductionRender[], path: string, original: ArtifactIdentity, scoreSha256: string) {
+function projectionRenderUpdates(renders: readonly ProductionRender[], path: string, original: ArtifactIdentity, scoreSha256: string,
+  candidate: boolean) {
   const occupied = new Set(renders.map(render => render.id));
+  const migrationNamespace = candidate ? renderCandidateMigrationNamespace : renderMigrationNamespace;
   let next = 0;
   return renders.map<Parameters<typeof rewriteValidatedObjectArray>[3][number]>(render => {
-    if (Object.keys(render.extensions ?? {}).some(key => key !== renderMigrationNamespace && key !== renderScoreEditNamespace)) {
+    if (Object.keys(render.extensions ?? {}).some(key => key !== migrationNamespace && key !== renderScoreEditNamespace)) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline Render projection cannot rebind unknown Render extensions.");
     }
     let id: string;

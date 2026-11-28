@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補OSTFPの保存Renderを5.4へ投影
+
+両SDKで、草案履歴から完全再現できる候補ZIPに限り、保存音声を維持して5.4のScoreへ再束縛した。TypeScriptの共有移行試験からPythonも呼び出し、埋込証拠付き出力のSHA-256一致、音声の完全保持、後編集した候補の拒否を確認した。TypeScriptビルドも通過した。この工程での配布パッケージおよびStudio実製品の往復は未検証。次工程は5.4出力から候補出典を照合する検証API。
+
 ## 2026-11-28 — 準備済みセッションの投影を両配布CLIから実行
 
 `project-candidate --prepared-session FILE.json` を追加した。隔離インストールしたnpmとwheelで同じ参加者一覧と文書上限を指定し、5.4のZIP、0.7スナップショットの識別子、元Visitのアンカーが一致することを確認した。配布記録は `artifacts/sdk-distribution-bWNDdA/verification.json`。次工程は候補版の保存Renderを5.4へ投影する場合の履歴・証拠契約を確定する。

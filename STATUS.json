@@ -54,6 +54,7 @@
     "candidateBaselineProjectionEvidenceRetentionVerified": true,
     "installedCandidateEvidenceProjectionAndExtractionVerified": true,
     "candidatePreparedSessionBaselineProjectionVerified": true,
+    "candidateStoredRenderBaselineProjectionVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
