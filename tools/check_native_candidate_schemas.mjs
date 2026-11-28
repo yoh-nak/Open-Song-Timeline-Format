@@ -258,13 +258,13 @@ function packageBytes(declaration, productionPayload, expressionPayload, materia
   ], limits);
 }
 
-async function checkCompanionVersionRejection(view, packageLimits, role, schemaName, wrongVersion) {
+async function checkCompanionPayloadRejection(view, packageLimits, role, schemaName, changes, schemaAccepts = false) {
   const declaration = JSON.parse(Buffer.from(view.readMember("manifest.json").copyBytes()));
   const descriptor = declaration.documents.find(row => row.role === role);
   assert.ok(descriptor, `Candidate descriptor: ${role}`);
   const payload = JSON.parse(Buffer.from(view.readMember(descriptor.path).copyBytes()));
-  const changed = { ...payload, profileVersion: wrongVersion };
-  check(schemaName, changed, false, `Reject mismatched payload version: ${role}`);
+  const changed = JSON.parse(JSON.stringify({ ...payload, ...changes }));
+  check(schemaName, changed, schemaAccepts, `Schema compatibility of changed payload: ${role}`);
   const data = encode(changed);
   const reserved = new Set(["mimetype", "manifest.json", view.scorePath]);
   const trailing = view.memberPaths.filter(path => !reserved.has(path))
@@ -439,7 +439,7 @@ for (const [label, descriptorChange, payload, manifestValid, payloadValid, messa
 }
 console.log("Checked Production descriptor, payload and Score wire version diagnostics with valid digests.");
 for (const [role, schemaName] of [["productionSession", "production"], ["expression", "expression"], ["dsp", "portable-dsp"]]) {
-  await checkCompanionVersionRejection(inspection, limits, role, schemaName, target[role].version);
+  await checkCompanionPayloadRejection(inspection, limits, role, schemaName, { profileVersion: target[role].version });
 }
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
@@ -944,9 +944,14 @@ await assert.rejects(projectCandidateOstfpToBaseline(migratedEvidence.output.cop
   error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /generation-subject-reissue-required/u.test(error.message));
 const evidenceView = migratedEvidence.inspection;
 for (const role of ["generation", "reproducibility"]) {
-  await checkCompanionVersionRejection(evidenceView, migrationLimits, role, "package-evidence", target.authorableActiveCompanions
-    .find(row => row.role === role).version);
+  const draftVersion = target.authorableActiveCompanions.find(row => row.role === role).version;
+  for (const profileVersion of [draftVersion, transitions[role].baselineVersion]) {
+    await checkCompanionPayloadRejection(evidenceView, migrationLimits, role, "package-evidence", { profileVersion });
+  }
 }
+await checkCompanionPayloadRejection(evidenceView, migrationLimits, "reproducibility", "package-evidence",
+  { kind: "generation-context", assertion: undefined }, true);
+console.log("Checked candidate evidence versions and role/kind mismatch with valid member digests.");
 const evidencePaths = ["generation.json", "claim.json"];
 const evidenceLimit = evidencePaths.reduce((total, path) => total + evidenceView.readMember(path).byteLength, 0);
 const evidenceProjection = await projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits,
@@ -1041,7 +1046,9 @@ const prepared = await migrateDraftOstfpToCandidate(withSnapshot.copyBytes(), li
 const preparedSnapshot = JSON.parse(Buffer.from(prepared.inspection.readMember("session.json").copyBytes()));
 check("session-snapshot", preparedSnapshot, true, "Candidate prepared session snapshot");
 check("session-snapshot", snapshot, false, "Reject draft session snapshot");
-await checkCompanionVersionRejection(prepared.inspection, limits, "distributedSession", "session-snapshot", snapshot.profileVersion);
+for (const profileVersion of [snapshot.profileVersion, transitions.distributedSession.baselineVersion]) {
+  await checkCompanionPayloadRejection(prepared.inspection, limits, "distributedSession", "session-snapshot", { profileVersion });
+}
 assert.deepEqual(preparedSnapshot.score, await prepared.inspection.score.original.identify());
 assert.deepEqual(prepared.original.copyBytes(), withSnapshot.copyBytes());
 const sessionProjection = await projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
