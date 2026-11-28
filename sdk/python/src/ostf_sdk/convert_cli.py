@@ -8,7 +8,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-from . import (MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
+from . import (BaselinePreparedSessionProjection, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
                restore_draft_history_snapshot, restore_draft_migration_source,
@@ -16,6 +16,7 @@ from . import (MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, e
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title,
                verify_candidate_audio_render_migration)
 from ._cli_input import _LIMITS, _read_bounded
+from ._json import parse_json
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
@@ -27,7 +28,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT\n"
           "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT\n"
-          "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N]\n"
+          "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N] [--prepared-session FILE.json]\n"
           "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
@@ -113,6 +114,23 @@ def _write_new(destination: Path, payload: bytes) -> None:
         os.link(temporary, destination)
 
 
+def _read_projection_options(args: list[str]) -> dict | None:
+    if len(args) % 2:
+        return None
+    options = {}
+    for flag, value in zip(args[::2], args[1::2]):
+        if flag == "--max-archived-evidence-bytes" and "max_archived_evidence_bytes" not in options and re.fullmatch(r"[0-9]+", value):
+            digits = value.lstrip("0") or "0"
+            if len(digits) > 16 or int(digits) > MAX_SAFE_INTEGER:
+                return None
+            options["max_archived_evidence_bytes"] = int(digits)
+        elif flag == "--prepared-session" and "session_file" not in options and value and not value.startswith("--"):
+            options["session_file"] = value
+        else:
+            return None
+    return options
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) == 1 and args[0] in ("-h", "--help"):
@@ -126,12 +144,8 @@ def main(argv: list[str] | None = None) -> int:
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
     edit_candidate = operation == "set-candidate-score-title" and len(args) == 4
     candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
-    evidence_limit = None
-    if len(args) == 5 and args[3] == "--max-archived-evidence-bytes" and re.fullmatch(r"[0-9]+", args[4]):
-        digits = args[4].lstrip("0") or "0"
-        if len(digits) <= 16 and int(digits) <= MAX_SAFE_INTEGER:
-            evidence_limit = int(digits)
-    project_candidate = operation == "project-candidate" and (len(args) == 3 or evidence_limit is not None)
+    projection_options = _read_projection_options(args[3:]) if operation == "project-candidate" and len(args) >= 3 else None
+    project_candidate = projection_options is not None
     extract_candidate_evidence = operation == "extract-candidate-evidence" and len(args) == 4
     hop_count = None
     if operation == "trace-render" and len(args) in (3, 5) and args[2]:
@@ -192,14 +206,27 @@ def main(argv: list[str] | None = None) -> int:
             report = {"reportVersion": 1, "operation": operation, "path": path, "role": descriptor["role"],
                       "sourceIdentity": project.original.identify().as_dict(), "identity": member.identify().as_dict()}
         elif project_candidate:
-            projected = project_candidate_ostfp_to_baseline(data, _LIMITS, max_archived_evidence_bytes=evidence_limit)
+            session_file = projection_options.pop("session_file", None)
+            if session_file:
+                value = parse_json(_read_bounded(Path(session_file)))
+                if (not isinstance(value, dict) or set(value) != {"participants", "maxDocumentBytes"}
+                        or not isinstance(value["participants"], list) or type(value["maxDocumentBytes"]) not in (int, float)
+                        or not 1 <= value["maxDocumentBytes"] <= MAX_SAFE_INTEGER
+                        or value["maxDocumentBytes"] % 1 != 0):
+                    raise SdkError("SDK.INVALID_ARGUMENT", "Expected participants and a positive maxDocumentBytes in the prepared session options.")
+                projection_options["prepared_session"] = BaselinePreparedSessionProjection(
+                    participants=tuple(value["participants"]), max_document_bytes=int(value["maxDocumentBytes"]))
+            projected = project_candidate_ostfp_to_baseline(data, _LIMITS, **projection_options)
             _write_new(Path(args[2]), projected.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": projected.original_identity.as_dict(),
                       "identity": projected.output_identity.as_dict(), "targetPackageVersion": "1.4.0",
                       "targetScoreVersion": projected.inspection.score.version, "omittedHistoryIds": projected.omitted_history_ids}
-            if evidence_limit is not None:
+            if "max_archived_evidence_bytes" in projection_options:
                 report["archivedEvidence"] = [{"path": entry.blocker.path, "role": entry.blocker.role,
                                                "identity": entry.identity.as_dict()} for entry in projected.archived_evidence]
+            if projected.prepared_session is not None:
+                report["preparedSession"] = {"identity": projected.prepared_session.output_identity.as_dict(),
+                                             "anchor": projected.prepared_session.anchor}
         elif candidate_core:
             convert = migrate_draft_core_to_candidate if operation == "migrate-candidate-core" else project_candidate_core_to_baseline
             migrated = convert(data, _LIMITS.max_archive_bytes)

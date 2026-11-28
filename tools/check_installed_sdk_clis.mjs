@@ -19,7 +19,8 @@ const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspe
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
-  inspectNativeOstfpCandidate, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence } =
+  inspectNativeOstfpCandidate, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -282,6 +283,25 @@ try {
   const evidenceCandidate = await migrateDraftOstfpToCandidate(evidenceDraft.copyBytes(), candidateLimits);
   const evidencePath = await store("candidate-evidence.ostfp", evidenceCandidate.output.copyBytes());
   const evidenceMember = evidenceCandidate.inspection.readMember("generation.json");
+  const preparedScore = bytes(JSON.stringify({ ...JSON.parse(decimalScore), version: "6.0.0-draft.1",
+    document: { id: "session-score", revisionId: "r1" } }));
+  const sessionBase = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), bytes(JSON.stringify({
+    packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "session", title: "Session",
+    score: { path: "score.ostf", format: "OSTF", version: "6.0.0-draft.1", sha256: (await preparedScore.identify()).sha256 },
+    documents: [], assets: [], bindings: [],
+  })), preparedScore, [], candidateLimits);
+  const sessionOptions = { participants: [{ participantId: "host", kind: "human", assignedTrackIds: [] }], maxDocumentBytes: 4096 };
+  const snapshot = await authorDraftSessionSnapshot(sessionBase.copyBytes(), candidateLimits, {
+    sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "visit",
+    participants: sessionOptions.participants,
+  }, sessionOptions.maxDocumentBytes);
+  const sessionDraft = await attachDraftSessionSnapshot(sessionBase.copyBytes(), candidateLimits,
+    Buffer.from(JSON.stringify(snapshot)), sessionOptions.maxDocumentBytes, "prepared", "session.json");
+  const sessionCandidate = await migrateDraftOstfpToCandidate(sessionDraft.copyBytes(), candidateLimits);
+  const sessionCandidatePath = await store("candidate-session.ostfp", sessionCandidate.output.copyBytes());
+  const sessionOptionsPath = await store("session-options.json", JSON.stringify(sessionOptions));
+  const expectedSessionProjection = await projectCandidateOstfpToBaseline(sessionCandidate.output.copyBytes(), candidateLimits,
+    { preparedSession: sessionOptions });
   const extractedEvidencePath = join(directory, "retained-evidence.json");
   auditFiles.push(extractedEvidencePath);
   const candidateReport = { reportVersion: 1, stage: "candidate-package", diagnostics: [], error: null,
@@ -706,6 +726,13 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.deepEqual(new Uint8Array(await readFile(extractedEvidencePath)), evidenceMember.copyBytes());
     assert.deepEqual(new Uint8Array(await readFile(evidencePath)), evidenceCandidate.output.copyBytes());
     await unlink(extractedEvidencePath);
+    await unlink(projectedCandidatePath);
+    const projectedSession = run("ostf-convert", "project-candidate", sessionCandidatePath, projectedCandidatePath,
+      "--prepared-session", sessionOptionsPath);
+    assert.equal(projectedSession.status, 0, projectedSession.error?.message ?? projectedSession.stderr);
+    assert.deepEqual(JSON.parse(projectedSession.stdout).preparedSession,
+      { identity: expectedSessionProjection.preparedSession.outputIdentity, anchor: expectedSessionProjection.preparedSession.anchor });
+    assert.deepEqual(new Uint8Array(await readFile(projectedCandidatePath)), expectedSessionProjection.output.copyBytes());
     await unlink(projectedCandidatePath);
     await unlink(candidateCliOutput);
     const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);
