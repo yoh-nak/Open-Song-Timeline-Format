@@ -724,3 +724,6 @@ For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from
 `inspectOstfpProductionHostExtension(source, limits, namespace, version)` / `inspect_ostfp_production_host_extension(...)` reads the matching Production `hostExtensions` payload. For Studio use namespace `org.ostf.studio` and version `1.0`. The result includes the parsed payload and exact bytes of the Production member and archive. A missing match returns `null` / `None`. The payload is application-owned data.
 
 The result's `inspectionScope` / `inspection_scope` is `package` for the validated OSTFP 1.4 path. For OSTFP 1.1.0 with Core 5.1.0 and Production 0.4.0 it is `legacy-production`. This path checks the bounded ZIP and the Score and Production digests, versions and Score binding. Full package validation and edit/save support remain separate.
+
+
+Scale Editor: "readDraftScaleContext" / "read_draft_scale_context"。和声文脈の読取結果は原本、PPQ、要求区間と、半開区間に交差するChord・Scaleを含む。元の順序と各項目の全フィールドを保つ。区間外を含め同種のID重複と不正な時刻を拒否する。確定時のID検査はScore全体を対象とする。

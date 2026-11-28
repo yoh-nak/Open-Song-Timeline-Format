@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Scale Editorの和声文脈を読むAPI
+
+Core 5.4.0のharmony.chordsとharmony.scalesおよびOSTF Tools草案に基づき、両SDKで編集中の半開区間と交差する和声を抽出する。元の曲の時刻と順序、和声項目、PPQ、原本を保持する。OSTFPでは既存のScore読取結果から利用できる。規格草案と対応表、APIリファレンスを更新した。
+
+TypeScriptビルドと関連テスト13件、Python 47件が成功した。境界に接するコードの除外、範囲開始前から続くコードの取得、原本保持、重複ID拒否、単体Coreで新規Scaleを書き出した後の再読込を確認した。次工程は独立ホストで読取から編集確定と再読込までをつなぐ。Studio実製品は未検証。
+
+
 ## 2026-11-28 — Scale Editorの確定候補で既存Scale IDを検査
 
 Studio向けの単体CoreおよびOSTFPの追加保存経路と、ホストが使用する確定候補APIを照合した。既存ScaleのID欠落・空値・重複を、両SDKで構造エラーとして拒否する。Pythonでは既存区間の項目欠落もSDK診断へ統一した。Core 5.4.0の harmony.scales のスキーマは変更していない。

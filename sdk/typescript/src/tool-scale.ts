@@ -17,6 +17,38 @@ export interface DraftScalePlacement {
   readonly duration: number;
 }
 
+export function readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: number, endTick: number) {
+  if (!Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) || startTick < 0 || endTick <= startTick) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonempty score tick range.");
+  }
+  const original = ByteSequence.capture(source, maxByteLength);
+  const value = parseJson(original.copyBytes()) as {
+    version?: unknown;
+    harmony: { chords: unknown[]; scales: unknown[] };
+  } | null;
+  const version = value?.version;
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
+  }
+  const { ppq } = inspectCoreVersion(original, value, version);
+  const overlapping = (rows: unknown[], kind: string) => {
+    const ids = new Set<string>();
+    return rows.filter((row): row is Record<string, unknown> & DraftScalePlacement => {
+      const placement = row as Partial<DraftScalePlacement> | null;
+      if (!placement || typeof placement.id !== "string" || !placement.id || ids.has(placement.id) ||
+          typeof placement.start !== "number" || !Number.isSafeInteger(placement.start) || placement.start < 0 ||
+          typeof placement.duration !== "number" || !Number.isSafeInteger(placement.duration) ||
+          placement.duration <= 0 || placement.duration > Number.MAX_SAFE_INTEGER - placement.start) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid or ambiguous ${kind} placement.`);
+      }
+      ids.add(placement.id);
+      return placement.start < endTick && startTick < placement.start + placement.duration;
+    });
+  };
+  return { original, ppq, startTick, endTick, chords: overlapping(value!.harmony.chords, "Chord"),
+    scales: overlapping(value!.harmony.scales, "Scale") };
+}
+
 /** Build a standalone Score with only the selected Scale array extended. */
 export async function writeDraftCoreScaleAdditions(
   source: Uint8Array, expectedIdentity: ArtifactIdentity, maxByteLength: number,

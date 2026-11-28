@@ -15,6 +15,46 @@ class DraftCoreScaleOutput:
     inspection: CoreInspection
 
 
+@dataclass(frozen=True, slots=True)
+class DraftScaleContext:
+    original: ByteSequence
+    ppq: int
+    start_tick: int
+    end_tick: int
+    chords: tuple[dict, ...]
+    scales: tuple[dict, ...]
+
+
+def read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, end_tick: int) -> DraftScaleContext:
+    """Read intersecting Core harmony placements in their authored order."""
+    if not (_integer(start_tick, 0, MAX_SAFE_INTEGER) and _integer(end_tick, start_tick + 1, MAX_SAFE_INTEGER)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonempty score tick range.")
+    original = ByteSequence.capture(source, max_byte_length)
+    value = parse_json(original.copy_bytes())
+    version = value.get("version") if isinstance(value, dict) else None
+    if version not in ("5.4.0", "6.0.0-draft.1"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.")
+    inspection = _inspect_core_value(original, value, version)
+
+    def overlapping(rows, kind):
+        ids = set()
+        result = []
+        for row in rows:
+            placement = row if isinstance(row, dict) else {}
+            identifier, start, duration = (placement.get(key) for key in ("id", "start", "duration"))
+            if (not isinstance(identifier, str) or not identifier or identifier in ids
+                    or not _integer(start, 0, MAX_SAFE_INTEGER) or not _integer(duration, 1, MAX_SAFE_INTEGER - start)):
+                raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid or ambiguous {kind} placement.")
+            ids.add(identifier)
+            if start < end_tick and start_tick < start + duration:
+                result.append(row)
+        return tuple(result)
+
+    harmony = value["harmony"]
+    return DraftScaleContext(original, inspection.ppq, start_tick, end_tick,
+                             overlapping(harmony["chords"], "Chord"), overlapping(harmony["scales"], "Scale"))
+
+
 def write_draft_core_scale_additions(
     source: bytes, expected_identity: ArtifactIdentity, max_byte_length: int,
     start_tick: int, end_tick: int, proposal: bytes,

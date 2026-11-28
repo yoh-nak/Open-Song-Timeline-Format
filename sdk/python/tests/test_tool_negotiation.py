@@ -332,10 +332,24 @@ class ToolNegotiationTest(unittest.TestCase):
             self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
         score = json.loads(path.read_text(encoding="utf-8"))["source"]
+        from ostf_sdk import read_draft_scale_context
+        context_score = json.loads(score)
+        lead = {"id": "lead", "start": 0, "duration": 481, "label": "C"}
+        context_score["harmony"]["chords"] = [{**lead, "id": "before", "duration": 480}, lead,
+                                               {**lead, "id": "after", "start": 960}]
+        context_bytes = json.dumps(context_score).encode()
+        context = read_draft_scale_context(context_bytes, 100000, 480, 960)
+        self.assertEqual(context.chords, (lead,))
+        self.assertEqual(context.ppq, context_score["ppq"])
+        self.assertEqual(context.original.copy_bytes(), context_bytes)
+        context_score["harmony"]["chords"].append(lead)
+        with self.assertRaisesRegex(SdkError, "ambiguous Chord"):
+            read_draft_scale_context(json.dumps(context_score).encode(), 100000, 480, 960)
         identity = ByteSequence.capture(score.encode(), 100000).identify()
         written = write_draft_core_scale_additions(score.encode(), identity, 100000, 480, 960, source)
         expected = score.replace('"scales": []', '"scales": [' + json.dumps(scale, separators=(",", ":")) + ']')
         self.assertEqual(written.output.copy_bytes(), expected.encode())
+        self.assertEqual(read_draft_scale_context(written.output.copy_bytes(), 100000, 480, 960).scales, (scale,))
         with self.assertRaises(SdkError) as error:
             write_draft_core_scale_additions(written.output.copy_bytes(), identity, 100000, 480, 960, source)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
