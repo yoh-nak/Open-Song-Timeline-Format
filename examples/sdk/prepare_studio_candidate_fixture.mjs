@@ -20,15 +20,18 @@ assert.ok(manifest.assets.length && manifest.history.length);
 for (const { path } of [...manifest.assets, ...manifest.history]) {
   assert.deepEqual(inspection.readMember(path).copyBytes(), draft.inspection.readMember(path).copyBytes());
 }
+const scoreIdentity = await inspection.score.original.identify();
 const expected = {
   sourceFixture: fixture,
   candidate: { filename: "portable-dsp.candidate.ostfp", ...candidate.outputIdentity },
-  score: { path: inspection.scorePath, version: inspection.score.version, ...await inspection.score.original.identify() },
+  score: { path: inspection.scorePath, version: inspection.score.version, ...scoreIdentity },
+  standaloneScore: { filename: "portable-dsp.candidate.ostf", ...scoreIdentity },
   packageVersion: manifest.packageVersion,
   assets: manifest.assets.map(({ id, path, sha256, sizeBytes }) => ({ id, path, sha256, sizeBytes })),
   history: manifest.history,
 };
 await mkdir(directory);
 await writeFile(join(directory, expected.candidate.filename), candidate.output.copyBytes(), { flag: "wx" });
+await writeFile(join(directory, expected.standaloneScore.filename), inspection.score.original.copyBytes(), { flag: "wx" });
 await writeFile(join(directory, "expected.json"), JSON.stringify(expected, null, 2) + "\n", { flag: "wx" });
 console.log(resolve(directory));

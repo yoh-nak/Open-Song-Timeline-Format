@@ -111,6 +111,8 @@ const asset = binding && project.readMember(binding.memberPath);
 
 草案スキーマとAjvを指定した配布試験は、同じ隔離インストール済みnpmから `studio-candidate-fixture/` を生成する。製品試験に持ち込む前に、配布ディレクトリを `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY` で検査する。これによりnpm、wheel、草案・候補スキーマ、入力OSTFP、期待値の同一性を同じ検証記録で照合できる。
 
+受入用の `portable-dsp.candidate.ostf` は、同じディレクトリのOSTFPに格納されたScoreと完全に同じバイト列。単体OSTFとOSTFPをそれぞれ読み込み、Coreの版・バイト長・SHA-256を `expected.json` の `standaloneScore` と `score` に照合する。
+
 Portable DSP例04のScoreタイトルだけを変更する受入ケースでは、再保存したファイルを `node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTFP EXPECTED_TITLE` で検査できる。第4引数でインストール済みSDKの入口を指定できる。比較には、期待値ファイルと同じディレクトリにある元の候補OSTFPを使う。成功時は入出力とScoreの識別子、保持した素材・履歴の件数をJSONで返す。
 
 この受入ケースに対応するSDK操作は `replaceCandidateScoreTitle` / `replace_candidate_score_title`。候補ZIPを開き、Scoreタイトルと依存ハッシュを更新して再保存する。素材と履歴は保持する。対応範囲はSDKのAPIリファレンスに記載する。

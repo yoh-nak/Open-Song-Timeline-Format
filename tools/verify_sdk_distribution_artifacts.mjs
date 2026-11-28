@@ -70,6 +70,15 @@ if (report.studioCandidateFixture) {
   await verify(join(fixture, filename), report.studioCandidateFixture.archive);
   const expected = JSON.parse(await verify(join(fixture, "expected.json"), report.studioCandidateFixture.expected));
   assert.deepEqual(expected.candidate, { filename, ...report.studioCandidateFixture.archive }, "Studio candidate fixture identity");
+  if (expected.standaloneScore) {
+    const scoreFilename = "portable-dsp.candidate.ostf";
+    const identity = report.studioCandidateFixture.standaloneScore;
+    assert.deepEqual(expected.standaloneScore, { filename: scoreFilename, ...identity }, "Studio standalone Score identity");
+    assert.deepEqual(identity, { sha256: expected.score.sha256, byteLength: expected.score.byteLength }, "Studio OSTFP Score identity");
+    await verify(join(fixture, scoreFilename), identity);
+  } else {
+    assert.equal(report.studioCandidateFixture.standaloneScore, undefined);
+  }
   console.log("Verified Studio candidate fixture and expected results.");
 }
 

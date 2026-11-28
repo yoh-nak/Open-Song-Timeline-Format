@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio受入用データに単体の候補OSTFを追加
+
+受入用候補OSTFP内のScoreと同一バイトの単体OSTFを出力し、期待値と配布検証記録の対象に加えた。保存済みnpm版の両Validatorモードが同じ長さとSHA-256を返した。過去の配布記録を使った試験用コピーで更新後の照合が通過し、単体OSTFを同じ長さで変更すると拒否された。今回、配布一式の再構築とStudio製品の実行は行っていない。次工程は候補形式に対応した製品で両ファイルを検証する。
+
 ## 2026-11-28 — 単体OSTFの候補変換を両配布CLIに追加
 
 `ostf-convert migrate-candidate-core` を公開した。隔離npm・wheelの試験で、同じ草案Scoreから候補OSTFの完全バイトと識別情報が一致した。既存出力の非上書きと、既に候補版の入力を拒否して新規出力を作らないことも確認した。配布記録は `artifacts/sdk-distribution-EpK1EU/verification.json`。次工程は単体OSTFの入力と期待値をStudio受入用データに追加する。

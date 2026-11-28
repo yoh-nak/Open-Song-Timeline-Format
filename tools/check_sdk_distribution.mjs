@@ -114,7 +114,9 @@ if (validatedSchemas) {
   const expected = JSON.parse(await readFile(join(acceptance, "expected.json"), "utf8"));
   const archive = await identify(join(acceptance, "portable-dsp.candidate.ostfp"));
   assert.deepEqual(expected.candidate, { filename: "portable-dsp.candidate.ostfp", ...archive });
-  studioCandidateFixture = { archive, expected: await identify(join(acceptance, "expected.json")) };
+  const standaloneScore = await identify(join(acceptance, "portable-dsp.candidate.ostf"));
+  assert.deepEqual(expected.standaloneScore, { filename: "portable-dsp.candidate.ostf", ...standaloneScore });
+  studioCandidateFixture = { archive, standaloneScore, expected: await identify(join(acceptance, "expected.json")) };
 }
 
 async function identify(path) {
