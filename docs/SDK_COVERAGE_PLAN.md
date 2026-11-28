@@ -474,7 +474,7 @@ Production Session 0.7.0では、有効・無効またはバイパス状態を�
 
 Both SDKs expose a read-only host inventory for inspected OSTFPs. It reports declared versions and scoped local asset bindings with original ZIP identity. The baseline fallback projection witness compares both reports on the same ZIP. Both SDK suites also check that external declarations and unbound resources are reported independently. Studio acceptance and playback remain separate integration work.
 
-The OSTFP Note split witness covers Core 5.4.0 with Manifest 1.4.0 and a local asset. Both SDKs reject a current extension dependency on the split source Note and reopen the package with an independent extension and unchanged asset bytes.
+The OSTFP Note split witness covers Core 5.4.0 with Manifest 1.4.0 and a local asset. Both SDKs reject a current extension dependency on the split source Note and reopen the package with an independent extension and unchanged asset bytes. The combined Production 0.7.0 fixture verifies that the companion changes only its Score digest, the Manifest digests match both output members, and the Production asset binding still resolves the same bytes.
 
 The shared Core velocity witness verifies byte preservation of an unknown unverified extension with dependency scope none across draft migration, edit and baseline projection in both SDKs.
 

@@ -590,6 +590,30 @@ class ToolNegotiationTest(unittest.TestCase):
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
+
+        extension_score = ByteSequence.capture(
+            score_text.replace("{\n", "{\n" + split_extension("untouched"), 1).encode(), limits.max_expanded_bytes)
+        extension_score_hash = extension_score.identify().sha256
+        extension_production = ByteSequence.capture(
+            production_text.replace(manifest["score"]["sha256"], extension_score_hash).encode(), limits.max_expanded_bytes)
+        extension_manifest = {**routed_manifest, "score": {**manifest["score"], "sha256": extension_score_hash},
+                              "documents": [{**routed_manifest["documents"][0],
+                                             "sha256": extension_production.identify().sha256}]}
+        combined = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                                      ByteSequence.capture(json.dumps(extension_manifest).encode(), 100000), extension_score,
+                                      [("production.json", extension_production), ("asset.bin", asset)], limits)
+        combined_output = write_ostfp_note_splits(combined.copy_bytes(), combined.identify(), limits, *split_args)
+        combined_project = inspect_ostfp(combined_output.copy_bytes(), limits)
+        self.assertEqual(combined_project.score.original.copy_bytes(), expected)
+        combined_manifest = json.loads(combined_project.read_member("manifest.json").copy_bytes())
+        combined_production = combined_project.read_member("production.json")
+        self.assertEqual(combined_manifest["score"]["sha256"], combined_project.score.original.identify().sha256)
+        self.assertEqual(combined_manifest["documents"][0]["sha256"], combined_production.identify().sha256)
+        self.assertEqual(combined_production.copy_bytes().decode(),
+                         production_text.replace(manifest["score"]["sha256"], combined_manifest["score"]["sha256"]))
+        self.assertEqual(combined_project.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(),
+                         asset.copy_bytes())
+
         routed_split = write_ostfp_note_splits(routed.copy_bytes(), routed.identify(), limits, *split_args)
         reopened_split = inspect_ostfp(routed_split.copy_bytes(), limits)
         self.assertEqual(reopened_split.score.original.copy_bytes(), split_package.score.original.copy_bytes())

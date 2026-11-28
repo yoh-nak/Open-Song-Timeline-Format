@@ -574,6 +574,27 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(reopenedSplit.readMember("asset.bin").copyBytes(), asset.copyBytes());
   assert.deepEqual(reopenedSplit.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
+
+  const extensionScore = wrap(withHostChord(source).replace("{\n", "{\n" + splitExtension("untouched")));
+  const extensionScoreHash = (await extensionScore.identify()).sha256;
+  const extensionProduction = wrap(productionText.replace(manifest.score.sha256, extensionScoreHash));
+  const extensionManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
+  extensionManifest.score.sha256 = extensionScoreHash;
+  extensionManifest.documents[0].sha256 = (await extensionProduction.identify()).sha256;
+  const combined = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"),
+    wrap(JSON.stringify(extensionManifest)), extensionScore, [["production.json", extensionProduction], ["asset.bin", asset]], limits);
+  const combinedOutput = await writeOstfpNoteSplits(combined.copyBytes(), await combined.identify(), limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  const combinedProject = await inspectOstfp(combinedOutput.copyBytes(), limits);
+  assert.deepEqual(combinedProject.score.original.copyBytes(), retainedExtension.output.copyBytes());
+  const combinedManifest = JSON.parse(Buffer.from(combinedProject.readMember("manifest.json").copyBytes()));
+  const combinedProduction = combinedProject.readMember("production.json");
+  assert.equal(combinedManifest.score.sha256, (await combinedProject.score.original.identify()).sha256);
+  assert.equal(combinedManifest.documents[0].sha256, (await combinedProduction.identify()).sha256);
+  assert.equal(Buffer.from(combinedProduction.copyBytes()).toString(),
+    productionText.replace(manifest.score.sha256, combinedManifest.score.sha256));
+  assert.deepEqual(combinedProject.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
+
   const wave = wrap(Buffer.from("524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000", "hex"));
   const waveHash = (await wave.identify()).sha256;
   for (const [sampleRateHz, frameCount, takeStart, outputGain] of [[48000, 0], [48000, 1], [48000, 2], [0, 0], [48000, 1, 800], [48000, 1, 801], [48000, 1, 800, 0], [48000, 1, 800, -3], [48000, 1, 800, 1], [48000, 1, 800, 2], [48000, 1, 800, 3], [48000, 1, 800, 4], [48000, 1, 800, 5], [48000, 1, 800, 6], [48000, 1, 800, 7], [48000, 1, 800, 8], [48000, 1, 800, 9], [48000, 1, 800, 10], [48000, 1, 800, 11], [48000, 1, 800, 12], [48000, 1, 800, 13], [48000, 1, 800, 14], [48000, 1, 800, 15], [48000, 1, 800, 16], [48000, 1, 800, 17], [48000, 1, 800, 18]]) {
