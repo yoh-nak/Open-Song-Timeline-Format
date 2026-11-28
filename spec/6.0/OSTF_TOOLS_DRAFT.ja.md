@@ -43,6 +43,8 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 
 単体Core 5.4.0の初期保存経路は、和声・歌詞・Take Group・拡張などの依存を持たない単一Clipの直接Noteに限定する。対象NoteのMIDIピッチと有効状態を引き継ぎ、発音時刻をScore TickからClip相対Tickへ変換する。ベロシティ偏差など追加属性を持つ対象Noteは、継承規則を確認するまで拒否する。元Scoreのバイト識別子を確認し、選択Noteの置換箇所以外の既存バイトを維持する。
 
+OSTFP 1.4の初期保存は、Companion文書を伴わないパッケージで同じScoreの範囲を扱う。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
+
 ### Scale Editorの和声範囲（試作）
 
 ホストはScoreのPPQ、書き込みを許可する半開区間 `[startTick,endTick)`、その区間と重なる `harmony.chords` と `harmony.scales` の文脈を渡す。区間より前から続く和音も含め、元の開始Tickと長さを維持する。対象はScoreのTickで表し、演奏Visitでの時刻への変換はホスト側に残す。

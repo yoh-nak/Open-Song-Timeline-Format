@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { writeOstfpCompOutputVelocities } from "../dist/index.js";
+import { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } from "../dist/index.js";
 import { parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "../dist/index.js";
 
 test("standalone Note split rewrites only the selected direct Note", async () => {
@@ -381,6 +381,18 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const archive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(manifest)), score,
     [["asset.bin", asset]], limits);
   const identity = await archive.identify();
+  const splitProposal = Buffer.from(JSON.stringify([{ noteId: "n2", strokes: [
+    { startTick: 800, endTick: 900, velocity: 70 }, { startTick: 920, endTick: 1040, velocity: 80 },
+  ] }]));
+  const split = await writeOstfpNoteSplits(archive.copyBytes(), identity, limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  const splitPackage = await inspectOstfp(split.copyBytes(), limits);
+  const directSplit = await writeDraftCoreNoteSplits(score.copyBytes(), await score.identify(), limits.maxExpandedBytes,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  assert.deepEqual(splitPackage.score.original.copyBytes(), directSplit.output.copyBytes());
+  assert.deepEqual(splitPackage.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  await assert.rejects(writeOstfpNoteSplits(split.copyBytes(), identity, limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
   const proposal = Buffer.from(JSON.stringify([scale]));
   const scaled = await writeOstfpScaleAdditions(archive.copyBytes(), identity, limits, 480, 960, proposal);
@@ -406,6 +418,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
       family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
   })), score, [["production.json", production], ["asset.bin", asset]], limits);
+  await assert.rejects(writeOstfpNoteSplits(withRouting.copyBytes(), await withRouting.identify(), limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   const savedScaleRouting = await writeOstfpScaleAdditions(withRouting.copyBytes(), await withRouting.identify(), limits, 480, 960, proposal);
   const reopenedScaleRouting = await inspectOstfp(savedScaleRouting.copyBytes(), limits);
   assert.deepEqual(reopenedScaleRouting.score.original.copyBytes(), scalePackage.score.original.copyBytes());

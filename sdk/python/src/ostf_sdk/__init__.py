@@ -315,10 +315,10 @@ __all__ += ["DraftCoreNoteSplitOutput", "parse_draft_note_splits", "stage_draft_
 __all__ += ["parse_draft_scale_additions", "stage_draft_scale_additions", "write_draft_core_scale_additions"]
 from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_host_extension,
                        OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
-                       inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_velocities,
+                       inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_splits, write_ostfp_note_velocities,
                        write_ostfp_scale_additions, write_ostfp_velocity_batch)
 
 __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_velocity_changes", "resolve_draft_velocity_scope", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
             "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope",
             "write_ostfp_scale_additions", "write_ostfp_velocity_batch", "OstfpProductionHostExtension",
-            "inspect_ostfp_production_host_extension", "write_ostfp_comp_output_velocities"]
+            "inspect_ostfp_production_host_extension", "write_ostfp_comp_output_velocities", "write_ostfp_note_splits"]

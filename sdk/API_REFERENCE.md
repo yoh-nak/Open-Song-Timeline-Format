@@ -679,6 +679,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `writeDraftCoreNoteSplits(source, expectedIdentity, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)` / `write_draft_core_note_splits(...)` prepares an edited standalone Core 5.4.0 for the basic direct-Note subset. It derives the selected intervals from the pinned Score, checks new IDs against Score Notes, and changes only the selected Note rows. The host still owns its revision guard and persistence. Companions and richer Note or Score references are outside this write path.
 
+`writeOstfpNoteSplits(source, expectedIdentity, limits, trackId, clipId, selectedIds, proposal, newNoteIds)` / `write_ostfp_note_splits(...)` applies the same subset to OSTFP 1.4 using the original archive identity. It refreshes the Score digest and preserves local assets. Packages with companion documents are outside its scope.
+
 `resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds?)` / `resolve_draft_velocity_scope(...)` accepts notes from the active Take, with `id`, absolute Score `startTick` and optional `velocity`. Supply the resolved half-open range for a Chord, Section or Take. An explicit selection narrows the range and may be empty. The result retains a missing authored value as `before: null` and supplies `effectiveVelocity` separately for processing.
 
 `resolveDraftVelocityTargetRange(bytes, maxBytes, kind, id, bounds?)` / `resolve_draft_velocity_target_range(...)` resolves one Core Chord or Section by ID to Score ticks. Optional bounds intersect the range (TypeScript uses `{startTick, endTick}`; Python uses a pair). A disjoint range returns `null` / `None`. The host supplies the active Take separately.

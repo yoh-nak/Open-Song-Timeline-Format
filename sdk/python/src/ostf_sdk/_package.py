@@ -35,6 +35,7 @@ from ._tool_velocity import (
     write_draft_core_note_velocities, write_draft_core_velocity_batch,
 )
 from ._tool_scale import write_draft_core_scale_additions
+from ._tool_note_split import write_draft_core_note_splits
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
 _DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
@@ -5240,6 +5241,21 @@ def write_ostfp_scale_additions(
     return output
 
 
+def write_ostfp_note_splits(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, track_id: str, clip_id: str,
+    selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str],
+) -> ByteSequence:
+    """Prepare a Note split in an OSTFP 1.4 package without companion documents."""
+    def replace_score(score, identity, _value, max_bytes):
+        return write_draft_core_note_splits(score, identity, max_bytes, track_id, clip_id,
+                                            selected_ids, proposal, new_note_ids).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, edit_kind="split")
+    inspect_ostfp(output.copy_bytes(), limits)
+    return output
+
+
 def _replace_ostfp_score_string(
     source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
     replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
@@ -5253,8 +5269,11 @@ def _replace_ostfp_score_string(
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
-    if edit_kind:
-        reviews = _collect_musical_score_edit_reviews(inspection, _records(manifest.get("documents")))
+    documents = _records(manifest.get("documents"))
+    if edit_kind == "split" and documents:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Note splits require separate companion review.")
+    if edit_kind in ("velocity", "scale"):
+        reviews = _collect_musical_score_edit_reviews(inspection, documents)
         if reviews:
             if edit_kind == "velocity":
                 raise OstfpVelocityEditReviewError(reviews)

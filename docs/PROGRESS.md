@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFP 1.4のNote Splitter保存
+
+両SDKに、CompanionなしのOSTFP 1.4で単体CoreのNote分割を適用する公開APIを追加した。元ZIPの識別子を照合し、ManifestのScoreハッシュを更新してローカル素材を維持する。TypeScriptビルドと対象13件、Python対象11件が通過した。分割後のScoreが単体Coreの保存結果と一致し、古いZIP識別子とCompanion文書付きの入力を拒否することを確認した。
+
+オフライン配布検査では、npm配布物とPython wheelを隔離インストールした。両SDKが互いの分割済みOSTFPを再読み込みし、Scoreの完全バイトが一致した。次はルーティング専用Productionを付けた場合の再束縛とNote属性の継承規則を検討する。Studio製ツールとの実製品往復は未検証。
+
 ## 2026-11-28 — 単体CoreのNote Splitter保存候補
 
 TypeScriptとPythonに単体Core 5.4.0の保存候補を生成するAPIを追加した。元ScoreのSHA-256と長さを照合し、指定Clipの選択Noteの範囲をScoreから求める。先頭発音に元IDを、追加発音に検査済みの新規IDを設定する。対象は依存のない基本的な直接Noteとし、対象Noteの偏差やScoreの歌詞・和声・Take Group・拡張などを伴う場合は対応外として扱う。

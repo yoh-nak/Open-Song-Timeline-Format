@@ -19,6 +19,7 @@ import type { OstfpLimits } from "./zip.js";
 import { writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch,
   type DraftClipVelocityEdit, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
+import { writeDraftCoreNoteSplits } from "./tool-note-split.js";
 import { zipPathKey } from "./zip-path.js";
 import { createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
@@ -4752,9 +4753,22 @@ export async function writeOstfpScaleAdditions(
   return output;
 }
 
+/** Prepare a Note split in an OSTFP 1.4 package without companion documents. */
+export async function writeOstfpNoteSplits(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string,
+  selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[],
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, identity, _value, maxBytes) =>
+      (await writeDraftCoreNoteSplits(score, identity, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)).output,
+    "split");
+  await inspectOstfp(output.copyBytes(), limits);
+  return output;
+}
+
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale",
+  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split",
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original OSTFP identity.");
@@ -4771,8 +4785,12 @@ async function replaceOstfpScoreString(
   }
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
-  if (editKind) {
-    const reviews = collectMusicalScoreEditReviews(inspection, records(manifest.documents));
+  const documents = records(manifest.documents);
+  if (editKind === "split" && documents.length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Note splits require separate companion review.");
+  }
+  if (editKind === "velocity" || editKind === "scale") {
+    const reviews = collectMusicalScoreEditReviews(inspection, documents);
     if (reviews.length) {
       if (editKind === "velocity") throw new OstfpVelocityEditReviewError(reviews);
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.");

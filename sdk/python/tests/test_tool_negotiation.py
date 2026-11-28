@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
-from ostf_sdk import write_ostfp_comp_output_velocities
+from ostf_sdk import write_ostfp_comp_output_velocities, write_ostfp_note_splits
 from ostf_sdk import parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
@@ -375,6 +375,18 @@ class ToolNegotiationTest(unittest.TestCase):
         archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                                      ByteSequence.capture(json.dumps(manifest).encode(), 100000), score, [("asset.bin", asset)], limits)
         identity = archive.identify()
+        split_proposal = json.dumps([{"noteId": "n2", "strokes": [
+            {"startTick": 800, "endTick": 900, "velocity": 70}, {"startTick": 920, "endTick": 1040, "velocity": 80},
+        ]}]).encode()
+        split_args = (args["track_id"], args["clip_id"], ["n2"], split_proposal, ["n2.split"])
+        split = write_ostfp_note_splits(archive.copy_bytes(), identity, limits, *split_args)
+        split_package = inspect_ostfp(split.copy_bytes(), limits)
+        direct_split = write_draft_core_note_splits(score.copy_bytes(), score.identify(), limits.max_expanded_bytes, *split_args)
+        self.assertEqual(split_package.score.original.copy_bytes(), direct_split.output.copy_bytes())
+        self.assertEqual(split_package.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_splits(split.copy_bytes(), identity, limits, *split_args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         scale = {"id": "scale.1", "start": 480, "duration": 480, "tonic": {"step": "C", "alter": 0},
                  "intervals": [0, 2, 4, 7, 9]}
         proposal = json.dumps([scale], separators=(",", ":")).encode()
@@ -403,6 +415,9 @@ class ToolNegotiationTest(unittest.TestCase):
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_splits(routed.copy_bytes(), routed.identify(), limits, *split_args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         saved_scale_routing = write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
         reopened_scale_routing = inspect_ostfp(saved_scale_routing.copy_bytes(), limits)
         self.assertEqual(reopened_scale_routing.score.original.copy_bytes(), scale_package.score.original.copy_bytes())
