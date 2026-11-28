@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 採用Takeの候補からOSTFP再読み込みまでの共通試験
+
+`sdk/fixtures/tool-adopted-velocity-cases.json` にStudioの所有区間を模した試験例を追加した。Section範囲の解決、Clip内Tick 320からScore Tick 800への変換、採用Takeの選択、プレビューの所有者から直接Clipへの書き込み先対応を経て、両SDKでCore・OSTFPの一括保存を検査する。選択外Noteとパッケージ内の素材の保持も確認する。
+
+TypeScriptビルドと全56件、Python全45件が通過した。次はStudioの実コンピング情報を試作APIへ対応付け、Scale保存でルーティング専用Productionを再束縛できる条件を精査する。今回の共通例は合成データで、Studio製品と第三者DAWの往復は未検証。
+
 ## 2026-11-28 — 採用Takeの提案をClip一括編集に変換
 
 両SDKに、所有者付きの選択候補と提案をホストが指定した直接Clip書き込み先へ振り分けるAPIを追加した。同じ書き込み先の変更を一件のClip編集にまとめ、候補にないNote、元値の不一致、書き込み先の欠落、同じ宛先Noteの重複を拒否する。試作では書き込み先でも同じNote IDを要求し、既存のCore/OSTFP一括保存が実際の所有と元値を再照合する。

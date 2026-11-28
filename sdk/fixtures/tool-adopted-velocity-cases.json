@@ -1,0 +1,13 @@
+{
+  "sectionId": "lite.section.1",
+  "startTick": 240,
+  "endTick": 960,
+  "defaultVelocity": 96,
+  "spans": [
+    { "trackId": "lite.melody", "clipId": "preview.a", "takeId": "take.a", "startTick": 0, "endTick": 480 },
+    { "trackId": "lite.melody", "clipId": "preview.b", "takeId": "take.b", "startTick": 480, "endTick": 960 }
+  ],
+  "destinations": ["lite.clip.1", "other"],
+  "noteIds": ["n1", "n1.other"],
+  "after": [70, 80]
+}

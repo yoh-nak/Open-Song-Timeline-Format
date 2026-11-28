@@ -683,6 +683,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `planDraftVelocityClipEdits(candidates, targets, proposals)` / `plan_draft_velocity_clip_edits(...)` groups scoped proposals into the edit records accepted by the Core and OSTFP batch writers. Each host-supplied target maps an owner to `targetTrackId` and `targetClipId`. Each proposal pairs the owner with a `change`. Note IDs must be shared with the destination. A missing target, an out-of-scope Note, a stale value or a repeated destination Note blocks planning.
 
+The [adopted Take fixture](fixtures/tool-adopted-velocity-cases.json) models a Section intersected with a host range across a Take switch at tick 480. The second Clip begins at tick 480, so its local Note onset at 320 is passed to scope resolution as Score tick 800. The TypeScript and Python tool tests use this fixture to connect range resolution, owner selection, edit planning and OSTFP reopening.
+
 `writeDraftCoreVelocityBatch(source, expectedIdentity, maxBytes, edits)` / `write_draft_core_velocity_batch(...)` prepares one standalone Core candidate using one edit per distinct Track/Clip owner. Each edit supplies its selected Note IDs and changes. A failed Clip edit yields no candidate.
 
 `writeOstfpVelocityBatch(source, expectedIdentity, limits, edits)` / `write_ostfp_velocity_batch(...)` accepts the same edits with the original OSTFP 1.4 archive identity. It reuses single-Clip companion review and writes one ZIP candidate after validating all edits.

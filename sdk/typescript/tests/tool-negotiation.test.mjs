@@ -196,19 +196,30 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
 
 test("velocity batch validates distinct Clip edits against one Core identity", async () => {
   const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
+  const comp = JSON.parse(readFileSync(new URL("../../fixtures/tool-adopted-velocity-cases.json", import.meta.url)));
   const score = JSON.parse(fixture.source);
   const track = score.tracks[0];
   const other = structuredClone(track.clips[0]);
   other.id = "other";
+  other.start = 480;
+  other.duration -= 480;
   other.notes.forEach(note => { note.id += ".other"; });
   track.clips.push(other);
   const source = Buffer.from(JSON.stringify(score));
   const identity = await ByteSequence.capture(source, 100000).identify();
-  const edits = [{ ...fixture.target, selectedNoteIds: ["n1"], changes: [{ noteId: "n1", before: 60, after: 70 }] },
-    { trackId: track.id, clipId: "other", selectedNoteIds: ["n1.other"], changes: [{ noteId: "n1.other", before: 60, after: 80 }] }];
+  const { startTick, endTick } = resolveDraftVelocityTargetRange(source, 100000, "section", comp.sectionId, comp);
+  const owners = comp.spans.map((span, index) => ({ ...span, selectedNoteIds: [comp.noteIds[index]],
+    notes: track.clips[index].notes.map(note => ({ ...note, startTick: track.clips[index].start + note.start })) }));
+  const candidates = resolveDraftVelocityOwnerNotes(startTick, endTick, comp.spans, owners, comp.defaultVelocity);
+  assert.deepEqual(candidates.map(span => span.notes.map(note => note.startTick)), [[320], [800]]);
+  const targets = comp.spans.map((span, index) => ({ ...span, targetTrackId: track.id, targetClipId: comp.destinations[index] }));
+  const proposals = candidates.map((span, index) => ({ ...span,
+    change: { noteId: span.notes[0].noteId, before: span.notes[0].before, after: comp.after[index] } }));
+  const edits = planDraftVelocityClipEdits(candidates, targets, proposals);
   const batch = await writeDraftCoreVelocityBatch(source, identity, 100000, edits);
   const changed = JSON.parse(Buffer.from(batch.output.copyBytes()));
-  assert.deepEqual(changed.tracks[0].clips.map(clip => clip.notes[0].velocity), [70, 80]);
+  assert.deepEqual(changed.tracks[0].clips.map(clip => clip.notes[0].velocity), comp.after);
+  assert.deepEqual(changed.tracks[0].clips.map(clip => clip.notes.slice(1)), track.clips.map(clip => clip.notes.slice(1)));
   await assert.rejects(writeDraftCoreVelocityBatch(source, identity, 100000, [edits[0], edits[0]]),
     error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
   await assert.rejects(writeDraftCoreVelocityBatch(batch.output.copyBytes(), identity, 100000, edits),

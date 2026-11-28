@@ -56,6 +56,8 @@ Note一覧はTrack・Clip・Takeの組で区別する。Note IDが別のTakeに�
 
 複合選択から一括保存へ進むときは、ホストが各所有者と書き込み先Track・Clipの対応を用意し、ツールから受け取った変更に元の所有者を添える。SDKは候補Noteと元値を確認し、物理的に同じTrack・Clip・Noteを複数回変更する提案を拒否する。実際のScoreに対する所有・選択・元値の検査は保存経路でも行う。試作の対応は、書き込み先でも同じNote IDを持つ直接Clip Noteに限る。
 
+切替Tickを480とする共通試験例では、Clip内のTick 320を、先頭ClipではScore Tick 320、Tick 480に配置したClipではScore Tick 800として扱う。プレビュー側のClip IDと書き込み先Clip IDの結び付けはホストが与える。 [両SDKの試験例](../../sdk/fixtures/tool-adopted-velocity-cases.json)
+
 複数Clipにまたがる編集では、ホストは変更をTrack IDとClip IDで振り分け、同じ所有者の編集を一つにまとめる。単体Coreの試作SDKは選択時のScoreのSHA-256と長さを照合し、各Clipの明示選択と変更前の値を検査して、全件が成功した場合に一つの候補を返す。直接Clipに格納されたNoteを対象とし、元Scoreは変更しない。各中間候補にもバイト上限を適用する。ホストは候補を一つのUndo単位として確定する。
 
 OSTFP 1.4の一括保存は、選択時のZIP識別子とCompanionの制限を単一Clipのベロシティ保存と同様に検査する。すべてのClipが検査を通過してから、最終Scoreに合わせてManifestと対応するルーティング専用Productionの参照を更新する。ローカル素材のバイトを維持し、検査済みのZIP候補を一つ返す。

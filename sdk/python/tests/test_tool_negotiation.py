@@ -67,18 +67,35 @@ class ToolNegotiationTest(unittest.TestCase):
 
     def test_velocity_batch_checks_clip_owners_and_score_identity(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
+        comp = json.loads(path.with_name("tool-adopted-velocity-cases.json").read_text(encoding="utf-8"))
         score = json.loads(json.loads(path.read_text(encoding="utf-8"))["source"])
         track = score["tracks"][0]
         clip = track["clips"][0]
         other = {**clip, "id": "other", "notes": [{**note, "id": note["id"] + ".other"} for note in clip["notes"]]}
+        other["start"] = 480
+        other["duration"] -= 480
         track["clips"].append(other)
         source = json.dumps(score).encode()
         identity = ByteSequence.capture(source, 100000).identify()
-        first = DraftClipVelocityEdit(track["id"], clip["id"], ["n1"], [DraftVelocityChange("n1", 60, 70)])
-        second = DraftClipVelocityEdit(track["id"], "other", ["n1.other"], [DraftVelocityChange("n1.other", 60, 80)])
+        span = resolve_draft_velocity_target_range(source, 100000, "section", comp["sectionId"],
+                                                   (comp["startTick"], comp["endTick"]))
+        owners = [{**owner, "selectedNoteIds": [comp["noteIds"][index]],
+                   "notes": [{**note, "startTick": track["clips"][index]["start"] + note["start"]}
+                             for note in track["clips"][index]["notes"]]}
+                  for index, owner in enumerate(comp["spans"])]
+        candidates = resolve_draft_velocity_owner_notes(span["startTick"], span["endTick"], comp["spans"],
+                                                        owners, comp["defaultVelocity"])
+        self.assertEqual([[note["startTick"] for note in row["notes"]] for row in candidates], [[320], [800]])
+        targets = [{**owner, "targetTrackId": track["id"], "targetClipId": comp["destinations"][index]}
+                   for index, owner in enumerate(comp["spans"])]
+        proposals = [{**row, "change": DraftVelocityChange(row["notes"][0]["noteId"], row["notes"][0]["before"], comp["after"][index])}
+                     for index, row in enumerate(candidates)]
+        first, second = plan_draft_velocity_clip_edits(candidates, targets, proposals)
         output = write_draft_core_velocity_batch(source, identity, 100000, [first, second])
         changed = json.loads(output.output.copy_bytes())
-        self.assertEqual([entry["notes"][0]["velocity"] for entry in changed["tracks"][0]["clips"]], [70, 80])
+        self.assertEqual([entry["notes"][0]["velocity"] for entry in changed["tracks"][0]["clips"]], comp["after"])
+        self.assertEqual([entry["notes"][1:] for entry in changed["tracks"][0]["clips"]],
+                         [entry["notes"][1:] for entry in track["clips"]])
         stale = DraftClipVelocityEdit(track["id"], "other", ["n1.other"], [DraftVelocityChange("n1.other", 61, 80)])
         for data, edits, code in ((source, [first, first], "SDK.INVALID_ARGUMENT"),
                                   (source, [first, stale], "SDK.STALE_ARTIFACT"),

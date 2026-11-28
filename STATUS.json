@@ -378,6 +378,7 @@
     "draftToolVelocityOwnerSpans": "Both SDKs partition an edit range from explicit host Take/Clip ownership, sort intersecting spans and reject gaps or overlaps.",
     "draftToolVelocityOwnerNotes": "Both SDKs resolve candidate Notes by exact Track/Clip/Take ownership with scoped selections, and reject missing or duplicate owner sources.",
     "draftToolVelocityClipPlan": "Both SDKs map scoped owner proposals to explicit direct Clip edit batches and reject missing mappings or repeated destination Notes.",
-    "nextAction": "Verify the owner-to-batch path end to end with Studio-style comp snapshots and supported direct destinations; investigate OSTFP companion rebinding for Scale edits."
+    "draftToolAdoptedVelocityFixture": "Shared synthetic Section/Take scenario connects absolute onset mapping, owner resolution, proposal planning and package reopening in both SDKs.",
+    "nextAction": "Map a real Studio comp snapshot onto the tested direct-Clip contract and investigate routing-only Production rebinding for Scale edits."
   }
 }
