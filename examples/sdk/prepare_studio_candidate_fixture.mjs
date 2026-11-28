@@ -7,7 +7,7 @@ const [directory, sdkEntry] = process.argv.slice(2);
 if (!directory || process.argv.length > 4) {
   throw new Error("Usage: node examples/sdk/prepare_studio_candidate_fixture.mjs NEW_DIRECTORY [SDK_ENTRY]");
 }
-const { migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate } =
+const { migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, restoreCandidateMigrationSource } =
   await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
 const fixture = "04-portable-dsp.ostfp";
@@ -20,9 +20,12 @@ assert.ok(manifest.assets.length && manifest.history.length);
 for (const { path } of [...manifest.assets, ...manifest.history]) {
   assert.deepEqual(inspection.readMember(path).copyBytes(), draft.inspection.readMember(path).copyBytes());
 }
+const restored = await restoreCandidateMigrationSource(candidate.output.copyBytes(), limits, limits);
+assert.deepEqual(Buffer.from(restored.output.copyBytes()), original, "Fixture restores the fixed 5.4 source");
 const scoreIdentity = await inspection.score.original.identify();
 const expected = {
   sourceFixture: fixture,
+  restoredSource: { historyId: restored.historyId, identity: restored.outputIdentity },
   candidate: { filename: "portable-dsp.candidate.ostfp", ...candidate.outputIdentity },
   score: { path: inspection.scorePath, version: inspection.score.version, ...scoreIdentity },
   standaloneScore: { filename: "portable-dsp.candidate.ostf", ...scoreIdentity },

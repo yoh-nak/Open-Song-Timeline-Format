@@ -78,6 +78,10 @@ async function checkPackage() {
   assert.ok(fixedSource, "Missing fixed source in baseline lock");
   assert.deepEqual(before.outputIdentity, { sha256: fixedSource.sha256, byteLength: fixedSource.byteLength },
     "Migration source identity from fixed 5.4 lock");
+  if (expected.restoredSource !== undefined) {
+    assert.deepEqual(expected.restoredSource, { historyId: before.historyId, identity: before.outputIdentity },
+      "Fixture restoration expectation");
+  }
   assert.equal(after.historyId, before.historyId, "Preserved migration source ID");
   assert.deepEqual(after.output.copyBytes(), before.output.copyBytes(), "Restored source ZIP");
   console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: await saved.score.original.identify(),

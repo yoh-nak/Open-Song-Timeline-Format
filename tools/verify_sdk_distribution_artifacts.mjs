@@ -89,6 +89,18 @@ if (report.studioCandidateFixture) {
   } else {
     assert.equal(report.studioCandidateFixture.standaloneScore, undefined);
   }
+  if (expected.restoredSource !== undefined) {
+    assert.equal(expected.sourceFixture, "04-portable-dsp.ostfp", "Studio source fixture");
+    const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url), "utf8"));
+    const pinned = lock.members.find(member => member.path === "examples/04-portable-dsp.ostfp");
+    const entry = expected.history.find(row => row.id === expected.restoredSource.historyId);
+    assert.equal(entry?.kind, "project", "Studio source history kind");
+    assert.equal(entry.formatVersion, "1.4.0", "Studio source history version");
+    assert.deepEqual(expected.restoredSource.identity, { sha256: entry.sha256, byteLength: entry.byteLength },
+      "Studio source history identity");
+    assert.deepEqual(expected.restoredSource.identity, { sha256: pinned.sha256, byteLength: pinned.byteLength },
+      "Studio source pinned baseline identity");
+  }
   console.log("Verified Studio candidate fixture and expected results.");
 }
 
