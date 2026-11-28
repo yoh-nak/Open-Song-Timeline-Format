@@ -3,7 +3,8 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
 
 const [compilerArgument, pythonArgument, pipZipapp, schemas, ajv] = process.argv.slice(2);
 if (!compilerArgument || !pythonArgument || process.argv.length > 7 || Boolean(schemas) !== Boolean(ajv)) {
@@ -169,9 +170,40 @@ if (validatedSchemas) {
   assert.equal(scoreSubtitleCheck.subtitle, subtitle);
   assert.deepEqual(packageSubtitleCheck.restoredSource, expected.restoredSource);
   assert.deepEqual(packageSubtitleCheck.score, scoreSubtitleCheck.saved);
+  const publicSchemas = await verifyPublicSchemaLayout(publicLayout);
+  const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajv)));
+  const validator = new Ajv2020({ strict: false, validateFormats: false });
+  for (const { schema } of publicSchemas.values()) validator.addSchema(schema);
+  const { namespace } = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
+  const { inspectNativeOstfpCandidate } = await import(pathToFileURL(sdkEntry));
+  const { limits } = await import(pathToFileURL(join(installed, "bin", "cli-input.mjs")));
+  const validate = (name, bytes, label) => {
+    const check = validator.getSchema(new URL(`${name}.schema.json`, namespace).href);
+    assert.ok(check, `Missing public schema: ${name}`);
+    assert.ok(check(JSON.parse(Buffer.from(bytes))), `${label}: ${validator.errorsText(check.errors)}`);
+  };
+  for (const [packagePath, scorePath] of [
+    [join(acceptance, expected.candidate.filename), join(acceptance, expected.standaloneScore.filename)],
+    [editedPackage, editedScore],
+    [subtitledPackage, subtitledScore],
+  ]) {
+    validate("core", await readFile(scorePath), scorePath);
+    const project = await inspectNativeOstfpCandidate(await readFile(packagePath), limits);
+    const manifestBytes = project.readMember("manifest.json").copyBytes();
+    validate("ostfp-manifest", manifestBytes, packagePath);
+    validate("core", project.score.original.copyBytes(), `${packagePath}: Score`);
+    const manifest = JSON.parse(Buffer.from(manifestBytes));
+    const documentSchemas = { productionSession: "production", dsp: "portable-dsp" };
+    // Optional supplements are already inspected by the candidate reader.
+    const activeDocuments = manifest.documents.filter(({ role }) => role !== "supplement");
+    assert.deepEqual(activeDocuments.map(({ role }) => role).sort(), Object.keys(documentSchemas).sort());
+    for (const { role, path } of activeDocuments) {
+      validate(documentSchemas[role], project.readMember(path).copyBytes(), `${packagePath}: ${path}`);
+    }
+  }
   console.log("PASS Studio acceptance checker on SDK-generated standalone and packaged Scores");
   studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath),
-    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed" };
+    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed", publicSchemaChecks: "passed" };
 }
 
 async function identify(path) {

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Studio受入対照ファイルを公開予定スキーマで照合
+
+スキーマ付き配布試験に、Portable DSP受入例の初期状態・曲名編集後・副題編集後の3組を公開予定スキーマで検査する処理を追加した。既存の `sdk-distribution-YUimYG` の隔離npmと公開配置を使い、単体CoreとOSTFP内のManifest・Score・Production・DSPの計15件が通過した。初回の対象一覧は任意補足文書も含んでいたため、候補Readerの検査後、公開スキーマへの照合対象をアクティブ文書に絞った。Studio実製品による保存・再読込は未検証。次工程は修正後の配布工程を一括再実行し、検証記録の生成と成果物の再照合を確認する。
+
 ## 2026-11-28 — 公開予定スキーマの文書間参照を照合
 
 Manifest、Production、Expression、Portable DSP、準備済みDistributed Session、Package Evidenceの所定の参照先とProductionのScore版指定を公開配置検証器に組み込んだ。既存配布の15スキーマのコンパイルと配布成果物の再照合が通過した。目録を更新したうえで、ExpressionのScoreとPackage Evidenceのsubjectを別の有効な定義に差し替えたケース、およびProductionのScoreを草案版に戻したケースを拒否した。SDKの再ビルド、公開URLの配備、Studio実製品の検証は未実施。次工程は生成済みの候補パッケージと公開予定スキーマを使い、対応範囲の適合証拠を照合する。

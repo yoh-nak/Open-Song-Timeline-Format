@@ -2,7 +2,7 @@
   "kind": "OSTF-Codex-Development-Status",
   "formatVersion": 1,
   "starterVersion": "0.1.0",
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "status": "draft-development-distribution-checks-verified",
   "isNativeOstfDocument": false,
   "specification": {
@@ -80,6 +80,7 @@
     "studioCandidateFixtureRestorationExpectationVerified": true,
     "studioCandidateFixtureSdkControlChecksVerified": true,
     "studioCandidateFixtureSdkSubtitleControlChecksVerified": true,
+    "studioCandidateFixturePublicSchemaChecksVerifiedOnExistingDistribution": true,
     "candidateCoreManifestPinnedInheritanceVerified": true,
     "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "candidatePublicLayoutInheritedBytesVerified": true,
