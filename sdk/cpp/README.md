@@ -12,6 +12,8 @@ c++ -std=c++17 -I sdk/cpp/include -isystem "$VST3_SDK_ROOT" \
 
 The host validates and negotiates the decoded JSON separately. The native fixture covers reference ownership, successful copy, inconsistent reported length, a size above the bound and a component that lacks the IID. See the [interop draft](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) for the wire contract and outstanding real plug-in checks.
 
+For a plug-in adapter, expose `IToolDiscovery` from the audio component's `queryInterface` using `discovery_iid` and the component's reference-ownership convention. Implement `getToolDescription` by returning `writeToolDescription(stableJson, buffer, capacity, size)`. Supply stable UTF-8 JSON for the operations the plug-in actually implements. The helper serves the bytes and enforces the buffer contract. The host negotiates the declared operations separately.
+
 ## Windows native module smoke test
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. Keep assertions enabled in both test executables.

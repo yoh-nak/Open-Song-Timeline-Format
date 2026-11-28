@@ -359,6 +359,7 @@
     "d6HistoryDeflateSnapshot": "Both SDKs restored a Deflate Score snapshot with identical ZIP bytes and passed all three inner ZIP limit boundaries.",
     "studioToolsWindowsProductProbe": "The Windows factory probe passed the anonymous fixture. Both local Studio product modules loaded, but discovery returned tresult 1 without an OSTF Tools descriptor.",
     "studioToolsDiscoveryStage": "Both local Studio modules returned tresult 1 during queryInterface, before descriptor retrieval. In-process C++ and native fixture probes passed.",
-    "nextAction": "Provide the Studio VST3 component adapter for the shared discovery IID in the Studio repository, then verify operation negotiation and edit round trips with updated product builds."
+    "vst3ToolDescriptionWriter": "The C++ plug-in-side descriptor helper passed buffer contract tests and Windows module discovery with a rebuilt native fixture.",
+    "nextAction": "Integrate the C++ discovery writer into the Studio repository's real VST3 components and verify operation negotiation and edit round trips with updated product builds."
   }
 }

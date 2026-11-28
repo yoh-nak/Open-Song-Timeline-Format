@@ -2,8 +2,10 @@
 
 #include "pluginterfaces/base/funknown.h"
 
+#include <cstring>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace ostf::tools::vst3_draft {
@@ -19,6 +21,19 @@ public:
     virtual Steinberg::tresult PLUGIN_API getToolDescription(
         char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* written_or_required) = 0;
 };
+
+/** Serve a stable UTF-8 declaration prepared by the plug-in. */
+inline Steinberg::tresult writeToolDescription(std::string_view declaration, char* buffer,
+                                              Steinberg::uint32 capacity, Steinberg::uint32* size) noexcept {
+    using namespace Steinberg;
+    if (!size || (!buffer && capacity != 0)) return kInvalidArgument;
+    if (declaration.empty() || declaration.size() > max_description_bytes) return kInvalidArgument;
+    *size = static_cast<uint32>(declaration.size());
+    if (!buffer) return kResultOk;
+    if (capacity < *size) return kResultFalse;
+    std::memcpy(buffer, declaration.data(), *size);
+    return kResultOk;
+}
 
 enum class DiscoveryStage { queryInterface, descriptionSize, descriptionCopy };
 

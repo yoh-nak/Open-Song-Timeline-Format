@@ -46,12 +46,7 @@ public:
     tresult PLUGIN_API getState(IBStream*) override { return kNotImplemented; }
 
     tresult PLUGIN_API getToolDescription(char* buffer, uint32 capacity, uint32* size) override {
-        if (!size || (!buffer && capacity)) return kInvalidArgument;
-        *size = sizeof(description) - 1;
-        if (!buffer) return kResultOk;
-        if (capacity < *size) return kResultFalse;
-        std::memcpy(buffer, description, *size);
-        return kResultOk;
+        return draft::writeToolDescription(description, buffer, capacity, size);
     }
 
 private:

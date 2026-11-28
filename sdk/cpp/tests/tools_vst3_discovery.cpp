@@ -37,6 +37,19 @@ public:
 };
 
 int main() {
+    char buffer[] = "xxx";
+    uint32 length = 0;
+    assert(draft::writeToolDescription("{}", nullptr, 0, &length) == kResultOk && length == 2);
+    assert(draft::writeToolDescription("{}", buffer, 1, &length) == kResultFalse && length == 2);
+    assert(std::strcmp(buffer, "xxx") == 0);
+    assert(draft::writeToolDescription("{}", buffer, 2, &length) == kResultOk && length == 2);
+    assert(std::strcmp(buffer, "{}x") == 0);
+    assert(draft::writeToolDescription("{}", nullptr, 1, &length) == kInvalidArgument);
+    assert(draft::writeToolDescription("{}", buffer, 2, nullptr) == kInvalidArgument);
+    assert(draft::writeToolDescription("", buffer, 2, &length) == kInvalidArgument);
+    const std::string oversized(draft::max_description_bytes + 1, 'x');
+    assert(draft::writeToolDescription(oversized, nullptr, 0, &length) == kInvalidArgument);
+
     MockComponent component;
     std::string output = "original";
     assert(draft::readToolDescription(component, output) == kResultOk);
