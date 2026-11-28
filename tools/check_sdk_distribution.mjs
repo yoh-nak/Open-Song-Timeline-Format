@@ -156,8 +156,22 @@ if (validatedSchemas) {
   const scoreCheck = JSON.parse(run(process.execPath, [checker, expectedPath, editedScore, title, sdkEntry]));
   assert.deepEqual(packageCheck.restoredSource, expected.restoredSource);
   assert.deepEqual(packageCheck.score, scoreCheck.saved);
+  const subtitle = "受入確認の副題";
+  const subtitledPackage = join(work, "studio-control-subtitle.ostfp");
+  const subtitledScore = join(work, "studio-control-subtitle.ostf");
+  run(process.execPath, [converter, "set-candidate-score-subtitle", editedPackage, subtitle, subtitledPackage]);
+  run(process.execPath, [converter, "set-candidate-core-subtitle", editedScore, subtitle, subtitledScore]);
+  const checkSubtitle = path => JSON.parse(run(process.execPath,
+    [checker, expectedPath, path, title, sdkEntry, "--subtitle", subtitle]));
+  const packageSubtitleCheck = checkSubtitle(subtitledPackage);
+  const scoreSubtitleCheck = checkSubtitle(subtitledScore);
+  assert.equal(packageSubtitleCheck.subtitle, subtitle);
+  assert.equal(scoreSubtitleCheck.subtitle, subtitle);
+  assert.deepEqual(packageSubtitleCheck.restoredSource, expected.restoredSource);
+  assert.deepEqual(packageSubtitleCheck.score, scoreSubtitleCheck.saved);
   console.log("PASS Studio acceptance checker on SDK-generated standalone and packaged Scores");
-  studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath), sdkControlChecks: "passed" };
+  studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath),
+    sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed" };
 }
 
 async function identify(path) {

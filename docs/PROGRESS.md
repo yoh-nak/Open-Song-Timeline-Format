@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio受入チェッカーで副題編集済み対照ファイルを検証
+
+受入チェッカーに任意の `--subtitle` を追加した。配布版npmのConverterで曲名と副題を編集した単体OSTF・OSTFPを照合し、両Scoreの完全バイト識別子の一致、素材・履歴の保持、固定5.4 ZIPの完全バイト復元を確認した。副題を変更していないファイルに副題の期待値を指定した場合は拒否した。隔離npm・wheelのCLI、草案・候補スキーマ、公開予定配置の検証が通過し、成果物とログの識別子も再照合した。配布記録は `artifacts/sdk-distribution-YUimYG/verification.json`。Studio実製品の保存・再読込は未実施。次工程は候補規範本文と公開予定スキーマの版結合を監査し、対応するStudio製品ビルドが用意できた時点で同じ受入ケースを実行する。
+
 ## 2026-11-28 — 単体候補OSTFの副題編集を両Converterに追加
 
 `set-candidate-core-subtitle` と `remove-candidate-core-subtitle` を公開し、入出力の識別子をJSONで返すようにした。TypeScript 5.9.3のビルドと隔離npm版・wheel版のCLI試験が通過した。Unicode副題の追加・置換・削除後に単体出力と候補OSTFP内Scoreが完全バイト一致すること、JSONの識別子が実際のバイトと一致すること、既存出力が変わらないことを確認した。CLIの利用例と候補規格の一致条件を更新した。配布記録は `artifacts/sdk-distribution-rMUp3N/verification.json`。次工程はスキーマ付き配布検証でStudio受入チェッカーに副題編集済みの対照ファイルを通すこと。スキーマ付き配布検証とStudio実製品の保存・再読込は今回未実施。

@@ -4,9 +4,11 @@ import { dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { limits, readBounded } from "../../sdk/typescript/bin/cli-input.mjs";
 
-const [expectedPath, savedPath, title, sdkEntry] = process.argv.slice(2);
-if (!expectedPath || !savedPath || !title || process.argv.length > 6) {
-  throw new Error("Usage: node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY]");
+const args = process.argv.slice(2);
+const subtitle = args.length >= 5 && args.at(-2) === "--subtitle" ? args.splice(-2)[1] : undefined;
+const [expectedPath, savedPath, title, sdkEntry] = args;
+if (!expectedPath || !savedPath || !title || args.length > 4 || sdkEntry === "--subtitle") {
+  throw new Error("Usage: node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY] [--subtitle EXPECTED_SUBTITLE]");
 }
 const { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, restoreCandidateMigrationSource } =
   await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
@@ -14,12 +16,16 @@ const expected = JSON.parse(await readFile(expectedPath, "utf8"));
 
 const readJson = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
 
-function checkScoreTitle(original, edited) {
+function checkScoreEdit(original, edited) {
   const originalScore = readJson(original.original);
   const savedScore = readJson(edited.original);
   assert.notEqual(originalScore.song.title, title, "The acceptance edit must change the title");
-  assert.deepEqual(savedScore, { ...originalScore, song: { ...originalScore.song, title } },
-    "Score after the controlled title edit");
+  const song = { ...originalScore.song, title };
+  if (subtitle !== undefined) {
+    assert.notEqual(song.subtitle, subtitle, "The acceptance edit must change the subtitle");
+    song.subtitle = subtitle;
+  }
+  assert.deepEqual(savedScore, { ...originalScore, song }, "Score after the controlled metadata edit");
 }
 
 async function checkStandalone() {
@@ -30,8 +36,8 @@ async function checkStandalone() {
   assert.deepEqual(identity, { sha256: expected.score.sha256, byteLength: expected.score.byteLength },
     "Fixture standalone and package Score identities");
   const saved = inspectNativeCoreCandidate(await readBounded(savedPath), limits.maxExpandedBytes);
-  checkScoreTitle(source, saved);
-  console.log(JSON.stringify({ source: identity, saved: await saved.original.identify(), title }));
+  checkScoreEdit(source, saved);
+  console.log(JSON.stringify({ source: identity, saved: await saved.original.identify(), title, subtitle }));
 }
 
 async function checkPackage() {
@@ -44,7 +50,7 @@ async function checkPackage() {
   assert.equal(sourceIdentity.sha256, expected.candidate.sha256, "Fixture archive digest");
   assert.equal(sourceIdentity.byteLength, expected.candidate.byteLength, "Fixture archive length");
 
-  checkScoreTitle(source.score, saved.score);
+  checkScoreEdit(source.score, saved.score);
   const originalManifest = readJson(source.readMember("manifest.json"));
   const savedManifest = readJson(saved.readMember("manifest.json"));
   for (const key of ["packageFormat", "packageVersion", "projectId", "assets", "bindings", "migration"]) {
@@ -86,7 +92,7 @@ async function checkPackage() {
   assert.deepEqual(after.output.copyBytes(), before.output.copyBytes(), "Restored source ZIP");
   console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: await saved.score.original.identify(),
     restoredSource: { historyId: after.historyId, identity: after.outputIdentity },
-    title, assetsPreserved: originalManifest.assets.length, historyPreserved: originalManifest.history.length }));
+    title, subtitle, assetsPreserved: originalManifest.assets.length, historyPreserved: originalManifest.history.length }));
 }
 
 if (extname(savedPath).toLowerCase() === ".ostf") await checkStandalone();

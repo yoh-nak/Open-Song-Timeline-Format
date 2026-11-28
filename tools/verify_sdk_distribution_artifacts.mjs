@@ -93,6 +93,10 @@ if (report.studioCandidateFixture) {
     assert.equal(report.studioCandidateFixture.sdkControlChecks, "passed", "Studio SDK control check status");
     assert.ok(expected.standaloneScore && expected.restoredSource, "Missing Studio SDK control expectations");
   }
+  if (report.studioCandidateFixture.sdkSubtitleControlChecks !== undefined) {
+    assert.equal(report.studioCandidateFixture.sdkSubtitleControlChecks, "passed", "Studio SDK subtitle control check status");
+    assert.equal(report.studioCandidateFixture.sdkControlChecks, "passed", "Missing Studio SDK title control check");
+  }
   if (expected.restoredSource !== undefined) {
     assert.equal(expected.sourceFixture, "04-portable-dsp.ostfp", "Studio source fixture");
     const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url), "utf8"));

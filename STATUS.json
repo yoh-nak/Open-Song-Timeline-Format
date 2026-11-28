@@ -79,6 +79,7 @@
     "studioCandidateAcceptanceChecksPinnedBaselineIdentity": true,
     "studioCandidateFixtureRestorationExpectationVerified": true,
     "studioCandidateFixtureSdkControlChecksVerified": true,
+    "studioCandidateFixtureSdkSubtitleControlChecksVerified": true,
     "candidateCoreManifestPinnedInheritanceVerified": true,
     "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "candidatePublicLayoutInheritedBytesVerified": true,
