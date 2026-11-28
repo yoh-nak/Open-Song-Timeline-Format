@@ -297,3 +297,9 @@ from ._native_generation import DraftCandidateReportReissueError
 from ._conversion import MigratedReproducibilitySubject, author_migrated_reproducibility_subject
 
 from ._conversion import RestoredDraftMigrationSource, restore_draft_history_snapshot, restore_draft_migration_source
+
+from ._tool_negotiation import DRAFT_VST3_TOOL_DISCOVERY_ID, ToolAgreement, ToolCapabilities, ToolOperation, negotiate_draft_tool
+
+__all__ += [
+    "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "negotiate_draft_tool",
+]

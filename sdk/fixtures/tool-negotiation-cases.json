@@ -1,0 +1,27 @@
+{
+  "discoveryId": "20fda269-4a56-44e5-9749-5ef691965433",
+  "host": {
+    "revisions": [1, 2, 3],
+    "operations": [
+      {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": []},
+      {"operation": "edit-scale", "target": "harmony-range", "requiredHostFeatures": []}
+    ]
+  },
+  "tool": {
+    "revisions": [1, 2, 4],
+    "operations": [
+      {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": ["edit-transaction"]},
+      {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": []},
+      {"operation": "edit-scale", "target": "harmony-range", "requiredHostFeatures": ["edit-transaction"]},
+      {"operation": "process-note-events", "target": "track-event-stream", "requiredHostFeatures": []}
+    ]
+  },
+  "cases": [
+    {"target": "note-selection", "features": ["edit-transaction"], "agreement": {"revision": 2, "operations": ["edit-note-velocity"]}},
+    {"target": "harmony-range", "features": ["edit-transaction"], "agreement": {"revision": 2, "operations": ["edit-scale"]}},
+    {"target": "harmony-range", "features": [], "agreement": null},
+    {"target": "track-event-stream", "features": [], "agreement": null},
+    {"target": "note-selection", "features": [], "toolRevisions": [4], "agreement": null},
+    {"target": "note-selection", "features": [], "toolRevisions": [1, true], "hostRevisions": [1, 2], "agreement": {"revision": 1, "operations": ["edit-note-velocity"]}}
+  ]
+}

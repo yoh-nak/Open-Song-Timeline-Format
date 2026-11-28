@@ -1,6 +1,19 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { DraftVelocityHost, draftVst3ToolDiscoveryId, negotiateDraftTool } from "../dist/index.js";
+
+test("OSTF Tools negotiation matches cross-SDK vectors", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
+  assert.equal(draftVst3ToolDiscoveryId, fixture.discoveryId);
+  for (const row of fixture.cases) {
+    assert.deepEqual(negotiateDraftTool(
+      { ...fixture.host, revisions: row.hostRevisions ?? fixture.host.revisions },
+      { ...fixture.tool, revisions: row.toolRevisions ?? fixture.tool.revisions },
+      row.target, new Set(row.features),
+    ), row.agreement);
+  }
+});
 
 const velocity = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
 const scale = { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] };

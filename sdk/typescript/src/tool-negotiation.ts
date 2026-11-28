@@ -25,6 +25,6 @@ export function negotiateDraftTool(
   if (!operations.length) return null;
   return Object.freeze({
     revision: common.reduce((highest, revision) => Math.max(highest, revision), 0),
-    operations: Object.freeze(operations.map(operation => operation.operation)),
+    operations: Object.freeze([...new Set(operations.map(operation => operation.operation))]),
   });
 }
