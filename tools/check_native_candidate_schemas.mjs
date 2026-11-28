@@ -78,9 +78,14 @@ const dsp = {
   profile: dspDescriptor.family, profileVersion: dspDescriptor.version, id: dspDescriptor.id,
   score: scorePin, productionSha256: jsonHash(production), resources: [], graphs: [],
 };
+const assetBytes = Buffer.from('{"label":"Candidate vocabulary fixture"}\n');
+const asset = { id: "vocabulary-asset", path: "assets/vocabulary.json", purpose: "other",
+  sha256: hash(assetBytes), sizeBytes: assetBytes.length, mediaType: "application/json" };
+const resource = { id: "vocabulary-source", kind: "vocabulary", uri: "urn:ostf:test:vocabulary",
+  sha256: asset.sha256, byteLength: asset.sizeBytes, mediaType: asset.mediaType };
 const expression = {
   profile: expressionDescriptor.family, profileVersion: expressionDescriptor.version, id: expressionDescriptor.id,
-  score: scorePin, productionSha256: jsonHash(production), resources: [],
+  score: scorePin, productionSha256: jsonHash(production), resources: [resource],
   vocabularies: [{ id: "basic", namespace: "urn:ostf:expression:basic:1", version: "1.0.0",
     dimensions: [{ id: "energy", label: "Energy", definition: "Desired musical intensity.",
       quantity: "relative-intent", unit: "normalized", minimum: 0, maximum: 1, neutral: 0.5 }] }],
@@ -96,7 +101,9 @@ for (const [name, role, payload] of [["production", "productionSession", product
   check(name, { ...payload, profileVersion: target[role].version }, false, `Reject draft ${role} payload`);
   check(name, { ...payload, score: { ...scorePin, formatVersion: target.score.version } }, false, `Reject draft Score pin in ${role}`);
 }
-const packageManifest = { ...manifest, documents: [
+const binding = { documentPath: expressionDescriptor.path, resourceKind: "expressionResource",
+  resourceId: resource.id, assetId: asset.id };
+const packageManifest = { ...manifest, assets: [asset], bindings: [binding], documents: [
   { ...productionDescriptor, sha256: jsonHash(production) },
   { ...expressionDescriptor, sha256: jsonHash(expression) },
   { ...dspDescriptor, sha256: jsonHash(dsp) },
@@ -106,11 +113,12 @@ const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
 
-function packageBytes(declaration, productionPayload, expressionPayload) {
+function packageBytes(declaration, productionPayload, expressionPayload, material = assetBytes) {
   return writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(score), [
     [productionDescriptor.path, encode(productionPayload)],
     [expressionDescriptor.path, encode(expressionPayload)],
     [dspDescriptor.path, encode(dsp)],
+    [asset.path, capture(material)],
   ], limits);
 }
 
@@ -132,9 +140,31 @@ async function checkPackage(archive) {
       assert.equal(payload.productionSha256, productionHash, `Production pin: ${entry.role}`);
     }
   }
+  for (const row of declaration.bindings) {
+    const owner = declaration.documents.find(entry => entry.path === row.documentPath);
+    assert.equal(owner?.role, "expression", "Expression resource binding owner");
+    assert.equal(row.resourceKind, "expressionResource", "Expression resource binding kind");
+    const declaredResource = json(owner.path).resources.find(entry => entry.id === row.resourceId);
+    assert.ok(declaredResource, "Expression resource binding ID");
+    const declaredAsset = declaration.assets.find(entry => entry.id === row.assetId);
+    assert.ok(declaredAsset, "Expression resource asset ID");
+    const bytes = members.get(declaredAsset.path).copyBytes();
+    assert.equal(bytes.length, declaredAsset.sizeBytes, "ZIP asset length");
+    assert.equal(hash(bytes), declaredAsset.sha256, "ZIP asset digest");
+    assert.equal(declaredResource.sha256, declaredAsset.sha256, "Expression resource digest");
+    assert.equal(declaredResource.byteLength, declaredAsset.sizeBytes, "Expression resource length");
+  }
 }
 
 await checkPackage(packageBytes(packageManifest, production, expression));
+const changedBytes = Buffer.from(assetBytes);
+changedBytes[0] ^= 1;
+await assert.rejects(checkPackage(packageBytes(packageManifest, production, expression, changedBytes)), /ZIP asset digest/u);
+await assert.rejects(checkPackage(packageBytes({ ...packageManifest, bindings: [{ ...binding, resourceId: "missing" }] },
+  production, expression)), /Expression resource binding ID/u);
+await assert.rejects(checkPackage(packageBytes({ ...packageManifest, bindings: [{
+  ...binding, documentPath: productionDescriptor.path,
+}] }, production, expression)), /Expression resource binding owner/u);
 await assert.rejects(checkPackage(packageBytes(packageManifest, { ...production, notes: "edited" }, expression)),
   /ZIP member digest: productionSession/u);
 for (const [staleExpression, diagnostic] of [
@@ -147,3 +177,4 @@ for (const [staleExpression, diagnostic] of [
 }
 console.log(`Compiled ${names.length} schemas and checked candidate Core, Manifest and scoped companion payload versions.`);
 console.log("Checked candidate OSTFP member digests and rejected stale Score and Production references.");
+console.log("Checked candidate Expression asset resolution and rejected changed bytes and unknown resource IDs.");

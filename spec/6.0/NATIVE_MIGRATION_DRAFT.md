@@ -300,3 +300,4 @@ Distributed Sessionの準備済みスナップショットとGeneration・Reprod
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。Manifestは上記3役割と任意補足を扱う。候補は公開IDを付けず、両SDKの候補書込経路は未実装。
 
 TypeScript SDKの開発ビルド後、`node tools/check_native_candidate_schemas.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH` で、候補Core・Manifestと3種のコンパニオン文書の構造を検査できる。検査ツールはSDKのZIP入出力を使い、読み戻した譜面と文書の実バイトをManifestのSHA-256と照合する。文書のSHA-256が正しくても、古いScoreやProductionへの参照を持つ例は拒否する。候補版SDKの公開ReaderやWriterの検証は別工程とする。
+Expression素材の適合例では、文書パスと資源IDからManifestの素材IDを解決し、ZIP内の素材の長さとSHA-256を、素材宣言と文書の資源宣言の両方に照合する。別文書に同じ資源IDがあっても、その文書を代用しない。
