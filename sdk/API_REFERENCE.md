@@ -249,6 +249,8 @@ EfficientCommitHost checkpoint and restore bundle the retained transactions, rec
 
 TypeScript's `DraftVelocityHost` is a single-Take in-memory transaction reference. Call `select(noteIds)`, then `stage(selection, changes)` with `{noteId, before, after}` values. Use `null` for an unspecified original velocity. Call `commit(transaction)` to apply the complete batch, `discard(transaction)` to abandon it, or `undo()` to restore the last committed state. The host owns the handles and rejects stale revisions. Durable storage, project file writes and native plug-in integration require a host adapter.
 
+The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The host supplies the component and validates the returned JSON before negotiation. The C++ test exercises an in-process component mock. [C++ build instructions](cpp/README.md)
+
 ### Generation Exchange 1.1 project artifacts
 
 `inspectGenerationProjectArtifact(descriptor, source, limits)` / `inspect_generation_project_artifact(descriptor, source, limits)` validates a ProjectArtifact descriptor and checks the complete original OSTFP ZIP identity before bounded package inspection. The result exposes the archive identity and package inspection separately. The URI is inert. `verifyGenerationRequestMember(artifact, path, sha256, byteLength)` / `verify_generation_request_member(artifact, path, sha256, byte_length)` returns the preserved member after its independent exact-byte check. Shape errors use `SDK.INVALID_STRUCTURE`, mismatches use `SDK.STALE_ARTIFACT`. These APIs cover archive and selected member identity. Submit validation and candidate dependency closure are pending.
