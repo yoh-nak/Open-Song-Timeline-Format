@@ -739,7 +739,18 @@ export interface DraftOstfpBaselineProjectionOptions {
 /** Project current active draft members into a 5.4 package with newly bound companions. */
 export async function projectDraftOstfpToBaseline(source: Uint8Array, limits: OstfpLimits,
   options: DraftOstfpBaselineProjectionOptions = {}) {
-  const draft = await inspectNativeOstfpDraft(source, limits);
+  return projectNativeOstfpToBaseline(source, limits, options, false);
+}
+
+/** Project a candidate package with supported active companions into fixed 5.4. */
+export async function projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits) {
+  return projectNativeOstfpToBaseline(source, limits, {}, true);
+}
+
+async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLimits,
+  options: DraftOstfpBaselineProjectionOptions, candidate: boolean) {
+  const draftProject = candidate ? undefined : await inspectNativeOstfpDraft(source, limits);
+  const draft = draftProject ?? await inspectNativeOstfpCandidate(source, limits);
   const originalIdentity = await draft.original.identify();
   const limit = limits.maxExpandedBytes;
   const originalManifest = draft.readMember("manifest.json").copyBytes();
@@ -765,7 +776,9 @@ export async function projectDraftOstfpToBaseline(source: Uint8Array, limits: Os
   const sourceDocuments = (declared.documents ?? []);
   const omitted = new Set(sourceDocuments.flatMap((entry, index) => archivedPaths.has(entry.path) ? [index] : []));
   const documents = sourceDocuments.filter(entry => !archivedPaths.has(entry.path)).map((entry, index) => ({ ...entry, index }));
-  const score = replaceValidatedNestedString(draft.score.original.copyBytes(), null, "version", "5.4.0", limit);
+  const score = candidate
+    ? (await projectCandidateCoreToBaseline(draft.score.original.copyBytes(), limit)).output
+    : replaceValidatedNestedString(draft.score.original.copyBytes(), null, "version", "5.4.0", limit);
   validateCoreSpecialTrackReferences(score.copyBytes(), limit);
   const scoreIdentity = await score.identify();
   let manifest = replaceValidatedNestedString(originalManifest, null, "packageVersion", "1.4.0", limit);
@@ -784,8 +797,9 @@ export async function projectDraftOstfpToBaseline(source: Uint8Array, limits: Os
   for (const { path, role, index } of documents) {
     if (role === "supplement") continue;
     if (role === "distributedSession") {
+      if (!draftProject) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate prepared session requires separate 5.4 projection.");
       const { participants, maxDocumentBytes } = options.preparedSession!;
-      preparedSession = await authorBoundBaselinePreparedSession(draft, limits, draft.readMember(path).copyBytes(),
+      preparedSession = await authorBoundBaselinePreparedSession(draftProject, limits, draft.readMember(path).copyBytes(),
         score.copyBytes(), participants, maxDocumentBytes);
       preparedSessionPath = path;
       rewritten.set(path, preparedSession.output);
@@ -799,6 +813,7 @@ export async function projectDraftOstfpToBaseline(source: Uint8Array, limits: Os
     let document = rewriteMigrationCompanion(bytes, version, "5.4.0", scoreIdentity.sha256, limit, productionDigest);
     const renders = (parseJson(bytes) as OriginalCompanion).audioModel?.renders;
     if (role === "productionSession" && renders?.length) {
+      if (candidate) throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Candidate stored Render requires separate 5.4 projection at ${path}.`);
       document = rewriteValidatedObjectArray(document.copyBytes(), "audioModel", "renders",
         projectionRenderUpdates(renders, path, originalIdentity, scoreIdentity.sha256), limit);
     }

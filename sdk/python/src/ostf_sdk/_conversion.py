@@ -1365,7 +1365,17 @@ def project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
                                   prepared_session: BaselinePreparedSessionProjection | None = None,
                                   max_archived_evidence_bytes: int | None = None) -> DraftOstfpBaselineProjection:
     """Project active members into a newly bound 5.4 OSTFP."""
-    draft = inspect_native_ostfp_draft(source, limits)
+    return _project_native_ostfp_to_baseline(source, limits, prepared_session, max_archived_evidence_bytes, False)
+
+
+def project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits) -> DraftOstfpBaselineProjection:
+    """Project a candidate package with supported active companions into fixed 5.4."""
+    return _project_native_ostfp_to_baseline(source, limits, None, None, True)
+
+
+def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_archived_evidence_bytes, candidate):
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_native_ostfp_draft
+    draft = inspect(source, limits)
     original_identity = draft.original.identify()
     limit = limits.max_expanded_bytes
     original_manifest = draft.read_member("manifest.json").copy_bytes()
@@ -1388,7 +1398,8 @@ def project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
     omitted = {index for index, entry in enumerate(source_documents) if entry["path"] in archived_paths}
     documents = sorted(enumerate(entry for entry in source_documents if entry["path"] not in archived_paths),
                        key=lambda pair: pair[1]["role"] != "productionSession")
-    score = _replace_validated_nested_string(draft.score.original.copy_bytes(), None, "version", "5.4.0", limit)
+    score = (project_candidate_core_to_baseline(draft.score.original.copy_bytes(), limit).output if candidate else
+             _replace_validated_nested_string(draft.score.original.copy_bytes(), None, "version", "5.4.0", limit))
     validate_core_special_track_references(score.copy_bytes(), limit)
     score_sha = score.identify().sha256
     manifest = _replace_validated_nested_string(original_manifest, None, "packageVersion", "1.4.0", limit)
@@ -1425,6 +1436,8 @@ def project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
         document = _rewrite_migration_companion(source_bytes, version, "5.4.0", score_sha, limit, production_digest)
         renders = _record(_record(parse_json(source_bytes)).get("audioModel", {})).get("renders", [])
         if role == "productionSession" and renders:
+            if candidate:
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Candidate stored Render requires separate 5.4 projection at {path}.")
             document = _rewrite_validated_object_array(document.copy_bytes(), "audioModel", "renders",
                                                        _projection_render_updates(renders, path, original_identity, score_sha), limit)
         digest = document.identify().sha256
