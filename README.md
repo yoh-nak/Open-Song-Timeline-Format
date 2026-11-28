@@ -23,7 +23,7 @@ The specification and SDK versions are managed independently. Check the supporte
 
 ## Specification and developer resources
 
-- [OSTF 6.0 architecture and draft specification](spec/6.0/ARCHITECTURE.md) · [Draft format and migration from 5.4](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [Design decisions](spec/6.0/DECISIONS.md)
+- [OSTF 6.0 architecture and draft specification](spec/6.0/ARCHITECTURE.md) · [Draft format and migration from 5.4](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [Compatibility and conversion routes (Japanese)](spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [Design decisions](spec/6.0/DECISIONS.md)
 - [SDK overview](sdk/README.md) · [API reference](sdk/API_REFERENCE.md) · [Developer guide (Japanese)](sdk/DEVELOPER_GUIDE.ja.md) · [SDK examples](examples/sdk/)
 - [Build OSTF DAWs and tools with AI coding assistants (Japanese)](docs/AI_DEVELOPMENT_GUIDE.ja.md)
 - [OSTF Studio interoperability guide (Japanese)](spec/6.0/STUDIO_INTEROPERABILITY.ja.md) · [OSTF Tools draft (Japanese)](spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [OSTF Studio repository](https://github.com/yoh-nak/OSTF-Studio)

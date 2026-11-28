@@ -93,6 +93,11 @@ const historyExample = JSON.parse(run(process.execPath, [
 assert.equal(historyExample.changedNoteCount, 1);
 assert.deepEqual(historyExample.archivedExpressionReportPaths, ["expression.json"]);
 console.log("PASS Generation history example using installed npm package");
+const roundtripExample = join(root, "examples", "sdk", "candidate_migration_roundtrip.mjs");
+const roundtripInput = join(root, "reference", "ostf-5.4.0", "examples", "04-portable-dsp.ostfp");
+const roundtrip = run(process.execPath, [roundtripExample, roundtripInput, join(installed, "dist", "index.js")]);
+assert.equal(JSON.parse(roundtrip).restoration.historyId, "source");
+console.log("PASS candidate migration round-trip example using installed npm package");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;

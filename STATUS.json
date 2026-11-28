@@ -74,6 +74,7 @@
     "installedOptionalSupplementArchiveAndRestorationCliVerified": true,
     "candidateMigrationSourceRestorationVerified": true,
     "installedCandidateMigrationSourceRestorationCliVerified": true,
+    "candidateMigrationRoundTripExampleVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
