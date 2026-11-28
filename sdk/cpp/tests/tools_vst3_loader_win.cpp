@@ -38,16 +38,19 @@ int wmain(int argc, wchar_t** argv) {
         auto* component = static_cast<Vst::IComponent*>(raw);
         assert(component->initialize(nullptr) == kResultOk);
         std::string description;
-        const auto result = draft::readToolDescription(*component, description);
+        draft::DiscoveryStage stage{};
+        const auto result = draft::readToolDescription(*component, description, &stage);
         if (result == kResultOk) {
             ++discovered;
             if (fixture) assert(description.find("edit-note-velocity") != std::string::npos);
             std::cout << "OSTF Tools descriptor: " << description << '\n';
-        } else if (result == kNoInterface && description.empty()) {
+        } else if (stage == draft::DiscoveryStage::queryInterface && result == kNoInterface && description.empty()) {
             ++ordinary;
         } else {
             ++probeErrors;
-            std::cerr << "Discovery failed for audio class " << index << " with tresult " << result << '\n';
+            const char* stages[] = {"queryInterface", "description size", "description copy"};
+            std::cerr << "Discovery failed for audio class " << index << " during "
+                      << stages[static_cast<unsigned>(stage)] << " with tresult " << result << '\n';
         }
         assert(component->terminate() == kResultOk);
         component->release();

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — VST3発見診断の段階別表示
+
+`sdk/cpp/include/ostf/tools_vst3_draft.hpp` とWindowsプローブで、IID照会、記述子のサイズ取得、コピーを区別できるようにした。IID照会時の `kNoInterface` は通常の非対応とし、記述子取得中に同じ値が返る場合は取得エラーとする。この扱いをOSTF Tools草案に記録した。
+
+LLVM-MinGWとJUCE 9.0.5同梱VST3ヘッダーでC++インプロセス試験とWindowsプローブをビルドした。インプロセス試験と匿名の実ロード試験は通過した。既存のWindows版Scale EditorとVelocity Shaperは、両方とも記述子取得の前の `queryInterface` で `tresult 1` を返した。Studioの現行ソースではScale Editorの既存ProjectScales用IIDが確認できた。次はStudio側のVST3アダプターに共通IIDを公開する経路を用意し、対応ビルドで操作交渉と編集往復を検証する。
+
 ## 2026-11-28 — Windows版StudioツールのIID照会
 
 `sdk/cpp/tests/tools_vst3_loader_win.cpp` を改修し、VST3ファクトリのオーディオクラスを列挙して共通IIDを照会できるようにした。`--fixture` では試験用のツール1件と通常コンポーネント1件を引き続き要求する。Studio側の既存LLVM-MinGWとJUCE 9.0.5同梱VST3ヘッダーでビルドし、試験用モジュールが通過した。

@@ -358,6 +358,7 @@
     "d6HistorySnapshotBounds": "Both snapshot APIs accepted the exact inner ZIP archive, expanded-byte and member-count limits and rejected each independent one-unit deficit with SDK.RESOURCE_LIMIT.",
     "d6HistoryDeflateSnapshot": "Both SDKs restored a Deflate Score snapshot with identical ZIP bytes and passed all three inner ZIP limit boundaries.",
     "studioToolsWindowsProductProbe": "The Windows factory probe passed the anonymous fixture. Both local Studio product modules loaded, but discovery returned tresult 1 without an OSTF Tools descriptor.",
-    "nextAction": "Check the Studio component discovery adapter against the draft IID and verify the edit round trip with product builds that expose the interface."
+    "studioToolsDiscoveryStage": "Both local Studio modules returned tresult 1 during queryInterface, before descriptor retrieval. In-process C++ and native fixture probes passed.",
+    "nextAction": "Provide the Studio VST3 component adapter for the shared discovery IID in the Studio repository, then verify operation negotiation and edit round trips with updated product builds."
   }
 }
