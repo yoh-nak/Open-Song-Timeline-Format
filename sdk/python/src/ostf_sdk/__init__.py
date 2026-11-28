@@ -316,6 +316,8 @@ from ._tool_note_split import DraftCoreNoteSplitOutput, parse_draft_note_splits,
 __all__ += ["DraftCoreNoteSplitOutput", "parse_draft_note_splits", "stage_draft_note_splits", "write_draft_core_note_splits"]
 __all__ += ["parse_draft_scale_additions", "stage_draft_scale_additions", "write_draft_core_scale_additions"]
 __all__ += ["DraftScaleContext", "read_draft_scale_context", "OstfpProductionDeviceSlot"]
+from ._tool_scale_host import DraftOstfpScaleHost, DraftOstfpScaleSelection, DraftOstfpScaleSnapshot
+__all__ += ["DraftOstfpScaleHost", "DraftOstfpScaleSelection", "DraftOstfpScaleSnapshot"]
 from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_host_extension,
                        OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
                        inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_splits, write_ostfp_note_velocities,

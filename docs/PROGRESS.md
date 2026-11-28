@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — PythonのScale参照ホストと配布SDK間の照合
+
+Python SDKにDraftOstfpScaleHostを追加した。原本と改訂を照合してOSTFPの保存候補を作り、状態遷移をロックで保護する。別ホストの選択と競合した確定を拒否し、候補の破棄と元アーカイブへのUndoに対応する。Core／OSTFPのスキーマ変更はない。
+
+Pythonの47件とtools/check_sdk_distribution.mjs が成功した。独立Windowsホストの同じVST3提案で、配布版PythonとTypeScriptの確定後Scoreバイトが一致し、Undoで原本ZIPを復元することを確認した。StudioのScaleEditor.cppにはStudio専用IIDの実装が現存し、公開IScaleProposalの接続は確認できなかった。次工程はStudio製アダプターと実製品の往復検証。
+
+
 ## 2026-11-28 — VST3 Scale提案のOSTFP確定とUndo
 
 TypeScriptのDraftOstfpScaleHostを追加した。OSTFP 1.4から選択文脈を読み、既存のScore保存器で候補アーカイブを作る。改訂を照合して確定し、Undoでは元のアーカイブ全体を復元する。別ホストの選択、競合する確定、消費済みトランザクション、Undo後に古くなった選択を拒否する。ファイル形式の変更はない。
