@@ -16,8 +16,43 @@ const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
-  recomputePackagedObservation } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
+  negotiateDraftTool, parseDraftToolDescription, recomputePackagedObservation } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
+const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
+const host = { revisions: [1], operations: [operation] };
+let descriptor = JSON.stringify(host);
+const { OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module } = process.env;
+if (probe || module) {
+  assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
+  const result = spawnSync(resolve(probe), [resolve(module), "--fixture"], { encoding: "utf8", timeout: 30000 });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  const prefix = "OSTF Tools descriptor: ";
+  const lines = result.stdout.split(/\r?\n/u).filter(line => line.startsWith(prefix));
+  assert.equal(lines.length, 1);
+  descriptor = lines[0].slice(prefix.length);
+}
+const capability = parseDraftToolDescription(Buffer.from(descriptor));
+assert.deepEqual(negotiateDraftTool(host, capability, operation.target, new Set(operation.requiredHostFeatures)),
+  { revision: 1, operations: [operation.operation] });
+assert.equal(negotiateDraftTool(host, capability, operation.target, new Set()), null);
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import json, sys
+site, descriptor, host_json = sys.argv[1:]
+if site:
+    sys.path.insert(0, site)
+from ostf_sdk import negotiate_draft_tool, parse_draft_tool_description
+host = json.loads(host_json)
+tool = parse_draft_tool_description(descriptor.encode())
+operation = host["operations"][0]
+assert negotiate_draft_tool(host, tool, operation["target"], operation["requiredHostFeatures"]) == {
+    "revision": 1, "operations": [operation["operation"]],
+}
+assert negotiate_draft_tool(host, tool, operation["target"], []) is None
+`, pythonSite ? resolve(pythonSite) : "", descriptor, JSON.stringify(host)], { encoding: "utf8", timeout: 30000 });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log(`Installed OSTF Tools negotiation verified (${probe ? "native Windows fixture" : "JSON fixture"})`);
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
 const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
 const bytes = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
