@@ -22,10 +22,20 @@ struct OstfpReadOnlyScore final {
 /// Read the declared version of bounded standalone or embedded Score bytes.
 std::string identifyOstfScoreVersion(const ByteSequence& score);
 
+struct OstfClipOverview final {
+    std::string id;
+    std::optional<std::string> name;
+    std::uint64_t startTick;
+    std::uint64_t durationTicks;
+    bool enabled;
+    std::size_t noteCount;
+};
+
 struct OstfTrackOverview final {
     std::string id;
     std::string name;
     std::size_t clipCount;
+    std::vector<OstfClipOverview> clips{};
 };
 
 struct OstfScoreOverview final {

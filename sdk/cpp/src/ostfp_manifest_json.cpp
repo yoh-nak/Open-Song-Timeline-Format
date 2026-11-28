@@ -276,10 +276,14 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             auto version = text(root, "version");
             if (text(root, "format") != "OSTF" || (version != "5.4.0" && version != "6.0.0"))
                 throw ByteError("SDK.UNSUPPORTED_FORMAT");
-            const auto& ppq = required(root, "ppq");
-            if (!ppq.is_number()) invalid();
-            const auto ticks = ppq.as<double>();
-            if (!(ticks >= 1 && ticks <= 960000) || std::floor(ticks) != ticks) invalid();
+            const auto integerField = [](const Json& object, const char* name, double minimum, double maximum) {
+                const auto& field = required(object, name);
+                if (!field.is_number()) invalid();
+                const auto number = field.as<double>();
+                if (!(number >= minimum && number <= maximum) || std::floor(number) != number) invalid();
+                return static_cast<std::uint64_t>(number);
+            };
+            const auto ticks = integerField(root, "ppq", 1, 960000);
             OstfScoreOverview overview{std::move(version), text(required(root, "song"), "title"),
                 static_cast<std::uint32_t>(ticks), {}};
             const auto& tracks = required(root, "tracks");
@@ -290,7 +294,26 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 auto id = text(track, "id");
                 const auto& clips = required(track, "clips");
                 if (id.empty() || !ids.insert(id).second || !clips.is_array()) invalid();
-                overview.tracks.push_back({std::move(id), text(track, "name"), clips.size()});
+                OstfTrackOverview entry{std::move(id), text(track, "name"), clips.size()};
+                entry.clips.reserve(clips.size());
+                std::unordered_set<std::string> clipIds;
+                for (const auto& clip : clips.array_range()) {
+                    auto clipId = text(clip, "id");
+                    const auto& notes = required(clip, "notes");
+                    if (clipId.empty() || !clipIds.insert(clipId).second || !notes.is_array()) invalid();
+                    std::optional<std::string> name;
+                    if (clip.contains("name")) name = text(clip, "name");
+                    bool enabled = true;
+                    if (clip.contains("enabled")) {
+                        if (!clip.at("enabled").is_bool()) invalid();
+                        enabled = clip.at("enabled").as<bool>();
+                    }
+                    constexpr double maxTick = 9'007'199'254'740'991.0;
+                    entry.clips.push_back({std::move(clipId), std::move(name),
+                        integerField(clip, "start", 0, maxTick), integerField(clip, "duration", 1, maxTick),
+                        enabled, notes.size()});
+                }
+                overview.tracks.push_back(std::move(entry));
             }
             return overview;
         });

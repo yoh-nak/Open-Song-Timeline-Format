@@ -74,6 +74,14 @@ void checkBaselineFixture(const std::string& directory, std::string_view name, s
     const bool chorus = name == "03-musical-expression" || name == "10-generative-portable-project" ||
         name == "12-generation-candidate";
     assert(overview.ppq == (chorus ? 960U : 480U) && overview.tracks.size() == (chorus ? 1U : 0U));
+    if (name == "03-musical-expression") {
+        const auto& track = overview.tracks.front();
+        assert(track.clipCount == 2 && track.clips.size() == 2);
+        assert(track.clips[0].id == "lite.clip.1" && track.clips[0].startTick == 0 &&
+            track.clips[0].durationTicks == 30720 && track.clips[0].noteCount == 3 && track.clips[0].enabled);
+        assert(track.clips[1].id == "lite.clip.2" && track.clips[1].startTick == 30720 &&
+            track.clips[1].durationTicks == 30720 && track.clips[1].noteCount == 2);
+    }
     assert(view.score.copyBytes() == archive.readMember(manifest.score.path, 2'000'000).copyBytes());
     assert(manifest.bindings.size() == count);
     ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
@@ -104,6 +112,14 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 
 int main(int argc, char** argv) {
     if (argc != 4 && argc != 5) return 2;
+    const std::string invalidClip = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":0,"duration":0,"notes":[]}]}]})";
+    try {
+        ostf::inspectOstfScoreOverview(ostf::ByteSequence::capture(
+            {invalidClip.begin(), invalidClip.end()}, invalidClip.size()));
+        assert(false && "Expected a positive duration diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_STRUCTURE");
+    }
     if (argc == 5) {
         const auto studio = std::string(argv[4]);
         const auto legacy11 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/blue-hour-waltz.ostfp"), 65536);
