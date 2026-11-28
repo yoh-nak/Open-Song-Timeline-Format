@@ -489,6 +489,23 @@ class ToolNegotiationTest(unittest.TestCase):
         expected = direct_split.output.copy_bytes().replace(b"{\n", b"{\n" + split_extension("untouched").encode(), 1)
         self.assertEqual(split_with_extension("untouched").output.copy_bytes(), expected)
 
+        def split_package_with_extension(identifier):
+            extended = score_text.replace("{\n", "{\n" + split_extension(identifier), 1).encode()
+            score_bytes = ByteSequence.capture(extended, limits.max_expanded_bytes)
+            declared = {**manifest, "score": {**manifest["score"], "sha256": score_bytes.identify().sha256}}
+            extended_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                                                  ByteSequence.capture(json.dumps(declared).encode(), 100000),
+                                                  score_bytes, [("asset.bin", asset)], limits)
+            return write_ostfp_note_splits(extended_archive.copy_bytes(), extended_archive.identify(), limits, *split_args)
+
+        with self.assertRaises(SdkError) as error:
+            split_package_with_extension("n2")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+        reopened_extension = inspect_ostfp(split_package_with_extension("untouched").copy_bytes(), limits)
+        self.assertEqual(reopened_extension.score.original.copy_bytes(), expected)
+        self.assertEqual(reopened_extension.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+
         self.assertEqual(split_package.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_splits(split.copy_bytes(), identity, limits, *split_args)

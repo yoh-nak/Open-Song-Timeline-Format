@@ -476,6 +476,20 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.equal(Buffer.from(retainedExtension.output.copyBytes()).toString(),
     Buffer.from(directSplit.output.copyBytes()).toString().replace("{\n", "{\n" + splitExtension("untouched")));
 
+  const splitPackageWithExtension = async id => {
+    const input = wrap(withHostChord(source).replace("{\n", "{\n" + splitExtension(id)));
+    const declared = { ...manifest, score: { ...manifest.score, sha256: (await input.identify()).sha256 } };
+    const extendedArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"),
+      wrap(JSON.stringify(declared)), input, [["asset.bin", asset]], limits);
+    return writeOstfpNoteSplits(extendedArchive.copyBytes(), await extendedArchive.identify(), limits,
+      target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  };
+  await assert.rejects(splitPackageWithExtension("n2"),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
+  const reopenedExtension = await inspectOstfp((await splitPackageWithExtension("untouched")).copyBytes(), limits);
+  assert.deepEqual(reopenedExtension.score.original.copyBytes(), retainedExtension.output.copyBytes());
+  assert.deepEqual(reopenedExtension.readMember("asset.bin").copyBytes(), asset.copyBytes());
+
   assert.deepEqual(splitPackage.readMember("asset.bin").copyBytes(), asset.copyBytes());
   await assert.rejects(writeOstfpNoteSplits(split.copyBytes(), identity, limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
