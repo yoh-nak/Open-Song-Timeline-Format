@@ -109,6 +109,8 @@ const asset = binding && project.readMember(binding.memberPath);
 
 草案スキーマとAjvを指定した配布試験は、同じ隔離インストール済みnpmから `studio-candidate-fixture/` を生成する。製品試験に持ち込む前に、配布ディレクトリを `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY` で検査する。これによりnpm、wheel、草案・候補スキーマ、入力OSTFP、期待値の同一性を同じ検証記録で照合できる。
 
+Portable DSP例04のScoreタイトルだけを変更する受入ケースでは、再保存したファイルを `node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTFP EXPECTED_TITLE` で検査できる。第4引数でインストール済みSDKの入口を指定できる。比較には、期待値ファイルと同じディレクトリにある元の候補OSTFPを使う。成功時は入出力とScoreの識別子、保持した素材・履歴の件数をJSONで返す。
+
 Studioの確認対象コミット `7e1dbd8` の `src/ui/OstfpPreview.cpp` はManifest 1.0.0、1.1.0、1.2.0を受理する。候補2.0.0を受理する経路は当該静的確認で見つからず、製品での候補OSTFPの起動・編集・再保存は未検証。
 
 Studioの `7e1dbd8f933f86371fea7717df0cacfdaf704675` の `src/ui/OstfpPreview.cpp` にある `readOstfpPreview` をソース上で確認した。
