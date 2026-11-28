@@ -44,8 +44,8 @@ def validate_native_ostfp_history(
 ) -> NativeHistoryValidation:
     """Validate history fields against bounded members and resolved active paths."""
     root = _record(manifest)
-    if root.get("packageFormat") != "OSTFP" or root.get("packageVersion") != "2.0.0-draft.1":
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected draft-1 OSTFP Manifest.")
+    if root.get("packageFormat") != "OSTFP" or root.get("packageVersion") not in ("2.0.0-draft.1", "2.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected draft or candidate OSTFP Manifest.")
     history = root.get("history", [])
     if not isinstance(history, list) or len(history) > len(members):
         _invalid("Invalid history member list.")

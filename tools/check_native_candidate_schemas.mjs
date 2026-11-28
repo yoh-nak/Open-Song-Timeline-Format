@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const [directory, ajvPath] = process.argv.slice(2);
-if (!directory || !ajvPath || process.argv.length !== 4) {
-  throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH");
+const [directory, ajvPath, python] = process.argv.slice(2);
+if (!directory || !ajvPath || process.argv.length > 5) {
+  throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON]");
 }
-const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate } = await import("../sdk/typescript/dist/index.js");
+const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate } =
+  await import("../sdk/typescript/dist/index.js");
 const { writeStoredOstfp, readZip } = await import("../sdk/typescript/dist/zip.js");
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
 const readRepositoryJson = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
@@ -163,10 +165,32 @@ async function checkPackage(archive) {
   }
 }
 
-await checkPackage(packageBytes(packageManifest, production, expression));
+const validPackage = packageBytes(packageManifest, production, expression);
+await checkPackage(validPackage);
+const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
+assert.equal(inspection.score.version, wire.score.version);
+assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate
+original = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+project = inspect_native_ostfp_candidate(original, limits)
+assert project.original.copy_bytes() == original
+assert project.score.version == "6.0.0"
+assert project.read_member(sys.argv[2]).identify().sha256 == sys.argv[3]
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), asset.path, asset.sha256],
+  { input: Buffer.from(validPackage.copyBytes()), encoding: "utf8" });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr);
+}
 const changedBytes = Buffer.from(assetBytes);
 changedBytes[0] ^= 1;
-await assert.rejects(checkPackage(packageBytes(packageManifest, production, expression, changedBytes)), /ZIP asset digest/u);
+const badAssetPackage = packageBytes(packageManifest, production, expression, changedBytes);
+await assert.rejects(checkPackage(badAssetPackage), /ZIP asset digest/u);
+await assert.rejects(inspectNativeOstfpCandidate(badAssetPackage.copyBytes(), limits), /SHA-256/u);
 await assert.rejects(checkPackage(packageBytes({ ...packageManifest, bindings: [{ ...binding, resourceId: "missing" }] },
   production, expression)), /Expression resource binding ID/u);
 await assert.rejects(checkPackage(packageBytes({ ...packageManifest, bindings: [{

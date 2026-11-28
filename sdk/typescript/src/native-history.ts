@@ -16,13 +16,13 @@ function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-/** Validate draft history fields against bounded ZIP members and previously resolved active paths. */
+/** Validate native history fields against bounded ZIP members and previously resolved active paths. */
 export async function validateNativeOstfpHistory(
   manifest: unknown, members: ReadonlyMap<string, ByteSequence>, activePaths: readonly string[],
 ) {
   const root = record(manifest);
-  if (root.packageFormat !== "OSTFP" || root.packageVersion !== "2.0.0-draft.1") {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected draft-1 OSTFP Manifest.");
+  if (root.packageFormat !== "OSTFP" || (root.packageVersion !== "2.0.0-draft.1" && root.packageVersion !== "2.0.0")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected draft or candidate OSTFP Manifest.");
   }
   const history = Object.hasOwn(root, "history") ? root.history : [];
   if (!Array.isArray(history) || history.length > members.size) invalid("Invalid history member list.");

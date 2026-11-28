@@ -22,6 +22,7 @@
     "candidateFixtureZipDocumentDigestsVerified": true,
     "candidateFixtureExpressionAssetBindingVerified": true,
     "candidateStandaloneCoreMigrationVerified": true,
+    "candidateScopedOstfpReaderFixtureVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",

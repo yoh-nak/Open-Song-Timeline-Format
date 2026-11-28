@@ -787,3 +787,4 @@ Direct Clip velocity writes that change a value reject a current document-scoped
 ## Extract baseline companions for migration review
 
 Use `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` or `extract_ostfp_migration_review_companions(source, limits, max_extracted_bytes)` to retrieve exact members flagged for Production or companion review by baseline migration preflight. The result includes the original ZIP and its identity, each blocker and member's exact bytes and identity, and the total extracted member length. The extraction limit is independent of ZIP inspection limits. An exceeded limit raises `SDK.RESOURCE_LIMIT`. The evidence reissue decision remains available through the existing evidence API.
+候補OSTFPの公開Readerは `inspectNativeOstfpCandidate` / `inspect_native_ostfp_candidate`。Core 6.0.0、Manifest 2.0.0、候補版のProduction・Expression・DSPと対応する任意補足を対象とし、ZIP・素材・履歴を既存の上限と照合する。入力ZIPとメンバーの原本バイトは検査結果から参照できる。

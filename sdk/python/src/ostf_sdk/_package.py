@@ -3485,6 +3485,12 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
             "renderHistoryId": render_history_id}
 
 
+def inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection:
+    """Open the M5 candidate package within the scoped companion contract."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0")
+
+
 def _inspect_ostfp_members(
     original: ByteSequence, members: dict[str, ByteSequence], score_version: str = "5.4.0",
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
@@ -3493,8 +3499,9 @@ def _inspect_ostfp_members(
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
-    native = score_version == "6.0.0-draft.1"
-    package_version = "2.0.0-draft.1" if native else "1.4.0"
+    candidate = score_version == "6.0.0"
+    native = score_version != "5.4.0"
+    package_version = "2.0.0" if candidate else "2.0.0-draft.1" if native else "1.4.0"
     if manifest.get("packageFormat") != "OSTFP" or manifest.get("packageVersion") != package_version:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Expected OSTFP Manifest {package_version}.")
     _closed(manifest, "Manifest", "packageFormat packageVersion projectId title score documents assets bindings",
@@ -3558,13 +3565,13 @@ def _inspect_ostfp_members(
             raise _invalid("Duplicate document ID or invalid required flag.")
         document_ids.add(identifier)
         path, data, sha256 = add_member(descriptor)
-        if native and role in ("generation", "reproducibility"):
+        if native and not candidate and role in ("generation", "reproducibility"):
             if role in seen_roles or family != PACKAGE_EVIDENCE_FAMILY or version != PACKAGE_EVIDENCE_VERSION:
                 raise _invalid("Invalid draft package evidence descriptor.")
             verify_package_evidence_member(_record(parse_json(manifest_bytes, require_number_round_trip=True)), role, identifier, data)
             seen_roles[role] = sha256
             continue
-        if native and role == "distributedSession":
+        if native and not candidate and role == "distributedSession":
             from ._native_session import _inspect_bound_draft_session_snapshot
 
             if role in seen_roles or family != "OSTF-Draft-Distributed-Session" or version != "0.1.0-draft.1":
@@ -3598,6 +3605,8 @@ def _inspect_ostfp_members(
 
         expected_family, baseline_version, resource_kind = profile
         expected_version = draft_version if native else baseline_version
+        if candidate and draft_version is not None:
+            expected_version = draft_version.removesuffix("-draft.1")
         if role in seen_roles or family != expected_family or version != expected_version:
             raise _invalid("Invalid companion family, version or role.")
         seen_roles[role] = sha256

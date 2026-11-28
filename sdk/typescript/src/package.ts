@@ -2895,6 +2895,12 @@ export async function inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpL
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0-draft.1");
 }
 
+/** Open the M5 candidate package within the scoped companion contract. */
+export async function inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits) {
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0");
+}
+
 export interface DraftAudioModelDiagnostic extends Diagnostic {
   readonly documentPath: string;
   readonly pointer: string;
@@ -3163,8 +3169,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
 ): Promise<OstfpInspection<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
-  const native = scoreVersion === "6.0.0-draft.1";
-  const packageVersion = native ? "2.0.0-draft.1" : "1.4.0";
+  const candidate = scoreVersion === "6.0.0";
+  const native = scoreVersion !== "5.4.0";
+  const packageVersion = candidate ? "2.0.0" : native ? "2.0.0-draft.1" : "1.4.0";
   if (manifest.packageFormat !== "OSTFP" || manifest.packageVersion !== packageVersion) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Expected OSTFP Manifest ${packageVersion}.`);
   }
@@ -3231,13 +3238,13 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     }
     documentIds.add(id);
     const { path, data, sha256 } = await addMember(descriptor);
-    if (native && (role === "generation" || role === "reproducibility")) {
+    if (native && !candidate && (role === "generation" || role === "reproducibility")) {
       if (seenRoles.has(role) || family !== packageEvidenceFamily || version !== packageEvidenceVersion) invalid("Invalid draft package evidence descriptor.");
       verifyPackageEvidenceMember(record(parseJson(manifestBytes, "round-trip")), role, id, data);
       seenRoles.set(role, sha256);
       continue;
     }
-    if (native && role === "distributedSession") {
+    if (native && !candidate && role === "distributedSession") {
       if (seenRoles.has(role) || family !== "OSTF-Draft-Distributed-Session" || version !== "0.1.0-draft.1") invalid("Invalid draft Distributed Session descriptor.");
       await inspectBoundDraftSessionSnapshot(scoreMember.data, data);
       seenRoles.set(role, sha256);
@@ -3269,7 +3276,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       continue;
     }
     const [expectedFamily, baselineVersion, resourceKind] = profile;
-    const expectedVersion = native ? draftVersion : baselineVersion;
+    const expectedVersion = candidate ? draftVersion?.replace(/-draft\.1$/u, "") : native ? draftVersion : baselineVersion;
     if (seenRoles.has(role) || family !== expectedFamily || version !== expectedVersion) invalid("Invalid companion family, version or role.");
     seenRoles.set(role, sha256);
     const doc = record(parseJson(data.copyBytes()));
