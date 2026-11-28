@@ -13,7 +13,7 @@ from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidat
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
                restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
-               inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title,
+               inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
 from ._cli_input import _LIMITS, _read_bounded
 from ._json import parse_json
@@ -33,6 +33,8 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
+          "       ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp SUBTITLE OUTPUT\n"
+          "       ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID\n"
           "       ostf-convert verify-candidate-render-projection BASELINE.ostfp CANDIDATE.ostfp [--max-archived-evidence-bytes N] [--prepared-session FILE.json]\n"
@@ -165,7 +167,9 @@ def main(argv: list[str] | None = None) -> int:
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
     edit_candidate_core = operation == "set-candidate-core-title" and len(args) == 4
-    edit_candidate = operation == "set-candidate-score-title" and len(args) == 4
+    set_subtitle = operation == "set-candidate-score-subtitle" and len(args) == 4
+    remove_subtitle = operation == "remove-candidate-score-subtitle" and len(args) == 3
+    edit_candidate = (operation == "set-candidate-score-title" and len(args) == 4) or set_subtitle or remove_subtitle
     candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
     projection_options = _read_projection_options(args[3:]) if operation == "project-candidate" and len(args) >= 3 else None
     project_candidate = projection_options is not None
@@ -269,10 +273,11 @@ def main(argv: list[str] | None = None) -> int:
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": source_identity.as_dict(),
                       "identity": output.identify().as_dict()}
         elif edit_candidate:
-            edited = replace_candidate_score_title(data, _LIMITS, args[2])
+            edited = (set_candidate_score_subtitle(data, _LIMITS, None if remove_subtitle else args[2])
+                      if set_subtitle or remove_subtitle else replace_candidate_score_title(data, _LIMITS, args[2]))
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": edited["original"].identify().as_dict(),
                       "identity": edited["output"].identify().as_dict(), "rebound": edited["rebound"]}
-            _write_new(Path(args[3]), edited["output"].copy_bytes())
+            _write_new(Path(args[-1]), edited["output"].copy_bytes())
         elif candidate:
             migrated = migrate_draft_ostfp_to_candidate(data, _LIMITS, reissue_audio_renders=len(args) == 4)
             _write_new(Path(args[2]), migrated.output.copy_bytes())

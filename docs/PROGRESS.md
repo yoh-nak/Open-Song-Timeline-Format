@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補OSTFPの副題編集を配布Converterで検証
+
+両Converterに副題の追加・置換と削除を公開した。隔離npm版・wheel版で、Unicode副題の3段階の出力をSDKと比較し、ZIPの完全バイト、入力・出力識別子、再束縛先、既存出力の非上書きを確認した。配布記録は `artifacts/sdk-distribution-lNqn8y/verification.json`。この工程ではスキーマ付き配布試験とStudio実製品は未実施。次工程は単体候補OSTFの副題編集とホストの履歴保持を照合する。
+
 ## 2026-11-28 — 候補OSTFPのScore副題編集を両SDKで公開
 
 既存の限定メタデータ編集を候補版の副題にも公開し、追加・置換・明示削除を実装した。固定Portable DSPの候補にUnicodeの副題を設定して置換・削除し、曲名、履歴、復元した元ZIPの保持を確認した。各段階の候補ZIPのSHA-256は両SDKで一致し、TypeScriptビルドと候補適合試験も通過した。次工程は両Converterと隔離配布版からの操作を検証する。Studio実製品は未検証。

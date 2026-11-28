@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
-  ByteSequence, replaceCandidateCoreTitle, replaceCandidateScoreTitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
+  ByteSequence, replaceCandidateCoreTitle, replaceCandidateScoreTitle, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
 
@@ -23,6 +23,8 @@ const usage = [
   "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
+  "       ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp SUBTITLE OUTPUT",
+  "       ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
   "       ostf-convert verify-candidate-render-projection BASELINE.ostfp CANDIDATE.ostfp [--max-archived-evidence-bytes N] [--prepared-session FILE.json]",
@@ -114,7 +116,9 @@ async function main(args) {
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
   const editCandidateCore = operation === "set-candidate-core-title" && args.length === 4;
-  const editCandidate = operation === "set-candidate-score-title" && args.length === 4;
+  const setSubtitle = operation === "set-candidate-score-subtitle" && args.length === 4;
+  const removeSubtitle = operation === "remove-candidate-score-subtitle" && args.length === 3;
+  const editCandidate = (operation === "set-candidate-score-title" && args.length === 4) || setSubtitle || removeSubtitle;
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
   const projectionOptions = operation === "project-candidate" && args.length >= 3 ? readProjectionOptions(args.slice(3)) : null;
   const projectCandidate = projectionOptions !== null;
@@ -211,10 +215,12 @@ async function main(args) {
       await writeNew(args[3], output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity, identity: await output.identify() }));
     } else if (editCandidate) {
-      const result = await replaceCandidateScoreTitle(source, limits, args[2]);
+      const result = setSubtitle || removeSubtitle
+        ? await setCandidateScoreSubtitle(source, limits, removeSubtitle ? null : args[2])
+        : await replaceCandidateScoreTitle(source, limits, args[2]);
       const report = { reportVersion: 1, operation, sourceIdentity: await result.original.identify(),
         identity: await result.output.identify(), rebound: result.rebound };
-      await writeNew(args[3], result.output.copyBytes());
+      await writeNew(args.at(-1), result.output.copyBytes());
       console.log(JSON.stringify(report));
     } else if (candidate) {
       const result = await migrateDraftOstfpToCandidate(source, limits, { reissueAudioRenders: args.length === 4 });

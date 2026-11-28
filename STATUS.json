@@ -90,6 +90,7 @@
     "installedCandidateHostInventoryCliVerified": true,
     "externalHostCandidateInventoryExampleVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
+    "installedCandidatePackageScoreSubtitleCliVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

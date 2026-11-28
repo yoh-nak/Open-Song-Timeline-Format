@@ -19,7 +19,7 @@ const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspe
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
-  inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
+  inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, setCandidateScoreSubtitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
@@ -718,6 +718,23 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
       sourceIdentity: await expectedCore.identify(), identity: await expectedBaselineScore.identify(), targetScoreVersion: "5.4.0" });
     assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), expectedBaselineScore.copyBytes());
     await unlink(candidateCoreOutput);
+    let subtitleInput = candidatePath;
+    for (const subtitle of ["補足 🎼", "Updated subtitle", null]) {
+      const expected = await setCandidateScoreSubtitle(await readFile(subtitleInput), candidateLimits, subtitle);
+      const operation = subtitle === null ? "remove-candidate-score-subtitle" : "set-candidate-score-subtitle";
+      const command = [operation, subtitleInput, ...(subtitle === null ? [] : [subtitle]), candidateCliOutput];
+      const edited = run("ostf-convert", ...command);
+      assert.equal(edited.status, 0, edited.error?.message ?? edited.stderr);
+      assert.deepEqual(JSON.parse(edited.stdout), { reportVersion: 1, operation,
+        sourceIdentity: await expected.original.identify(), identity: await expected.output.identify(), rebound: expected.rebound });
+      const occupied = run("ostf-convert", ...command);
+      assert.equal(occupied.status, 1);
+      assert.match(occupied.stderr, /CLI\.OUTPUT_EXISTS/u);
+      const bytes = await readFile(candidateCliOutput);
+      assert.deepEqual(new Uint8Array(bytes), expected.output.copyBytes());
+      subtitleInput = await store("candidate-subtitle.ostfp", bytes);
+      await unlink(candidateCliOutput);
+    }
     const editedCandidate = run("ostf-convert", "set-candidate-score-title", candidatePath, candidateTitle, candidateCliOutput);
     assert.equal(editedCandidate.status, 0, editedCandidate.error?.message ?? editedCandidate.stderr);
     assert.deepEqual(JSON.parse(editedCandidate.stdout), { reportVersion: 1, operation: "set-candidate-score-title",

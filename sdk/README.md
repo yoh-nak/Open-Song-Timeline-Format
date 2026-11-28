@@ -202,6 +202,8 @@ ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した�
 草案OSTFPを候補版へ書き出すには `ostf-convert migrate-candidate DRAFT.ostfp OUTPUT` を使う。保存Renderの再発行を明示する場合は末尾に `--reissue-audio-renders` を指定する。成功時は入力と出力のバイト識別子、出力のManifest・Score版をJSONで返す。既存の出力があれば `CLI.OUTPUT_EXISTS` を返す。
 候補版の単体OSTFでは、`ostf-convert set-candidate-core-title CANDIDATE.ostf "New title" OUTPUT.ostf` で曲名を変更できます。JSONに入力と出力のSHA-256・バイト長を返します。既存ファイルへの上書きは終了コード1で拒否します。OSTFPに含まれるScoreには `set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT` を使用します。
 
+候補OSTFPの副題を追加・置換するには `ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp "Subtitle" OUTPUT.ostfp`、削除するには `ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT.ostfp` を使う。両操作とも入力・出力の識別子と再束縛した文書のパスをJSONで返し、既存ファイルは上書きしない。
+
 保存Renderの候補移行を履歴から検証するには `ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID` を使う。履歴から再発行してZIP全体が一致すれば、入力履歴と候補出力の識別子を `status: "verified"` のJSONで返す。一致しない場合は `status: "invalid"`、構造化された診断、終了コード1を返す。
 
 候補OSTFPから変換した5.4の保存Renderは、元の候補ZIPを指定して検証できます。埋込証拠付きの例では、投影時と同様に証拠バイト上限を指定します。
