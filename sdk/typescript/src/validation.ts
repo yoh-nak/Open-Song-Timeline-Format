@@ -1152,6 +1152,8 @@ export function requireCoreNoteEditExtensionReview(
       auditClipChoiceDependencies(root, extension, spend, review);
       const refs = extension.dependencies!.refs as { type: string; id: string }[];
       for (const { type, id } of refs) {
+        // The dependency audit resolved these objects, and direct Note edits preserve them.
+        if (type === "section" || type === "chord") continue;
         if (changed.get(type)?.has(id) !== false) review();
       }
     }

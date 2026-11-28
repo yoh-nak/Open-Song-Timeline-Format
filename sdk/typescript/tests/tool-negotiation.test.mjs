@@ -290,12 +290,17 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   }
   const dependentOn = (text, type, id) => withExtension(text).replace('"unverified"', '"current"')
     .replace('"scope": "none"', `"scope": "objects", "refs": ${JSON.stringify([{ type, id }])}`);
-  for (const [type, id] of [["note", "n1"], ["clip", target.clipId], ["track", target.trackId], ["note", "missing"]]) {
+  for (const [type, id] of [["note", "n1"], ["clip", target.clipId], ["track", target.trackId], ["note", "missing"], ["section", "missing"]]) {
     assert.throws(() => writeDraftCoreNoteVelocities(Buffer.from(dependentOn(input, type, id)), 100000, target, selection, changes),
       error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
   }
   const independent = writeDraftCoreNoteVelocities(Buffer.from(dependentOn(input, "note", "untouched")), 100000, target, selection, changes);
   assert.equal(Buffer.from(independent.output.copyBytes()).toString(), dependentOn(expected, "note", "untouched"));
+  const section = writeDraftCoreNoteVelocities(Buffer.from(dependentOn(input, "section", "lite.section.1")), 100000, target, selection, changes);
+  assert.equal(Buffer.from(section.output.copyBytes()).toString(), dependentOn(expected, "section", "lite.section.1"));
+  const withChord = text => text.replace('"chords": []', '"chords": [{"id":"c1","start":0,"duration":960,"label":"C"}]');
+  const chord = writeDraftCoreNoteVelocities(Buffer.from(dependentOn(withChord(input), "chord", "c1")), 100000, target, selection, changes);
+  assert.equal(Buffer.from(chord.output.copyBytes()).toString(), dependentOn(withChord(expected), "chord", "c1"));
   const migrated = await migrateCoreToNativeDraft(Buffer.from(withExtension(input)), 100000);
   const edited = writeDraftCoreNoteVelocities(migrated.output.copyBytes(), 100000, target, selection, changes);
   const projected = await projectDraftCoreToBaseline(edited.output.copyBytes(), 100000);

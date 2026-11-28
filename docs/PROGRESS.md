@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 変更対象外のSection・Chordを参照する拡張の保持
+
+両SDKの限定ノート編集で、依存監査が一意に解決したSectionとChordを変更対象外として扱うようにした。Velocity Shaperの共有作例で両種別の拡張と対象オブジェクトを保持し、存在しないSectionや変更対象のNote・Clip・Trackへの依存は拒否した。TypeScriptのビルドとOSTF Tools試験13件、Pythonの同試験11件が通過した。配布再構築とStudio実製品試験は未実施。次工程は配布版での確認と、パッケージ内の同じ依存条件の照合。
+
 ## 2026-11-29 — Track依存のCore拡張を維持する限定編集を検証
 
 固定5.4のCoreルート拡張の参照型を照合し、既存Trackだけに依存する現在有効な拡張を持つ候補の副題編集を試験した。TypeScript・Pythonとも単体とOSTFP内のScoreが一致し、Trackの内容と拡張の完全バイトを維持した。両SDKが生成したZIPのSHA-256も一致した。文書全体に依存する拡張の編集拒否と併せて隔離npm・wheelで再確認し、スキーマ付き配布一括試験が通過した。配布記録は `artifacts/sdk-distribution-q76YK5/verification.json`。Studio実製品での検証は未実施。次工程はこの限定編集と、参照対象そのものを変更する編集の対応範囲を照合する。

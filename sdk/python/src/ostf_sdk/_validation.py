@@ -1331,6 +1331,9 @@ def _require_core_note_edit_extension_review(root, byte_length, track_id, clip_i
             _audit_clip_choice_dependencies(root, extension, spend, review)
             for ref in dependencies["refs"]:
                 kind = ref["type"]
+                # The dependency audit resolved these objects, and direct Note edits preserve them.
+                if kind in ("section", "chord"):
+                    continue
                 if kind not in changed or ref["id"] in changed[kind]:
                     review()
 
