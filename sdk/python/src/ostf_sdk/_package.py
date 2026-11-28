@@ -3537,6 +3537,16 @@ def _inspect_ostfp_members(
     production_pins = []
 
     documents = _records(manifest.get("documents"))
+    if native:
+        active_roles = {*_DRAFT_COMPANION_VERSIONS, "distributedSession", "generation", "reproducibility"}
+        declared_roles = set()
+        for descriptor in documents:
+            role = descriptor.get("role")
+            if not isinstance(role, str) or role not in active_roles:
+                continue
+            if role in declared_roles:
+                raise _invalid(f"Duplicate draft companion role: {role}.")
+            declared_roles.add(role)
     for descriptor in documents:
         _closed(descriptor, "Document descriptor", "id role path family version sha256", "required")
         identifier = _identifier(descriptor.get("id"))

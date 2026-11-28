@@ -315,7 +315,8 @@ const draftRoleDescriptors = [
   ...migration.target.initialActiveCompanionRoles.map(role => ({ role, ...migration.target[role] })),
   ...migration.target.authorableActiveCompanions,
 ];
-const wrongRoleVersions = [];
+const invalidRolePackages = [];
+const roleDiagnostics = new Map();
 const descriptorBody = wrap({});
 const descriptorHash = (await descriptorBody.identify()).sha256;
 for (const active of draftRoleDescriptors) {
@@ -331,7 +332,15 @@ for (const active of draftRoleDescriptors) {
   const packageBytes = writeStoredOstfp("score.json", ByteSequence.capture(
     Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(wrongVersionManifest), score,
     [[descriptor.path, descriptorBody]], limits);
-  wrongRoleVersions.push([`runtime rejects a wrong ${active.role} version`, packageBytes, "SDK.INVALID_MANIFEST"]);
+  invalidRolePackages.push([`runtime rejects a wrong ${active.role} version`, packageBytes, "SDK.INVALID_MANIFEST"]);
+  const second = { ...descriptor, id: "second", path: "second.json" };
+  const duplicateManifest = { ...bareManifest, documents: [descriptor, second] };
+  const duplicateArchive = writeStoredOstfp("score.json", ByteSequence.capture(
+    Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(duplicateManifest), score,
+    [[descriptor.path, descriptorBody], [second.path, descriptorBody]], limits);
+  const label = `runtime rejects duplicate ${active.role} roles before payload parsing`;
+  invalidRolePackages.push([label, duplicateArchive, "SDK.INVALID_MANIFEST"]);
+  roleDiagnostics.set(label, `Duplicate draft companion role: ${active.role}.`);
 }
 const migrationRef = { sourceHistoryId: "missing-source" };
 check(manifestSchema, { ...bareManifest, migration: migrationRef }, "Manifest requires history with migration", false);
@@ -1112,7 +1121,7 @@ for (const [label, descriptor] of [["actual", asset], ["wrong path", wrongAssetP
 }
 for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex = "",
   ownerPath = expectedPath, ownerKind = "coreResource", resourceIds = [resource.id]] of [
-  ...wrongRoleVersions,
+  ...invalidRolePackages,
   ["dangling migration reference", danglingPackage, "SDK.INVALID_MANIFEST"],
   ["standalone Core history is accepted", coreHistoryPackage, "", "score.json"],
   ["migration source must be project history", wrongHistoryKindPackage, "SDK.INVALID_MANIFEST"],
@@ -1153,6 +1162,8 @@ for (const [label, archive, expectedCode, expectedPath = "", expectedResourceHex
     }
   } catch (error) {
     if (!expectedCode || error.diagnostic?.code !== expectedCode) throw error;
+    const expectedMessage = roleDiagnostics.get(label);
+    if (expectedMessage && error.diagnostic.message !== expectedMessage) throw error;
   }
   if (python) {
     const result = spawnSync(python, ["-I", "-c", `
@@ -1160,12 +1171,12 @@ import json
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
-expected_code, expected_path, resource_ids, expected_resource, owner_path, owner_kind = sys.argv[2:]
+expected_code, expected_path, resource_ids, expected_resource, owner_path, owner_kind, expected_message = sys.argv[2:]
 try:
     limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
     inspection = inspect_native_ostfp_draft(sys.stdin.buffer.read(), limits)
 except SdkError as error:
-    if error.diagnostic.code != expected_code:
+    if error.diagnostic.code != expected_code or (expected_message and error.diagnostic.message != expected_message):
         raise
 else:
     if expected_code or inspection.score_path != expected_path:
@@ -1175,7 +1186,7 @@ else:
         if resolved.copy_bytes().hex() != expected_resource:
             raise RuntimeError("Incorrect binding bytes")
 `, pythonSdkPath, expectedCode, expectedPath, JSON.stringify(resourceIds),
-    expectedResourceHex, ownerPath, ownerKind],
+    expectedResourceHex, ownerPath, ownerKind, roleDiagnostics.get(label) ?? ""],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python rejected-reference check failed (${label}): ${result.stderr}`);

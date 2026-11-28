@@ -3211,6 +3211,15 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const productionPins: unknown[] = [];
 
   const documents = records(manifest.documents);
+  if (native) {
+    const activeRoles = new Set([...draftCompanionVersions.keys(), "distributedSession", "generation", "reproducibility"]);
+    const declaredRoles = new Set<string>();
+    for (const { role } of documents) {
+      if (typeof role !== "string" || !activeRoles.has(role)) continue;
+      if (declaredRoles.has(role)) invalid(`Duplicate draft companion role: ${role}.`);
+      declaredRoles.add(role);
+    }
+  }
   for (const descriptor of documents) {
     closed(descriptor, "Document descriptor", "id role path family version sha256", "required");
     const id = identifier(descriptor.id);
