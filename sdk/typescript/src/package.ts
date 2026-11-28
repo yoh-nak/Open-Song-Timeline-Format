@@ -4812,6 +4812,24 @@ export async function inspectOstfpVelocityEditScope(source: Uint8Array, limits: 
   });
 }
 
+/** Read one opaque Production host extension without changing the package or its source bytes. */
+export async function inspectOstfpProductionHostExtension(
+  source: Uint8Array, limits: OstfpLimits, namespace: string, version: string,
+) {
+  if (!namespace || !version) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.");
+  const inspection = await inspectOstfp(source, limits);
+  const manifest = record(parseJson(inspection.readMember("manifest.json").copyBytes()));
+  const descriptor = records(manifest.documents).find(document => document.role === "productionSession");
+  if (!descriptor) return null;
+  const documentPath = requiredString(descriptor.path);
+  const production = inspection.readMember(documentPath);
+  const value = record(parseJson(production.copyBytes()));
+  const matches = records(value.hostExtensions ?? []).filter(row => row.namespace === namespace && row.version === version);
+  if (matches.length > 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.");
+  if (!matches.length) return null;
+  return Object.freeze({ documentPath, production, original: inspection.original, data: matches[0]!.data });
+}
+
 function collectMusicalScoreEditReviews(
   inspection: OstfpInspection, documents: RecordValue[],
 ): readonly OstfpVelocityEditReview[] {

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio Productionホスト拡張の読み取り
+
+前回の `hostData` はStudio実装内の変数名だった。OSTFPに保存されるフィールドはProductionの `hostExtensions` で、Studioは `org.ostf.studio` の版 `1.0` に `data.globalTools` を格納する。両SDKに、名前空間と版からペイロードを取得し、Production文書とZIPの元バイトも返す読み取り専用APIを追加した。
+
+TypeScriptビルドと対象11件、Pythonの対象9件が通過した。合成したStudio形式の `globalTools` を読み取り、元文書・ZIPの完全バイト、異なる版の未検出と、依存未確認の拡張を含むScale保存の拒否を確認した。次はStudio自身が保存した実例と実コンピング情報で照合する。プラグイン状態の再適用と実製品の保存往復は未検証。
+
 ## 2026-11-28 — ルーティング専用Productionを伴うScale追加保存
 
 両SDKで、ベロシティ保存で検証済みのCompanion検査と再束縛をScale保存にも適用した。Track・Masterのみのルーティング専用Production 0.7.0では、ScoreのハッシュとManifestのProduction文書ハッシュを更新し、その他のProductionバイトと素材を保持する。SDK APIリファレンスとOSTF Tools草案を更新した。

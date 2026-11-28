@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
-from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
+from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import DraftClipVelocityEdit, plan_draft_velocity_clip_edits, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -281,6 +281,23 @@ class ToolNegotiationTest(unittest.TestCase):
         updated_manifest = json.loads(reopened_routing.read_member("manifest.json").copy_bytes())
         self.assertEqual(updated_manifest["documents"][0]["sha256"], updated_production.identify().sha256)
         self.assertEqual(reopened_routing.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        global_tools = [{"class": "fixture-tool", "name": "Fixture", "state": "opaque", "enabled": False}]
+        host_doc = {**json.loads(production_text), "hostExtensions": [
+            {"namespace": "org.ostf.studio", "version": "1.0", "data": {"globalTools": global_tools}}]}
+        host_production = ByteSequence.capture(json.dumps(host_doc, indent=2).encode(), 100000)
+        host_manifest = {**routed_manifest, "documents": [{**routed_manifest["documents"][0],
+                                                           "sha256": host_production.identify().sha256}]}
+        host_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(host_manifest).encode(), 100000), score,
+            [("production.json", host_production), ("asset.bin", asset)], limits)
+        extension = inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.ostf.studio", "1.0")
+        self.assertEqual(extension.data, {"globalTools": global_tools})
+        self.assertEqual(extension.production.copy_bytes(), host_production.copy_bytes())
+        self.assertEqual(extension.original.copy_bytes(), host_archive.copy_bytes())
+        self.assertIsNone(inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.ostf.studio", "2.0"))
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_scale_additions(host_archive.copy_bytes(), host_archive.identify(), limits, 480, 960, proposal)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_velocities(edited.copy_bytes(), identity, limits, **args)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")

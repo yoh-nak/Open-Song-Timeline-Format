@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
+import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 import { parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
@@ -308,6 +308,20 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   assert.equal(JSON.parse(Buffer.from(routing.readMember("manifest.json").copyBytes())).documents[0].sha256,
     (await updatedProduction.identify()).sha256);
   assert.deepEqual(routing.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  const globalTools = [{ class: "fixture-tool", name: "Fixture", state: "opaque", enabled: false }];
+  const hostProduction = wrap(JSON.stringify({ ...JSON.parse(productionText),
+    hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: { globalTools } }] }, null, 2));
+  const hostManifest = JSON.parse(Buffer.from((await inspectOstfp(withRouting.copyBytes(), limits)).readMember("manifest.json").copyBytes()));
+  hostManifest.documents[0].sha256 = (await hostProduction.identify()).sha256;
+  const hostArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(hostManifest)),
+    score, [["production.json", hostProduction], ["asset.bin", asset]], limits);
+  const extension = await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.ostf.studio", "1.0");
+  assert.deepEqual(extension.data, { globalTools });
+  assert.deepEqual(extension.production.copyBytes(), hostProduction.copyBytes());
+  assert.deepEqual(extension.original.copyBytes(), hostArchive.copyBytes());
+  assert.equal(await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.ostf.studio", "2.0"), null);
+  await assert.rejects(writeOstfpScaleAdditions(hostArchive.copyBytes(), await hostArchive.identify(), limits, 480, 960, proposal),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   await assert.rejects(writeOstfpNoteVelocities(edited.copyBytes(), identity, limits, target, selection, changes),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
   const reviewCases = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-review-cases.json", import.meta.url)));

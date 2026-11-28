@@ -380,6 +380,7 @@
     "draftToolVelocityClipPlan": "Both SDKs map scoped owner proposals to explicit direct Clip edit batches and reject missing mappings or repeated destination Notes.",
     "draftToolAdoptedVelocityFixture": "Shared synthetic Section/Take scenario connects absolute onset mapping, owner resolution, proposal planning and package reopening in both SDKs.",
     "ostfpScaleRoutingOnlyProduction": "Both SDKs save Scale additions with routing-only Production 0.7.0, refreshing both pins while preserving other Production bytes and local assets. Fixed examples 03–05 remain outside scope.",
-    "nextAction": "Check opaque preservation of Studio Production hostData.globalTools and map a real Studio comp snapshot onto the tested direct-Clip contract."
+    "ostfpProductionHostExtensionInspection": "Both SDKs inspect namespaced Production hostExtensions in OSTFP 1.4 and preserve the exact original Production and archive bytes. Synthetic Studio globalTools was verified.",
+    "nextAction": "Verify the host extension inspection against a Studio-saved project and map a real Studio comp snapshot onto the tested direct-Clip contract."
   }
 }

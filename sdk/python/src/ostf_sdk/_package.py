@@ -5290,6 +5290,36 @@ def inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLi
     )
 
 
+@dataclass(frozen=True, slots=True)
+class OstfpProductionHostExtension:
+    document_path: str
+    production: ByteSequence
+    original: ByteSequence
+    data: object
+
+
+def inspect_ostfp_production_host_extension(
+    source: bytes | bytearray, limits: OstfpLimits, namespace: str, version: str,
+) -> OstfpProductionHostExtension | None:
+    """Read one opaque Production host extension and retain the source bytes."""
+    if not namespace or not version:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.")
+    inspection = inspect_ostfp(source, limits)
+    manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
+    descriptor = next((document for document in _records(manifest.get("documents"))
+                       if document.get("role") == "productionSession"), None)
+    if descriptor is None:
+        return None
+    path = _string(descriptor.get("path"))
+    production = inspection.read_member(path)
+    value = _record(parse_json(production.copy_bytes()))
+    matches = [row for row in _records(value.get("hostExtensions", []))
+               if row.get("namespace") == namespace and row.get("version") == version]
+    if len(matches) > 1:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.")
+    return OstfpProductionHostExtension(path, production, inspection.original, matches[0].get("data")) if matches else None
+
+
 def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVelocityEditReview, ...]:
     reviews = []
     for descriptor in documents:

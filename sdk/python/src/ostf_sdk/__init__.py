@@ -309,9 +309,11 @@ from ._tool_velocity import DraftClipVelocityEdit, plan_draft_velocity_clip_edit
 __all__ += ["DraftClipVelocityEdit", "plan_draft_velocity_clip_edits", "resolve_draft_velocity_owner_notes", "resolve_draft_velocity_owner_spans", "resolve_draft_velocity_target_range", "write_draft_core_velocity_batch"]
 from ._tool_scale import parse_draft_scale_additions, stage_draft_scale_additions, write_draft_core_scale_additions
 __all__ += ["parse_draft_scale_additions", "stage_draft_scale_additions", "write_draft_core_scale_additions"]
-from ._package import (OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
+from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_host_extension,
+                       OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
                        inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities, write_ostfp_scale_additions, write_ostfp_velocity_batch)
 
 __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_velocity_changes", "resolve_draft_velocity_scope", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
             "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope",
-            "write_ostfp_scale_additions", "write_ostfp_velocity_batch"]
+            "write_ostfp_scale_additions", "write_ostfp_velocity_batch", "OstfpProductionHostExtension",
+            "inspect_ostfp_production_host_extension"]
