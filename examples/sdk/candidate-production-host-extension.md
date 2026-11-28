@@ -1,0 +1,37 @@
+# 候補OSTFPのホスト拡張を保存する
+
+対象はProductionを同梱した候補OSTFPです。例ではホスト自身が管理する `org.example.daw` の設定を保存します。編集を開始した時点のZIPのSHA-256と長さを保持し、確定時に現在のZIPを渡してください。別の編集が先に確定した場合、SDKは `SDK.STALE_ARTIFACT` を返します。
+
+## TypeScript
+
+```ts
+const namespace = "org.example.daw";
+const version = "1";
+const context = { candidate: true };
+const previous = await inspectOstfpProductionHostExtension(openedBytes, limits, namespace, version, context);
+const base = await ByteSequence.capture(openedBytes, limits.maxArchiveBytes).identify();
+const write = previous ? replaceCandidateProductionHostExtension : addCandidateProductionHostExtension;
+const payload = new TextEncoder().encode(JSON.stringify({ toolOrder: ["scale", "velocity"] }));
+const output = await write(currentBytes, base, limits, namespace, version, payload);
+const saved = await inspectOstfpProductionHostExtension(output.copyBytes(), limits, namespace, version, context);
+```
+
+## Python
+
+```python
+import json
+
+namespace, version = "org.example.daw", "1"
+previous = inspect_ostfp_production_host_extension(opened_bytes, limits, namespace, version, candidate=True)
+base = ByteSequence.capture(opened_bytes, limits.max_archive_bytes).identify()
+write = replace_candidate_production_host_extension if previous else add_candidate_production_host_extension
+payload = json.dumps({"toolOrder": ["scale", "velocity"]}).encode("utf-8")
+output = write(current_bytes, base, limits, namespace, version, payload)
+saved = inspect_ostfp_production_host_extension(output.copy_bytes(), limits, namespace, version, candidate=True)
+```
+
+`openedBytes` / `opened_bytes` は編集開始時のZIP、`currentBytes` / `current_bytes` は確定直前のZIP、`limits` はホストが設定するSDKの読み取り上限です。返されたZIPを保存する直前にも、ホスト側のトランザクションで基準改訂が変わっていないことを確認します。Undoを提供するホストは、確定前のバイトを保持します。
+
+削除する場合は、`removeCandidateProductionHostExtension` / `remove_candidate_production_host_extension` に同じパッケージ・識別子・名前空間・版を渡します。保存済みレンダー、埋込証拠、Productionハッシュを参照するExpressionやDSPがある場合は別途レビューが必要です。
+
+[APIリファレンス](../../sdk/API_REFERENCE.md) · [Studio連携草案](../../spec/6.0/STUDIO_INTEROPERABILITY.ja.md)
