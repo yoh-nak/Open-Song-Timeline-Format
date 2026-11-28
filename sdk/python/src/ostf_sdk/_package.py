@@ -503,6 +503,7 @@ class OstfpProductionDeviceSlot:
     role: str
     enabled: bool
     bypass: bool
+    on_unavailable: Literal["reportAndPreserve", "preserveAndBypass", "preserveAndSilence"] | None
     plugin: Mapping[str, object] | None
     state: OstfpNativeStateInspection | None
     state_bytes: ByteSequence | None
@@ -3991,8 +3992,11 @@ def _inspect_ostfp_members(
             state_bytes = (bindings.get((production_path, "productionAsset", state.asset_id))
                            if state is not None and state.status == "bound" else None)
             plugin = MappingProxyType(dict(_record(device["plugin"]))) if "plugin" in device else None
+            policy = device.get("onUnavailable")
+            if "onUnavailable" in device and policy not in ("reportAndPreserve", "preserveAndBypass", "preserveAndSilence"):
+                raise _invalid("Invalid Production device unavailability policy.")
             result.append(OstfpProductionDeviceSlot(device_id, _string(device.get("role")), device["enabled"],
-                                                    device["bypass"], plugin, state, state_bytes))
+                                                    device["bypass"], policy, plugin, state, state_bytes))
         return tuple(result)
 
     return OstfpInspection(
@@ -5490,9 +5494,9 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
             devices = production.get("devices", [])
-            native_utilities = isinstance(devices, list) and all(
+            native_vst3_devices = isinstance(devices, list) and all(
                 isinstance(device, dict) and device.keys() <= {"id", "role", "plugin", "enabled", "bypass", "stateAssetId", "onUnavailable"}
-                and device.get("role") == "utility" and isinstance(device.get("enabled"), bool)
+                and device.get("role") in ("utility", "instrument") and isinstance(device.get("enabled"), bool)
                 and isinstance(device.get("bypass"), bool)
                 and ("onUnavailable" not in device or device["onUnavailable"] in
                      ("reportAndPreserve", "preserveAndBypass", "preserveAndSilence"))
@@ -5503,7 +5507,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
             )
             if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"}
                     and ("notes" not in production or isinstance(production["notes"], str))
-                    and native_utilities and inspection.production_routing is not None
+                    and native_vst3_devices and inspection.production_routing is not None
                     and (not devices or not inspection.production_routing.issues) and all(
                     channel.get("kind") in ("track", "audioTrack", "bus", "master") and isinstance(channel.get("deviceIds"), list) and
                     (not channel["deviceIds"] or bool(devices)) and

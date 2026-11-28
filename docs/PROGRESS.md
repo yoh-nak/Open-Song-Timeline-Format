@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 同一TrackのVST3音源とツールをScore編集後も保持
+
+Production Session 0.7.0の既存device.roleとchannel.deviceIdsを使用し、限定Score保存にネイティブVST3 instrumentを追加した。再読込APIはonUnavailableも返し、未指定はnull／Noneとする。規格草案、API、対応表と使用例を更新した。スキーマ変更はない。
+
+TypeScriptビルドと関連テスト13件、Pythonの47件が成功した。Scale用とVelocity用のツール、その後段の音源を一つのTrackに置き、Scale確定後に順序・ローカル状態素材・フォールバック指定を読み戻した。次工程はホスト実行時の復元と追加依存の照合。実製品の再生と状態復元は未検証。
+
+
 ## 2026-11-28 — 有効なネイティブVST3 utilityを含むScore保存
 
 Production Session 0.7.0のdevice定義に従い、保存済みのVST3 utilityが有効かつ非バイパスでも、経路が一意で束縛済みローカル素材だけに依存する限定Score編集を許可した。onUnavailableの既存3値と保存済みフラグ、順序、状態素材を保持する。Portable DSP、デバイス用オートメーション、未検証のレンダー依存は既存の確認対象に残す。スキーマは変更していない。

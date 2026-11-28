@@ -837,6 +837,10 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   toolDocument.devices[0].stateAssetId = "scale-state";
   toolDocument.devices[0].bypass = false;
   toolDocument.devices[0].onUnavailable = "preserveAndBypass";
+  toolDocument.channels[0].deviceIds.push("synth-slot");
+  toolDocument.devices.push({ id: "synth-slot", role: "instrument", enabled: true, bypass: false,
+    plugin: { format: "vst3", pluginId: "synth", name: "Test instrument" },
+    onUnavailable: "preserveAndSilence" });
   toolDocument.devices.reverse();
   toolDocument.assets.push({ id: "scale-state", purpose: "pluginState", uri: "state.bin", sha256: stateHash, byteLength: 3 });
   const toolProduction = wrap(JSON.stringify(toolDocument));
@@ -857,12 +861,15 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const reopenedTools = await inspectOstfp(savedTools.copyBytes(), limits);
   const chain = reopenedTools.inspectProductionDeviceChain("channel");
   assert.deepEqual(chain.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), [
-    ["scale-slot", true, false], ["velocity-slot", true, true],
+    ["scale-slot", true, false], ["velocity-slot", true, true], ["synth-slot", true, false],
   ]);
   assert.equal(chain[0].plugin.pluginId, "scale-slot");
   assert.equal(chain[0].state.status, "bound");
   assert.deepEqual(chain[0].stateBytes.copyBytes(), state.copyBytes());
   assert.equal(chain[1].stateBytes, null);
+  assert.equal(chain[2].role, "instrument");
+  assert.equal(chain[2].plugin.pluginId, "synth");
+  assert.deepEqual(chain.map(slot => slot.onUnavailable), ["preserveAndBypass", null, "preserveAndSilence"]);
   assert.deepEqual(reopenedTools.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
   toolManifest.bindings.pop();
   const unboundState = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(toolManifest)),

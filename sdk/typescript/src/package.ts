@@ -404,6 +404,7 @@ export interface OstfpProductionDeviceSlot {
   readonly role: string;
   readonly enabled: boolean;
   readonly bypass: boolean;
+  readonly onUnavailable: "reportAndPreserve" | "preserveAndBypass" | "preserveAndSilence" | null;
   readonly plugin: Readonly<RecordValue> | null;
   readonly state: OstfpNativeStateInspection | null;
   readonly stateBytes: ByteSequence | null;
@@ -3660,7 +3661,11 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
         if (typeof device.enabled !== "boolean" || typeof device.bypass !== "boolean") invalid("Invalid Production device flags.");
         const state = states.get(deviceId);
         const plugin = device.plugin === undefined ? null : Object.freeze({ ...record(device.plugin) });
+        const policy = device.onUnavailable;
+        if (policy !== undefined && policy !== "reportAndPreserve" && policy !== "preserveAndBypass" &&
+            policy !== "preserveAndSilence") invalid("Invalid Production device unavailability policy.");
         return Object.freeze({ deviceId, role: requiredString(device.role), enabled: device.enabled, bypass: device.bypass, plugin,
+          onUnavailable: policy ?? null,
           state: state ?? null, stateBytes: state?.status === "bound"
             ? bindings.get(bindingKey(path, "productionAsset", state.assetId)) ?? null : null,
         });
@@ -4974,12 +4979,12 @@ export async function inspectOstfpProductionHostExtension(
     inspectionScope: legacy ? "legacy-production" as const : "package" as const });
 }
 
-function preservableNativeUtilityDevices(value: unknown): boolean {
+function preservableNativeVst3Devices(value: unknown): boolean {
   if (value === undefined) return true;
   return Array.isArray(value) && value.every(device => {
     if (!device || typeof device !== "object" ||
         !Object.keys(device).every(key => ["id", "role", "plugin", "enabled", "bypass", "stateAssetId", "onUnavailable"].includes(key)) ||
-        device.role !== "utility" || typeof device.enabled !== "boolean" || typeof device.bypass !== "boolean" ||
+        !["utility", "instrument"].includes(device.role) || typeof device.enabled !== "boolean" || typeof device.bypass !== "boolean" ||
         (device.onUnavailable !== undefined &&
           !["reportAndPreserve", "preserveAndBypass", "preserveAndSilence"].includes(device.onUnavailable))) return false;
     const plugin = device.plugin;
@@ -5003,7 +5008,7 @@ function collectMusicalScoreEditReviews(
       const channels = records(production.channels);
       if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
-          preservableNativeUtilityDevices(production.devices) &&
+          preservableNativeVst3Devices(production.devices) &&
           (!Array.isArray(production.devices) || !production.devices.length || inspection.productionRouting?.issues.length === 0) &&
           channels.every(channel =>
             ["track", "audioTrack", "bus", "master"].includes(channel.kind as string) &&

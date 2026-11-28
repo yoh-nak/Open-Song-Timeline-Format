@@ -851,6 +851,10 @@ class ToolNegotiationTest(unittest.TestCase):
         tool_document["devices"][0]["stateAssetId"] = "scale-state"
         tool_document["devices"][0]["bypass"] = False
         tool_document["devices"][0]["onUnavailable"] = "preserveAndBypass"
+        tool_document["channels"][0]["deviceIds"].append("synth-slot")
+        tool_document["devices"].append({"id": "synth-slot", "role": "instrument", "enabled": True, "bypass": False,
+                                         "plugin": {"format": "vst3", "pluginId": "synth", "name": "Test instrument"},
+                                         "onUnavailable": "preserveAndSilence"})
         tool_document["devices"].reverse()
         tool_document["assets"].append({"id": "scale-state", "purpose": "pluginState", "uri": "state.bin",
                                         "sha256": state_hash, "byteLength": 3})
@@ -869,11 +873,14 @@ class ToolNegotiationTest(unittest.TestCase):
         reopened_tools = inspect_ostfp(saved_tools.copy_bytes(), limits)
         chain = reopened_tools.inspect_production_device_chain("channel")
         self.assertEqual([(slot.device_id, slot.enabled, slot.bypass) for slot in chain],
-                         [("scale-slot", True, False), ("velocity-slot", True, True)])
+                         [("scale-slot", True, False), ("velocity-slot", True, True), ("synth-slot", True, False)])
         self.assertEqual(chain[0].plugin["pluginId"], "scale-slot")
         self.assertEqual(chain[0].state.status, "bound")
         self.assertEqual(chain[0].state_bytes.copy_bytes(), state.copy_bytes())
         self.assertIsNone(chain[1].state_bytes)
+        self.assertEqual(chain[2].role, "instrument")
+        self.assertEqual(chain[2].plugin["pluginId"], "synth")
+        self.assertEqual([slot.on_unavailable for slot in chain], ["preserveAndBypass", None, "preserveAndSilence"])
         self.assertEqual(reopened_tools.resolve_resource("production.json", "productionAsset", "scale-state").copy_bytes(),
                          state.copy_bytes())
         tool_manifest["bindings"].pop()
