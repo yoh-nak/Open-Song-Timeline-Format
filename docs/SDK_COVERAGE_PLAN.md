@@ -24,7 +24,7 @@
 | Musical Expression・Portable DSP | 候補 `1.1.0` の同梱文書でScore参照と素材束縛を検査する。音響処理や表現の実演は別の適合項目。 |
 | Distributed Session | 候補の準備済みスナップショット `0.1.0` のScoreと計画への束縛を検査する。固定0.7のイベント系列とは異なる版結合を持つ。 |
 | Generative Music・Reproducibility | 候補の埋込証拠 `0.1.0` と固定資料の履歴保持を検査する。固定プロフィールの全動作を候補の証拠読み取りで表明しない。 |
-| Common・Musical Model・Notation・Interchange・Special Tracks | 固定5.4の依存スキーマを候補の公開予定配置に同梱する。読込時の関係検査は系列によって異なる。候補ReaderはSpecial Tracksの歌詞・ボーカル・コーラス参照、Musical Modelのクロック端点、Notationの譜面上の参照を検査する。クロック端点とSpanアンカーは、両SDKの隔離配布Validatorで単体Score・OSTFPの受理・拒否を確認済み。明示指定と自動判定の診断JSONと終了コードを照合した。 |
+| Common・Musical Model・Notation・Interchange・Special Tracks | 固定5.4の依存スキーマを候補の公開予定配置に同梱する。読込時の関係検査は系列によって異なる。Interchange 1.0を含む候補単体ScoreはSourceのリソースIDと宣言SHA-256を照合する。両SDKのソース適合試験で参照成立・欠落・ダイジェスト不一致を確認した。候補ReaderはSpecial Tracksの歌詞・ボーカル・コーラス参照、Musical Modelのクロック端点、Notationの譜面上の参照を検査する。クロック端点とSpanアンカーは、両SDKの隔離配布Validatorで単体Score・OSTFPの受理・拒否を確認済み。明示指定と自動判定の診断JSONと終了コードを照合した。 |
 | Generation Exchange・Efficient Exchange・Implementation Profile・Lite | 固定の規範・スキーマと系列ごとの実装証拠を適合性台帳で追跡する。候補Core/OSTFPのValidator合格から交換プロトコルやLite変換全体の適合は判定できない。 |
 
 [19系列の適合性台帳](../registry/conformance-inventory.json) · [候補スキーマと固定依存の対応](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)

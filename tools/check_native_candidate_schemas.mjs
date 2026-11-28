@@ -381,6 +381,26 @@ for (const [label, payload, valid] of [
   checkPythonCandidate(member.copyBytes(), valid ? wire.score.version : "SDK.UNRESOLVED_RESOURCE", label, true, true);
 }
 console.log("Checked local Musical Model clock references and Notation span anchors in standalone and packaged Scores.");
+const digest = hash(Buffer.from("<score-partwise/>"));
+const interchangeResource = { id: "original", kind: "text", uri: "materials/source.xml", sha256: digest };
+const interchangeSource = { id: "import", resourceId: "original", format: "musicxml", sha256: digest,
+  mediaType: "application/xml", importMethod: "attached", originalPreserved: true };
+for (const [label, entry, code] of [
+  ["valid Interchange Source", interchangeSource, null],
+  ["missing Interchange resource", { ...interchangeSource, resourceId: "missing" }, "SDK.UNRESOLVED_RESOURCE"],
+  ["stale Interchange digest", { ...interchangeSource, sha256: "0".repeat(64) }, "SDK.STALE_ARTIFACT"],
+]) {
+  const payload = { ...score, resources: [interchangeResource],
+    interchange: { profileVersion: "1.0.0", id: "map", sources: [entry], bindings: [], fragments: [], conversions: [] } };
+  check("core", payload, true, label);
+  const member = encode(payload).copyBytes();
+  if (code === null)
+    assert.deepEqual(inspectNativeCoreCandidate(member, limits.maxExpandedBytes).original.copyBytes(), member);
+  else
+    assert.throws(() => inspectNativeCoreCandidate(member, limits.maxExpandedBytes), error => error.diagnostic?.code === code);
+  checkPythonCandidate(member, code ?? wire.score.version, label, true, true);
+}
+console.log("Checked standalone candidate Interchange resource and digest validation.");
 const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
 assert.equal(inspection.score.version, wire.score.version);
 assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));
