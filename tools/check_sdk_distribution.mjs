@@ -41,6 +41,15 @@ await mkdir(artifacts, { recursive: true });
 const work = await mkdtemp(join(artifacts, "sdk-distribution-"));
 env.npm_config_cache = join(work, "npm-cache");
 env.PIP_CACHE_DIR = join(work, "pip-cache");
+let validatedSchemas;
+let schemaCatalog;
+if (schemas) {
+  validatedSchemas = join(work, "draft-schemas");
+  await cp(resolve(schemas), validatedSchemas, { recursive: true, force: false, errorOnExist: true });
+  schemaCatalog = join(work, "schema-audit.json");
+  console.log(run(process.execPath, [join(root, "tools", "check_conformance_inventory.mjs"), validatedSchemas, schemaCatalog]));
+}
+
 const staging = join(work, "npm-stage");
 const npmTarget = join(work, "npm-consumer");
 const pythonTarget = join(work, "python-site");
@@ -74,8 +83,8 @@ console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-neg
 run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
 
-if (schemas) {
-  console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), resolve(schemas),
+if (validatedSchemas) {
+  console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
     resolve(ajv), python, installed, pythonTarget]));
 }
 
@@ -88,7 +97,8 @@ const verification = {
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
   installedToolsEditingTests: "passed",
   installedGenerationHistoryExample: historyExample,
-  installedDraftSchemaAndSdkChecks: schemas ? "passed" : "not-run",
+  installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
+  draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
 };
 await writeFile(join(work, "verification.json"), JSON.stringify(verification, null, 2) + "\n");
 console.log(work);
