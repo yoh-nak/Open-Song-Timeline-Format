@@ -56,7 +56,14 @@ export function stageDraftScaleAdditions(
 }
 
 function checkScalePlacements(additions: readonly DraftScaleAddition[], existing: readonly DraftScalePlacement[]) {
-  const existingIds = new Set(existing.map(row => row.id));
+  if (!Array.isArray(existing)) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.");
+  const existingIds = new Set<string>();
+  for (const row of existing) {
+    if (!row || typeof row.id !== "string" || !row.id || existingIds.has(row.id)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous existing Scale ID.");
+    }
+    existingIds.add(row.id);
+  }
   const placements = [
     ...existing.map(row => ({ row, added: false })),
     ...additions.map(row => ({ row, added: true })),

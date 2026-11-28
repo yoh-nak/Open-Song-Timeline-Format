@@ -88,6 +88,10 @@ test("Scale Editor additions stay inside the host range", async () => {
   }
   const adjacent = { id: "old", start: 0, duration: 480 };
   assert.deepEqual(stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 3, [adjacent]), [scale]);
+  for (const existing of [[null], [{ start: 0, duration: 480 }], [adjacent, adjacent]]) {
+    assert.throws(() => stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 3, existing),
+      /Invalid or ambiguous existing Scale ID/u);
+  }
   assert.throws(() => stageDraftScaleAdditions(encode([scale]), 480, 960, 3, 4, []),
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   for (const existing of [{ ...adjacent, duration: 481 }, { ...adjacent, id: scale.id }]) {

@@ -318,6 +318,11 @@ class ToolNegotiationTest(unittest.TestCase):
         source = json.dumps([scale]).encode()
         adjacent = {"id": "old", "start": 0, "duration": 480}
         self.assertEqual(stage_draft_scale_additions(source, 480, 960, 3, 3, [adjacent]), (scale,))
+        for malformed in ([None], [{"start": 0, "duration": 480}], [adjacent, adjacent]):
+            with self.assertRaisesRegex(SdkError, "Invalid or ambiguous existing Scale ID"):
+                stage_draft_scale_additions(source, 480, 960, 3, 3, malformed)
+        with self.assertRaisesRegex(SdkError, "Invalid existing Scale placement"):
+            stage_draft_scale_additions(source, 480, 960, 3, 3, [{"id": "missing-timing"}])
         with self.assertRaises(SdkError) as error:
             stage_draft_scale_additions(source, 480, 960, 3, 4, [])
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")

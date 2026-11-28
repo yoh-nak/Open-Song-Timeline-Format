@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Scale Editorの確定候補で既存Scale IDを検査
+
+Studio向けの単体CoreおよびOSTFPの追加保存経路と、ホストが使用する確定候補APIを照合した。既存ScaleのID欠落・空値・重複を、両SDKで構造エラーとして拒否する。Pythonでは既存区間の項目欠落もSDK診断へ統一した。Core 5.4.0の harmony.scales のスキーマは変更していない。
+
+TypeScriptビルドと関連テスト13件、Pythonの47件が成功した。次工程はScale Editorに渡す和声文脈を既存の読取APIと照合する。Studio実製品での往復検証は未実施。
+
+
 ## 2026-11-28 — Note Splitterで拡張Directionを保持
 
 Core 5.4.0の固定スキーマの vendorPointDirection、vendorRangeDirection、vendorDirectionParameters と COMPLETE_MANUAL.md の §98・§110–111 を参照した。両SDKで時刻と名前空間付きパラメーターを検査し、分割後も独自データを保持する。Score内の独自参照の意味と再生時の動作は検証対象外。

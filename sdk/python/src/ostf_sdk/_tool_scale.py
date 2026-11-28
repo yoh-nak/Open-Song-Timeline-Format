@@ -55,10 +55,17 @@ def stage_draft_scale_additions(
 
 
 def _check_scale_placements(additions, existing):
-    existing_ids = {row["id"] for row in existing}
+    if not isinstance(existing, Sequence):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.")
+    existing_ids: set[str] = set()
+    for row in existing:
+        identifier = row.get("id") if isinstance(row, Mapping) else None
+        if not isinstance(identifier, str) or not identifier or identifier in existing_ids:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous existing Scale ID.")
+        existing_ids.add(identifier)
     placements = [(row, False) for row in existing] + [(row, True) for row in additions]
     for row, added in placements:
-        start, duration = row["start"], row["duration"]
+        start, duration = row.get("start"), row.get("duration")
         if not _integer(start, 0, MAX_SAFE_INTEGER) or not _integer(duration, 1, MAX_SAFE_INTEGER - start):
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid existing Scale placement.")
         if added and row["id"] in existing_ids:
