@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { identifySchemaReferences, proposedSchemaId } from "./schema_bundle_references.mjs";
 
 const [directory, ajvPath, python, npmDirectory, pythonSite] = process.argv.slice(2);
 if (!directory || !ajvPath || process.argv.length > 7 || Boolean(npmDirectory) !== Boolean(pythonSite)) {
@@ -22,17 +23,34 @@ const readRepositoryJson = async path => JSON.parse(await readFile(new URL(`../$
 const registry = await readRepositoryJson("registry/native-migration-draft-1.json");
 const { releaseCandidateWireVersions: wire, target, companionVersionTransitions: transitions } = registry;
 const validator = new Ajv2020({ strict: false, validateFormats: false });
+const publicValidator = new Ajv2020({ strict: false, validateFormats: false });
 const uri = name => `https://ostf.invalid/${name}`;
 const names = (await readdir(directory)).filter(name => name.endsWith(".schema.json"));
-for (const name of names) {
-  validator.addSchema(JSON.parse(await readFile(join(directory, name))), uri(name));
+const bundle = new Map();
+for (const name of names) bundle.set(name, JSON.parse(await readFile(join(directory, name))));
+const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
+  proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
+assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");
+for (const [name, schema] of bundle) {
+  validator.addSchema(schema, uri(name));
+  const identified = structuredClone(schema);
+  if (!identified.$id) {
+    identified.$id = publicIds.get(name);
+    identifySchemaReferences(identified, name, publicIds);
+  }
+  publicValidator.addSchema(identified, uri(name));
 }
-for (const name of names) assert.ok(validator.getSchema(uri(name)), `Compile ${name}`);
+for (const name of names) {
+  assert.ok(validator.getSchema(uri(name)), `Compile ${name}`);
+  assert.ok(publicValidator.getSchema(publicIds.get(name)), `Compile public ID for ${name}`);
+}
 
 function check(name, value, expected, label) {
-  const validate = validator.getSchema(uri(`native-${name}.candidate.schema.json`));
-  assert.ok(validate, `Missing candidate schema: ${name}`);
-  assert.equal(validate(value), expected, `${label}\n${JSON.stringify(validate.errors)}`);
+  const filename = `native-${name}.candidate.schema.json`;
+  for (const validate of [validator.getSchema(uri(filename)), publicValidator.getSchema(publicIds.get(filename))]) {
+    assert.ok(validate, `Missing candidate schema: ${name}`);
+    assert.equal(validate(value), expected, `${label}\n${JSON.stringify(validate.errors)}`);
+  }
 }
 
 const { core } = await readRepositoryJson("sdk/fixtures/lite-collapse-cases.json");
@@ -211,7 +229,7 @@ for (const [staleExpression, diagnostic] of [
     entry.role === "expression" ? { ...entry, sha256: jsonHash(staleExpression) } : entry) };
   await assert.rejects(checkPackage(packageBytes(staleManifest, production, staleExpression)), diagnostic);
 }
-console.log(`Compiled ${names.length} schemas and checked candidate Core, Manifest and scoped companion payload versions.`);
+console.log(`Compiled ${names.length} schemas under local and proposed public IDs and checked candidate payload versions.`);
 console.log("Checked candidate OSTFP member digests and rejected stale Score and Production references.");
 console.log("Checked candidate Expression asset resolution and rejected changed bytes and unknown resource IDs.");
 

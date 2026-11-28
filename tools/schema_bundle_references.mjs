@@ -31,8 +31,22 @@ export function proposedSchemaId(filename, proposal) {
   if (proposal.status !== "proposed") throw new Error("Expected a proposed schema namespace.");
   const base = new URL(proposal.base);
   if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash ||
-      !base.pathname.endsWith("/") || !/^native-[a-z0-9-]+\.draft-1\.schema\.json$/u.test(filename)) {
+      !base.pathname.endsWith("/") || !/^native-[a-z0-9-]+\.(?:draft-1|candidate)\.schema\.json$/u.test(filename)) {
     throw new Error(`Invalid proposed schema namespace or filename: ${filename}`);
   }
-  return new URL(filename.replace(/^native-/u, "").replace(".draft-1.", "."), base).href;
+  return new URL(filename.replace(/^native-/u, "").replace(/\.(?:draft-1|candidate)\./u, "."), base).href;
+}
+
+export function identifySchemaReferences(value, source, ids) {
+  if (!value || typeof value !== "object") return;
+  if (typeof value.$ref === "string") {
+    const { target } = parseBundleReference(source, value.$ref);
+    if (target !== source) {
+      const id = ids.get(target);
+      if (!id) throw new Error(`Missing rehearsal schema ID: ${target}`);
+      const hash = value.$ref.indexOf("#");
+      value.$ref = id + (hash === -1 ? "" : value.$ref.slice(hash));
+    }
+  }
+  for (const child of Object.values(value)) identifySchemaReferences(child, source, ids);
 }
