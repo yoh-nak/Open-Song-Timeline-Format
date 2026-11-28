@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — トップREADMEを英語・日本語で提供
+
+既定表示のREADMEを英語化し、日本語版 `README.ja.md` と相互にリンクした。既存の支援先とGitHub Issuesへ進めるリポジトリ内のSVGボタンを両ページの冒頭に配置した。
+
 ## 2026-11-28 — GitHubトップREADMEを規格開発の案内に更新
 
 OSTF 6.0の策定中であることと、API・SDKの並行開発をREADMEに記載した。現行の規格草案、SDK資料、Studio連携資料への導線を整備し、OSTF Studioと同じBuy Me a Coffeeの支援先と、OSTFリポジトリの公開Issuesへの問い合わせリンクを掲載した。
