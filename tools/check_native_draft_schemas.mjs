@@ -1672,4 +1672,77 @@ for case in json.load(sys.stdin):
   if (checked.status !== 0) throw new Error(checked.stderr);
 }
 console.log(`PASS companion payload version checks (${python ? "TypeScript and Python" : "TypeScript"})`);
+const baselineProfileValidator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
+for (const name of ["ostf-common-1.0", "ostf-audio-model-1.0", "ostf-production-session-0.7",
+  "ostf-musical-expression-1.0", "ostf-portable-dsp-1.0"]) {
+  const filename = `${name}.schema.json`;
+  baselineProfileValidator.addSchema(await readRepositoryJson(`${lock.extractTo}/schema/${filename}`), uri(filename));
+}
+const fixedDsp = await inspectOstfp(fallbackSource, limits);
+const fixedExpression = await inspectOstfp(originalHistoryFixture, limits);
+const reviewCases = [];
+for (const [role, sourceProject, filename, code] of [
+  ["productionSession", fixedDsp, "ostf-production-session-0.7.schema.json", "draft-production-review-required"],
+  ["expression", fixedExpression, "ostf-musical-expression-1.0.schema.json", "draft-companion-review-required"],
+  ["dsp", fixedDsp, "ostf-portable-dsp-1.0.schema.json", "draft-companion-review-required"],
+]) {
+  const declared = decodeMember(sourceProject, "manifest.json");
+  const descriptor = declared.documents.find(row => row.role === role);
+  const value = decodeMember(sourceProject, descriptor.path);
+  const data = { comment: "Preserve the original extension bytes" };
+  if (role === "productionSession") value.hostExtensions = [{ namespace: "org.example.review", version: "1", data }];
+  else value.extensions = { "org.example.review": { version: "1", data } };
+  check(filename, value, `fixed ${role} schema accepts the opaque extension`, true, baselineProfileValidator);
+  const body = wrap(value);
+  descriptor.sha256 = (await body.identify()).sha256;
+  const replacements = new Map([[descriptor.path, body]]);
+  if (role === "productionSession") {
+    const dspDescriptor = declared.documents.find(row => row.role === "dsp");
+    const dsp = wrap({ ...decodeMember(sourceProject, dspDescriptor.path), productionSha256: descriptor.sha256 });
+    dspDescriptor.sha256 = (await dsp.identify()).sha256;
+    replacements.set(dspDescriptor.path, dsp);
+  }
+  const trailing = sourceProject.memberPaths.filter(path => !["mimetype", "manifest.json", sourceProject.scorePath].includes(path))
+    .map(path => [path, replacements.get(path) ?? sourceProject.readMember(path)]);
+  const bytes = writeStoredOstfp(sourceProject.scorePath, mime, wrap(declared), sourceProject.score.original, trailing, limits).copyBytes();
+  const preflight = await inspectOstfpMigrationSource(bytes, limits);
+  const plan = planNativeOstfpMigration(preflight);
+  compare(plan.blockers, [{ code, path: descriptor.path }], `Review blocker for ${role}`);
+  compare(plan.original.copyBytes(), bytes, `Original review package for ${role}`);
+  compare(preflight.inspection.readMember(descriptor.path).copyBytes(), body.copyBytes(), `Original review member for ${role}`);
+  try {
+    await migrateOstfpToNativeDraft(bytes, limits);
+    throw new Error(`Unexpected migration of ${role} extension`);
+  } catch (error) {
+    if (error.diagnostic?.code !== "SDK.UNSUPPORTED_FORMAT") throw error;
+  }
+  reviewCases.push({ code, path: descriptor.path, body: Buffer.from(body.copyBytes()).toString("base64"),
+    bytes: Buffer.from(bytes).toString("base64") });
+}
+if (python) {
+  const checked = spawnSync(python, ["-I", "-c", `
+from base64 import b64decode
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (OstfpLimits, SdkError, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft,
+                      plan_native_ostfp_migration)
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+for case in json.load(sys.stdin):
+    data = b64decode(case["bytes"])
+    source = inspect_ostfp_migration_source(data, limits)
+    plan = plan_native_ostfp_migration(source)
+    assert plan.original.copy_bytes() == data
+    assert [(item.code, item.path) for item in plan.blockers] == [(case["code"], case["path"])]
+    assert source.inspection.read_member(case["path"]).copy_bytes() == b64decode(case["body"])
+    try:
+        migrate_ostfp_to_native_draft(data, limits)
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    else:
+        raise RuntimeError("Unexpected migration of " + case["path"])
+`, pythonSdkPath], { input: JSON.stringify(reviewCases), encoding: "utf8" });
+  if (checked.error) throw checked.error;
+  if (checked.status !== 0) throw new Error(checked.stderr);
+}
+console.log(`PASS baseline companion extension migration review (${python ? "TypeScript and Python" : "TypeScript"})`);
 if (failures) process.exitCode = 1;
