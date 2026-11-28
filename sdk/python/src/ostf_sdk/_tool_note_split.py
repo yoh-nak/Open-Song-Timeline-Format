@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
-from ._json import _replace_validated_clip_note_rows, parse_json
+from ._json import _extend_validated_scale_targets, _replace_validated_clip_note_rows, parse_json
 from ._validation import _ordered_finite_visits, _visit_source_ranges, _visit_tick_range
 
 
@@ -171,6 +171,7 @@ def write_draft_core_note_splits(
 
     harmony_ranges = {}
     scales = root["harmony"].get("scales", [])
+    note_targets = []
     if scales:
         counts = {}
 
@@ -190,8 +191,7 @@ def write_draft_core_note_splits(
         for section in root["timeline"]["sections"]:
             index("section", section)
 
-        selected_id_set = set(selected_ids)
-        for scale in scales:
+        for scale_index, scale in enumerate(scales):
             spend()
             if (not fields(scale, "id start duration tonic intervals label targets") or not valid_id(scale.get("id"))
                     or scale["id"] in harmony_ranges or not scale_fields(scale)):
@@ -203,7 +203,7 @@ def write_draft_core_note_splits(
             if not isinstance(targets, list) or not targets:
                 raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale targets for Note split.")
             seen = set()
-            for target in targets:
+            for target_index, target in enumerate(targets):
                 spend()
                 if (not fields(target, "type id") or not valid_id(target.get("id"))
                         or target.get("type") not in ("section", "track", "clip", "note")):
@@ -212,8 +212,8 @@ def write_draft_core_note_splits(
                 if key in seen or counts.get(key) != 1:
                     raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate or unresolved Harmony Scale target for Note split.")
                 seen.add(key)
-                if target["type"] == "note" and target["id"] in selected_id_set:
-                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony Scale targets a Note selected for splitting.")
+                if target["type"] == "note":
+                    note_targets.append((scale_index, target_index, target["id"]))
 
     def supported_key(key):
         return (fields(key, "state tonic mode label") and key.get("state") == "tonal" and valid_tonic(key.get("tonic"))
@@ -353,7 +353,15 @@ def write_draft_core_note_splits(
         replacements[index] = [{**note, "pitch": int(note["pitch"]), "id": stroke["noteId"], "start": stroke["startTick"] - int(start),
                                 "duration": stroke["endTick"] - stroke["startTick"], "velocity": stroke["velocity"]}
                                for stroke in group["notes"]]
-    output = _replace_validated_clip_note_rows(data, track_index, clip_index, replacements, max_byte_length) if replacements else original
+    fragment_ids = {group["sourceNoteId"]: [note["noteId"] for note in group["notes"][1:]] for group in edits}
+    target_additions = {}
+    for scale_index, target_index, note_id in note_targets:
+        additions = fragment_ids.get(note_id)
+        if additions:
+            target_additions.setdefault(scale_index, {})[target_index] = additions
+    edited_notes = (_replace_validated_clip_note_rows(data, track_index, clip_index, replacements, max_byte_length)
+                    if replacements else original)
+    output = _extend_validated_scale_targets(edited_notes, target_additions, max_byte_length)
     return DraftCoreNoteSplitOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes())))
 
 

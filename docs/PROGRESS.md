@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 分割したNoteにHarmony Scale対象を引き継ぐ
+
+Core 5.4.0のScaleが分割対象Noteを直接指す場合、元IDの対象トークンを保持し、その直後に新しい断片IDを発音順に追加する。Scaleの区間とその他の対象は維持する。対象追加をバイト上限内で行い、途中の候補は外部に公開しない。規格草案、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。n2を指すScaleにn2.splitが追加され、分割のない場合は元Scoreの全バイトが維持されることを両SDKで確認した。配布物の再構築とStudio実製品の往復は未実施。
+
+次工程として、Chordが時刻付きHarmonyとScale対象の両方に現れることを確認した。Chordを含むScoreで、安定したChord IDを使う束縛を維持できる条件を検証する。拡張Directionの扱いも残る。
+
 ## 2026-11-28 — Note Splitterで時刻付きHarmony Scale参照を保持
 
 Core 5.4.0のimprovisationでharmonyScalesを扱う。両SDKはScaleの音階・区間・IDを検査し、Section・Track・Clip・Noteへの既存束縛を解決する。Directionと各Scaleの交差区間で、参照先同士が重複する場合は拒否する。分割対象Noteへの直接束縛は未解決の編集意味を保持するため拒否し、他のScale宣言と参照は変更しない。仕様、API、使用例を更新した。

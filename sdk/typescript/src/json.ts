@@ -275,6 +275,36 @@ export function replaceValidatedClipNoteRows(
   return ByteSequence.capture(new TextEncoder().encode(fragments.join("")), maxByteLength);
 }
 
+/** Append fragment targets immediately after their original Note target tokens. */
+export function extendValidatedScaleTargets(
+  source: ByteSequence, targetAdditions: ReadonlyMap<number, ReadonlyMap<number, readonly string[]>>, maxByteLength: number,
+): ByteSequence {
+  if (!targetAdditions.size) return source;
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source.copyBytes());
+  const scales = objectFieldToken(decoded, objectFieldToken(decoded, 0, "harmony").index, "scales");
+  const fragments: string[] = [];
+  let scaleIndex = 0, cursor = 0, addedBytes = 0;
+  for (const scale of arrayValueTokens(decoded, scales)) {
+    const additions = targetAdditions.get(scaleIndex++);
+    if (!additions) continue;
+    let targetIndex = 0;
+    for (const target of arrayValueTokens(decoded, objectFieldToken(decoded, scale.index, "targets"))) {
+      const ids = additions.get(targetIndex++);
+      if (!ids) continue;
+      const text = ids.map(id => "," + JSON.stringify({ type: "note", id })).join("");
+      addedBytes += text.length; // New Note IDs are restricted to ASCII.
+      if (addedBytes > maxByteLength - source.byteLength) {
+        throw new SdkError("SDK.RESOURCE_LIMIT", "Note split Scale targets exceed the byte limit.");
+      }
+      const end = jsonValueEnd(decoded, target);
+      fragments.push(decoded.slice(cursor, end), text);
+      cursor = end;
+    }
+  }
+  fragments.push(decoded.slice(cursor));
+  return ByteSequence.capture(new TextEncoder().encode(fragments.join("")), maxByteLength);
+}
+
 /** Change only the selected performed Note velocity tokens in an inspected Core Clip. */
 export function rewriteValidatedNoteVelocities(
   source: Uint8Array, trackIndex: number, clipIndex: number,

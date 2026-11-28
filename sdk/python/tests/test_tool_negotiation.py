@@ -672,8 +672,12 @@ class ToolNegotiationTest(unittest.TestCase):
                         before_score["harmony"]["scales"][1]["start"] = 300
                         before_score["harmony"]["scales"][0]["targets"] = [{"type": "note", "id": "n2"}]
                         note_target = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
-                        with self.assertRaisesRegex(SdkError, "Harmony Scale targets a Note"):
-                            write_draft_core_note_splits(note_target.copy_bytes(), note_target.identify(), 100000, *split_args)
+                        targeted = write_draft_core_note_splits(note_target.copy_bytes(), note_target.identify(), 100000, *split_args)
+                        self.assertEqual(json.loads(targeted.output.copy_bytes())["harmony"]["scales"][0]["targets"],
+                                         [{"type": "note", "id": "n2"}, {"type": "note", "id": "n2.split"}])
+                        unchanged = write_draft_core_note_splits(note_target.copy_bytes(), note_target.identify(), 100000,
+                                                                *split_args[:3], b"[]", [])
+                        self.assertEqual(unchanged.output.copy_bytes(), note_target.copy_bytes())
                         before_score["harmony"]["scales"][0]["targets"] = [{"type": "clip", "id": args["clip_id"]}]
                         before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
                         invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)

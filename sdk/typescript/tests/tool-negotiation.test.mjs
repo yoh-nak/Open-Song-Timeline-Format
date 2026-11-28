@@ -663,8 +663,13 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           beforeScore.harmony.scales[1].start = 300;
           beforeScore.harmony.scales[0].targets = [{ type: "note", id: "n2" }];
           const noteTarget = wrap(JSON.stringify(beforeScore));
-          await assert.rejects(writeDraftCoreNoteSplits(noteTarget.copyBytes(), await noteTarget.identify(), limits.maxExpandedBytes,
-            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Harmony Scale targets a Note/u);
+          const targeted = await writeDraftCoreNoteSplits(noteTarget.copyBytes(), await noteTarget.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+          assert.deepEqual(JSON.parse(Buffer.from(targeted.output.copyBytes())).harmony.scales[0].targets,
+            [{ type: "note", id: "n2" }, { type: "note", id: "n2.split" }]);
+          const unchanged = await writeDraftCoreNoteSplits(noteTarget.copyBytes(), await noteTarget.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], Buffer.from("[]"), []);
+          assert.deepEqual(unchanged.output.copyBytes(), noteTarget.copyBytes());
           beforeScore.harmony.scales[0].targets = [{ type: "clip", id: target.clipId }];
           beforeScore.performancePlans[0].visits[1].ordinal = 0;
           const invalid = wrap(JSON.stringify(beforeScore));

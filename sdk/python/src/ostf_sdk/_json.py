@@ -165,6 +165,35 @@ def _replace_validated_clip_note_rows(source, track_index, clip_index, replaceme
     return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
 
 
+def _extend_validated_scale_targets(source, target_additions, max_byte_length):
+    if not target_additions:
+        return source
+    decoded = source.copy_bytes().decode("utf-8")
+    harmony = _object_field_token(decoded, 0, "harmony")
+    scales = _object_field_token(decoded, harmony.start(), "scales")
+    fragments = []
+    cursor = added_bytes = 0
+    for scale_index, scale in enumerate(_array_value_tokens(decoded, scales)):
+        additions = target_additions.get(scale_index)
+        if not additions:
+            continue
+        targets = _object_field_token(decoded, scale.start(), "targets")
+        for target_index, target in enumerate(_array_value_tokens(decoded, targets)):
+            ids = additions.get(target_index)
+            if not ids:
+                continue
+            text = "".join("," + json.dumps({"type": "note", "id": identifier}, separators=(",", ":"))
+                           for identifier in ids)
+            added_bytes += len(text)  # New Note IDs are restricted to ASCII.
+            if added_bytes > max_byte_length - source.byte_length:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Note split Scale targets exceed the byte limit.")
+            end = _json_value_end(decoded, target)
+            fragments.extend((decoded[cursor:end], text))
+            cursor = end
+    fragments.append(decoded[cursor:])
+    return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
+
+
 def _rewrite_validated_note_velocities(source, track_index, clip_index, updates, max_byte_length):
     decoded = source.decode("utf-8")
     track = _array_item_token(decoded, _object_field_token(decoded, 0, "tracks"), track_index)

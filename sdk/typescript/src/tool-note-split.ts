@@ -1,7 +1,7 @@
 import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
-import { parseJson, replaceValidatedClipNoteRows } from "./json.js";
+import { extendValidatedScaleTargets, parseJson, replaceValidatedClipNoteRows } from "./json.js";
 import { orderedFiniteVisits, visitSourceRanges, visitTickRange } from "./validation.js";
 
 export interface DraftSplitNote {
@@ -147,6 +147,7 @@ export async function writeDraftCoreNoteSplits(
     scale.intervals.every(value => Number.isInteger(value) && value >= 0 && value <= 11);
   const harmonyRanges = new Map<string, readonly [number, number]>();
   const scales = root.harmony.scales as unknown[] | undefined;
+  const noteTargets: { scaleIndex: number; targetIndex: number; noteId: string }[] = [];
   if (scales?.length) {
     const counts = new Map<string, number>();
     const index = (type: string, owner: { id?: unknown } | null) => {
@@ -164,8 +165,7 @@ export async function writeDraftCoreNoteSplits(
       }
     }
     for (const section of root.timeline.sections as ({ id?: unknown } | null)[]) index("section", section);
-    const selectedIdsSet = new Set(selectedIds);
-    for (const scale of scales) {
+    for (const [scaleIndex, scale] of scales.entries()) {
       spend();
       if (!fields(scale, "id start duration tonic intervals label targets") ||
           !id(scale.id) || harmonyRanges.has(scale.id) || !scaleFields(scale)) {
@@ -177,7 +177,7 @@ export async function writeDraftCoreNoteSplits(
         throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale targets for Note split.");
       }
       const seen = new Set<string>();
-      for (const target of scale.targets) {
+      for (const [targetIndex, target] of scale.targets.entries()) {
         spend();
         if (!fields(target, "type id") || !id(target.id) ||
             !["section", "track", "clip", "note"].includes(target.type as string)) {
@@ -188,9 +188,7 @@ export async function writeDraftCoreNoteSplits(
           throw new SdkError("SDK.INVALID_STRUCTURE", "Duplicate or unresolved Harmony Scale target for Note split.");
         }
         seen.add(key);
-        if (target.type === "note" && selectedIdsSet.has(target.id)) {
-          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony Scale targets a Note selected for splitting.");
-        }
+        if (target.type === "note") noteTargets.push({ scaleIndex, targetIndex, noteId: target.id });
       }
     }
   }
@@ -341,8 +339,18 @@ export async function writeDraftCoreNoteSplits(
     return [index, group.notes.map(stroke => ({ ...note, id: stroke.noteId, start: stroke.startTick - clip.start,
       duration: stroke.endTick - stroke.startTick, velocity: stroke.velocity }))] as const;
   }));
-  const output = replacements.size ? replaceValidatedClipNoteRows(bytes, root.tracks.indexOf(track), track.clips!.indexOf(clip),
+  const fragmentIds = new Map(plan.map(group => [group.sourceNoteId, group.notes.slice(1).map(note => note.noteId)]));
+  const targetAdditions = new Map<number, Map<number, readonly string[]>>();
+  for (const { scaleIndex, targetIndex, noteId } of noteTargets) {
+    const additions = fragmentIds.get(noteId);
+    if (!additions?.length) continue;
+    const indices = targetAdditions.get(scaleIndex) ?? new Map();
+    indices.set(targetIndex, additions);
+    targetAdditions.set(scaleIndex, indices);
+  }
+  const editedNotes = replacements.size ? replaceValidatedClipNoteRows(bytes, root.tracks.indexOf(track), track.clips!.indexOf(clip),
     replacements, maxBytes) : original;
+  const output = extendValidatedScaleTargets(editedNotes, targetAdditions, maxBytes);
   return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), "5.4.0") });
 }
 
