@@ -62,13 +62,14 @@ for (const [name, source] of [["expression", "ostf-musical-expression-1.0.schema
   await derive(filenames[name], source, `OSTF ${target[name].family} draft 1`, schema => {
     schema.properties.profileVersion = { const: target[name].version };
     schema.properties.score.$ref = `${filenames.production}#/$defs/score`;
-    schema.properties.extensions = false;
+    const emptyExtensions = { type: "object", maxProperties: 0 };
+    schema.properties.extensions = emptyExtensions;
     if (name === "expression") {
       schema.properties.reports.items = { allOf: [schema.properties.reports.items, { properties: {
         basis: { const: "authored-fixture" }, evidenceResourceIds: { maxItems: 0 },
       } }] };
     } else {
-      schema.properties.graphs.items = { allOf: [schema.properties.graphs.items, { not: { required: ["extensions"] } }] };
+      schema.properties.graphs.items = { allOf: [schema.properties.graphs.items, { properties: { extensions: emptyExtensions } }] };
       schema.properties.renderAlternatives.items = { allOf: [schema.properties.renderAlternatives.items, { properties: {
         relationship: { const: "unassessed" }, basis: { const: "authored-fixture" },
       } }] };

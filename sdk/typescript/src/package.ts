@@ -3798,15 +3798,17 @@ function companionNeedsScoreReview(role: string, document: RecordValue, draftMig
     return (!allowAudioModel && document.audioModel !== undefined) ||
       records(document.hostExtensions === undefined ? [] : document.hostExtensions).length !== 0;
   }
+  const needsExtensionReview = (value: RecordValue) =>
+    value.extensions !== undefined && (!draftMigration || Object.keys(record(value.extensions)).length !== 0);
   if (role === "expression") {
-    if (document.extensions !== undefined) return true;
+    if (needsExtensionReview(document)) return true;
     const reports = records(document.reports === undefined ? [] : document.reports);
     return reports.length !== 0 && (!draftMigration || !supportsAuthoredExpressionReports(document, reports));
   }
   if (role === "dsp") {
-    return document.extensions !== undefined ||
+    return needsExtensionReview(document) ||
       (!draftMigration && records(document.renderAlternatives === undefined ? [] : document.renderAlternatives).length !== 0) ||
-      records(document.graphs).some((graph) => graph.extensions !== undefined);
+      records(document.graphs).some(needsExtensionReview);
   }
   return true;
 }

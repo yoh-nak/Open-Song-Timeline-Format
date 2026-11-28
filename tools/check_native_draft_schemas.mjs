@@ -1681,6 +1681,7 @@ for (const name of ["ostf-common-1.0", "ostf-audio-model-1.0", "ostf-production-
 const fixedDsp = await inspectOstfp(fallbackSource, limits);
 const fixedExpression = await inspectOstfp(originalHistoryFixture, limits);
 const reviewCases = [];
+const emptyExtensionCases = [];
 for (const [role, sourceProject, filename, code] of [
   ["productionSession", fixedDsp, "ostf-production-session-0.7.schema.json", "draft-production-review-required"],
   ["expression", fixedExpression, "ostf-musical-expression-1.0.schema.json", "draft-companion-review-required"],
@@ -1689,6 +1690,27 @@ for (const [role, sourceProject, filename, code] of [
   const declared = decodeMember(sourceProject, "manifest.json");
   const descriptor = declared.documents.find(row => row.role === role);
   const value = decodeMember(sourceProject, descriptor.path);
+  if (role !== "productionSession") {
+    const empty = { ...value, extensions: {}, ...(role === "dsp" ? {
+      graphs: value.graphs.map(graph => ({ ...graph, extensions: {} })),
+    } : {}) };
+    const emptyBody = wrap(empty);
+    const emptyManifest = structuredClone(declared);
+    emptyManifest.documents.find(row => row.role === role).sha256 = (await emptyBody.identify()).sha256;
+    const members = sourceProject.memberPaths
+      .filter(path => !["mimetype", "manifest.json", sourceProject.scorePath].includes(path))
+      .map(path => [path, path === descriptor.path ? emptyBody : sourceProject.readMember(path)]);
+    const input = writeStoredOstfp(sourceProject.scorePath, mime, wrap(emptyManifest), sourceProject.score.original, members, limits).copyBytes();
+    const migrated = await migrateOstfpToNativeDraft(input, limits);
+    const moved = decodeMember(migrated.inspection, descriptor.path);
+    compare(moved.extensions, {}, `Empty draft ${role} extensions`);
+    if (role === "dsp") compare(moved.graphs.map(graph => graph.extensions), empty.graphs.map(graph => graph.extensions), "Empty DSP graph extensions");
+    check(migration.companionSchemaFiles[role][0], moved, `draft schema accepts empty ${role} extensions`);
+    const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);
+    compare(projected.inspection.readMember(descriptor.path).copyBytes(), emptyBody.copyBytes(), `Restored empty ${role} extensions`);
+    emptyExtensionCases.push({ path: descriptor.path, input: Buffer.from(input).toString("base64"),
+      expected: Buffer.from(emptyBody.copyBytes()).toString("base64") });
+  }
   const data = { comment: "Preserve the original extension bytes" };
   if (role === "productionSession") value.hostExtensions = [{ namespace: "org.example.review", version: "1", data }];
   else value.extensions = { "org.example.review": { version: "1", data } };
@@ -1725,9 +1747,14 @@ from base64 import b64decode
 import json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import (OstfpLimits, SdkError, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft,
-                      plan_native_ostfp_migration)
+                      plan_native_ostfp_migration, project_draft_ostfp_to_baseline)
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-for case in json.load(sys.stdin):
+cases = json.load(sys.stdin)
+for case in cases["empty"]:
+    moved = migrate_ostfp_to_native_draft(b64decode(case["input"]), limits)
+    projected = project_draft_ostfp_to_baseline(moved.output.copy_bytes(), limits)
+    assert projected.inspection.read_member(case["path"]).copy_bytes() == b64decode(case["expected"])
+for case in cases["review"]:
     data = b64decode(case["bytes"])
     source = inspect_ostfp_migration_source(data, limits)
     plan = plan_native_ostfp_migration(source)
@@ -1740,7 +1767,7 @@ for case in json.load(sys.stdin):
         assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
     else:
         raise RuntimeError("Unexpected migration of " + case["path"])
-`, pythonSdkPath], { input: JSON.stringify(reviewCases), encoding: "utf8" });
+`, pythonSdkPath], { input: JSON.stringify({ review: reviewCases, empty: emptyExtensionCases }), encoding: "utf8" });
   if (checked.error) throw checked.error;
   if (checked.status !== 0) throw new Error(checked.stderr);
 }

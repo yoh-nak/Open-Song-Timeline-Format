@@ -4231,14 +4231,17 @@ def _companion_needs_score_review(role: str, document: dict[str, object], *, dra
                                   allow_audio_model: bool = False) -> bool:
     if role == "productionSession":
         return (not allow_audio_model and "audioModel" in document) or bool(_records(document.get("hostExtensions", [])))
+    def needs_extension_review(value):
+        return "extensions" in value and (not draft_migration or bool(_record(value["extensions"])))
+
     if role == "expression":
-        if "extensions" in document:
+        if needs_extension_review(document):
             return True
         reports = _records(document.get("reports", []))
         return bool(reports) and (not draft_migration or not _supports_authored_expression_reports(document, reports))
     if role == "dsp":
-        return ("extensions" in document or (not draft_migration and bool(_records(document.get("renderAlternatives", []))))
-                or any("extensions" in graph for graph in _records(document.get("graphs"))))
+        return (needs_extension_review(document) or (not draft_migration and bool(_records(document.get("renderAlternatives", []))))
+                or any(needs_extension_review(graph) for graph in _records(document.get("graphs"))))
     return True
 
 
