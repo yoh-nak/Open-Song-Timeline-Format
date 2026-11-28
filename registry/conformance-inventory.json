@@ -42,7 +42,7 @@
         "tools/check_native_draft_schemas.mjs"
       ],
       "verifiedWitness": "Core and Production retain one shared asset after Scale edit, draft migration and exact restore; Core and active Expression retain one shared asset while migration, projection and candidate adoption rewrite the Expression Score pin and retain archived reports in the source ZIP",
-      "nextWitness": "Verify shared-resource ownership when a Portable DSP fallback is replaced by a new active fallback",
+      "nextWitness": "Verify scoped fallback replacement in a host transaction with stale source and unrelated-edit rejection",
       "normativeSections": [
         "docs/PACKAGE_AND_MIGRATION.md §1 File forms and exact family combinations",
         "docs/PACKAGE_AND_MIGRATION.md §2 Native companion descriptors",
@@ -156,7 +156,7 @@
         "sdk/python/tests/test_bytes.py",
         "tools/check_native_draft_schemas.mjs"
       ],
-      "verifiedWitness": "Expression and Portable DSP evidence retain the previous render asset while an Audio Model replacement changes active playback; retargeting these evidence bindings is rejected by both SDKs",
+      "verifiedWitness": "Both SDKs preserve old evidence during Audio Model render adoption and validate a separately authored Portable DSP fallback replacement with a muted source and distinct output bytes",
       "nextWitness": "Unsupported opcode and deterministic supported graph behavior under declared profile"
     },
     "reproducibility": {
