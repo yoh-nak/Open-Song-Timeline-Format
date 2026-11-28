@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidate_core_title, set_candidate_core_subtitle, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
-               append_candidate_history_snapshot, restore_candidate_history_snapshot, restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source,
+               append_candidate_history_snapshot, append_candidate_history_snapshot_and_reissue_evidence, restore_candidate_history_snapshot, restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, replace_candidate_package_title_and_reissue_evidence, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
@@ -25,6 +25,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT\n"
           "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
           "       ostf-convert append-candidate-snapshot CANDIDATE.ostfp HISTORY_ID MEMBER_PATH OUTPUT\n"
+          "       ostf-convert append-candidate-snapshot-with-evidence CANDIDATE.ostfp HISTORY_ID MEMBER_PATH GENERATION_ID_OR_DASH REPRODUCIBILITY_ID_OR_DASH OUTPUT\n"
           "       ostf-convert restore-candidate-snapshot CANDIDATE.ostfp HISTORY_ID OUTPUT\n"
           "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]\n"
@@ -181,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     set_subtitle = operation == "set-candidate-score-subtitle" and len(args) == 4
     remove_subtitle = operation == "remove-candidate-score-subtitle" and len(args) == 3
     append_snapshot = operation == "append-candidate-snapshot" and len(args) == 5
+    reissue_snapshot = operation == "append-candidate-snapshot-with-evidence" and len(args) == 7
     reissue_title = operation == "reissue-candidate-package-title" and len(args) == 6
     edit_candidate = (operation == "set-candidate-score-title" and len(args) == 4) or set_subtitle or remove_subtitle
     candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
@@ -204,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
     if (not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
-            and hop_count is None and not migration_command and not candidate and not append_snapshot and not reissue_title and not edit_candidate and not edit_candidate_core and not candidate_core
+            and hop_count is None and not migration_command and not candidate and not append_snapshot and not reissue_snapshot and not reissue_title and not edit_candidate and not edit_candidate_core and not candidate_core
             and not project_candidate and replay_options is None and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
@@ -295,16 +297,20 @@ def main(argv: list[str] | None = None) -> int:
             _write_new(Path(output), appended.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "historyId": history_id, "path": path,
                       "sourceIdentity": appended.original.identify().as_dict(), "identity": appended.output_identity.as_dict()}
-        elif reissue_title:
-            title, generation, reproducibility, output = args[2:]
+        elif reissue_title or reissue_snapshot:
+            generation, reproducibility, output = args[-3:]
             ids = {role: identifier for role, identifier in
                    (("generation", generation), ("reproducibility", reproducibility)) if identifier != "-"}
-            edited = replace_candidate_package_title_and_reissue_evidence(data, _LIMITS, title, ids, _LIMITS.max_expanded_bytes)
+            edited = (append_candidate_history_snapshot_and_reissue_evidence(
+                data, _LIMITS, args[2], args[3], ids, _LIMITS.max_expanded_bytes) if reissue_snapshot else
+                replace_candidate_package_title_and_reissue_evidence(data, _LIMITS, args[2], ids, _LIMITS.max_expanded_bytes))
             reissued = [{key: item[key] for key in ("role", "path", "oldId", "id", "identity")}
                         for item in edited["reissued"]]
             _write_new(Path(output), edited["output"].copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": edited["original"].identify().as_dict(),
                       "identity": edited["output"].identify().as_dict(), "reissued": reissued}
+            if reissue_snapshot:
+                report.update(historyId=args[2], path=args[3])
         elif edit_candidate:
             edited = (set_candidate_score_subtitle(data, _LIMITS, None if remove_subtitle else args[2])
                       if set_subtitle or remove_subtitle else replace_candidate_score_title(data, _LIMITS, args[2]))

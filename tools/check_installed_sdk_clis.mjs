@@ -1017,6 +1017,17 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     const duplicateSnapshot = run("ostf-convert", ...restoreArgs);
     assert.equal(duplicateSnapshot.status, 1);
     assert.match(duplicateSnapshot.stderr, /CLI\.OUTPUT_EXISTS/u);
+    const reissuedSnapshotPath = join(directory, label + "-reissued-snapshot.ostfp");
+    const retrievedEvidencePath = join(directory, label + "-restored-evidence-snapshot.ostfp");
+    auditFiles.push(reissuedSnapshotPath, retrievedEvidencePath);
+    const archivedEvidence = run("ostf-convert", "append-candidate-snapshot-with-evidence", evidencePath,
+      "evidence-checkpoint", "history/evidence-checkpoint.ostfp", "fixture-evidence-v2", "-", reissuedSnapshotPath);
+    assert.equal(archivedEvidence.status, 0, archivedEvidence.error?.message ?? archivedEvidence.stderr);
+    assert.equal(JSON.parse(archivedEvidence.stdout).reissued[0].id, "fixture-evidence-v2");
+    const retrievedEvidence = run("ostf-convert", "restore-candidate-snapshot", reissuedSnapshotPath,
+      "evidence-checkpoint", retrievedEvidencePath);
+    assert.equal(retrievedEvidence.status, 0, retrievedEvidence.error?.message ?? retrievedEvidence.stderr);
+    assert.deepEqual(await readFile(retrievedEvidencePath), await readFile(evidencePath));
     const reissuedPath = join(directory, label + "-reissued-candidate.ostfp");
     auditFiles.push(reissuedPath);
     const reissueArgs = ["reissue-candidate-package-title", evidencePath, "Reissued Manifest title", "fixture-evidence-v2", "-", reissuedPath];
