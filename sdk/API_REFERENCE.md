@@ -677,6 +677,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `resolveDraftVelocityTargetRange(bytes, maxBytes, kind, id, bounds?)` / `resolve_draft_velocity_target_range(...)` resolves one Core Chord or Section by ID to Score ticks. Optional bounds intersect the range (TypeScript uses `{startTick, endTick}`; Python uses a pair). A disjoint range returns `null` / `None`. The host supplies the active Take separately.
 
+`resolveDraftVelocityOwnerSpans(startTick, endTick, spans)` / `resolve_draft_velocity_owner_spans(...)` intersects host-provided ownership spans with the requested range and returns an ordered partition. For example spans `[0,480)` in Take A and `[480,960)` in Take B yield `[240,480)` and `[480,720)` for a request of `[240,720)`. Each span includes `trackId`, `clipId` and `takeId`. Gaps and overlaps inside the request are rejected.
+
 `writeDraftCoreVelocityBatch(source, expectedIdentity, maxBytes, edits)` / `write_draft_core_velocity_batch(...)` prepares one standalone Core candidate using one edit per distinct Track/Clip owner. Each edit supplies its selected Note IDs and changes. A failed Clip edit yields no candidate.
 
 `writeOstfpVelocityBatch(source, expectedIdentity, limits, edits)` / `write_ostfp_velocity_batch(...)` accepts the same edits with the original OSTFP 1.4 archive identity. It reuses single-Clip companion review and writes one ZIP candidate after validating all edits.

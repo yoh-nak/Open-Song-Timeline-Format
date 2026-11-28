@@ -56,6 +56,42 @@ export interface DraftVelocityScopeNote {
   readonly velocity?: number | null;
 }
 
+export interface DraftVelocityOwnerSpan {
+  readonly startTick: number;
+  readonly endTick: number;
+  readonly trackId: string;
+  readonly clipId: string;
+  readonly takeId: string;
+}
+
+/** Partition an edit range using the host's adopted Take/Clip ownership. */
+export function resolveDraftVelocityOwnerSpans(
+  startTick: number, endTick: number, spans: readonly DraftVelocityOwnerSpan[],
+): readonly DraftVelocityOwnerSpan[] {
+  if (!Number.isSafeInteger(startTick) || startTick < 0 || !Number.isSafeInteger(endTick) || endTick <= startTick) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonempty velocity edit range.");
+  }
+  const clipped: DraftVelocityOwnerSpan[] = [];
+  for (const span of spans) {
+    if (!Number.isSafeInteger(span.startTick) || span.startTick < 0 || !Number.isSafeInteger(span.endTick) ||
+        span.endTick <= span.startTick || ![span.trackId, span.clipId, span.takeId].every(id => typeof id === "string" && id.length > 0)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid adopted Take ownership span.");
+    }
+    const start = Math.max(startTick, span.startTick);
+    const end = Math.min(endTick, span.endTick);
+    if (start < end) clipped.push({ trackId: span.trackId, clipId: span.clipId, takeId: span.takeId, startTick: start, endTick: end });
+  }
+  clipped.sort((a, b) => a.startTick - b.startTick);
+  let cursor = startTick;
+  for (const span of clipped) {
+    if (span.startTick < cursor) throw new SdkError("SDK.INVALID_STRUCTURE", "Overlapping adopted Take ownership.");
+    if (span.startTick > cursor) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Gap in adopted Take ownership.");
+    cursor = span.endTick;
+  }
+  if (cursor !== endTick) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Gap in adopted Take ownership.");
+  return Object.freeze(clipped.map(span => Object.freeze(span)));
+}
+
 /** Resolve a Core Chord or Section by ID in Score ticks. */
 export function resolveDraftVelocityTargetRange(
   source: Uint8Array, maxByteLength: number, kind: "chord" | "section", id: string,

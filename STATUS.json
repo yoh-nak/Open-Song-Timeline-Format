@@ -375,6 +375,7 @@
     "draftToolCoreVelocityBatch": "Both SDKs prepare one pinned standalone Core candidate for multiple direct Clip owners and reject duplicate owners and stale inputs. Focused TypeScript and Python suites passed.",
     "ostfpVelocityBatch": "Both SDKs verified OSTFP 1.4 batch output for two direct Clips, exact output Score and asset bytes, stale ZIP identity and stale second-Clip refusal.",
     "draftToolVelocityTargetRange": "Both SDKs resolve Core Chord and Section IDs to Score ticks, intersect host bounds and diagnose ambiguous IDs.",
-    "nextAction": "Map Studio adopted Take and comp spans to explicit owners for guarded velocity edits; investigate OSTFP companion rebinding for Scale edits."
+    "draftToolVelocityOwnerSpans": "Both SDKs partition an edit range from explicit host Take/Clip ownership, sort intersecting spans and reject gaps or overlaps.",
+    "nextAction": "Join explicit adopted Take spans with per-owner Notes and batch write targets in the Studio host path; investigate OSTFP companion rebinding for Scale edits."
   }
 }

@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { parseDraftScaleAdditions, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -86,6 +86,19 @@ test("velocity target ranges resolve Chord and Section IDs before selecting note
   score.harmony.chords.push({ ...score.harmony.chords[0] });
   assert.throws(() => resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1"),
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+});
+
+test("adopted Take ownership partitions edit ranges without filling gaps", () => {
+  const first = { trackId: "t", clipId: "c1", takeId: "a", startTick: 0, endTick: 480 };
+  const second = { trackId: "t", clipId: "c2", takeId: "b", startTick: 480, endTick: 960 };
+  const spans = resolveDraftVelocityOwnerSpans(240, 720, [second, first]);
+  assert.deepEqual(spans, [{ ...first, startTick: 240 }, { ...second, endTick: 720 }]);
+  const notes = [{ id: "boundary", startTick: 480 }];
+  assert.deepEqual(spans.map(span => resolveDraftVelocityScope(notes, span.startTick, span.endTick, 96).length), [0, 1]);
+  assert.throws(() => resolveDraftVelocityOwnerSpans(240, 720, [first, { ...second, startTick: 481 }]),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+  assert.throws(() => resolveDraftVelocityOwnerSpans(240, 720, [first, { ...second, startTick: 479 }]),
+    error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
 });
 const mockComponent = descriptor => ({
   queryInterface: id => id === draftVst3ToolDiscoveryId ? descriptor : null,

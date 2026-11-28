@@ -7,13 +7,26 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_adopted_take_ownership_partitions_ranges(self):
+        first = {"trackId": "t", "clipId": "c1", "takeId": "a", "startTick": 0, "endTick": 480}
+        second = {"trackId": "t", "clipId": "c2", "takeId": "b", "startTick": 480, "endTick": 960}
+        spans = resolve_draft_velocity_owner_spans(240, 720, [second, first])
+        self.assertEqual(spans, ({**first, "startTick": 240}, {**second, "endTick": 720}))
+        notes = [{"id": "boundary", "startTick": 480}]
+        self.assertEqual([len(resolve_draft_velocity_scope(notes, row["startTick"], row["endTick"], 96)) for row in spans],
+                         [0, 1])
+        for start, code in ((481, "SDK.UNRESOLVED_RESOURCE"), (479, "SDK.INVALID_STRUCTURE")):
+            with self.assertRaises(SdkError) as error:
+                resolve_draft_velocity_owner_spans(240, 720, [first, {**second, "startTick": start}])
+            self.assertEqual(error.exception.diagnostic.code, code)
+
     def test_velocity_target_ranges_resolve_chord_and_section(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
         score = json.loads(json.loads(path.read_text(encoding="utf-8"))["source"])

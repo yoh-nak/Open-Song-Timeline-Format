@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 採用Takeをまたぐ編集範囲の分割
+
+Studioの `src/ui/SectionToolEdits.cpp` が採用区間の切り替わりを扱う経路を参照した。ホストが渡したTrack・Clip・Takeの所有区間から、要求範囲を半開区間ごとに分割するAPIを両SDKに追加した。区間内の欠落・重複は診断を返す。OSTF Tools草案とAPIリファレンスに例を記載した。
+
+TypeScriptビルドと対象11件、Pythonの対象9件が通過した。入力順に依存しない分割、両端の切り詰め、切替TickのNoteが次の区間にだけ入ること、欠落と重複の診断を確認した。次はStudioの採用Take情報からこの入力を作り、区間ごとのNote一覧を一括保存APIのClip所有者へ接続する。実製品のコンピング・保存往復は未検証。
+
 ## 2026-11-28 — Chord・Sectionのベロシティ編集範囲
 
 固定Core 5.4.0の `$defs/chord`、`$defs/section` とStudioの `src/ui/SectionToolEdits.cpp` を参照した。両SDKでChord・SectionのIDからScore Tick範囲を解決し、任意の編集可能範囲と交差させる公開APIを追加した。OSTF Tools草案とSDK APIリファレンスに契約を記載した。

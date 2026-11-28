@@ -60,6 +60,36 @@ def _tick(value):
     return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
 
 
+def resolve_draft_velocity_owner_spans(
+    start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]],
+) -> tuple[dict, ...]:
+    """Partition an edit range using the host's adopted Take/Clip ownership."""
+    if not _tick(start_tick) or not _tick(end_tick) or end_tick <= start_tick:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonempty velocity edit range.")
+    clipped = []
+    for span in spans:
+        start, end = span.get("startTick"), span.get("endTick")
+        keys = ("trackId", "clipId", "takeId")
+        if not _tick(start) or not _tick(end) or end <= start or not all(
+            isinstance(span.get(key), str) and span[key] for key in keys
+        ):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid adopted Take ownership span.")
+        start, end = max(start_tick, start), min(end_tick, end)
+        if start < end:
+            clipped.append({**{key: span[key] for key in keys}, "startTick": int(start), "endTick": int(end)})
+    clipped.sort(key=lambda span: span["startTick"])
+    cursor = start_tick
+    for span in clipped:
+        if span["startTick"] < cursor:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Overlapping adopted Take ownership.")
+        if span["startTick"] > cursor:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Gap in adopted Take ownership.")
+        cursor = span["endTick"]
+    if cursor != end_tick:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Gap in adopted Take ownership.")
+    return tuple(clipped)
+
+
 def resolve_draft_velocity_target_range(
     source: bytes, max_byte_length: int, kind: str, identifier: str, bounds: tuple[int, int] | None = None,
 ) -> dict[str, int] | None:
