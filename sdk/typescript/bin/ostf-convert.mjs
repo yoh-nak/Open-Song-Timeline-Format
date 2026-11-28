@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { extractOstfpInterchangeOriginal, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
+import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError, validateDraftAudioRenderMigrations } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 
 const usage = [
   "Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT",
+  "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
   "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--reissue-audio-renders]",
@@ -62,6 +63,7 @@ async function main(args) {
     return 0;
   }
   const [operation, input] = args;
+  const extractReview = operation === "extract-migration-review" && args.length === 4;
   const restore = operation === "restore-source" && args.length === 3;
   const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
@@ -73,14 +75,22 @@ async function main(args) {
   const required = planOnly ? 2 : 3;
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
-  if (!restore && !restoreSnapshot && !verifyRenders && !trace && !migrationCommand &&
+  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !trace && !migrationCommand &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
   }
   try {
     const source = await readBounded(input);
-    if (trace) {
+    if (extractReview) {
+      const [, , path, output] = args;
+      const report = await extractOstfpMigrationReviewCompanions(source, limits, limits.maxExpandedBytes);
+      const entry = report.entries.find(item => item.blocker.path === path);
+      if (!entry) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No migration review companion at the selected path.");
+      await writeNew(output, entry.bytes.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, path, code: entry.blocker.code,
+        sourceIdentity: report.originalIdentity, identity: entry.identity }));
+    } else if (trace) {
       const draft = await inspectNativeOstfpDraft(source, limits);
       const result = await inspectDraftAudioRenderProvenance(draft, args[2], { historyLimits: limits, maxHops,
         maxTotalArchiveBytes: 64 * 1024 * 1024, maxTotalExpandedBytes: 256 * 1024 * 1024 });

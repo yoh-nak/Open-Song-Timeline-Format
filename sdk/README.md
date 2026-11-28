@@ -163,6 +163,13 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT は、検証した原本を新しいファイルに書く。成功時は原本のSHA-256とバイト長をJSONで報告する。入力と展開の制限はValidatorと共通。出力先の親ディレクトリはハードリンクをサポートする必要がある。既存の出力先への書き込みはエラーになる。ソースからは Node 24のチェックコマンドで --validator の代わりに --converter extract-original FILE.ostfp SOURCE_ID OUTPUT を指定する。
 
+```text
+ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT
+```
+
+`plan-migration` でレビュー対象として報告された文書のパスを指定する。両CLIは選択した1文書の元バイトを書き出し、診断コードと元ZIP・文書の識別子をJSONで返す。対象外のパスはエラーになり、既存の出力ファイルは上書きしない。
+
+
 ostf-convert restore-source DRAFT.ostfp OUTPUT は試作ZIPに記録された移行元を出力する。成功時のJSONには historyId と元ZIPの identity が含まれる。他のConverter操作と同じ入力上限・排他的出力を使う。TypeScriptソースからは --converter restore-source DRAFT.ostfp OUTPUT を指定する。
 
 ostf-convert plan-migration FILE.ostfp は移行元の識別子、対象版、移行可否と診断をJSONで返す。ostf-convert migrate-draft FILE.ostfp OUTPUT は移行可能な場合だけ試作ZIPを書き出し、出力識別子を追加する。両コマンドに --archive-reproducibility PATH を指定すると、その文書を元ZIPとともに履歴へ保持する。既存の出力先は上書きしない。計画の終了コードは可で0、不可で1、引数形式の誤りで2。

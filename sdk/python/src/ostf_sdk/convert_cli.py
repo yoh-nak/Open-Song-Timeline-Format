@@ -8,7 +8,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-from . import (SdkError, extract_ostfp_interchange_original, inspect_ostfp_migration_source,
+from . import (SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_ostfp_to_native_draft, plan_native_ostfp_migration, restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_draft)
@@ -16,6 +16,7 @@ from ._cli_input import _LIMITS, _read_bounded
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
+          "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
           "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
           "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--reissue-audio-renders]\n"
@@ -108,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     restore = len(args) == 3 and args[0] == "restore-source"
     operation = args[0] if args else None
+    extract_review = operation == "extract-migration-review" and len(args) == 4
     restore_snapshot = operation == "restore-snapshot" and len(args) == 4
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
     hop_count = None
@@ -123,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     required = 2 if plan_only else 3
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
-    if (not restore and not restore_snapshot and not verify_renders and hop_count is None and not migration_command
+    if (not extract_review and not restore and not restore_snapshot and not verify_renders and hop_count is None and not migration_command
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
         return 2
@@ -142,7 +144,16 @@ def main(argv: list[str] | None = None) -> int:
             report, status = _migration_report(operation, data, options, None if plan_only else args[2])
             print(json.dumps(report))
             return status
-        if restore or restore_snapshot:
+        if extract_review:
+            path, output = args[2:]
+            extraction = extract_ostfp_migration_review_companions(data, _LIMITS, _LIMITS.max_expanded_bytes)
+            entry = next((item for item in extraction.entries if item.blocker.path == path), None)
+            if entry is None:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "No migration review companion at the selected path.")
+            _write_new(Path(output), entry.bytes.copy_bytes())
+            report = {"reportVersion": 1, "operation": operation, "path": path, "code": entry.blocker.code,
+                      "sourceIdentity": extraction.original_identity.as_dict(), "identity": entry.identity.as_dict()}
+        elif restore or restore_snapshot:
             restored = (restore_draft_history_snapshot(data, _LIMITS, args[2], _LIMITS) if restore_snapshot
                         else restore_draft_migration_source(data, _LIMITS, _LIMITS))
             _write_new(Path(args[3] if restore_snapshot else args[2]), restored.output.copy_bytes())

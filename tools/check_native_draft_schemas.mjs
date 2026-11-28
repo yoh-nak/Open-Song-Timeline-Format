@@ -1,6 +1,7 @@
-import { readdir, readFile } from "node:fs/promises";
-import { resolve, sep } from "node:path";
+import { mkdtemp, readdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
@@ -1800,4 +1801,41 @@ for case in cases["review"]:
   if (checked.status !== 0) throw new Error(checked.stderr);
 }
 console.log(`PASS baseline companion extension migration review (${python ? "TypeScript and Python" : "TypeScript"})`);
+const reviewDirectory = await mkdtemp(join(tmpdir(), "ostf-migration-review-"));
+const reviewInput = join(reviewDirectory, "source.ostfp");
+const reviewOutput = join(reviewDirectory, "companion.json");
+const [reviewFixture] = reviewCases;
+const reviewArchive = Buffer.from(reviewFixture.bytes, "base64");
+const reviewBody = Buffer.from(reviewFixture.body, "base64");
+const identifyBytes = bytes => ({ sha256: createHash("sha256").update(bytes).digest("hex"), byteLength: bytes.length });
+const converters = [[process.execPath, [fileURLToPath(npmEntry("bin/ostf-convert.mjs"))]]];
+if (python) converters.push([python, ["-I", "-c",
+  "import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.convert_cli import main; sys.exit(main())", pythonSdkPath]]);
+try {
+  await writeFile(reviewInput, reviewArchive, { flag: "wx" });
+  for (const [executable, prefix] of converters) {
+    const invoke = path => spawnSync(executable,
+      [...prefix, "extract-migration-review", reviewInput, path, reviewOutput], { encoding: "utf8" });
+    const missing = invoke("not-a-member.json");
+    if (missing.error) throw missing.error;
+    if (missing.status !== 1 || !missing.stderr.startsWith("SDK.UNRESOLVED_RESOURCE:")) throw new Error(missing.stderr);
+    const extracted = invoke(reviewFixture.path);
+    if (extracted.error) throw extracted.error;
+    if (extracted.status !== 0) throw new Error(extracted.stderr);
+    compare(JSON.parse(extracted.stdout), { reportVersion: 1, operation: "extract-migration-review",
+      path: reviewFixture.path, code: reviewFixture.code, sourceIdentity: identifyBytes(reviewArchive),
+      identity: identifyBytes(reviewBody) }, "Migration review CLI report");
+    compare(await readFile(reviewOutput), reviewBody, "Exact CLI extraction");
+    const repeated = invoke(reviewFixture.path);
+    if (repeated.error) throw repeated.error;
+    if (repeated.status !== 1 || !repeated.stderr.startsWith("CLI.OUTPUT_EXISTS:")) throw new Error(repeated.stderr);
+    compare(await readFile(reviewOutput), reviewBody, "Untouched CLI destination");
+    await rm(reviewOutput);
+  }
+} finally {
+  await rm(reviewOutput, { force: true });
+  await rm(reviewInput, { force: true });
+  await rmdir(reviewDirectory);
+}
+console.log(`PASS migration review CLI exact extraction and no overwrite (${python ? "TypeScript and Python" : "TypeScript"})`);
 if (failures) process.exitCode = 1;
