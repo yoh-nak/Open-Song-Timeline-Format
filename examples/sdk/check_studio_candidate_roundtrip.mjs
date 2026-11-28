@@ -8,7 +8,7 @@ const [expectedPath, savedPath, title, sdkEntry] = process.argv.slice(2);
 if (!expectedPath || !savedPath || !title || process.argv.length > 6) {
   throw new Error("Usage: node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY]");
 }
-const { inspectNativeCoreCandidate, inspectNativeOstfpCandidate } =
+const { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, restoreCandidateMigrationSource } =
   await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
 const expected = JSON.parse(await readFile(expectedPath, "utf8"));
 
@@ -47,7 +47,7 @@ async function checkPackage() {
   checkScoreTitle(source.score, saved.score);
   const originalManifest = readJson(source.readMember("manifest.json"));
   const savedManifest = readJson(saved.readMember("manifest.json"));
-  for (const key of ["packageFormat", "packageVersion", "projectId", "assets", "bindings"]) {
+  for (const key of ["packageFormat", "packageVersion", "projectId", "assets", "bindings", "migration"]) {
     assert.deepEqual(savedManifest[key], originalManifest[key], `Preserved Manifest field: ${key}`);
   }
   const descriptorWithoutDigest = ({ sha256, ...descriptor }) => descriptor;
@@ -70,7 +70,12 @@ async function checkPackage() {
   for (const { path } of [...originalManifest.assets, ...originalManifest.history]) {
     assert.deepEqual(saved.readMember(path).copyBytes(), source.readMember(path).copyBytes(), `Preserved member bytes: ${path}`);
   }
+  const before = await restoreCandidateMigrationSource(source.original.copyBytes(), limits, limits);
+  const after = await restoreCandidateMigrationSource(saved.original.copyBytes(), limits, limits);
+  assert.equal(after.historyId, before.historyId, "Preserved migration source ID");
+  assert.deepEqual(after.output.copyBytes(), before.output.copyBytes(), "Restored source ZIP");
   console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: await saved.score.original.identify(),
+    restoredSource: { historyId: after.historyId, identity: after.outputIdentity },
     title, assetsPreserved: originalManifest.assets.length, historyPreserved: originalManifest.history.length }));
 }
 

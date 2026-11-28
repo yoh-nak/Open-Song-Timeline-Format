@@ -113,7 +113,7 @@ const asset = binding && project.readMember(binding.memberPath);
 
 受入用の `portable-dsp.candidate.ostf` は、同じディレクトリのOSTFPに格納されたScoreと完全に同じバイト列。単体OSTFとOSTFPをそれぞれ読み込み、Coreの版・バイト長・SHA-256を `expected.json` の `standaloneScore` と `score` に照合する。
 
-Portable DSP例04のScoreタイトルだけを変更する受入ケースでは、再保存したファイルを `node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTFP EXPECTED_TITLE` で検査できる。第4引数でインストール済みSDKの入口を指定できる。比較には、期待値ファイルと同じディレクトリにある元の候補OSTFPを使う。成功時は入出力とScoreの識別子、保持した素材・履歴の件数をJSONで返す。
+Portable DSP例04のScoreタイトルだけを変更する受入ケースでは、再保存したファイルを `node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTFP EXPECTED_TITLE` で検査できる。第4引数でインストール済みSDKの入口を指定できる。比較には、期待値ファイルと同じディレクトリにある元の候補OSTFPを使う。成功時は入出力とScoreの識別子、保持した素材・履歴の件数、復元した元5.4 ZIPの履歴IDと識別子をJSONで返す。元と再保存後の候補ZIPから移行元を独立に復元し、両者の完全バイトを比較する。
 
 単体OSTFを読み込んで同じタイトル編集を行った場合は、上のコマンドに `SAVED.ostf` を渡す。候補Coreとして読めること、元の単体Scoreが期待値およびパッケージ内Scoreの識別子と一致すること、タイトル以外のJSON値が維持されることを検査する。
 
