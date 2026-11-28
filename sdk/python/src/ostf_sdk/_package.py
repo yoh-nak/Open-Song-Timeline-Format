@@ -5207,7 +5207,9 @@ def _replace_ostfp_score_string(
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     if velocity_edit:
-        _require_velocity_edit_companions(inspection, _records(manifest.get("documents")))
+        reviews = _collect_velocity_edit_companion_reviews(inspection, _records(manifest.get("documents")))
+        if reviews:
+            raise OstfpVelocityEditReviewError(reviews)
     assets = _records(manifest.get("assets"))
     outside_minimal = not allow_assets and (
         len(inspection.member_paths) != 3 or bool(assets) or bool(_records(manifest.get("bindings"))))
@@ -5241,7 +5243,24 @@ class OstfpVelocityEditReviewError(SdkError):
         self.reviews = reviews
 
 
-def _require_velocity_edit_companions(inspection, documents):
+@dataclass(frozen=True, slots=True)
+class OstfpVelocityEditScope:
+    archive_identity: ArtifactIdentity
+    package_review_required: bool
+    reviews: tuple[OstfpVelocityEditReview, ...]
+
+
+def inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits) -> OstfpVelocityEditScope:
+    """Inspect package and companion review requirements before proposing a velocity edit."""
+    inspection = inspect_ostfp(source, limits)
+    manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
+    return OstfpVelocityEditScope(
+        inspection.original.identify(), _manifest_needs_score_review(manifest),
+        _collect_velocity_edit_companion_reviews(inspection, _records(manifest.get("documents"))),
+    )
+
+
+def _collect_velocity_edit_companion_reviews(inspection, documents) -> tuple[OstfpVelocityEditReview, ...]:
     reviews = []
     for descriptor in documents:
         path, role = descriptor["path"], descriptor["role"]
@@ -5271,8 +5290,7 @@ def _require_velocity_edit_companions(inspection, documents):
         else:
             reasons.append("companion-role")
         reviews.append(OstfpVelocityEditReview(path, role, tuple(reasons)))
-    if reviews:
-        raise OstfpVelocityEditReviewError(tuple(reviews))
+    return tuple(reviews)
 
 
 def _prepare_ostfp_score_members(

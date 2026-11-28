@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, write_draft_core_note_velocities
-from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, write_ostfp_note_velocities
+from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
@@ -79,6 +79,10 @@ class ToolNegotiationTest(unittest.TestCase):
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
+        scope = inspect_ostfp_velocity_edit_scope(routed.copy_bytes(), limits)
+        self.assertEqual(scope.archive_identity, routed.identify())
+        self.assertFalse(scope.package_review_required)
+        self.assertEqual(scope.reviews, ())
         saved = write_ostfp_note_velocities(routed.copy_bytes(), routed.identify(), limits, **args)
         reopened_routing = inspect_ostfp(saved.copy_bytes(), limits)
         updated_production = reopened_routing.read_member("production.json")
@@ -95,6 +99,9 @@ class ToolNegotiationTest(unittest.TestCase):
             fixture_path = root.parent / f"reference/ostf-5.4.0/examples/{name}.ostfp"
             if fixture_path.is_file():
                 companion = fixture_path.read_bytes()
+                scope = inspect_ostfp_velocity_edit_scope(companion, limits)
+                self.assertEqual([{"documentPath": row.document_path, "role": row.role, "reasons": list(row.reasons)}
+                                  for row in scope.reviews], reviews)
                 with self.assertRaises(OstfpVelocityEditReviewError) as error:
                     write_ostfp_note_velocities(companion, ByteSequence.capture(companion, limits.max_archive_bytes).identify(), limits, **args)
                 self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")

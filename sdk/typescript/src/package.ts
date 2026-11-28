@@ -4733,7 +4733,10 @@ async function replaceOstfpScoreString(
   }
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
-  if (velocityEdit) requireVelocityEditCompanions(inspection, records(manifest.documents));
+  if (velocityEdit) {
+    const reviews = collectVelocityEditCompanionReviews(inspection, records(manifest.documents));
+    if (reviews.length) throw new OstfpVelocityEditReviewError(reviews);
+  }
   const assets = records(manifest.assets);
 
   const outsideMinimal = !allowAssets && (inspection.memberPaths.length !== 3 ||
@@ -4771,7 +4774,20 @@ export class OstfpVelocityEditReviewError extends SdkError {
   }
 }
 
-function requireVelocityEditCompanions(inspection: OstfpInspection, documents: RecordValue[]): void {
+/** Inspect package and companion review requirements before proposing a velocity edit. */
+export async function inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits) {
+  const inspection = await inspectOstfp(source, limits);
+  const manifest = record(parseJson(inspection.readMember("manifest.json").copyBytes()));
+  return Object.freeze({
+    archiveIdentity: await inspection.original.identify(),
+    packageReviewRequired: manifestNeedsScoreReview(manifest),
+    reviews: collectVelocityEditCompanionReviews(inspection, records(manifest.documents)),
+  });
+}
+
+function collectVelocityEditCompanionReviews(
+  inspection: OstfpInspection, documents: RecordValue[],
+): readonly OstfpVelocityEditReview[] {
   const reviews: OstfpVelocityEditReview[] = [];
   for (const descriptor of documents) {
     const documentPath = requiredString(descriptor.path);
@@ -4804,7 +4820,7 @@ function requireVelocityEditCompanions(inspection: OstfpInspection, documents: R
     }
     reviews.push(Object.freeze({ documentPath, role, reasons: Object.freeze(reasons) }));
   }
-  if (reviews.length) throw new OstfpVelocityEditReviewError(Object.freeze(reviews));
+  return Object.freeze(reviews);
 }
 
 async function prepareOstfpScoreMembers(inspection: OstfpInspection, score: ByteSequence, limits: OstfpLimits) {

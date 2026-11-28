@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool,
-  OstfpVelocityEditReviewError, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
+  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 
 test("OSTF Tools negotiation matches cross-SDK vectors", () => {
@@ -126,6 +126,9 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
       family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
   })), score, [["production.json", production], ["asset.bin", asset]], limits);
+  assert.deepEqual(await inspectOstfpVelocityEditScope(withRouting.copyBytes(), limits), {
+    archiveIdentity: await withRouting.identify(), packageReviewRequired: false, reviews: [],
+  });
   const savedRouting = await writeOstfpNoteVelocities(withRouting.copyBytes(), await withRouting.identify(), limits,
     target, selection, changes);
   const routing = await inspectOstfp(savedRouting.copyBytes(), limits);
@@ -141,6 +144,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     const fixture = new URL(`../../../reference/ostf-5.4.0/examples/${name}.ostfp`, import.meta.url);
     if (existsSync(fixture)) {
       const companion = readFileSync(fixture);
+      assert.deepEqual((await inspectOstfpVelocityEditScope(companion, limits)).reviews, reviews);
       await assert.rejects(writeOstfpNoteVelocities(companion, await wrap(companion).identify(), limits, target, selection, changes),
         error => {
           assert.ok(error instanceof OstfpVelocityEditReviewError);

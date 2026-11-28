@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFPベロシティ編集の保存前照会
+
+`spec/6.0/OSTF_TOOLS_DRAFT.ja.md` と `sdk/API_REFERENCE.md` にOSTFP 1.4の保存前照会を追加した。TypeScriptの `inspectOstfpVelocityEditScope` とPythonの `inspect_ostfp_velocity_edit_scope` は、保存と共通のCompanion判定を使い、アーカイブ識別情報、Manifest全体の再確認フラグ、文書ごとの理由を返す。保存時には対象選択と変更前の値を再検証する。
+
+TypeScriptのビルドと全50件、Pythonの全39件が通過した。ルーティング専用の合成例と固定5.4.0例03〜05のレビューを照合した。`spec/6.0/STUDIO_INTEROPERABILITY.ja.md` にホスト側の使用手順を追加した。次はインストール済み配布物からの公開API確認とD6-103の履歴資料の照合を進める。実製品DAWとStudio製ツールの往復検証は未実施。
+
 ## 2026-11-28 — OSTFPベロシティ編集を阻む文書の診断
 
 固定5.4.0の例03・04・05と `docs/PACKAGE_AND_MIGRATION.md` のRenderer代替の規則を参照した。両SDKの保存APIが `SDK.UNSUPPORTED_FORMAT` とともに、確認が必要な文書・役割・理由をManifest順に返すようにした。例03のExpression、例04のデバイス・Audio Region・DSP、例05の保持レンダー代替と補足文書を共通ベクトルで照合した。

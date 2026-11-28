@@ -305,7 +305,8 @@ __all__ += [
 ]
 
 from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, write_draft_core_note_velocities
-from ._package import OstfpVelocityEditReview, OstfpVelocityEditReviewError, write_ostfp_note_velocities
+from ._package import (OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
+                       inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities)
 
 __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
-            "OstfpVelocityEditReview", "OstfpVelocityEditReviewError"]
+            "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope"]

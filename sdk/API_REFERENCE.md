@@ -257,6 +257,8 @@ The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The ho
 
 When companion review blocks the write, `OstfpVelocityEditReviewError` retains the `SDK.UNSUPPORTED_FORMAT` diagnostic and adds `reviews` in Manifest order. Each entry contains the document path (`documentPath` / `document_path`), role and review reasons. A retained render in fixed example 05 adds `dsp-retained-render` alongside `dsp-graph`. A blocked write produces no edited package.
 
+`inspectOstfpVelocityEditScope(source, limits)` / `inspect_ostfp_velocity_edit_scope(source, limits)` performs bounded, read-only inspection of OSTFP 1.4. It returns the exact archive identity, the Manifest-level `packageReviewRequired` / `package_review_required` flag and the same ordered companion reviews used by the writer. Pass the identity to the write operation. The writer independently checks the selection, original velocity values and current archive bytes.
+
 ### Generation Exchange 1.1 project artifacts
 
 `inspectGenerationProjectArtifact(descriptor, source, limits)` / `inspect_generation_project_artifact(descriptor, source, limits)` validates a ProjectArtifact descriptor and checks the complete original OSTFP ZIP identity before bounded package inspection. The result exposes the archive identity and package inspection separately. The URI is inert. `verifyGenerationRequestMember(artifact, path, sha256, byteLength)` / `verify_generation_request_member(artifact, path, sha256, byte_length)` returns the preserved member after its independent exact-byte check. Shape errors use `SDK.INVALID_STRUCTURE`, mismatches use `SDK.STALE_ARTIFACT`. These APIs cover archive and selected member identity. Submit validation and candidate dependency closure are pending.
