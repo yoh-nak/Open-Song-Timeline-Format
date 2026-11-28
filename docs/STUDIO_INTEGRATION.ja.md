@@ -131,7 +131,7 @@ Portable DSP例04のScoreタイトルだけを変更する受入ケースでは�
 
 同じ操作を配布CLIから呼ぶ場合は `ostf-convert set-candidate-score-title CANDIDATE.ostfp "New title" OUTPUT.ostfp` を使う。成功時のJSONには元ZIPと出力ZIPの長さ・SHA-256、再束縛した文書のパスが含まれる。既存の出力ファイルは `CLI.OUTPUT_EXISTS` で拒否する。
 
-Studioの確認対象コミット `7e1dbd8` の `src/ui/OstfpPreview.cpp` はManifest 1.0.0、1.1.0、1.2.0を受理する。候補2.0.0を受理する経路は当該静的確認で見つからず、製品での候補OSTFPの起動・編集・再保存は未検証。
+Studioコミット `d37a1d1` の `src/ui/OstfpPreview.cpp` にあるManifest版の分岐を2026-11-29に確認した。このプレビュー経路は1.0.0、1.1.0、1.2.0を受理し、候補2.0.0は版チェックで拒否する。候補対応ビルドでの起動・編集・再保存は未検証。
 
 Studioの `7e1dbd8f933f86371fea7717df0cacfdaf704675` の `src/ui/OstfpPreview.cpp` にある `readOstfpPreview` をソース上で確認した。
 

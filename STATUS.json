@@ -80,7 +80,7 @@
     "studioCandidateFixtureRestorationExpectationVerified": true,
     "studioCandidateFixtureSdkControlChecksVerified": true,
     "studioCandidateFixtureSdkSubtitleControlChecksVerified": true,
-    "studioCandidateFixturePublicSchemaChecksVerifiedOnExistingDistribution": true,
+    "studioCandidateFixturePublicSchemaChecksVerified": true,
     "candidateCoreManifestPinnedInheritanceVerified": true,
     "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "candidatePublicLayoutInheritedBytesVerified": true,
