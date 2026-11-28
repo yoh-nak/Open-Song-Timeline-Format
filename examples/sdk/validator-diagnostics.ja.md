@@ -59,6 +59,8 @@ flowchart TD
 
 候補ScoreのChorusが存在しないVocalを参照する場合は `SDK.UNRESOLVED_RESOURCE` を返します。単体Scoreの段階は `candidate-core`、OSTFPでは `candidate-package` です。宣言の形がスキーマに適合していても、実際のVocalが定義されている必要があります。作成元でChorusの `memberTrackIds` と同じSpecial Tracks内のVocalのIDを照合してください。
 
+候補単体ScoreのInterchange Sourceで `SDK.UNRESOLVED_RESOURCE` が出たら、`interchange.sources[].resourceId` に対応するIDが `resources` にあるか確認します。`SDK.STALE_ARTIFACT` が出たら、Sourceと資源宣言の `sha256` を照合します。素材自体のSHA-256検査には、素材を束縛したOSTFPを検証します。
+
 | 終了コード | 扱い |
 |---|---|
 | `0` | 指定した検証が通過。 |
