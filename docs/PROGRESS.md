@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Production付きOSTFPの限定ベロシティ保存を検証
+
+両SDKでProduction付き5.4 ZIPを候補へ移行し、単一Clipのベロシティ編集後に再読込した。Production本文の変更がScoreのSHA-256だけであること、ManifestのProductionハッシュ、素材とプラグイン状態のバイト、ツールと音源の順序・バイパス・利用不可時ポリシーを確認した。TypeScript 13件とPython 11件が通過。配布物とStudio実製品は未検証。次工程は候補OSTFPの複数Clipを一括確定する経路。
+
 ## 2026-11-29 — 候補OSTFPの限定ベロシティ確定
 
 両SDKの単一Clip用保存APIに候補指定を追加した。候補Readerで事前・事後検査し、ZIP全体の識別子を照合する。5.4由来の候補ZIPでScoreの編集バイト、素材と履歴の保持、古いパッケージ識別子の拒否を確認した。TypeScriptのビルドと対象試験13件、Python対象試験11件が通過。候補の同梱Productionとの往復、複数Clip、Studio実製品は未検証。次は候補Production付き構成で依存ハッシュとツール状態を確認する。

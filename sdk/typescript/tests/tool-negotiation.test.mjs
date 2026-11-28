@@ -1038,6 +1038,25 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     resourceId: "scale-state", assetId: "local-state" });
   const toolBundle = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(toolManifest)),
     score, [["production.json", toolProduction], ["asset.bin", asset], ["state.bin", state]], limits);
+  const routedDraft = await sdk.migrateOstfpToNativeDraft(toolBundle.copyBytes(), limits);
+  const { output: routedCandidate } = await sdk.migrateDraftOstfpToCandidate(routedDraft.output.copyBytes(), limits);
+  const routedBefore = await sdk.inspectNativeOstfpCandidate(routedCandidate.copyBytes(), limits);
+  const routedOutput = await writeOstfpNoteVelocities(routedCandidate.copyBytes(), await routedCandidate.identify(),
+    limits, target, selection, changes, { candidate: true });
+  const routedAfter = await sdk.inspectNativeOstfpCandidate(routedOutput.copyBytes(), limits);
+  const beforeProductionBytes = routedBefore.readMember("production.json");
+  const afterProductionBytes = routedAfter.readMember("production.json");
+  const originalScoreDigest = (await routedBefore.score.original.identify()).sha256;
+  const newScoreDigest = (await routedAfter.score.original.identify()).sha256;
+  assert.notEqual(newScoreDigest, originalScoreDigest);
+  assert.equal(Buffer.from(afterProductionBytes.copyBytes()).toString(),
+    Buffer.from(beforeProductionBytes.copyBytes()).toString().replace(originalScoreDigest, newScoreDigest));
+  assert.equal(JSON.parse(Buffer.from(routedAfter.readMember("manifest.json").copyBytes())).documents[0].sha256,
+    (await afterProductionBytes.identify()).sha256);
+  assert.deepEqual(routedAfter.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
+  assert.deepEqual(routedAfter.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
+  assert.deepEqual(routedAfter.inspectProductionDeviceChain("channel").map(slot => [slot.deviceId, slot.enabled, slot.bypass, slot.onUnavailable]),
+    [["scale-slot", true, false, "preserveAndBypass"], ["velocity-slot", true, true, null], ["synth-slot", true, false, "preserveAndSilence"]]);
   const discovered = mockComponent({ revisions: [1], operations: [
     { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] },
   ] }).queryInterface(draftVst3ToolDiscoveryId);

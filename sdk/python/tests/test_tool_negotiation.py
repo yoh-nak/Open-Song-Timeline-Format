@@ -1079,6 +1079,29 @@ class ToolNegotiationTest(unittest.TestCase):
         tool_bundle = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(tool_manifest).encode(), 100000), score,
             [("production.json", tool_production), ("asset.bin", asset), ("state.bin", state)], limits)
+        routed_draft = migrate_ostfp_to_native_draft(tool_bundle.copy_bytes(), limits)
+        routed_candidate = migrate_draft_ostfp_to_candidate(routed_draft.output.copy_bytes(), limits).output
+        routed_before = inspect_native_ostfp_candidate(routed_candidate.copy_bytes(), limits)
+        routed_output = write_ostfp_note_velocities(routed_candidate.copy_bytes(), routed_candidate.identify(),
+                                                   limits, candidate=True, **args)
+        routed_after = inspect_native_ostfp_candidate(routed_output.copy_bytes(), limits)
+        old_digest = routed_before.score.original.identify().sha256.encode()
+        new_digest = routed_after.score.original.identify().sha256.encode()
+        self.assertNotEqual(old_digest, new_digest)
+        before_production = routed_before.read_member("production.json")
+        after_production = routed_after.read_member("production.json")
+        self.assertEqual(after_production.copy_bytes(), before_production.copy_bytes().replace(old_digest, new_digest))
+        routed_pins = json.loads(routed_after.read_member("manifest.json").copy_bytes())
+        self.assertEqual(routed_pins["documents"][0]["sha256"], after_production.identify().sha256)
+        self.assertEqual(routed_after.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(),
+                         asset.copy_bytes())
+
+        self.assertEqual(routed_after.resolve_resource("production.json", "productionAsset", "scale-state").copy_bytes(),
+                         state.copy_bytes())
+        self.assertEqual([(slot.device_id, slot.enabled, slot.bypass, slot.on_unavailable)
+                          for slot in routed_after.inspect_production_device_chain("channel")],
+                         [("scale-slot", True, False, "preserveAndBypass"), ("velocity-slot", True, True, None),
+                          ("synth-slot", True, False, "preserveAndSilence")])
         saved_tools = write_ostfp_scale_additions(tool_bundle.copy_bytes(), tool_bundle.identify(), limits, 480, 960, proposal)
         reopened_tools = inspect_ostfp(saved_tools.copy_bytes(), limits)
         chain = reopened_tools.inspect_production_device_chain("channel")

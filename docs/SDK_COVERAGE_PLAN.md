@@ -1,6 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
 
-候補OSTFPの単一Clipベロシティ保存はTypeScript・Pythonのソース試験で確認済み。候補Production付き構成と製品連携の検証は継続中。
+候補OSTFPの単一Clipベロシティ保存はTypeScript・Pythonのソース試験で確認済み。候補Productionの参照ハッシュ、ツール順序、バイパス、ローカル状態の保持も両SDKの試験で確認済み。製品連携の検証は継続中。
 
 **Planning document · Starter 0.1.0 · 2026-11-26**
 
