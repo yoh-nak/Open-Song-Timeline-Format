@@ -1906,6 +1906,18 @@ try {
           const stored = await readZip(ByteSequence.capture(await readFile(restorationOutput), limits.maxArchiveBytes), limits);
           if (stored.has(reviewFixture.path)) throw new Error("Archived supplement is still active");
           compare(Buffer.from(stored.get("history/source.ostfp").copyBytes()), reviewArchive, "Exact candidate source history");
+          const restoreCandidate = runConverter("restore-candidate-source", restorationOutput, reviewOutput);
+          if (restoreCandidate.status !== 0) throw new Error(restoreCandidate.stderr);
+          const report = JSON.parse(restoreCandidate.stdout);
+          compare(report.historyId, "source", "Candidate source history ID");
+          compare(report.identity, identifyBytes(reviewArchive), "Candidate source identity");
+          compare(await readFile(reviewOutput), reviewArchive, "Exact candidate CLI source restoration");
+          const repeatedRestore = runConverter("restore-candidate-source", restorationOutput, reviewOutput);
+          if (repeatedRestore.status !== 1 || !repeatedRestore.stderr.startsWith("CLI.OUTPUT_EXISTS:")) {
+            throw new Error(repeatedRestore.stderr);
+          }
+          compare(await readFile(reviewOutput), reviewArchive, "Untouched candidate restoration destination");
+          await rm(reviewOutput);
           await rm(restorationOutput);
           await rm(migrationOutput);
         }

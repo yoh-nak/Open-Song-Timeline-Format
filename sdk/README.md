@@ -180,7 +180,7 @@ ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT
 
 任意補足を履歴に退避する場合は、`plan-migration` と `migrate-draft` の両方に `--archive-optional-supplement MEMBER_PATH` を指定する。パスはManifestと完全一致させる。成功時のJSONの `archiveOptionalSupplementPath` に選択パスが入る。必須文書の指定はエラーになる。
 
-ostf-convert restore-source DRAFT.ostfp OUTPUT は試作ZIPに記録された移行元を出力する。成功時のJSONには historyId と元ZIPの identity が含まれる。他のConverter操作と同じ入力上限・排他的出力を使う。TypeScriptソースからは --converter restore-source DRAFT.ostfp OUTPUT を指定する。
+`ostf-convert restore-source DRAFT.ostfp OUTPUT` は草案ZIPに記録された移行元を出力する。候補OSTFPから直接復元する場合は `ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT` を使用する。成功時のJSONには historyId と元ZIPの identity が含まれる。他のConverter操作と同じ入力上限・排他的出力を使う。TypeScriptソースからは --converter restore-source DRAFT.ostfp OUTPUT を指定する。
 
 ostf-convert plan-migration FILE.ostfp は移行元の識別子、対象版、移行可否と診断をJSONで返す。ostf-convert migrate-draft FILE.ostfp OUTPUT は移行可能な場合だけ試作ZIPを書き出し、出力識別子を追加する。両コマンドに `--archive-reproducibility PATH` または `--archive-generation PATH` を指定すると、その役割に該当する文書を元ZIPとともに履歴へ保持する。例えば固定例12は `ostf-convert migrate-draft 12-generation-candidate.ostfp migrated.ostfp --archive-generation generation.json` で移行できる。出力の `archiveGenerationPath` に選択パスを記録し、`restore-source` で元ZIPを復元できる。既存の出力先は上書きしない。計画の終了コードは可で0、不可で1、引数形式の誤りで2。
 

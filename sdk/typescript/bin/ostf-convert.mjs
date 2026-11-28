@@ -3,7 +3,7 @@ import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
-  restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
+  restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   ByteSequence, replaceCandidateCoreTitle, replaceCandidateScoreTitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
@@ -12,6 +12,7 @@ const usage = [
   "Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT",
   "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
+  "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT",
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
   "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
@@ -108,6 +109,7 @@ async function main(args) {
   const [operation, input] = args;
   const extractReview = operation === "extract-migration-review" && args.length === 4;
   const restore = operation === "restore-source" && args.length === 3;
+  const restoreCandidate = operation === "restore-candidate-source" && args.length === 3;
   const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
@@ -129,7 +131,7 @@ async function main(args) {
   const required = planOnly ? 2 : 3;
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
-  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
+  if (!extractReview && !restore && !restoreCandidate && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
       !migrationCommand && !candidate && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
@@ -233,9 +235,9 @@ async function main(args) {
       const result = await migrateOstfpToNativeDraft(source, limits, options);
       await writeNew(args[2], result.output.copyBytes());
       console.log(JSON.stringify({ ...report, identity: result.outputIdentity }));
-    } else if (restore || restoreSnapshot) {
+    } else if (restore || restoreCandidate || restoreSnapshot) {
       const result = restoreSnapshot ? await restoreDraftHistorySnapshot(source, limits, args[2], limits)
-        : await restoreDraftMigrationSource(source, limits, limits);
+        : await (restoreCandidate ? restoreCandidateMigrationSource : restoreDraftMigrationSource)(source, limits, limits);
       await writeNew(args[restoreSnapshot ? 3 : 2], result.output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, historyId: result.historyId, identity: result.outputIdentity }));
     } else {

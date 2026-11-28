@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 配布Converterで候補OSTFPから5.4の元ZIPを復元
+
+両Converterに `restore-candidate-source` を追加した。任意補足を履歴に退避した候補について、履歴ID、元ZIPの識別子、出力バイト、既存出力の非上書きを隔離npm・wheelで確認した。草案・候補スキーマ付き配布検証と成果物の再照合も通過した。配布記録は `artifacts/sdk-distribution-VYLXzy/verification.json`。次工程は移行・投影・履歴復元の対応条件を規格の利用者向け索引に集約する。Studio実製品は未検証。
+
 ## 2026-11-28 — 候補OSTFPから固定5.4の移行元を復元
 
 候補専用の復元APIを両SDKに公開した。候補の移行元履歴を独立上限で開き、固定5.4の版と識別子を照合して完全バイトを返す。Portable DSP例04の編集済み候補から元の5.4を復元でき、履歴のZIP上限が1バイト不足する場合は両SDKで拒否した。TypeScriptで移行元未宣言の拒否も確認した。TypeScriptビルドとソースSDKによる候補スキーマ試験が通過。次工程はConverterで候補からの直接復元を公開し、隔離npm・wheelの両CLIで確認する。Studio実製品は未検証。
