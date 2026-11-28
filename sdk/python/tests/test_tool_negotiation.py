@@ -191,6 +191,23 @@ class ToolNegotiationTest(unittest.TestCase):
         expected_preview = deepcopy(adopted)
         expected_preview["tracks"][0]["clips"][-1]["notes"][0]["velocity"] = 74
         self.assertEqual(written_preview.output.copy_bytes(), json.dumps(expected_preview).encode())
+
+        def extension_for(identifier):
+            return {"org.example.annotation": {"version": "1", "status": "current", "data": {"provenance": "Comp test"},
+                    "dependencies": {"scope": "objects", "refs": [{"type": "note", "id": identifier}]}}}
+
+        def edit_preview(identifier):
+            extended = ByteSequence.capture(json.dumps({**adopted, "extensions": extension_for(identifier)}).encode(), 100000)
+            return write_draft_core_comp_output_velocities(extended.copy_bytes(), extended.identify(), 100000, 10000,
+                "group", "preview", ["preview.note"], [DraftVelocityChange("preview.note", 60, 74)])
+
+        with self.assertRaises(SdkError) as error:
+            edit_preview("preview.note")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+        self.assertEqual(edit_preview("n1").output.copy_bytes(),
+                         json.dumps({**expected_preview, "extensions": extension_for("n1")}).encode())
+
         reopened_preview = resolve_draft_core_comp_output_notes(written_preview.output.copy_bytes(), 100000, 10000,
                                                                "group", "preview", ["preview.note"])
         self.assertEqual(reopened_preview[0]["before"], 74)

@@ -345,11 +345,25 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     compRegions: selectedComp.compRegions.map(region => ({ ...region, id: `preview.${region.id}` })) });
   const beforePreview = adoptedBytes();
   const previewIdentity = await ByteSequence.capture(beforePreview, 100000).identify();
+
+  const extensionFor = id => ({
+    "org.example.annotation": { version: "1", status: "current", dependencies: { scope: "objects", refs: [{ type: "note", id }] },
+      data: { provenance: "Comp test" } },
+  });
+  const dependentPreview = ByteSequence.capture(Buffer.from(JSON.stringify({ ...adopted, extensions: extensionFor("preview.note") })), 100000);
+  await assert.rejects(writeDraftCoreCompOutputVelocities(dependentPreview.copyBytes(), await dependentPreview.identify(),
+    100000, 10000, "group", "preview", ["preview.note"], [{ noteId: "preview.note", before: 60, after: 74 }]),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
+  const independentPreview = ByteSequence.capture(Buffer.from(JSON.stringify({ ...adopted, extensions: extensionFor("n1") })), 100000);
+  const independent = await writeDraftCoreCompOutputVelocities(independentPreview.copyBytes(), await independentPreview.identify(),
+    100000, 10000, "group", "preview", ["preview.note"], [{ noteId: "preview.note", before: 60, after: 74 }]);
+
   const writtenPreview = await writeDraftCoreCompOutputVelocities(beforePreview, previewIdentity, 100000, 10000,
     "group", "preview", ["preview.note"], [{ noteId: "preview.note", before: 60, after: 74 }]);
   const expectedPreview = structuredClone(adopted);
   expectedPreview.tracks[0].clips.at(-1).notes[0].velocity = 74;
   assert.equal(Buffer.from(writtenPreview.output.copyBytes()).toString(), JSON.stringify(expectedPreview));
+  assert.equal(Buffer.from(independent.output.copyBytes()).toString(), JSON.stringify({ ...expectedPreview, extensions: extensionFor("n1") }));
   assert.equal(resolveDraftCoreCompOutputNotes(writtenPreview.output.copyBytes(), 100000, 10000, "group", "preview", ["preview.note"])[0].before, 74);
   await assert.rejects(writeDraftCoreCompOutputVelocities(beforePreview, previewIdentity, 100000, 10000,
     "group", "preview", ["preview.note"], [{ noteId: "output.note", before: 60, after: 74 }]),
