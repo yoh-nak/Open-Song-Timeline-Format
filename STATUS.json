@@ -61,6 +61,7 @@
     "installedCandidateStandaloneCoreTitleCliVerified": true,
     "installedEditedCandidateCoreBaselineParityVerified": true,
     "candidateStagedPublicSchemaCompatibilityVerified": true,
+    "candidateManifestScoreVersionPairMatrixVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

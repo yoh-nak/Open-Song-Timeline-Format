@@ -157,6 +157,43 @@ const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
 
+const wirePairs = [[registry.baseline.manifest.packageVersion, registry.baseline.score.version],
+  [target.manifest.packageVersion, target.score.version], [wire.manifest.packageVersion, wire.score.version]];
+for (const [packageVersion] of wirePairs) {
+  for (const [, scoreVersion] of wirePairs) {
+    const payload = { ...score, version: scoreVersion };
+    const declaration = { ...manifest, packageVersion,
+      score: { ...manifest.score, version: scoreVersion, sha256: jsonHash(payload) } };
+    const accepted = packageVersion === wire.manifest.packageVersion && scoreVersion === wire.score.version;
+    const label = `Manifest ${packageVersion} with Score ${scoreVersion}`;
+    check("ostfp-manifest", declaration, accepted, label);
+    const bytes = writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(payload), [], limits).copyBytes();
+    if (accepted) {
+      const parsed = await inspectNativeOstfpCandidate(bytes, limits);
+      assert.equal(parsed.score.version, wire.score.version, label);
+    } else {
+      await assert.rejects(inspectNativeOstfpCandidate(bytes, limits), { name: "SdkError" }, label);
+    }
+    if (python) {
+      const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+try:
+    project = inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
+except SdkError:
+    print("rejected")
+else:
+    print(project.score.version)
+`, pythonSource], { input: Buffer.from(bytes), encoding: "utf8" });
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+      assert.equal(result.stdout.trim(), accepted ? wire.score.version : "rejected", label);
+    }
+  }
+}
+console.log("Checked nine Manifest and Score version pairs in the candidate reader and schema.");
+
 function packageBytes(declaration, productionPayload, expressionPayload, material = assetBytes) {
   return writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(score), [
     [productionDescriptor.path, encode(productionPayload)],

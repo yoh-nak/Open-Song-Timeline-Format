@@ -293,6 +293,24 @@ Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0
 レビュー用の抽出操作は、限定再束縛の確認が必要な元コンパニオンの完全バイトとSHA-256・長さ、および元ZIPの識別子を返す。抽出上限は対象文書の合計に適用し、ZIP検査の上限とは独立に扱う。抽出した文書は元ZIPからの保存資料であり、新Scoreへの束縛や草案への移行を発生させない。
 ### M5の再束縛対象と版候補
 
+| 形式の段階 | Manifestの版 | パッケージ内Scoreの版 |
+|---|---|---|
+| 固定5.4 | 1.4.0 | 5.4.0 |
+| 第1草案 | 2.0.0-draft.1 | 6.0.0-draft.1 |
+| 6.0候補 | 2.0.0 | 6.0.0 |
+
+候補の読込では、Manifestが `packageFormat: "OSTFP"` と `packageVersion: "2.0.0"` を宣言し、Score記述子と実ファイルがともに `OSTF` 6.0.0を示すことを要求する。記述子のSHA-256は実ファイルと一致しなければならない。固定5.4と第1草案は対応する読込経路を使用する。履歴として保持する旧版は、アクティブなScoreの版結合には加えない。
+
+候補Manifestのアクティブ文書は、以下の版の組み合わせを使用する。
+
+| 役割 | ファミリー | 版 |
+|---|---|---|
+| `productionSession` | OSTF-Production-Session | 0.8.0 |
+| `expression` | OSTF-Musical-Expression | 1.1.0 |
+| `dsp` | OSTF-Portable-DSP | 1.1.0 |
+| `distributedSession` | OSTF-Prepared-Distributed-Session | 0.1.0 |
+| `generation`、`reproducibility` | OSTF-Package-Evidence | 0.1.0 |
+
 Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0.8.0、Musical Expression 1.1.0、Portable DSP 1.1.0を再束縛先の候補とする。系列名は固定5.4から継承する。例えばProduction 0.7.0のScore pinは5.4.0に固定されているため、新しいScoreと組み合わせる場合はProduction 0.8.0の候補スキーマで版とScore pinを検査する。同じパッケージのExpressionとDSPにProductionのダイジェストがある場合は、新しいProductionの完全バイトから再計算する。元の文書と識別情報は移行履歴で回収できるようにする。
 
 準備済みスナップショットの候補は `OSTF-Prepared-Distributed-Session` 0.1.0。草案から移す際は、文書ID・改訂IDとVisitの計画および座標を照合した上で、候補ScoreのSHA-256とバイト長に更新する。例えば状態改訂0の準備済みスナップショットは同じ計画・Visitの候補Scoreに再束縛できる。稼働中の状態や既存Distributed Session 0.7のイベント列をこの経路で移行することはできない。
