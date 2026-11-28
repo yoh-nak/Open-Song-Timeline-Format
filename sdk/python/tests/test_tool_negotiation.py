@@ -1237,6 +1237,18 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(extension.production.copy_bytes(), host_production.copy_bytes())
         self.assertEqual(extension.original.copy_bytes(), host_archive.copy_bytes())
         self.assertEqual(extension.inspection_scope, "package")
+        candidate_manifest = json.loads(routed_before.read_member("manifest.json").copy_bytes())
+        candidate_doc = json.loads(routed_before.read_member("production.json").copy_bytes())
+        candidate_doc["hostExtensions"] = host_doc["hostExtensions"]
+        candidate_production = ByteSequence.capture(json.dumps(candidate_doc).encode(), limits.max_expanded_bytes)
+        candidate_manifest["documents"][0]["sha256"] = candidate_production.identify().sha256
+        host_candidate = _write_stored_ostfp(routed_before.score_path, routed_before.read_member("mimetype"),
+            ByteSequence.capture(json.dumps(candidate_manifest).encode(), limits.max_expanded_bytes), routed_before.score.original,
+            [(path, candidate_production if path == "production.json" else routed_before.read_member(path))
+             for path in routed_before.member_paths if path not in ("manifest.json", "mimetype", routed_before.score_path)], limits)
+        with self.assertRaisesRegex(SdkError, "companion requires separate review") as error:
+            inspect_native_ostfp_candidate(host_candidate.copy_bytes(), limits)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         legacy_score = ByteSequence.capture(score.copy_bytes().replace(b'"5.4.0"', b'"5.1.0"', 1), 100000)
         legacy_pin = {"formatVersion": "5.1.0", "sha256": legacy_score.identify().sha256}
         legacy_production = ByteSequence.capture(json.dumps({**host_doc, "profileVersion": "0.4.0", "score": legacy_pin}).encode(), 100000)

@@ -1178,6 +1178,16 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(extension.production.copyBytes(), hostProduction.copyBytes());
   assert.deepEqual(extension.original.copyBytes(), hostArchive.copyBytes());
   assert.equal(extension.inspectionScope, "package");
+  const candidateManifest = JSON.parse(Buffer.from(routedBefore.readMember("manifest.json").copyBytes()));
+  const candidateProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(routedBefore.readMember("production.json").copyBytes())),
+    hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: { globalTools } }] }));
+  candidateManifest.documents[0].sha256 = (await candidateProduction.identify()).sha256;
+  const hostCandidate = writeStoredOstfp(routedBefore.scorePath, routedBefore.readMember("mimetype"),
+    wrap(JSON.stringify(candidateManifest)), routedBefore.score.original,
+    routedBefore.memberPaths.filter(path => !["manifest.json", "mimetype", routedBefore.scorePath].includes(path))
+      .map(path => [path, path === "production.json" ? candidateProduction : routedBefore.readMember(path)]), limits);
+  await assert.rejects(sdk.inspectNativeOstfpCandidate(hostCandidate.copyBytes(), limits),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /companion requires separate review/u.test(error.message));
   const legacyScore = wrap(Buffer.from(score.copyBytes()).toString().replace('"5.4.0"', '"5.1.0"'));
   const legacyPin = { formatVersion: "5.1.0", sha256: (await legacyScore.identify()).sha256 };
   const legacyProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(hostProduction.copyBytes())),
