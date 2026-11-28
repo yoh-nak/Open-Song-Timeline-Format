@@ -1289,6 +1289,7 @@ for (const [label, family, required, payload, expectedBlocker] of [
   ["known optional", exampleFamily, false, example, ""],
   ["known required", exampleFamily, true, example, "required-opaque-document"],
   ["unknown optional", "OSTF-Unknown-Example", false, opaque, "draft-companion-unsupported"],
+  ["unknown required", "OSTF-Unknown-Example", true, opaque, "required-opaque-document"],
   ["malformed known optional", exampleFamily, false, opaque, "draft-companion-unsupported"],
 ]) {
   const descriptor = { id: "supplement", role: "supplement", path: supplementPath, family, version: "1.0.0",
@@ -1307,6 +1308,14 @@ for (const [label, family, required, payload, expectedBlocker] of [
       !source.inspection || !Buffer.from(source.inspection.readMember(supplementPath).copyBytes()).equals(payload.copyBytes())) {
     throw new Error(`TypeScript supplement planning or preservation failed: ${label}`);
   }
+  const review = await extractOstfpMigrationReviewCompanions(input, limits, payload.byteLength);
+  if (!Buffer.from(review.original.copyBytes()).equals(input) || review.entries.length !== Number(Boolean(expectedBlocker))) {
+    throw new Error(`TypeScript supplement review result: ${label}`);
+  }
+  if (expectedBlocker && (review.entries[0].blocker.code !== expectedBlocker ||
+      review.entries[0].blocker.path !== supplementPath || !Buffer.from(review.entries[0].bytes.copyBytes()).equals(payload.copyBytes()))) {
+    throw new Error(`TypeScript supplement review bytes: ${label}`);
+  }
   if (!expectedBlocker) {
     const migrated = await migrateOstfpToNativeDraft(input, limits);
     const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);
@@ -1320,7 +1329,7 @@ for (const [label, family, required, payload, expectedBlocker] of [
     const result = spawnSync(python, ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft, plan_native_ostfp_migration, project_draft_ostfp_to_baseline
+from ostf_sdk import OstfpLimits, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft, plan_native_ostfp_migration, project_draft_ostfp_to_baseline
 path, blocker, expected = sys.argv[2:]
 source_bytes = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
@@ -1330,6 +1339,13 @@ if (plan.eligible != (not blocker) or
         (blocker and not any(item.code == blocker and item.path == path for item in plan.blockers)) or
         plan.original.copy_bytes() != source_bytes or source.inspection.read_member(path).copy_bytes().hex() != expected):
     raise RuntimeError("Python supplement planning or preservation failed")
+review = extract_ostfp_migration_review_companions(source_bytes, limits, len(bytes.fromhex(expected)))
+assert review.original.copy_bytes() == source_bytes
+assert len(review.entries) == bool(blocker)
+if blocker:
+    entry = review.entries[0]
+    assert entry.blocker.code == blocker and entry.blocker.path == path
+    assert entry.bytes.copy_bytes().hex() == expected
 if not blocker:
     migrated = migrate_ostfp_to_native_draft(source_bytes, limits)
     projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)

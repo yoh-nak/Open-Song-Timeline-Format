@@ -1357,8 +1357,12 @@ def extract_ostfp_migration_review_companions(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an inspectable baseline OSTFP.")
     plan = plan_native_ostfp_migration(preflight)
     blockers = tuple(blocker for blocker in plan.blockers if blocker.path is not None and
-                     blocker.code in ("draft-production-review-required", "draft-companion-review-required"))
-    entries, extracted = _extract_companion_members(preflight.inspection, blockers, max_extracted_bytes)
+                     blocker.code in ("draft-production-review-required", "draft-companion-review-required",
+                                      "draft-companion-unsupported", "required-opaque-document"))
+    by_path = {}
+    for blocker in blockers:
+        by_path.setdefault(blocker.path, blocker)
+    entries, extracted = _extract_companion_members(preflight.inspection, by_path.values(), max_extracted_bytes)
     return DraftOstfpBlockedCompanionExtraction(plan.original, plan.history_identity, entries, extracted,
                                                "ostfp-migration-review-companion-extraction")
 

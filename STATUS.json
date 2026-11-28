@@ -68,6 +68,7 @@
     "candidateSharedCoreExpressionProjectionVerified": true,
     "installedCandidateOpaqueAssetPreservationVerified": true,
     "installedCandidateAuthoredSupplementBoundaryVerified": true,
+    "baselineOpaqueSupplementMigrationReviewExtractionVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

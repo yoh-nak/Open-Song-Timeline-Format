@@ -722,9 +722,12 @@ export async function extractOstfpMigrationReviewCompanions(
   if (preflight.inspection === null) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an inspectable baseline OSTFP.");
   const plan = planNativeOstfpMigration(preflight);
   const blockers = plan.blockers.flatMap(blocker =>
-    (blocker.code === "draft-production-review-required" || blocker.code === "draft-companion-review-required") &&
+    (blocker.code === "draft-production-review-required" || blocker.code === "draft-companion-review-required" ||
+      blocker.code === "draft-companion-unsupported" || blocker.code === "required-opaque-document") &&
     "path" in blocker && blocker.path !== undefined ? [{ code: blocker.code, path: blocker.path }] : []);
-  const { entries, extractedBytes } = await extractCompanionMembers(preflight.inspection, blockers, maxExtractedBytes);
+  const byPath = new Map<string, (typeof blockers)[number]>();
+  for (const blocker of blockers) if (!byPath.has(blocker.path)) byPath.set(blocker.path, blocker);
+  const { entries, extractedBytes } = await extractCompanionMembers(preflight.inspection, [...byPath.values()], maxExtractedBytes);
   return Object.freeze({ scope: "ostfp-migration-review-companion-extraction" as const,
     original: plan.original, originalIdentity: plan.historyIdentity, entries, extractedBytes });
 }
