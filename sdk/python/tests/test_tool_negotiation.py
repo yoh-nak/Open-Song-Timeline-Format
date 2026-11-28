@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(installed).resolve() if installed else Path(__file__
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
-from ostf_sdk import write_ostfp_comp_output_velocities, write_ostfp_note_splits
+from ostf_sdk import DraftOstfpScaleHost, write_ostfp_comp_output_velocities, write_ostfp_note_splits
 from ostf_sdk import validate_ostfp_audio_take_groups, parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
@@ -1122,6 +1122,15 @@ class ToolNegotiationTest(unittest.TestCase):
                                                           100000, 480, 960, proposal)
         routed_scale = write_ostfp_scale_additions(routed_candidate.copy_bytes(), routed_candidate.identify(),
                                                   limits, 480, 960, proposal, candidate=True)
+        candidate_host = DraftOstfpScaleHost(routed_candidate.copy_bytes(), limits, candidate=True)
+        candidate_selection = candidate_host.select(480, 960)
+        candidate_edit = candidate_host.stage(candidate_selection, proposal)
+        competing_edit = candidate_host.stage(candidate_selection, proposal)
+        self.assertEqual(candidate_host.commit(candidate_edit).archive.copy_bytes(), routed_scale.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            candidate_host.commit(competing_edit)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        self.assertEqual(candidate_host.undo().archive.copy_bytes(), routed_candidate.copy_bytes())
         reopened_scale = inspect_native_ostfp_candidate(routed_scale.copy_bytes(), limits)
         self.assertEqual(reopened_scale.score.original.copy_bytes(), candidate_scale.output.copy_bytes())
         self.assertEqual(read_draft_scale_context(reopened_scale.score.original.copy_bytes(), 100000, 480, 960).scales, tuple(json.loads(proposal)))

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Scaleの参照ホストと一括配布検証
+
+制限を延長した一括配布検証が完走した。`artifacts/sdk-distribution-JGbywS/verification.json` で隔離SDKのCLI、OSTF Tools、草案・候補スキーマを確認し、成果物と目録の識別子を再照合した。その後、両SDKのScale参照ホストに候補OSTFPの選択・ステージ・確定を追加した。競合確定の拒否とUndoによるZIP原本の復元をTypeScript 13件、Python 11件のソース試験で確認した。参照ホスト追加後の再配布検証とStudio製品は未検証。次は匿名VST3を使う候補OSTFPの参照ホスト試験を配布検証に追加する。
+
 ## 2026-11-29 — 隔離インストール済みSDKで候補Tools編集を検証
 
 新規npmとwheelをオフライン構築し、`artifacts/sdk-distribution-5d7AeK` の隔離先にインストールした。インストール済みSDKを指定してOSTF Tools試験を直接実行し、TypeScript 13件とPython 11件が通過。候補Scaleの単体・パッケージ往復と候補Velocityの単一Clip・一括・Comp出力を含む。一括配布試験はCLI工程で既定180秒を超えたため、設定を延長して別途再実行中。Studio ScaleEditor.cppの照会経路は専用インターフェースを使用しており、公開アダプターを含む製品の検証は継続する。

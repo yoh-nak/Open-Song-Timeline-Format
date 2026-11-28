@@ -1076,6 +1076,13 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(readDraftScaleContext(candidateScore.copyBytes(), limits.maxExpandedBytes, 480, 960).chords, [authoredChord]);
   const routedScale = await writeOstfpScaleAdditions(routedCandidate.copyBytes(), await routedCandidate.identify(),
     limits, 480, 960, proposal, { candidate: true });
+  const candidateHost = new sdk.DraftOstfpScaleHost(routedCandidate.copyBytes(), limits, { candidate: true });
+  const candidateSelection = await candidateHost.select(480, 960);
+  const candidateEdit = await candidateHost.stage(candidateSelection, proposal);
+  const competingEdit = await candidateHost.stage(candidateSelection, proposal);
+  assert.deepEqual(candidateHost.commit(candidateEdit).archive.copyBytes(), routedScale.copyBytes());
+  assert.throws(() => candidateHost.commit(competingEdit), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  assert.deepEqual(candidateHost.undo().archive.copyBytes(), routedCandidate.copyBytes());
   const reopenedScale = await sdk.inspectNativeOstfpCandidate(routedScale.copyBytes(), limits);
   assert.deepEqual(reopenedScale.score.original.copyBytes(), candidateScale.output.copyBytes());
   assert.deepEqual(readDraftScaleContext(reopenedScale.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960).scales, [scale]);

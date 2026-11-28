@@ -719,6 +719,8 @@ For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from
 
 確定候補を作る前に、既存Scaleの空・欠落・重複IDと不正な時刻を構造エラーとして拒否する。
 
+The `DraftOstfpScaleHost` constructor accepts the same candidate option. It uses one format for selection and staging throughout the transaction history, and Undo restores the exact original archive.
+
 For a 6.0.0 candidate, the Scale context reader and standalone writer accept candidate Core directly. To persist the same proposal in candidate OSTFP, pass `{ candidate: true }` to `writeOstfpScaleAdditions` or `candidate=True` to `write_ostfp_scale_additions`.
 
 `writeDraftCoreScaleAdditions(source, expectedIdentity, maxBytes, startTick, endTick, proposal)` / `write_draft_core_scale_additions(...)` checks the selected Score's exact identity and appends validated additions to `harmony.scales` in a standalone Core 5.4.0, 6.0.0-draft.1 or 6.0.0 candidate document. It returns the original, edited bytes and a reopened inspection. The host owns revision-guarded persistence.

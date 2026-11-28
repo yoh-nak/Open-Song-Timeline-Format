@@ -1,6 +1,6 @@
 import { SdkError } from "./errors.js";
 import { ByteSequence } from "./index.js";
-import { inspectOstfp, writeOstfpScaleAdditions } from "./package.js";
+import { inspectNativeOstfpCandidate, inspectOstfp, writeOstfpScaleAdditions } from "./package.js";
 import { readDraftScaleContext } from "./tool-scale.js";
 import type { OstfpLimits } from "./zip.js";
 
@@ -10,12 +10,14 @@ type ScaleSelection = Readonly<ReturnType<typeof readDraftScaleContext> & { revi
 export class DraftOstfpScaleHost {
   #archive: ByteSequence;
   #limits: Readonly<OstfpLimits>;
+  #candidate: boolean;
   #revision = 0;
   #selections = new WeakSet<ScaleSelection>();
   #staged = new WeakMap<object, { revision: number; archive: ByteSequence }>();
   #undo: ByteSequence[] = [];
 
-  constructor(source: Uint8Array, limits: OstfpLimits) {
+  constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}) {
+    this.#candidate = options.candidate === true;
     this.#limits = Object.freeze({ ...limits });
     this.#archive = ByteSequence.capture(source, limits.maxArchiveBytes);
   }
@@ -26,7 +28,8 @@ export class DraftOstfpScaleHost {
 
   async select(startTick: number, endTick: number): Promise<ScaleSelection> {
     const { revision, archive } = this.snapshot();
-    const project = await inspectOstfp(archive.copyBytes(), this.#limits);
+    const inspect = this.#candidate ? inspectNativeOstfpCandidate : inspectOstfp;
+    const project = await inspect(archive.copyBytes(), this.#limits);
     const selection = Object.freeze({
       ...readDraftScaleContext(project.score.original.copyBytes(), this.#limits.maxExpandedBytes, startTick, endTick),
       revision,
@@ -42,7 +45,7 @@ export class DraftOstfpScaleHost {
     const source = this.#archive;
     const payload = ByteSequence.capture(proposal, 65536);
     const archive = await writeOstfpScaleAdditions(source.copyBytes(), await source.identify(), this.#limits,
-      selection.startTick, selection.endTick, payload.copyBytes());
+      selection.startTick, selection.endTick, payload.copyBytes(), { candidate: this.#candidate });
     this.#requireRevision(selection.revision);
     const transaction = Object.freeze({});
     this.#staged.set(transaction, { revision: selection.revision, archive });

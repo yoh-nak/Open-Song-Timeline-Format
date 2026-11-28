@@ -5,7 +5,7 @@ from threading import RLock
 from weakref import WeakKeyDictionary, WeakSet
 
 from . import ByteSequence, SdkError
-from ._package import inspect_ostfp, write_ostfp_scale_additions
+from ._package import inspect_native_ostfp_candidate, inspect_ostfp, write_ostfp_scale_additions
 from ._tool_scale import DraftScaleContext, read_draft_scale_context
 from ._zip import OstfpLimits
 
@@ -29,7 +29,8 @@ class _Transaction:
 class DraftOstfpScaleHost:
     """Own one project's edit state. The caller owns durable storage."""
 
-    def __init__(self, source: bytes, limits: OstfpLimits):
+    def __init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool = False):
+        self._candidate = candidate
         self._lock = RLock()
         self._limits = limits
         self._current = DraftOstfpScaleSnapshot(0, ByteSequence.capture(source, limits.max_archive_bytes))
@@ -43,7 +44,8 @@ class DraftOstfpScaleHost:
 
     def select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection:
         base = self.snapshot()
-        project = inspect_ostfp(base.archive.copy_bytes(), self._limits)
+        inspect = inspect_native_ostfp_candidate if self._candidate else inspect_ostfp
+        project = inspect(base.archive.copy_bytes(), self._limits)
         context = read_draft_scale_context(project.score.original.copy_bytes(), self._limits.max_expanded_bytes,
                                            start_tick, end_tick)
         selection = DraftOstfpScaleSelection(base.revision, context)
@@ -61,7 +63,7 @@ class DraftOstfpScaleHost:
         payload = ByteSequence.capture(proposal, 65536)
         archive = write_ostfp_scale_additions(source.copy_bytes(), source.identify(), self._limits,
                                               selection.context.start_tick, selection.context.end_tick,
-                                              payload.copy_bytes())
+                                              payload.copy_bytes(), candidate=self._candidate)
         transaction = _Transaction()
         with self._lock:
             self._require_revision(selection.revision)
