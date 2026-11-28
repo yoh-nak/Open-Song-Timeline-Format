@@ -8,6 +8,24 @@
 #include <iterator>
 
 namespace {
+void checkFrameVectors(const char* path) {
+    std::ifstream vectors(path);
+    assert(vectors);
+    std::size_t count = 0;
+    std::uint32_t ppq, rate;
+    std::uint64_t start, end, numerator, denominator;
+    ostf::OstfTempoOverview a{}, b{}, c{};
+    while (vectors >> ppq >> rate >> start >> end >> a.atTick >> a.bpm >> b.atTick >> b.bpm >>
+        c.atTick >> c.bpm >> numerator >> denominator) {
+        ostf::OstfScoreOverview score{"6.0.0", "", ppq, {}};
+        score.timeline.tempos = {a, b, c};
+        const auto actual = ostf::ostfElapsedSampleFrames(score, start, end, rate);
+        assert(actual.numerator == numerator && actual.denominator == denominator);
+        ++count;
+    }
+    assert(vectors.eof() && count == 112);
+}
+
 void checkUnicodeFixture(const std::string& directory, const std::string& name, bool valid) {
     std::ifstream file(directory + "/ostfp-unicode-" + name + ".ostfp", std::ios::binary);
     assert(file);
@@ -111,7 +129,8 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 }
 
 int main(int argc, char** argv) {
-    if (argc != 4 && argc != 5) return 2;
+    if (argc < 4 || argc > 6) return 2;
+    if (argc == 6) checkFrameVectors(argv[5]);
     const std::string timelinePrefix =
         R"({"format":"OSTF","version":"6.0.0","song":{"title":"x","key":{"state":"tonal","tonic":{"step":"F","alter":1},"mode":"custom-mode"}},"ppq":480,)"
         R"("timeline":{"sections":[{"id":"intro","name":"Intro","start":0,"duration":960}],"tempoChanges":[{"at":0,"bpm":89.5},{"at":960,"bpm":120}],)"
@@ -200,7 +219,7 @@ int main(int argc, char** argv) {
     } catch (const ostf::ByteError& error) {
         assert(std::string_view(error.code()) == "SDK.UNRESOLVED_RESOURCE");
     }
-    if (argc == 5) {
+    if (argc >= 5) {
         const auto studio = std::string(argv[4]);
         const auto legacy11 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/blue-hour-waltz.ostfp"), 65536);
         assert(legacy11.packageVersion == "1.1.0" && legacy11.scoreVersion == "5.1.0");
