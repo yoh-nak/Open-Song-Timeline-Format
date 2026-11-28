@@ -25,6 +25,7 @@
       "buildBackendPin": "setuptools==77.0.3"
     }
   ],
+  "rustPreview": { "path": "rust", "status": "authored-source-unverified", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
   "authoredPrimitives": [
     "bounded-byte-capture",
     "original-byte-sha256-and-length",

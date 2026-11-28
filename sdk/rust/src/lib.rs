@@ -1,0 +1,116 @@
+#![forbid(unsafe_code)]
+
+//! Bounded original-byte storage for Open Song Timeline Format.
+
+const MAX_SAFE_COUNT: u64 = 9_007_199_254_740_991;
+
+/// Stable diagnostic categories shared with the other SDKs.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ByteError {
+    InvalidArgument,
+    ResourceLimit,
+    OutOfBounds,
+}
+
+impl ByteError {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::InvalidArgument => "SDK.INVALID_ARGUMENT",
+            Self::ResourceLimit => "SDK.RESOURCE_LIMIT",
+            Self::OutOfBounds => "SDK.OUT_OF_BOUNDS",
+        }
+    }
+}
+
+impl std::fmt::Display for ByteError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for ByteError {}
+
+/// An owned snapshot of bytes captured before parsing or editing.
+#[derive(Debug, Eq, PartialEq)]
+pub struct ByteSequence(Vec<u8>);
+
+impl ByteSequence {
+    /// Capture an independent copy after checking the explicit byte limit.
+    pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError> {
+        require_count(max_byte_length)?;
+        if source.len() as u64 > max_byte_length {
+            return Err(ByteError::ResourceLimit);
+        }
+        copy(source).map(Self)
+    }
+
+    pub fn byte_length(&self) -> u64 {
+        self.0.len() as u64
+    }
+
+    /// Borrow the exact original bytes without granting mutable access.
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.0
+    }
+
+    /// Copy a half-open interval without clamping or truncation.
+    pub fn copy_range(
+        &self,
+        offset: u64,
+        length: u64,
+        max_result_bytes: u64,
+    ) -> Result<Vec<u8>, ByteError> {
+        require_count(offset)?;
+        require_count(length)?;
+        require_count(max_result_bytes)?;
+        if length > max_result_bytes {
+            return Err(ByteError::ResourceLimit);
+        }
+        let total = self.byte_length();
+        if offset > total || length > total - offset {
+            return Err(ByteError::OutOfBounds);
+        }
+        copy(&self.0[offset as usize..(offset + length) as usize])
+    }
+}
+
+fn require_count(count: u64) -> Result<(), ByteError> {
+    if count > MAX_SAFE_COUNT {
+        return Err(ByteError::InvalidArgument);
+    }
+    Ok(())
+}
+
+fn copy(source: &[u8]) -> Result<Vec<u8>, ByteError> {
+    let mut output = Vec::new();
+    output.try_reserve_exact(source.len()).map_err(|_| ByteError::ResourceLimit)?;
+    output.extend_from_slice(source);
+    Ok(output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn retains_an_independent_snapshot() {
+        let mut source = [0, 255, 43];
+        let snapshot = ByteSequence::capture(&source, 3).unwrap();
+        source[1] = 0;
+        assert_eq!(snapshot.as_bytes(), &[0, 255, 43]);
+        let mut bytes = snapshot.copy_range(1, 2, 2).unwrap();
+        bytes[0] = 0;
+        assert_eq!(snapshot.as_bytes(), &[0, 255, 43]);
+    }
+
+    #[test]
+    fn validates_counts_before_limits_and_bounds() {
+        assert_eq!(ByteSequence::capture(&[0], 0), Err(ByteError::ResourceLimit));
+        assert_eq!(ByteSequence::capture(&[], MAX_SAFE_COUNT + 1), Err(ByteError::InvalidArgument));
+        let snapshot = ByteSequence::capture(&[1, 2], 2).unwrap();
+        assert_eq!(snapshot.copy_range(2, 0, 0).unwrap(), Vec::<u8>::new());
+        assert_eq!(snapshot.copy_range(3, 0, 0), Err(ByteError::OutOfBounds));
+        assert_eq!(snapshot.copy_range(3, 1, 0), Err(ByteError::ResourceLimit));
+        assert_eq!(snapshot.copy_range(u64::MAX, 1, 0), Err(ByteError::InvalidArgument));
+    }
+}

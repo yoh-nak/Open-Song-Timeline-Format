@@ -1,0 +1,6 @@
+[package]
+name = "ostf-sdk-development"
+version = "0.1.0-dev.0"
+edition = "2021"
+license = "MIT"
+publish = false

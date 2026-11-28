@@ -16,7 +16,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_DIRECTORIES = {"baseline", "docs", "examples", "prompts", "registry", "sdk", "spec", "tools", ".github"}
-ROOT_FILES = {"README.md", "START_HERE.ja.md", "AGENTS.md", "STATUS.json", "baseline.lock.json", "LICENSE", "LICENSE-CODE", "LICENSE-POLICY.md", "NOTICE.md", "CHANGELOG.md", "FILE_INDEX.md", "SHA256SUMS.txt", ".gitignore", ".gitattributes", ".editorconfig"}
+ROOT_FILES = {"README.md", "README.ja.md", "START_HERE.ja.md", "AGENTS.md", "STATUS.json", "baseline.lock.json", "LICENSE", "LICENSE-CODE", "LICENSE-POLICY.md", "NOTICE.md", "CHANGELOG.md", "FILE_INDEX.md", "SHA256SUMS.txt", ".gitignore", ".gitattributes", ".editorconfig"}
 SKIP_PARTS = {".git", "node_modules", "dist", "build", "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache", "coverage"}
 ARCHIVE_TIME = (2026, 11, 26, 0, 0, 0)
 
@@ -42,6 +42,8 @@ def source_paths() -> list[Path]:
             for path in child.rglob("*"):
                 rel = path.relative_to(ROOT)
                 if any(part in SKIP_PARTS or part.endswith(".egg-info") for part in rel.parts):
+                    continue
+                if rel.parts[:3] == ("sdk", "rust", "target"):
                     continue
                 if path.is_symlink():
                     raise ValueError(f"Refusing a source symlink: {rel.as_posix()}")
