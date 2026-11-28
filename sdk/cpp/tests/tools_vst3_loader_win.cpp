@@ -85,10 +85,11 @@ std::string classId(const TUID& id) {
 int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
     bool velocityProposal = false;
+    const wchar_t* scaleContextPath = nullptr;
     std::string selected;
     const wchar_t* statePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--class-id HEX [--state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--class-id HEX [--state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -98,6 +99,8 @@ int wmain(int argc, wchar_t** argv) {
             fixture = true;
         } else if (option == L"--velocity-proposal" && !velocityProposal) {
             velocityProposal = true;
+        } else if (option == L"--scale-context" && !scaleContextPath && index + 1 < argc) {
+            scaleContextPath = argv[++index];
         } else if (option == L"--class-id" && selected.empty() && index + 1 < argc) {
             const std::wstring_view input(argv[++index]);
             if (input.size() != 32) return usage();
@@ -110,15 +113,16 @@ int wmain(int argc, wchar_t** argv) {
             statePath = argv[++index];
         } else return usage();
     }
-    std::string state;
-    if (statePath) {
-        if (selected.empty()) return usage();
-        std::ifstream input(std::filesystem::path(statePath), std::ios::binary | std::ios::ate);
+    const auto readBoundedFile = [](const wchar_t* path, std::string& output) {
+        std::ifstream input(std::filesystem::path(path), std::ios::binary | std::ios::ate);
         const auto size = input.tellg();
-        if (size <= 0 || size > 65536) return usage();
-        state.resize(static_cast<std::size_t>(size));
-        if (!input.seekg(0) || !input.read(state.data(), static_cast<std::streamsize>(size))) return usage();
-    }
+        if (size <= 0 || size > 65536) return false;
+        output.resize(static_cast<std::size_t>(size));
+        return !!input.seekg(0).read(output.data(), static_cast<std::streamsize>(size));
+    };
+    std::string state, scaleContext;
+    if (statePath && (selected.empty() || !readBoundedFile(statePath, state))) return usage();
+    if (scaleContextPath && !readBoundedFile(scaleContextPath, scaleContext)) return usage();
     HMODULE module = LoadLibraryW(argv[1]);
     if (!module) {
         std::cerr << "Could not load VST3 module (Windows error " << GetLastError() << ")\n";
@@ -192,6 +196,12 @@ int wmain(int argc, wchar_t** argv) {
             std::cout << "OSTF Tools class ID: " << id << '\n';
             if (fixture && description.find("edit-note-velocity") == std::string::npos) ++probeErrors;
             std::cout << "OSTF Tools descriptor: " << description << '\n';
+            if (scaleContextPath) {
+                std::string proposal;
+                if (draft::readScaleProposal(*component, scaleContext, proposal) == kResultOk) {
+                    std::cout << "OSTF Tools scale proposal: " << proposal << '\n';
+                } else ++probeErrors;
+            }
             if (fixture || velocityProposal) {
                 std::string proposal;
                 const auto edit = draft::readVelocityProposal(*component,

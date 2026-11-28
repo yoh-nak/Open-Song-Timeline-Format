@@ -17,6 +17,7 @@ assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
+  readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -254,6 +255,31 @@ try {
   const velocity = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-velocity-core-cases.json", import.meta.url), "utf8"));
   assert.ok(agreement.operations.includes("edit-note-velocity"));
   const originalScore = bytes(velocity.source);
+  if (probe) {
+    const authored = parse(originalScore);
+    const chord = { id: "host-chord", start: 240, duration: 480, label: "G", root: { step: "G", alter: 0 }, intervals: [0, 4, 7] };
+    authored.harmony.chords.push(chord);
+    const score = bytes(JSON.stringify(authored));
+    const context = readDraftScaleContext(score.copyBytes(), limits.maxExpandedBytes, 480, 960);
+    const contextPath = await store("scale-context.json", JSON.stringify({
+      ppq: context.ppq, startTick: context.startTick, endTick: context.endTick, chords: context.chords, scales: context.scales,
+    }));
+    const scaleOperation = { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] };
+    assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [scaleOperation] }, capability, scaleOperation.target,
+      new Set(scaleOperation.requiredHostFeatures)), { revision: 1, operations: [scaleOperation.operation] });
+    const result = spawnSync(resolve(probe), [resolve(module), "--class-id", toolClassId, "--scale-context", contextPath],
+      { encoding: "utf8", timeout: 30000 });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    const proposal = /^OSTF Tools scale proposal: (.+)$/mu.exec(result.stdout)?.[1];
+    assert.ok(proposal);
+    const staged = stageDraftScaleAdditions(Buffer.from(proposal), 480, 960, 1, 1, authored.harmony.scales);
+    const saved = await writeDraftCoreScaleAdditions(score.copyBytes(), await score.identify(), limits.maxExpandedBytes,
+      480, 960, Buffer.from(JSON.stringify(staged)));
+    const reopened = readDraftScaleContext(saved.output.copyBytes(), limits.maxExpandedBytes, 480, 960);
+    assert.deepEqual(reopened.chords, [chord]);
+    assert.deepEqual(reopened.scales, [{ id: "scale.g", start: 480, duration: 480, tonic: chord.root, intervals: [0, 2, 4, 7, 9] }]);
+    console.log("Native VST3 Scale proposal saved and reopened in Core");
+  }
   const proposal = nativeProposal ?? JSON.stringify(velocity.changes);
   const changes = parseDraftVelocityChanges(Buffer.from(proposal));
   const edit = writeDraftCoreNoteVelocities(originalScore.copyBytes(), limits.maxExpandedBytes,

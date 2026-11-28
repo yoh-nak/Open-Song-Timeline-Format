@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Scale Editor用VST3提案IIDの草案と実バイナリ試験
+
+共通発見のedit-scaleに、試作IScaleProposalとC++のreadScaleProposalを追加した。ホストのPPQ・半開区間・Chord・Scaleを渡す二段階のバッファ契約と、追加提案の扱いを草案に定義した。既存のVelocity ABIとCoreスキーマに変更はない。SDK APIリファレンスと実装手順を更新した。
+
+Windows試験バイナリを再構築した。ホストが配置したGコードを含む要求をVST3へ渡し、取得した提案を配布版TypeScript SDKでステージ・保存し、Core 5.4.0からコードと新規Scaleを読み戻した。tools/check_sdk_distribution.mjs のオフライン構築と両配布CLI検査が成功した。次工程はStudio Scale Editorのアダプターと、ネイティブScale提案のOSTFP保存・Undoの検証。
+
+
 ## 2026-11-28 — Studio製Velocity Shaperの非ゼロ編集をOSTFPで検証
 
 前回と同じStudio製Windows VST3（SHA-256 28098708a8c9a3a3cf45a6579e6b5de5f30c7128f177bbb3bb1dc69cced7ab73）を使用した。テスト用にSelection offset +10を指定した製品固有のJUCE状態を、OSTFP 1.4の明示束縛から取得して独立ホストで適用した。公開IIDが返した60→70の提案を配布版TypeScript SDKで保存し、対象外ノートと元値未指定ノート、状態素材を維持して再読込した。

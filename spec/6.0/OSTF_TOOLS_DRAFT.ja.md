@@ -53,6 +53,10 @@ OSTFP 1.4の初期保存は、Companion文書なし、またはルーティン�
 
 ### Scale Editorの和声範囲（試作）
 
+VST3の音声コンポーネントは、発見記述子でリビジョン1の `edit-scale`、対象 `harmony-range`、必須ホスト機能 `edit-transaction` を宣言できる。合意後、ホストは試作IID `B0C2B047-5898-4963-B3F8-4338BD236222` の `IScaleProposal` を照会する。C++宣言と呼出ヘルパーは [VST3 SDKヘッダー](../../sdk/cpp/include/ostf/tools_vst3_draft.hpp) にある。
+
+要求は `ppq`、`startTick`、`endTick`、`chords`、`scales` を持つUTF-8 JSONオブジェクトとする。和声項目は元のCore宣言と順序を維持する。制御スレッド上で、上限65,536バイトの同一要求をサイズ照会とコピーに用いる。成功時は下記の追加配列を返す。提案がなければ `kResultFalse` を返す。ホストが区間と改訂を管理し、提案の受信だけで曲を変更しない。CoreやProductionのスキーマ変更は不要である。
+
 和声文脈の読取結果は原本、PPQ、要求区間と、半開区間に交差するChord・Scaleを含む。元の順序と各項目の全フィールドを保つ。区間外を含め同種のID重複と不正な時刻を拒否する。確定時のID検査はScore全体を対象とする。
 
 ホストはScoreのPPQ、書き込みを許可する半開区間 `[startTick,endTick)`、その区間と重なる `harmony.chords` と `harmony.scales` の文脈を渡す。区間より前から続く和音も含め、元の開始Tickと長さを維持する。対象はScoreのTickで表し、演奏Visitでの時刻への変換はホスト側に残す。
