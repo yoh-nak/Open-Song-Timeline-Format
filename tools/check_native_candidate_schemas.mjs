@@ -444,6 +444,19 @@ const foreignEntry = { id: "source", path: "history/foreign.ostfp", kind: "proje
 const foreignDeclaration = { ...manifest, history: [foreignEntry], migration: { sourceHistoryId: foreignEntry.id } };
 const foreignArchive = writeStoredOstfp(manifest.score.path, mime, encode(foreignDeclaration), encode(score),
   [[foreignEntry.path, capture(foreignHistory)]], limits).copyBytes();
+for (const [label, declaration] of [
+  ["Incorrect history digest", { ...foreignDeclaration, history: [{ ...foreignEntry, sha256: "0".repeat(64) }] }],
+  ["Incorrect history length", { ...foreignDeclaration, history: [{ ...foreignEntry, byteLength: foreignHistory.length + 1 }] }],
+  ["Missing migration source ID", { ...foreignDeclaration, migration: { sourceHistoryId: "absent" } }],
+]) {
+  check("ostfp-manifest", declaration, true, label);
+  const malformed = writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(score),
+    [[foreignEntry.path, capture(foreignHistory)]], limits).copyBytes();
+  await assert.rejects(inspectNativeOstfpCandidate(malformed, limits),
+    error => error.diagnostic?.code === "SDK.INVALID_MANIFEST", label);
+  checkPythonCandidate(malformed, "rejected", label);
+}
+console.log("Rejected three inconsistent history descriptors before opening any nested ZIP.");
 const preservedHistory = await inspectNativeOstfpCandidate(foreignArchive, limits);
 assert.deepEqual(preservedHistory.readMember(foreignEntry.path).copyBytes(), foreignHistory);
 await assert.rejects(restoreCandidateMigrationSource(foreignArchive, limits, limits),
