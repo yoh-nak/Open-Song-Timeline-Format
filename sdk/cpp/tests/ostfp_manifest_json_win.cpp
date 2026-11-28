@@ -1,5 +1,6 @@
 #include "ostf/ostfp_manifest_json.hpp"
 #include "ostf/ostfp_deflate_zlib.hpp"
+#include "ostf/ostfp_unicode15.hpp"
 
 #include <cassert>
 #include <fstream>
@@ -11,19 +12,8 @@ void checkUnicodeFixture(const std::string& directory, const std::string& name, 
     std::ifstream file(directory + "/ostfp-unicode-" + name + ".ostfp", std::ios::binary);
     assert(file);
     const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
-    // Policy limited to the exact Unicode paths used by these fixtures.
-    const auto key = [](std::string_view path) {
-        if (path == u8"assets/\u97f3\u58f0.txt") return std::string(path);
-        if (path == u8"assets/Stra\u00dfe.txt") return std::string("assets/strasse.txt");
-        std::string result(path);
-        for (auto& byte : result) {
-            if (static_cast<unsigned char>(byte) >= 0x80) throw ostf::ByteError("SDK.UNSUPPORTED_FORMAT");
-            if (byte >= 'A' && byte <= 'Z') byte += 'a' - 'A';
-        }
-        return result;
-    };
     try {
-        const auto archive = ostf::inspectOstfpZip(bytes, 65536, 16, 65536, {}, key);
+        const auto archive = ostf::inspectOstfpZip(bytes, 65536, 16, 65536, {}, ostf::ostfpUnicode15PathKey);
         const auto asset = ostf::readOstfpEmbeddedAsset(archive, "asset-0", 65536, 65536);
         assert(valid && archive.members.back().path == u8"assets/\u97f3\u58f0.txt");
         assert(asset.copyBytes() == archive.readMember(u8"assets/\u97f3\u58f0.txt", 65536).copyBytes());
@@ -106,6 +96,14 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 
 int main(int argc, char** argv) {
     if (argc != 4) return 2;
+    assert(ostf::ostfpUnicode15PathKey(u8"\uac01") == u8"\uac01");
+    assert(ostf::ostfpUnicode15PathKey(u8"\u00c5") == u8"\u00e5");
+    try {
+        ostf::ostfpUnicode15PathKey(u8"a\u0300\U00011f41");
+        assert(false && "Expected a Unicode 15 canonical order diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_PACKAGE_HEADER");
+    }
     checkUnicodeFixture(argv[2], "japanese", true);
     checkUnicodeFixture(argv[2], "fold-collision", false);
     const std::uint8_t emptyDeflate[] = {0x03, 0x00, 0x00};
