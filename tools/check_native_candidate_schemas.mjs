@@ -203,6 +203,45 @@ function packageBytes(declaration, productionPayload, expressionPayload, materia
   ], limits);
 }
 
+async function checkCompanionVersionRejection(view, packageLimits, role, schemaName, wrongVersion) {
+  const declaration = JSON.parse(Buffer.from(view.readMember("manifest.json").copyBytes()));
+  const descriptor = declaration.documents.find(row => row.role === role);
+  assert.ok(descriptor, `Candidate descriptor: ${role}`);
+  const payload = JSON.parse(Buffer.from(view.readMember(descriptor.path).copyBytes()));
+  const changed = { ...payload, profileVersion: wrongVersion };
+  check(schemaName, changed, false, `Reject mismatched payload version: ${role}`);
+  const data = encode(changed);
+  const reserved = new Set(["mimetype", "manifest.json", view.scorePath]);
+  const trailing = view.memberPaths.filter(path => !reserved.has(path))
+    .map(path => [path, path === descriptor.path ? data : view.readMember(path)]);
+  const updated = { ...declaration, documents: declaration.documents.map(row =>
+    row.path === descriptor.path ? { ...row, sha256: hash(data.copyBytes()) } : row) };
+  for (const [document, digestChanged] of [[declaration, false], [updated, true]]) {
+    const archive = writeStoredOstfp(view.scorePath, mime, encode(document), view.score.original, trailing, packageLimits);
+    let diagnostic;
+    await assert.rejects(inspectNativeOstfpCandidate(archive.copyBytes(), packageLimits), error => {
+      diagnostic = error.diagnostic;
+      return Boolean(diagnostic);
+    });
+    if (!digestChanged) assert.match(diagnostic.message, /SHA-256/u);
+    else assert.doesNotMatch(diagnostic.message, /Member SHA-256 mismatch/u);
+    if (python) {
+      const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+try:
+    inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
+except SdkError as error:
+    print(error.diagnostic.code)
+`, pythonSource], { input: Buffer.from(archive.copyBytes()), encoding: "utf8" });
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+      assert.equal(result.stdout.trim(), diagnostic.code, `Reader rejection parity: ${role}`);
+    }
+  }
+}
+
 async function checkPackage(archive) {
   const members = await readZip(archive, limits);
   const json = path => JSON.parse(Buffer.from(members.get(path).copyBytes()));
@@ -242,6 +281,9 @@ await checkPackage(validPackage);
 const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
 assert.equal(inspection.score.version, wire.score.version);
 assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));
+for (const [role, schemaName] of [["productionSession", "production"], ["expression", "expression"], ["dsp", "portable-dsp"]]) {
+  await checkCompanionVersionRejection(inspection, limits, role, schemaName, target[role].version);
+}
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
@@ -335,6 +377,10 @@ await assert.rejects(replaceCandidateScoreTitle(migratedEvidence.output.copyByte
 await assert.rejects(projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits),
   error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /generation-subject-reissue-required/u.test(error.message));
 const evidenceView = migratedEvidence.inspection;
+for (const role of ["generation", "reproducibility"]) {
+  await checkCompanionVersionRejection(evidenceView, migrationLimits, role, "package-evidence", target.authorableActiveCompanions
+    .find(row => row.role === role).version);
+}
 const evidencePaths = ["generation.json", "claim.json"];
 const evidenceLimit = evidencePaths.reduce((total, path) => total + evidenceView.readMember(path).byteLength, 0);
 const evidenceProjection = await projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits,
@@ -429,6 +475,7 @@ const prepared = await migrateDraftOstfpToCandidate(withSnapshot.copyBytes(), li
 const preparedSnapshot = JSON.parse(Buffer.from(prepared.inspection.readMember("session.json").copyBytes()));
 check("session-snapshot", preparedSnapshot, true, "Candidate prepared session snapshot");
 check("session-snapshot", snapshot, false, "Reject draft session snapshot");
+await checkCompanionVersionRejection(prepared.inspection, limits, "distributedSession", "session-snapshot", snapshot.profileVersion);
 assert.deepEqual(preparedSnapshot.score, await prepared.inspection.score.original.identify());
 assert.deepEqual(prepared.original.copyBytes(), withSnapshot.copyBytes());
 const sessionProjection = await projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
