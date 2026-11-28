@@ -528,7 +528,9 @@ class ToolNegotiationTest(unittest.TestCase):
                 if output_gain == 10:
                     owner = next(track for track in planned["tracks"] if track["id"] == args["track_id"])
                     owner["directions"] = [{"id": "role-direction", "type": "playingRole", "start": 800, "duration": 240,
-                                             "parameters": {"role": "backing"}}]
+                                             "parameters": {"role": "backing"}},
+                        {"id": "register", "type": "pitchRange", "start": 800, "duration": 240,
+                         "parameters": {"lowPitch": 61, "highPitch": 70, "constraint": "preferred"}}]
                 if output_gain >= 15:
                     planned["timeline"]["sections"] = [{"id": "section", "name": "Verse", "start": 800, "duration": 240}]
                 planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
@@ -608,6 +610,21 @@ class ToolNegotiationTest(unittest.TestCase):
                             with self.assertRaisesRegex(SdkError, "Invalid playingRole Direction or Visit replacement"):
                                 write_draft_core_note_splits(invalid.copy_bytes(), invalid.identify(), 100000, *split_args)
                         part["replacesDirectionIds"] = ["role-direction"]
+                        owner = next(track for track in before_score["tracks"] if track["id"] == args["track_id"])
+                        after_score = json.loads(reopened.score.original.copy_bytes())
+                        edited_owner = next(track for track in after_score["tracks"] if track["id"] == args["track_id"])
+
+                        def read_pitch(track):
+                            clip = next(clip for clip in track["clips"] if clip["id"] == args["clip_id"])
+                            return next(note["pitch"] for note in clip["notes"] if note["id"] == "n2")
+
+                        self.assertEqual(read_pitch(edited_owner), read_pitch(owner))
+                        params = owner["directions"][1]["parameters"]
+                        params["highPitch"] = 59
+                        invalid_pitch = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "Invalid Note split pitch range bounds"):
+                            write_draft_core_note_splits(invalid_pitch.copy_bytes(), invalid_pitch.identify(), 100000, *split_args)
+                        params["highPitch"] = 70
                         before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
                         invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
                         with self.assertRaisesRegex(SdkError, "Visit ordinals"):

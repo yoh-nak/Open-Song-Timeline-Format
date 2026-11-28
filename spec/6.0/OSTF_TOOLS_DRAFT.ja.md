@@ -43,7 +43,7 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 
 単体Core 5.4.0の初期保存経路は、和声・歌詞・Take Group・拡張などの依存を持たない単一Clipの直接Noteに限定する。対象NoteのMIDIピッチと有効状態を引き継ぎ、発音時刻をScore TickからClip相対Tickへ変換する。ベロシティ偏差など追加属性を持つ対象Noteは、継承規則を確認するまで拒否する。元Scoreのバイト識別子を確認し、選択Noteの置換箇所以外の既存バイトを維持する。
 
-単一Clipの直接Noteを分割する際、Core 5.4.0の有限Performance Planを保持できる。PlanとVisitのID、Visitの連続する序数、ソース範囲またはSection参照、PartのTrack参照と演奏方式を検査する。Visit Partの役割指定が同じTrackの時間付き `playingRole` と競合する場合は、Visitのソース区間と交差する当該DirectionのIDを `replacesDirectionIds` に明示する。重複・未解決・別Track・区間外の参照を拒否し、元のDirectionとVisit Partは保存時に書き換えない。編集対象Trackの他種のDirectionは別工程とする。分割後の発音は元のScore Tick座標で再評価される。VisitやPartの宣言は保持される。
+単一Clipの直接Noteを分割する際、Core 5.4.0の有限Performance Planを保持できる。PlanとVisitのID、Visitの連続する序数、ソース範囲またはSection参照、PartのTrack参照と演奏方式を検査する。Visit Partの役割指定が同じTrackの時間付き `playingRole` と競合する場合は、Visitのソース区間と交差する当該DirectionのIDを `replacesDirectionIds` に明示する。重複・未解決・別Track・区間外の参照を拒否し、元のDirectionとVisit Partは保存時に書き換えない。編集対象Trackの `pitchRange` は、半開Tick区間、同種の区間の非重複、0〜127の上下限順序、指定された楽器の演奏可能音域に収まることを検査して保持する。これは演奏・生成の指示なので、既存の具体的なNoteを分割する際は元ピッチを維持する。 `improvisation` と拡張Directionは別工程とする。分割後の発音は元のScore Tick座標で再評価される。VisitやPartの宣言は保持される。
 
 分割で新たに作る各発音には、元Noteの明示的な `releaseVelocity`（0〜127の整数）を引き継ぐ。未指定の場合は省略を維持する。Core 5.4.0の `probability` はNoteごとの発音確率で、複数Noteを一度に発音させる抽選は定義していない。保存経路は省略、明示値0、明示値1を各発音に引き継ぐ。0より大きく1未満の値を持つ選択Noteは対応外とする。
 

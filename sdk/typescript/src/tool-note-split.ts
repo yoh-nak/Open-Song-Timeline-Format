@@ -26,7 +26,7 @@ export async function writeDraftCoreNoteSplits(
     throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Note split selection.");
   }
   const bytes = original.copyBytes();
-  const root = parseJson(bytes) as { tracks: { id: string; directions?: unknown; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
+  const root = parseJson(bytes) as { tracks: { id: string; directions?: unknown; instrument?: { playablePitchRange?: unknown }; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
     lyrics: Record<string, unknown>; harmony: Record<string, unknown>; performancePlans?: unknown };
   inspectCoreVersion(original, root, "5.4.0");
   const fields = (value: unknown, allowed: string): value is Record<string, unknown> =>
@@ -134,9 +134,42 @@ export async function writeDraftCoreNoteSplits(
       clip.duration < 1 || clip.duration > Number.MAX_SAFE_INTEGER - clip.start) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.");
   }
-  const roles = roleDirections(track);
-  if (Array.isArray(track.directions) && roles.size !== track.directions.length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only playingRole Directions are supported on the edited Track.");
+  roleDirections(track);
+  const pitchIntervals: (readonly [number, number])[] = [];
+  const pitchBounds = (range: Record<string, unknown>) => {
+    const { lowPitch, highPitch } = range;
+    if (typeof lowPitch !== "number" || typeof highPitch !== "number" || !Number.isInteger(lowPitch) ||
+        !Number.isInteger(highPitch) || lowPitch < 0 || highPitch > 127 || lowPitch > highPitch) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Note split pitch range bounds.");
+    }
+    return { lowPitch, highPitch };
+  };
+  for (const direction of Array.isArray(track.directions) ? track.directions : []) {
+    if (direction.type === "playingRole") continue;
+    if (direction.type !== "pitchRange") {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported Direction type on the edited Track.");
+    }
+    if (!fields(direction, "id start duration label instruction type parameters") ||
+        (direction.label !== undefined && typeof direction.label !== "string") ||
+        (direction.instruction !== undefined && typeof direction.instruction !== "string") ||
+        !fields(direction.parameters, "lowPitch highPitch constraint") ||
+        (direction.parameters.constraint !== "strict" && direction.parameters.constraint !== "preferred")) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid pitchRange Direction for Note split.");
+    }
+    const pitch = pitchBounds(direction.parameters);
+    const capability = track.instrument?.playablePitchRange;
+    if (capability !== undefined) {
+      if (!fields(capability, "lowPitch highPitch")) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid instrument playable pitch range.");
+      const playable = pitchBounds(capability);
+      if (pitch.lowPitch < playable.lowPitch || pitch.highPitch > playable.highPitch) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Direction exceeds the instrument playable pitch range.");
+      }
+    }
+    pitchIntervals.push(visitTickRange(direction.start, direction.duration));
+  }
+  pitchIntervals.sort((a, b) => a[0] - b[0]);
+  if (pitchIntervals.some(([start], i) => i > 0 && start < pitchIntervals[i - 1]![1])) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Overlapping pitchRange Directions on the edited Track.");
   }
   const selected = selectedIds.map(noteId => {
     const matches = clip.notes.filter(note => note?.id === noteId);

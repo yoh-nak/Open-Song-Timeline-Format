@@ -525,6 +525,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       const planned = JSON.parse(source);
       if (outputGain === 10) planned.tracks.find(track => track.id === target.trackId).directions = [
         { id: "role-direction", type: "playingRole", start: 800, duration: 240, parameters: { role: "backing" } },
+        { id: "register", type: "pitchRange", start: 800, duration: 240,
+          parameters: { lowPitch: 61, highPitch: 70, constraint: "preferred" } },
       ];
       if (outputGain >= 15) planned.timeline.sections = [{ id: "section", name: "Verse", start: 800, duration: 240 }];
       savedScore = wrap(JSON.stringify({ ...planned, performancePlans: [{
@@ -604,6 +606,16 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
               target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Invalid playingRole Direction or Visit replacement/u);
           }
           part.replacesDirectionIds = ["role-direction"];
+          const owner = beforeScore.tracks.find(track => track.id === target.trackId);
+          const editedOwner = JSON.parse(Buffer.from(reopened.score.original.copyBytes())).tracks.find(track => track.id === target.trackId);
+          const readPitch = track => track.clips.find(clip => clip.id === target.clipId).notes.find(note => note.id === "n2").pitch;
+          assert.equal(readPitch(editedOwner), readPitch(owner));
+          const params = owner.directions[1].parameters;
+          params.highPitch = 59;
+          const invalidPitch = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(invalidPitch.copyBytes(), await invalidPitch.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Invalid Note split pitch range bounds/u);
+          params.highPitch = 70;
           beforeScore.performancePlans[0].visits[1].ordinal = 0;
           const invalid = wrap(JSON.stringify(beforeScore));
           await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,

@@ -153,8 +153,40 @@ def write_draft_core_note_splits(
             or not isinstance(clip.get("notes"), list) or not _integer(start, 0, MAX_SAFE_INTEGER)
             or not _integer(duration, 1, MAX_SAFE_INTEGER - start)):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.")
-    if len(role_directions(track)) != len(track.get("directions", [])):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only playingRole Directions are supported on the edited Track.")
+    role_directions(track)
+    pitch_intervals = []
+
+    def pitch_bounds(value):
+        low, high = value.get("lowPitch"), value.get("highPitch")
+        if not _integer(low, 0, 127) or not _integer(high, low, 127):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Note split pitch range bounds.")
+        return low, high
+
+    for direction in track.get("directions", []):
+        kind = direction.get("type")
+        if kind == "playingRole":
+            continue
+        if kind != "pitchRange":
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported Direction type on the edited Track.")
+        parameters = direction.get("parameters")
+        if (not fields(direction, "id start duration label instruction type parameters")
+                or any(key in direction and not isinstance(direction[key], str) for key in ("label", "instruction"))
+                or not fields(parameters, "lowPitch highPitch constraint")
+                or parameters.get("constraint") not in ("strict", "preferred")):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid pitchRange Direction for Note split.")
+        low, high = pitch_bounds(parameters)
+        instrument = track.get("instrument")
+        if isinstance(instrument, dict) and "playablePitchRange" in instrument:
+            capability = instrument["playablePitchRange"]
+            if not fields(capability, "lowPitch highPitch"):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid instrument playable pitch range.")
+            playable_low, playable_high = pitch_bounds(capability)
+            if low < playable_low or high > playable_high:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Direction exceeds the instrument playable pitch range.")
+        pitch_intervals.append(_visit_tick_range(direction.get("start"), direction.get("duration")))
+    pitch_intervals.sort()
+    if any(current[0] < previous[1] for previous, current in zip(pitch_intervals, pitch_intervals[1:])):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Overlapping pitchRange Directions on the edited Track.")
     selected, positions = [], {}
     for identifier in selected_ids:
         matches = [(i, note) for i, note in enumerate(clip["notes"]) if isinstance(note, dict) and note.get("id") == identifier]
