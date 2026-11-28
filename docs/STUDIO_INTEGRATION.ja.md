@@ -100,3 +100,23 @@ const binding = report.bindings.find(row =>
 );
 const asset = binding && project.readMember(binding.memberPath);
 ```
+
+## OSTFP製品受入試験
+
+Studioの `7e1dbd8f933f86371fea7717df0cacfdaf704675` の `src/ui/OstfpPreview.cpp` にある `readOstfpPreview` をソース上で確認した。
+
+| 読込経路 | ManifestとCoreの組み合わせ |
+| --- | --- |
+| Studio Preview | 1.0.0は4.3.0・5.0.0。1.1.0は5.1.0も受理候補。1.2.0は5.2.0も受理候補。 |
+| SDKの基準読込 | 1.4.0と5.4.0。 |
+| SDKの6.0草案読込 | 2.0.0-draft.1と6.0.0-draft.1。 |
+
+Previewでは上記の版に加え、ZIP全体80 MiB、通常読込メンバー4 MiB、音声16 MiBなどの実装上限が適用される。外部素材宣言を含むパッケージも拒否する。これは当該実装の受理条件であり、ファイル形式自体の上限ではない。
+
+基準資料を展開しTypeScript SDKをビルドした後、新規ディレクトリを指定して以下を実行する。
+
+```powershell
+node examples/sdk/studio_ostfp_acceptance.mjs artifacts/studio-acceptance-run
+```
+
+固定例05の原本、6.0草案に移行したZIP、5.4へ投影したZIP、およびSDKによる期待値JSONを出力する。上記のPreview実装では3件ともManifestの版で拒否される見込み。対応したStudioのビルドでは、対応表に該当するファイルを実際に開き、ファイル名ごとに受理結果、保存済み代替音声のRegion ID、再生に使われた素材の識別子を期待値と照合する。製品試験結果にはStudioのビルド識別子を記録する。SDKの検査合格と製品での再生確認はそれぞれ記録する。
