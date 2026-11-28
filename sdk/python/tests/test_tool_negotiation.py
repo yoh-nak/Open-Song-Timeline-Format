@@ -310,6 +310,31 @@ class ToolNegotiationTest(unittest.TestCase):
                 write_ostfp_velocity_batch(data, archive_identity, limits, edits)
             self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
 
+        extension = {"version": "1", "status": "current", "data": {}, "dependencies": {
+            "scope": "objects", "refs": [{"type": "note", "id": second.changes[0].note_id}],
+        }}
+        extended = ByteSequence.capture(
+            json.dumps({**score, "extensions": {"org.example.annotation": extension}}).encode(), 100000)
+        allowed = write_draft_core_velocity_batch(extended.copy_bytes(), extended.identify(), 100000, [first])
+        self.assertEqual([entry["notes"][0]["velocity"] for entry in json.loads(allowed.output.copy_bytes())["tracks"][0]["clips"]],
+                         [comp["after"][0], track["clips"][1]["notes"][0]["velocity"]])
+        with self.assertRaises(SdkError) as error:
+            write_draft_core_velocity_batch(extended.copy_bytes(), extended.identify(), 100000, [first, second])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+        extended_manifest = {**manifest, "score": {**manifest["score"], "sha256": extended.identify().sha256}}
+        extended_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(extended_manifest).encode(), 100000), extended, [("local.bin", asset)], limits)
+        package_bytes = bytearray(extended_archive.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_velocity_batch(package_bytes, extended_archive.identify(), limits, [first, second])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+        self.assertEqual(package_bytes, extended_archive.copy_bytes())
+        rejected_source = inspect_ostfp(package_bytes, limits)
+        self.assertEqual(rejected_source.score.original.copy_bytes(), extended.copy_bytes())
+        self.assertEqual(rejected_source.read_member("local.bin").copy_bytes(), asset.copy_bytes())
+
     def test_velocity_scope_retains_missing_authored_values(self):
         notes = [{"id": "earlier", "startTick": 479}, {"id": "at-start", "startTick": 480},
                  {"id": "inside", "startTick": 750, "velocity": 60}, {"id": "at-end", "startTick": 960, "velocity": 70}]

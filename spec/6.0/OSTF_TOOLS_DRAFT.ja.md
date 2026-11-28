@@ -167,3 +167,7 @@ Windowsの試験ホストでは、VST3ファクトリーから取得したクラ
 
 
 再オープン時の保存済みデバイス列は channel.deviceIds の順序で取得する。enabled、bypass、プラグイン記述子、onUnavailable、状態素材の解決状況を返し、解決済みのローカル素材だけを元のバイトで取得できる。これは保存時点の値であり、オートメーション適用後の状態は別途評価する。 TypeScriptでは project.inspectProductionDeviceChain(channelId)、Pythonでは project.inspect_production_device_chain(channel_id) を使う。
+
+## 複数Clipのベロシティ編集と拡張依存
+
+明示選択された複数Clipを1件の候補として準備する場合は、全Clipで同じ鮮度・拡張依存の条件を満たす必要がある。後続Clipで確認が必要な拡張が見つかった場合にも、先行Clipだけを適用した候補は返さない。固定Core 5.4とManifest 1.4の試験では、後続ClipのNoteへの依存で `SDK.UNSUPPORTED_FORMAT` と拡張のJSON Pointerを返し、入力ZIPをそのまま再読込できた。

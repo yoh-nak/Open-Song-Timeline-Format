@@ -449,6 +449,28 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   await assert.rejects(writeOstfpVelocityBatch(archive.copyBytes(), archiveIdentity, limits, [edits[0], stale]),
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+
+  const extended = wrap(JSON.stringify({ ...score, extensions: {
+    "org.example.annotation": { version: "1", status: "current", data: {}, dependencies: {
+      scope: "objects", refs: [{ type: "note", id: edits[1].changes[0].noteId }],
+    } },
+  } }));
+  const extendedIdentity = await extended.identify();
+  const allowed = await writeDraftCoreVelocityBatch(extended.copyBytes(), extendedIdentity, 100000, [edits[0]]);
+  assert.deepEqual(JSON.parse(Buffer.from(allowed.output.copyBytes())).tracks[0].clips.map(clip => clip.notes[0].velocity),
+    [comp.after[0], track.clips[1].notes[0].velocity]);
+  const requiresReview = error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation";
+  await assert.rejects(writeDraftCoreVelocityBatch(extended.copyBytes(), extendedIdentity, 100000, edits), requiresReview);
+  const extendedManifest = { ...manifest, score: { ...manifest.score, sha256: extendedIdentity.sha256 } };
+  const extendedArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"),
+    wrap(JSON.stringify(extendedManifest)), extended, [["local.bin", asset]], limits);
+  const packageBytes = extendedArchive.copyBytes();
+  await assert.rejects(writeOstfpVelocityBatch(packageBytes, await extendedArchive.identify(), limits, edits), requiresReview);
+  assert.deepEqual(packageBytes, extendedArchive.copyBytes());
+  const rejectedSource = await inspectOstfp(packageBytes, limits);
+  assert.deepEqual(rejectedSource.score.original.copyBytes(), extended.copyBytes());
+  assert.deepEqual(rejectedSource.readMember("local.bin").copyBytes(), asset.copyBytes());
+
 });
 
 test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset bytes", async () => {
