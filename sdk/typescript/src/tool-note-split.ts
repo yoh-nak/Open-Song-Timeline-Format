@@ -33,7 +33,8 @@ export async function writeDraftCoreNoteSplits(
     value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every(key => allowed.split(" ").includes(key));
   if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans") ||
       !Object.values(root.lyrics).every(value => Array.isArray(value) && !value.length) ||
-      !Object.values(root.harmony).every(value => Array.isArray(value) && !value.length)) {
+      !fields(root.harmony, "chords scales") || !Array.isArray(root.harmony.chords) || root.harmony.chords.length ||
+      (root.harmony.scales !== undefined && !Array.isArray(root.harmony.scales))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Core references require separate Note split review.");
   }
   if (root.tracks.some(track => !track || (track.clips !== undefined && !Array.isArray(track.clips)) ||
@@ -144,6 +145,55 @@ export async function writeDraftCoreNoteSplits(
     (scale.label === undefined || typeof scale.label === "string") &&
     Array.isArray(scale.intervals) && scale.intervals.includes(0) && new Set(scale.intervals).size === scale.intervals.length &&
     scale.intervals.every(value => Number.isInteger(value) && value >= 0 && value <= 11);
+  const harmonyRanges = new Map<string, readonly [number, number]>();
+  const scales = root.harmony.scales as unknown[] | undefined;
+  if (scales?.length) {
+    const counts = new Map<string, number>();
+    const index = (type: string, owner: { id?: unknown } | null) => {
+      spend();
+      if (id(owner?.id)) {
+        const key = JSON.stringify([type, owner.id]);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    };
+    for (const owner of root.tracks) {
+      index("track", owner);
+      for (const item of owner.clips ?? []) {
+        index("clip", item);
+        for (const note of item.notes ?? []) index("note", note);
+      }
+    }
+    for (const section of root.timeline.sections as ({ id?: unknown } | null)[]) index("section", section);
+    const selectedIdsSet = new Set(selectedIds);
+    for (const scale of scales) {
+      spend();
+      if (!fields(scale, "id start duration tonic intervals label targets") ||
+          !id(scale.id) || harmonyRanges.has(scale.id) || !scaleFields(scale)) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale for Note split.");
+      }
+      harmonyRanges.set(scale.id, visitTickRange(scale.start, scale.duration));
+      if (scale.targets === undefined) continue;
+      if (!Array.isArray(scale.targets) || scale.targets.length === 0) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale targets for Note split.");
+      }
+      const seen = new Set<string>();
+      for (const target of scale.targets) {
+        spend();
+        if (!fields(target, "type id") || !id(target.id) ||
+            !["section", "track", "clip", "note"].includes(target.type as string)) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale target for Note split.");
+        }
+        const key = JSON.stringify([target.type, target.id]);
+        if (seen.has(key) || counts.get(key) !== 1) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Duplicate or unresolved Harmony Scale target for Note split.");
+        }
+        seen.add(key);
+        if (target.type === "note" && selectedIdsSet.has(target.id)) {
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony Scale targets a Note selected for splitting.");
+        }
+      }
+    }
+  }
   const supportedKey = (key: unknown) => fields(key, "state tonic mode label") && key.state === "tonal" &&
     tonic(key.tonic) && (key.label === undefined || typeof key.label === "string") &&
     ["major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "locrian"].includes(key.mode as string);
@@ -179,6 +229,23 @@ export async function writeDraftCoreNoteSplits(
         const scale = root.song.scale;
         if (!fields(source, "type") || !fields(scale, "id tonic intervals label") || !id(scale.id) || !scaleFields(scale)) {
           throw new SdkError("SDK.INVALID_STRUCTURE", "Unresolved songScale for Note split.");
+        }
+      } else if (source.type === "harmonyScales") {
+        if (!fields(source, "type scaleIds") || !Array.isArray(source.scaleIds) || !source.scaleIds.length ||
+            new Set(source.scaleIds).size !== source.scaleIds.length) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid harmonyScales reference for Note split.");
+        }
+        const ranges: [number, number][] = [];
+        for (const scaleId of source.scaleIds) {
+          spend();
+          const range = id(scaleId) ? harmonyRanges.get(scaleId) : undefined;
+          if (range === undefined) throw new SdkError("SDK.INVALID_STRUCTURE", "Unresolved harmonyScales reference for Note split.");
+          const start = Math.max(range[0], interval[0]), end = Math.min(range[1], interval[1]);
+          if (start < end) ranges.push([start, end]);
+        }
+        ranges.sort((a, b) => a[0] - b[0]);
+        if (ranges.some(([start], i) => i > 0 && start < ranges[i - 1]![1])) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Overlapping harmonyScales inside improvisation Direction.");
         }
       } else if (source.type === "effectiveKeyScale") {
         if (!fields(source, "type")) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid effectiveKeyScale reference.");

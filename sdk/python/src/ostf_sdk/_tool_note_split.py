@@ -29,8 +29,9 @@ def write_draft_core_note_splits(
     root = parse_json(data)
     _inspect_core_value(original, root)
     if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans".split())
-            or not all(isinstance(value, list) and not value for container in (root["lyrics"], root["harmony"])
-                       for value in container.values())):
+            or not all(isinstance(value, list) and not value for value in root["lyrics"].values())
+            or root["harmony"].keys() - {"chords", "scales"}
+            or root["harmony"].get("chords") != [] or not isinstance(root["harmony"].get("scales", []), list)):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Core references require separate Note split review.")
     if any(not isinstance(track, dict) or not isinstance(track.get("clips", []), list)
            or any(not isinstance(clip, dict) or not isinstance(clip.get("notes", []), list)
@@ -168,6 +169,52 @@ def write_draft_core_note_splits(
                 and isinstance(intervals, list) and all(_integer(value, 0, 11) for value in intervals)
                 and 0 in intervals and len(set(intervals)) == len(intervals))
 
+    harmony_ranges = {}
+    scales = root["harmony"].get("scales", [])
+    if scales:
+        counts = {}
+
+        def index(kind, owner):
+            spend()
+            identifier = owner.get("id") if isinstance(owner, dict) else None
+            if valid_id(identifier):
+                key = (kind, identifier)
+                counts[key] = counts.get(key, 0) + 1
+
+        for owner in root["tracks"]:
+            index("track", owner)
+            for item in owner.get("clips", []):
+                index("clip", item)
+                for note in item.get("notes", []):
+                    index("note", note)
+        for section in root["timeline"]["sections"]:
+            index("section", section)
+
+        selected_id_set = set(selected_ids)
+        for scale in scales:
+            spend()
+            if (not fields(scale, "id start duration tonic intervals label targets") or not valid_id(scale.get("id"))
+                    or scale["id"] in harmony_ranges or not scale_fields(scale)):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale for Note split.")
+            harmony_ranges[scale["id"]] = _visit_tick_range(scale.get("start"), scale.get("duration"))
+            if "targets" not in scale:
+                continue
+            targets = scale["targets"]
+            if not isinstance(targets, list) or not targets:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale targets for Note split.")
+            seen = set()
+            for target in targets:
+                spend()
+                if (not fields(target, "type id") or not valid_id(target.get("id"))
+                        or target.get("type") not in ("section", "track", "clip", "note")):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony Scale target for Note split.")
+                key = (target["type"], target["id"])
+                if key in seen or counts.get(key) != 1:
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate or unresolved Harmony Scale target for Note split.")
+                seen.add(key)
+                if target["type"] == "note" and target["id"] in selected_id_set:
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony Scale targets a Note selected for splitting.")
+
     def supported_key(key):
         return (fields(key, "state tonic mode label") and key.get("state") == "tonal" and valid_tonic(key.get("tonic"))
                 and ("label" not in key or isinstance(key["label"], str))
@@ -203,6 +250,23 @@ def write_draft_core_note_splits(
                 if (not fields(source, "type") or not fields(scale, "id tonic intervals label")
                         or not valid_id(scale.get("id")) or not scale_fields(scale)):
                     raise SdkError("SDK.INVALID_STRUCTURE", "Unresolved songScale for Note split.")
+            elif source_type == "harmonyScales":
+                ids = source.get("scaleIds")
+                if (not fields(source, "type scaleIds") or not isinstance(ids, list) or not ids
+                        or any(not valid_id(value) for value in ids) or len(set(ids)) != len(ids)):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid harmonyScales reference for Note split.")
+                ranges = []
+                for scale_id in ids:
+                    spend()
+                    if scale_id not in harmony_ranges:
+                        raise SdkError("SDK.INVALID_STRUCTURE", "Unresolved harmonyScales reference for Note split.")
+                    low, high = harmony_ranges[scale_id]
+                    low, high = max(low, interval[0]), min(high, interval[1])
+                    if low < high:
+                        ranges.append((low, high))
+                ranges.sort()
+                if any(current[0] < previous[1] for previous, current in zip(ranges, ranges[1:])):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Overlapping harmonyScales inside improvisation Direction.")
             elif source_type == "effectiveKeyScale":
                 if not fields(source, "type"):
                     raise SdkError("SDK.INVALID_STRUCTURE", "Invalid effectiveKeyScale reference.")

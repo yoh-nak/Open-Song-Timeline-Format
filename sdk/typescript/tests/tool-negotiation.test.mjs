@@ -525,6 +525,11 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       const planned = JSON.parse(source);
       if (outputGain === 10) {
         planned.song.scale = { id: "song-scale", tonic: { step: "C", alter: 0 }, intervals: [0, 2, 7] };
+        planned.harmony.scales = [
+          { id: "early", start: 200, duration: 100, tonic: { step: "C", alter: 0 }, intervals: [0, 5, 7],
+            targets: [{ type: "clip", id: target.clipId }] },
+          { id: "late", start: 300, duration: 100, tonic: { step: "G", alter: 0 }, intervals: [0, 2, 7] },
+        ];
         planned.song.key = { state: "tonal", tonic: { step: "C", alter: 0 }, mode: "major" };
         planned.timeline.keyChanges = [{ id: "change", at: 600, key: { state: "tonal", tonic: { step: "D", alter: 0 }, mode: "dorian" } },
           { id: "unresolved-after", at: 800, key: { state: "atonal" } }];
@@ -534,10 +539,12 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           parameters: { lowPitch: 61, highPitch: 70, constraint: "preferred" } },
         { id: "improv", type: "improvisation", start: 800, duration: 240, parameters: { adherence: "strict",
           pitchSource: { type: "explicitScale", scale: { tonic: { step: "D", alter: -1 }, intervals: [0, 2, 7] } } } },
-        { id: "song-improv", type: "improvisation", start: 0, duration: 400,
+        { id: "song-improv", type: "improvisation", start: 0, duration: 200,
           parameters: { adherence: "preferred", pitchSource: { type: "songScale" } } },
         { id: "key-improv", type: "improvisation", start: 400, duration: 400,
           parameters: { adherence: "strict", pitchSource: { type: "effectiveKeyScale" } } },
+        { id: "harmony-improv", type: "improvisation", start: 200, duration: 200,
+          parameters: { adherence: "strict", pitchSource: { type: "harmonyScales", scaleIds: ["late", "early"] } } },
         ];
       }
       if (outputGain >= 15) planned.timeline.sections = [{ id: "section", name: "Verse", start: 800, duration: 240 }];
@@ -648,6 +655,17 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           await assert.rejects(writeDraftCoreNoteSplits(missingKey.copyBytes(), await missingKey.identify(), limits.maxExpandedBytes,
             target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Unresolved effectiveKeyScale/u);
           key.mode = "dorian";
+          assert.deepEqual(JSON.parse(Buffer.from(reopened.score.original.copyBytes())).harmony, beforeScore.harmony);
+          beforeScore.harmony.scales[1].start = 299;
+          const overlap = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(overlap.copyBytes(), await overlap.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Overlapping harmonyScales/u);
+          beforeScore.harmony.scales[1].start = 300;
+          beforeScore.harmony.scales[0].targets = [{ type: "note", id: "n2" }];
+          const noteTarget = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(noteTarget.copyBytes(), await noteTarget.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Harmony Scale targets a Note/u);
+          beforeScore.harmony.scales[0].targets = [{ type: "clip", id: target.clipId }];
           beforeScore.performancePlans[0].visits[1].ordinal = 0;
           const invalid = wrap(JSON.stringify(beforeScore));
           await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,

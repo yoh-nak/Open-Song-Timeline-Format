@@ -527,6 +527,11 @@ class ToolNegotiationTest(unittest.TestCase):
                 planned = json.loads(score.copy_bytes())
                 if output_gain == 10:
                     planned["song"]["scale"] = {"id": "song-scale", "tonic": {"step": "C", "alter": 0}, "intervals": [0, 2, 7]}
+                    planned["harmony"]["scales"] = [
+                        {"id": "early", "start": 200, "duration": 100, "tonic": {"step": "C", "alter": 0}, "intervals": [0, 5, 7],
+                         "targets": [{"type": "clip", "id": args["clip_id"]}]},
+                        {"id": "late", "start": 300, "duration": 100, "tonic": {"step": "G", "alter": 0}, "intervals": [0, 2, 7]},
+                    ]
                     planned["song"]["key"] = {"state": "tonal", "tonic": {"step": "C", "alter": 0}, "mode": "major"}
                     planned["timeline"]["keyChanges"] = [
                         {"id": "change", "at": 600, "key": {"state": "tonal", "tonic": {"step": "D", "alter": 0}, "mode": "dorian"}},
@@ -540,10 +545,12 @@ class ToolNegotiationTest(unittest.TestCase):
                         {"id": "improv", "type": "improvisation", "start": 800, "duration": 240,
                          "parameters": {"adherence": "strict", "pitchSource": {"type": "explicitScale",
                              "scale": {"tonic": {"step": "D", "alter": -1}, "intervals": [0, 2, 7]}}}},
-                        {"id": "song-improv", "type": "improvisation", "start": 0, "duration": 400,
+                        {"id": "song-improv", "type": "improvisation", "start": 0, "duration": 200,
                          "parameters": {"adherence": "preferred", "pitchSource": {"type": "songScale"}}},
                         {"id": "key-improv", "type": "improvisation", "start": 400, "duration": 400,
-                         "parameters": {"adherence": "strict", "pitchSource": {"type": "effectiveKeyScale"}}}]
+                         "parameters": {"adherence": "strict", "pitchSource": {"type": "effectiveKeyScale"}}},
+                        {"id": "harmony-improv", "type": "improvisation", "start": 200, "duration": 200,
+                         "parameters": {"adherence": "strict", "pitchSource": {"type": "harmonyScales", "scaleIds": ["late", "early"]}}}]
                 if output_gain >= 15:
                     planned["timeline"]["sections"] = [{"id": "section", "name": "Verse", "start": 800, "duration": 240}]
                 planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
@@ -657,6 +664,17 @@ class ToolNegotiationTest(unittest.TestCase):
                         with self.assertRaisesRegex(SdkError, "Unresolved effectiveKeyScale"):
                             write_draft_core_note_splits(missing_key.copy_bytes(), missing_key.identify(), 100000, *split_args)
                         key["mode"] = "dorian"
+                        self.assertEqual(json.loads(reopened.score.original.copy_bytes())["harmony"], before_score["harmony"])
+                        before_score["harmony"]["scales"][1]["start"] = 299
+                        overlap = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "Overlapping harmonyScales"):
+                            write_draft_core_note_splits(overlap.copy_bytes(), overlap.identify(), 100000, *split_args)
+                        before_score["harmony"]["scales"][1]["start"] = 300
+                        before_score["harmony"]["scales"][0]["targets"] = [{"type": "note", "id": "n2"}]
+                        note_target = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "Harmony Scale targets a Note"):
+                            write_draft_core_note_splits(note_target.copy_bytes(), note_target.identify(), 100000, *split_args)
+                        before_score["harmony"]["scales"][0]["targets"] = [{"type": "clip", "id": args["clip_id"]}]
                         before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
                         invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
                         with self.assertRaisesRegex(SdkError, "Visit ordinals"):

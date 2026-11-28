@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note Splitterで時刻付きHarmony Scale参照を保持
+
+Core 5.4.0のimprovisationでharmonyScalesを扱う。両SDKはScaleの音階・区間・IDを検査し、Section・Track・Clip・Noteへの既存束縛を解決する。Directionと各Scaleの交差区間で、参照先同士が重複する場合は拒否する。分割対象Noteへの直接束縛は未解決の編集意味を保持するため拒否し、他のScale宣言と参照は変更しない。仕様、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。OSTFPのScore分割と再読込で時刻付きScaleとClipへの束縛を保持し、1 Tickの重複と分割対象Noteへの直接束縛を拒否することを確認した。配布物再構築とStudio実製品往復は未実施。
+
+次工程として、Scaleの対象にNoteも指定できることを確認した。分割後のNote IDへ対象束縛を引き継ぐ規則を、元IDと新規IDの扱いに合わせて定める。Chordを含むHarmonyおよび拡張Directionは今回未対応。
+
 ## 2026-11-28 — Note SplitterでSong音階と有効なKey参照を保持
 
 Core 5.4.0のimprovisationでsongScaleとeffectiveKeyScaleを保持する。前者は明示されたSong音階を検査し、後者は開始時に有効なKeyと半開区間内のKey変更を照合する。両SDKは既存のNote・Key・音階宣言の意味を変更せず、未知の調を推定しない。仕様、API、使用例を更新した。
