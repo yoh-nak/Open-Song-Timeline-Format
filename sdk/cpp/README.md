@@ -14,6 +14,15 @@ The host validates and negotiates the decoded JSON separately. The native fixtur
 
 For a plug-in adapter, expose `IToolDiscovery` from the audio component's `queryInterface` using `discovery_iid` and the component's reference-ownership convention. Implement `getToolDescription` by returning `writeToolDescription(stableJson, buffer, capacity, size)`. Supply stable UTF-8 JSON for the operations the plug-in actually implements. The helper serves the bytes and enforces the buffer contract. The host negotiates the declared operations separately.
 
+## Original byte storage
+
+Include `ostf/byte_sequence.hpp` for an owned input snapshot and bounded range copying. `ByteSequence::capture` makes a private copy of the input vector. `copyRange` validates counts, the result limit, then the half-open interval. Inspect `ByteError::code()` for the shared SDK diagnostic. Use these APIs on a control thread. SHA-256 identities and OSTF/OSTFP readers are outside this C++ preview.
+
+```powershell
+clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/tests/byte_sequence.cpp -o artifacts/ostf-cpp-byte-sequence.exe
+& (Resolve-Path artifacts/ostf-cpp-byte-sequence.exe)
+```
+
 ## Windows native module smoke test
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.
