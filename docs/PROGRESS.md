@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補OSTFPのタイトル編集を配布CLIで検証
+
+両Converterに `set-candidate-score-title` を追加した。隔離インストールしたnpmとwheelで同じ候補入力を編集し、報告と出力ZIPの完全一致、再読込、既存出力の拒否を確認した。npm出力をStudio受入用比較ツールにも渡し、素材2件と履歴1件が保持されたことを確認した。配布検証記録は `artifacts/sdk-distribution-riPrEf/verification.json`。製品実行は未実施。次工程は製品側の候補読込・保存経路との接続。
+
 ## 2026-11-28 — 両SDKで候補OSTFPのScoreタイトルを編集
 
 候補Readerと既存のScoreメタデータ編集・再束縛処理を接続した。固定例04から生成した候補を両SDKで編集し、出力ZIPのSHA-256一致と素材・履歴の完全バイト保持を確認した。埋込証拠を伴う編集はTypeScript試験で拒否した。次工程は候補編集を製品側で呼び出せるCLIに接続する。
