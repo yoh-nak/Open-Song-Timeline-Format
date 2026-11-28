@@ -791,3 +791,4 @@ Use `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` o
 候補変換は `migrateDraftOstfpToCandidate` / `migrate_draft_ostfp_to_candidate`。対応する草案OSTFPとZIP上限を受け取り、原本、候補出力、両方の識別子、候補Readerの検査結果を返す。対応範囲はProduction・Expression・DSPと任意補足の再束縛。保存Renderは `reissueAudioRenders: true` / `reissue_audio_renders=True` で、元ZIPを履歴に保持した上で保存出力として再発行する。
 保存Renderの再発行を検証するには `verifyCandidateAudioRenderMigration` / `verify_candidate_audio_render_migration` に候補ZIP、外側の上限、草案の履歴ID、内側の上限を渡す。選択した草案を再変換し、候補ZIP全体のSHA-256と長さを照合する。再梱包や後編集を含む出力は完全一致の対象外。
 候補OSTFPのReaderと移行APIは `OSTF-Prepared-Distributed-Session` 0.1.0 の準備済みスナップショットを扱う。移行時に計画、Visit、Scoreの文書IDと改訂IDを照合し、候補Scoreのバイト識別子に更新する。
+候補OSTFPの移行APIは、GenerationとReproducibilityの埋込証拠を `OSTF-Package-Evidence` 0.1.0として再発行する。元の草案ZIPを履歴に保持し、新しい証拠は証拠記述子を除いた候補Manifestに結び付ける。再現性の主張は `unknown` となる。

@@ -133,7 +133,8 @@ if (generatedDirectory) {
       assert.equal(version, `${candidateVersion}-draft.${draft.draftRevision}`);
       assert.equal(transitions[role].candidateFamily, "OSTF-Prepared-Distributed-Session");
     } else {
-      assert.equal(candidateVersion, undefined, `Candidate family and version remain open for ${role}`);
+      assert.equal(version, `${candidateVersion}-draft.${draft.draftRevision}`);
+      assert.equal(transitions[role].candidateFamily, "OSTF-Package-Evidence");
     }
   }
   for (const { role, family, version } of active) {

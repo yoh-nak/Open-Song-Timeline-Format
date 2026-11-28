@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Generation・Reproducibilityの埋込証拠を候補へ再発行
+
+候補系列OSTF-Package-Evidence 0.1.0を台帳、候補スキーマ、両SDKに追加した。両証拠を持つ草案で、元ZIPの完全バイト保持、両証拠が同じ候補Manifestの射影を指すこと、Reproducibilityがunknownであること、両SDKの候補ZIPのSHA-256一致を確認した。候補15スキーマを検査した。次工程は改変された候補証拠と保存Renderを併用するケースの検証。
+
 ## 2026-11-28 — 準備済みDistributed Sessionを候補OSTFPへ移行
 
 候補系列をOSTF-Prepared-Distributed-Session 0.1.0とし、両SDKで準備済みスナップショットの移行と再読込を実装した。JSONの数値トークンの再直列化で生じた言語差を、版トークンの範囲編集に変更して解消した。候補14スキーマ、候補Scoreへの参照、同じ候補ZIPのSHA-256を確認した。次工程はGenerationとReproducibilityの埋込証拠への対応。

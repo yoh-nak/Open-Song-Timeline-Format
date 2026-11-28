@@ -5,7 +5,7 @@ import { addCoreSubtitle, inspectCoreVersion, previewCoreSubtitleAddition, previ
 import type { CoreInspection, CoreReadVersion, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
 import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
-import { buildPackageEvidence, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
+import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
 import { appendValidatedRootArrayMember } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
@@ -3238,8 +3238,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     }
     documentIds.add(id);
     const { path, data, sha256 } = await addMember(descriptor);
-    if (native && !candidate && (role === "generation" || role === "reproducibility")) {
-      if (seenRoles.has(role) || family !== packageEvidenceFamily || version !== packageEvidenceVersion) invalid("Invalid draft package evidence descriptor.");
+    if (native && (role === "generation" || role === "reproducibility")) {
+      if (seenRoles.has(role) || family !== (candidate ? candidatePackageEvidenceFamily : packageEvidenceFamily) ||
+          version !== (candidate ? candidatePackageEvidenceVersion : packageEvidenceVersion)) invalid("Invalid package evidence descriptor.");
       verifyPackageEvidenceMember(record(parseJson(manifestBytes, "round-trip")), role, id, data);
       seenRoles.set(role, sha256);
       continue;

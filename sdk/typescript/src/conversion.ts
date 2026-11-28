@@ -14,6 +14,7 @@ import { authorBoundBaselinePreparedSession, migratePreparedSessionSnapshot, pre
 import { zipPathKey } from "./zip-path.js";
 import { inspectContext } from "./generation_exchange.js";
 import { authorDraftEvidence, verifyDraftEvidence } from "./native-evidence.js";
+import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, type PackageEvidenceRole } from "./package-evidence.js";
 import { authorDraftGenerationRequest, type DraftGenerationInput } from "./native-generation.js";
 
 /** Determine eligibility for the package prototype without writing or rebinding it. */
@@ -483,10 +484,7 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
   options: { readonly reissueAudioRenders?: boolean } = {}) {
   const project = await inspectNativeOstfpDraft(source, limits);
   const oldManifest = project.readMember("manifest.json").copyBytes();
-  const { documents } = parseJson(oldManifest) as { documents: { role: string; path: string }[] };
-  if (documents.some(({ role }) => role !== "supplement" && role !== "distributedSession" && !draftCompanionVersions.has(role))) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration does not support an active companion role.");
-  }
+  const { documents } = parseJson(oldManifest) as { documents: { id: string; role: string; path: string }[] };
   const limit = limits.maxExpandedBytes;
   const { output: score, outputIdentity: scoreIdentity } = await migrateDraftCoreToCandidate(project.score.original.copyBytes(), limit);
   let manifest = replaceValidatedNestedString(oldManifest, null, "packageVersion", "2.0.0", limit);
@@ -548,6 +546,36 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
     updated.set(path, document);
     manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "version", version, limit, index);
     manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", identity.sha256, limit, index);
+  }
+  const evidence = ordered.flatMap<{ role: PackageEvidenceRole; id: string; path: string; index: number }>(document => {
+    const { role } = document;
+    return role === "generation" || role === "reproducibility" ? [{ ...document, role }] : [];
+  });
+  if (evidence.length) {
+    if (!renderSourcePath) {
+      const paths = new Set(project.memberPaths.map(zipPathKey));
+      const ids = new Set(project.history?.entries.map(row => row.id));
+      let suffix = 0;
+      let id = "candidate-evidence-source";
+      while (ids.has(id) || paths.has(zipPathKey(`history/${id}.ostfp`))) id = `candidate-evidence-source-${++suffix}`;
+      renderSourcePath = `history/${id}.ostfp`;
+      const entry = { id, path: renderSourcePath, kind: "project", formatVersion: "2.0.0-draft.1",
+        ...await project.original.identify() };
+      manifest = Object.hasOwn(parseJson(oldManifest) as object, "history")
+        ? appendValidatedRootArrayMember(manifest.copyBytes(), "history", entry, limit)
+        : insertValidatedNestedString(manifest.copyBytes(), null, "packageVersion", "history", [entry], limit);
+    }
+    const subject = omitValidatedRootArrayItems(manifest.copyBytes(), "documents", new Set(evidence.map(row => row.index)), limit);
+    const subjectText = new TextDecoder().decode(subject.copyBytes());
+    const activeManifest = parseJson(subject.copyBytes(), "round-trip") as Record<string, unknown>;
+    for (const { role, id, path, index } of evidence) {
+      const { subject: _, ...header } = buildPackageEvidence(activeManifest, role, id);
+      const document = ByteSequence.capture(new TextEncoder().encode(`${JSON.stringify(header).slice(0, -1)},"subject":${subjectText}}`), limit);
+      updated.set(path, document);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "family", candidatePackageEvidenceFamily, limit, index);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "version", candidatePackageEvidenceVersion, limit, index);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", (await document.identify()).sha256, limit, index);
+    }
   }
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
   const trailing = project.memberPaths.filter(path => !reserved.has(path))

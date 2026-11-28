@@ -9,6 +9,7 @@ import re
 from . import ArtifactIdentity, ByteSequence, Diagnostic, SdkError, _require_count
 from ._generation_exchange import _inspect_context
 from ._native_evidence import author_draft_evidence, verify_draft_evidence
+from ._package_evidence import CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION, build_package_evidence
 from ._native_generation import _encode_request, author_draft_generation_request
 from ._package import (
     MigrationBlocker, MigrationProfileDeclaration, OstfpInspection, OstfpMigrationSource, inspect_native_ostfp_candidate,
@@ -1042,9 +1043,6 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
     project = inspect_native_ostfp_draft(source, limits)
     old_manifest = project.read_member("manifest.json").copy_bytes()
     documents = _record(parse_json(old_manifest))["documents"]
-    if any(row["role"] not in ("supplement", "distributedSession") and row["role"] not in _DRAFT_COMPANION_VERSIONS
-           for row in documents):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration does not support an active companion role.")
     limit = limits.max_expanded_bytes
     core = migrate_draft_core_to_candidate(project.score.original.copy_bytes(), limit)
     score_sha = core.output_identity.sha256
@@ -1111,6 +1109,35 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
         updated[path] = document
         manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "version", version, limit, index=index)
         manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", digest, limit, index=index)
+    evidence = [(index, row) for index, row in enumerate(documents) if row["role"] in ("generation", "reproducibility")]
+    if evidence:
+        if render_source_path is None:
+            paths = {zip_path_key(member_path) for member_path in project.member_paths}
+            ids = {row.id for row in project.history.entries} if project.history else set()
+            suffix = 0
+            identifier = "candidate-evidence-source"
+            while identifier in ids or zip_path_key(f"history/{identifier}.ostfp") in paths:
+                suffix += 1
+                identifier = f"candidate-evidence-source-{suffix}"
+            render_source_path = f"history/{identifier}.ostfp"
+            entry = {"id": identifier, "path": render_source_path, "kind": "project",
+                     "formatVersion": "2.0.0-draft.1", **project.original.identify().as_dict()}
+            if "history" in _record(parse_json(old_manifest)):
+                manifest = _append_validated_root_array_member(manifest.copy_bytes(), "history", entry, limit)
+            else:
+                manifest = _insert_validated_nested_string(manifest.copy_bytes(), None, "packageVersion", "history", [entry], limit)
+        subject = _omit_validated_root_array_items(manifest.copy_bytes(), "documents", {index for index, _ in evidence}, limit)
+        subject_bytes = subject.copy_bytes()
+        active_manifest = _record(parse_json(subject_bytes, require_number_round_trip=True))
+        for index, row in evidence:
+            header = build_package_evidence(active_manifest, row["role"], row["id"])
+            del header["subject"]
+            prefix = json.dumps(header, separators=(",", ":")).encode()[:-1]
+            document = ByteSequence.capture(prefix + b',"subject":' + subject_bytes + b"}", limit)
+            updated[row["path"]] = document
+            for field, value in (("family", CANDIDATE_PACKAGE_EVIDENCE_FAMILY), ("version", CANDIDATE_PACKAGE_EVIDENCE_VERSION),
+                                 ("sha256", document.identify().sha256)):
+                manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", field, value, limit, index=index)
     reserved = {"mimetype", "manifest.json", project.score_path}
     trailing = [(path, updated[path] if path in updated else project.read_member(path))
                 for path in project.member_paths if path not in reserved]

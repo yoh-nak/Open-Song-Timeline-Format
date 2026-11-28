@@ -247,26 +247,33 @@ print(result.output_identity.sha256)
 
 const expressionSource = await readFile(new URL("../reference/ostf-5.4.0/examples/03-musical-expression.ostfp", import.meta.url));
 const expressionDraft = await migrateOstfpToNativeDraft(expressionSource, migrationLimits);
-const evidenceDraft = await attachDraftPackageEvidence(expressionDraft.output.copyBytes(), migrationLimits,
-  "generation", "candidate-blocker", "generation.json", limits.maxExpandedBytes);
-await assert.rejects(migrateDraftOstfpToCandidate(evidenceDraft.copyBytes(), migrationLimits),
-  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /active companion role/u.test(error.message));
+const generationDraft = await attachDraftPackageEvidence(expressionDraft.output.copyBytes(), migrationLimits,
+  "generation", "generation", "generation.json", limits.maxExpandedBytes);
+const evidenceDraft = await attachDraftPackageEvidence(generationDraft.copyBytes(), migrationLimits,
+  "reproducibility", "claim", "claim.json", limits.maxExpandedBytes);
+const migratedEvidence = await migrateDraftOstfpToCandidate(evidenceDraft.copyBytes(), migrationLimits);
+const evidenceHistory = migratedEvidence.inspection.history.entries.find(row => row.id === "candidate-evidence-source");
+assert.deepEqual(migratedEvidence.inspection.readMember(evidenceHistory.path).copyBytes(), evidenceDraft.copyBytes());
+const generation = JSON.parse(Buffer.from(migratedEvidence.inspection.readMember("generation.json").copyBytes()));
+const claim = JSON.parse(Buffer.from(migratedEvidence.inspection.readMember("claim.json").copyBytes()));
+check("package-evidence", generation, true, "Candidate Generation evidence");
+check("package-evidence", claim, true, "Candidate Reproducibility evidence");
+assert.deepEqual(generation.subject, claim.subject);
+assert.equal(claim.assertion, "unknown");
+assert.ok(generation.subject.documents.every(row => row.family !== generation.profile));
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, migrate_draft_ostfp_to_candidate
-try:
-    migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100))
-except SdkError as error:
-    assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "active companion role" in str(error)
-else:
-    raise AssertionError("Candidate migration accepted active Generation evidence")
+from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+print(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits).output_identity.sha256)
 `, pythonSource], { input: Buffer.from(evidenceDraft.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), migratedEvidence.outputIdentity.sha256);
 }
-console.log("Rejected candidate migration of active Generation evidence.");
+console.log("Reissued Generation and Reproducibility evidence and retained the exact draft package.");
 
 const plannedScore = { ...core, version: target.score.version, document: { id: "song", revisionId: "r1" },
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",

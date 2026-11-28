@@ -52,15 +52,24 @@ if (candidate) {
   const { score, manifest } = registry.releaseCandidateWireVersions;
   target.score = score;
   target.manifest.packageVersion = manifest.packageVersion;
+  target.authorableActiveCompanions = target.authorableActiveCompanions.map(({ role }) => {
+    const { candidateFamily, candidateVersion } = registry.companionVersionTransitions[role];
+    return { role, family: candidateFamily, version: candidateVersion };
+  });
   const session = registry.companionVersionTransitions.distributedSession;
-  target.authorableActiveCompanions = [
-    { role: "distributedSession", family: session.candidateFamily, version: session.candidateVersion },
-  ];
   const snapshot = JSON.parse(await read("spec/6.0/native-session-snapshot.draft-1.schema.json"));
   snapshot.title = "OSTF prepared Distributed Session candidate snapshot";
   snapshot.properties.profile.const = session.candidateFamily;
   snapshot.properties.profileVersion.const = session.candidateVersion;
   output.set("native-session-snapshot.candidate.schema.json", Buffer.from(JSON.stringify(snapshot, null, 2) + "\n"));
+  const evidence = JSON.parse(await read("spec/6.0/native-package-evidence.draft-1.schema.json"));
+  const { candidateFamily, candidateVersion } = registry.companionVersionTransitions.generation;
+  evidence.title = "OSTF candidate embedded package evidence";
+  evidence.properties.profile.const = candidateFamily;
+  evidence.properties.profileVersion.const = candidateVersion;
+  evidence.properties.subject.$ref = filenames.manifest;
+  evidence.properties.subject.properties.documents.not.contains.properties.family.const = candidateFamily;
+  output.set("native-package-evidence.candidate.schema.json", Buffer.from(JSON.stringify(evidence, null, 2) + "\n"));
   for (const role of target.initialActiveCompanionRoles) {
     target[role].version = registry.companionVersionTransitions[role].candidateVersion;
     if (!target[role].version) throw new Error(`Missing candidate version: ${role}`);

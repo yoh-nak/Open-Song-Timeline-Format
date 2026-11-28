@@ -16,7 +16,9 @@ from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, Type
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
 from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _remove_validated_nested_string, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
-from ._package_evidence import PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence, verify_package_evidence_member
+from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
+                                PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
+                                verify_package_evidence_member)
 from ._core import _inspect_core_value
 from ._core_references import _create_draft_entity_resolver, inspect_draft_entity_refs, inspect_interchange, inspect_interchange_targets
 from ._native_history import NativeHistoryValidation, validate_native_ostfp_history
@@ -3565,9 +3567,11 @@ def _inspect_ostfp_members(
             raise _invalid("Duplicate document ID or invalid required flag.")
         document_ids.add(identifier)
         path, data, sha256 = add_member(descriptor)
-        if native and not candidate and role in ("generation", "reproducibility"):
-            if role in seen_roles or family != PACKAGE_EVIDENCE_FAMILY or version != PACKAGE_EVIDENCE_VERSION:
-                raise _invalid("Invalid draft package evidence descriptor.")
+        if native and role in ("generation", "reproducibility"):
+            expected_family = CANDIDATE_PACKAGE_EVIDENCE_FAMILY if candidate else PACKAGE_EVIDENCE_FAMILY
+            expected_version = CANDIDATE_PACKAGE_EVIDENCE_VERSION if candidate else PACKAGE_EVIDENCE_VERSION
+            if role in seen_roles or family != expected_family or version != expected_version:
+                raise _invalid("Invalid package evidence descriptor.")
             verify_package_evidence_member(_record(parse_json(manifest_bytes, require_number_round_trip=True)), role, identifier, data)
             seen_roles[role] = sha256
             continue

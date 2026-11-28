@@ -52,8 +52,8 @@
     "expression": {"baselineFamily": "musical-expression", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": null, "candidateVersion": "1.1.0"},
     "dsp": {"baselineFamily": "portable-dsp", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": null, "candidateVersion": "1.1.0"},
     "distributedSession": {"baselineFamily": "distributed", "baselineVersion": "0.7", "draftMode": "author-prepared-snapshot", "releaseVersion": null, "candidateFamily": "OSTF-Prepared-Distributed-Session", "candidateVersion": "0.1.0"},
-    "generation": {"baselineFamily": "generative-music", "baselineVersion": "1.1.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null},
-    "reproducibility": {"baselineFamily": "reproducibility", "baselineVersion": "1.0.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null}
+    "generation": {"baselineFamily": "generative-music", "baselineVersion": "1.1.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null, "candidateFamily": "OSTF-Package-Evidence", "candidateVersion": "0.1.0"},
+    "reproducibility": {"baselineFamily": "reproducibility", "baselineVersion": "1.0.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null, "candidateFamily": "OSTF-Package-Evidence", "candidateVersion": "0.1.0"}
   },
   "companionSchemaFiles": {
     "productionSession": ["native-production.draft-1.schema.json"],

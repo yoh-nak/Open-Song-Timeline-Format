@@ -295,15 +295,17 @@ Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0
 
 Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0.8.0、Musical Expression 1.1.0、Portable DSP 1.1.0を再束縛先の候補とする。系列名は固定5.4から継承する。例えばProduction 0.7.0のScore pinは5.4.0に固定されているため、新しいScoreと組み合わせる場合はProduction 0.8.0の候補スキーマで版とScore pinを検査する。同じパッケージのExpressionとDSPにProductionのダイジェストがある場合は、新しいProductionの完全バイトから再計算する。元の文書と識別情報は移行履歴で回収できるようにする。
 
-準備済みスナップショットの候補は `OSTF-Prepared-Distributed-Session` 0.1.0。草案から移す際は、文書ID・改訂IDとVisitの計画および座標を照合した上で、候補ScoreのSHA-256とバイト長に更新する。例えば状態改訂0の準備済みスナップショットは同じ計画・Visitの候補Scoreに再束縛できる。稼働中の状態や既存Distributed Session 0.7のイベント列をこの経路で移行することはできない。Generation・Reproducibilityの埋込証拠の候補系列名と版は未確定。
+準備済みスナップショットの候補は `OSTF-Prepared-Distributed-Session` 0.1.0。草案から移す際は、文書ID・改訂IDとVisitの計画および座標を照合した上で、候補ScoreのSHA-256とバイト長に更新する。例えば状態改訂0の準備済みスナップショットは同じ計画・Visitの候補Scoreに再束縛できる。稼働中の状態や既存Distributed Session 0.7のイベント列をこの経路で移行することはできない。
 
-`node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。ManifestはProduction、Expression、DSP、準備済みDistributed Sessionと任意補足を扱う。候補には公開IDを付けない。
+GenerationとReproducibilityの埋込証拠の候補は `OSTF-Package-Evidence` 0.1.0。草案ZIP全体を履歴に追加し、両方の証拠記述子を除いた候補Manifestを新しい対象にする。再発行したReproducibilityの主張は `unknown` とする。この処理は生成や再現の実行を伴わない。
+
+`node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。ManifestはProduction、Expression、DSP、準備済みDistributed Session、Generation・Reproducibilityの埋込証拠と任意補足を扱う。候補には公開IDを付けない。
 
 両SDKの候補変換は草案OSTFPを検査した後、Score、Production、Productionを参照する文書、Manifestの順に版とハッシュを更新する。既存の素材・履歴・対応する補足文書は完全バイトで保持し、変換前の外側ZIPも結果に返す。候補版のReaderで書き出したZIPを再検査する。候補の版が未確定のアクティブ文書は診断を返す。
 
 保存Renderの再発行は明示的に有効にする。草案ZIP全体を新しいproject履歴として保持し、Renderに新規ID、候補ScoreのSHA-256、`stored-output-only` を設定する。音声と入出力参照を保持する。`org.ostf.render-candidate-migration` 1.0.0には履歴ID、元Productionパス、元Render ID、元Scoreのハッシュを記録する。元の拡張は履歴に残り、未知のRender拡張を含む場合は変換を拒否する。完全一致の検証では選択した履歴を独立したZIP上限で開き、再発行を実行して候補ZIP全体の識別子を比較する。
 
-固定例03（Expression）、04（Portable DSP）、05（DSP fallback）は両SDKで同じ候補ZIPを生成した。草案にアクティブなGeneration証拠を追加した例は両SDKで `SDK.UNSUPPORTED_FORMAT` となる。
+固定例03（Expression）、04（Portable DSP）、05（DSP fallback）と、例03に両証拠を追加した例は、両SDKで同じ候補ZIPを生成した。
 
 TypeScript SDKの開発ビルド後、`node tools/check_native_candidate_schemas.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH` で、候補Core・Manifestと3種のコンパニオン文書の構造を検査できる。検査ツールはSDKのZIP入出力を使い、読み戻した譜面と文書の実バイトをManifestのSHA-256と照合する。文書のSHA-256が正しくても、古いScoreやProductionへの参照を持つ例は拒否する。候補版SDKの公開ReaderやWriterの検証は別工程とする。
 Expression素材の適合例では、文書パスと資源IDからManifestの素材IDを解決し、ZIP内の素材の長さとSHA-256を、素材宣言と文書の資源宣言の両方に照合する。別文書に同じ資源IDがあっても、その文書を代用しない。
