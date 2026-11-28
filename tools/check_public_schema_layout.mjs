@@ -17,6 +17,11 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   assert.ok(namespace.protocol === "https:" && version && !namespace.search && !namespace.hash && !namespace.username && !namespace.password);
   assert.equal(version, wire.score.version, "Candidate namespace version");
   const schemaDirectory = `schema/${version}`;
+  const expectedPaths = [
+    ...proposal.candidateFiles.map(name => schemaDirectory + "/" + name),
+    ...proposal.inheritedFiles.map(name => "baseline/" + name),
+  ].sort();
+  assert.deepEqual(catalog.files.map(entry => entry.path).sort(), expectedPaths, "Public candidate catalog membership");
   const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url)));
   const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
   const schemas = new Map();

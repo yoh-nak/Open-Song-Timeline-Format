@@ -8,7 +8,16 @@
   },
   "publicSchemaNamespaceProposal": {
     "status": "proposed",
-    "base": "https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/"
+    "base": "https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/",
+    "candidateFiles": [
+      "audio-model.schema.json", "core.schema.json", "evidence.schema.json", "expression.schema.json",
+      "migration-history.schema.json", "ostfp-manifest.schema.json", "package-evidence.schema.json",
+      "portable-dsp.schema.json", "production.schema.json", "session-snapshot.schema.json"
+    ],
+    "inheritedFiles": [
+      "LICENSE.baseline", "ostf-common-1.0.schema.json", "ostf-interchange-1.0.schema.json",
+      "ostf-musical-model-1.0.schema.json", "ostf-notation-1.0.schema.json", "ostf-special-tracks-1.0.schema.json"
+    ]
   },
   "schemaInheritance": [
     {

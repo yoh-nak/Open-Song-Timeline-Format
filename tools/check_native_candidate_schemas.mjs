@@ -57,6 +57,15 @@ assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public sc
 const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout) : undefined;
 if (stagedSchemas) {
   assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
+  const publishedCatalog = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
+  for (const files of [
+    publishedCatalog.files.slice(1),
+    [...publishedCatalog.files, { path: "baseline/extra.schema.json", inherited: true }],
+  ]) {
+    await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify({ ...publishedCatalog, files })),
+      /Public candidate catalog membership/u);
+  }
+  console.log("Rejected incomplete and oversized public candidate catalogs.");
   const fixture = await mkdtemp(join(tmpdir(), "ostf-public-history-"));
   try {
     await cp(publicLayout, fixture, { recursive: true });
