@@ -16,7 +16,7 @@ For a plug-in adapter, expose `IToolDiscovery` from the audio component's `query
 
 ## Original byte storage
 
-Include `ostf/byte_sequence.hpp` for an owned input snapshot and bounded range copying. `ByteSequence::capture` makes a private copy of the input vector. `copyRange` validates counts, the result limit, then the half-open interval. Inspect `ByteError::code()` for the shared SDK diagnostic. Use these APIs on a control thread. The Windows implementation of `identify()` returns byte length and lowercase SHA-256 using [Windows CNG](https://learn.microsoft.com/en-us/windows/seccng/creating-a-hash-with-cng). Link `sdk/cpp/src/byte_identity_win.cpp` with `bcrypt`. OSTF/OSTFP readers and other platforms remain open.
+Include `ostf/byte_sequence.hpp` for an owned input snapshot and bounded range copying. `ByteSequence::capture` makes a private copy of the input vector. `copyRange` validates counts, the result limit, then the half-open interval. Inspect `ByteError::code()` for the shared SDK diagnostic. Use these APIs on a control thread. The Windows implementation of `identify()` returns byte length and lowercase SHA-256 using [Windows CNG](https://learn.microsoft.com/en-us/windows/seccng/creating-a-hash-with-cng). Link `sdk/cpp/src/byte_identity_win.cpp` with `bcrypt`. Other platforms remain open.
 
 ```powershell
 clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/byte_identity_win.cpp sdk/cpp/tests/byte_identity_win.cpp -lbcrypt -o artifacts/ostf-cpp-byte-identity.exe
@@ -27,6 +27,10 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/byte_identity_win.cpp sdk/cpp/
 clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/tests/byte_sequence.cpp -o artifacts/ostf-cpp-byte-sequence.exe
 & (Resolve-Path artifacts/ostf-cpp-byte-sequence.exe)
 ```
+
+## OSTFP prefix inspection
+
+Include `ostf/ostfp_prefix.hpp` and call `inspectOstfpPrefix(bytes, maxByteLength)` to retain the input and recognize its leading mimetype and Manifest local headers. The result has scope `local-header-prefix`. Central-directory consistency, Manifest JSON, CRC, asset checks and reference resolution require the full package reader.
 
 ## Windows native module smoke test
 

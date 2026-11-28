@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — C++ SDKのOSTFP先頭検査
+
+固定5.4と候補OSTFPで共有するmimetypeとManifestの先頭ローカルヘッダーを認識するC++ APIを追加した。TypeScript・Pythonと同じ先頭検査の上限と診断を使用する。StudioのLLVM-MinGWで候補ZIP、バイト上限超過、mimetype名違い、descriptorフラグ、切断を検証した。中央ディレクトリとManifest本文・素材の実バイトは後続の実装対象。
+
 ## 2026-11-29 — C++ SDKのWindows原本識別
 
 Windows CNGを使うC++の原本識別APIを実装した。バイト長と小文字SHA-256を返す。StudioのLLVM-MinGWで警告エラー扱いのビルドを行い、空入力、元バッファ変更後のバイナリ、16 MiBを超える分割入力を照合した。バイナリと分割入力の期待値はNodeで計算した。別OSの識別と形式読込みは未実装。
