@@ -8,6 +8,10 @@ namespace ostf {
 /// Decode local Manifest declarations using the optional jsoncons backend.
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest);
 
+/// Read an embedded asset by its Manifest ID after verifying all local member claims.
+ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
 } // namespace ostf
 
 #endif

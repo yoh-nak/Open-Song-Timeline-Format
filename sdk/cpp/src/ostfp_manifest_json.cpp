@@ -31,13 +31,21 @@ OstfpMemberDeclaration member(const Json& object, const char* sizeField) {
 }
 
 std::vector<OstfpMemberDeclaration> members(const Json& manifest, const char* field, const char* sizeField,
-                                           bool optional = false) {
+                                           bool optional = false, bool withAssetIds = false) {
     if (optional && !manifest.contains(field)) return {};
     const auto& entries = required(manifest, field);
     if (!entries.is_array()) invalid();
     std::vector<OstfpMemberDeclaration> result;
     result.reserve(entries.size());
-    for (const auto& row : entries.array_range()) result.push_back(member(row, sizeField));
+    std::unordered_set<std::string> ids;
+    for (const auto& row : entries.array_range()) {
+        auto declaration = member(row, sizeField);
+        if (withAssetIds) {
+            declaration.assetId = text(row, "id");
+            if (declaration.assetId.empty() || !ids.insert(declaration.assetId).second) invalid();
+        }
+        result.push_back(std::move(declaration));
+    }
     return result;
 }
 
@@ -73,11 +81,25 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
         const auto& score = required(root, "score");
         return {text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
                 text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
-                members(root, "assets", "sizeBytes"), members(root, "history", "byteLength", true)};
+                members(root, "assets", "sizeBytes", false, true), members(root, "history", "byteLength", true)};
     } catch (const jsoncons::ser_error& error) {
         if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");
         invalid();
     }
+}
+
+ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    std::optional<std::string> path;
+    verifyOstfpManifestMembers(archive, [&](const ByteSequence& bytes) {
+        auto manifest = decodeOstfpManifestJson(bytes);
+        for (const auto& asset : manifest.assets) {
+            if (asset.assetId == assetId) path = asset.path;
+        }
+        return manifest;
+    }, maxManifestBytes, maxMemberBytes);
+    if (!path) throw ByteError("SDK.ASSET_NOT_FOUND");
+    return archive.readMember(*path, maxMemberBytes);
 }
 
 } // namespace ostf

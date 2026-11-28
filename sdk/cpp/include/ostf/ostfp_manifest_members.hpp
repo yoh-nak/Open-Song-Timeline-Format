@@ -12,6 +12,7 @@ struct OstfpMemberDeclaration final {
     std::string path;
     std::string sha256;
     std::optional<std::uint64_t> byteLength;
+    std::string assetId{};
 };
 
 struct OstfpManifestProjection final {
