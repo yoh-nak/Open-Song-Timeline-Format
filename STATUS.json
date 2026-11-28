@@ -109,6 +109,7 @@
     "studioCandidateAcceptanceDeclaredBuildIdentityVerified": true,
     "studioCandidateSubtitleOnlyAcceptanceControlVerified": true,
     "studioCandidateSubtitleOnlyDistributionControlVerified": true,
+    "studioCandidateAcceptanceManifestPreservationVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,

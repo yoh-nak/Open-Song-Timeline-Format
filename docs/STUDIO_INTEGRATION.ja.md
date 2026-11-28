@@ -152,6 +152,8 @@ Portable DSP例04のScoreタイトルだけを変更する受入ケースでは�
 
 曲名を維持して副題だけを変更した場合も、現在の曲名と `--subtitle EXPECTED_SUBTITLE` を指定する。チェッカーは副題の変更と曲名の保持を照合する。配布試験でこのケースを実行した結果は `studioCandidateFixture.sdkSubtitleOnlyControlChecks` に記録する。
 
+この限定編集の受入ケースでは、パッケージのManifestを比較する際にScore記述子と同梱文書記述子のSHA-256欄だけを比較対象から外す。候補Readerが各SHA-256と実メンバーの一致を検査する。パッケージの題名、素材・外部素材の宣言、メタデータ、履歴などに変更があれば、限定編集の期待と異なるため受入チェッカーは拒否する。
+
 配布試験では、初期状態・曲名のみ編集・曲名と副題を編集・副題のみ編集の4組について、単体Coreのほか、OSTFP内のManifest、Score、Production Session、Portable DSPを公開予定スキーマでも検査する。結果は `studioCandidateFixture.publicSchemaChecks` に記録する。
 
 単体OSTFを読み込んで同じタイトル編集を行った場合は、上のコマンドに `SAVED.ostf` を渡す。候補Coreとして読めること、元の単体Scoreが期待値およびパッケージ内Scoreの識別子と一致すること、タイトル以外のJSON値が維持されることを検査する。

@@ -76,12 +76,13 @@ async function checkPackage() {
   checkScoreEdit(source.score, saved.score);
   const originalManifest = readJson(source.readMember("manifest.json"));
   const savedManifest = readJson(saved.readMember("manifest.json"));
-  for (const key of ["packageFormat", "packageVersion", "projectId", "assets", "bindings", "migration"]) {
-    assert.deepEqual(savedManifest[key], originalManifest[key], `Preserved Manifest field: ${key}`);
-  }
   const descriptorWithoutDigest = ({ sha256, ...descriptor }) => descriptor;
-  assert.deepEqual(savedManifest.documents.map(descriptorWithoutDigest),
-    originalManifest.documents.map(descriptorWithoutDigest), "Preserved active document declarations");
+  const manifestWithoutReboundDigests = manifest => ({
+    ...manifest, score: descriptorWithoutDigest(manifest.score),
+    documents: manifest.documents.map(descriptorWithoutDigest),
+  });
+  assert.deepEqual(manifestWithoutReboundDigests(savedManifest),
+    manifestWithoutReboundDigests(originalManifest), "Preserved Manifest outside rebound digests");
   for (const { path, role } of originalManifest.documents) {
     if (role === "supplement") {
       assert.deepEqual(saved.readMember(path).copyBytes(), source.readMember(path).copyBytes(), `Preserved supplement: ${path}`);
@@ -92,9 +93,6 @@ async function checkPackage() {
     assert.deepEqual(newContent, oldContent, `Preserved companion content: ${path}`);
     assert.deepEqual({ ...newPin, sha256: oldPin.sha256 }, oldPin, `Preserved Score pin fields: ${path}`);
     assert.equal(newProduction !== undefined, oldProduction !== undefined, `Preserved Production dependency: ${path}`);
-  }
-  for (const entry of originalManifest.history) {
-    assert.deepEqual(savedManifest.history?.find(row => row.id === entry.id), entry, `Preserved history declaration: ${entry.id}`);
   }
   for (const { path } of [...originalManifest.assets, ...originalManifest.history]) {
     assert.deepEqual(saved.readMember(path).copyBytes(), source.readMember(path).copyBytes(), `Preserved member bytes: ${path}`);
