@@ -16,7 +16,8 @@ import { auditClipChoiceDependencies, auditTakeIntervals, indexTakes, inspectCor
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
 import { measureStoredOstfp, readZip, writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
-import { writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch, type DraftClipVelocityEdit, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
+import { writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch,
+  type DraftClipVelocityEdit, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { zipPathKey } from "./zip-path.js";
 import { createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
@@ -4722,6 +4723,19 @@ export async function writeOstfpVelocityBatch(
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, identity, _value, maxBytes) =>
       (await writeDraftCoreVelocityBatch(score, identity, maxBytes, edits)).output, "velocity");
+  await inspectOstfp(output.copyBytes(), limits);
+  return output;
+}
+
+/** Prepare an OSTFP velocity edit restricted to the named Comp's output Notes. */
+export async function writeOstfpCompOutputVelocities(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, maxChecks: number,
+  groupId: string, compId: string, selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[],
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, identity, _value, maxBytes) =>
+      (await writeDraftCoreCompOutputVelocities(score, identity, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)).output,
+    "velocity");
   await inspectOstfp(output.copyBytes(), limits);
   return output;
 }

@@ -30,7 +30,10 @@ from ._validation import (
 )
 from ._zip import OstfpLimits, _measure_stored_ostfp, _write_stored_ostfp, read_zip
 from ._zip_path import zip_path_key
-from ._tool_velocity import DraftClipVelocityEdit, DraftVelocityChange, write_draft_core_note_velocities, write_draft_core_velocity_batch
+from ._tool_velocity import (
+    DraftClipVelocityEdit, DraftVelocityChange, write_draft_core_comp_output_velocities,
+    write_draft_core_note_velocities, write_draft_core_velocity_batch,
+)
 from ._tool_scale import write_draft_core_scale_additions
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
@@ -5200,6 +5203,22 @@ def write_ostfp_velocity_batch(
     """Prepare one OSTFP 1.4 output for multiple direct Clip edits."""
     def replace_score(score, identity, _value, max_bytes):
         return write_draft_core_velocity_batch(score, identity, max_bytes, edits).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, edit_kind="velocity")
+    inspect_ostfp(output.copy_bytes(), limits)
+    return output
+
+
+def write_ostfp_comp_output_velocities(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, max_checks: int,
+    group_id: str, comp_id: str, selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange],
+) -> ByteSequence:
+    """Prepare an OSTFP velocity edit restricted to the named Comp's output Notes."""
+    def replace_score(score, identity, _value, max_bytes):
+        return write_draft_core_comp_output_velocities(
+            score, identity, max_bytes, max_checks, group_id, comp_id, selected_note_ids, changes,
+        ).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
                                          replace_score=replace_score, edit_kind="velocity")

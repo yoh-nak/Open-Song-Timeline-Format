@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
+from ostf_sdk import write_ostfp_comp_output_velocities
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -118,6 +119,32 @@ class ToolNegotiationTest(unittest.TestCase):
             write_draft_core_comp_output_velocities(before_preview, preview_identity, 100000, 10000,
                 "group", "preview", ["preview.note"], [DraftVelocityChange("output.note", 60, 74)])
         self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        preview_limits = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=16)
+        production_text = json.dumps({"profile": "OSTF-Production-Session", "profileVersion": "0.7.0",
+            "score": {"formatVersion": "5.4.0", "sha256": preview_identity.sha256},
+            "channels": [{"id": "master", "kind": "master", "audioChannels": 2, "gainDb": 0, "pan": 0,
+                          "mute": False, "solo": False, "soloSafe": False, "deviceIds": []}]})
+        production = ByteSequence.capture(production_text.encode(), 100000)
+        preview_manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "preview", "title": "Preview",
+            "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0", "sha256": preview_identity.sha256},
+            "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
+                           "family": "OSTF-Production-Session", "version": "0.7.0", "sha256": production.identify().sha256}],
+            "assets": [], "bindings": []}
+        preview_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(preview_manifest).encode(), 100000), written_preview.original,
+            [("production.json", production)], preview_limits)
+        preview_archive_identity = preview_archive.identify()
+        preview_edits = [DraftVelocityChange("preview.note", 60, 74)]
+        saved_preview = write_ostfp_comp_output_velocities(preview_archive.copy_bytes(), preview_archive_identity,
+            preview_limits, 10000, "group", "preview", ["preview.note"], preview_edits)
+        reopened_package = inspect_ostfp(saved_preview.copy_bytes(), preview_limits)
+        self.assertEqual(reopened_package.score.original.copy_bytes(), written_preview.output.copy_bytes())
+        self.assertEqual(reopened_package.read_member("production.json").copy_bytes().decode(),
+            production_text.replace(preview_identity.sha256, reopened_package.score.original.identify().sha256))
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_comp_output_velocities(saved_preview.copy_bytes(), preview_archive_identity,
+                preview_limits, 10000, "group", "preview", ["preview.note"], preview_edits)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         adopted["version"] = "5.2.0"
         self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
                          "group", "selected", span["startTick"], span["endTick"]),

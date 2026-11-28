@@ -7,6 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
+import { writeOstfpCompOutputVelocities } from "../dist/index.js";
 import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
@@ -242,6 +243,29 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   await assert.rejects(writeDraftCoreCompOutputVelocities(beforePreview, previewIdentity, 100000, 10000,
     "group", "preview", ["preview.note"], [{ noteId: "output.note", before: 60, after: 74 }]),
     error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+  const previewLimits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 16 };
+  const previewBytes = value => ByteSequence.capture(Buffer.from(value), 100000);
+  const productionText = JSON.stringify({ profile: "OSTF-Production-Session", profileVersion: "0.7.0",
+    score: { formatVersion: "5.4.0", sha256: previewIdentity.sha256 },
+    channels: [{ id: "master", kind: "master", audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false,
+      soloSafe: false, deviceIds: [] }] });
+  const production = previewBytes(productionText);
+  const previewManifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "preview", title: "Preview",
+    score: { path: "score.ostf", format: "OSTF", version: "5.4.0", sha256: previewIdentity.sha256 },
+    documents: [{ id: "production", path: "production.json", role: "productionSession", family: "OSTF-Production-Session",
+      version: "0.7.0", sha256: (await production.identify()).sha256 }], assets: [], bindings: [] };
+  const previewArchive = writeStoredOstfp("score.ostf", previewBytes("application/vnd.ostf-project+zip"),
+    previewBytes(JSON.stringify(previewManifest)), previewBytes(beforePreview), [["production.json", production]], previewLimits);
+  const editsPreview = [{ noteId: "preview.note", before: 60, after: 74 }];
+  const previewArchiveIdentity = await previewArchive.identify();
+  const savedPreview = await writeOstfpCompOutputVelocities(previewArchive.copyBytes(), previewArchiveIdentity,
+    previewLimits, 10000, "group", "preview", ["preview.note"], editsPreview);
+  const reopenedPackage = await inspectOstfp(savedPreview.copyBytes(), previewLimits);
+  assert.deepEqual(reopenedPackage.score.original.copyBytes(), writtenPreview.output.copyBytes());
+  assert.equal(Buffer.from(reopenedPackage.readMember("production.json").copyBytes()).toString(),
+    productionText.replace(previewIdentity.sha256, (await reopenedPackage.score.original.identify()).sha256));
+  await assert.rejects(writeOstfpCompOutputVelocities(savedPreview.copyBytes(), previewArchiveIdentity,
+    previewLimits, 10000, "group", "preview", ["preview.note"], editsPreview), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   adopted.version = "5.2.0";
   assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
     spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));

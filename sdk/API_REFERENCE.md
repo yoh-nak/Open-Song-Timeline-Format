@@ -689,6 +689,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `writeDraftCoreCompOutputVelocities(source, expectedIdentity, maxBytes, maxChecks, groupId, compId, selectedNoteIds, changes)` / `write_draft_core_comp_output_velocities(...)` prepares a standalone Core 5.4.0 candidate restricted to the selected Comp's output Notes. It preserves the saved active Comp, output enable flags, linked source Notes and all other Score bytes. The host commits the returned candidate.
 
+`writeOstfpCompOutputVelocities(source, expectedIdentity, limits, maxChecks, groupId, compId, selectedNoteIds, changes)` / `write_ostfp_comp_output_velocities(...)` uses the original OSTFP 1.4 archive identity and the same Comp selection contract. It applies existing velocity companion review and refreshes the Score pins of supported routing-only Production and Manifest.
+
 `resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)` / `resolve_draft_velocity_owner_notes(...)` combines each partition with its matching note source. Each source carries `trackId`, `clipId`, `takeId`, `notes` and optional `selectedNoteIds`. The result retains that ownership and the interval alongside the scoped notes. The host uses those identities when preparing edits for writable Clips.
 
 `planDraftVelocityClipEdits(candidates, targets, proposals)` / `plan_draft_velocity_clip_edits(...)` groups scoped proposals into the edit records accepted by the Core and OSTFP batch writers. Each host-supplied target maps an owner to `targetTrackId` and `targetClipId`. Each proposal pairs the owner with a `change`. Note IDs must be shared with the destination. A missing target, an out-of-scope Note, a stale value or a repeated destination Note blocks planning.

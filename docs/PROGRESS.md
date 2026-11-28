@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 非採用Compの出力NoteをOSTFPへ保存
+
+両SDKで、明示したCompの出力Note編集をOSTFP 1.4のCompanionレビュー付き保存につないだ。元ZIPの識別子を照合して、最終ScoreからManifestと対応するルーティング専用Productionの参照を更新する。OSTF Tools草案とAPIリファレンスに掲載した。
+
+TypeScriptビルドと全56件、Python全45件が通過した。非採用Compを編集した合成OSTFPを開き直し、単体保存の期待Scoreとの完全バイト一致、Productionの所定のハッシュ更新、古いZIP識別子の拒否を確認した。TypeScriptの初回試験でテスト変数の名前重複を修正し、全件を再実行した。次工程としてStudioの `NoteSplitPlan.h` と `SectionToolEdits.cpp` のNote Splitter境界を確認した。次は選択スナップショットと分割後の発音を受け渡す契約を進める。実製品の編集往復は未検証。
+
 ## 2026-11-28 — 非採用Compの出力NoteをCoreへ保存
 
 両SDKに、ホストが指定したCompの出力Noteだけにベロシティ変更を適用する単体Core 5.4.0の公開APIを追加した。元Scoreの識別子を照合し、既存の一括保存経路で選択と変更前の値を検査する。SDK APIリファレンスとOSTF Tools草案に、採用状態を変えずに保存する契約を追加した。
