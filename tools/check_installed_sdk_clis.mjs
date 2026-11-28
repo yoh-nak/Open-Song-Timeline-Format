@@ -689,6 +689,20 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
       archive: await unboundArchive.identify(), localBindingCount: 0,
       unboundResources: [{ documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "unbound-memo" }],
       unresolvedExternalAssetIds: [], requiredOpaqueDocumentPaths: [], migrationSource: null });
+    const unboundEdit = run("ostf-convert", "set-candidate-score-subtitle", unboundPath, "Metadata only", candidateCliOutput);
+    assert.equal(unboundEdit.status, 0, unboundEdit.error?.message ?? unboundEdit.stderr);
+    const editedUnboundHost = hostInventory(candidateCliOutput);
+    assert.equal(editedUnboundHost.status, 0, editedUnboundHost.error?.message ?? editedUnboundHost.stderr);
+    const editedUnboundReport = JSON.parse(unboundEdit.stdout);
+    assert.deepEqual(editedUnboundReport.sourceIdentity, await unboundArchive.identify());
+    assert.deepEqual(JSON.parse(editedUnboundHost.stdout),
+      { ...JSON.parse(hostUnbound.stdout), archive: editedUnboundReport.identity });
+    const unboundProjection = run("ostf-convert", "project-candidate", candidateCliOutput, projectedCandidatePath);
+    assert.equal(unboundProjection.status, 1, unboundProjection.stderr);
+    assert.match(unboundProjection.stderr, /SDK\.UNRESOLVED_RESOURCE/u);
+    await assert.rejects(readFile(projectedCandidatePath), { code: "ENOENT" });
+    assert.deepEqual(new Uint8Array(await readFile(unboundPath)), unboundArchive.copyBytes());
+    await unlink(candidateCliOutput);
     const hostWithExternal = hostInventory(externalWarn.path);
     assert.equal(hostWithExternal.status, 0, hostWithExternal.error?.message ?? hostWithExternal.stderr);
     assert.deepEqual(JSON.parse(hostWithExternal.stdout), { ...JSON.parse(host.stdout),
