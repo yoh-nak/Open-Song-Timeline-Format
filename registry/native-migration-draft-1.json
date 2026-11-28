@@ -21,6 +21,7 @@
     {
       "baselinePath": "schema/ostf-production-session-0.7.schema.json",
       "draftFile": "native-production.draft-1.schema.json",
+      "candidateRestoresBaseline": ["/properties/hostExtensions/maxItems"],
       "differences": {
         "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/profileVersion", "/$defs/score/properties/formatVersion"],
         "draftSubset": ["/properties/audioModel/$ref", "/properties/hostExtensions/maxItems"]

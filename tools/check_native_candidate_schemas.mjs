@@ -18,7 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -32,7 +32,7 @@ const names = (await readdir(directory)).filter(name => name.endsWith(".schema.j
 const bundle = new Map();
 for (const name of names) bundle.set(name, JSON.parse(await readFile(join(directory, name))));
 const lock = await readRepositoryJson("baseline.lock.json");
-for (const { baselinePath, draftFile, candidateFile, differences } of registry.schemaInheritance) {
+for (const { baselinePath, draftFile, candidateFile, differences, candidateRestoresBaseline = [] } of registry.schemaInheritance) {
   const filename = candidateFile ?? draftFile.replace(".draft-1.", ".candidate.");
   const candidate = bundle.get(filename);
   assert.ok(candidate, `Missing schema inheritance target: ${filename}`);
@@ -40,7 +40,10 @@ for (const { baselinePath, draftFile, candidateFile, differences } of registry.s
   const baseline = await readFile(new URL(`../${lock.extractTo}/${baselinePath}`, import.meta.url));
   assert.equal(baseline.byteLength, pinned.byteLength, `Pinned schema length: ${baselinePath}`);
   assert.equal(createHash("sha256").update(baseline).digest("hex"), pinned.sha256, `Pinned schema digest: ${baselinePath}`);
-  const pointers = Object.values(differences).flat();
+  const draftPointers = Object.values(differences).flat();
+  assert.ok(candidateRestoresBaseline.every(pointer => differences.draftSubset?.includes(pointer)),
+    "Candidate can restore only declared draft subset constraints");
+  const pointers = draftPointers.filter(pointer => !candidateRestoresBaseline.includes(pointer));
   const declared = new Set(pointers);
   assert.equal(declared.size, pointers.length, `Duplicate inheritance pointer: ${filename}`);
   assert.ok(!declared.has(""), `Root inheritance exception: ${filename}`);
@@ -404,6 +407,58 @@ const sharedArchive = writeStoredOstfp(manifest.score.path, mime, encode(sharedM
   [productionDescriptor.path, encode(sharedProduction)], [expressionDescriptor.path, encode(sharedExpression)],
   [dspDescriptor.path, encode(sharedDsp)], [asset.path, capture(assetBytes)],
 ], limits).copyBytes();
+const opaqueHostData = { globalTools: [{ name: "Fixture", enabled: false, state: "opaque" }] };
+const withHostExtension = { ...production,
+  hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: opaqueHostData }] };
+check("production", withHostExtension, true, "Candidate Production opaque host extension");
+check("production", { ...withHostExtension, hostExtensions: [{ namespace: "invalid", data: opaqueHostData }] },
+  false, "Candidate Production invalid host extension namespace");
+const hostProductionDigest = jsonHash(withHostExtension);
+const hostExpression = { ...expression, productionSha256: hostProductionDigest };
+const hostDsp = { ...dsp, productionSha256: hostProductionDigest };
+const hostManifest = { ...packageManifest, documents: [
+  { ...productionDescriptor, sha256: hostProductionDigest },
+  { ...expressionDescriptor, sha256: jsonHash(hostExpression) },
+  { ...dspDescriptor, sha256: jsonHash(hostDsp) },
+] };
+const hostPackage = writeStoredOstfp(manifest.score.path, mime, encode(hostManifest), encode(score), [
+  [productionDescriptor.path, encode(withHostExtension)], [expressionDescriptor.path, encode(hostExpression)],
+  [dspDescriptor.path, encode(hostDsp)], [asset.path, capture(assetBytes)],
+], limits);
+await checkPackage(hostPackage);
+const hostExtension = await inspectOstfpProductionHostExtension(hostPackage.copyBytes(), limits,
+  "org.ostf.studio", "1.0", { candidate: true });
+assert.deepEqual(hostExtension.data, opaqueHostData);
+assert.deepEqual(hostExtension.production.copyBytes(), encode(withHostExtension).copyBytes());
+assert.deepEqual(hostExtension.original.copyBytes(), hostPackage.copyBytes());
+await assert.rejects(projectCandidateOstfpToBaseline(hostPackage.copyBytes(), limits), /host extensions require separate projection review/u);
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import json
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_ostfp_production_host_extension, project_candidate_ostfp_to_baseline
+
+source = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=int(sys.argv[2]), max_expanded_bytes=int(sys.argv[3]), max_members=int(sys.argv[4]))
+result = inspect_ostfp_production_host_extension(source, limits, "org.ostf.studio", "1.0", candidate=True)
+assert result.data == json.loads(sys.argv[5])
+assert result.original.copy_bytes() == source
+assert result.production.identify().sha256 == sys.argv[6]
+try:
+    project_candidate_ostfp_to_baseline(source, limits)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    assert "host extensions require separate projection review" in str(error)
+else:
+    raise AssertionError("Projection accepted an unreviewed host extension")
+`, pythonSource, String(limits.maxArchiveBytes), String(limits.maxExpandedBytes), String(limits.maxMembers),
+  JSON.stringify(opaqueHostData), hostProductionDigest], { input: Buffer.from(hostPackage.copyBytes()), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
+console.log("Verified candidate Production host extension schema, opaque read, and projection review.");
+
 await assert.rejects(projectCandidateCoreToBaseline(encode(sharedScore).copyBytes(), limits.maxExpandedBytes),
   /standalone-resource-unverified/u);
 const sharedEdit = await replaceCandidateScoreTitle(sharedArchive, limits, "Shared vocabulary");
