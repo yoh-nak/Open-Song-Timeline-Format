@@ -15,7 +15,7 @@ const packageDirectory = resolve(npmDirectory);
 const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
-const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
+const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
@@ -260,7 +260,14 @@ try {
     const chord = { id: "host-chord", start: 240, duration: 480, label: "G", root: { step: "G", alter: 0 }, intervals: [0, 4, 7] };
     authored.harmony.chords.push(chord);
     const score = bytes(JSON.stringify(authored));
-    const context = readDraftScaleContext(score.copyBytes(), limits.maxExpandedBytes, 480, 960);
+    const manifest = bytes(JSON.stringify({
+      packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "scale-smoke", title: "Scale smoke",
+      score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await score.identify()).sha256 },
+      documents: [], assets: [], bindings: [],
+    }));
+    const archive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), manifest, score, [], limits);
+    const archiveHost = new DraftOstfpScaleHost(archive.copyBytes(), limits);
+    const context = await archiveHost.select(480, 960);
     const contextPath = await store("scale-context.json", JSON.stringify({
       ppq: context.ppq, startTick: context.startTick, endTick: context.endTick, chords: context.chords, scales: context.scales,
     }));
@@ -278,7 +285,23 @@ try {
     const reopened = readDraftScaleContext(saved.output.copyBytes(), limits.maxExpandedBytes, 480, 960);
     assert.deepEqual(reopened.chords, [chord]);
     assert.deepEqual(reopened.scales, [{ id: "scale.g", start: 480, duration: 480, tonic: chord.root, intervals: [0, 2, 4, 7, 9] }]);
-    console.log("Native VST3 Scale proposal saved and reopened in Core");
+    const payload = Buffer.from(proposal);
+    const foreignHost = new DraftOstfpScaleHost(archive.copyBytes(), limits);
+    await assert.rejects(foreignHost.stage(context, payload), /another host/u);
+    const transaction = await archiveHost.stage(context, payload);
+    const concurrent = await archiveHost.stage(context, payload);
+    assert.deepEqual(archiveHost.snapshot().archive.copyBytes(), archive.copyBytes());
+    const committed = archiveHost.commit(transaction);
+    const savedPath = await store("native-scale.ostfp", committed.archive.copyBytes());
+    const reopenedProject = await inspectOstfp(await readFile(savedPath), limits);
+    assert.deepEqual(reopenedProject.score.original.copyBytes(), saved.output.copyBytes());
+    assert.throws(() => archiveHost.commit(concurrent), /base revision has changed/u);
+    assert.throws(() => archiveHost.commit(transaction), /already consumed/u);
+    const undone = archiveHost.undo();
+    assert.equal(undone.revision, committed.revision + 1);
+    assert.deepEqual(undone.archive.copyBytes(), archive.copyBytes());
+    await assert.rejects(archiveHost.stage(context, payload), /base revision has changed/u);
+    console.log("Native VST3 Scale proposal committed, reopened and undone in OSTFP");
   }
   const proposal = nativeProposal ?? JSON.stringify(velocity.changes);
   const changes = parseDraftVelocityChanges(Buffer.from(proposal));

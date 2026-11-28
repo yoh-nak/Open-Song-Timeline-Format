@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — VST3 Scale提案のOSTFP確定とUndo
+
+TypeScriptのDraftOstfpScaleHostを追加した。OSTFP 1.4から選択文脈を読み、既存のScore保存器で候補アーカイブを作る。改訂を照合して確定し、Undoでは元のアーカイブ全体を復元する。別ホストの選択、競合する確定、消費済みトランザクション、Undo後に古くなった選択を拒否する。ファイル形式の変更はない。
+
+tools/check_sdk_distribution.mjs が成功した。独立WindowsホストのVST3応答を配布版TypeScript SDKへ渡し、単体Coreと再読込したOSTFPのScoreバイトが一致すること、Undo後にZIP原本が完全一致することを確認した。Pythonの参照ホスト追加、Studio製Scale Editorのアダプターと実製品での往復は残作業。
+
+
 ## 2026-11-28 — Scale Editor用VST3提案IIDの草案と実バイナリ試験
 
 共通発見のedit-scaleに、試作IScaleProposalとC++のreadScaleProposalを追加した。ホストのPPQ・半開区間・Chord・Scaleを渡す二段階のバッファ契約と、追加提案の扱いを草案に定義した。既存のVelocity ABIとCoreスキーマに変更はない。SDK APIリファレンスと実装手順を更新した。

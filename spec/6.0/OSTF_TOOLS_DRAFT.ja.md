@@ -53,6 +53,8 @@ OSTFP 1.4の初期保存は、Companion文書なし、またはルーティン�
 
 ### Scale Editorの和声範囲（試作）
 
+OSTFP向けの参照ホストでは、ステージで原本と改訂を照合して検証済み候補を作り、確定時に改訂を再照合して採用する。別プロジェクトの選択や消費済みのトランザクションを拒否する。Undoは直前の確定前のアーカイブ全体を復元し、改訂を進める。
+
 VST3の音声コンポーネントは、発見記述子でリビジョン1の `edit-scale`、対象 `harmony-range`、必須ホスト機能 `edit-transaction` を宣言できる。合意後、ホストは試作IID `B0C2B047-5898-4963-B3F8-4338BD236222` の `IScaleProposal` を照会する。C++宣言と呼出ヘルパーは [VST3 SDKヘッダー](../../sdk/cpp/include/ostf/tools_vst3_draft.hpp) にある。
 
 要求は `ppq`、`startTick`、`endTick`、`chords`、`scales` を持つUTF-8 JSONオブジェクトとする。和声項目は元のCore宣言と順序を維持する。制御スレッド上で、上限65,536バイトの同一要求をサイズ照会とコピーに用いる。成功時は下記の追加配列を返す。提案がなければ `kResultFalse` を返す。ホストが区間と改訂を管理し、提案の受信だけで曲を変更しない。CoreやProductionのスキーマ変更は不要である。
