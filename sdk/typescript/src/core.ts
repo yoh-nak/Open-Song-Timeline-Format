@@ -298,8 +298,21 @@ async function replaceCoreSongString(
   if (actual.sha256 !== sha256 || actual.byteLength !== byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Original Core identity does not match the " + field + " edit.");
   }
-  if (field === "title") return titleEditedBytes(core, value, maxByteLength);
-  return subtitleEditedBytes(core, value, maxByteLength, action).result;
+  const edited = field === "title" ? titleEditedBytes(core, value, maxByteLength)
+    : subtitleEditedBytes(core, value, maxByteLength, action).result;
+  if (version === "6.0.0" && edited !== core.original) requireCandidateMetadataExtensionReview(original.copyBytes());
+  return edited;
+}
+
+export function requireCandidateMetadataExtensionReview(bytes: Uint8Array): void {
+  const root = parseJson(bytes);
+  if (!isObject(root) || !isObject(root.extensions)) return;
+  for (const extension of Object.values(root.extensions)) {
+    if (isObject(extension) && extension.status === "current" &&
+        isObject(extension.dependencies) && extension.dependencies.scope === "document") {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires review of a current document-dependent Core extension.");
+    }
+  }
 }
 
 function subtitleEditedBytes(

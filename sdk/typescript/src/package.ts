@@ -3,6 +3,7 @@ import { SdkError } from "./errors.js";
 import type { Diagnostic, DiagnosticCode } from "./errors.js";
 import { addCoreSubtitle, inspectCoreVersion, previewCoreSubtitleAddition, previewCoreSubtitleEdit, previewCoreSubtitleRemoval, previewCoreTitleEdit, removeCoreSubtitle, replaceCoreSubtitle, replaceCoreTitle } from "./core.js";
 import type { CoreInspection, CoreReadVersion, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
+import { requireCandidateMetadataExtensionReview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
 import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
@@ -3109,6 +3110,7 @@ async function editDraftMetadataAndReissueEvidence(
   let renderHistory: { id: string; path: string } | undefined;
   if (edit.target !== "manifest-title") {
     const field = edit.target === "score-title" ? "title" : "subtitle";
+    if (candidate) requireCandidateMetadataExtensionReview(scoreBytes!);
     score = rewriteDraftScoreMetadata(scoreBytes!, field, edit.value, limit);
     const { sha256 } = await score.identify();
     updated = replaceValidatedNestedString(updated.copyBytes(), "score", "sha256", sha256, limit);

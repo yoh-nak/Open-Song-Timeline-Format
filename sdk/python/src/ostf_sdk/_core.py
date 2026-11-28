@@ -300,9 +300,26 @@ def _replace_core_song_string(
     if core.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", f"Original Core identity does not match the {field} edit.")
     if field == "title":
-        return _title_edited_bytes(core, value, max_byte_length)
-    _, result = _subtitle_edited_bytes(core, value, max_byte_length, action=action)
+        result = _title_edited_bytes(core, value, max_byte_length)
+    else:
+        _, result = _subtitle_edited_bytes(core, value, max_byte_length, action=action)
+    if version == "6.0.0" and result is not core.original:
+        _require_candidate_metadata_extension_review(original.copy_bytes())
     return result
+
+
+def _require_candidate_metadata_extension_review(data: bytes) -> None:
+    root = parse_json(data)
+    extensions = root.get("extensions") if isinstance(root, dict) else None
+    if not isinstance(extensions, dict):
+        return
+    for extension in extensions.values():
+        if not isinstance(extension, dict) or extension.get("status") != "current":
+            continue
+        dependencies = extension.get("dependencies")
+        if isinstance(dependencies, dict) and dependencies.get("scope") == "document":
+            raise SdkError("SDK.UNSUPPORTED_FORMAT",
+                           "Candidate Score metadata edit requires review of a current document-dependent Core extension.")
 
 
 def _subtitle_edited_bytes(

@@ -520,6 +520,19 @@ const opaqueScore = Buffer.from(`{${extensionMember}${JSON.stringify(score).slic
 check("core", JSON.parse(opaqueScore), true, "Candidate Core with an opaque extension");
 const opaqueManifest = { ...manifest, score: { ...manifest.score, sha256: hash(opaqueScore) }, assets: [opaqueAsset] };
 const opaqueCandidate = writeStoredOstfp(manifest.score.path, mime, encode(opaqueManifest), capture(opaqueScore), opaqueMembers, limits);
+const dependentScore = JSON.parse(opaqueScore);
+const dependentExtension = dependentScore.extensions["org.example.annotation"];
+dependentExtension.status = "current";
+dependentExtension.dependencies.scope = "document";
+check("core", dependentScore, true, "Candidate Core with current document-dependent extension");
+const dependentBytes = encode(dependentScore);
+const dependentManifest = { ...opaqueManifest, score: { ...opaqueManifest.score, sha256: (await dependentBytes.identify()).sha256 } };
+const dependentCandidate = writeStoredOstfp(manifest.score.path, mime, encode(dependentManifest), dependentBytes, opaqueMembers, limits);
+await assert.rejects(setCandidateScoreSubtitle(dependentCandidate.copyBytes(), limits, "Needs review"), /document-dependent Core extension/u);
+await assert.rejects(setCandidateCoreSubtitle(dependentBytes.copyBytes(), await dependentBytes.identify(),
+  "Needs review", limits.maxExpandedBytes), /document-dependent Core extension/u);
+const unchangedDependent = await replaceCandidateScoreTitle(dependentCandidate.copyBytes(), limits, dependentScore.song.title);
+assert.deepEqual(unchangedDependent.output.copyBytes(), dependentCandidate.copyBytes());
 const undeclaredCandidate = writeStoredOstfp(manifest.score.path, mime, encode(manifest), encode(score), opaqueMembers, limits);
 await assert.rejects(inspectNativeOstfpCandidate(undeclaredCandidate.copyBytes(), limits), /Undeclared ZIP member/u);
 checkPythonCandidate(undeclaredCandidate.copyBytes(), "rejected", "Undeclared opaque member");
@@ -534,10 +547,11 @@ for (const project of [await inspectNativeOstfpCandidate(opaqueEdit.output.copyB
 }
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
+import base64
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_score_title, project_candidate_ostfp_to_baseline
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, replace_candidate_score_title, project_candidate_ostfp_to_baseline, set_candidate_core_subtitle, set_candidate_score_subtitle
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 edit = replace_candidate_score_title(sys.stdin.buffer.read(), limits, "Opaque asset preservation")["output"].copy_bytes()
 baseline = project_candidate_ostfp_to_baseline(edit, limits)
@@ -547,8 +561,23 @@ for project in (inspect_native_ostfp_candidate(edit, limits), baseline.inspectio
     assert not manifest["bindings"]
     assert project.read_member("assets/opaque.bin").copy_bytes() == bytes([0, 255, 130, 10])
     assert sys.argv[2].encode("utf-8") in project.score.original.copy_bytes()
+dependent = base64.b64decode(sys.argv[3])
+score = inspect_native_ostfp_candidate(dependent, limits).score
+assert replace_candidate_score_title(dependent, limits, score.title)["output"].copy_bytes() == dependent
+for change in (
+    lambda: set_candidate_score_subtitle(dependent, limits, "Needs review"),
+    lambda: set_candidate_core_subtitle(score.original.copy_bytes(), score.original.identify(), "Needs review", limits.max_expanded_bytes),
+):
+    try:
+        change()
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+        assert "document-dependent Core extension" in error.diagnostic.message
+    else:
+        raise AssertionError("A current document dependency requires review")
 print(baseline.output_identity.sha256)
-`, pythonSource, extensionMember], { input: Buffer.from(opaqueCandidate.copyBytes()), encoding: "utf8" });
+`, pythonSource, extensionMember, Buffer.from(dependentCandidate.copyBytes()).toString("base64")],
+  { input: Buffer.from(opaqueCandidate.copyBytes()), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.equal(result.stdout.trim(), opaqueBaseline.outputIdentity.sha256);
 }

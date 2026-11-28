@@ -19,7 +19,7 @@ from ._json import _append_validated_root_array_member, _insert_validated_nested
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
-from ._core import _inspect_core_value
+from ._core import _inspect_core_value, _require_candidate_metadata_extension_review
 from ._core_references import _create_draft_entity_resolver, inspect_draft_entity_refs, inspect_interchange, inspect_interchange_targets
 from ._native_history import NativeHistoryValidation, validate_native_ostfp_history
 from ._validation import (
@@ -3430,6 +3430,8 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     render_history_id = render_history_path = None
     if target != "manifest-title":
         field_name = "title" if target == "score-title" else "subtitle"
+        if candidate:
+            _require_candidate_metadata_extension_review(score_bytes)
         score = _rewrite_draft_score_metadata(score_bytes, field_name, value, limit)
         sha256 = score.identify().sha256
         updated = _replace_validated_nested_string(old_manifest, "score", "sha256", sha256, limit)
