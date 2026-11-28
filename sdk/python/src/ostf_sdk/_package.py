@@ -3374,7 +3374,14 @@ def _rewrite_draft_score_edit_production(source, score_sha, field, history_id, p
     return _rewrite_validated_object_array(pinned.copy_bytes(), "audioModel", "renders", updates, limit)
 
 
-def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, max_document_bytes, *, target, reissue_audio_renders=False):
+def replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, title: str):
+    """Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract."""
+    return _edit_draft_metadata_and_reissue_evidence(source, limits, title, {}, limits.max_expanded_bytes,
+                                                     target="score-title", candidate=True)
+
+
+def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, max_document_bytes, *, target,
+                                             reissue_audio_renders=False, candidate=False):
     if target == "score-subtitle":
         if value is not None and not isinstance(value, str):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected a subtitle string or null.")
@@ -3383,7 +3390,8 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     if value is not None and re.search(r"[\ud800-\udfff]", value):
         raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must use Unicode scalar values.")
     ids = dict(new_ids)
-    project = inspect_native_ostfp_draft(source, limits)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_native_ostfp_draft
+    project = inspect(source, limits)
     old_manifest = project.read_member("manifest.json").copy_bytes()
     manifest = _record(parse_json(old_manifest, require_number_round_trip=True))
     score_bytes = project.score.original.copy_bytes() if target != "manifest-title" else None
@@ -3392,6 +3400,9 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     if previous == value:
         raise SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.")
     documents = _records(manifest["documents"])
+    if candidate and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
+                         for doc in documents):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score title edit requires separate review of embedded evidence or prepared sessions.")
     evidence = [doc for doc in documents if doc["family"] == PACKAGE_EVIDENCE_FAMILY]
     if ids.keys() != {doc["role"] for doc in evidence}:
         raise SdkError("SDK.INVALID_ARGUMENT", "Supply a new ID for each embedded evidence role.")
@@ -3482,7 +3493,7 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     if render_history_path is not None:
         trailing.append((render_history_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated, score, trailing, limits)
-    inspection = inspect_native_ostfp_draft(output.copy_bytes(), limits)
+    inspection = inspect(output.copy_bytes(), limits)
     return {"original": project.original, "output": inspection.original, "reissued": tuple(reissued), "rebound": tuple(rebound),
             "renderHistoryId": render_history_id}
 

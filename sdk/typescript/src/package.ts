@@ -2998,6 +2998,12 @@ export async function replaceDraftScoreTitleAndReissueEvidence(
   return editDraftMetadataAndReissueEvidence(source, limits, { target: "score-title", value: title }, newIds, maxDocumentBytes, options);
 }
 
+/** Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract. */
+export async function replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: string) {
+  return editDraftMetadataAndReissueEvidence(source, limits, { target: "score-title", value: title }, {},
+    limits.maxExpandedBytes, {}, true);
+}
+
 /** Set a draft Score subtitle, or remove it by supplying null. */
 export async function setDraftScoreSubtitleAndReissueEvidence(
   source: Uint8Array, limits: OstfpLimits, subtitle: string | null,
@@ -3055,13 +3061,15 @@ export function rewriteDraftScoreEditProduction(source: Uint8Array, scoreSha: st
 async function editDraftMetadataAndReissueEvidence(
   source: Uint8Array, limits: OstfpLimits, edit: DraftMetadataEdit,
   newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>, maxDocumentBytes: number, options: DraftScoreMetadataEditOptions = {},
+  candidate = false,
 ) {
   if (edit.target === "score-subtitle") {
     if (edit.value !== null && typeof edit.value !== "string") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a subtitle string or null.");
   } else requiredString(edit.value);
   if (edit.value !== null && /[\uD800-\uDFFF]/u.test(edit.value)) throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must use Unicode scalar values.");
   const ids = new Map(Object.entries(newIds));
-  const project = await inspectNativeOstfpDraft(source, limits);
+  const inspect = candidate ? inspectNativeOstfpCandidate : inspectNativeOstfpDraft;
+  const project = await inspect(source, limits);
   const originalManifest = project.readMember("manifest.json");
   const manifest = record(parseJson(originalManifest.copyBytes(), "round-trip"));
   const scoreBytes = edit.target !== "manifest-title" ? project.score.original.copyBytes() : undefined;
@@ -3069,6 +3077,9 @@ async function editDraftMetadataAndReissueEvidence(
   const previous = edit.target === "manifest-title" ? manifest.title : edit.target === "score-title" ? project.score.title : previousSubtitle;
   if (previous === edit.value) throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
   const documents = records(manifest.documents);
+  if (candidate && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score title edit requires separate review of embedded evidence or prepared sessions.");
+  }
   const evidence = documents.filter(doc => doc.family === packageEvidenceFamily);
   if (ids.size !== evidence.length || evidence.some(doc => !ids.has(requiredString(doc.role)))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Supply a new ID for each embedded evidence role.");
@@ -3158,7 +3169,7 @@ async function editDraftMetadataAndReissueEvidence(
     [path, replacements.get(path) ?? project.readMember(path)] as const);
   if (renderHistory) trailing.push([renderHistory.path, project.original]);
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updated, score, trailing, limits);
-  const inspection = await inspectNativeOstfpDraft(output.copyBytes(), limits);
+  const inspection = await inspect(output.copyBytes(), limits);
   return Object.freeze({ original: project.original, output: inspection.original, reissued: Object.freeze(reissued),
     rebound: Object.freeze(rebound), renderHistoryId: renderHistory?.id ?? null });
 }

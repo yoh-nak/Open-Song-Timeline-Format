@@ -14,7 +14,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -263,6 +263,8 @@ check("package-evidence", claim, true, "Candidate Reproducibility evidence");
 assert.deepEqual(generation.subject, claim.subject);
 assert.equal(claim.assertion, "unknown");
 assert.ok(generation.subject.documents.every(row => row.family !== generation.profile));
+await assert.rejects(replaceCandidateScoreTitle(migratedEvidence.output.copyBytes(), migrationLimits, "Restricted edit"),
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
 const evidenceView = migratedEvidence.inspection;
 const evidenceManifest = JSON.parse(Buffer.from(evidenceView.readMember("manifest.json").copyBytes()));
 const forgedGeneration = encode({ ...generation, subject: { ...generation.subject, title: "Changed subject" } });
@@ -337,3 +339,29 @@ sys.stdout.buffer.write(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read()
   assert.equal(hash(result.stdout), prepared.outputIdentity.sha256);
 }
 console.log("Migrated a prepared Distributed Session with exact candidate Score identity.");
+
+const fixedDsp = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
+const draftDsp = await migrateOstfpToNativeDraft(fixedDsp, migrationLimits);
+const candidateDsp = await migrateDraftOstfpToCandidate(draftDsp.output.copyBytes(), migrationLimits);
+const editedDsp = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, "Studio accept title");
+const reopenedDsp = await inspectNativeOstfpCandidate(editedDsp.output.copyBytes(), migrationLimits);
+assert.equal(reopenedDsp.score.title, "Studio accept title");
+assert.deepEqual(editedDsp.original.copyBytes(), candidateDsp.output.copyBytes());
+const originalDspManifest = JSON.parse(Buffer.from(candidateDsp.inspection.readMember("manifest.json").copyBytes()));
+for (const { path } of [...originalDspManifest.assets, ...originalDspManifest.history]) {
+  assert.deepEqual(reopenedDsp.readMember(path).copyBytes(), candidateDsp.inspection.readMember(path).copyBytes());
+}
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, replace_candidate_score_title
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+result = replace_candidate_score_title(sys.stdin.buffer.read(), limits, "Studio accept title")
+print(result["output"].identify().sha256)
+`, pythonSource], { input: Buffer.from(candidateDsp.output.copyBytes()), encoding: "utf8" });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), (await editedDsp.output.identify()).sha256);
+}
+console.log("Edited and reopened the candidate Score title with exact asset and history bytes.");
