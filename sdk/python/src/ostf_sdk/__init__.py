@@ -328,8 +328,8 @@ from ._tool_scale_host import DraftOstfpScaleHost, DraftOstfpScaleSelection, Dra
 __all__ += ["DraftOstfpScaleHost", "DraftOstfpScaleSelection", "DraftOstfpScaleSnapshot"]
 from ._dsp_fallback_replacement import DraftDspFallbackReplacement, verify_draft_dsp_fallback_replacement
 __all__ += ["DraftDspFallbackReplacement", "verify_draft_dsp_fallback_replacement"]
-from ._ostfp_host_inventory import inspect_ostfp_host_inventory
-__all__ += ["inspect_ostfp_host_inventory"]
+from ._ostfp_host_inventory import inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
+__all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]
 from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_host_extension,
                        OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
                        inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_splits, write_ostfp_note_velocities,

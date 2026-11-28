@@ -2,6 +2,7 @@
 
 from ._json import parse_json
 from ._package import OstfpInspection
+from . import ByteSequence, SdkError
 
 
 def inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]:
@@ -40,3 +41,20 @@ def inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]:
             ],
         }
     return inventory
+
+
+def inspect_supplied_ostfp_external_asset(
+    project: OstfpInspection, asset_id: str, source: bytes | bytearray, max_byte_length: int,
+) -> dict[str, object]:
+    """Check bytes supplied by a host after authorization, without fetching the URI."""
+    manifest = parse_json(project.read_member("manifest.json").copy_bytes(), require_number_round_trip=True)
+    declaration = next((asset for asset in manifest.get("externalAssets", []) if asset["id"] == asset_id), None)
+    if declaration is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.")
+    captured = ByteSequence.capture(source, max_byte_length)
+    identity = captured.identify()
+    declared_sha256 = declaration.get("sha256")
+    if declared_sha256 is not None and identity.sha256 != declared_sha256:
+        raise SdkError("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.")
+    return {"assetId": asset_id, "archiveIdentity": project.original.identify().as_dict(),
+            "identity": identity.as_dict(), "declaredSha256": declared_sha256, "bytes": captured}

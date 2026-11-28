@@ -115,6 +115,8 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 
 他の条件を満たす候補では、警告扱いの未解決素材を残したまま副題編集と5.4互換投影ができる。保存後も外部素材の宣言と未解決IDは維持される。必須素材の欠落は、編集・投影ともに読み込み段階で拒否する。
 
+ホストが認可を得て外部素材のバイトを用意した後は、`inspectSuppliedOstfpExternalAsset` または `inspect_supplied_ostfp_external_asset` に検査済みパッケージ・素材ID・バイト列・上限を渡す。返り値の `declaredSha256` がある場合は、取得したバイトと宣言が一致している。`null` の場合は取得したバイトの識別子だけを得る。ホストが素材を取得し、SDKがそのバイトを照合する。保存済みの束縛を変更するには別の編集が必要となる。
+
 ```text
 node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
 ```履歴の中身を開く場合は復元操作を使用する。

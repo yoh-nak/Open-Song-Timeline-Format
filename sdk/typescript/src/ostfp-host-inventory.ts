@@ -1,4 +1,6 @@
 import { parseJson } from "./json.js";
+import { ByteSequence } from "./index.js";
+import { SdkError } from "./errors.js";
 import type { CoreReadVersion } from "./core.js";
 import type { OstfpInspection } from "./package.js";
 
@@ -33,4 +35,20 @@ export async function inspectOstfpHostInventory(project: OstfpInspection<CoreRea
     requiredOpaqueDocumentPaths: project.requiredOpaqueDocumentPaths,
     ...(project.history == null ? {} : { history: project.history }),
   };
+}
+
+/** Check bytes supplied by a host after authorization, without fetching the URI. */
+export async function inspectSuppliedOstfpExternalAsset(
+  project: OstfpInspection<CoreReadVersion>, assetId: string, source: Uint8Array, maxByteLength: number,
+) {
+  const manifest = parseJson(project.readMember("manifest.json").copyBytes(), "round-trip") as Manifest;
+  const declaration = manifest.externalAssets?.find(asset => asset.id === assetId);
+  if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a declared external asset ID.");
+  const bytes = ByteSequence.capture(source, maxByteLength);
+  const identity = await bytes.identify();
+  const declaredSha256 = declaration.sha256 ?? null;
+  if (declaredSha256 !== null && identity.sha256 !== declaredSha256) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Supplied external asset does not match its declared SHA-256.");
+  }
+  return Object.freeze({ assetId, archiveIdentity: await project.original.identify(), identity, declaredSha256, bytes });
 }
