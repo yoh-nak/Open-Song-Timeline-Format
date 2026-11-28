@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 配布版Converterで移行操作を検証
+
+npmとwheelをオフラインで再構築して隔離先にインストールし、移行レビュー文書の抽出とGeneration履歴移行を両配布SDKで実行した。元文書の完全一致、既存出力の非上書き、固定例12の元ZIP復元を確認した。既存の配布CLI、OSTF Tools試験、Ajv・両SDKの草案適合性検査も通過した。
+
+`artifacts/sdk-distribution-6qxHAS/` に配布物の識別子と検査結果 `verification.json`、同じ検査スキーマの独立監査 `schema-audit.json` を保存した。次工程は配布検査にスキーマ目録の同時出力を組み込み、正式版の残条件を各成果物に対応付ける。
+
 ## 2026-11-28 — Generation履歴移行を両Converter CLIへ接続
 
 `plan-migration` と `migrate-draft` に `--archive-generation PATH` を追加した。固定例12では、明示指定なしの保留、指定時の計画と移行、同じ指定の重複拒否を確認した。移行後のアクティブなGeneration文書は除かれ、両CLIの `restore-source` で元ZIPが完全一致した。
