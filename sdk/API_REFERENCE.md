@@ -675,6 +675,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `parseDraftNoteSplits(bytes, selectedNotes)` / `parse_draft_note_splits(...)` checks a draft Note Splitter proposal against host-owned `{noteId,startTick,endTick}` intervals. It checks ordering, non-overlap, bounds and velocities, and leaves empty stroke lists as no-ops. It returns proposal data for the host's revision and edit handling. [Shared example](fixtures/tool-note-split-cases.json)
 
+`stageDraftNoteSplits(bytes, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)` / `stage_draft_note_splits(...)` verifies the revision and assigns Note IDs. Supply existing and pending IDs in `reservedIds` and exactly one fresh ID for each stroke after the first in a group. The returned plan preserves the source ID on its first stroke and omits no-op groups. The host still validates references and persists the edit.
+
 `resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds?)` / `resolve_draft_velocity_scope(...)` accepts notes from the active Take, with `id`, absolute Score `startTick` and optional `velocity`. Supply the resolved half-open range for a Chord, Section or Take. An explicit selection narrows the range and may be empty. The result retains a missing authored value as `before: null` and supplies `effectiveVelocity` separately for processing.
 
 `resolveDraftVelocityTargetRange(bytes, maxBytes, kind, id, bounds?)` / `resolve_draft_velocity_target_range(...)` resolves one Core Chord or Section by ID to Score ticks. Optional bounds intersect the range (TypeScript uses `{startTick, endTick}`; Python uses a pair). A disjoint range returns `null` / `None`. The host supplies the active Take separately.

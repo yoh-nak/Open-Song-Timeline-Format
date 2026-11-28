@@ -10,7 +10,7 @@ from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_d
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
 from ostf_sdk import write_ostfp_comp_output_velocities
-from ostf_sdk import parse_draft_note_splits
+from ostf_sdk import parse_draft_note_splits, stage_draft_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -24,6 +24,16 @@ class ToolNegotiationTest(unittest.TestCase):
         selection, proposal = sample["selection"], sample["proposal"]
         encode = lambda value: json.dumps(value).encode()
         self.assertEqual(json.loads(json.dumps(parse_draft_note_splits(encode(proposal), selection))), proposal)
+        self.assertEqual(stage_draft_note_splits(encode(proposal), selection, 7, 7, ["existing"], ["n1.split.1"]),
+                         ({"sourceNoteId": "n1", "notes": ({**proposal[0]["strokes"][0], "noteId": "n1"},
+                           {**proposal[0]["strokes"][1], "noteId": "n1.split.1"})},))
+        with self.assertRaises(SdkError) as error:
+            stage_draft_note_splits(encode(proposal), selection, 7, 8, [], ["n1.split.1"])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        for ids in ([], ["existing"], ["n2"]):
+            with self.assertRaises(SdkError) as error:
+                stage_draft_note_splits(encode(proposal), selection, 7, 7, ["existing"], ids)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
         group = proposal[0]
         with self.assertRaises(SdkError) as error:
             parse_draft_note_splits(encode([{**group, "noteId": "unselected"}]), selection)

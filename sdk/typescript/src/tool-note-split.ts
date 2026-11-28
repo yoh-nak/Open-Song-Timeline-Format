@@ -12,6 +12,31 @@ export interface DraftNoteSplit {
   readonly strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[];
 }
 
+/** Assign host-provided IDs to a proposal at the same project revision. */
+export function stageDraftNoteSplits(
+  source: Uint8Array, selectedNotes: readonly DraftSplitNote[], expectedRevision: number, currentRevision: number,
+  reservedIds: readonly string[], newNoteIds: readonly string[],
+) {
+  if (![expectedRevision, currentRevision].every(revision => Number.isSafeInteger(revision) && revision >= 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.");
+  }
+  if (expectedRevision !== currentRevision) throw new SdkError("SDK.STALE_ARTIFACT", "Note split selection revision changed.");
+  const groups = parseDraftNoteSplits(source, selectedNotes).filter(group => group.strokes.length > 0);
+  const needed = groups.reduce((total, group) => total + group.strokes.length - 1, 0);
+  if (newNoteIds.length !== needed) throw new SdkError("SDK.INVALID_ARGUMENT", "Incorrect number of new Note IDs.");
+  const occupied = new Set([...reservedIds, ...selectedNotes.map(note => note.noteId)]);
+  for (const id of newNoteIds) {
+    if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\s\S])/u.test(id) || occupied.has(id)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid or occupied new Note ID.");
+    }
+    occupied.add(id);
+  }
+  let next = 0;
+  return Object.freeze(groups.map(group => Object.freeze({ sourceNoteId: group.noteId,
+    notes: Object.freeze(group.strokes.map((stroke, index) =>
+      Object.freeze({ ...stroke, noteId: index === 0 ? group.noteId : newNoteIds[next++]! }))) })));
+}
+
 /** Check proposed strokes against the host's snapshot of selected Note intervals. */
 export function parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[]): readonly DraftNoteSplit[] {
   if (source.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "Note split proposal exceeds 65536 bytes.");

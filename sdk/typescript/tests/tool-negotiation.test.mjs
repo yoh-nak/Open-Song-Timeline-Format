@@ -8,12 +8,21 @@ import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 import { writeOstfpCompOutputVelocities } from "../dist/index.js";
-import { parseDraftNoteSplits } from "../dist/index.js";
+import { parseDraftNoteSplits, stageDraftNoteSplits } from "../dist/index.js";
 
 test("Note Splitter checks ordered strokes against the selected Note intervals", () => {
   const { selection, proposal } = JSON.parse(readFileSync(new URL("../../fixtures/tool-note-split-cases.json", import.meta.url)));
   const encode = value => Buffer.from(JSON.stringify(value));
   assert.deepEqual(parseDraftNoteSplits(encode(proposal), selection), proposal);
+  assert.deepEqual(stageDraftNoteSplits(encode(proposal), selection, 7, 7, ["existing"], ["n1.split.1"]),
+    [{ sourceNoteId: "n1", notes: [{ ...proposal[0].strokes[0], noteId: "n1" },
+      { ...proposal[0].strokes[1], noteId: "n1.split.1" }] }]);
+  assert.throws(() => stageDraftNoteSplits(encode(proposal), selection, 7, 8, [], ["n1.split.1"]),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  for (const ids of [[], ["existing"], ["n2"]]) {
+    assert.throws(() => stageDraftNoteSplits(encode(proposal), selection, 7, 7, ["existing"], ids),
+      error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+  }
   const [group] = proposal;
   assert.throws(() => parseDraftNoteSplits(encode([{ ...group, noteId: "unselected" }]), selection),
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
