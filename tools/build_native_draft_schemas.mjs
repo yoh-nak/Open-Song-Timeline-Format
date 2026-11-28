@@ -23,8 +23,9 @@ async function baseline(path) {
 
 const filenames = {
   core: "native-core.draft-1.schema.json", manifest: "native-ostfp-manifest.draft-1.schema.json",
-  production: "native-production.draft-1.schema.json", expression: "native-expression.draft-1.schema.json",
-  dsp: "native-portable-dsp.draft-1.schema.json",
+  production: registry.companionSchemaFiles.productionSession[0],
+  expression: registry.companionSchemaFiles.expression[0],
+  dsp: registry.companionSchemaFiles.dsp[0],
   audio: "native-audio-model.draft-1.schema.json",
 };
 async function derive(filename, source, title, modify) {
@@ -110,11 +111,10 @@ await derive(filenames.manifest, "ostf-package-manifest-1.4.schema.json", "OSTFP
   schema.dependentRequired = { migration: ["history"] };
 });
 
-for (const name of ["native-migration-history", "native-evidence", "native-generation-request", "native-generation-outcome",
-  "native-session-snapshot", "native-session-event", "native-package-evidence"]) {
-  const filename = `${name}.draft-1.schema.json`;
-  output.set(filename, await read(`spec/6.0/${filename}`));
-}
+const authoredFiles = ["native-migration-history.draft-1.schema.json", "native-evidence.draft-1.schema.json",
+  "native-generation-request.draft-1.schema.json", "native-generation-outcome.draft-1.schema.json",
+  ...registry.target.authorableActiveCompanions.flatMap(({ role }) => registry.companionSchemaFiles[role])];
+for (const filename of new Set(authoredFiles)) output.set(filename, await read(`spec/6.0/${filename}`));
 
 function* references(value) {
   if (!value || typeof value !== "object") return;

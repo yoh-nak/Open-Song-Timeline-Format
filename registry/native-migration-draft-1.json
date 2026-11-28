@@ -39,6 +39,14 @@
     "dsp": {"family": "OSTF-Portable-DSP", "version": "1.1.0-draft.1"},
     "preservedOptionalSupplements": [{"family": "OSTF-Authored-DSP-Example", "version": "1.0.0"}]
   },
+  "companionSchemaFiles": {
+    "productionSession": ["native-production.draft-1.schema.json"],
+    "expression": ["native-expression.draft-1.schema.json"],
+    "dsp": ["native-portable-dsp.draft-1.schema.json"],
+    "distributedSession": ["native-session-snapshot.draft-1.schema.json", "native-session-event.draft-1.schema.json"],
+    "generation": ["native-package-evidence.draft-1.schema.json"],
+    "reproducibility": ["native-package-evidence.draft-1.schema.json"]
+  },
   "history": {
     "entryRequired": ["id", "path", "kind", "formatVersion", "sha256", "byteLength"],
     "kinds": ["core", "project", "generation-message", "efficient-message"],

@@ -212,11 +212,7 @@ for (const name of await readdir(base)) {
   if (name.endsWith(".schema.json")) validator.addSchema(JSON.parse(await readFile(new URL(name, base))), uri(name));
 }
 
-const roleSchemas = new Map([
-  ["productionSession", "native-production.draft-1.schema.json"],
-  ["expression", "native-expression.draft-1.schema.json"],
-  ["dsp", "native-portable-dsp.draft-1.schema.json"],
-]);
+const roleSchemas = new Map(migration.target.initialActiveCompanionRoles.map(role => [role, migration.companionSchemaFiles[role][0]]));
 const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
 let failures = 0;
 function check(schema, value, label, expectedValid = true, engine = validator) {

@@ -97,15 +97,16 @@ if (generatedDirectory) {
   assert.deepEqual(actual.sort(byIdentity), expected.sort(byIdentity),
     "Manifest draft role and version combinations");
   assert.equal(new Set(active.map(entry => entry.role)).size, active.length, "Duplicate active draft role");
-  const companionSchemas = {
-    productionSession: ["production"], expression: ["expression"], dsp: ["portable-dsp"],
-    distributedSession: ["session-snapshot", "session-event"], generation: ["package-evidence"], reproducibility: ["package-evidence"],
-  };
+  const companionSchemas = draft.companionSchemaFiles;
+  assert.deepEqual(new Set(Object.keys(companionSchemas)), new Set(active.map(entry => entry.role)), "Companion schema role coverage");
   for (const { role, family, version } of active) {
-    for (const name of companionSchemas[role]) {
-      const { profile, profileVersion } = schema(name).properties;
-      assert.equal(profile.const, family, `Draft companion family: ${name}`);
-      assert.equal(profileVersion.const, version, `Draft companion version: ${name}`);
+    const files = companionSchemas[role];
+    assert.ok(files.length && new Set(files).size === files.length, `Missing or duplicate companion schema file for ${role}`);
+    for (const filename of files) {
+      assert.match(filename, /^native-[a-z0-9-]+\.draft-1\.schema\.json$/u);
+      const { profile, profileVersion } = json(resolve(generatedDirectory, filename)).properties;
+      assert.equal(profile.const, family, `Draft companion family: ${filename}`);
+      assert.equal(profileVersion.const, version, `Draft companion version: ${filename}`);
     }
   }
   console.log(`Generated draft version combinations checked for Core, OSTFP and ${active.length} active roles.`);
@@ -136,7 +137,8 @@ if (generatedDirectory) {
   if (catalogPath) {
     writeFileSync(resolve(catalogPath), JSON.stringify({
       kind: "OSTF Draft Schema Bundle Catalog", draftRevision: draft.draftRevision,
-      baselineVersion: lock.sourceRelease, files,
+      baselineVersion: lock.sourceRelease,
+      companions: active.map(entry => ({ ...entry, schemaFiles: companionSchemas[entry.role] })), files,
     }, null, 2) + "\n", { flag: "wx" });
   }
   console.log(`Draft bundle identities checked for ${files.length} files.`);
