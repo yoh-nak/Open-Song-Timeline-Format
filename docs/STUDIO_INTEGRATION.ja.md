@@ -117,7 +117,7 @@ Portable DSP例04のScoreタイトルだけを変更する受入ケースでは�
 
 単体OSTFを読み込んで同じタイトル編集を行った場合は、上のコマンドに `SAVED.ostf` を渡す。候補Coreとして読めること、元の単体Scoreが期待値およびパッケージ内Scoreの識別子と一致すること、タイトル以外のJSON値が維持されることを検査する。
 
-この受入ケースに対応するSDK操作は `replaceCandidateScoreTitle` / `replace_candidate_score_title`。候補ZIPを開き、Scoreタイトルと依存ハッシュを更新して再保存する。素材と履歴は保持する。対応範囲はSDKのAPIリファレンスに記載する。
+単体Scoreの保存には、読み込み時の識別子を渡して `replaceCandidateCoreTitle` / `replace_candidate_core_title` を使用できる。この受入ケースのOSTFP側に対応するSDK操作は `replaceCandidateScoreTitle` / `replace_candidate_score_title`。候補ZIPを開き、Scoreタイトルと依存ハッシュを更新して再保存する。素材と履歴は保持する。対応範囲はSDKのAPIリファレンスに記載する。
 
 同じ操作を配布CLIから呼ぶ場合は `ostf-convert set-candidate-score-title CANDIDATE.ostfp "New title" OUTPUT.ostfp` を使う。成功時のJSONには元ZIPと出力ZIPの長さ・SHA-256、再束縛した文書のパスが含まれる。既存の出力ファイルは `CLI.OUTPUT_EXISTS` で拒否する。
 

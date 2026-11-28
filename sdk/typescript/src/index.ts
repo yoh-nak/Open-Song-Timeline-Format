@@ -115,7 +115,7 @@ export async function identifyBytes(
   return ByteSequence.capture(source, maxByteLength).identify();
 }
 
-export { addCoreSubtitle, inspectCore, previewCoreSubtitleAddition, previewCoreSubtitleEdit, previewCoreSubtitleRemoval, previewCoreTitleEdit, removeCoreSubtitle, replaceCoreSubtitle, replaceCoreTitle } from "./core.js";
+export { addCoreSubtitle, inspectCore, previewCoreSubtitleAddition, previewCoreSubtitleEdit, previewCoreSubtitleRemoval, previewCoreTitleEdit, removeCoreSubtitle, replaceCandidateCoreTitle, replaceCoreSubtitle, replaceCoreTitle } from "./core.js";
 export type { CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
 export { inspectOstfpPrefix } from "./ostfp.js";
 export { attachBaselineGenerationContext, authorBaselineGenerationContext, GenerationSubmissionLedger, correlateGenerationCandidate, correlateGenerationOffer, inspectGenerationCancellationReply, inspectGenerationCandidateBinding, inspectGenerationCapabilities, inspectGenerationClientJob, inspectGenerationDiagnostic, inspectGenerationJobHistory, inspectGenerationJobState, inspectGenerationProjectArtifact, inspectGenerationStatusReply, inspectGenerationSubmission, inspectGenerationSubmitBinding, validateBaselineActiveGenerationContext, validateGenerationCandidate, verifyGenerationRequestMember } from "./generation_exchange.js";

@@ -193,6 +193,13 @@ def replace_core_title(
     return _replace_core_song_string(source, expected, "title", title, max_byte_length)
 
 
+def replace_candidate_core_title(
+    source: bytes | bytearray, expected: ArtifactIdentity, title: str, max_byte_length: int,
+) -> ByteSequence:
+    """Produce a candidate Core revision with only the /song/title token changed."""
+    return _replace_core_song_string(source, expected, "title", title, max_byte_length, version="6.0.0")
+
+
 @dataclass(frozen=True, slots=True)
 class CoreSubtitleEditPreview:
     original_identity: ArtifactIdentity
@@ -273,9 +280,11 @@ def remove_core_subtitle(
 def _replace_core_song_string(
     source: bytes | bytearray, expected: ArtifactIdentity, field: Literal["title", "subtitle"],
     value: str, max_byte_length: int, *, action: Literal["add", "replace", "remove"] = "replace",
+    version: Literal["5.4.0", "6.0.0"] = "5.4.0",
 ) -> ByteSequence:
     _require_core_title(value, field)
-    core = inspect_core(source, max_byte_length)
+    original = ByteSequence.capture(source, max_byte_length)
+    core = _inspect_core_value(original, parse_json(original.copy_bytes()), version)
     if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
             or type(expected.byte_length) is not int or not 0 <= expected.byte_length <= MAX_SAFE_INTEGER):

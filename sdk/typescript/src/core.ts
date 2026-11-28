@@ -176,7 +176,7 @@ function requireCoreTitle(title: string, field: "title" | "subtitle" = "title"):
   }
 }
 
-function titleEditedBytes(core: CoreInspection, title: string, maxByteLength: number): ByteSequence {
+function titleEditedBytes(core: CoreInspection<CoreReadVersion>, title: string, maxByteLength: number): ByteSequence {
   if (title === core.title) return core.original;
   if (title.length > maxByteLength) throw new SdkError("SDK.RESOURCE_LIMIT", "Core title exceeds the byte limit.");
   return replaceValidatedNestedString(core.original.copyBytes(), "song", "title", title, maxByteLength);
@@ -187,6 +187,13 @@ export async function replaceCoreTitle(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, title: string, maxByteLength: number,
 ): Promise<ByteSequence> {
   return replaceCoreSongString(source, expected, "title", title, maxByteLength);
+}
+
+/** Produce a candidate Core revision with only the /song/title token changed. */
+export async function replaceCandidateCoreTitle(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, title: string, maxByteLength: number,
+): Promise<ByteSequence> {
+  return replaceCoreSongString(source, expected, "title", title, maxByteLength, "replace", "6.0.0");
 }
 
 export interface CoreSubtitleEditPreview {
@@ -267,9 +274,11 @@ export async function removeCoreSubtitle(
 async function replaceCoreSongString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, field: "title" | "subtitle",
   value: string, maxByteLength: number, action: "add" | "replace" | "remove" = "replace",
+  version: "5.4.0" | "6.0.0" = "5.4.0",
 ): Promise<ByteSequence> {
   requireCoreTitle(value, field);
-  const core = inspectCore(source, maxByteLength);
+  const original = ByteSequence.capture(source, maxByteLength);
+  const core = inspectCoreVersion(original, parseJson(original.copyBytes()), version);
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original Core identity.");
   }
@@ -286,7 +295,7 @@ async function replaceCoreSongString(
 }
 
 function subtitleEditedBytes(
-  core: CoreInspection, subtitle: string, maxByteLength: number, action: "add" | "replace" | "remove" = "replace",
+  core: CoreInspection<CoreReadVersion>, subtitle: string, maxByteLength: number, action: "add" | "replace" | "remove" = "replace",
 ) {
   const bytes = core.original.copyBytes();
   const root = parseJson(bytes);
