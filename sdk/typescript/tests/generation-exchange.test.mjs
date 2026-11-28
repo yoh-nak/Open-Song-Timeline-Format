@@ -72,6 +72,9 @@ test("Generation Exchange refuses a closed snapshot with an unused unbound decla
   const changedSnapshot = await repack(snapshot, new Map([["dsp.json", wrap(dsp)]]));
   const inspected = await sdk.inspectOstfp(changedSnapshot.copyBytes(), limits);
   assert.deepEqual(inspected.unboundResources.map(row => row.resourceId), ["unused-coefficients"]);
+  assert.deepEqual((await sdk.inspectOstfpHostInventory(inspected)).unboundResources, [
+    { documentPath: "dsp.json", resourceKind: "dspResource", resourceId: "unused-coefficients" },
+  ]);
   assert.ok(inspected.resourceUses.every(row => row.status === "bound"));
 
   const snapshotIdentity = await changedSnapshot.identify();

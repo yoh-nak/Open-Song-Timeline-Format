@@ -7,6 +7,7 @@ type Manifest = {
   score: { path: string; format: string; version: string; sha256: string };
   documents: { path: string; role: string; family: string; version: string; sha256: string; required?: boolean }[];
   assets: { id: string; path: string; purpose: string; mediaType: string; sha256: string; sizeBytes: number }[];
+  externalAssets?: { id: string; uri: string; purpose: string; onMissing: "warn"; authorizationRequired: true; sha256?: string }[];
   bindings: { documentPath: string; resourceKind: string; resourceId: string; assetId: string }[];
 };
 
@@ -26,6 +27,7 @@ export async function inspectOstfpHostInventory(project: OstfpInspection<CoreRea
     documents: manifest.documents,
     assets: manifest.assets,
     bindings,
+    externalAssets: manifest.externalAssets ?? [],
     unresolvedExternalAssetIds: project.unresolvedExternalAssetIds,
     unboundResources: project.unboundResources,
     requiredOpaqueDocumentPaths: project.requiredOpaqueDocumentPaths,

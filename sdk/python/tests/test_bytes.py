@@ -478,6 +478,10 @@ class ByteContractTests(unittest.TestCase):
         self.assertIsNone(parent.error)
         self.assertEqual(parent.diagnostics, ())
         self.assertEqual(parent.project.unresolved_external_asset_ids, ("remote-history",))
+        from ostf_sdk import inspect_ostfp_host_inventory
+        inventory = inspect_ostfp_host_inventory(parent.project)
+        self.assertEqual(inventory["externalAssets"], with_external["externalAssets"])
+        self.assertEqual(inventory["unresolvedExternalAssetIds"], ["remote-history"])
         with_external["bindings"] = [row for row in with_external["bindings"]
                                      if row["resourceId"] != "two-tap-coefficients"]
         missing = validate_baseline_active_generation_context(repack_parent(), limits, limits)

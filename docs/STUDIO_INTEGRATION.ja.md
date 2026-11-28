@@ -88,7 +88,7 @@ Studio側の確認対象は、Studioで作成していないScoreでのコード
 
 ## OSTFPの版と素材束縛の確認
 
-ホストで受理条件を確認する場合は、入力を該当するSDKのOSTFP検査に渡してから、`inspectOstfpHostInventory`（TypeScript）または `inspect_ostfp_host_inventory`（Python）を呼ぶ。Manifest、Score、付随文書の保存版と、元ZIPの識別子が得られる。素材を特定するときは文書パス・リソース種別・リソースIDを組み合わせ、返されたメンバーパスを検査結果の読込APIに渡す。未束縛リソース、未解決の外部素材、必須の不透明文書はホストの受理判定に使う。Studioの読込対応版はStudio側で検証する。
+ホストで受理条件を確認する場合は、入力を該当するSDKのOSTFP検査に渡してから、`inspectOstfpHostInventory`（TypeScript）または `inspect_ostfp_host_inventory`（Python）を呼ぶ。Manifest、Score、付随文書の保存版と、元ZIPの識別子が得られる。素材を特定するときは文書パス・リソース種別・リソースIDを組み合わせ、返されたメンバーパスを検査結果の読込APIに渡す。未束縛リソース、未解決の外部素材、必須の不透明文書はホストの受理判定に使う。Studioの読込対応版はStudio側で検証する。外部素材の宣言は `externalAssets` にあり、ホストで利用者に確認する際に参照できる。URIを取得する処理は一覧APIに含まれない。必須外部素材が未供給の場合は、一覧を作る前のパッケージ検査が失敗する。
 
 ```ts
 const project = await inspectOstfp(bytes, limits);

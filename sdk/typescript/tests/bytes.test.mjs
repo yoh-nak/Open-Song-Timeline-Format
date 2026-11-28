@@ -1675,6 +1675,9 @@ test("staged OSTFP validation rejects stale Expression and DSP dependencies", as
   assert.equal(parent.error, null);
   assert.deepEqual(parent.diagnostics, []);
   assert.deepEqual(parent.project.unresolvedExternalAssetIds, ["remote-history"]);
+  const inventory = await (await import("../dist/index.js")).inspectOstfpHostInventory(parent.project);
+  assert.deepEqual(inventory.externalAssets, withExternal.externalAssets);
+  assert.deepEqual(inventory.unresolvedExternalAssetIds, ["remote-history"]);
   withExternal.bindings = withExternal.bindings.filter(row => row.resourceId !== "two-tap-coefficients");
   const missing = await validateBaselineActiveGenerationContext(repackParent(), limits, limits);
   assert.equal(missing.diagnostics[0]?.code, "SDK.UNRESOLVED_RESOURCE");

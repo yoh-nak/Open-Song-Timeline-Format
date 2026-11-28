@@ -87,6 +87,9 @@ class GenerationExchangeTests(unittest.TestCase):
         changed_snapshot = repack(snapshot, {"dsp.json": wrap(dsp)})
         inspected = sdk.inspect_ostfp(changed_snapshot.copy_bytes(), LIMITS)
         self.assertEqual([row.resource_id for row in inspected.unbound_resources], ["unused-coefficients"])
+        self.assertEqual(sdk.inspect_ostfp_host_inventory(inspected)["unboundResources"], [
+            {"documentPath": "dsp.json", "resourceKind": "dspResource", "resourceId": "unused-coefficients"},
+        ])
         self.assertTrue(all(row.status == "bound" for row in inspected.resource_uses))
 
         generation = member_json(parent, "generation.json")

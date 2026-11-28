@@ -21,6 +21,7 @@ def inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]:
         "documents": manifest["documents"],
         "assets": [{**asset, "sizeBytes": int(asset["sizeBytes"])} for asset in manifest["assets"]],
         "bindings": bindings,
+        "externalAssets": manifest.get("externalAssets", []),
         "unresolvedExternalAssetIds": list(project.unresolved_external_asset_ids),
         "unboundResources": [
             {"documentPath": row.document_path, "resourceKind": row.resource_kind, "resourceId": row.resource_id}
