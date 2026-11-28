@@ -153,7 +153,7 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 草案スキーマとAjvを指定して配布SDKの適合試験が通過すると、`verification.json` の `testedDraftWireVersions` に試験対象バンドルのワイヤ版が記録される。保存済み成果物の検査では、その値を識別情報で固定した `schema-audit.json` と照合する。各操作の対応範囲は適合試験の実行結果を参照する。
 
-同じ実行で候補スキーマをローカル生成し、インストールしたnpmパッケージとwheelを使って候補版への移行、素材束縛、準備済みセッション、埋込証拠の試験を行う。結果は `installedCandidateSchemaAndSdkChecks` に記録する。
+同じ実行で候補スキーマをローカル生成し、インストールしたnpmパッケージとwheelを使って候補版への移行、素材束縛、準備済みセッション、埋込証拠の試験を行う。結果は `installedCandidateSchemaAndSdkChecks` に記録する。候補バンドルの各ファイルの長さとSHA-256を `candidateSchemaFiles` に記録し、試験前後と保存済み成果物の検査時に照合する。
 
 検査はネットワークなしでTypeScriptをビルドしてnpmアーカイブを作り、Python wheelもビルドする。両方を `artifacts/sdk-distribution-*` 内の新規ディレクトリへインストールして同じCLI検査を実行し、成功時に処理系の版と両配布物のSHA-256・長さを `verification.json` へ記録する。配布物と検証用ディレクトリはGitの管理外に置く。
 

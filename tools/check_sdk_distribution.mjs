@@ -84,6 +84,7 @@ console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-neg
 run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
 
+let candidateSchemaFiles;
 if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
     resolve(ajv), python, installed, pythonTarget]));
@@ -92,13 +93,19 @@ if (validatedSchemas) {
   testedDraftWireVersions = wireVersions;
   const candidateSchemas = join(work, "candidate-schemas");
   console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), candidateSchemas, "--candidate-rebind"]));
+  candidateSchemaFiles = await identifySchemaFiles(candidateSchemas);
   console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
     resolve(ajv), python, installed, pythonTarget]));
+  assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
 }
 
 async function identify(path) {
   const contents = await readFile(path);
   return { byteLength: contents.byteLength, sha256: createHash("sha256").update(contents).digest("hex") };
+}
+async function identifySchemaFiles(directory) {
+  const names = (await readdir(directory)).sort();
+  return Promise.all(names.map(async filename => ({ filename, ...await identify(join(directory, filename)) })));
 }
 const verification = {
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
@@ -107,6 +114,7 @@ const verification = {
   installedGenerationHistoryExample: historyExample,
   installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
+  candidateSchemaFiles: candidateSchemaFiles ?? null,
   testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
 };

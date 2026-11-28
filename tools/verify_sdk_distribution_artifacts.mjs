@@ -24,6 +24,14 @@ for (const [extension, identity] of [[".tgz", report.npmArchive], [".whl", repor
   await verify(join(directory, names[0]), identity);
 }
 
+async function verifySchemaFiles(schemas, files) {
+  assert.deepEqual(files.map(entry => entry.filename).sort(), (await readdir(schemas)).sort(), "Schema snapshot membership");
+  for (const entry of files) {
+    assert.match(entry.filename, /^(?:LICENSE\.baseline|(?:native|ostf)-[a-z0-9.-]+\.schema\.json)$/u);
+    await verify(join(schemas, entry.filename), entry);
+  }
+}
+
 if (report.installedDraftSchemaAndSdkChecks === "passed") {
   assert.equal(report.draftSchemaCatalog?.filename, "schema-audit.json", "Missing schema catalog identity");
   const { kind, files, wireVersions } = JSON.parse(await verify(join(directory, "schema-audit.json"), report.draftSchemaCatalog));
@@ -32,16 +40,24 @@ if (report.installedDraftSchemaAndSdkChecks === "passed") {
     assert.ok(wireVersions, "Missing catalog wire versions");
     assert.deepEqual(report.testedDraftWireVersions, wireVersions, "Tested draft wire versions");
   }
-  const schemas = join(directory, "draft-schemas");
-  assert.deepEqual(files.map(entry => entry.filename).sort(), (await readdir(schemas)).sort(), "Schema snapshot membership");
-  for (const entry of files) {
-    assert.match(entry.filename, /^(?:LICENSE\.baseline|(?:native|ostf)-[a-z0-9.-]+\.schema\.json)$/u);
-    await verify(join(schemas, entry.filename), entry);
-  }
+  await verifySchemaFiles(join(directory, "draft-schemas"), files);
   console.log(`Verified npm, wheel and ${files.length} cataloged draft schema bundle files.`);
 } else {
   assert.equal(report.installedDraftSchemaAndSdkChecks, "not-run");
   assert.equal(report.draftSchemaCatalog, null);
   assert.equal(report.testedDraftWireVersions ?? null, null);
   console.log("Verified npm and wheel artifact identities.");
+}
+
+if (report.installedCandidateSchemaAndSdkChecks === "passed") {
+  if (report.candidateSchemaFiles === undefined) {
+    console.log("Historical report has no candidate schema file identities.");
+  } else {
+    assert.ok(Array.isArray(report.candidateSchemaFiles) && report.candidateSchemaFiles.length, "Missing candidate schema file identities");
+    await verifySchemaFiles(join(directory, "candidate-schemas"), report.candidateSchemaFiles);
+    console.log(`Verified ${report.candidateSchemaFiles.length} candidate schema bundle files.`);
+  }
+} else {
+  assert.equal(report.installedCandidateSchemaAndSdkChecks ?? "not-run", "not-run");
+  assert.equal(report.candidateSchemaFiles ?? null, null);
 }
