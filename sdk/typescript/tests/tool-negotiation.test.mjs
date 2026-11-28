@@ -275,6 +275,11 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   assert.equal(Buffer.from(draftResult.output.copyBytes()).toString(), expected.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"'));
   const { migrateCoreToNativeDraft, projectDraftCoreToBaseline } = await import("../dist/index.js");
   const withExtension = text => text.replace("{\n", "{\n" + extensionMember);
+  for (const versionSource of [input, draft]) {
+    const dependent = withExtension(versionSource).replace('"unverified"', '"current"').replace('"none"', '"document"');
+    assert.throws(() => writeDraftCoreNoteVelocities(Buffer.from(dependent), 100000, target, selection, changes),
+      error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
+  }
   const migrated = await migrateCoreToNativeDraft(Buffer.from(withExtension(input)), 100000);
   const edited = writeDraftCoreNoteVelocities(migrated.output.copyBytes(), 100000, target, selection, changes);
   const projected = await projectDraftCoreToBaseline(edited.output.copyBytes(), 100000);

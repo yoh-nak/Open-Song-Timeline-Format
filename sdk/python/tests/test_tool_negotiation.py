@@ -416,6 +416,14 @@ class ToolNegotiationTest(unittest.TestCase):
         def with_extension(text):
             return text.replace("{\n", "{\n" + fixture["extensionMember"], 1).encode()
 
+        for version in ("5.4.0", "6.0.0-draft.1"):
+            version_source = fixture["source"].replace('"version": "5.4.0"', f'"version": "{version}"')
+            dependent = with_extension(version_source).replace(b'"unverified"', b'"current"').replace(b'"none"', b'"document"')
+            with self.assertRaises(SdkError) as error:
+                write_draft_core_note_velocities(dependent, 100_000, **args)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+
         migrated = migrate_core_to_native_draft(with_extension(fixture["source"]), 100_000)
         edited = write_draft_core_note_velocities(migrated.output.copy_bytes(), 100_000, **args)
         projected = project_draft_core_to_baseline(edited.output.copy_bytes(), 100_000)

@@ -448,7 +448,11 @@ export function writeDraftCoreNoteVelocities(
 ) {
   const original = ByteSequence.capture(source, maxByteLength);
   const bytes = original.copyBytes();
-  const value = parseJson(bytes) as { version?: unknown; tracks: unknown[] } | null;
+  const value = parseJson(bytes) as {
+    version?: unknown;
+    tracks: unknown[];
+    extensions?: Record<string, { status?: unknown; dependencies?: { scope?: unknown } } | null>;
+  } | null;
   const version = value?.version;
   if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
@@ -478,6 +482,14 @@ export function writeDraftCoreNoteVelocities(
     const change = byId.get(note.id);
     return change ? [[index, change] as const] : [];
   }));
+  if (changes.some(change => change.before !== change.after)) {
+    for (const [namespace, extension] of Object.entries(value?.extensions ?? {})) {
+      if (extension?.status === "current" && extension.dependencies?.scope === "document") {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT",
+          "Velocity edit requires review of a current document-scoped Core extension.", `/extensions/${namespace.replaceAll("~", "~0").replaceAll("/", "~1")}`);
+      }
+    }
+  }
   const output = rewriteValidatedNoteVelocities(bytes, trackIndex, clipIndex, updates, maxByteLength);
   const inspection = inspectCoreVersion(output, parseJson(output.copyBytes()), version);
   return Object.freeze({ original, output, inspection });

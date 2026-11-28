@@ -387,5 +387,14 @@ def write_draft_core_note_velocities(
         if not _velocity(change.after) or not _velocity(change.after + note.get("velocityDeviation", 0)):
             raise SdkError("SDK.INVALID_STRUCTURE", "Velocity or retained deviation endpoint is out of range.")
         updates[index] = (change.before, int(change.after))
+    extensions = root.get("extensions")
+    if isinstance(extensions, dict) and any(before != after for before, after in updates.values()):
+        for namespace, extension in extensions.items():
+            dependencies = extension.get("dependencies") if isinstance(extension, dict) else None
+            if isinstance(dependencies, dict) and dependencies.get("scope") == "document" and extension.get("status") == "current":
+                key = namespace.replace("~", "~0").replace("/", "~1")
+                raise SdkError("SDK.UNSUPPORTED_FORMAT",
+                               "Velocity edit requires review of a current document-scoped Core extension.",
+                               pointer=f"/extensions/{key}")
     output = _rewrite_validated_note_velocities(data, track_index, clip_index, updates, max_byte_length)
     return DraftCoreVelocityOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes()), version))

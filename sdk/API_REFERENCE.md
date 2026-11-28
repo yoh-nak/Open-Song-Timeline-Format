@@ -781,3 +781,5 @@ Supply a track and range from the newly migrated snapshot. The SDK returns the n
 After extracting the fixed baseline and building the TypeScript SDK, run the [complete history-to-candidate example](../examples/sdk/generation_from_history.mjs) with `node examples/sdk/generation_from_history.mjs`. It checks the restored archive and request binding, submits a deterministic one-note edit to the candidate authoring API, and prints the artifact identities and the archived Expression report path. The candidate remains available for an explicit adoption decision by the host.
 
 An optional argument selects an installed SDK entry point. The offline distribution checker uses this argument to run the same example against the freshly installed npm archive and stores its output in `verification.json`.
+
+Direct Clip velocity writes that change a value reject a current document-scoped Core extension with `SDK.UNSUPPORTED_FORMAT`. The error points to the extension namespace. The same check applies when a package writer delegates to the direct Clip writer. This is the bounded draft edit policy for document dependencies.
