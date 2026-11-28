@@ -308,13 +308,24 @@ try {
   checkSavedChain(reopenedArchive);
   if (probe) {
     const [tool, instrument] = reopenedArchive.inspectProductionDeviceChain("track");
-    const reload = id => spawnSync(resolve(probe), [resolve(module), "--fixture", "--class-id", id],
+    const reload = (id, ...options) => spawnSync(resolve(probe), [resolve(module), "--fixture", "--class-id", id, ...options],
       { encoding: "utf8", timeout: 30000 });
     const selectedTool = reload(tool.plugin.pluginId.toLowerCase());
     assert.equal(selectedTool.status, 0, selectedTool.error?.message ?? selectedTool.stderr);
     assert.ok(selectedTool.stdout.includes(`OSTF Tools class ID: ${toolClassId}`));
     assert.ok(selectedTool.stdout.includes(`OSTF Tools proposal: ${nativeProposal}`));
     assert.ok(selectedTool.stdout.includes("ordinary audio components: 0"));
+    const statePath = await store("reopened-component-state.bin", tool.stateBytes.copyBytes());
+    const restored = reload(tool.plugin.pluginId, "--state", statePath);
+    assert.equal(restored.status, 0, restored.error?.message ?? restored.stderr);
+    assert.ok(restored.stdout.includes("VST3 component state applied"));
+    const restoredLine = restored.stdout.split(/\r?\n/u).find(line => line.startsWith("OSTF Tools proposal: "));
+    const restoredChanges = JSON.parse(restoredLine.slice("OSTF Tools proposal: ".length));
+    assert.equal(restoredChanges.find(change => change.noteId === "n1").after, 66);
+    const badState = await store("invalid-component-state.bin", Uint8Array.of(0, 255, 43));
+    const rejected = reload(tool.plugin.pluginId, "--state", badState);
+    assert.equal(rejected.status, 4, rejected.error?.message ?? rejected.stderr);
+    assert.ok(rejected.stderr.includes("VST3 component rejected saved state"));
     const selectedInstrument = reload(instrument.plugin.pluginId);
     assert.equal(selectedInstrument.status, 3, selectedInstrument.error?.message ?? selectedInstrument.stderr);
     assert.ok(selectedInstrument.stdout.includes(`Ordinary VST3 class ID: ${instrumentClassId}`));

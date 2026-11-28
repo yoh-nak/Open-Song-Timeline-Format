@@ -1,4 +1,5 @@
 #include "ostf/tools_vst3_draft.hpp"
+#include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
 
 #include <cstring>
@@ -43,7 +44,16 @@ public:
     tresult PLUGIN_API getRoutingInfo(Vst::RoutingInfo&, Vst::RoutingInfo&) override { return kNotImplemented; }
     tresult PLUGIN_API activateBus(Vst::MediaType, Vst::BusDirection, int32, TBool) override { return kInvalidArgument; }
     tresult PLUGIN_API setActive(TBool) override { return kNotImplemented; }
-    tresult PLUGIN_API setState(IBStream*) override { return kNotImplemented; }
+    tresult PLUGIN_API setState(IBStream* stream) override {
+        if (!tool_ || !stream) return kInvalidArgument;
+        unsigned char bytes[3]{};
+        int32 read = 0;
+        if (stream->read(bytes, 3, &read) != kResultOk || read != 3 ||
+            bytes[0] != 0 || bytes[1] != 255 || bytes[2] != 42) return kResultFalse;
+        if (stream->read(bytes, 1, &read) != kResultOk || read != 0) return kResultFalse;
+        restored_ = true;
+        return kResultOk;
+    }
     tresult PLUGIN_API getState(IBStream*) override { return kNotImplemented; }
 
     tresult PLUGIN_API getToolDescription(char* buffer, uint32 capacity, uint32* size) override {
@@ -57,11 +67,13 @@ public:
             return kResultFalse;
         }
         return draft::writeToolDescription(
-            R"([{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}])",
+            restored_ ? R"([{"noteId":"n1","before":60,"after":66},{"noteId":"n2","before":null,"after":50}])"
+                      : R"([{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}])",
             buffer, capacity, size);
     }
 
 private:
+    bool restored_ = false;
     uint32 refs_ = 1;
     bool tool_;
 };
