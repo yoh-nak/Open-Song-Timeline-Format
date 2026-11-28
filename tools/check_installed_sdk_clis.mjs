@@ -16,7 +16,8 @@ const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
-  negotiateDraftTool, parseDraftToolDescription, recomputePackagedObservation } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
+  inspectCore, negotiateDraftTool, parseDraftToolDescription, recomputePackagedObservation, writeDraftCoreNoteVelocities,
+  writeOstfpNoteVelocities } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
 const host = { revisions: [1], operations: [operation] };
@@ -32,8 +33,8 @@ if (probe || module) {
   descriptor = lines[0].slice(prefix.length);
 }
 const capability = parseDraftToolDescription(Buffer.from(descriptor));
-assert.deepEqual(negotiateDraftTool(host, capability, operation.target, new Set(operation.requiredHostFeatures)),
-  { revision: 1, operations: [operation.operation] });
+const agreement = negotiateDraftTool(host, capability, operation.target, new Set(operation.requiredHostFeatures));
+assert.deepEqual(agreement, { revision: 1, operations: [operation.operation] });
 assert.equal(negotiateDraftTool(host, capability, operation.target, new Set()), null);
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
@@ -233,6 +234,28 @@ try {
     await writeFile(path, contents);
     return path;
   };
+  const velocity = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-velocity-core-cases.json", import.meta.url), "utf8"));
+  assert.ok(agreement.operations.includes("edit-note-velocity"));
+  const originalScore = bytes(velocity.source);
+  const edit = writeDraftCoreNoteVelocities(originalScore.copyBytes(), limits.maxExpandedBytes,
+    velocity.target, velocity.selection, velocity.changes);
+  const editedScorePath = await store("edited-velocity.ostf", edit.output.copyBytes());
+  const reopenedScore = inspectCore(await readFile(editedScorePath), limits.maxExpandedBytes);
+  assert.equal(Buffer.from(reopenedScore.original.copyBytes()).toString(), velocity.expected);
+
+  const velocityManifest = bytes(JSON.stringify({
+    packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "velocity-smoke", title: "Velocity smoke",
+    score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await originalScore.identify()).sha256 },
+    documents: [], assets: [], bindings: [],
+  }));
+  const velocityArchive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), velocityManifest, originalScore, [], limits);
+  const editScope = await inspectOstfpVelocityEditScope(velocityArchive.copyBytes(), limits);
+  const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
+    velocity.target, velocity.selection, velocity.changes);
+  const editedArchivePath = await store("edited-velocity.ostfp", editedArchive.copyBytes());
+  const reopenedArchive = await inspectOstfp(await readFile(editedArchivePath), limits);
+  assert.equal(Buffer.from(reopenedArchive.score.original.copyBytes()).toString(), velocity.expected);
+  console.log("Installed TypeScript host saved and reopened scoped velocity edits in OSTF and OSTFP");
   const auditPath = await store("audit.json", JSON.stringify(pcmAudit.audit));
   const profilePath = await store("profile.json", pcmAudit.profileBytes);
   const pcmPackagePath = await store("pcm-audit.ostfp", pcmAudit.archive.copyBytes());

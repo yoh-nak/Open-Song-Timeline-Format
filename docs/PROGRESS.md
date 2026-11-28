@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 匿名VST3の操作交渉からホスト側保存まで
+
+`tools/check_installed_sdk_clis.mjs` に、匿名Windows VST3の記述子で能力交渉した後、共通のベロシティ編集提案をTypeScriptホストから適用する検査を追加した。OSTF単体とOSTFP 1.4を保存し、再オープンしたScoreが両方とも期待した完全バイトに一致した。OSTFPでは保存前照会の識別情報を保存APIに渡した。OSTF Tools草案とC++ SDK READMEに、ホストが試験用提案を供給することを記載した。
+
+匿名プローブを指定したオフライン配布検証が通過した。両SDKで能力交渉と既存CLIを検証し、保存往復はTypeScriptのインストール環境で実行した。実製品ツールがVST3経由で提案を提出する経路、スケール編集、およびStudioとの往復は未検証。次は共通IIDを公開するStudioビルドで発見を確認する。
+
 ## 2026-11-28 — インストール済みSDKでのVST3能力交渉
 
 `tools/check_installed_sdk_clis.mjs` に、Windowsの匿名VST3プローブが返した記述子を両SDKへ渡す配布検査を追加した。npm配布物とwheelをオフラインで再構築して隔離インストールし、両SDKで改訂1の選択ノート向けベロシティ操作の合意と、`edit-transaction` がない場合の非適格を確認した。既存の配布CLI検査も通過した。再実行方法をC++ SDK READMEに記載した。

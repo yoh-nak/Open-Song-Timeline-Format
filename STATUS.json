@@ -362,6 +362,7 @@
     "vst3ToolDescriptionWriter": "The C++ plug-in-side descriptor helper passed buffer contract tests and Windows module discovery with a rebuilt native fixture.",
     "draftToolDescriptorDecoding": "TypeScript and Python decode and validate bounded VST3 descriptor bytes before negotiation. The native Windows fixture output negotiated the velocity operation with the TypeScript SDK.",
     "draftToolDescriptorDistribution": "Offline npm and Python wheel installations both negotiated the descriptor emitted by the native anonymous Windows VST3 probe, and declined the operation without edit-transaction.",
+    "draftToolHostVelocityRoundTrip": "After native anonymous fixture discovery and negotiation, the installed TypeScript host persisted a shared velocity proposal to OSTF and OSTFP and reopened the exact expected Score bytes. The proposal came from the host harness.",
     "nextAction": "Integrate the C++ discovery writer into the Studio repository's real VST3 components and verify operation negotiation and edit round trips with updated product builds."
   }
 }
