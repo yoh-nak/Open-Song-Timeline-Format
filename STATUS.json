@@ -103,6 +103,7 @@
     "externalHostSuppliedAssetArchiveIdentityExampleVerified": true,
     "externalHostCandidateUnboundResourceInventoryVerified": true,
     "installedCandidateUnboundCoreResourceOperationBoundariesVerified": true,
+    "installedCandidateLocalCoreBindingProjectionVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,

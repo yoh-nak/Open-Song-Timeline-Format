@@ -275,16 +275,27 @@ try {
   };
   const externalWarn = await addExternalAsset("warn");
   const externalFail = await addExternalAsset("fail");
+  const memo = bytes("Local memo bytes");
+  const memoIdentity = await memo.identify();
   const unboundScore = bytes(JSON.stringify({
     ...JSON.parse(decimalScore), version: "6.0.0",
-    resources: [{ id: "unbound-memo", kind: "text", uri: "memo.txt" }],
+    resources: [{ id: "unbound-memo", kind: "text", uri: "memo.txt", sha256: memoIdentity.sha256 }],
   }));
-  const unboundArchive = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), bytes(JSON.stringify({
+  const resourceManifest = {
     packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "unbound", title: "Unbound resource",
     score: { path: "score.ostf", format: "OSTF", version: "6.0.0", sha256: (await unboundScore.identify()).sha256 },
     documents: [], assets: [], bindings: [],
-  })), unboundScore, [], candidateLimits);
+  };
+  const mime = bytes("application/vnd.ostf-project+zip");
+  const unboundArchive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify(resourceManifest)), unboundScore, [], candidateLimits);
   const unboundPath = await store("candidate-unbound.ostfp", unboundArchive.copyBytes());
+  const memoBinding = { documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "unbound-memo", assetId: "memo" };
+  const memoDescriptor = { id: "memo", path: "memo.txt", purpose: "other", mediaType: "text/plain",
+    sha256: memoIdentity.sha256, sizeBytes: memoIdentity.byteLength };
+  const boundArchive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify({
+    ...resourceManifest, assets: [memoDescriptor], bindings: [memoBinding],
+  })), unboundScore, [["memo.txt", memo]], candidateLimits);
+  const boundPath = await store("candidate-bound.ostfp", boundArchive.copyBytes());
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
   const candidateCorePath = await store("candidate.ostf", candidate.inspection.score.original.copyBytes());
   const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
@@ -703,6 +714,23 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     await assert.rejects(readFile(projectedCandidatePath), { code: "ENOENT" });
     assert.deepEqual(new Uint8Array(await readFile(unboundPath)), unboundArchive.copyBytes());
     await unlink(candidateCliOutput);
+    const hostBound = hostInventory(boundPath);
+    assert.equal(hostBound.status, 0, hostBound.error?.message ?? hostBound.stderr);
+    assert.deepEqual(JSON.parse(hostBound.stdout), { ...JSON.parse(hostUnbound.stdout),
+      archive: await boundArchive.identify(), localBindingCount: 1, unboundResources: [] });
+    const boundEdit = run("ostf-convert", "set-candidate-score-subtitle", boundPath, "Metadata only", candidateCliOutput);
+    assert.equal(boundEdit.status, 0, boundEdit.error?.message ?? boundEdit.stderr);
+    const boundProjection = run("ostf-convert", "project-candidate", candidateCliOutput, projectedCandidatePath);
+    assert.equal(boundProjection.status, 0, boundProjection.error?.message ?? boundProjection.stderr);
+    const projectedMemo = await inspectOstfp(await readFile(projectedCandidatePath), candidateLimits);
+    assert.equal(projectedMemo.score.version, "5.4.0");
+    assert.equal(JSON.parse(Buffer.from(projectedMemo.score.original.copyBytes())).song.subtitle, "Metadata only");
+    assert.deepEqual(projectedMemo.resolveResource("score.ostf", "coreResource", "unbound-memo").copyBytes(), memo.copyBytes());
+    const projectedManifest = JSON.parse(Buffer.from(projectedMemo.readMember("manifest.json").copyBytes()));
+    assert.deepEqual(projectedManifest.assets, [memoDescriptor]);
+    assert.deepEqual(projectedManifest.bindings, [memoBinding]);
+    await unlink(candidateCliOutput);
+    await unlink(projectedCandidatePath);
     const hostWithExternal = hostInventory(externalWarn.path);
     assert.equal(hostWithExternal.status, 0, hostWithExternal.error?.message ?? hostWithExternal.stderr);
     assert.deepEqual(JSON.parse(hostWithExternal.stdout), { ...JSON.parse(host.stdout),
