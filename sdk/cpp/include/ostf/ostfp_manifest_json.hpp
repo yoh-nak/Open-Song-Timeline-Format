@@ -12,6 +12,11 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest);
 ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
 
+/// Resolve an explicit Manifest binding. The caller supplies the resource identity from its document parser.
+ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std::string_view documentPath,
+    std::string_view resourceKind, std::string_view resourceId,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
 } // namespace ostf
 
 #endif

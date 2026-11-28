@@ -1,6 +1,8 @@
 #include "ostf/ostfp_manifest_json.hpp"
 
 #include <jsoncons/json.hpp>
+#include <set>
+#include <tuple>
 #include <unordered_set>
 
 namespace ostf {
@@ -69,6 +71,40 @@ void rejectDuplicateKeys(const std::string& source, const jsoncons::json_options
         }
     }
 }
+
+void decodeBindings(const Json& root, OstfpManifestProjection& manifest) {
+    const auto& rows = required(root, "bindings");
+    if (!rows.is_array()) invalid();
+    std::unordered_set<std::string_view> documents{manifest.score.path};
+    for (const auto& document : manifest.documents) documents.insert(document.path);
+    std::unordered_set<std::string_view> assets;
+    for (const auto& asset : manifest.assets) assets.insert(asset.assetId);
+    std::set<std::tuple<std::string, std::string, std::string>> keys;
+    for (const auto& row : rows.array_range()) {
+        OstfpResourceBinding binding{text(row, "documentPath"), text(row, "resourceKind"),
+            text(row, "resourceId"), text(row, "assetId")};
+        if (!documents.count(binding.documentPath) || !assets.count(binding.assetId) ||
+            binding.resourceKind.empty() || binding.resourceId.empty() ||
+            !keys.emplace(binding.documentPath, binding.resourceKind, binding.resourceId).second) invalid();
+        manifest.bindings.push_back(std::move(binding));
+    }
+}
+
+template<class SelectAsset>
+ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset selectAsset,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    std::optional<std::string> path;
+    verifyOstfpManifestMembers(archive, [&](const ByteSequence& bytes) {
+        auto manifest = decodeOstfpManifestJson(bytes);
+        const auto id = selectAsset(manifest);
+        for (const auto& asset : manifest.assets) {
+            if (asset.assetId == id) path = asset.path;
+        }
+        return manifest;
+    }, maxManifestBytes, maxMemberBytes);
+    if (!path) throw ByteError("SDK.ASSET_NOT_FOUND");
+    return archive.readMember(*path, maxMemberBytes);
+}
 }
 
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
@@ -79,9 +115,11 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
         rejectDuplicateKeys(source, options);
         const auto root = Json::parse(source, options);
         const auto& score = required(root, "score");
-        return {text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
+        OstfpManifestProjection manifest{ text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
                 text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
                 members(root, "assets", "sizeBytes", false, true), members(root, "history", "byteLength", true)};
+        decodeBindings(root, manifest);
+        return manifest;
     } catch (const jsoncons::ser_error& error) {
         if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");
         invalid();
@@ -90,16 +128,19 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
 
 ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
-    std::optional<std::string> path;
-    verifyOstfpManifestMembers(archive, [&](const ByteSequence& bytes) {
-        auto manifest = decodeOstfpManifestJson(bytes);
-        for (const auto& asset : manifest.assets) {
-            if (asset.assetId == assetId) path = asset.path;
+    return readAsset(archive, [assetId](const auto&) { return assetId; }, maxManifestBytes, maxMemberBytes);
+}
+
+ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std::string_view documentPath,
+    std::string_view resourceKind, std::string_view resourceId,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    return readAsset(archive, [&](const auto& manifest) -> std::string_view {
+        for (const auto& binding : manifest.bindings) {
+            if (binding.documentPath == documentPath && binding.resourceKind == resourceKind &&
+                binding.resourceId == resourceId) return binding.assetId;
         }
-        return manifest;
+        return {};
     }, maxManifestBytes, maxMemberBytes);
-    if (!path) throw ByteError("SDK.ASSET_NOT_FOUND");
-    return archive.readMember(*path, maxMemberBytes);
 }
 
 } // namespace ostf

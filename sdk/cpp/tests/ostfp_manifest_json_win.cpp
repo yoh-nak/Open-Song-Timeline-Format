@@ -28,6 +28,13 @@ int main(int argc, char** argv) {
     assert(score.identify().sha256 == manifest.score.sha256);
     assert(manifest.packageVersion == "2.0.0" && manifest.scoreVersion == "6.0.0");
     assert(!manifest.assets.empty() && !manifest.history.empty());
+    assert(!manifest.bindings.empty());
+    for (const auto& binding : manifest.bindings) {
+        const auto resolved = ostf::readOstfpBoundResource(archive, binding.documentPath,
+            binding.resourceKind, binding.resourceId, 65536, 2'000'000);
+        const auto direct = ostf::readOstfpEmbeddedAsset(archive, binding.assetId, 65536, 2'000'000);
+        assert(resolved.copyBytes() == direct.copyBytes());
+    }
     for (const auto& asset : manifest.assets) {
         const auto resolved = ostf::readOstfpEmbeddedAsset(archive, asset.assetId, 65536, 2'000'000);
         assert(resolved.identify().sha256 == asset.sha256);
@@ -38,9 +45,14 @@ int main(int argc, char** argv) {
     } catch (const ostf::ByteError& error) {
         assert(std::string_view(error.code()) == "SDK.ASSET_NOT_FOUND");
     }
-    const std::string valid = R"({"packageFormat":"OSTFP","packageVersion":"2.0.0","score":{"path":"score.ostf","sha256":"x","format":"OSTF","version":"6.0.0"},"documents":[],"assets":[]})";
-    expectRejected(valid.substr(0, valid.size() - 3) +
-        R"([{"id":"same","path":"a","sha256":"x","sizeBytes":1},{"id":"same","path":"b","sha256":"y","sizeBytes":1}]})");
+    const std::string prefix = R"({"packageFormat":"OSTFP","packageVersion":"2.0.0","score":{"path":"score.ostf","sha256":"x","format":"OSTF","version":"6.0.0"},"documents":[],"assets":)";
+    const std::string valid = prefix + R"([],"bindings":[]})";
+    expectRejected(prefix +
+        R"([{"id":"same","path":"a","sha256":"x","sizeBytes":1},{"id":"same","path":"b","sha256":"y","sizeBytes":1}],"bindings":[]})");
+    const std::string binding = R"({"documentPath":"score.ostf","resourceKind":"coreResource","resourceId":"sample","assetId":"a"})";
+    expectRejected(prefix + R"([],"bindings":[)" + binding + "]}");
+    expectRejected(prefix + R"([{"id":"a","path":"a","sha256":"x","sizeBytes":1}],"bindings":[)" +
+        binding + "," + binding + "]}");
     expectRejected(valid + " {}");
     expectRejected("/* comment */" + valid);
     expectRejected(valid.substr(0, valid.size() - 1) + R"(,"\u0061ssets":[]})");

@@ -15,6 +15,13 @@ struct OstfpMemberDeclaration final {
     std::string assetId{};
 };
 
+struct OstfpResourceBinding final {
+    std::string documentPath;
+    std::string resourceKind;
+    std::string resourceId;
+    std::string assetId;
+};
+
 struct OstfpManifestProjection final {
     std::string packageFormat;
     std::string packageVersion;
@@ -24,6 +31,7 @@ struct OstfpManifestProjection final {
     std::vector<OstfpMemberDeclaration> documents;
     std::vector<OstfpMemberDeclaration> assets;
     std::vector<OstfpMemberDeclaration> history;
+    std::vector<OstfpResourceBinding> bindings{};
 };
 
 /// Decode the supplied Manifest snapshot using the host's strict JSON parser.
