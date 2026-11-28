@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 配布Converterから候補単体OSTFの曲名を編集
+
+両Converterに `set-candidate-core-title` を追加した。隔離npm・wheelで、入力と出力の識別子、同じ編集を行った候補OSTFPのScoreとの完全バイト一致、既存出力の非上書きを確認した。規格草案に識別子と変更対象を明記した。配布記録は `artifacts/sdk-distribution-Dd3uV2/verification.json`。次工程は候補の移行・互換性試験と規格・SDKの対応表の再照合。Studio実製品の往復は未検証。
+
 ## 2026-11-28 — 候補の単体OSTFを両SDKでタイトル編集
 
 TypeScriptとPythonに候補Core専用のタイトル編集を追加した。Portable DSP受入データでUnicodeタイトルの出力が両SDKでバイト一致し、元と同じタイトルの完全バイト保持と異なる入力識別子の拒否を確認した。TypeScriptビルドと既存の単体Score受入チェッカーも通過した。Studio実製品と配布パッケージでの新APIは未検証。次工程はConverterと配布検証への接続。

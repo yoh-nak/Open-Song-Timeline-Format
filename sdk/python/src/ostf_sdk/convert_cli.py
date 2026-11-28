@@ -8,7 +8,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-from . import (BaselinePreparedSessionProjection, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
+from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidate_core_title, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
                restore_draft_history_snapshot, restore_draft_migration_source,
@@ -30,6 +30,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT\n"
           "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N] [--prepared-session FILE.json]\n"
           "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT\n"
+          "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID\n"
@@ -158,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     restore_snapshot = operation == "restore-snapshot" and len(args) == 4
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
+    edit_candidate_core = operation == "set-candidate-core-title" and len(args) == 4
     edit_candidate = operation == "set-candidate-score-title" and len(args) == 4
     candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
     projection_options = _read_projection_options(args[3:]) if operation == "project-candidate" and len(args) >= 3 else None
@@ -180,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
     if (not extract_review and not restore and not restore_snapshot and not verify_renders and not verify_candidate
-            and hop_count is None and not migration_command and not candidate and not edit_candidate and not candidate_core
+            and hop_count is None and not migration_command and not candidate and not edit_candidate and not edit_candidate_core and not candidate_core
             and not project_candidate and replay_options is None and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
@@ -255,6 +257,12 @@ def main(argv: list[str] | None = None) -> int:
             _write_new(Path(args[2]), migrated.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": migrated.original_identity.as_dict(),
                       "identity": migrated.output_identity.as_dict(), "targetScoreVersion": migrated.inspection.version}
+        elif edit_candidate_core:
+            source_identity = ByteSequence.capture(data, _LIMITS.max_archive_bytes).identify()
+            output = replace_candidate_core_title(data, source_identity, args[2], _LIMITS.max_archive_bytes)
+            _write_new(Path(args[3]), output.copy_bytes())
+            report = {"reportVersion": 1, "operation": operation, "sourceIdentity": source_identity.as_dict(),
+                      "identity": output.identify().as_dict()}
         elif edit_candidate:
             edited = replace_candidate_score_title(data, _LIMITS, args[2])
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": edited["original"].identify().as_dict(),

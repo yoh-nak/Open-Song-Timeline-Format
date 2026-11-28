@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
-  replaceCandidateScoreTitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
+  ByteSequence, replaceCandidateCoreTitle, replaceCandidateScoreTitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
 
@@ -20,6 +20,7 @@ const usage = [
   "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT",
   "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N] [--prepared-session FILE.json]",
   "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT",
+  "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
@@ -109,6 +110,7 @@ async function main(args) {
   const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
+  const editCandidateCore = operation === "set-candidate-core-title" && args.length === 4;
   const editCandidate = operation === "set-candidate-score-title" && args.length === 4;
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
   const projectionOptions = operation === "project-candidate" && args.length >= 3 ? readProjectionOptions(args.slice(3)) : null;
@@ -127,7 +129,7 @@ async function main(args) {
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
   if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
-      !migrationCommand && !candidate && !editCandidate && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
+      !migrationCommand && !candidate && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -200,6 +202,11 @@ async function main(args) {
       await writeNew(args[2], result.output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity: result.originalIdentity,
         identity: result.outputIdentity, targetScoreVersion: result.inspection.version }));
+    } else if (editCandidateCore) {
+      const sourceIdentity = await ByteSequence.capture(source, limits.maxArchiveBytes).identify();
+      const output = await replaceCandidateCoreTitle(source, sourceIdentity, args[2], limits.maxArchiveBytes);
+      await writeNew(args[3], output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity, identity: await output.identify() }));
     } else if (editCandidate) {
       const result = await replaceCandidateScoreTitle(source, limits, args[2]);
       const report = { reportVersion: 1, operation, sourceIdentity: await result.original.identify(),

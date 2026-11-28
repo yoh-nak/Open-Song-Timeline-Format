@@ -690,6 +690,17 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.match(occupiedCandidate.stderr, /CLI\.OUTPUT_EXISTS/u);
     assert.deepEqual(new Uint8Array(await readFile(candidateCliOutput)), candidate.output.copyBytes());
     await unlink(candidateCliOutput);
+    const coreTitleOperation = "set-candidate-core-title";
+    const editedCore = run("ostf-convert", coreTitleOperation, candidateCorePath, candidateTitle, candidateCoreOutput);
+    assert.equal(editedCore.status, 0, editedCore.error?.message ?? editedCore.stderr);
+    const expectedCore = (await inspectNativeOstfpCandidate(candidateEdit.output.copyBytes(), candidateLimits)).score.original;
+    assert.deepEqual(JSON.parse(editedCore.stdout), { reportVersion: 1, operation: coreTitleOperation,
+      sourceIdentity: await candidate.inspection.score.original.identify(), identity: await expectedCore.identify() });
+    const occupiedCoreTitle = run("ostf-convert", coreTitleOperation, candidateCorePath, candidateTitle, candidateCoreOutput);
+    assert.equal(occupiedCoreTitle.status, 1);
+    assert.match(occupiedCoreTitle.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), expectedCore.copyBytes());
+    await unlink(candidateCoreOutput);
     const editedCandidate = run("ostf-convert", "set-candidate-score-title", candidatePath, candidateTitle, candidateCliOutput);
     assert.equal(editedCandidate.status, 0, editedCandidate.error?.message ?? editedCandidate.stderr);
     assert.deepEqual(JSON.parse(editedCandidate.stdout), { reportVersion: 1, operation: "set-candidate-score-title",
