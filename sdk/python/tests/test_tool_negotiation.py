@@ -42,11 +42,33 @@ class ToolNegotiationTest(unittest.TestCase):
                                                100000, target["trackId"], target["clipId"], ["n2"], proposal, ["n2.split"])
         release_notes = json.loads(released.output.copy_bytes())["tracks"][0]["clips"][0]["notes"][1:3]
         self.assertEqual([note["releaseVelocity"] for note in release_notes], [0, 0])
+        for attributes, accepted in (
+            ({"probability": 0, "velocity": 70, "velocityDeviation": -12}, True),
+            ({"probability": 1, "velocity": 70, "velocityDeviation": 0}, True),
+            ({"probability": 0.5}, False),
+            ({"velocity": 40, "velocityDeviation": 47}, True),
+            ({"velocity": 40, "velocityDeviation": 50}, False),
+            ({"velocityDeviation": 0}, False),
+        ):
+            with self.subTest(attributes=attributes):
+                modified = re.sub(rb'\{\s*"id": "n2"[^}]*\}',
+                                  lambda row: json.dumps({**json.loads(row[0]), **attributes}).encode(), source, count=1)
+                args = (modified, ByteSequence.capture(modified, 100000).identify(), 100000,
+                        target["trackId"], target["clipId"], ["n2"], proposal, ["n2.split"])
+                if accepted:
+                    strokes = json.loads(write_draft_core_note_splits(*args).output.copy_bytes())["tracks"][0]["clips"][0]["notes"][1:3]
+                    for stroke in strokes:
+                        self.assertEqual(stroke.get("probability"), attributes.get("probability"))
+                        self.assertEqual(stroke["velocityDeviation"], attributes["velocityDeviation"])
+                else:
+                    with self.assertRaises(SdkError) as error:
+                        write_draft_core_note_splits(*args)
+                    self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         self.assertEqual(data, re.sub(rb'\{\s*"id": "n2"[^}]*\}', replacement, source, count=1))
         with self.assertRaises(SdkError) as error:
             write_draft_core_note_splits(source, identity, 100000, target["trackId"], target["clipId"],
                                          ["n1"], proposal, ["n2.split"])
-        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
 
     def test_note_split_checks_order_and_selected_note_intervals(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-note-split-cases.json"
@@ -497,6 +519,10 @@ class ToolNegotiationTest(unittest.TestCase):
             fixture_path = root.parent / f"reference/ostf-5.4.0/examples/{name}.ostfp"
             if fixture_path.is_file():
                 companion = fixture_path.read_bytes()
+                with self.assertRaisesRegex(SdkError, "companion review") as error:
+                    write_ostfp_note_splits(companion, ByteSequence.capture(companion, limits.max_archive_bytes).identify(),
+                                            limits, *split_args)
+                self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
                 companion_identity = ByteSequence.capture(companion, limits.max_archive_bytes).identify()
                 with self.assertRaises(SdkError) as error:
                     write_ostfp_scale_additions(companion, companion_identity, limits, 480, 960, proposal)

@@ -53,13 +53,18 @@ export async function writeDraftCoreNoteSplits(
     const matches = clip.notes.filter(note => note?.id === noteId);
     if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.");
     const note = matches[0]!;
-    const { start, duration, pitch, releaseVelocity } = note;
-    if (!fields(note, "id start duration pitch velocity enabled releaseVelocity") || typeof start !== "number" ||
+    const { start, duration, pitch, releaseVelocity, probability, velocityDeviation, velocity } = note;
+    if (!fields(note, "id start duration pitch velocity enabled releaseVelocity probability velocityDeviation") || typeof start !== "number" ||
         !Number.isSafeInteger(start) || start < 0 || typeof duration !== "number" || !Number.isSafeInteger(duration) ||
         duration < 1 || duration > clip.duration - start || typeof pitch !== "number" ||
         !Number.isInteger(pitch) || pitch < 0 || pitch > 127 ||
         (releaseVelocity !== undefined && (typeof releaseVelocity !== "number" ||
           !Number.isInteger(releaseVelocity) || releaseVelocity < 0 || releaseVelocity > 127)) ||
+        (probability !== undefined && probability !== 0 && probability !== 1) ||
+        (velocityDeviation !== undefined && (typeof velocityDeviation !== "number" ||
+          !Number.isInteger(velocityDeviation) || Math.abs(velocityDeviation) > 126 || typeof velocity !== "number" ||
+          !Number.isInteger(velocity) || velocity < 1 || velocity > 127 ||
+          velocity + velocityDeviation < 1 || velocity + velocityDeviation > 127)) ||
         (note.enabled !== undefined && typeof note.enabled !== "boolean")) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Selected Note attributes or timing require review.");
     }
@@ -70,7 +75,12 @@ export async function writeDraftCoreNoteSplits(
   const plan = planNoteSplits(proposal, selected, reserved, newNoteIds);
   const replacements = new Map(plan.map(group => {
     const index = clip.notes.findIndex(note => note.id === group.sourceNoteId);
-    return [index, group.notes.map(stroke => ({ ...clip.notes[index], id: stroke.noteId, start: stroke.startTick - clip.start,
+    const note = clip.notes[index]!;
+    const deviation = note.velocityDeviation as number | undefined;
+    if (deviation !== undefined && group.notes.some(stroke => stroke.velocity + deviation < 1 || stroke.velocity + deviation > 127)) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Note split velocity would put the inherited deviation outside 1..127.");
+    }
+    return [index, group.notes.map(stroke => ({ ...note, id: stroke.noteId, start: stroke.startTick - clip.start,
       duration: stroke.endTick - stroke.startTick, velocity: stroke.velocity }))] as const;
   }));
   const output = replacements.size ? replaceValidatedClipNoteRows(bytes, root.tracks.indexOf(track), track.clips!.indexOf(clip),

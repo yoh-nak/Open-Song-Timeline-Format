@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note Splitterの確率とベロシティ偏差
+
+Core 5.4.0のNote分割で明示的な確率0・1と相対ベロシティ偏差を両SDKが引き継ぐ。省略は維持する。中間の確率、元ベロシティがない偏差、いずれかの発音で端点が範囲外になる提案は拒否する。OSTFP 1.4でも同じScore書き込みを使用する。草案、API、マニュアル、回帰用の例を更新した。
+
+次工程として、固定5.4.0のPortable DSP §13と固定例05を精査した。保持レンダーのソース区間が同じでも編集後の発音を表すとは限らないため、既存のCompanion拒否を根拠付きで明記し、両SDKで固定例03〜05の拒否を回帰検証した。次は参照付きProductionの中から、レンダー等に依存しない保存範囲を特定する。
+
+TypeScriptビルドと58件、Python 47件が通過した。配布物の再構築とStudio実製品の往復は今回未実行。
+
 ## 2026-11-28 — Production Session付きOSTFPのNote Splitter保存
 
 Core 5.4.0の直接Note分割を、Track・MasterルーティングのみのProduction Session 0.7.0を持つOSTFP 1.4にも適用できるようにした。両SDKで既存のCompanion検査と再束縛を共用し、Production内のScore参照とManifest内のScore・Production SHA-256を更新する。分割先には元Noteの明示的なリリースベロシティを引き継ぎ、省略も維持する。草案、API資料、開発者マニュアル、対応範囲を更新した。

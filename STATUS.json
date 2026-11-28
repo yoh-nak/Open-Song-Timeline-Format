@@ -394,7 +394,7 @@
     "draftToolNoteSplitProposal": "Both SDKs validate bounded Note Splitter proposal arrays against host-selected Note intervals, checking containment, ordering and velocity.",
     "draftToolNoteSplitStaging": "Both SDKs stage Note Splitter proposals with host revision checks, source ID retention and validated fresh IDs for additional strokes.",
     "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
-    "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0, preserving local asset bytes and refreshing Score and Production digest links. Explicit release velocity is inherited by every stroke.",
-    "nextAction": "Define probability and velocity-deviation behavior for split strokes and evaluate reference-bearing Production separately. Real Studio tool and third-party DAW round trips remain unverified."
+    "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0, preserving local asset bytes and refreshing Score and Production digest links. Every stroke inherits explicit release velocity, probability 0 or 1, and a valid relative velocity deviation. Fractional probability requires a separate contract.",
+    "nextAction": "Identify a reference-bearing Production subset that can be rebound without invalidating retained renders. The inherited Portable DSP fallback fixture remains outside the split writer scope. Real Studio tool and third-party DAW round trips remain unverified."
   }
 }

@@ -29,8 +29,30 @@ test("standalone Note split rewrites only the selected direct Note", async () =>
     target.trackId, target.clipId, ["n2"], proposal, ["n2.split"]);
   assert.deepEqual(JSON.parse(Buffer.from(released.output.copyBytes())).tracks[0].clips[0].notes
     .slice(1, 3).map(note => note.releaseVelocity), [0, 0]);
+  for (const [attributes, accepted] of [
+    [{ probability: 0, velocity: 70, velocityDeviation: -12 }, true],
+    [{ probability: 1, velocity: 70, velocityDeviation: 0 }, true],
+    [{ probability: 0.5 }, false],
+    [{ velocity: 40, velocityDeviation: 47 }, true],
+    [{ velocity: 40, velocityDeviation: 50 }, false],
+    [{ velocityDeviation: 0 }, false],
+  ]) {
+    const modified = Buffer.from(source.replace(/\{\s*"id": "n2"[^}]*\}/u,
+      row => JSON.stringify({ ...JSON.parse(row), ...attributes })));
+    const pin = await ByteSequence.capture(modified, 100000).identify();
+    const save = writeDraftCoreNoteSplits(modified, pin, 100000, target.trackId, target.clipId, ["n2"], proposal, ["n2.split"]);
+    if (accepted) {
+      const strokes = JSON.parse(Buffer.from((await save).output.copyBytes())).tracks[0].clips[0].notes.slice(1, 3);
+      for (const stroke of strokes) {
+        assert.equal(stroke.probability, attributes.probability);
+        assert.equal(stroke.velocityDeviation, attributes.velocityDeviation);
+      }
+    } else {
+      await assert.rejects(save, error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+    }
+  }
   await assert.rejects(writeDraftCoreNoteSplits(bytes, identity, 100000, target.trackId, target.clipId, ["n1"], proposal, ["n2.split"]),
-    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
 });
 
 test("Note Splitter checks ordered strokes against the selected Note intervals", () => {
@@ -493,6 +515,9 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     const fixture = new URL(`../../../reference/ostf-5.4.0/examples/${name}.ostfp`, import.meta.url);
     if (existsSync(fixture)) {
       const companion = readFileSync(fixture);
+      await assert.rejects(writeOstfpNoteSplits(companion, await wrap(companion).identify(), limits,
+        target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]),
+        error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /companion review/u.test(error.message));
       assert.deepEqual((await inspectOstfpVelocityEditScope(companion, limits)).reviews, reviews);
       await assert.rejects(writeOstfpScaleAdditions(companion, await wrap(companion).identify(), limits, 480, 960, proposal),
         error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
