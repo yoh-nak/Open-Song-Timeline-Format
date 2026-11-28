@@ -22,6 +22,7 @@
     "fixedEvidenceMigration": "Both SDKs verified exact source preservation and evidence preflight for fixed examples 09, 10 and 12, and byte-identical history restoration after explicit Reproducibility archival migration for example 09.",
     "studioOstfpAcceptance": "A fixed baseline DSP fallback project, migrated draft, and projected baseline were generated and reread in both SDKs with matching inventories and selected fallback regions. Studio product execution is pending.",
     "ostfpHostInventory": "TypeScript and Python reports agree on the projected Manifest 1.4.0 ZIP, including exact archive identity, companion versions, and distinct Production and DSP fallback asset bindings. Both SDK suites also verify external declarations and document-scoped unbound resources in the report. Studio acceptance and playback have not been verified.",
+    "draftSchemaBundleCatalog": "18 generated or inherited draft bundle schemas and one inherited license were identified on disk. Modified inherited license rejected. Public native schema IDs remain undecided.",
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
