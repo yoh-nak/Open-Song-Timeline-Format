@@ -131,7 +131,8 @@ export type { OstfpLimits } from "./zip.js";
 export { inspectOstfpMigrationSource } from "./package.js";
 export type { CoreTakeGroupDiagnostic } from "./validation.js";
 export { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences, validateCoreTakeGroups } from "./validation.js";
-export { migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, verifyCandidateAudioRenderMigration } from "./conversion.js";
+export { migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline,
+  verifyCandidateAudioRenderMigration } from "./conversion.js";
 export { inspectNativeOstfpCandidate, replaceCandidateScoreTitle } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";

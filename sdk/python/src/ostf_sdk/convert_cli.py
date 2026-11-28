@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from . import (SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
+               project_candidate_core_to_baseline,
                restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_draft, replace_candidate_score_title,
@@ -25,6 +26,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT\n"
+          "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID\n"
@@ -121,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
     edit_candidate = operation == "set-candidate-score-title" and len(args) == 4
-    candidate_core = operation == "migrate-candidate-core" and len(args) == 3
+    candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
     hop_count = None
     if operation == "trace-render" and len(args) in (3, 5) and args[2]:
         if len(args) == 3:
@@ -168,7 +170,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(report))
             return status
         if candidate_core:
-            migrated = migrate_draft_core_to_candidate(data, _LIMITS.max_archive_bytes)
+            convert = migrate_draft_core_to_candidate if operation == "migrate-candidate-core" else project_candidate_core_to_baseline
+            migrated = convert(data, _LIMITS.max_archive_bytes)
             _write_new(Path(args[2]), migrated.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": migrated.original_identity.as_dict(),
                       "identity": migrated.output_identity.as_dict(), "targetScoreVersion": migrated.inspection.version}

@@ -905,6 +905,19 @@ def project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: i
     return DraftCoreBaselineProjection(original, replay.output_identity, inspection.original, replay.original_identity, inspection)
 
 
+def project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection:
+    """Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes."""
+    original = inspect_native_core_candidate(source, max_byte_length).original
+    candidate_bytes = original.copy_bytes()
+    draft = _replace_validated_nested_string(candidate_bytes, None, "version", "6.0.0-draft.1", max_byte_length)
+    projection = project_draft_core_to_baseline(draft.copy_bytes(), max_byte_length)
+    replay = _replace_validated_nested_string(draft.copy_bytes(), None, "version", "6.0.0", max_byte_length)
+    if replay.copy_bytes() != candidate_bytes:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline projection cannot reproduce the exact candidate Score.")
+    return DraftCoreBaselineProjection(original, original.identify(), projection.output, projection.output_identity,
+                                       projection.inspection)
+
+
 @dataclass(frozen=True, slots=True)
 class NativeOstfpMigration:
     plan: NativeOstfpMigrationPlan

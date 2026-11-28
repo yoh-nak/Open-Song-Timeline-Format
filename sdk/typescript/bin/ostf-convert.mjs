@@ -2,7 +2,8 @@
 import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
-  migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
+  migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline,
+  restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   replaceCandidateScoreTitle, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 
@@ -15,6 +16,7 @@ const usage = [
   "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT",
+  "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
@@ -76,7 +78,7 @@ async function main(args) {
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
   const editCandidate = operation === "set-candidate-score-title" && args.length === 4;
-  const candidateCore = operation === "migrate-candidate-core" && args.length === 3;
+  const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
   const maxHops = args.length === 3 ? 16 : Number(args[4]);
   const trace = operation === "trace-render" && !!args[2] && (args.length === 3 ||
     (args.length === 5 && args[3] === "--max-hops" && /^[0-9]+$/u.test(args[4]) && Number.isSafeInteger(maxHops)));
@@ -125,7 +127,8 @@ async function main(args) {
         return 1;
       }
     } else if (candidateCore) {
-      const result = await migrateDraftCoreToCandidate(source, limits.maxArchiveBytes);
+      const convert = operation === "migrate-candidate-core" ? migrateDraftCoreToCandidate : projectCandidateCoreToBaseline;
+      const result = await convert(source, limits.maxArchiveBytes);
       await writeNew(args[2], result.output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity: result.originalIdentity,
         identity: result.outputIdentity, targetScoreVersion: result.inspection.version }));

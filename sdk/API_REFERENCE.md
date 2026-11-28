@@ -793,3 +793,4 @@ Use `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` o
 候補OSTFPのReaderと移行APIは `OSTF-Prepared-Distributed-Session` 0.1.0 の準備済みスナップショットを扱う。移行時に計画、Visit、Scoreの文書IDと改訂IDを照合し、候補Scoreのバイト識別子に更新する。
 候補OSTFPの移行APIは、GenerationとReproducibilityの埋込証拠を `OSTF-Package-Evidence` 0.1.0として再発行する。元の草案ZIPを履歴に保持し、新しい証拠は証拠記述子を除いた候補Manifestに結び付ける。再現性の主張は `unknown` となる。
 候補OSTFPのScoreタイトル変更は `replaceCandidateScoreTitle(source, limits, title)` / `replace_candidate_score_title(source, limits, title)` を使う。原本、再保存した候補ZIP、再束縛したメンバーパスを返す。Scoreと依存文書のSHA-256を更新し、素材・履歴を完全バイトで保持する。埋込証拠、準備済みセッション、保存Renderを含む候補に対するこの編集は未対応。
+単体候補Coreの5.4投影は `projectCandidateCoreToBaseline(source, maxByteLength)` / `project_candidate_core_to_baseline(source, max_byte_length)`。固定5.4の対応範囲にあり、草案経由で候補へ再変換して原本を完全再現できる場合に、5.4の出力と原本の識別子を返す。CLIは `ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT`。

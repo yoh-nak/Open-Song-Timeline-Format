@@ -179,10 +179,12 @@ from ._conversion import (
 )
 from ._validation import inspect_native_core_candidate, inspect_native_core_draft
 from ._conversion import (CandidateAudioRenderMigrationVerification, CandidateOstfpMigration, migrate_draft_core_to_candidate,
-                          migrate_draft_ostfp_to_candidate, verify_candidate_audio_render_migration)
+                          migrate_draft_ostfp_to_candidate, project_candidate_core_to_baseline,
+                          verify_candidate_audio_render_migration)
 
 __all__ += ("inspect_native_core_candidate", "migrate_draft_core_to_candidate", "CandidateOstfpMigration", "migrate_draft_ostfp_to_candidate")
 __all__ += ("CandidateAudioRenderMigrationVerification", "verify_candidate_audio_render_migration")
+__all__ += ("project_candidate_core_to_baseline",)
 from ._native_history import NativeHistoryEntry, NativeHistoryValidation, validate_native_ostfp_history
 from ._native_evidence import DraftEvidenceVerification, author_draft_evidence, verify_draft_evidence
 from ._native_adoption import (

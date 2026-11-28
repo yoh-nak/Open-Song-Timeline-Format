@@ -402,6 +402,20 @@ export async function projectDraftCoreToBaseline(source: Uint8Array, maxByteLeng
     outputIdentity: replay.originalIdentity, inspection });
 }
 
+/** Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes. */
+export async function projectCandidateCoreToBaseline(source: Uint8Array, maxByteLength: number) {
+  const { original } = inspectNativeCoreCandidate(source, maxByteLength);
+  const candidateBytes = original.copyBytes();
+  const draft = replaceValidatedNestedString(candidateBytes, null, "version", "6.0.0-draft.1", maxByteLength);
+  const projection = await projectDraftCoreToBaseline(draft.copyBytes(), maxByteLength);
+  const replay = replaceValidatedNestedString(draft.copyBytes(), null, "version", "6.0.0", maxByteLength).copyBytes();
+  if (replay.length !== candidateBytes.length || replay.some((byte, index) => byte !== candidateBytes[index])) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline projection cannot reproduce the exact candidate Score.");
+  }
+  return Object.freeze({ original, originalIdentity: await original.identify(), output: projection.output,
+    outputIdentity: projection.outputIdentity, inspection: projection.inspection });
+}
+
 /** Write and re-open the draft-1 migration of an eligible baseline package. */
 export async function migrateOstfpToNativeDraft(source: Uint8Array, limits: OstfpLimits, options: OstfpMigrationOptions = {}) {
   const migrationOptions = { ...options };

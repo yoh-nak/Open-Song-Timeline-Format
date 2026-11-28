@@ -266,6 +266,9 @@ try {
   const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
   const candidateCoreOutput = join(directory, "candidate-cli.ostf");
   auditFiles.push(candidateCoreOutput);
+  const sourceDspProject = await inspectOstfp(candidateSource, candidateLimits);
+  const escapedCandidate = await store("escaped-candidate.ostf",
+    Buffer.from(candidate.inspection.score.original.copyBytes()).toString("utf8").replace('"6.0.0"', '"\\u0036.0.0"'));
   const candidateDraftPath = await store("candidate-draft.ostfp", candidateDraft.output.copyBytes());
   const candidateCliOutput = join(directory, "candidate-cli.ostfp");
   auditFiles.push(candidateCliOutput);
@@ -632,6 +635,17 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const wrongCore = run("ostf-convert", "migrate-candidate-core", candidateCorePath, candidateCoreOutput);
     assert.equal(wrongCore.status, 1);
     assert.match(wrongCore.stderr, /SDK\.UNSUPPORTED_FORMAT/u);
+    await assert.rejects(readFile(candidateCoreOutput), { code: "ENOENT" });
+    const projectedCore = run("ostf-convert", "project-candidate-core", candidateCorePath, candidateCoreOutput);
+    assert.equal(projectedCore.status, 0, projectedCore.error?.message ?? projectedCore.stderr);
+    assert.deepEqual(JSON.parse(projectedCore.stdout), { reportVersion: 1, operation: "project-candidate-core",
+      sourceIdentity: await candidate.inspection.score.original.identify(),
+      identity: await sourceDspProject.score.original.identify(), targetScoreVersion: "5.4.0" });
+    assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), sourceDspProject.score.original.copyBytes());
+    await unlink(candidateCoreOutput);
+    const refusedProjection = run("ostf-convert", "project-candidate-core", escapedCandidate, candidateCoreOutput);
+    assert.equal(refusedProjection.status, 1);
+    assert.match(refusedProjection.stderr, /SDK\.UNSUPPORTED_FORMAT/u);
     await assert.rejects(readFile(candidateCoreOutput), { code: "ENOENT" });
     const wrongCandidateVersion = run("ostf-validate", "--candidate", source);
     assert.equal(wrongCandidateVersion.status, 1, wrongCandidateVersion.error?.message ?? wrongCandidateVersion.stderr);
