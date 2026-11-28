@@ -850,15 +850,24 @@ for (const [identity, candidate, code] of [
   }
 }
 const replacedFallback = await inspectNativeOstfpDraft(fallbackReplacement.copyBytes(), limits);
-compare(replacedFallback.storedRenderers.alternatives[0].assetId, alternativeId, "Fallback association still points to the old asset");
-compare(replacedFallback.storedRenderers.alternatives[0].savedRegionIds, ["retained-region"], "Unexpected saved fallback Region");
-compare(replacedFallback.inspectPlaybackAt(0).regions.map(row => [row.id, row.assetId, row.channelMuted]), [
-  ["source-region", "source-audio", true], ["retained-region", alternativeId, false],
-], "Source and fallback playback selection changed");
-compare(replacedFallback.resolveResource("dsp.json", "dspResource", "historical-audio").copyBytes(), retainedBytes,
-  "Historical fallback evidence changed");
-compare(replacedFallback.resolveResource("production.json", "productionAsset", alternativeId).copyBytes(), alternativeBytes,
-  "Replacement fallback bytes changed");
+const fallbackProjection = await projectDraftOstfpToBaseline(fallbackReplacement.copyBytes(), limits);
+const reopenedFallback = await inspectOstfp(fallbackProjection.output.copyBytes(), limits);
+for (const project of [replacedFallback, reopenedFallback]) {
+  compare(project.storedRenderers.alternatives[0].assetId, alternativeId, "Fallback association still points to the old asset");
+  compare(project.storedRenderers.alternatives[0].savedRegionIds, ["retained-region"], "Unexpected saved fallback Region");
+  compare(project.inspectPlaybackAt(0).regions.map(row => [row.id, row.assetId, row.channelMuted]), [
+    ["source-region", "source-audio", true], ["retained-region", alternativeId, false],
+  ], "Source and fallback playback selection changed");
+  compare(project.resolveResource("dsp.json", "dspResource", "historical-audio").copyBytes(), retainedBytes,
+    "Historical fallback evidence changed");
+  compare(project.resolveResource("production.json", "productionAsset", alternativeId).copyBytes(), alternativeBytes,
+    "Replacement fallback bytes changed");
+}
+const fallback54 = decodeMember(reopenedFallback, "manifest.json");
+compare(fallback54.packageVersion, "1.4.0", "Projection produced an unexpected Manifest version");
+compare(fallback54.documents.find(doc => doc.role === "productionSession").version, "0.7.0",
+  "Projection produced an unexpected Production version");
+compare(fallback54.documents.find(doc => doc.role === "dsp").version, "1.0.0", "Projection produced an unexpected DSP version");
 compare((await restoreDraftMigrationSource(fallbackReplacement.copyBytes(), limits, limits)).output.copyBytes(),
   new Uint8Array(fallbackSource), "Fallback replacement changed exact migration history");
 const fallbackStore = new SqliteEfficientCheckpointStorage(":memory:", 2000000);
@@ -900,7 +909,8 @@ from concurrent.futures import ThreadPoolExecutor
 import json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, SqliteEfficientCheckpointStorage, adopt_draft_dsp_fallback_replacement,
-                      initialize_draft_adoption, inspect_native_ostfp_draft, read_draft_adoption, restore_draft_migration_source,
+                      initialize_draft_adoption, inspect_native_ostfp_draft, inspect_ostfp, project_draft_ostfp_to_baseline,
+                      read_draft_adoption, restore_draft_migration_source,
                       verify_draft_dsp_fallback_replacement)
 
 data = json.load(sys.stdin)
@@ -920,13 +930,17 @@ for expected, candidate, code in (
         assert error.diagnostic.code == code
     else:
         raise AssertionError(f"Accepted invalid fallback change: {code}")
-project = inspect_native_ostfp_draft(replacement, limits)
-assert project.stored_renderers.alternatives[0].asset_id == "retained-next"
-assert project.stored_renderers.alternatives[0].saved_region_ids == ("retained-region",)
-assert [(row.id, row.asset_id, row.channel_muted) for row in project.inspect_playback_at(0).regions] == [
-    ("source-region", "source-audio", True), ("retained-region", "retained-next", False)]
-assert project.resolve_resource("dsp.json", "dspResource", "historical-audio").copy_bytes() == b64decode(data["oldBytes"])
-assert project.resolve_resource("production.json", "productionAsset", "retained-next").copy_bytes() == b64decode(data["newBytes"])
+projected = project_draft_ostfp_to_baseline(replacement, limits)
+baseline = inspect_ostfp(projected.output.copy_bytes(), limits)
+from_typescript = inspect_ostfp(b64decode(data["projection"]), limits)
+for project in (inspect_native_ostfp_draft(replacement, limits), baseline, from_typescript):
+    assert project.stored_renderers.alternatives[0].asset_id == "retained-next"
+    assert project.stored_renderers.alternatives[0].saved_region_ids == ("retained-region",)
+    assert [(row.id, row.asset_id, row.channel_muted) for row in project.inspect_playback_at(0).regions] == [
+        ("source-region", "source-audio", True), ("retained-region", "retained-next", False)]
+    assert project.resolve_resource("dsp.json", "dspResource", "historical-audio").copy_bytes() == b64decode(data["oldBytes"])
+    assert project.resolve_resource("production.json", "productionAsset", "retained-next").copy_bytes() == b64decode(data["newBytes"])
+assert baseline.score.original.copy_bytes() == from_typescript.score.original.copy_bytes()
 assert restore_draft_migration_source(replacement, limits, limits).output.copy_bytes() == b64decode(data["source"])
 storage = SqliteEfficientCheckpointStorage(":memory:", 2000000)
 try:
@@ -959,6 +973,7 @@ for invalid, code in data["negative"]:
         raise AssertionError(f"Accepted incomplete fallback: {code}")
 `, pythonSdkPath], { encoding: "utf8", input: JSON.stringify({
     base: Buffer.from(fallbackBase.copyBytes()).toString("base64"), unrelated: Buffer.from(unrelatedFallback.copyBytes()).toString("base64"),
+    projection: Buffer.from(fallbackProjection.output.copyBytes()).toString("base64"),
     different: Buffer.from(differentFallback.copyBytes()).toString("base64"),
     replacement: Buffer.from(fallbackReplacement.copyBytes()).toString("base64"), source: fallbackSource.toString("base64"),
     oldBytes: Buffer.from(retainedBytes).toString("base64"), newBytes: Buffer.from(alternativeBytes).toString("base64"),

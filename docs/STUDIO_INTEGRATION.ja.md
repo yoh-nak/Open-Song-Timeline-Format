@@ -79,3 +79,9 @@ StudioのScale Editorは現在、ScaleEditor.cppのqueryIAudioProcessorでStudio
 ホストは参照SDKで和声文脈を選択し、TypeScriptの encodeDraftScaleContext またはPythonの encode_draft_scale_context で送信バイトを作れます。返された提案はホスト側でステージし、元の改訂に対して確定します。公開要求のバイト表記は処理系間で同一である必要はなく、JSONの数値と区間を解釈します。同じホスト呼び出し内では同一バイトをサイズ照会とコピーに使います。 [SDK API](../sdk/API_REFERENCE.md)
 
 Studio側の確認対象は、Studioで作成していないScoreでのコード読み取り、提案の公開IID経由での取得、第三者ホストでの確定、Studio本体での再読込です。Windows試験用モジュールでは発見・提案・保存・Undoを実行済みです。Studio製Scale Editorの公開アダプターは別途組み込みと検証が必要です。
+
+### フォールバック置換を含むプロジェクトの読み戻し
+
+両SDKは、置換済みの試作OSTFPをCore 5.4.0、Manifest 1.4.0、Production 0.7.0、Portable DSP 1.0.0へ投影し、新しい保持音声、ソースチャンネルのミュート、旧音声への証拠束縛を再読込で確認しました。試作側の履歴は投影元とともに保持します。
+
+参照したStudio作業ツリーの `src/ui/OstfpPreview.cpp` の読込分岐はManifest 1.0.0・1.1.0・1.2.0を受理するため、この1.4.0成果物の読込にはStudio側の形式対応が必要です。再生選択のStudio受け入れ試験では、対象領域の新素材、元トラックのミュート、旧音声の証拠としての取得を個別に照合します。SDKの再読込結果はStudio本体の実行結果として扱いません。
