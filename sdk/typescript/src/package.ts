@@ -4915,12 +4915,14 @@ export async function writeOstfpScaleAdditions(
 export async function writeOstfpNoteSplits(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string,
   selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[],
+  options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
+  const inspect = options.candidate ? inspectNativeOstfpCandidate : inspectOstfp;
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, identity, _value, maxBytes) =>
       (await writeDraftCoreNoteSplits(score, identity, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds)).output,
-    "split");
-  await inspectOstfp(output.copyBytes(), limits);
+    "split", inspect);
+  await inspect(output.copyBytes(), limits);
   return output;
 }
 

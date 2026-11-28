@@ -1116,6 +1116,29 @@ class ToolNegotiationTest(unittest.TestCase):
         routed_draft = migrate_ostfp_to_native_draft(tool_bundle.copy_bytes(), limits)
         routed_candidate = migrate_draft_ostfp_to_candidate(routed_draft.output.copy_bytes(), limits).output
         routed_before = inspect_native_ostfp_candidate(routed_candidate.copy_bytes(), limits)
+        candidate_base = routed_before.score.original
+        referenced_score = json.loads(candidate_base.copy_bytes())
+        referenced_score["harmony"]["scales"].append({"id": "split-target", "start": 800, "duration": 240,
+            "tonic": authored_chord["root"], "intervals": [0, 2, 7], "targets": [{"type": "note", "id": "n2"}]})
+        referenced_bytes = ByteSequence.capture(json.dumps(referenced_score).encode(), limits.max_expanded_bytes)
+        referenced_split = write_draft_core_note_splits(referenced_bytes.copy_bytes(), referenced_bytes.identify(),
+                                                        limits.max_expanded_bytes, *split_args)
+        self.assertEqual(json.loads(referenced_split.output.copy_bytes())["harmony"]["scales"][0]["targets"],
+                         [{"type": "note", "id": "n2"}, {"type": "note", "id": "n2.split"}])
+        candidate_split = write_draft_core_note_splits(candidate_base.copy_bytes(), candidate_base.identify(),
+                                                       limits.max_expanded_bytes, *split_args)
+        candidate_zip_identity = routed_candidate.identify()
+        saved_candidate_split = write_ostfp_note_splits(routed_candidate.copy_bytes(), candidate_zip_identity,
+                                                       limits, *split_args, candidate=True)
+        reopened_candidate_split = inspect_native_ostfp_candidate(saved_candidate_split.copy_bytes(), limits)
+        self.assertEqual(reopened_candidate_split.score.original.copy_bytes(), candidate_split.output.copy_bytes())
+        self.assertEqual(reopened_candidate_split.resolve_resource("production.json", "productionAsset", "scale-state").copy_bytes(),
+                         state.copy_bytes())
+        self.assertEqual(read_draft_scale_context(reopened_candidate_split.score.original.copy_bytes(),
+                                                limits.max_expanded_bytes, 480, 960).chords, (authored_chord,))
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_splits(saved_candidate_split.copy_bytes(), candidate_zip_identity, limits, *split_args, candidate=True)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         candidate_score = routed_before.score.original
         self.assertEqual(read_draft_scale_context(candidate_score.copy_bytes(), 100000, 480, 960).chords, (authored_chord,))
         candidate_scale = write_draft_core_scale_additions(candidate_score.copy_bytes(), candidate_score.identify(),

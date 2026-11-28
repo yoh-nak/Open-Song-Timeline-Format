@@ -27,11 +27,16 @@ export async function writeDraftCoreNoteSplits(
   }
   const bytes = original.copyBytes();
   const root = parseJson(bytes) as { tracks: { id: string; directions?: unknown; instrument?: { playablePitchRange?: unknown }; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
-    lyrics: Record<string, unknown>; harmony: Record<string, unknown>; song: Record<string, unknown>; timeline: Record<string, unknown>; performancePlans?: unknown };
-  inspectCoreVersion(original, root, "5.4.0");
+    version?: unknown; lyrics: Record<string, unknown>; harmony: Record<string, unknown>; song: Record<string, unknown>; timeline: Record<string, unknown>; performancePlans?: unknown };
+  const version = root?.version;
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1" && version !== "6.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.");
+  }
+  inspectCoreVersion(original, root, version);
   const fields = (value: unknown, allowed: string): value is Record<string, unknown> =>
     value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every(key => allowed.split(" ").includes(key));
-  if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans extensions") ||
+  const rootFields = "format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans extensions";
+  if (!fields(root, version === "5.4.0" ? rootFields : rootFields + " document") ||
       !Object.values(root.lyrics).every(value => Array.isArray(value) && !value.length) ||
       !fields(root.harmony, "chords scales") || !Array.isArray(root.harmony.chords) ||
       (root.harmony.scales !== undefined && !Array.isArray(root.harmony.scales))) {
@@ -397,7 +402,7 @@ export async function writeDraftCoreNoteSplits(
   const editedNotes = replacements.size ? replaceValidatedClipNoteRows(bytes, root.tracks.indexOf(track), track.clips!.indexOf(clip),
     replacements, maxBytes) : original;
   const output = extendValidatedScaleTargets(editedNotes, targetAdditions, maxBytes);
-  return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), "5.4.0") });
+  return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), version) });
 }
 
 /** Assign host-provided IDs to a proposal at the same project revision. */

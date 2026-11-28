@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補形式のNote Splitter保存
+
+両SDKで候補Coreと候補OSTFPの直接Note分割を有効にした。単体とパッケージのScoreバイトの一致、和音とローカルプラグイン状態の保持、古いZIP識別子の拒否を確認した。候補単体ScoreのHarmony Scaleは元のNote参照を維持し、新規の分割片のIDを追加する。TypeScriptビルドと対象13件、Python対象11件が通過。次は隔離インストールしたSDKで候補形式の分割を再検証する。
+
 ## 2026-11-29 — レビュー済み拡張の配布SDK検証
 
 新規npmとwheelをオフライン構築して隔離インストールし、レビュー済み拡張の登録、候補Scoreのバイト保持、元ZIP・候補ZIP双方の改訂競合の拒否を含む対象試験を確認した。TypeScript 13件、Python 11件が通過。二つのZIPを照合するSDK使用例を追記した。公開予定スキーマを含む一括配布検証も完走し、`artifacts/sdk-distribution-UO5h73/verification.json` のnpm・wheel、候補ログ、スキーマ目録を再照合した。Studio実製品は未検証。次は候補ScoreのNote Splitter保存とその参照保持を検証する。

@@ -1070,6 +1070,28 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const routedDraft = await sdk.migrateOstfpToNativeDraft(toolBundle.copyBytes(), limits);
   const { output: routedCandidate } = await sdk.migrateDraftOstfpToCandidate(routedDraft.output.copyBytes(), limits);
   const routedBefore = await sdk.inspectNativeOstfpCandidate(routedCandidate.copyBytes(), limits);
+  const candidateBase = routedBefore.score.original;
+  const referencedScore = JSON.parse(Buffer.from(candidateBase.copyBytes()));
+  referencedScore.harmony.scales.push({ id: "split-target", start: 800, duration: 240, tonic: authoredChord.root,
+    intervals: [0, 2, 7], targets: [{ type: "note", id: "n2" }] });
+  const referencedBytes = wrap(JSON.stringify(referencedScore));
+  const referencedSplit = await writeDraftCoreNoteSplits(referencedBytes.copyBytes(), await referencedBytes.identify(),
+    limits.maxExpandedBytes, target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  assert.deepEqual(JSON.parse(Buffer.from(referencedSplit.output.copyBytes())).harmony.scales[0].targets,
+    [{ type: "note", id: "n2" }, { type: "note", id: "n2.split" }]);
+  const candidateSplit = await writeDraftCoreNoteSplits(candidateBase.copyBytes(), await candidateBase.identify(),
+    limits.maxExpandedBytes, target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  const candidateZipIdentity = await routedCandidate.identify();
+  const savedCandidateSplit = await writeOstfpNoteSplits(routedCandidate.copyBytes(), candidateZipIdentity, limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"], { candidate: true });
+  const reopenedCandidateSplit = await sdk.inspectNativeOstfpCandidate(savedCandidateSplit.copyBytes(), limits);
+  assert.deepEqual(reopenedCandidateSplit.score.original.copyBytes(), candidateSplit.output.copyBytes());
+  assert.deepEqual(reopenedCandidateSplit.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
+  assert.deepEqual(readDraftScaleContext(reopenedCandidateSplit.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960).chords,
+    [authoredChord]);
+  await assert.rejects(writeOstfpNoteSplits(savedCandidateSplit.copyBytes(), candidateZipIdentity, limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"], { candidate: true }),
+  error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const candidateScore = routedBefore.score.original;
   const candidateScale = await writeDraftCoreScaleAdditions(candidateScore.copyBytes(), await candidateScore.identify(),
     limits.maxExpandedBytes, 480, 960, proposal);

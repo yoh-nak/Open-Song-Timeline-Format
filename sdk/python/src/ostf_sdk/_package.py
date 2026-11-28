@@ -5416,7 +5416,7 @@ def write_ostfp_scale_additions(
 
 def write_ostfp_note_splits(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, track_id: str, clip_id: str,
-    selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str],
+    selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str], *, candidate: bool = False,
 ) -> ByteSequence:
     """Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production."""
     def replace_score(score, identity, _value, max_bytes):
@@ -5424,8 +5424,9 @@ def write_ostfp_note_splits(
                                             selected_ids, proposal, new_note_ids).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="split")
-    inspect_ostfp(output.copy_bytes(), limits)
+                                         replace_score=replace_score, edit_kind="split", candidate=candidate)
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    inspect(output.copy_bytes(), limits)
     return output
 
 

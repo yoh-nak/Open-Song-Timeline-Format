@@ -21,14 +21,20 @@ def write_draft_core_note_splits(
     source: bytes, expected: ArtifactIdentity, max_byte_length: int, track_id: str, clip_id: str,
     selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str],
 ) -> DraftCoreNoteSplitOutput:
-    """Prepare an edit to direct Notes in a basic standalone Core 5.4 Score."""
+    """Prepare an edit to direct Notes in a baseline or native Core Score."""
     original = ByteSequence.capture(source, max_byte_length)
     if original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Note split selection.")
     data = original.copy_bytes()
     root = parse_json(data)
-    _inspect_core_value(original, root)
-    if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans extensions".split())
+    version = root.get("version") if isinstance(root, dict) else None
+    if version not in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.")
+    _inspect_core_value(original, root, version)
+    root_fields = set("format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans extensions".split())
+    if version != "5.4.0":
+        root_fields.add("document")
+    if (root.keys() - root_fields
             or not all(isinstance(value, list) and not value for value in root["lyrics"].values())
             or root["harmony"].keys() - {"chords", "scales"}
             or not isinstance(root["harmony"].get("chords"), list) or not isinstance(root["harmony"].get("scales", []), list)):
@@ -410,7 +416,7 @@ def write_draft_core_note_splits(
     edited_notes = (_replace_validated_clip_note_rows(data, track_index, clip_index, replacements, max_byte_length)
                     if replacements else original)
     output = _extend_validated_scale_targets(edited_notes, target_additions, max_byte_length)
-    return DraftCoreNoteSplitOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes())))
+    return DraftCoreNoteSplitOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes()), version))
 
 
 def _integer(value, low, high):
