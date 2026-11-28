@@ -523,13 +523,23 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     let savedScore = score;
     if (outputGain >= 10) {
       const planned = JSON.parse(source);
-      if (outputGain === 10) planned.tracks.find(track => track.id === target.trackId).directions = [
+      if (outputGain === 10) {
+        planned.song.scale = { id: "song-scale", tonic: { step: "C", alter: 0 }, intervals: [0, 2, 7] };
+        planned.song.key = { state: "tonal", tonic: { step: "C", alter: 0 }, mode: "major" };
+        planned.timeline.keyChanges = [{ id: "change", at: 600, key: { state: "tonal", tonic: { step: "D", alter: 0 }, mode: "dorian" } },
+          { id: "unresolved-after", at: 800, key: { state: "atonal" } }];
+        planned.tracks.find(track => track.id === target.trackId).directions = [
         { id: "role-direction", type: "playingRole", start: 800, duration: 240, parameters: { role: "backing" } },
         { id: "register", type: "pitchRange", start: 800, duration: 240,
           parameters: { lowPitch: 61, highPitch: 70, constraint: "preferred" } },
         { id: "improv", type: "improvisation", start: 800, duration: 240, parameters: { adherence: "strict",
           pitchSource: { type: "explicitScale", scale: { tonic: { step: "D", alter: -1 }, intervals: [0, 2, 7] } } } },
-      ];
+        { id: "song-improv", type: "improvisation", start: 0, duration: 400,
+          parameters: { adherence: "preferred", pitchSource: { type: "songScale" } } },
+        { id: "key-improv", type: "improvisation", start: 400, duration: 400,
+          parameters: { adherence: "strict", pitchSource: { type: "effectiveKeyScale" } } },
+        ];
+      }
       if (outputGain >= 15) planned.timeline.sections = [{ id: "section", name: "Verse", start: 800, duration: 240 }];
       savedScore = wrap(JSON.stringify({ ...planned, performancePlans: [{
         id: "linear", mode: "orderedFinite", defaultRealization: "fixed", visits: [
@@ -626,6 +636,18 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
               target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Invalid explicitScale/u);
           }
           scale.intervals = [0, 2, 7];
+          const songScale = beforeScore.song.scale;
+          delete beforeScore.song.scale;
+          const missingScale = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(missingScale.copyBytes(), await missingScale.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Unresolved songScale/u);
+          beforeScore.song.scale = songScale;
+          const key = beforeScore.timeline.keyChanges[0].key;
+          key.mode = "custom";
+          const missingKey = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(missingKey.copyBytes(), await missingKey.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Unresolved effectiveKeyScale/u);
+          key.mode = "dorian";
           beforeScore.performancePlans[0].visits[1].ordinal = 0;
           const invalid = wrap(JSON.stringify(beforeScore));
           await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,

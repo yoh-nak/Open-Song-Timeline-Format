@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note SplitterでSong音階と有効なKey参照を保持
+
+Core 5.4.0のimprovisationでsongScaleとeffectiveKeyScaleを保持する。前者は明示されたSong音階を検査し、後者は開始時に有効なKeyと半開区間内のKey変更を照合する。両SDKは既存のNote・Key・音階宣言の意味を変更せず、未知の調を推定しない。仕様、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。OSTFPの分割・再読込でSong音階と区間内のKey変更を使うDirectionが維持された。明示Song音階の欠落と区間内の未知モードを拒否し、終了Tickちょうどの無調化は区間判定に含めないことを確認した。配布物再構築とStudio実製品往復は未実施。
+
+次工程では、harmonyScalesが参照する時刻付きScaleの範囲、重複、およびNote・Clip等への対象束縛を検証する。分割するNoteに直接束縛されたHarmony Scaleの扱いには別途判断が必要。拡張Directionも未対応。
+
 ## 2026-11-28 — Note SplitterでexplicitScaleのimprovisationを保持
 
 Core 5.4.0の編集対象TrackにあるimprovisationのexplicitScaleを保持する。主音の綴り、0を含む重複のない半音間隔、strict/preferred、半開Tick範囲、同種Directionの非重複を検査する。元Noteの音高は変更しない。仕様草案、API、使用例を更新した。

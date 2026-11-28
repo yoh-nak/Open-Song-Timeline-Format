@@ -27,7 +27,7 @@ export async function writeDraftCoreNoteSplits(
   }
   const bytes = original.copyBytes();
   const root = parseJson(bytes) as { tracks: { id: string; directions?: unknown; instrument?: { playablePitchRange?: unknown }; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
-    lyrics: Record<string, unknown>; harmony: Record<string, unknown>; performancePlans?: unknown };
+    lyrics: Record<string, unknown>; harmony: Record<string, unknown>; song: Record<string, unknown>; timeline: Record<string, unknown>; performancePlans?: unknown };
   inspectCoreVersion(original, root, "5.4.0");
   const fields = (value: unknown, allowed: string): value is Record<string, unknown> =>
     value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every(key => allowed.split(" ").includes(key));
@@ -137,6 +137,17 @@ export async function writeDraftCoreNoteSplits(
   roleDirections(track);
   const pitchIntervals: (readonly [number, number])[] = [];
   const improvisationIntervals: (readonly [number, number])[] = [];
+  const tonic = (value: unknown) => fields(value, "step alter") &&
+    ["A", "B", "C", "D", "E", "F", "G"].includes(value.step as string) &&
+    typeof value.alter === "number" && Number.isInteger(value.alter) && Math.abs(value.alter) <= 2;
+  const scaleFields = (scale: Record<string, unknown>) => tonic(scale.tonic) &&
+    (scale.label === undefined || typeof scale.label === "string") &&
+    Array.isArray(scale.intervals) && scale.intervals.includes(0) && new Set(scale.intervals).size === scale.intervals.length &&
+    scale.intervals.every(value => Number.isInteger(value) && value >= 0 && value <= 11);
+  const supportedKey = (key: unknown) => fields(key, "state tonic mode label") && key.state === "tonal" &&
+    tonic(key.tonic) && (key.label === undefined || typeof key.label === "string") &&
+    ["major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "locrian"].includes(key.mode as string);
+  let keyChanges: { at: number; key: unknown }[] | undefined;
   const pitchBounds = (range: Record<string, unknown>) => {
     const { lowPitch, highPitch } = range;
     if (typeof lowPitch !== "number" || typeof highPitch !== "number" || !Number.isInteger(lowPitch) ||
@@ -160,17 +171,47 @@ export async function writeDraftCoreNoteSplits(
         throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid improvisation Direction for Note split.");
       }
       const source = parameters.pitchSource;
-      if (source.type !== "explicitScale") {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only explicitScale improvisation is supported on the edited Track.");
-      }
-      const scale = source.scale;
-      if (!fields(source, "type scale") || !fields(scale, "tonic intervals label") ||
-          (scale.label !== undefined && typeof scale.label !== "string") || !fields(scale.tonic, "step alter") ||
-          !["A", "B", "C", "D", "E", "F", "G"].includes(scale.tonic.step as string) ||
-          typeof scale.tonic.alter !== "number" || !Number.isInteger(scale.tonic.alter) || Math.abs(scale.tonic.alter) > 2 ||
-          !Array.isArray(scale.intervals) || !scale.intervals.includes(0) || new Set(scale.intervals).size !== scale.intervals.length ||
-          scale.intervals.some(value => !Number.isInteger(value) || value < 0 || value > 11)) {
-        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.");
+      if (source.type === "explicitScale") {
+        if (!fields(source, "type scale") || !fields(source.scale, "tonic intervals label") || !scaleFields(source.scale)) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.");
+        }
+      } else if (source.type === "songScale") {
+        const scale = root.song.scale;
+        if (!fields(source, "type") || !fields(scale, "id tonic intervals label") || !id(scale.id) || !scaleFields(scale)) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Unresolved songScale for Note split.");
+        }
+      } else if (source.type === "effectiveKeyScale") {
+        if (!fields(source, "type")) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid effectiveKeyScale reference.");
+        if (keyChanges === undefined) {
+          const entries = root.timeline.keyChanges === undefined ? [] : root.timeline.keyChanges;
+          if (!Array.isArray(entries)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Key changes for Note split.");
+          const times = new Set<number>();
+          const ids = new Set<string>();
+          keyChanges = entries.map(entry => {
+            spend();
+            if (!fields(entry, "id at key label") || !id(entry.id) || ids.has(entry.id) || typeof entry.at !== "number" ||
+                !Number.isSafeInteger(entry.at) || entry.at <= 0 || times.has(entry.at) || entry.key === undefined ||
+                (entry.label !== undefined && typeof entry.label !== "string")) {
+              throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Key changes for Note split.");
+            }
+            ids.add(entry.id);
+            times.add(entry.at);
+            return { at: entry.at, key: entry.key };
+          }).sort((a, b) => a.at - b.at);
+        }
+        const [start, end] = interval;
+        let key = root.song.key;
+        for (const change of keyChanges) {
+          spend();
+          if (change.at >= end) break;
+          if (change.at > start && !supportedKey(key)) {
+            throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unresolved effectiveKeyScale for Note split.");
+          }
+          key = change.key;
+        }
+        if (!supportedKey(key)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unresolved effectiveKeyScale for Note split.");
+      } else {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported improvisation pitch source on the edited Track.");
       }
       improvisationIntervals.push(interval);
       continue;

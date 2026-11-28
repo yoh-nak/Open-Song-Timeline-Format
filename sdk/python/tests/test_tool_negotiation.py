@@ -526,6 +526,12 @@ class ToolNegotiationTest(unittest.TestCase):
             if output_gain is not None and output_gain >= 10:
                 planned = json.loads(score.copy_bytes())
                 if output_gain == 10:
+                    planned["song"]["scale"] = {"id": "song-scale", "tonic": {"step": "C", "alter": 0}, "intervals": [0, 2, 7]}
+                    planned["song"]["key"] = {"state": "tonal", "tonic": {"step": "C", "alter": 0}, "mode": "major"}
+                    planned["timeline"]["keyChanges"] = [
+                        {"id": "change", "at": 600, "key": {"state": "tonal", "tonic": {"step": "D", "alter": 0}, "mode": "dorian"}},
+                        {"id": "unresolved-after", "at": 800, "key": {"state": "atonal"}},
+                    ]
                     owner = next(track for track in planned["tracks"] if track["id"] == args["track_id"])
                     owner["directions"] = [{"id": "role-direction", "type": "playingRole", "start": 800, "duration": 240,
                                              "parameters": {"role": "backing"}},
@@ -533,7 +539,11 @@ class ToolNegotiationTest(unittest.TestCase):
                          "parameters": {"lowPitch": 61, "highPitch": 70, "constraint": "preferred"}},
                         {"id": "improv", "type": "improvisation", "start": 800, "duration": 240,
                          "parameters": {"adherence": "strict", "pitchSource": {"type": "explicitScale",
-                             "scale": {"tonic": {"step": "D", "alter": -1}, "intervals": [0, 2, 7]}}}}]
+                             "scale": {"tonic": {"step": "D", "alter": -1}, "intervals": [0, 2, 7]}}}},
+                        {"id": "song-improv", "type": "improvisation", "start": 0, "duration": 400,
+                         "parameters": {"adherence": "preferred", "pitchSource": {"type": "songScale"}}},
+                        {"id": "key-improv", "type": "improvisation", "start": 400, "duration": 400,
+                         "parameters": {"adherence": "strict", "pitchSource": {"type": "effectiveKeyScale"}}}]
                 if output_gain >= 15:
                     planned["timeline"]["sections"] = [{"id": "section", "name": "Verse", "start": 800, "duration": 240}]
                 planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
@@ -636,6 +646,17 @@ class ToolNegotiationTest(unittest.TestCase):
                                 write_draft_core_note_splits(invalid_scale.copy_bytes(), invalid_scale.identify(), 100000,
                                                              *split_args)
                         scale["intervals"] = [0, 2, 7]
+                        song_scale = before_score["song"].pop("scale")
+                        missing_scale = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "Unresolved songScale"):
+                            write_draft_core_note_splits(missing_scale.copy_bytes(), missing_scale.identify(), 100000, *split_args)
+                        before_score["song"]["scale"] = song_scale
+                        key = before_score["timeline"]["keyChanges"][0]["key"]
+                        key["mode"] = "custom"
+                        missing_key = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "Unresolved effectiveKeyScale"):
+                            write_draft_core_note_splits(missing_key.copy_bytes(), missing_key.identify(), 100000, *split_args)
+                        key["mode"] = "dorian"
                         before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
                         invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
                         with self.assertRaisesRegex(SdkError, "Visit ordinals"):

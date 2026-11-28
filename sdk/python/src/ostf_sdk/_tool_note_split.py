@@ -156,6 +156,22 @@ def write_draft_core_note_splits(
     role_directions(track)
     pitch_intervals = []
     improvisation_intervals = []
+    key_changes = None
+
+    def valid_tonic(value):
+        return (fields(value, "step alter") and value.get("step") in ("A", "B", "C", "D", "E", "F", "G")
+                and _integer(value.get("alter"), -2, 2))
+
+    def scale_fields(scale):
+        intervals = scale.get("intervals")
+        return (valid_tonic(scale.get("tonic")) and ("label" not in scale or isinstance(scale["label"], str))
+                and isinstance(intervals, list) and all(_integer(value, 0, 11) for value in intervals)
+                and 0 in intervals and len(set(intervals)) == len(intervals))
+
+    def supported_key(key):
+        return (fields(key, "state tonic mode label") and key.get("state") == "tonal" and valid_tonic(key.get("tonic"))
+                and ("label" not in key or isinstance(key["label"], str))
+                and key.get("mode") in ("major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "locrian"))
 
     def pitch_bounds(value):
         low, high = value.get("lowPitch"), value.get("highPitch")
@@ -177,18 +193,48 @@ def write_draft_core_note_splits(
                     or not fields(parameters.get("pitchSource"), "type scale scaleIds")):
                 raise SdkError("SDK.INVALID_STRUCTURE", "Invalid improvisation Direction for Note split.")
             source = parameters["pitchSource"]
-            if source.get("type") != "explicitScale":
-                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only explicitScale improvisation is supported on the edited Track.")
-            scale = source.get("scale")
-            if not fields(source, "type scale") or not fields(scale, "tonic intervals label"):
-                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.")
-            tonic, intervals = scale.get("tonic"), scale.get("intervals")
-            if (("label" in scale and not isinstance(scale["label"], str)) or not fields(tonic, "step alter")
-                    or tonic.get("step") not in ("A", "B", "C", "D", "E", "F", "G")
-                    or not _integer(tonic.get("alter"), -2, 2) or not isinstance(intervals, list)
-                    or any(not _integer(value, 0, 11) for value in intervals)
-                    or 0 not in intervals or len(set(intervals)) != len(intervals)):
-                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.")
+            source_type = source.get("type")
+            if source_type == "explicitScale":
+                scale = source.get("scale")
+                if not fields(source, "type scale") or not fields(scale, "tonic intervals label") or not scale_fields(scale):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid explicitScale for Note split.")
+            elif source_type == "songScale":
+                scale = root["song"].get("scale")
+                if (not fields(source, "type") or not fields(scale, "id tonic intervals label")
+                        or not valid_id(scale.get("id")) or not scale_fields(scale)):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Unresolved songScale for Note split.")
+            elif source_type == "effectiveKeyScale":
+                if not fields(source, "type"):
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid effectiveKeyScale reference.")
+                if key_changes is None:
+                    entries = root["timeline"].get("keyChanges", [])
+                    if not isinstance(entries, list):
+                        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Key changes for Note split.")
+                    times, key_ids = set(), set()
+                    key_changes = []
+                    for entry in entries:
+                        spend()
+                        if (not fields(entry, "id at key label") or not valid_id(entry.get("id")) or entry["id"] in key_ids
+                                or not _integer(entry.get("at"), 1, MAX_SAFE_INTEGER) or entry["at"] in times
+                                or "key" not in entry or ("label" in entry and not isinstance(entry["label"], str))):
+                            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Key changes for Note split.")
+                        times.add(entry["at"])
+                        key_ids.add(entry["id"])
+                        key_changes.append((entry["at"], entry["key"]))
+                    key_changes.sort(key=lambda change: change[0])
+                direction_start, direction_end = interval
+                key = root["song"].get("key")
+                for at, next_key in key_changes:
+                    spend()
+                    if at >= direction_end:
+                        break
+                    if at > direction_start and not supported_key(key):
+                        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unresolved effectiveKeyScale for Note split.")
+                    key = next_key
+                if not supported_key(key):
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unresolved effectiveKeyScale for Note split.")
+            else:
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported improvisation pitch source on the edited Track.")
             improvisation_intervals.append(interval)
             continue
         if kind != "pitchRange":
