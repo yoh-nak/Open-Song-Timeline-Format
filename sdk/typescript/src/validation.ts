@@ -1123,6 +1123,33 @@ export function auditClipChoiceDependencies(
   }
 }
 
+/** Check current extension dependencies before changing direct Notes and their owners. */
+export function requireCoreNoteEditExtensionReview(
+  root: Record<string, unknown>, byteLength: number, trackId: string, clipId: string, changedNotes: ReadonlySet<string>,
+): void {
+  const extensions = root.extensions as Record<string, { status?: unknown; dependencies?: { scope?: unknown; refs?: unknown } } | null> | undefined;
+  if (changedNotes.size) {
+    const changed = new Map([["note", changedNotes], ["clip", new Set([clipId])], ["track", new Set([trackId])]]);
+    let checks = byteLength;
+    const spend = () => {
+      if (--checks < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Core extension dependency check limit exceeded.");
+    };
+    for (const [namespace, extension] of Object.entries(extensions ?? {})) {
+      if (extension?.status !== "current" || extension.dependencies?.scope === "none") continue;
+      const pointer = `/extensions/${namespace.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+      const review = () => {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Note edit requires review of a current Core extension dependency.", pointer);
+      };
+      if (extension.dependencies?.scope !== "objects") review();
+      auditClipChoiceDependencies(root, extension, spend, review);
+      const refs = extension.dependencies!.refs as { type: string; id: string }[];
+      for (const { type, id } of refs) {
+        if (changed.get(type)?.has(id) !== false) review();
+      }
+    }
+  }
+}
+
 function auditClipChoices(root: Record<string, unknown>, spend: () => void, report: (item: CoreTakeGroupDiagnostic) => void): void {
   if (root.clipChoices === undefined) return;
   const choices = object(root.clipChoices);

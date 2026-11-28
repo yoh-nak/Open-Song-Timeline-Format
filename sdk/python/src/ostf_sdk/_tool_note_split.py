@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _extend_validated_scale_targets, _replace_validated_clip_note_rows, parse_json
-from ._validation import _ordered_finite_visits, _visit_source_ranges, _visit_tick_range
+from ._validation import _ordered_finite_visits, _require_core_note_edit_extension_review, _visit_source_ranges, _visit_tick_range
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +28,7 @@ def write_draft_core_note_splits(
     data = original.copy_bytes()
     root = parse_json(data)
     _inspect_core_value(original, root)
-    if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans".split())
+    if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans extensions".split())
             or not all(isinstance(value, list) and not value for value in root["lyrics"].values())
             or root["harmony"].keys() - {"chords", "scales"}
             or not isinstance(root["harmony"].get("chords"), list) or not isinstance(root["harmony"].get("scales", []), list)):
@@ -388,6 +388,8 @@ def write_draft_core_note_splits(
     reserved = [note["id"] for track in root["tracks"] for clip in track.get("clips", [])
                 for note in clip.get("notes", []) if isinstance(note, dict) and isinstance(note.get("id"), str)]
     edits = _plan_note_splits(proposal, selected, [*reserved, *chord_ids, *harmony_ranges], new_note_ids)
+    _require_core_note_edit_extension_review(root, len(data), track_id, clip_id,
+                                             {group["sourceNoteId"] for group in edits})
     replacements = {}
     for group in edits:
         index, note = positions[group["sourceNoteId"]]

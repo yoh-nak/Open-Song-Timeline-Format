@@ -1291,6 +1291,41 @@ def _audit_clip_choice_dependencies(
             report(CoreTakeGroupDiagnostic("ambiguous-clip-choice-dependency", pointer + "/id"))
 
 
+def _require_core_note_edit_extension_review(root, byte_length, track_id, clip_id, changed_notes):
+    """Check current extension dependencies before changing direct Notes and their owners."""
+    extensions = root.get("extensions")
+    if isinstance(extensions, dict) and changed_notes:
+        checks = byte_length
+
+        def spend():
+            nonlocal checks
+            checks -= 1
+            if checks < 0:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Core extension dependency check limit exceeded.")
+
+        changed = {"note": changed_notes, "clip": {clip_id}, "track": {track_id}}
+        for namespace, extension in extensions.items():
+            if not isinstance(extension, dict) or extension.get("status") != "current":
+                continue
+            dependencies = extension.get("dependencies")
+            scope = dependencies.get("scope") if isinstance(dependencies, dict) else None
+            if scope == "none":
+                continue
+            key = namespace.replace("~", "~0").replace("/", "~1")
+
+            def review(_finding=None):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Note edit requires review of a current Core extension dependency.",
+                               pointer=f"/extensions/{key}")
+
+            if scope != "objects":
+                review()
+            _audit_clip_choice_dependencies(root, extension, spend, review)
+            for ref in dependencies["refs"]:
+                kind = ref["type"]
+                if kind not in changed or ref["id"] in changed[kind]:
+                    review()
+
+
 def _audit_clip_choices(
     root: dict[str, object], spend: Callable[[], None], report: Callable[["CoreTakeGroupDiagnostic"], None],
 ) -> None:

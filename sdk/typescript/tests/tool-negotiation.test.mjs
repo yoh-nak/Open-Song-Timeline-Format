@@ -439,7 +439,7 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
 
 test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset bytes", async () => {
   const { readDraftScaleContext } = await import("../dist/index.js");
-  const { source, expected, selection, target, changes } =
+  const { source, expected, selection, target, changes, extensionMember } =
     JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 32 };
   const wrap = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
@@ -463,6 +463,19 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const directSplit = await writeDraftCoreNoteSplits(score.copyBytes(), await score.identify(), limits.maxExpandedBytes,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
   assert.deepEqual(splitPackage.score.original.copyBytes(), directSplit.output.copyBytes());
+  const splitExtension = id => extensionMember.replace('"unverified"', '"current"')
+    .replace('"scope": "none"', `"scope": "objects", "refs": [{"type":"note","id":"${id}"}]`);
+  const splitWithExtension = async id => {
+    const input = wrap(withHostChord(source).replace("{\n", "{\n" + splitExtension(id)));
+    return writeDraftCoreNoteSplits(input.copyBytes(), await input.identify(), limits.maxExpandedBytes,
+      target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  };
+  await assert.rejects(splitWithExtension("n2"),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
+  const retainedExtension = await splitWithExtension("untouched");
+  assert.equal(Buffer.from(retainedExtension.output.copyBytes()).toString(),
+    Buffer.from(directSplit.output.copyBytes()).toString().replace("{\n", "{\n" + splitExtension("untouched")));
+
   assert.deepEqual(splitPackage.readMember("asset.bin").copyBytes(), asset.copyBytes());
   await assert.rejects(writeOstfpNoteSplits(split.copyBytes(), identity, limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");

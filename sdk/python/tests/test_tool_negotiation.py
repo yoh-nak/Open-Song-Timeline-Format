@@ -472,6 +472,23 @@ class ToolNegotiationTest(unittest.TestCase):
         split_package = inspect_ostfp(split.copy_bytes(), limits)
         direct_split = write_draft_core_note_splits(score.copy_bytes(), score.identify(), limits.max_expanded_bytes, *split_args)
         self.assertEqual(split_package.score.original.copy_bytes(), direct_split.output.copy_bytes())
+
+        def split_extension(identifier):
+            return fixture["extensionMember"].replace('"unverified"', '"current"').replace(
+                '"scope": "none"', '"scope": "objects", "refs": ' + json.dumps([{"type": "note", "id": identifier}]))
+
+        def split_with_extension(identifier):
+            extended = score_text.replace("{\n", "{\n" + split_extension(identifier), 1).encode()
+            identity = ByteSequence.capture(extended, limits.max_expanded_bytes).identify()
+            return write_draft_core_note_splits(extended, identity, limits.max_expanded_bytes, *split_args)
+
+        with self.assertRaises(SdkError) as error:
+            split_with_extension("n2")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+        expected = direct_split.output.copy_bytes().replace(b"{\n", b"{\n" + split_extension("untouched").encode(), 1)
+        self.assertEqual(split_with_extension("untouched").output.copy_bytes(), expected)
+
         self.assertEqual(split_package.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_splits(split.copy_bytes(), identity, limits, *split_args)

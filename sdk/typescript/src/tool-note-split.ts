@@ -2,7 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { extendValidatedScaleTargets, parseJson, replaceValidatedClipNoteRows } from "./json.js";
-import { orderedFiniteVisits, visitSourceRanges, visitTickRange } from "./validation.js";
+import { orderedFiniteVisits, requireCoreNoteEditExtensionReview, visitSourceRanges, visitTickRange } from "./validation.js";
 
 export interface DraftSplitNote {
   readonly noteId: string;
@@ -31,7 +31,7 @@ export async function writeDraftCoreNoteSplits(
   inspectCoreVersion(original, root, "5.4.0");
   const fields = (value: unknown, allowed: string): value is Record<string, unknown> =>
     value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every(key => allowed.split(" ").includes(key));
-  if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans") ||
+  if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans extensions") ||
       !Object.values(root.lyrics).every(value => Array.isArray(value) && !value.length) ||
       !fields(root.harmony, "chords scales") || !Array.isArray(root.harmony.chords) ||
       (root.harmony.scales !== undefined && !Array.isArray(root.harmony.scales))) {
@@ -374,6 +374,7 @@ export async function writeDraftCoreNoteSplits(
   const reserved = root.tracks.flatMap(track => (track?.clips ?? []).flatMap(clip =>
     (clip?.notes ?? []).flatMap(note => typeof note?.id === "string" ? [note.id] : [])));
   const plan = planNoteSplits(proposal, selected, [...reserved, ...chordIds, ...harmonyRanges.keys()], newNoteIds);
+  requireCoreNoteEditExtensionReview(root, bytes.byteLength, trackId, clipId, new Set(plan.map(group => group.sourceNoteId)));
   const replacements = new Map(plan.map(group => {
     const index = clip.notes.findIndex(note => note.id === group.sourceNoteId);
     const note = clip.notes[index]!;
