@@ -83,3 +83,7 @@ preparedセッションを含むNote候補では、対応するScoreの完全バ
 `registry/conformance-inventory.json` の `draftBoundaries` は、固定5.4の規範資料と照合する19系列を対象とする。CoreとManifestは継承した構造への試作差分を参照する。Common、Musical Model、Notation、Interchange、Special Tracksは固定スキーマの参照を維持する。Production、Distributed Session、Audio Model、Expression、Portable DSPは、別途記載した試作範囲を持つ。GenerationとReproducibilityは、固定版の規則に加えて新状態の証拠と履歴の試作規則を持つ。Plugin Context、Generation Exchange、Implementation Profile、Lite、Efficient Exchangeの行は固定版の規範資料と版を参照する。
 
 この分類は今回の草案と固定5.4を対応付けるためのもので、SDKのサポート宣言や6.0正式版での採否を表さない。例えばLiteの現行展開先はCore 5.4.0であり、試作Coreを入力として扱えるかは別の契約で決める。
+
+## ManifestとScoreの版結合の検証
+
+試作の固定版ReaderはManifest 1.4.0とScore 5.4.0を、草案ReaderはManifest 2.0.0-draft.1とScore 6.0.0-draft.1を照合する。Manifest上のScore記述子に宣言する版と、ハッシュで照合したScoreメンバー内の版の両方が必要となる。7件の試験ZIPで、固定版と草案の混在や未発行の版が `SDK.UNSUPPORTED_FORMAT` になることを検査する。

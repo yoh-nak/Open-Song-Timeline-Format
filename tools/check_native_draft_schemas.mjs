@@ -375,6 +375,57 @@ for (const active of draftRoleDescriptors) {
   invalidRolePackages.push([label, duplicateArchive, "SDK.INVALID_MANIFEST"]);
   roleDiagnostics.set(label, `Duplicate draft companion role: ${active.role}.`);
 }
+const fixedVersions = [migration.baseline.manifest.packageVersion, migration.baseline.score.version];
+const draftVersions = [migration.target.manifest.packageVersion, migration.target.score.version];
+const versionCases = [];
+for (const [label, packageVersion, descriptorVersion, memberVersion, expected] of [
+  ["pinned baseline", ...fixedVersions, fixedVersions[1], "baseline"],
+  ["native draft", ...draftVersions, draftVersions[1], "draft"],
+  ["draft Manifest with baseline Score", draftVersions[0], fixedVersions[1], fixedVersions[1], null],
+  ["baseline Manifest with draft Score", fixedVersions[0], draftVersions[1], draftVersions[1], null],
+  ["draft descriptor over baseline bytes", ...draftVersions, fixedVersions[1], null],
+  ["baseline descriptor over draft bytes", ...fixedVersions, draftVersions[1], null],
+  ["unissued versions", "2.0.0", "6.0.0", "6.0.0", null],
+]) {
+  const member = wrap({ ...core, version: memberVersion });
+  const declared = { ...bareManifest, packageVersion, score: { ...bareManifest.score,
+    version: descriptorVersion, sha256: (await member.identify()).sha256 } };
+  const archive = writeStoredOstfp(declared.score.path, ByteSequence.capture(
+    Buffer.from("application/vnd.ostf-project+zip"), 64), wrap(declared), member, [], limits);
+  const bytes = archive.copyBytes();
+  for (const [reader, inspect] of [["baseline", inspectOstfp], ["draft", inspectNativeOstfpDraft]]) {
+    try {
+      const opened = await inspect(bytes, limits);
+      if (reader !== expected || !Buffer.from(opened.original.copyBytes()).equals(bytes)) {
+        throw new Error(`Unexpected ${reader} acceptance or byte change: ${label}`);
+      }
+    } catch (error) {
+      if (reader === expected || error.diagnostic?.code !== "SDK.UNSUPPORTED_FORMAT") throw error;
+    }
+  }
+  versionCases.push({ label, expected, archive: Buffer.from(bytes).toString("base64") });
+}
+if (python) {
+  const result = spawnSync(python, ["-I", "-c", `
+from base64 import b64decode
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft, inspect_ostfp
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+for case in json.load(sys.stdin):
+    data = b64decode(case["archive"])
+    for reader, inspect in (("baseline", inspect_ostfp), ("draft", inspect_native_ostfp_draft)):
+        try:
+            opened = inspect(data, limits)
+        except SdkError as error:
+            assert reader != case["expected"] and error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", case["label"]
+        else:
+            assert reader == case["expected"] and opened.original.copy_bytes() == data, case["label"]
+`, pythonSdkPath], { input: JSON.stringify(versionCases), encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python Manifest/Score version checks failed: ${result.stderr}`);
+}
+console.log(`PASS ${versionCases.length} Manifest/Score version combinations (${python ? "TypeScript and Python" : "TypeScript"})`);
 const migrationRef = { sourceHistoryId: "missing-source" };
 check(manifestSchema, { ...bareManifest, migration: migrationRef }, "Manifest requires history with migration", false);
 const danglingMigration = { ...bareManifest, migration: migrationRef, history: [] };
