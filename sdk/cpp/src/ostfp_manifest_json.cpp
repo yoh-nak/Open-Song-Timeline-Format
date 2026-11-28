@@ -2,6 +2,7 @@
 
 #include <jsoncons/json.hpp>
 #include <algorithm>
+#include <cmath>
 #include <set>
 #include <tuple>
 #include <unordered_map>
@@ -267,6 +268,36 @@ std::string identifyOstfScoreVersion(const ByteSequence& score) {
         if (version.empty()) invalid();
         return version;
     });
+}
+
+OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
+    try {
+        return readManifestJson(score, [](const Json& root) {
+            auto version = text(root, "version");
+            if (text(root, "format") != "OSTF" || (version != "5.4.0" && version != "6.0.0"))
+                throw ByteError("SDK.UNSUPPORTED_FORMAT");
+            const auto& ppq = required(root, "ppq");
+            if (!ppq.is_number()) invalid();
+            const auto ticks = ppq.as<double>();
+            if (!(ticks >= 1 && ticks <= 960000) || std::floor(ticks) != ticks) invalid();
+            OstfScoreOverview overview{std::move(version), text(required(root, "song"), "title"),
+                static_cast<std::uint32_t>(ticks), {}};
+            const auto& tracks = required(root, "tracks");
+            if (!tracks.is_array()) invalid();
+            std::unordered_set<std::string> ids;
+            overview.tracks.reserve(tracks.size());
+            for (const auto& track : tracks.array_range()) {
+                auto id = text(track, "id");
+                const auto& clips = required(track, "clips");
+                if (id.empty() || !ids.insert(id).second || !clips.is_array()) invalid();
+                overview.tracks.push_back({std::move(id), text(track, "name"), clips.size()});
+            }
+            return overview;
+        });
+    } catch (const ByteError& error) {
+        if (std::string_view(error.code()) == "SDK.INVALID_MANIFEST") throw ByteError("SDK.INVALID_STRUCTURE");
+        throw;
+    }
 }
 
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,

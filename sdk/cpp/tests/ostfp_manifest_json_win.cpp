@@ -69,6 +69,11 @@ void checkBaselineFixture(const std::string& directory, std::string_view name, s
     assert(manifest.packageVersion == "1.4.0" && manifest.scoreVersion == "5.4.0");
     const auto view = ostf::prepareOstfpReadOnlyScore(archive, 65536, 2'000'000);
     assert(view.family == ostf::OstfpVersionFamily::baseline54);
+    const auto overview = ostf::inspectOstfScoreOverview(view.score);
+    assert(overview.version == "5.4.0" && !overview.title.empty());
+    const bool chorus = name == "03-musical-expression" || name == "10-generative-portable-project" ||
+        name == "12-generation-candidate";
+    assert(overview.ppq == (chorus ? 960U : 480U) && overview.tracks.size() == (chorus ? 1U : 0U));
     assert(view.score.copyBytes() == archive.readMember(manifest.score.path, 2'000'000).copyBytes());
     assert(manifest.bindings.size() == count);
     ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
@@ -181,6 +186,9 @@ int main(int argc, char** argv) {
     assert(versions.packageVersion == "2.0.0" && versions.scoreVersion == "6.0.0");
     const auto view = ostf::prepareOstfpReadOnlyScore(archive, 65536, 2'000'000);
     assert(view.family == ostf::OstfpVersionFamily::candidate60);
+    const auto overview = ostf::inspectOstfScoreOverview(view.score);
+    assert(overview.version == "6.0.0" && overview.title == "Portable DSP processing-plan fixture" &&
+        overview.ppq == 480 && overview.tracks.empty());
     assert(ostf::classifyOstfpVersions("1.4.0", "6.0.0") == ostf::OstfpVersionFamily::unsupported);
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));

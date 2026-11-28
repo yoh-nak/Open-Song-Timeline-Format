@@ -22,6 +22,22 @@ struct OstfpReadOnlyScore final {
 /// Read the declared version of bounded standalone or embedded Score bytes.
 std::string identifyOstfScoreVersion(const ByteSequence& score);
 
+struct OstfTrackOverview final {
+    std::string id;
+    std::string name;
+    std::size_t clipCount;
+};
+
+struct OstfScoreOverview final {
+    std::string version;
+    std::string title;
+    std::uint32_t ppq;
+    std::vector<OstfTrackOverview> tracks;
+};
+
+/// Validate the fields needed for a read-only Score overview.
+OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score);
+
 /// Verify the package members and Score header before handing exact Score bytes to a read-only host view.
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
