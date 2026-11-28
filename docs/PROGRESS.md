@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 隔離インストール済みSDKで候補Tools編集を検証
+
+新規npmとwheelをオフライン構築し、`artifacts/sdk-distribution-5d7AeK` の隔離先にインストールした。インストール済みSDKを指定してOSTF Tools試験を直接実行し、TypeScript 13件とPython 11件が通過。候補Scaleの単体・パッケージ往復と候補Velocityの単一Clip・一括・Comp出力を含む。一括配布試験はCLI工程で既定180秒を超えたため、設定を延長して別途再実行中。Studio ScaleEditor.cppの照会経路は専用インターフェースを使用しており、公開アダプターを含む製品の検証は継続する。
+
 ## 2026-11-29 — 候補Core・OSTFPのScale Editor読み取りと保存
 
 両SDKで候補Scoreのホスト作成コードを読み、同じスケール提案を単体Scoreと候補OSTFPに保存した。再読込したScoreバイトの一致、ローカル状態の保持、古いZIP識別子の拒否を確認した。TypeScriptビルドと対象試験13件、Python対象試験11件が通過。配布物とStudio製Scale Editor実機は未検証。次は配布済みSDKで候補の編集経路を再検証する。
