@@ -53,11 +53,13 @@ export async function writeDraftCoreNoteSplits(
     const matches = clip.notes.filter(note => note?.id === noteId);
     if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.");
     const note = matches[0]!;
-    const { start, duration, pitch } = note;
-    if (!fields(note, "id start duration pitch velocity enabled") || typeof start !== "number" ||
+    const { start, duration, pitch, releaseVelocity } = note;
+    if (!fields(note, "id start duration pitch velocity enabled releaseVelocity") || typeof start !== "number" ||
         !Number.isSafeInteger(start) || start < 0 || typeof duration !== "number" || !Number.isSafeInteger(duration) ||
         duration < 1 || duration > clip.duration - start || typeof pitch !== "number" ||
         !Number.isInteger(pitch) || pitch < 0 || pitch > 127 ||
+        (releaseVelocity !== undefined && (typeof releaseVelocity !== "number" ||
+          !Number.isInteger(releaseVelocity) || releaseVelocity < 0 || releaseVelocity > 127)) ||
         (note.enabled !== undefined && typeof note.enabled !== "boolean")) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Selected Note attributes or timing require review.");
     }

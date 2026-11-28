@@ -23,6 +23,12 @@ test("standalone Note split rewrites only the selected direct Note", async () =>
   assert.deepEqual(notes.slice(1, 3), [{ id: "n2", start: 800, duration: 100, pitch: 60, velocity: 70 },
     { id: "n2.split", start: 920, duration: 120, pitch: 60, velocity: 80 }]);
   assert.equal(text, source.replace(/\{\s*"id": "n2"[^}]*\}/u, notes.slice(1, 3).map(note => JSON.stringify(note)).join(",")));
+  const withRelease = Buffer.from(source.replace('"id": "n2"', '"id": "n2", "releaseVelocity": 0'));
+  const releaseIdentity = await ByteSequence.capture(withRelease, 100000).identify();
+  const released = await writeDraftCoreNoteSplits(withRelease, releaseIdentity, 100000,
+    target.trackId, target.clipId, ["n2"], proposal, ["n2.split"]);
+  assert.deepEqual(JSON.parse(Buffer.from(released.output.copyBytes())).tracks[0].clips[0].notes
+    .slice(1, 3).map(note => note.releaseVelocity), [0, 0]);
   await assert.rejects(writeDraftCoreNoteSplits(bytes, identity, 100000, target.trackId, target.clipId, ["n1"], proposal, ["n2.split"]),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
 });
@@ -418,8 +424,16 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
       family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 }],
   })), score, [["production.json", production], ["asset.bin", asset]], limits);
-  await assert.rejects(writeOstfpNoteSplits(withRouting.copyBytes(), await withRouting.identify(), limits,
-    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+  const routedSplit = await writeOstfpNoteSplits(withRouting.copyBytes(), await withRouting.identify(), limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+  const reopenedSplit = await inspectOstfp(routedSplit.copyBytes(), limits);
+  assert.deepEqual(reopenedSplit.score.original.copyBytes(), directSplit.output.copyBytes());
+  assert.deepEqual(reopenedSplit.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  const splitProduction = reopenedSplit.readMember("production.json");
+  assert.equal(Buffer.from(splitProduction.copyBytes()).toString(),
+    productionText.replace(manifest.score.sha256, (await reopenedSplit.score.original.identify()).sha256));
+  assert.equal(JSON.parse(Buffer.from(reopenedSplit.readMember("manifest.json").copyBytes())).documents[0].sha256,
+    (await splitProduction.identify()).sha256);
   const savedScaleRouting = await writeOstfpScaleAdditions(withRouting.copyBytes(), await withRouting.identify(), limits, 480, 960, proposal);
   const reopenedScaleRouting = await inspectOstfp(savedScaleRouting.copyBytes(), limits);
   assert.deepEqual(reopenedScaleRouting.score.original.copyBytes(), scalePackage.score.original.copyBytes());
@@ -468,6 +482,8 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   await assert.rejects(inspectOstfpProductionHostExtension(legacyPackage(alteredProduction).copyBytes(), limits, "org.ostf.studio", "1.0"),
     error => error.diagnostic.code === "SDK.INVALID_MANIFEST");
   assert.equal(await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.ostf.studio", "2.0"), null);
+  await assert.rejects(writeOstfpNoteSplits(hostArchive.copyBytes(), await hostArchive.identify(), limits,
+    target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   await assert.rejects(writeOstfpScaleAdditions(hostArchive.copyBytes(), await hostArchive.identify(), limits, 480, 960, proposal),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   await assert.rejects(writeOstfpNoteVelocities(edited.copyBytes(), identity, limits, target, selection, changes),

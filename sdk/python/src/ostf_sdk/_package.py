@@ -5245,7 +5245,7 @@ def write_ostfp_note_splits(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, track_id: str, clip_id: str,
     selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str],
 ) -> ByteSequence:
-    """Prepare a Note split in an OSTFP 1.4 package without companion documents."""
+    """Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production."""
     def replace_score(score, identity, _value, max_bytes):
         return write_draft_core_note_splits(score, identity, max_bytes, track_id, clip_id,
                                             selected_ids, proposal, new_note_ids).output
@@ -5270,14 +5270,12 @@ def _replace_ostfp_score_string(
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     documents = _records(manifest.get("documents"))
-    if edit_kind == "split" and documents:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Note splits require separate companion review.")
-    if edit_kind in ("velocity", "scale"):
+    if edit_kind is not None:
         reviews = _collect_musical_score_edit_reviews(inspection, documents)
         if reviews:
             if edit_kind == "velocity":
                 raise OstfpVelocityEditReviewError(reviews)
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Score edit requires separate companion review.")
     assets = _records(manifest.get("assets"))
     outside_minimal = not allow_assets and (
         len(inspection.member_paths) != 3 or bool(assets) or bool(_records(manifest.get("bindings"))))

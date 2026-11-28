@@ -4753,7 +4753,7 @@ export async function writeOstfpScaleAdditions(
   return output;
 }
 
-/** Prepare a Note split in an OSTFP 1.4 package without companion documents. */
+/** Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production. */
 export async function writeOstfpNoteSplits(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string,
   selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[],
@@ -4786,14 +4786,11 @@ async function replaceOstfpScoreString(
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
   const documents = records(manifest.documents);
-  if (editKind === "split" && documents.length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Note splits require separate companion review.");
-  }
-  if (editKind === "velocity" || editKind === "scale") {
+  if (editKind !== undefined) {
     const reviews = collectMusicalScoreEditReviews(inspection, documents);
     if (reviews.length) {
       if (editKind === "velocity") throw new OstfpVelocityEditReviewError(reviews);
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.");
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Score edit requires separate companion review.");
     }
   }
   const assets = records(manifest.assets);

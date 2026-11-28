@@ -43,7 +43,9 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 
 単体Core 5.4.0の初期保存経路は、和声・歌詞・Take Group・拡張などの依存を持たない単一Clipの直接Noteに限定する。対象NoteのMIDIピッチと有効状態を引き継ぎ、発音時刻をScore TickからClip相対Tickへ変換する。ベロシティ偏差など追加属性を持つ対象Noteは、継承規則を確認するまで拒否する。元Scoreのバイト識別子を確認し、選択Noteの置換箇所以外の既存バイトを維持する。
 
-OSTFP 1.4の初期保存は、Companion文書を伴わないパッケージで同じScoreの範囲を扱う。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
+分割で新たに作る各発音には、元Noteの明示的な `releaseVelocity`（0〜127の整数）を引き継ぐ。未指定の場合は省略を維持する。確率・ベロシティ偏差・固定トリガーの分割規則は別途定める。既存Core 5.4.0のフィールドを使い、スキーマ変更や移行は不要とする。
+
+OSTFP 1.4の初期保存は、Companion文書なし、またはデバイスとセンドを持たないTrack・Masterルーティング専用のProduction 0.7.0を含む場合に、同じScoreの範囲を扱う。後者ではProduction内のScore SHA-256とManifestのProduction SHA-256も更新する。その他のCompanion文書やProduction状態は別途確認が必要である。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
 
 ### Scale Editorの和声範囲（試作）
 

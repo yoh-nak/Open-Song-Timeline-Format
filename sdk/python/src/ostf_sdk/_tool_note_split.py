@@ -55,9 +55,10 @@ def write_draft_core_note_splits(
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.")
         index, note = matches[0]
         at, length = note.get("start"), note.get("duration")
-        if (note.keys() - set("id start duration pitch velocity enabled".split())
+        if (note.keys() - set("id start duration pitch velocity enabled releaseVelocity".split())
                 or not _integer(at, 0, duration - 1) or not _integer(length, 1, duration - at)
                 or not _integer(note.get("pitch"), 0, 127)
+                or ("releaseVelocity" in note and not _integer(note["releaseVelocity"], 0, 127))
                 or ("enabled" in note and type(note["enabled"]) is not bool)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Selected Note attributes or timing require review.")
         selected.append({"noteId": identifier, "startTick": int(start + at), "endTick": int(start + at + length)})
@@ -68,6 +69,8 @@ def write_draft_core_note_splits(
     replacements = {}
     for group in edits:
         index, note = positions[group["sourceNoteId"]]
+        if "releaseVelocity" in note:
+            note = {**note, "releaseVelocity": int(note["releaseVelocity"])}
         replacements[index] = [{**note, "pitch": int(note["pitch"]), "id": stroke["noteId"], "start": stroke["startTick"] - int(start),
                                 "duration": stroke["endTick"] - stroke["startTick"], "velocity": stroke["velocity"]}
                                for stroke in group["notes"]]

@@ -503,3 +503,7 @@ Pythonも確認する場合は Python 3.11以上のビルド環境で sdk/python
 インストール済みCLIのスモーク検証では、原本抽出に続けて移行済みZIPの restore-source を実行し、元のOSTFPとの完全バイト一致と出力先の非上書きを確認する。
 
 インストール済みCLIのスモーク検証で、存在しないRender履歴ID、移行記録なし、版の違う入力を区別する。異常来歴についてはProductionメンバーパス、JSON Pointer、入力のバイト保持を照合する。
+
+### Note SplitterでOSTFPの保存候補を作る
+
+[共通サンプル](fixtures/tool-note-split-cases.json)と同じ形式の提案を用意し、選択時に得た元ZIPの識別子、Track／Clip ID、選択Note ID、ホストが予約した新規IDを `writeOstfpNoteSplits`（Pythonでは `write_ostfp_note_splits`）に渡します。分割したNoteの先頭発音は元IDを維持し、明示されたリリースベロシティは各発音が引き継ぎます。ルーティング専用Production 0.7.0がある場合はScoreへの参照も更新されます。戻り値は保存候補です。現行プロジェクトの改訂を再確認し、ホストのUndo単位で採用してください。

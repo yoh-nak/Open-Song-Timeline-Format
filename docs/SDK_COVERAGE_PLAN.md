@@ -458,3 +458,7 @@ Generation・Reproducibilityの証拠抽出に資源束縛を追加し、固定�
 固定例05の派生例で3段のRender来歴をNodeソースCLIから照合し、段数上限と未接続の結果を区別した。Pythonと配布物経由の実行は未検証。
 
 実験的トランスパイルを用いたインストール済みnpm CLIで、試作履歴の完全バイト復元、履歴ID不明、既存出力拒否、壊れたRender来歴を検証した。Pythonと正式ビルドは未検証。
+
+### Note Splitterの保存
+
+TypeScript・Pythonの試作APIはCore 5.4.0の単一Clipの直接Noteを対象とする。OSTFP 1.4では、Companionなし、またはProduction 0.7.0のTrack・Masterルーティングのみを許容し、ScoreとProductionのハッシュ参照を更新する。明示されたリリースベロシティは分割先すべてに引き継ぐ。確率、ベロシティ偏差、固定トリガーおよび他のCompanion依存は別工程。 [API](../sdk/API_REFERENCE.md) · [共通サンプル](../sdk/fixtures/tool-note-split-cases.json)

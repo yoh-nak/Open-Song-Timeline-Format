@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Production Session付きOSTFPのNote Splitter保存
+
+Core 5.4.0の直接Note分割を、Track・MasterルーティングのみのProduction Session 0.7.0を持つOSTFP 1.4にも適用できるようにした。両SDKで既存のCompanion検査と再束縛を共用し、Production内のScore参照とManifest内のScore・Production SHA-256を更新する。分割先には元Noteの明示的なリリースベロシティを引き継ぎ、省略も維持する。草案、API資料、開発者マニュアル、対応範囲を更新した。
+
+TypeScriptビルドと対象13件、Python対象11件が通過した。再読込、素材バイトの維持、Production内のハッシュ以外の内容が同一であること、Studioホスト拡張付きProductionの拒否、リリースベロシティ0の継承を確認した。本工程で配布物検証とStudio実製品の往復は実行していない。次はNoteの確率とベロシティ偏差の意味を定め、参照付きProductionを別工程で扱う。
+
 ## 2026-11-28 — OSTFP 1.4のNote Splitter保存
 
 両SDKに、CompanionなしのOSTFP 1.4で単体CoreのNote分割を適用する公開APIを追加した。元ZIPの識別子を照合し、ManifestのScoreハッシュを更新してローカル素材を維持する。TypeScriptビルドと対象13件、Python対象11件が通過した。分割後のScoreが単体Coreの保存結果と一致し、古いZIP識別子とCompanion文書付きの入力を拒否することを確認した。

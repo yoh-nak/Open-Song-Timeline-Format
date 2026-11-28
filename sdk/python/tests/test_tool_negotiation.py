@@ -37,6 +37,11 @@ class ToolNegotiationTest(unittest.TestCase):
         ])
         replacement = b",".join(json.dumps(note, separators=(",", ":")).encode()
                                 for note in json.loads(data)["tracks"][0]["clips"][0]["notes"][1:3])
+        with_release = source.replace(b'"id": "n2"', b'"id": "n2", "releaseVelocity": 0')
+        released = write_draft_core_note_splits(with_release, ByteSequence.capture(with_release, 100000).identify(),
+                                               100000, target["trackId"], target["clipId"], ["n2"], proposal, ["n2.split"])
+        release_notes = json.loads(released.output.copy_bytes())["tracks"][0]["clips"][0]["notes"][1:3]
+        self.assertEqual([note["releaseVelocity"] for note in release_notes], [0, 0])
         self.assertEqual(data, re.sub(rb'\{\s*"id": "n2"[^}]*\}', replacement, source, count=1))
         with self.assertRaises(SdkError) as error:
             write_draft_core_note_splits(source, identity, 100000, target["trackId"], target["clipId"],
@@ -415,9 +420,15 @@ class ToolNegotiationTest(unittest.TestCase):
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
-        with self.assertRaises(SdkError) as error:
-            write_ostfp_note_splits(routed.copy_bytes(), routed.identify(), limits, *split_args)
-        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        routed_split = write_ostfp_note_splits(routed.copy_bytes(), routed.identify(), limits, *split_args)
+        reopened_split = inspect_ostfp(routed_split.copy_bytes(), limits)
+        self.assertEqual(reopened_split.score.original.copy_bytes(), split_package.score.original.copy_bytes())
+        self.assertEqual(reopened_split.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        split_production = reopened_split.read_member("production.json")
+        self.assertEqual(split_production.copy_bytes().decode(),
+                         production_text.replace(manifest["score"]["sha256"], reopened_split.score.original.identify().sha256))
+        split_manifest = json.loads(reopened_split.read_member("manifest.json").copy_bytes())
+        self.assertEqual(split_manifest["documents"][0]["sha256"], split_production.identify().sha256)
         saved_scale_routing = write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
         reopened_scale_routing = inspect_ostfp(saved_scale_routing.copy_bytes(), limits)
         self.assertEqual(reopened_scale_routing.score.original.copy_bytes(), scale_package.score.original.copy_bytes())
@@ -448,6 +459,9 @@ class ToolNegotiationTest(unittest.TestCase):
         host_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(host_manifest).encode(), 100000), score,
             [("production.json", host_production), ("asset.bin", asset)], limits)
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_note_splits(host_archive.copy_bytes(), host_archive.identify(), limits, *split_args)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         extension = inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.ostf.studio", "1.0")
         self.assertEqual(extension.data, {"globalTools": global_tools})
         self.assertEqual(extension.production.copy_bytes(), host_production.copy_bytes())
