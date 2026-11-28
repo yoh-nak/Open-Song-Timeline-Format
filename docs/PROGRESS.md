@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補OSTFPから固定5.4の移行元を復元
+
+候補専用の復元APIを両SDKに公開した。候補の移行元履歴を独立上限で開き、固定5.4の版と識別子を照合して完全バイトを返す。Portable DSP例04の編集済み候補から元の5.4を復元でき、履歴のZIP上限が1バイト不足する場合は両SDKで拒否した。TypeScriptで移行元未宣言の拒否も確認した。TypeScriptビルドとソースSDKによる候補スキーマ試験が通過。次工程はConverterで候補からの直接復元を公開し、隔離npm・wheelの両CLIで確認する。Studio実製品は未検証。
+
 ## 2026-11-28 — Converterで任意補足の退避と履歴復元を照合
 
 両Converterの `plan-migration` と `migrate-draft` に `--archive-optional-supplement PATH` を追加した。隔離npm・wheelで、退避指定の報告、必須文書の拒否、`restore-source` による5.4 ZIPの完全復元、候補OSTFP移行後の元ZIPの完全バイト保持を確認した。スキーマ付き配布検証と成果物の再照合も通過した。配布記録は `artifacts/sdk-distribution-4McXK0/verification.json`。次工程は候補OSTFPの履歴復元を公開SDK経由で扱う条件の整理。Studio実製品は未検証。

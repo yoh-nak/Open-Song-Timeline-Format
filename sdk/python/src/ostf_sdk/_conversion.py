@@ -437,9 +437,19 @@ def restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimit
                                    history_limits: OstfpLimits) -> RestoredDraftMigrationSource:
     """Return the exact baseline migration source, independently bounded and re-inspected."""
     draft = inspect_native_ostfp_draft(source, limits)
+    return _restore_native_migration_source(draft, history_limits)
+
+
+def restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimits,
+                                       history_limits: OstfpLimits) -> RestoredDraftMigrationSource:
+    """Return the exact baseline migration source from a candidate package."""
+    return _restore_native_migration_source(inspect_native_ostfp_candidate(source, limits), history_limits)
+
+
+def _restore_native_migration_source(draft: OstfpInspection, history_limits: OstfpLimits) -> RestoredDraftMigrationSource:
     history_id = draft.history.source_history_id if draft.history is not None else None
     if history_id is None:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Draft has no declared migration source.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Package has no declared migration source.")
     historical = inspect_draft_history_project(draft, history_id, history_limits)
     project = historical.project
     if project.inspection is None or project.score_version != "5.4.0":

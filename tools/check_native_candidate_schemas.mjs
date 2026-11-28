@@ -17,7 +17,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -652,6 +652,14 @@ assert.equal(projectedDsp.inspection.score.title, "Studio accept title");
 assert.deepEqual(projectedDsp.original.copyBytes(), editedDsp.output.copyBytes());
 assert.equal(reopenedDsp.score.title, "Studio accept title");
 assert.deepEqual(editedDsp.original.copyBytes(), candidateDsp.output.copyBytes());
+const restoredDsp = await restoreCandidateMigrationSource(editedDsp.output.copyBytes(), migrationLimits, migrationLimits);
+assert.equal(restoredDsp.historyId, "source");
+assert.deepEqual(Buffer.from(restoredDsp.output.copyBytes()), fixedDsp);
+assert.deepEqual(restoredDsp.original.copyBytes(), editedDsp.output.copyBytes());
+await assert.rejects(restoreCandidateMigrationSource(editedDsp.output.copyBytes(), migrationLimits,
+  { ...migrationLimits, maxArchiveBytes: fixedDsp.length - 1 }), error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+await assert.rejects(restoreCandidateMigrationSource(validPackage.copyBytes(), limits, limits),
+  error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
 const originalDspManifest = JSON.parse(Buffer.from(candidateDsp.inspection.readMember("manifest.json").copyBytes()));
 assert.deepEqual(projectedDsp.omittedHistoryIds, originalDspManifest.history.map(entry => entry.id));
 const supplement = originalDspManifest.documents.find(row => row.role === "supplement");
@@ -692,14 +700,25 @@ if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, project_candidate_ostfp_to_baseline, replace_candidate_score_title
+from ostf_sdk import OstfpLimits, SdkError, project_candidate_ostfp_to_baseline, replace_candidate_score_title, restore_candidate_migration_source
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = replace_candidate_score_title(sys.stdin.buffer.read(), limits, "Studio accept title")
 print(result["output"].identify().sha256)
 projected = project_candidate_ostfp_to_baseline(result["output"].copy_bytes(), limits)
 assert projected.inspection.score.title == "Studio accept title"
+restored = restore_candidate_migration_source(result["output"].copy_bytes(), limits, limits)
+assert restored.history_id == "source"
+assert restored.output_identity.sha256 == sys.argv[2]
+assert restored.original.copy_bytes() == result["output"].copy_bytes()
+nested = OstfpLimits(max_archive_bytes=restored.output.byte_length - 1, max_expanded_bytes=2000000, max_members=100)
+try:
+    restore_candidate_migration_source(result["output"].copy_bytes(), limits, nested)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.RESOURCE_LIMIT"
+else:
+    raise AssertionError("Nested archive limit was not enforced")
 print(projected.output_identity.sha256)
-`, pythonSource], { input: Buffer.from(candidateDsp.output.copyBytes()), encoding: "utf8" });
+`, pythonSource, hash(fixedDsp)], { input: Buffer.from(candidateDsp.output.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split(/\r?\n/u), [(await editedDsp.output.identify()).sha256, projectedDsp.outputIdentity.sha256]);

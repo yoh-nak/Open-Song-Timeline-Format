@@ -72,6 +72,7 @@
     "installedOpaqueSupplementReviewCliVerified": true,
     "baselineOptionalSupplementArchiveVerified": true,
     "installedOptionalSupplementArchiveAndRestorationCliVerified": true,
+    "candidateMigrationSourceRestorationVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

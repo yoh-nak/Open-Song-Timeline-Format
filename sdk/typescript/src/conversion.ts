@@ -316,7 +316,11 @@ function planPackageMigration(source: Awaited<ReturnType<typeof inspectOstfpMigr
 export async function inspectDraftHistoryProject(
   draft: OstfpInspection<"6.0.0-draft.1">, historyId: string, limits: OstfpLimits,
 ) {
-  const { entry, member } = await readDraftHistoryProject(draft, historyId, limits, "1.4.0");
+  return inspectBaselineHistoryProject(draft, historyId, limits);
+}
+
+async function inspectBaselineHistoryProject(draft: OstfpInspection<"6.0.0-draft.1" | "6.0.0">, historyId: string, limits: OstfpLimits) {
+  const { entry, member } = await readNativeHistoryProject(draft, historyId, limits, "1.4.0");
   const project = await inspectOstfpMigrationSource(member.copyBytes(), limits);
   if (project.packageVersion !== entry.formatVersion) throw new SdkError("SDK.INVALID_MANIFEST", "Historical ZIP version disagrees with the history record.");
   return Object.freeze({ entry, project, evidenceProfiles: Object.freeze(project.profiles.filter(profile =>
@@ -326,9 +330,18 @@ export async function inspectDraftHistoryProject(
 /** Return the exact baseline migration source, independently bounded and re-inspected. */
 export async function restoreDraftMigrationSource(source: Uint8Array, limits: OstfpLimits, historyLimits: OstfpLimits) {
   const draft = await inspectNativeOstfpDraft(source, limits);
+  return restoreNativeMigrationSource(draft, historyLimits);
+}
+
+/** Return the exact baseline migration source from a candidate package. */
+export async function restoreCandidateMigrationSource(source: Uint8Array, limits: OstfpLimits, historyLimits: OstfpLimits) {
+  return restoreNativeMigrationSource(await inspectNativeOstfpCandidate(source, limits), historyLimits);
+}
+
+async function restoreNativeMigrationSource(draft: OstfpInspection<"6.0.0-draft.1" | "6.0.0">, historyLimits: OstfpLimits) {
   const id = draft.history?.sourceHistoryId;
-  if (!id) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft has no declared migration source.");
-  const { entry, project } = await inspectDraftHistoryProject(draft, id, historyLimits);
+  if (!id) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Package has no declared migration source.");
+  const { entry, project } = await inspectBaselineHistoryProject(draft, id, historyLimits);
   if (project.inspection === null || project.scoreVersion !== "5.4.0") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an inspectable Core 5.4.0 migration source.");
   }
@@ -338,7 +351,7 @@ export async function restoreDraftMigrationSource(source: Uint8Array, limits: Os
 
 /** Explicitly open one recorded pre-edit draft project under independent ZIP limits. */
 export async function inspectDraftHistorySnapshot(draft: OstfpInspection<"6.0.0-draft.1">, historyId: string, limits: OstfpLimits) {
-  const { entry, member } = await readDraftHistoryProject(draft, historyId, limits, "2.0.0-draft.1");
+  const { entry, member } = await readNativeHistoryProject(draft, historyId, limits, "2.0.0-draft.1");
   return Object.freeze({ entry, project: await inspectNativeOstfpDraft(member.copyBytes(), limits) });
 }
 
@@ -352,7 +365,7 @@ export async function restoreDraftHistorySnapshot(
     outputIdentity: Object.freeze({ sha256: entry.sha256, byteLength: entry.byteLength }) });
 }
 
-async function readDraftHistoryProject(draft: OstfpInspection<"6.0.0-draft.1">, historyId: string,
+async function readNativeHistoryProject(draft: OstfpInspection<"6.0.0-draft.1" | "6.0.0">, historyId: string,
   limits: OstfpLimits, version: string) {
   const entry = draft.history?.entries.find(item => item.id === historyId);
   if (!entry) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Historical project ID was not declared.");

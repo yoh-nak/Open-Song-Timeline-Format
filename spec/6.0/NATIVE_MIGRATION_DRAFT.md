@@ -104,6 +104,8 @@ Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `medi
 
 明示的に選択した任意補足文書は、互換移行時に元の5.4 ZIP内の履歴として保持できる。選択は大文字小文字を含めてManifestのパスと一致し、役割が `supplement` の任意文書でなければならない。移行先からそのアクティブ記述子とメンバーを除き、元ZIPを完全バイトで履歴に格納する。ほかの文書が共有する素材は移行先にも維持する。必須の不透明文書はこの方法では退避できず、移行を保留する。
 
+候補OSTFPからの元ZIP復元では、`migration.sourceHistoryId` の履歴エントリーを選び、`kind: "project"`、`formatVersion: "1.4.0"` と完全バイト識別子を照合する。履歴ZIPを別の上限で開き、固定Core 5.4.0を含むパッケージとして検査してから元バイトを返す。候補の現在の編集は、復元したZIPには適用されない。
+
 ## Manifestの履歴領域
 
 `migration` を宣言する場合は `history` が必要であり、`sourceHistoryId` が指す項目は履歴内に存在しなければならない。例えば `history: []` と `migration: {"sourceHistoryId":"missing-source"}` の組は構造検査を通過するが、両SDKのパッケージ読み込みは `SDK.INVALID_MANIFEST` を返す。開発時の共通入力は `tools/check_native_draft_schemas.mjs` が組み立てる。検査コマンドの第3引数にPython実行ファイルを指定すると、同じZIPをPython SDKでも照合する。
