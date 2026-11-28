@@ -18,7 +18,7 @@ from ._package import (
     _is_draft_authored_dsp_example, _record, _records, _inspect_declared_resource_registry, _RENDER_SCORE_EDIT_NAMESPACE,
     _rewrite_draft_score_edit_production, _rewrite_draft_score_metadata,
 )
-from ._json import _insert_validated_nested_string, _omit_validated_root_array_items, _replace_validated_nested_string, _remove_validated_object_field, _rewrite_validated_object_array, parse_json
+from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _replace_validated_nested_string, _remove_validated_object_field, _rewrite_validated_object_array, parse_json
 from ._core import CoreInspection, inspect_core
 from ._native_history import NativeHistoryEntry
 from ._native_session import BaselinePreparedSession, _author_bound_baseline_prepared_session
@@ -1035,7 +1035,8 @@ class CandidateOstfpMigration:
     inspection: OstfpInspection
 
 
-def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits) -> CandidateOstfpMigration:
+def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits, *,
+                                    reissue_audio_renders: bool = False) -> CandidateOstfpMigration:
     """Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes."""
     project = inspect_native_ostfp_draft(source, limits)
     old_manifest = project.read_member("manifest.json").copy_bytes()
@@ -1050,16 +1051,51 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
     manifest = _replace_validated_nested_string(manifest.copy_bytes(), "score", "sha256", score_sha, limit)
     updated = {}
     production_digest = None
+    render_source_path = None
     for index, row in sorted(enumerate(documents), key=lambda entry: entry[1]["role"] != "productionSession"):
         role, path = row["role"], row["path"]
         draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
         if draft_version is None:
             continue
         old_document = project.read_member(path).copy_bytes()
-        if _record(_record(parse_json(old_document)).get("audioModel", {})).get("renders"):
+        renders = _record(_record(parse_json(old_document)).get("audioModel", {})).get("renders")
+        if renders and not reissue_audio_renders:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration of stored Audio Model renders requires separate review.")
         version = draft_version.removesuffix("-draft.1")
         document = _rewrite_migration_companion(old_document, version, "6.0.0", score_sha, limit, production_digest)
+        if renders:
+            paths = {zip_path_key(member_path) for member_path in project.member_paths}
+            ids = {row.id for row in project.history.entries} if project.history else set()
+            suffix = 0
+            identifier = "candidate-render-source"
+            while identifier in ids or zip_path_key(f"history/{identifier}.ostfp") in paths:
+                suffix += 1
+                identifier = f"candidate-render-source-{suffix}"
+            render_source_path = f"history/{identifier}.ostfp"
+            entry = {"id": identifier, "path": render_source_path, "kind": "project",
+                     "formatVersion": "2.0.0-draft.1", **project.original.identify().as_dict()}
+            if "history" in _record(parse_json(old_manifest)):
+                manifest = _append_validated_root_array_member(manifest.copy_bytes(), "history", entry, limit)
+            else:
+                manifest = _insert_validated_nested_string(manifest.copy_bytes(), None, "packageVersion", "history", [entry], limit)
+            occupied = {render["id"] for render in renders}
+            next_id = 0
+            updates = []
+            for render in renders:
+                if set(render.get("extensions", {})) - {_RENDER_MIGRATION_NAMESPACE, _RENDER_SCORE_EDIT_NAMESPACE}:
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Render migration cannot rebind unknown Render extensions.")
+                next_id += 1
+                while f"candidate-render-{next_id}" in occupied:
+                    next_id += 1
+                extensions = {"extensions": {"org.ostf.render-candidate-migration": {"version": "1.0.0", "data": {
+                    "sourceHistoryId": identifier, "productionPath": path, "renderId": render["id"],
+                    "scoreSha256": render["scoreSha256"],
+                }}}}
+                updates.append(({"id": f"candidate-render-{next_id}", "scoreSha256": score_sha,
+                                 "determinism": "stored-output-only"}, "id",
+                                extensions if "extensions" not in render else {},
+                                extensions if "extensions" in render else {}))
+            document = _rewrite_validated_object_array(document.copy_bytes(), "audioModel", "renders", updates, limit)
         digest = document.identify().sha256
         if role == "productionSession":
             production_digest = digest
@@ -1069,6 +1105,8 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
     reserved = {"mimetype", "manifest.json", project.score_path}
     trailing = [(path, updated[path] if path in updated else project.read_member(path))
                 for path in project.member_paths if path not in reserved]
+    if render_source_path is not None:
+        trailing.append((render_source_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest, core.output, trailing, limits)
     inspection = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
     return CandidateOstfpMigration(project.original, project.original.identify(), inspection.original,

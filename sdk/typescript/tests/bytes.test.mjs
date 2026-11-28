@@ -2470,6 +2470,27 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const migratedRender = await migrateOstfpToNativeDraft(legacyRender, limits, options);
   await assert.rejects(migrateDraftOstfpToCandidate(migratedRender.output.copyBytes(), limits),
     error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /stored Audio Model renders/u.test(error.message));
+  const candidateRender = await migrateDraftOstfpToCandidate(migratedRender.output.copyBytes(), limits, options);
+  const candidateRecord = object(candidateRender.inspection.readMember("production.json")).audioModel.renders[0];
+  assert.equal(candidateRecord.determinism, "stored-output-only");
+  const candidateLink = candidateRecord.extensions["org.ostf.render-candidate-migration"].data;
+  const candidateHistory = candidateRender.inspection.history.entries.find(row => row.id === candidateLink.sourceHistoryId);
+  assert.deepEqual(candidateRender.inspection.readMember(candidateHistory.path).copyBytes(), migratedRender.output.copyBytes());
+  assert.deepEqual(candidateRender.inspection.resolveResource("production.json", "productionAsset", asset.id).copyBytes(),
+    wave.copyBytes());
+  if (process.env.OSTF_TEST_PYTHON) {
+    const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+print(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits, reissue_audio_renders=True).output_identity.sha256)
+`, fileURLToPath(new URL("../../python/src", import.meta.url))],
+    { input: Buffer.from(migratedRender.output.copyBytes()), encoding: "utf8" });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), candidateRender.outputIdentity.sha256);
+  }
   const historical = await inspectDraftHistoryProject(migratedRender.inspection, "source", limits);
   assert.deepEqual(historical.project.original.copyBytes(), legacyRender);
   const oldRender = object(historical.project.inspection.readMember("production.json")).audioModel.renders[0];

@@ -5,7 +5,7 @@ import type { Diagnostic, DiagnosticCode } from "./errors.js";
 import type { OstfpInspection } from "./package.js";
 import { companionNeedsDraftMigrationReview, draftAuthoredDspExample, draftCompanionVersions, inspectDeclaredResourceRegistry, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpMigrationSource, isDraftAuthoredDspExample } from "./package.js";
 import { renderScoreEditNamespace, rewriteDraftScoreEditProduction, rewriteDraftScoreMetadata } from "./package.js";
-import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedObjectField, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
+import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedObjectField, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
 import { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
 import { inspectNativeOstfpCandidate } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
@@ -478,7 +478,8 @@ export async function migrateOstfpToNativeDraft(source: Uint8Array, limits: Ostf
 }
 
 /** Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes. */
-export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: OstfpLimits) {
+export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: OstfpLimits,
+  options: { readonly reissueAudioRenders?: boolean } = {}) {
   const project = await inspectNativeOstfpDraft(source, limits);
   const oldManifest = project.readMember("manifest.json").copyBytes();
   const { documents } = parseJson(oldManifest) as { documents: { role: string; path: string }[] };
@@ -494,15 +495,45 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
   const ordered = documents.map((document, index) => ({ ...document, index }))
     .sort((a, b) => Number(b.role === "productionSession") - Number(a.role === "productionSession"));
   let productionDigest: string | undefined;
+  let renderSourcePath: string | undefined;
   for (const { role, path, index } of ordered) {
     const draftVersion = draftCompanionVersions.get(role);
     if (draftVersion === undefined) continue;
     const oldDocument = project.readMember(path).copyBytes();
-    if ((parseJson(oldDocument) as OriginalCompanion).audioModel?.renders?.length) {
+    const renders = (parseJson(oldDocument) as OriginalCompanion).audioModel?.renders;
+    if (renders?.length && !options.reissueAudioRenders) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration of stored Audio Model renders requires separate review.");
     }
     const version = draftVersion.replace(/-draft\.1$/u, "");
-    const document = rewriteMigrationCompanion(oldDocument, version, "6.0.0", scoreIdentity.sha256, limit, productionDigest);
+    let document = rewriteMigrationCompanion(oldDocument, version, "6.0.0", scoreIdentity.sha256, limit, productionDigest);
+    if (renders?.length) {
+      const paths = new Set(project.memberPaths.map(zipPathKey));
+      const ids = new Set(project.history?.entries.map(row => row.id));
+      let suffix = 0;
+      let id = "candidate-render-source";
+      while (ids.has(id) || paths.has(zipPathKey(`history/${id}.ostfp`))) id = `candidate-render-source-${++suffix}`;
+      renderSourcePath = `history/${id}.ostfp`;
+      const entry = { id, path: renderSourcePath, kind: "project", formatVersion: "2.0.0-draft.1",
+        ...await project.original.identify() };
+      manifest = Object.hasOwn(parseJson(oldManifest) as object, "history")
+        ? appendValidatedRootArrayMember(manifest.copyBytes(), "history", entry, limit)
+        : insertValidatedNestedString(manifest.copyBytes(), null, "packageVersion", "history", [entry], limit);
+      const occupied = new Set(renders.map(render => render.id));
+      let next = 0;
+      document = rewriteValidatedObjectArray(document.copyBytes(), "audioModel", "renders", renders.map(render => {
+        if (Object.keys(render.extensions ?? {}).some(key => key !== renderMigrationNamespace && key !== renderScoreEditNamespace)) {
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Render migration cannot rebind unknown Render extensions.");
+        }
+        let newId: string;
+        do newId = `candidate-render-${++next}`; while (occupied.has(newId));
+        const extensions = { "org.ostf.render-candidate-migration": { version: "1.0.0", data: {
+          sourceHistoryId: id, productionPath: path, renderId: render.id, scoreSha256: render.scoreSha256,
+        } } };
+        return { strings: { id: newId, scoreSha256: scoreIdentity.sha256, determinism: "stored-output-only" }, appendAfter: "id",
+          added: render.extensions === undefined ? { extensions } : {},
+          objects: render.extensions === undefined ? {} : { extensions } };
+      }), limit);
+    }
     const identity = await document.identify();
     if (role === "productionSession") productionDigest = identity.sha256;
     updated.set(path, document);
@@ -512,6 +543,7 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
   const trailing = project.memberPaths.filter(path => !reserved.has(path))
     .map((path): [string, ByteSequence] => [path, updated.get(path) ?? project.readMember(path)]);
+  if (renderSourcePath) trailing.push([renderSourcePath, project.original]);
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), manifest, score, trailing, limits);
   const inspection = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
   return Object.freeze({ original: project.original, originalIdentity: await project.original.identify(),
