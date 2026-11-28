@@ -861,8 +861,20 @@ class NativeCoreMigration:
 
 def migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration:
     """Migrate standalone 5.4 Core and return both exact artifacts."""
+    return _migrate_core_to_draft(source, max_byte_length)
+
+
+def _migrate_core_to_draft(source, max_byte_length, resolve_resource=None):
     preflight = inspect_core_migration_source(source, max_byte_length)
-    blockers = tuple(item for item in preflight.blockers if item.code != "target-format-not-finalized")
+    if resolve_resource is not None:
+        for resource in preflight.resources:
+            if not resource.id:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Expected a Core resource ID.")
+            identity = resolve_resource(resource.id).identify()
+            if resource.sha256 is not None and identity.sha256 != resource.sha256:
+                raise SdkError("SDK.STALE_ARTIFACT", "Bound Core resource SHA-256 differs from the Score.")
+    blockers = tuple(item for item in preflight.blockers if item.code != "target-format-not-finalized"
+                     and not (resolve_resource is not None and item.code == "standalone-resource-unverified"))
     if preflight.special_track_diagnostic and all(item.code == "special-track-references-unverified" for item in blockers):
         raise SdkError(preflight.special_track_diagnostic.code, preflight.special_track_diagnostic.message)
     if blockers:
@@ -896,10 +908,14 @@ class DraftCoreBaselineProjection:
 
 def project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection:
     """Project standalone draft Core when baseline migration reproduces the exact input."""
+    return _project_draft_core(source, max_byte_length)
+
+
+def _project_draft_core(source, max_byte_length, resolve_resource=None):
     original = inspect_native_core_draft(source, max_byte_length).original
     draft_bytes = original.copy_bytes()
     candidate = _replace_validated_nested_string(draft_bytes, None, "version", "5.4.0", max_byte_length)
-    replay = migrate_core_to_native_draft(candidate.copy_bytes(), max_byte_length)
+    replay = _migrate_core_to_draft(candidate.copy_bytes(), max_byte_length, resolve_resource)
     if replay.output.copy_bytes() != draft_bytes:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline projection cannot reproduce the exact draft Score.")
     inspection = inspect_core(candidate.copy_bytes(), max_byte_length)
@@ -908,10 +924,14 @@ def project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 
 def project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: int) -> DraftCoreBaselineProjection:
     """Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes."""
+    return _project_candidate_core(source, max_byte_length)
+
+
+def _project_candidate_core(source, max_byte_length, resolve_resource=None):
     original = inspect_native_core_candidate(source, max_byte_length).original
     candidate_bytes = original.copy_bytes()
     draft = _replace_validated_nested_string(candidate_bytes, None, "version", "6.0.0-draft.1", max_byte_length)
-    projection = project_draft_core_to_baseline(draft.copy_bytes(), max_byte_length)
+    projection = _project_draft_core(draft.copy_bytes(), max_byte_length, resolve_resource)
     replay = _replace_validated_nested_string(draft.copy_bytes(), None, "version", "6.0.0", max_byte_length)
     if replay.copy_bytes() != candidate_bytes:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline projection cannot reproduce the exact candidate Score.")
@@ -1401,7 +1421,8 @@ def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_arch
     omitted = {index for index, entry in enumerate(source_documents) if entry["path"] in archived_paths}
     documents = sorted(enumerate(entry for entry in source_documents if entry["path"] not in archived_paths),
                        key=lambda pair: pair[1]["role"] != "productionSession")
-    score = (project_candidate_core_to_baseline(draft.score.original.copy_bytes(), limit).output if candidate else
+    score = (_project_candidate_core(draft.score.original.copy_bytes(), limit,
+             lambda resource_id: draft.resolve_resource(draft.score_path, "coreResource", resource_id)).output if candidate else
              _replace_validated_nested_string(draft.score.original.copy_bytes(), None, "version", "5.4.0", limit))
     validate_core_special_track_references(score.copy_bytes(), limit)
     score_sha = score.identify().sha256

@@ -17,7 +17,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -367,6 +367,59 @@ for (const [staleExpression, diagnostic] of [
 console.log(`Compiled ${names.length} schemas under local and proposed public IDs and checked candidate payload versions.`);
 console.log("Checked candidate OSTFP member digests and rejected stale Score and Production references.");
 console.log("Checked candidate Expression asset resolution and rejected changed bytes and unknown resource IDs.");
+
+const sharedCoreResource = { id: resource.id, kind: "other", uri: asset.path, sha256: asset.sha256 };
+const sharedScore = { ...score, resources: [...score.resources, sharedCoreResource] };
+const sharedPin = { ...scorePin, sha256: jsonHash(sharedScore) };
+const sharedProduction = { ...production, score: sharedPin };
+const sharedExpression = { ...expression, score: sharedPin, productionSha256: jsonHash(sharedProduction) };
+const sharedDsp = { ...dsp, score: sharedPin, productionSha256: jsonHash(sharedProduction) };
+const sharedBindings = [binding, { documentPath: manifest.score.path, resourceKind: "coreResource",
+  resourceId: resource.id, assetId: asset.id }];
+const sharedManifest = { ...packageManifest, score: { ...manifest.score, sha256: sharedPin.sha256 },
+  bindings: sharedBindings, documents: [
+    { ...productionDescriptor, sha256: jsonHash(sharedProduction) },
+    { ...expressionDescriptor, sha256: jsonHash(sharedExpression) },
+    { ...dspDescriptor, sha256: jsonHash(sharedDsp) },
+  ] };
+const sharedArchive = writeStoredOstfp(manifest.score.path, mime, encode(sharedManifest), encode(sharedScore), [
+  [productionDescriptor.path, encode(sharedProduction)], [expressionDescriptor.path, encode(sharedExpression)],
+  [dspDescriptor.path, encode(sharedDsp)], [asset.path, capture(assetBytes)],
+], limits).copyBytes();
+await assert.rejects(projectCandidateCoreToBaseline(encode(sharedScore).copyBytes(), limits.maxExpandedBytes),
+  /standalone-resource-unverified/u);
+const sharedEdit = await replaceCandidateScoreTitle(sharedArchive, limits, "Shared vocabulary");
+const sharedProjection = await projectCandidateOstfpToBaseline(sharedEdit.output.copyBytes(), limits);
+for (const project of [await inspectNativeOstfpCandidate(sharedArchive, limits),
+  await inspectNativeOstfpCandidate(sharedEdit.output.copyBytes(), limits), sharedProjection.inspection]) {
+  for (const { documentPath, resourceKind, resourceId } of sharedBindings) {
+    assert.deepEqual(project.resolveResource(documentPath, resourceKind, resourceId).copyBytes(), new Uint8Array(assetBytes));
+  }
+  assert.deepEqual(JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes())).bindings, sharedBindings);
+}
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import json
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_score_title, project_candidate_ostfp_to_baseline
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+source = sys.stdin.buffer.read()
+edit = replace_candidate_score_title(source, limits, "Shared vocabulary")["output"].copy_bytes()
+projection = project_candidate_ostfp_to_baseline(edit, limits)
+for project in (inspect_native_ostfp_candidate(source, limits), inspect_native_ostfp_candidate(edit, limits), projection.inspection):
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    assert len(manifest["bindings"]) == 2
+    assert len(manifest["assets"]) == 1
+    for binding in manifest["bindings"]:
+        resolved = project.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
+        assert resolved.identify().sha256 == sys.argv[2]
+print(projection.output_identity.sha256)
+`, pythonSource, asset.sha256], { input: Buffer.from(sharedArchive), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  assert.equal(result.stdout.trim(), sharedProjection.outputIdentity.sha256);
+}
+console.log("Preserved shared Core and Expression asset bindings through candidate edit and 5.4 projection.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {

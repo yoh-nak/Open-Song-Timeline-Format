@@ -364,8 +364,22 @@ export async function matchesMigrationHistoryMember(member: ByteSequence, expect
 
 /** Migrate standalone 5.4 Core and return both exact artifacts. */
 export async function migrateCoreToNativeDraft(source: Uint8Array, maxByteLength: number) {
+  return migrateCoreToDraft(source, maxByteLength);
+}
+
+async function migrateCoreToDraft(source: Uint8Array, maxByteLength: number, resolveResource?: (id: string) => ByteSequence) {
   const preflight = await inspectCoreMigrationSource(source, maxByteLength);
-  const blockers = preflight.blockers.filter(item => item.code !== "target-format-not-finalized");
+  if (resolveResource) {
+    for (const resource of preflight.resources) {
+      if (!resource.id) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a Core resource ID.");
+      const identity = await resolveResource(resource.id).identify();
+      if (resource.sha256 !== null && identity.sha256 !== resource.sha256) {
+        throw new SdkError("SDK.STALE_ARTIFACT", "Bound Core resource SHA-256 differs from the Score.");
+      }
+    }
+  }
+  const blockers = preflight.blockers.filter(item => item.code !== "target-format-not-finalized" &&
+    !(resolveResource && item.code === "standalone-resource-unverified"));
   if (preflight.specialTrackDiagnostic && blockers.every(item => item.code === "special-track-references-unverified")) {
     throw new SdkError(preflight.specialTrackDiagnostic.code, preflight.specialTrackDiagnostic.message);
   }
@@ -389,10 +403,14 @@ export async function migrateDraftCoreToCandidate(source: Uint8Array, maxByteLen
 
 /** Project standalone draft Core when the baseline migration reproduces the exact input. */
 export async function projectDraftCoreToBaseline(source: Uint8Array, maxByteLength: number) {
+  return projectDraftCore(source, maxByteLength);
+}
+
+async function projectDraftCore(source: Uint8Array, maxByteLength: number, resolveResource?: (id: string) => ByteSequence) {
   const { original } = inspectNativeCoreDraft(source, maxByteLength);
   const draftBytes = original.copyBytes();
   const candidate = replaceValidatedNestedString(draftBytes, null, "version", "5.4.0", maxByteLength);
-  const replay = await migrateCoreToNativeDraft(candidate.copyBytes(), maxByteLength);
+  const replay = await migrateCoreToDraft(candidate.copyBytes(), maxByteLength, resolveResource);
   const replayBytes = replay.output.copyBytes();
   if (replayBytes.length !== draftBytes.length || replayBytes.some((byte, index) => byte !== draftBytes[index])) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline projection cannot reproduce the exact draft Score.");
@@ -404,10 +422,14 @@ export async function projectDraftCoreToBaseline(source: Uint8Array, maxByteLeng
 
 /** Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes. */
 export async function projectCandidateCoreToBaseline(source: Uint8Array, maxByteLength: number) {
+  return projectCandidateCore(source, maxByteLength);
+}
+
+async function projectCandidateCore(source: Uint8Array, maxByteLength: number, resolveResource?: (id: string) => ByteSequence) {
   const { original } = inspectNativeCoreCandidate(source, maxByteLength);
   const candidateBytes = original.copyBytes();
   const draft = replaceValidatedNestedString(candidateBytes, null, "version", "6.0.0-draft.1", maxByteLength);
-  const projection = await projectDraftCoreToBaseline(draft.copyBytes(), maxByteLength);
+  const projection = await projectDraftCore(draft.copyBytes(), maxByteLength, resolveResource);
   const replay = replaceValidatedNestedString(draft.copyBytes(), null, "version", "6.0.0", maxByteLength).copyBytes();
   if (replay.length !== candidateBytes.length || replay.some((byte, index) => byte !== candidateBytes[index])) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Baseline projection cannot reproduce the exact candidate Score.");
@@ -777,7 +799,7 @@ async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLim
   const omitted = new Set(sourceDocuments.flatMap((entry, index) => archivedPaths.has(entry.path) ? [index] : []));
   const documents = sourceDocuments.filter(entry => !archivedPaths.has(entry.path)).map((entry, index) => ({ ...entry, index }));
   const score = candidate
-    ? (await projectCandidateCoreToBaseline(draft.score.original.copyBytes(), limit)).output
+    ? (await projectCandidateCore(draft.score.original.copyBytes(), limit, id => draft.resolveResource(draft.scorePath, "coreResource", id))).output
     : replaceValidatedNestedString(draft.score.original.copyBytes(), null, "version", "5.4.0", limit);
   validateCoreSpecialTrackReferences(score.copyBytes(), limit);
   const scoreIdentity = await score.identify();
