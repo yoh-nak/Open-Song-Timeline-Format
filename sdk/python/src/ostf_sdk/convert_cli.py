@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidate_core_title, set_candidate_core_subtitle, MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
-               restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source,
+               restore_candidate_history_snapshot, restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, replace_candidate_package_title_and_reissue_evidence, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
@@ -24,6 +24,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
           "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT\n"
           "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT\n"
+          "       ostf-convert restore-candidate-snapshot CANDIDATE.ostfp HISTORY_ID OUTPUT\n"
           "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
@@ -166,7 +167,10 @@ def main(argv: list[str] | None = None) -> int:
     operation = args[0] if args else None
     extract_review = operation == "extract-migration-review" and len(args) == 4
     restore_candidate = operation == "restore-candidate-source" and len(args) == 3
-    restore_snapshot = operation == "restore-snapshot" and len(args) == 4
+    restore_snapshot = {
+        "restore-snapshot": restore_draft_history_snapshot,
+        "restore-candidate-snapshot": restore_candidate_history_snapshot,
+    }.get(operation) if len(args) == 4 else None
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
     remove_core_subtitle = operation == "remove-candidate-core-subtitle" and len(args) == 3
@@ -316,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
                       "sourceIdentity": extraction.original_identity.as_dict(), "identity": entry.identity.as_dict()}
         elif restore or restore_candidate or restore_snapshot:
             restore_source = restore_candidate_migration_source if restore_candidate else restore_draft_migration_source
-            restored = (restore_draft_history_snapshot(data, _LIMITS, args[2], _LIMITS) if restore_snapshot
+            restored = (restore_snapshot(data, _LIMITS, args[2], _LIMITS) if restore_snapshot
                         else restore_source(data, _LIMITS, _LIMITS))
             _write_new(Path(args[3] if restore_snapshot else args[2]), restored.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "historyId": restored.history_id,

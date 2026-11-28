@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
-  restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
+  restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, replaceCandidatePackageTitleAndReissueEvidence, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded, writeNew } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
@@ -12,6 +12,7 @@ const usage = [
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT",
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
+  "       ostf-convert restore-candidate-snapshot CANDIDATE.ostfp HISTORY_ID OUTPUT",
   "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
@@ -96,7 +97,10 @@ async function main(args) {
   const extractReview = operation === "extract-migration-review" && args.length === 4;
   const restore = operation === "restore-source" && args.length === 3;
   const restoreCandidate = operation === "restore-candidate-source" && args.length === 3;
-  const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
+  const restoreSnapshot = args.length === 4
+    ? operation === "restore-candidate-snapshot" ? restoreCandidateHistorySnapshot
+      : operation === "restore-snapshot" ? restoreDraftHistorySnapshot : null
+    : null;
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
   const removeCoreSubtitle = operation === "remove-candidate-core-subtitle" && args.length === 3;
@@ -240,7 +244,7 @@ async function main(args) {
       await writeNew(args[2], result.output.copyBytes());
       console.log(JSON.stringify({ ...report, identity: result.outputIdentity }));
     } else if (restore || restoreCandidate || restoreSnapshot) {
-      const result = restoreSnapshot ? await restoreDraftHistorySnapshot(source, limits, args[2], limits)
+      const result = restoreSnapshot ? await restoreSnapshot(source, limits, args[2], limits)
         : await (restoreCandidate ? restoreCandidateMigrationSource : restoreDraftMigrationSource)(source, limits, limits);
       await writeNew(args[restoreSnapshot ? 3 : 2], result.output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, historyId: result.historyId, identity: result.outputIdentity }));
