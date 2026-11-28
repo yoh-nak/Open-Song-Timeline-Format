@@ -2,7 +2,6 @@
 #include "pluginterfaces/vst/ivstcomponent.h"
 
 #include <windows.h>
-#include <cassert>
 #include <cstring>
 #include <iostream>
 #include <string_view>
@@ -17,32 +16,58 @@ int wmain(int argc, wchar_t** argv) {
         return 2;
     }
     HMODULE module = LoadLibraryW(argv[1]);
-    assert(module);
+    if (!module) {
+        std::cerr << "Could not load VST3 module (Windows error " << GetLastError() << ")\n";
+        return 4;
+    }
     using Lifecycle = bool (*)();
     const auto init = reinterpret_cast<Lifecycle>(GetProcAddress(module, "InitDll"));
     const auto exit = reinterpret_cast<Lifecycle>(GetProcAddress(module, "ExitDll"));
     const auto getFactory = reinterpret_cast<GetFactoryProc>(GetProcAddress(module, "GetPluginFactory"));
-    assert(init && exit && getFactory && init());
+    if (!init || !exit || !getFactory || !init()) {
+        std::cerr << "Could not initialize VST3 module\n";
+        FreeLibrary(module);
+        return 4;
+    }
     IPluginFactory* factory = getFactory();
-    assert(factory);
+    if (!factory) {
+        std::cerr << "VST3 module returned no factory\n";
+        exit();
+        FreeLibrary(module);
+        return 4;
+    }
 
     int discovered = 0;
     int ordinary = 0;
     int probeErrors = 0;
-    for (int32 index = 0; index < factory->countClasses(); ++index) {
+    const auto classCount = factory->countClasses();
+    for (int32 index = 0; index < classCount; ++index) {
         PClassInfo info{};
-        assert(factory->getClassInfo(index, &info) == kResultOk);
+        if (factory->getClassInfo(index, &info) != kResultOk) {
+            ++probeErrors;
+            std::cerr << "Could not read VST3 class " << index << '\n';
+            continue;
+        }
         if (std::strncmp(info.category, "Audio Module Class", sizeof(info.category)) != 0) continue;
         void* raw = nullptr;
-        assert(factory->createInstance(info.cid, INLINE_UID_OF(Vst::IComponent), &raw) == kResultOk && raw);
+        if (factory->createInstance(info.cid, INLINE_UID_OF(Vst::IComponent), &raw) != kResultOk || !raw) {
+            ++probeErrors;
+            std::cerr << "Could not create VST3 audio class " << index << '\n';
+            continue;
+        }
         auto* component = static_cast<Vst::IComponent*>(raw);
-        assert(component->initialize(nullptr) == kResultOk);
+        if (component->initialize(nullptr) != kResultOk) {
+            ++probeErrors;
+            std::cerr << "Could not initialize VST3 audio class " << index << '\n';
+            component->release();
+            continue;
+        }
         std::string description;
         draft::DiscoveryStage stage{};
         const auto result = draft::readToolDescription(*component, description, &stage);
         if (result == kResultOk) {
             ++discovered;
-            if (fixture) assert(description.find("edit-note-velocity") != std::string::npos);
+            if (fixture && description.find("edit-note-velocity") == std::string::npos) ++probeErrors;
             std::cout << "OSTF Tools descriptor: " << description << '\n';
         } else if (stage == draft::DiscoveryStage::queryInterface && result == kNoInterface && description.empty()) {
             ++ordinary;
@@ -52,12 +77,21 @@ int wmain(int argc, wchar_t** argv) {
             std::cerr << "Discovery failed for audio class " << index << " during "
                       << stages[static_cast<unsigned>(stage)] << " with tresult " << result << '\n';
         }
-        assert(component->terminate() == kResultOk);
+        if (component->terminate() != kResultOk) {
+            ++probeErrors;
+            std::cerr << "Could not terminate VST3 audio class " << index << '\n';
+        }
         component->release();
     }
     factory->release();
-    assert(exit());
-    assert(FreeLibrary(module));
+    if (!exit()) {
+        ++probeErrors;
+        std::cerr << "Could not shut down VST3 module\n";
+    }
+    if (!FreeLibrary(module)) {
+        ++probeErrors;
+        std::cerr << "Could not unload VST3 module\n";
+    }
     std::cout << "OSTF Tools components: " << discovered << "; ordinary audio components: " << ordinary << '\n';
     if (probeErrors > 0) return 4;
     if (fixture) return discovered == 1 && ordinary == 1 ? 0 : 1;

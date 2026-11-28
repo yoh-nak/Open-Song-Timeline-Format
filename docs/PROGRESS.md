@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Windows VST3プローブのロード・初期化診断
+
+`sdk/cpp/tests/tools_vst3_loader_win.cpp` のロード、初期化、終了処理を明示的な呼び出しに置き換えた。従来はアサーション無効時にこれらの処理が省略され得た。ロードやライフサイクルの失敗を非対応プラグインの結果と区別し、OSTF Tools草案とC++ SDK READMEに記載した。
+
+LLVM-MinGWとJUCE 9.0.5同梱のVST3ヘッダーで `NDEBUG` ビルドを行った。匿名モジュールは対応1件・通常1件で成功し、存在しないモジュールはWindowsエラー126と終了値4を返した。既存のStudio製Scale EditorとVelocity Shaperはロードできたが、共通IID照会で引き続き `tresult 1` を返した。次の実製品検証には共通IIDを公開するStudioビルドが必要となる。編集提案のVST3経由の受け渡しは未検証。
+
 ## 2026-11-28 — 配布SDK間のベロシティ編集往復
 
 `tools/check_installed_sdk_clis.mjs` で、インストール済みのPython SDKにも同じScore、OSTFP 1.4、試験用提案を渡し、両形式を保存した。TypeScriptとPythonで相互に相手の出力を開き、Scoreの完全バイトが期待値に一致することを確認した。OSTFP保存時は両SDKで保存前照会の識別情報を使用した。

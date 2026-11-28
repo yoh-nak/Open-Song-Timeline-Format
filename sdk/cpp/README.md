@@ -16,7 +16,7 @@ For a plug-in adapter, expose `IToolDiscovery` from the audio component's `query
 
 ## Windows native module smoke test
 
-With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. Keep assertions enabled in both test executables.
+With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.
 
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
@@ -24,7 +24,7 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 & (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3) --fixture
 ```
 
-The loader opens the Windows module directly, calls its factory and queries the shared IID on each audio component. In fixture mode it expects one velocity tool and one ordinary component. To probe another plug-in, pass the path to the Windows module inside its VST3 bundle and omit `--fixture`. The loader prints descriptors and audio component counts. Exit 3 means no component exposed the IID and each query returned `kNoInterface`. Exit 4 means at least one component returned another discovery failure. The probe covers factory discovery; DAW bundle scanning, operation negotiation and editing require separate tests.
+The loader opens the Windows module directly, calls its factory and queries the shared IID on each audio component. In fixture mode it expects one velocity tool and one ordinary component. To probe another plug-in, pass the path to the Windows module inside its VST3 bundle and omit `--fixture`. The loader prints descriptors and audio component counts. Exit 3 means discovery completed with no eligible component. Exit 4 means a module, component lifecycle or discovery error occurred. The probe covers factory discovery; DAW bundle scanning, operation negotiation and editing require separate tests.
 
 To pass the native fixture's descriptor into the installed TypeScript and Python SDKs, set `OSTF_VST3_PROBE` to the loader executable and `OSTF_VST3_FIXTURE` to the rebuilt anonymous fixture, then run the distribution check. It verifies the expected revision and operation and rejects eligibility when the host omits `edit-transaction`. [Distribution check](../../tools/check_sdk_distribution.mjs)
 

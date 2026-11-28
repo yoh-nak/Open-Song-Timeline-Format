@@ -364,6 +364,7 @@
     "draftToolDescriptorDistribution": "Offline npm and Python wheel installations both negotiated the descriptor emitted by the native anonymous Windows VST3 probe, and declined the operation without edit-transaction.",
     "draftToolHostVelocityRoundTrip": "After native anonymous fixture discovery and negotiation, the installed TypeScript host persisted a shared velocity proposal to OSTF and OSTFP and reopened the exact expected Score bytes. The proposal came from the host harness.",
     "draftToolHostVelocityCrossSdk": "Installed TypeScript and Python SDKs reopened each other's OSTF and OSTFP velocity edit outputs with identical expected Score bytes in the Windows fixture distribution check.",
+    "vst3ProbeLifecycleErrors": "The NDEBUG Windows probe passed the anonymous fixture, reported missing-module load failure and preserved queryInterface tresult 1 diagnostics for both local Studio product modules.",
     "nextAction": "Integrate the C++ discovery writer into the Studio repository's real VST3 components and verify operation negotiation and edit round trips with updated product builds."
   }
 }
