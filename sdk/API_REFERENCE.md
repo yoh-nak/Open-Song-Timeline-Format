@@ -681,7 +681,7 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)` / `resolve_draft_velocity_comp_spans(...)` maps the host-selected Core Comp's ordered `compRegions` to these ownership spans. A requested range that contains a silence region returns `SDK.UNRESOLVED_RESOURCE`. The host selects and checks the Comp and its source references before calling this API.
 
-`resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)` / `resolve_draft_core_velocity_comp_spans(...)` is the Core 5.4.0 entry point when the host has Score bytes and the selected IDs. It runs bounded Take Group validation before projecting the selected Comp, so an unresolved Take/Clip reference prevents an edit scope from being returned.
+`resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)` / `resolve_draft_core_velocity_comp_spans(...)` accepts Core 5.4.0 and the Core 5.2.0 Take Group layout used by Studio. It runs bounded Take Group validation before projecting the explicitly selected Comp. An unresolved Take/Clip reference prevents a scope from being returned. For Core 5.2.0 this is a read-only Comp lookup. The Core and OSTFP write APIs retain their documented supported versions.
 
 `resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)` / `resolve_draft_velocity_owner_notes(...)` combines each partition with its matching note source. Each source carries `trackId`, `clipId`, `takeId`, `notes` and optional `selectedNoteIds`. The result retains that ownership and the interval alongside the scoped notes. The host uses those identities when preparing edits for writable Clips.
 

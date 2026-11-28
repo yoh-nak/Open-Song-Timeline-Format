@@ -94,6 +94,10 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
                          "group", "selected", span["startTick"], span["endTick"]),
                          tuple({**row, "clipId": comp["destinations"][index]} for index, row in enumerate(spans)))
+        adopted["version"] = "5.2.0"
+        self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
+                         "group", "selected", span["startTick"], span["endTick"]),
+                         tuple({**row, "clipId": comp["destinations"][index]} for index, row in enumerate(spans)))
         selected["compRegions"][0]["clipId"] = "unknown"
         with self.assertRaisesRegex(SdkError, "unresolved-comp-source"):
             resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,

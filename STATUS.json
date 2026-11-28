@@ -386,6 +386,7 @@
     "studioLegacyProductionHostExtension": "Both SDKs inspected the Studio extension in first-light-vector.ostfp with verified legacy Score and Production pins. Its globalTools field was absent.",
     "draftToolCoreCompSpans": "Both SDKs map an explicitly selected Core Comp region list to guarded velocity owner spans. The shared batch round trip now starts with Comp regions and rejects ranges containing silence.",
     "draftToolCoreVelocityCompLookup": "Both SDKs resolve explicitly selected Comp IDs from Core 5.4 bytes only after bounded Take Group and source-reference validation.",
-    "nextAction": "Compare Studio's Core 5.2 Comp fixture with the 5.4 lookup contract and verify a current Studio-exported artifact containing Comp data or globalTools."
+    "studioLegacyCompLookup": "Both SDKs returned matching source ownership for explicitly selected compA and compB in Studio's Core 5.2.0 fixture. This lookup does not extend legacy write support.",
+    "nextAction": "Validate Comp source/output Note links for Studio edit preparation and verify a current Studio-exported artifact containing Comp data or globalTools."
   }
 }

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — StudioのCore 5.2コンピング例を限定読み取り
+
+Core 5.2.0のComp参照解決に、既存の上限付きTake Group検査を再利用した。Studioの `tests/fixtures/ostf52/03-midi-take-comp.ostf` で、両SDKが明示指定した `compA` の `[0,1920)`／`[1920,3840)` と、`compB` の `[0,3840)` を一致して解決した。後者は保存時の採用Compと異なる明示指定を検証した。旧版はこの読み取り経路に限定し、保存対象版は変更していない。
+
+TypeScriptビルドと全56件、Python全45件が通過した。次はCompの出力NoteとソースNoteの対応を、Studioの編集準備と突き合わせる。現行Studio保存物の `globalTools` や実製品の編集往復は未検証。
+
 ## 2026-11-28 — CoreのComp選択と参照を検査して編集範囲を取得
 
 TypeScriptとPythonに、Core 5.4.0のScoreバイトとホストが指定したTake Group・Comp IDから編集所有区間を返すAPIを追加した。既存の上限付きTake Group検査を再利用し、未解決のTake・Clip参照などを含む場合は編集範囲の作成を拒否する。契約をOSTF Tools草案とSDK APIリファレンスに掲載した。

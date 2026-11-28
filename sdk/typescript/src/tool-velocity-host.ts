@@ -2,7 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { parseJson, rewriteValidatedNoteVelocities } from "./json.js";
-import { validateCoreTakeGroups } from "./validation.js";
+import { auditCoreTakeGroups } from "./validation.js";
 
 export interface DraftToolTake {
   readonly trackId: string;
@@ -76,12 +76,16 @@ export function resolveDraftCoreVelocityCompSpans(
   startTick: number, endTick: number,
 ) {
   if (!groupId || !compId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.");
-  const checked = validateCoreTakeGroups(source, maxBytes, maxChecks);
-  const issue = checked.diagnostics[0];
-  if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", `Core Take Group ${issue.code} at ${issue.pointer}.`);
-  const root = parseJson(checked.core.original.copyBytes()) as {
+  const original = ByteSequence.capture(source, maxBytes);
+  const root = parseJson(original.copyBytes()) as (Record<string, unknown> & {
     takeGroups?: { id: string; trackId: string; comps: { id: string; compRegions: DraftVelocityCompRegion[] }[] }[];
-  };
+  }) | null;
+  if (!root || root.format !== "OSTF" || (root.version !== "5.2.0" && root.version !== "5.4.0")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0 or 5.4.0 for Comp inspection.");
+  }
+  if (root.version === "5.4.0") inspectCoreVersion(original, root, "5.4.0");
+  const issue = auditCoreTakeGroups(root, maxChecks)[0];
+  if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", `Core Take Group ${issue.code} at ${issue.pointer}.`);
   const group = root.takeGroups?.find(row => row.id === groupId);
   const comp = group?.comps.find(row => row.id === compId);
   if (!group || !comp) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.");

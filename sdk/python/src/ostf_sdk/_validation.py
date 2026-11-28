@@ -1474,9 +1474,13 @@ def validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, m
 
 
 def _inspect_core_take_groups(core: CoreInspection, max_checks: int) -> CoreTakeGroupInspection:
+    root = _object(parse_json(core.original.copy_bytes()))
+    return CoreTakeGroupInspection(core, _audit_core_take_groups(root, max_checks))
+
+
+def _audit_core_take_groups(root: dict[str, object], max_checks: int) -> tuple[CoreTakeGroupDiagnostic, ...]:
     if type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Take Group check limit.")
-    root = _object(parse_json(core.original.copy_bytes()))
     checks = 0
 
     def spend() -> None:
@@ -1489,7 +1493,7 @@ def _inspect_core_take_groups(core: CoreInspection, max_checks: int) -> CoreTake
     _inspect_core_take_group_identities(root, _index(root.get("tracks"), spend), diagnostics.append, spend, audit_selection=True)
     _audit_take_intervals(root, False, spend, lambda code, pointer: diagnostics.append(CoreTakeGroupDiagnostic(code, pointer)))
     _audit_clip_choices(root, spend, diagnostics.append)
-    return CoreTakeGroupInspection(core, tuple(diagnostics))
+    return tuple(diagnostics)
 
 
 def _invalid_visit(message: str) -> SdkError:

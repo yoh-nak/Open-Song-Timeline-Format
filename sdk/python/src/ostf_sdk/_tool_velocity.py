@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _rewrite_validated_note_velocities, parse_json
-from ._validation import validate_core_take_groups
+from ._validation import _audit_core_take_groups
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,11 +68,16 @@ def resolve_draft_core_velocity_comp_spans(
     """Validate Core Take Groups before looking up a host-selected Comp."""
     if not group_id or not comp_id:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.")
-    checked = validate_core_take_groups(source, max_byte_length, max_checks)
-    if checked.diagnostics:
-        issue = checked.diagnostics[0]
+    original = ByteSequence.capture(source, max_byte_length)
+    root = parse_json(original.copy_bytes())
+    if not isinstance(root, dict) or root.get("format") != "OSTF" or root.get("version") not in ("5.2.0", "5.4.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0 or 5.4.0 for Comp inspection.")
+    if root["version"] == "5.4.0":
+        _inspect_core_value(original, root)
+    diagnostics = _audit_core_take_groups(root, max_checks)
+    if diagnostics:
+        issue = diagnostics[0]
         raise SdkError("SDK.INVALID_STRUCTURE", f"Core Take Group {issue.code} at {issue.pointer}.")
-    root = parse_json(checked.core.original.copy_bytes())
     group = next((row for row in root.get("takeGroups", []) if row["id"] == group_id), None)
     comp = next((row for row in group["comps"] if row["id"] == comp_id), None) if group else None
     if group is None or comp is None:

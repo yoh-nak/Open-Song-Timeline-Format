@@ -1286,10 +1286,14 @@ export function validateCoreTakeGroups(source: Uint8Array, maxByteLength: number
 }
 
 export function inspectCoreTakeGroups(core: CoreInspection, maxChecks: number) {
+  const root = object(parseJson(core.original.copyBytes()));
+  return Object.freeze({ scope: "core-take-group-identities" as const, core, diagnostics: auditCoreTakeGroups(root, maxChecks) });
+}
+
+export function auditCoreTakeGroups(root: Record<string, unknown>, maxChecks: number) {
   if (!Number.isSafeInteger(maxChecks) || maxChecks < 0) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Take Group check limit.");
   }
-  const root = object(parseJson(core.original.copyBytes()));
   let checks = 0;
   function spend(): void {
     if (checks >= maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Take Group validation limit exceeded.");
@@ -1299,7 +1303,7 @@ export function inspectCoreTakeGroups(core: CoreInspection, maxChecks: number) {
   inspectCoreTakeGroupIdentities(root, index(root.tracks, spend), (item) => diagnostics.push(Object.freeze(item)), spend, true);
   auditTakeIntervals(root, false, spend, (code, pointer) => diagnostics.push(Object.freeze({ code, pointer })));
   auditClipChoices(root, spend, (item) => diagnostics.push(Object.freeze(item)));
-  return Object.freeze({ scope: "core-take-group-identities" as const, core, diagnostics: Object.freeze(diagnostics) });
+  return Object.freeze(diagnostics);
 }
 
 export type VisitOverrideCode =

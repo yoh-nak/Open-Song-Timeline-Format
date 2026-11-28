@@ -54,7 +54,7 @@ Chordは `harmony.chords`、Sectionは `timeline.sections` から同じIDを持�
 
 すでに選択したCore Compの `compRegions` を使う場合、`source` 区間の `takeId` と `clipId` を所有者として扱う。`silence` に編集先はなく、要求範囲が無音を含む一括編集は未解決として返す。ホストは選択Compと参照先を先に確認する。
 
-Scoreバイトを受け取るCore 5.4.0用の入口では、ホストが指定したTake GroupとCompのIDを使う。SDKは指定された検査上限内でCoreのTake Groupを検証し、採用範囲外のClipや未解決のTake・Clip参照を含むときは編集範囲を返さない。現在の改訂と保存対象の照合は確定時にも行う。
+Scoreバイトを受け取る入口では、ホストが指定したTake GroupとCompのIDを使う。SDKは指定された検査上限内でCoreのTake Groupを検証し、採用範囲外のClipや未解決のTake・Clip参照を含むときは編集範囲を返さない。この読み取りはCore 5.4.0と、Studioの旧試験例で使われるCore 5.2.0を対象とする。明示IDの解決はVisitやライブ選択の自動評価を含まない。編集・保存の対象版と、確定時の現在改訂・保存対象の照合は各保存契約に従う。
 
 Note一覧はTrack・Clip・Takeの組で区別する。Note IDが別のTakeに現れても、選択と元ベロシティは対応する一覧だけで照合する。必要な一覧がない場合や同じ所有者の一覧が複数ある場合は診断を返す。結果に所有者を残し、ホストが書き込み可能なClipの編集へ変換する。
 

@@ -222,6 +222,9 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   const adoptedBytes = () => Buffer.from(JSON.stringify(adopted));
   assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
     spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));
+  adopted.version = "5.2.0";
+  assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
+    spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));
   adopted.takeGroups[0].comps[0].compRegions[0].clipId = "unknown";
   assert.throws(() => resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
     error => error.diagnostic.code === "SDK.INVALID_STRUCTURE" && error.message.includes("unresolved-comp-source"));
