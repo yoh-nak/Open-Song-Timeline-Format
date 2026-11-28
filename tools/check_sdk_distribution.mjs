@@ -47,6 +47,22 @@ let testedDraftWireVersions;
 if (schemas) {
   validatedSchemas = join(work, "draft-schemas");
   await cp(resolve(schemas), validatedSchemas, { recursive: true, force: false, errorOnExist: true });
+  const generatedSchemas = join(work, "draft-schemas-current");
+  run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), generatedSchemas]);
+  const currentFiles = await identifySchemaFiles(generatedSchemas);
+  const suppliedFiles = await identifySchemaFiles(validatedSchemas);
+  const currentByName = new Map(currentFiles.map(file => [file.filename, file]));
+  const suppliedByName = new Map(suppliedFiles.map(file => [file.filename, file]));
+  const names = new Set([...currentByName.keys(), ...suppliedByName.keys()]);
+  const mismatches = [...names].filter(name => {
+    const current = currentByName.get(name);
+    const supplied = suppliedByName.get(name);
+    return current?.sha256 !== supplied?.sha256 || current?.byteLength !== supplied?.byteLength;
+  });
+  if (mismatches.length) {
+    throw new Error("Draft schema bundle differs from this checkout. Regenerate it with tools/build_native_draft_schemas.mjs. Files: " +
+      mismatches.join(", "));
+  }
   schemaCatalog = join(work, "schema-audit.json");
   console.log(run(process.execPath, [join(root, "tools", "check_conformance_inventory.mjs"), validatedSchemas, schemaCatalog]));
 }
