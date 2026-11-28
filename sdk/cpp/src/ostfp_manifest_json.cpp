@@ -288,7 +288,26 @@ bool enabledField(const Json& object) {
     return enabled.as<bool>();
 }
 
-OstfTimelineOverview timelineOverview(const Json& timeline) {
+std::optional<std::string> optionalString(const Json& object, const char* name) {
+    if (!object.contains(name)) return std::nullopt;
+    return text(object, name);
+}
+
+OstfKeyOverview keyOverview(const Json& key) {
+    OstfKeyOverview result{text(key, "state"), {}, {}, optionalString(key, "label")};
+    if (result.state == "tonal") {
+        const auto& tonic = required(key, "tonic");
+        const auto step = text(tonic, "step");
+        if (step.size() != 1 || step.front() < 'A' || step.front() > 'G') invalid();
+        result.tonic = OstfSpelledPitchClass{step.front(), static_cast<std::int8_t>(integerField(tonic, "alter", -2, 2))};
+        result.mode = text(key, "mode");
+        if (result.mode->empty()) invalid();
+    } else if ((result.state != "atonal" && result.state != "unspecified") ||
+               key.contains("tonic") || key.contains("mode")) invalid();
+    return result;
+}
+
+OstfTimelineOverview timelineOverview(const Json& timeline, const Json& song) {
     OstfTimelineOverview result;
     const auto& tempos = required(timeline, "tempoChanges");
     const auto& meters = required(timeline, "meterChanges");
@@ -323,6 +342,27 @@ OstfTimelineOverview timelineOverview(const Json& timeline) {
     }
     if (timeline.contains("duration")) result.durationTicks = integerField(timeline, "duration", 0, maxScoreTick);
     if (timeline.contains("barOrigin")) result.barOriginTick = integerField(timeline, "barOrigin", 0, maxScoreTick);
+    const auto& sections = required(timeline, "sections");
+    if (!sections.is_array()) invalid();
+    for (const auto& section : sections.array_range()) {
+        auto id = text(section, "id"), name = text(section, "name");
+        if (id.empty() || name.empty()) invalid();
+        const auto start = integerField(section, "start", 0, maxScoreTick);
+        const auto duration = integerField(section, "duration", 1, maxScoreTick - start);
+        result.sections.push_back({std::move(id), std::move(name), static_cast<std::uint64_t>(start),
+            static_cast<std::uint64_t>(duration), optionalString(section, "role")});
+    }
+    if (song.contains("key")) result.initialKey = keyOverview(song.at("key"));
+    if (timeline.contains("keyChanges")) {
+        const auto& changes = timeline.at("keyChanges");
+        if (!changes.is_array()) invalid();
+        for (const auto& change : changes.array_range()) {
+            auto id = text(change, "id");
+            if (id.empty()) invalid();
+            result.keyChanges.push_back({std::move(id), static_cast<std::uint64_t>(integerField(change, "at", 1, maxScoreTick)),
+                keyOverview(required(change, "key")), optionalString(change, "label")});
+        }
+    }
     return result;
 }
 
@@ -353,9 +393,10 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             if (text(root, "format") != "OSTF" || (version != "5.4.0" && version != "6.0.0"))
                 throw ByteError("SDK.UNSUPPORTED_FORMAT");
             const auto ticks = integerField(root, "ppq", 1, 960000);
-            OstfScoreOverview overview{std::move(version), text(required(root, "song"), "title"),
+            const auto& song = required(root, "song");
+            OstfScoreOverview overview{std::move(version), text(song, "title"),
                 static_cast<std::uint32_t>(ticks), {}};
-            overview.timeline = timelineOverview(required(root, "timeline"));
+            overview.timeline = timelineOverview(required(root, "timeline"), song);
             const auto& tracks = required(root, "tracks");
             if (!tracks.is_array()) invalid();
             const auto& soundSlots = required(root, "soundSlots");

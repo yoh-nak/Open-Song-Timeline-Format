@@ -112,7 +112,10 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 
 int main(int argc, char** argv) {
     if (argc != 4 && argc != 5) return 2;
-    const std::string timelinePrefix = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"timeline":{"sections":[],"tempoChanges":[{"at":0,"bpm":89.5},{"at":960,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],"barOrigin":120},)";
+    const std::string timelinePrefix =
+        R"({"format":"OSTF","version":"6.0.0","song":{"title":"x","key":{"state":"tonal","tonic":{"step":"F","alter":1},"mode":"custom-mode"}},"ppq":480,)"
+        R"("timeline":{"sections":[{"id":"intro","name":"Intro","start":0,"duration":960}],"tempoChanges":[{"at":0,"bpm":89.5},{"at":960,"bpm":120}],)"
+        R"("meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],"barOrigin":120,"keyChanges":[{"id":"key1","at":960,"key":{"state":"atonal"}}]},)";
     const std::string invalidClip = timelinePrefix + R"("soundSlots":[],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":0,"duration":0,"notes":[]}]}]})";
     try {
         ostf::inspectOstfScoreOverview(ostf::ByteSequence::capture(
@@ -131,6 +134,19 @@ int main(int argc, char** argv) {
     assert(timeline.meters.size() == 1 && timeline.meters.front().numerator == 7 &&
         timeline.meters.front().denominator == 8 && timeline.meters.front().beatGroups.back() == 3);
     assert(timeline.barOriginTick == 120 && !timeline.durationTicks);
+    assert(timeline.sections.size() == 1 && timeline.sections[0].id == "intro" && timeline.sections[0].durationTicks == 960);
+    assert(timeline.initialKey && timeline.initialKey->tonic->step == 'F' &&
+        timeline.initialKey->tonic->alter == 1 && timeline.initialKey->mode == "custom-mode");
+    assert(timeline.keyChanges.size() == 1 && timeline.keyChanges[0].atTick == 960 && timeline.keyChanges[0].key.state == "atonal");
+    auto invalidKeyTick = slotted;
+    const std::string tickMarker = "\"at\":960,\"key\"";
+    invalidKeyTick.replace(invalidKeyTick.find(tickMarker), tickMarker.size(), "\"at\":0,\"key\"");
+    try {
+        readOverview(invalidKeyTick);
+        assert(false && "Expected a tick-zero key change diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_STRUCTURE");
+    }
     auto invalidMeter = slotted;
     invalidMeter.replace(invalidMeter.find("[2,2,3]"), 7, "[2,2,2]");
     try {

@@ -62,11 +62,41 @@ struct OstfMeterOverview final {
     std::vector<std::uint8_t> beatGroups;
 };
 
+struct OstfSectionOverview final {
+    std::string id;
+    std::string name;
+    std::uint64_t startTick;
+    std::uint64_t durationTicks;
+    std::optional<std::string> role;
+};
+
+struct OstfSpelledPitchClass final {
+    char step;
+    std::int8_t alter;
+};
+
+struct OstfKeyOverview final {
+    std::string state;
+    std::optional<OstfSpelledPitchClass> tonic;
+    std::optional<std::string> mode;
+    std::optional<std::string> label;
+};
+
+struct OstfKeyChangeOverview final {
+    std::string id;
+    std::uint64_t atTick;
+    OstfKeyOverview key;
+    std::optional<std::string> label;
+};
+
 struct OstfTimelineOverview final {
     std::vector<OstfTempoOverview> tempos;
     std::vector<OstfMeterOverview> meters;
     std::optional<std::uint64_t> durationTicks;
     std::optional<std::uint64_t> barOriginTick;
+    std::vector<OstfSectionOverview> sections;
+    std::optional<OstfKeyOverview> initialKey;
+    std::vector<OstfKeyChangeOverview> keyChanges;
 };
 
 struct OstfScoreOverview final {
