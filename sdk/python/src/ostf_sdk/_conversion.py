@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from collections.abc import Sequence
+from typing import Generic, TypeVar
 import json
 import re
 
@@ -1122,25 +1123,28 @@ def inspect_draft_ostfp_baseline_companions(
     return _open_baseline_companion_inspection(source, limits)[1]
 
 
+_CompanionBlocker = TypeVar("_CompanionBlocker", DraftOstfpBaselineCompanionBlocker, MigrationBlocker)
+
+
 @dataclass(frozen=True, slots=True)
-class DraftOstfpBlockedCompanion:
-    blocker: DraftOstfpBaselineCompanionBlocker
+class DraftOstfpBlockedCompanion(Generic[_CompanionBlocker]):
+    blocker: _CompanionBlocker
     bytes: ByteSequence
     identity: ArtifactIdentity
 
 
 @dataclass(frozen=True, slots=True)
-class DraftOstfpBlockedCompanionExtraction:
+class DraftOstfpBlockedCompanionExtraction(Generic[_CompanionBlocker]):
     original: ByteSequence
     original_identity: ArtifactIdentity
-    entries: tuple[DraftOstfpBlockedCompanion, ...]
+    entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]
     extracted_bytes: int
     scope: str = "draft-ostfp-baseline-blocked-companion-extraction"
 
 
 def extract_draft_ostfp_baseline_blocked_companions(
     source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int,
-) -> DraftOstfpBlockedCompanionExtraction:
+) -> DraftOstfpBlockedCompanionExtraction[DraftOstfpBaselineCompanionBlocker]:
     """Preserve blocked companion bytes alongside their exact source ZIP identity."""
     _require_count(max_extracted_bytes, "max_extracted_bytes")
     draft, inspection = _open_baseline_companion_inspection(source, limits)
@@ -1148,11 +1152,27 @@ def extract_draft_ostfp_baseline_blocked_companions(
     return DraftOstfpBlockedCompanionExtraction(inspection.original, inspection.original_identity, entries, extracted)
 
 
-def _extract_companion_members(draft, blockers, max_extracted_bytes):
+def extract_ostfp_migration_review_companions(
+    source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int,
+) -> DraftOstfpBlockedCompanionExtraction[MigrationBlocker]:
+    """Extract exact baseline companions that need review before draft rebinding."""
+    _require_count(max_extracted_bytes, "max_extracted_bytes")
+    preflight = inspect_ostfp_migration_source(source, limits)
+    if preflight.inspection is None:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an inspectable baseline OSTFP.")
+    plan = plan_native_ostfp_migration(preflight)
+    blockers = tuple(blocker for blocker in plan.blockers if blocker.path is not None and
+                     blocker.code in ("draft-production-review-required", "draft-companion-review-required"))
+    entries, extracted = _extract_companion_members(preflight.inspection, blockers, max_extracted_bytes)
+    return DraftOstfpBlockedCompanionExtraction(plan.original, plan.history_identity, entries, extracted,
+                                               "ostfp-migration-review-companion-extraction")
+
+
+def _extract_companion_members(project, blockers, max_extracted_bytes):
     extracted = 0
     members = []
     for blocker in blockers:
-        member = draft.read_member(blocker.path)
+        member = project.read_member(blocker.path)
         if member.byte_length > max_extracted_bytes - extracted:
             raise SdkError("SDK.RESOURCE_LIMIT", "Blocked companions exceed the extraction byte limit.")
         extracted += member.byte_length

@@ -533,11 +533,30 @@ export async function extractDraftOstfpBaselineBlockedCompanions(
     original: inspection.original, originalIdentity: inspection.originalIdentity, entries, extractedBytes });
 }
 
-async function extractCompanionMembers(draft: OstfpInspection<"6.0.0-draft.1">,
-  blockers: ReturnType<typeof baselineProjectionCompanionBlockers>, maxExtractedBytes: number) {
+/** Extract exact baseline companions that need review before draft rebinding. */
+export async function extractOstfpMigrationReviewCompanions(
+  source: Uint8Array, limits: OstfpLimits, maxExtractedBytes: number,
+) {
+  if (!Number.isSafeInteger(maxExtractedBytes) || maxExtractedBytes < 0) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe extraction byte limit.");
+  }
+  const preflight = await inspectOstfpMigrationSource(source, limits);
+  if (preflight.inspection === null) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an inspectable baseline OSTFP.");
+  const plan = planNativeOstfpMigration(preflight);
+  const blockers = plan.blockers.flatMap(blocker =>
+    (blocker.code === "draft-production-review-required" || blocker.code === "draft-companion-review-required") &&
+    "path" in blocker && blocker.path !== undefined ? [{ code: blocker.code, path: blocker.path }] : []);
+  const { entries, extractedBytes } = await extractCompanionMembers(preflight.inspection, blockers, maxExtractedBytes);
+  return Object.freeze({ scope: "ostfp-migration-review-companion-extraction" as const,
+    original: plan.original, originalIdentity: plan.historyIdentity, entries, extractedBytes });
+}
+
+async function extractCompanionMembers<Blocker extends { readonly path: string }>(
+  project: Pick<OstfpInspection, "readMember">, blockers: readonly Blocker[], maxExtractedBytes: number,
+) {
   let extractedBytes = 0;
   const members = blockers.map(blocker => {
-    const bytes = draft.readMember(blocker.path);
+    const bytes = project.readMember(blocker.path);
     if (bytes.byteLength > maxExtractedBytes - extractedBytes) {
       throw new SdkError("SDK.RESOURCE_LIMIT", "Blocked companions exceed the extraction byte limit.");
     }

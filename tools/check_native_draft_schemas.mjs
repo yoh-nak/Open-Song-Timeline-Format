@@ -15,7 +15,7 @@ const pythonSdkPath = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("
 const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, attachDraftPackageEvidence, attachDraftSessionSnapshot, authorDraftEvidence, authorDraftGenerationCandidate,
   authorDraftGenerationRequest, authorDraftGenerationOutcome, compareDraftVisitDurationLimit, initializeDraftAdoption, readDraftAdoption,
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
-  inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
+  extractOstfpMigrationReviewCompanions, inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftHistorySnapshot, restoreDraftMigrationSource,
   projectDraftSessionLifecycleToBaseline, inspectOstfpHostInventory, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
@@ -1732,6 +1732,19 @@ for (const [role, sourceProject, filename, code] of [
   compare(plan.blockers, [{ code, path: descriptor.path }], `Review blocker for ${role}`);
   compare(plan.original.copyBytes(), bytes, `Original review package for ${role}`);
   compare(preflight.inspection.readMember(descriptor.path).copyBytes(), body.copyBytes(), `Original review member for ${role}`);
+  const extracted = await extractOstfpMigrationReviewCompanions(bytes, limits, body.byteLength);
+  compare(extracted.original.copyBytes(), bytes, `Extracted source for ${role}`);
+  compare(extracted.originalIdentity, plan.historyIdentity, `Extracted source identity for ${role}`);
+  compare(extracted.entries.map(entry => entry.blocker), [{ code, path: descriptor.path }], `Extracted blocker for ${role}`);
+  compare(extracted.entries[0].bytes.copyBytes(), body.copyBytes(), `Exact extracted member for ${role}`);
+  compare(extracted.entries[0].identity, await body.identify(), `Extracted member identity for ${role}`);
+  compare(extracted.extractedBytes, body.byteLength, `Extracted byte length for ${role}`);
+  try {
+    await extractOstfpMigrationReviewCompanions(bytes, limits, body.byteLength - 1);
+    throw new Error(`Unexpected extraction beyond limit for ${role}`);
+  } catch (error) {
+    if (error.diagnostic?.code !== "SDK.RESOURCE_LIMIT") throw error;
+  }
   try {
     await migrateOstfpToNativeDraft(bytes, limits);
     throw new Error(`Unexpected migration of ${role} extension`);
@@ -1746,7 +1759,8 @@ if (python) {
 from base64 import b64decode
 import json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import (OstfpLimits, SdkError, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft,
+from ostf_sdk import (OstfpLimits, SdkError, extract_ostfp_migration_review_companions,
+                      inspect_ostfp_migration_source, migrate_ostfp_to_native_draft,
                       plan_native_ostfp_migration, project_draft_ostfp_to_baseline)
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 cases = json.load(sys.stdin)
@@ -1761,6 +1775,20 @@ for case in cases["review"]:
     assert plan.original.copy_bytes() == data
     assert [(item.code, item.path) for item in plan.blockers] == [(case["code"], case["path"])]
     assert source.inspection.read_member(case["path"]).copy_bytes() == b64decode(case["body"])
+    original_body = b64decode(case["body"])
+    extracted = extract_ostfp_migration_review_companions(data, limits, len(original_body))
+    assert extracted.original.copy_bytes() == data and extracted.original_identity == plan.history_identity
+    assert extracted.extracted_bytes == len(original_body)
+    entry, = extracted.entries
+    assert entry.blocker == plan.blockers[0] and entry.bytes.copy_bytes() == original_body
+    assert entry.identity == source.inspection.read_member(case["path"]).identify()
+    try:
+        extract_ostfp_migration_review_companions(data, limits, len(original_body) - 1)
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.RESOURCE_LIMIT"
+    else:
+        raise RuntimeError("Unexpected extraction beyond limit")
+
     try:
         migrate_ostfp_to_native_draft(data, limits)
     except SdkError as error:
