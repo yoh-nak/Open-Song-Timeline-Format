@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 単体OSTFの候補変換を両配布CLIに追加
+
+`ostf-convert migrate-candidate-core` を公開した。隔離npm・wheelの試験で、同じ草案Scoreから候補OSTFの完全バイトと識別情報が一致した。既存出力の非上書きと、既に候補版の入力を拒否して新規出力を作らないことも確認した。配布記録は `artifacts/sdk-distribution-EpK1EU/verification.json`。次工程は単体OSTFの入力と期待値をStudio受入用データに追加する。
+
 ## 2026-11-28 — 配布Validatorで単体の候補Coreを検査
 
 `--candidate-core` を両CLIに追加した。隔離インストールしたnpmとwheelで、固定例04の候補OSTFPから取得した単体Coreの版・長さ・SHA-256が同じ報告となること、草案CoreはSDK.UNSUPPORTED_FORMATとなることを確認した。配布記録は `artifacts/sdk-distribution-PUs9wX/verification.json`。今回はCLI・OSTF ToolsとRenderの配布試験を実行した。次工程は単体Coreの候補版変換をCLIで公開する。

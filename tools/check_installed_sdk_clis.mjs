@@ -264,6 +264,8 @@ try {
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
   const candidateCorePath = await store("candidate.ostf", candidate.inspection.score.original.copyBytes());
   const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
+  const candidateCoreOutput = join(directory, "candidate-cli.ostf");
+  auditFiles.push(candidateCoreOutput);
   const candidateDraftPath = await store("candidate-draft.ostfp", candidateDraft.output.copyBytes());
   const candidateCliOutput = join(directory, "candidate-cli.ostfp");
   auditFiles.push(candidateCliOutput);
@@ -617,6 +619,20 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const wrongCandidateCoreVersion = run("ostf-validate", "--candidate-core", draftCorePath);
     assert.equal(wrongCandidateCoreVersion.status, 1, wrongCandidateCoreVersion.error?.message ?? wrongCandidateCoreVersion.stderr);
     assert.equal(JSON.parse(wrongCandidateCoreVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");
+    const convertedCore = run("ostf-convert", "migrate-candidate-core", draftCorePath, candidateCoreOutput);
+    assert.equal(convertedCore.status, 0, convertedCore.error?.message ?? convertedCore.stderr);
+    assert.deepEqual(JSON.parse(convertedCore.stdout), { reportVersion: 1, operation: "migrate-candidate-core",
+      sourceIdentity: await candidateDraft.inspection.score.original.identify(),
+      identity: await candidate.inspection.score.original.identify(), targetScoreVersion: "6.0.0" });
+    const occupiedCore = run("ostf-convert", "migrate-candidate-core", draftCorePath, candidateCoreOutput);
+    assert.equal(occupiedCore.status, 1);
+    assert.match(occupiedCore.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), candidate.inspection.score.original.copyBytes());
+    await unlink(candidateCoreOutput);
+    const wrongCore = run("ostf-convert", "migrate-candidate-core", candidateCorePath, candidateCoreOutput);
+    assert.equal(wrongCore.status, 1);
+    assert.match(wrongCore.stderr, /SDK\.UNSUPPORTED_FORMAT/u);
+    await assert.rejects(readFile(candidateCoreOutput), { code: "ENOENT" });
     const wrongCandidateVersion = run("ostf-validate", "--candidate", source);
     assert.equal(wrongCandidateVersion.status, 1, wrongCandidateVersion.error?.message ?? wrongCandidateVersion.stderr);
     assert.equal(JSON.parse(wrongCandidateVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");

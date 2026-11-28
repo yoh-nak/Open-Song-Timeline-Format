@@ -46,6 +46,7 @@
     "localCandidatePublicSchemaLayoutVerified": true,
     "candidatePublicSchemaLayoutDistributionVerified": true,
     "installedCandidateCoreValidatorCliVerified": true,
+    "installedCandidateCoreConverterCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
