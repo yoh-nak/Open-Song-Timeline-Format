@@ -108,6 +108,7 @@
     "rebuiltDistributionHostCandidateSubtitleSaveVerified": true,
     "studioCandidateAcceptanceDeclaredBuildIdentityVerified": true,
     "studioCandidateSubtitleOnlyAcceptanceControlVerified": true,
+    "studioCandidateSubtitleOnlyDistributionControlVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,
