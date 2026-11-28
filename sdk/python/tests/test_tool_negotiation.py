@@ -411,6 +411,16 @@ class ToolNegotiationTest(unittest.TestCase):
                     write_draft_core_note_velocities(result.output.copy_bytes(), 100_000, **args)
                 self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
 
+        from ostf_sdk import migrate_core_to_native_draft, project_draft_core_to_baseline
+
+        def with_extension(text):
+            return text.replace("{\n", "{\n" + fixture["extensionMember"], 1).encode()
+
+        migrated = migrate_core_to_native_draft(with_extension(fixture["source"]), 100_000)
+        edited = write_draft_core_note_velocities(migrated.output.copy_bytes(), 100_000, **args)
+        projected = project_draft_core_to_baseline(edited.output.copy_bytes(), 100_000)
+        self.assertEqual(projected.output.copy_bytes(), with_extension(fixture["expected"]))
+
     def test_ostfp_velocity_save_rebinds_score_and_keeps_asset(self):
         from ostf_sdk import read_draft_scale_context
         root = Path(__file__).resolve().parents[2]

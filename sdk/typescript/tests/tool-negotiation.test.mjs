@@ -264,7 +264,7 @@ test("independent mock host stages scoped velocity edits and commits one Undo st
 });
 
 test("standalone Core saves and reopens scoped Velocity Shaper changes without rewriting unrelated tokens", async () => {
-  const { source: input, expected, selection, target, changes } =
+  const { source: input, expected, selection, target, changes, extensionMember } =
     JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
   const result = writeDraftCoreNoteVelocities(Buffer.from(input), 100000, target, selection, changes);
   assert.equal(Buffer.from(result.original.copyBytes()).toString(), input);
@@ -273,6 +273,12 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
   const draftResult = writeDraftCoreNoteVelocities(Buffer.from(draft), 100000, target, selection, changes);
   assert.equal(draftResult.inspection.version, "6.0.0-draft.1");
   assert.equal(Buffer.from(draftResult.output.copyBytes()).toString(), expected.replace('"version": "5.4.0"', '"version": "6.0.0-draft.1"'));
+  const { migrateCoreToNativeDraft, projectDraftCoreToBaseline } = await import("../dist/index.js");
+  const withExtension = text => text.replace("{\n", "{\n" + extensionMember);
+  const migrated = await migrateCoreToNativeDraft(Buffer.from(withExtension(input)), 100000);
+  const edited = writeDraftCoreNoteVelocities(migrated.output.copyBytes(), 100000, target, selection, changes);
+  const projected = await projectDraftCoreToBaseline(edited.output.copyBytes(), 100000);
+  assert.equal(Buffer.from(projected.output.copyBytes()).toString(), withExtension(expected));
   const directory = await mkdtemp(join(tmpdir(), "ostf-tool-core-"));
   try {
     const path = join(directory, "edited.ostf");
