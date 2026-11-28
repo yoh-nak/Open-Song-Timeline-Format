@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
+import { parseBundleReference } from "./schema_bundle_references.mjs";
 const [directory, validatorModule, python, npmDirectory, pythonSite] = process.argv.slice(2);
 if (!directory || !validatorModule || process.argv.length > 7 || (pythonSite && !python)) {
   throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY [PYTHON_SITE]]]");
@@ -208,9 +209,41 @@ for (const { baselinePath, draftFile, differences } of migration.schemaInheritan
   console.log(`PASS ${draftFile} pinned baseline inheritance`);
 }
 
+const bundle = new Map();
 for (const name of await readdir(base)) {
-  if (name.endsWith(".schema.json")) validator.addSchema(JSON.parse(await readFile(new URL(name, base))), uri(name));
+  if (name.endsWith(".schema.json")) bundle.set(name, JSON.parse(await readFile(new URL(name, base))));
 }
+const identifiedValidator = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
+const rehearsalIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
+  new URL(name.replace(/^native-/u, "").replace(".draft-1.", "."), "https://schema-rehearsal.invalid/ostf/6.0.0/").href]));
+
+function identifyDraftReferences(value, name) {
+  if (!value || typeof value !== "object") return;
+  if (typeof value.$ref === "string") {
+    const { target } = parseBundleReference(name, value.$ref);
+    if (target !== name) {
+      const id = rehearsalIds.get(target);
+      if (!id) throw new Error(`Missing rehearsal schema ID: ${target}`);
+      const hash = value.$ref.indexOf("#");
+      value.$ref = id + (hash === -1 ? "" : value.$ref.slice(hash));
+    }
+  }
+  for (const child of Object.values(value)) identifyDraftReferences(child, name);
+}
+
+for (const [name, schema] of bundle) {
+  validator.addSchema(schema, uri(name));
+  const identified = structuredClone(schema);
+  if (!identified.$id) {
+    identified.$id = rehearsalIds.get(name);
+    identifyDraftReferences(identified, name);
+  }
+  identifiedValidator.addSchema(identified);
+}
+for (const [name, id] of rehearsalIds) {
+  if (!identifiedValidator.getSchema(id)) throw new Error(`Schema could not be compiled by rehearsal ID: ${name}`);
+}
+console.log(`PASS compiled ${rehearsalIds.size} schemas with offline rehearsal IDs`);
 
 const roleSchemas = new Map(migration.target.initialActiveCompanionRoles.map(role => [role, migration.companionSchemaFiles[role][0]]));
 const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
@@ -218,7 +251,11 @@ let failures = 0;
 function check(schema, value, label, expectedValid = true, engine = validator) {
   const validate = engine.getSchema(uri(schema));
   if (!validate) throw new Error(`Missing schema: ${schema}`);
-  if (validate(value) === expectedValid) console.log(`PASS ${label}`);
+  const result = validate(value);
+  if (engine === validator && identifiedValidator.getSchema(rehearsalIds.get(schema))(value) !== result) {
+    throw new Error(`Schema ID rehearsal changed validation: ${label}`);
+  }
+  if (result === expectedValid) console.log(`PASS ${label}`);
   else {
     failures++;
     console.error(`FAIL ${label}\n${JSON.stringify(validate.errors, null, 2)}`);
