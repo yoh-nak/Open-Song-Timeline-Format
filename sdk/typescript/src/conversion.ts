@@ -881,8 +881,10 @@ async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLim
   const output = writeStoredOstfp(draft.scorePath, draft.readMember("mimetype"), manifest, score, trailing, limits);
   const baseline = await inspectOstfpMigrationSource(output.copyBytes(), limits);
   const preflight = planPackageMigration(baseline, true, renderProjectionNamespace, preparedSessionPath);
-  if (!preflight.eligible || baseline.inspection === null) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Baseline projection blocked: ${preflight.blockers.map(item => item.code).join(", ")}.`);
+  // Successful baseline inspection already rejects missing required assets.
+  const baselineBlockers = preflight.blockers.filter(item => !candidate || item.code !== "unresolved-external-asset");
+  if (baselineBlockers.length || baseline.inspection === null) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Baseline projection blocked: ${baselineBlockers.map(item => item.code).join(", ")}.`);
   }
   return Object.freeze({ original: draft.original, originalIdentity,
     output: baseline.inspection.original, outputIdentity: baseline.archiveIdentity, inspection: baseline.inspection,

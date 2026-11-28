@@ -683,17 +683,21 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const externalSubtitle = run("ostf-convert", "set-candidate-score-subtitle", externalWarn.path, "External asset retained", candidateCliOutput);
     assert.equal(externalSubtitle.status, 0, externalSubtitle.stderr);
     const externalProjection = run("ostf-convert", "project-candidate", candidateCliOutput, projectedCandidatePath);
-    assert.equal(externalProjection.status, 1, externalProjection.stderr);
-    assert.match(externalProjection.stderr, /SDK\.UNSUPPORTED_FORMAT.*unresolved-external-asset/u);
-    await assert.rejects(readFile(projectedCandidatePath), { code: "ENOENT" });
+    assert.equal(externalProjection.status, 0, externalProjection.stderr);
     const originalExternal = await inspectNativeOstfpCandidate(externalWarn.output.copyBytes(), candidateLimits);
     const declarations = project => JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes())).externalAssets;
     const editedExternal = await inspectNativeOstfpCandidate(await readFile(candidateCliOutput), candidateLimits);
     assert.deepEqual(declarations(editedExternal), declarations(originalExternal));
     assert.deepEqual(editedExternal.unresolvedExternalAssetIds, ["external-preview"]);
     assert.equal(JSON.parse(Buffer.from(editedExternal.score.original.copyBytes())).song.subtitle, "External asset retained");
+    const projectedExternal = await inspectOstfp(await readFile(projectedCandidatePath), candidateLimits);
+    assert.equal(projectedExternal.score.version, "5.4.0");
+    assert.deepEqual(declarations(projectedExternal), declarations(originalExternal));
+    assert.deepEqual(projectedExternal.unresolvedExternalAssetIds, ["external-preview"]);
+    assert.equal(JSON.parse(Buffer.from(projectedExternal.score.original.copyBytes())).song.subtitle, "External asset retained");
     assert.deepEqual(new Uint8Array(await readFile(externalWarn.path)), externalWarn.output.copyBytes());
     await unlink(candidateCliOutput);
+    await unlink(projectedCandidatePath);
     for (const [operation, ...args] of [
       ["set-candidate-score-subtitle", "External asset required"],
       ["project-candidate"],

@@ -1508,8 +1508,10 @@ def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_arch
     output = _write_stored_ostfp(draft.score_path, draft.read_member("mimetype"), manifest, score, trailing, limits)
     baseline = inspect_ostfp_migration_source(output.copy_bytes(), limits)
     preflight = _plan_package_migration(baseline, True, _RENDER_PROJECTION_NAMESPACE, prepared_session_path)
-    if not preflight.eligible or baseline.inspection is None:
-        codes = ", ".join(item.code for item in preflight.blockers)
+    # Successful baseline inspection already rejects missing required assets.
+    baseline_blockers = tuple(item for item in preflight.blockers if not candidate or item.code != "unresolved-external-asset")
+    if baseline_blockers or baseline.inspection is None:
+        codes = ", ".join(item.code for item in baseline_blockers)
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"Baseline projection blocked: {codes}.")
     return DraftOstfpBaselineProjection(draft.original, original_identity, baseline.inspection.original,
                                        baseline.archive_identity, baseline.inspection, tuple(entry["id"] for entry in history), issued_session, archived_evidence)

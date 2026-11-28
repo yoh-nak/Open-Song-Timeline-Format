@@ -256,6 +256,8 @@ Distributed 0.7の固定スキーマはpreparedにpositionを要求しない。�
 
 ### 5.4逆投影の外部来歴
 
+候補OSTFPから5.4への投影では、Manifest 1.4が受理する `onMissing: "warn"` の外部素材を宣言のまま維持する。素材を取得せず、未解決の状態と認可要件を維持する。 `onMissing: "fail"` の欠落は読込時に拒否し、他の投影条件も適用する。初期草案の投影と5.4からの移行の対応範囲は従来どおりとする。
+
 固定 schema/ostf-reproducibility-1.0.schema.json のResourceを用い、逆投影の再現照合後に元試作ZIPをsource、5.4 ZIPをoutputとして外部報告に記録する。outputのdependenciesはsourceを指す。両リソースは別々の明示URIと完全バイト識別子を持ち、報告のScore pinは投影後のScoreを指す。例えばpreparedセッションを含む場合は元の参加者表も再現照合に用いる。実行、観測、再現性主張は追加しない。報告をZIP外に置くことで報告自身のハッシュ参照を避ける。継承スキーマは変更しない。
 
 固定 schema/ostf-generative-music-1.1.schema.json のContextは、過去の生成・再現性・交換履歴を含まない音楽状態のsnapshot-projectを要求する。両SDKの発行経路は対象ZIPを独立に開き、Score・Production・Expression・Portable DSPに限定した同梱文書と完全束縛を確認する。外部Context文書には新規ID、明示URI、ZIP全体の識別子、Scoreと必要なProductionのハッシュを記録する。例えば元ZIPと同じ音楽内容を再圧縮すると、Contextのリソースハッシュは別の値になる。旧要求・候補・採用は発行せず、スキーマ変更はない。明示の証拠保全付き逆投影では、指定したバイト上限内で、生成・再現性証拠の記述子とメンバーを5.4出力から外す。例えば evidence/claim.json の完全バイトと識別子、Manifest位置を結果に保持し、元ZIPも返す。他の文書のトークンや素材は従来の逆投影規則に従う。外部来歴の発行、Render個別・一括照合、準備済みセッション照合でも同じオプションで再現する。生成コンテキストを再発行する場合は、照合した直後の5.4出力を保存し、それを独立したスナップショットとして親OSTFPに同梱する。例えば旧生成証拠は元ZIPに残り、親の新規1.1生成文書は検査済みの5.4音楽状態を指す。
