@@ -181,8 +181,8 @@ export type { EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCh
 export { compareDraftVisitDurationLimit } from "./generation_exchange.js";
 export { draftVst3ToolDiscoveryId, negotiateDraftTool, parseDraftToolDescription } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation } from "./tool-negotiation.js";
-export { DraftVelocityHost, parseDraftVelocityChanges, writeDraftCoreNoteVelocities } from "./tool-velocity-host.js";
-export type { DraftToolTake, DraftVelocityChange } from "./tool-velocity-host.js";
+export { DraftVelocityHost, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities } from "./tool-velocity-host.js";
+export type { DraftToolTake, DraftVelocityChange, DraftVelocityScopeNote } from "./tool-velocity-host.js";
 export { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions } from "./tool-scale.js";
 export type { DraftScaleAddition, DraftScalePlacement } from "./tool-scale.js";
 export { inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpNoteVelocities, writeOstfpScaleAdditions } from "./package.js";

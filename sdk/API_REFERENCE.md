@@ -673,6 +673,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `parseDraftVelocityChanges(bytes)` / `parse_draft_velocity_changes(bytes)` decodes a bounded JSON array such as `[{"noteId":"n1","before":60,"after":72}]`. Pass the decoded changes to the host's staging or save path along with its existing selection and revision information.
 
+`resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNoteIds?)` / `resolve_draft_velocity_scope(...)` accepts notes from the active Take, with `id`, absolute Score `startTick` and optional `velocity`. Supply the resolved half-open range for a Chord, Section or Take. An explicit selection narrows the range and may be empty. The result retains a missing authored value as `before: null` and supplies `effectiveVelocity` separately for processing.
+
 For a VST3 host, the C++ SDK's `readVelocityProposal` retrieves these bytes from the draft proposal IID. After negotiating the operation, supply a snapshot such as `[{"noteId":"n1","before":60}]`. [Windows fixture and distribution check](cpp/README.md)
 
 `parseDraftScaleAdditions(bytes, startTick, endTick)` / `parse_draft_scale_additions(bytes, start_tick, end_tick)` checks a bounded, add-only Scale payload against a host-owned half-open Score tick range. The host still checks the current Score and revision before committing.

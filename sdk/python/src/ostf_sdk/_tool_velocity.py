@@ -1,9 +1,9 @@
 """Byte-preserving standalone Core output for scoped tool velocity changes."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from . import ByteSequence, SdkError
+from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _rewrite_validated_note_velocities, parse_json
 
@@ -24,6 +24,35 @@ class DraftCoreVelocityOutput:
 
 def _velocity(value: object) -> bool:
     return type(value) in (int, float) and 1 <= value <= 127 and value == int(value)
+
+
+def resolve_draft_velocity_scope(
+    notes: Sequence[Mapping[str, object]], start_tick: int, end_tick: int, default_velocity: int,
+    selected_note_ids: Sequence[str] | None = None,
+) -> tuple[dict, ...]:
+    """Resolve a host-supplied range in the active Take while preserving missing velocities."""
+    def tick(value):
+        return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
+
+    if not tick(start_tick) or not tick(end_tick) or end_tick <= start_tick or not _velocity(default_velocity):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid velocity scope range or default.")
+    ids: set[str] = set()
+    for note in notes:
+        identifier, onset, velocity = note.get("id"), note.get("startTick"), note.get("velocity")
+        if not isinstance(identifier, str) or not identifier or identifier in ids or not tick(onset) or (
+            velocity is not None and not _velocity(velocity)
+        ):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid or duplicate Take note.")
+        ids.add(identifier)
+    selected = None if selected_note_ids is None else set(selected_note_ids)
+    if selected is not None and (len(selected) != len(selected_note_ids) or not selected <= ids):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid or duplicate selected Note ID.")
+    return tuple(
+        {"noteId": note["id"], "startTick": int(note["startTick"]),
+         "before": None if note.get("velocity") is None else int(note["velocity"]),
+         "effectiveVelocity": int(default_velocity if note.get("velocity") is None else note["velocity"])}
+        for note in notes if start_tick <= note["startTick"] < end_tick and (selected is None or note["id"] in selected)
+    )
 
 
 def parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]:

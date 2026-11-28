@@ -7,12 +7,26 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, write_draft_core_note_velocities
+from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_velocity_scope_retains_missing_authored_values(self):
+        notes = [{"id": "earlier", "startTick": 479}, {"id": "at-start", "startTick": 480},
+                 {"id": "inside", "startTick": 750, "velocity": 60}, {"id": "at-end", "startTick": 960, "velocity": 70}]
+        self.assertEqual(resolve_draft_velocity_scope(notes, 480, 960, 96), (
+            {"noteId": "at-start", "startTick": 480, "before": None, "effectiveVelocity": 96},
+            {"noteId": "inside", "startTick": 750, "before": 60, "effectiveVelocity": 60},
+        ))
+        self.assertEqual([note["noteId"] for note in resolve_draft_velocity_scope(notes, 480, 960, 96, ["inside", "at-end"])],
+                         ["inside"])
+        self.assertEqual(resolve_draft_velocity_scope(notes, 480, 960, 96, []), ())
+        with self.assertRaises(SdkError) as error:
+            resolve_draft_velocity_scope(notes, 480, 960, 96, ["other-take"])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
     def test_scale_additions_stay_inside_host_range(self):
         scale = {"id": "scale.1", "start": 480, "duration": 480, "tonic": {"step": "C", "alter": 0},
                  "intervals": [0, 2, 4, 7, 9]}

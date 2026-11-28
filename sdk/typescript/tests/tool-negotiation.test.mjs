@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
-  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
+  OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeOstfpScaleAdditions } from "../dist/index.js";
 
@@ -58,6 +58,19 @@ test("OSTF Tools description rejects malformed wire data", () => {
 const velocity = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
 const scale = { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] };
 const host = { revisions: [1, 2], operations: [velocity, scale] };
+
+test("velocity scopes resolve Take note onsets and retain missing authored velocities", () => {
+  const notes = [{ id: "earlier", startTick: 479 }, { id: "at-start", startTick: 480 },
+    { id: "inside", startTick: 750, velocity: 60 }, { id: "at-end", startTick: 960, velocity: 70 }];
+  assert.deepEqual(resolveDraftVelocityScope(notes, 480, 960, 96), [
+    { noteId: "at-start", startTick: 480, before: null, effectiveVelocity: 96 },
+    { noteId: "inside", startTick: 750, before: 60, effectiveVelocity: 60 },
+  ]);
+  assert.deepEqual(resolveDraftVelocityScope(notes, 480, 960, 96, ["inside", "at-end"]).map(note => note.noteId), ["inside"]);
+  assert.deepEqual(resolveDraftVelocityScope(notes, 480, 960, 96, []), []);
+  assert.throws(() => resolveDraftVelocityScope(notes, 480, 960, 96, ["other-take"]),
+    error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+});
 const mockComponent = descriptor => ({
   queryInterface: id => id === draftVst3ToolDiscoveryId ? descriptor : null,
 });

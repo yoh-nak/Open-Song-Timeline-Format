@@ -21,6 +21,40 @@ export interface DraftVelocityChange {
   readonly after: number;
 }
 
+export interface DraftVelocityScopeNote {
+  readonly id: string;
+  readonly startTick: number;
+  readonly velocity?: number | null;
+}
+
+/** Resolve a host-supplied range in the active Take without materializing missing velocities. */
+export function resolveDraftVelocityScope(
+  notes: readonly DraftVelocityScopeNote[], startTick: number, endTick: number, defaultVelocity: number,
+  selectedNoteIds?: readonly string[],
+) {
+  if (!Number.isSafeInteger(startTick) || startTick < 0 || !Number.isSafeInteger(endTick) ||
+      endTick <= startTick || !validVelocity(defaultVelocity)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid velocity scope range or default.");
+  }
+  const ids = new Set<string>();
+  for (const note of notes) {
+    if (typeof note.id !== "string" || !note.id || ids.has(note.id) ||
+        !Number.isSafeInteger(note.startTick) || note.startTick < 0 ||
+        (note.velocity != null && !validVelocity(note.velocity))) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or duplicate Take note.");
+    }
+    ids.add(note.id);
+  }
+  const selected = selectedNoteIds && new Set(selectedNoteIds);
+  if (selectedNoteIds && (selected?.size !== selectedNoteIds.length || selectedNoteIds.some(id => !ids.has(id)))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid or duplicate selected Note ID.");
+  }
+  return Object.freeze(notes.filter(note =>
+    note.startTick >= startTick && note.startTick < endTick && (!selected || selected.has(note.id)))
+    .map(note => Object.freeze({ noteId: note.id, startTick: note.startTick, before: note.velocity ?? null,
+      effectiveVelocity: note.velocity ?? defaultVelocity })));
+}
+
 interface Selection {
   readonly revision: number;
   readonly noteIds: readonly string[];

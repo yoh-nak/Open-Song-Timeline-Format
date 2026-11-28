@@ -371,6 +371,7 @@
     "draftToolScaleStaging": "Both SDKs stage add-only Scale proposals against the host revision and current Scale intervals, allowing adjacent ranges and rejecting stale revisions, ID collisions and overlaps.",
     "draftToolCoreScaleSave": "Both SDKs append Scale additions to standalone Core while preserving unrelated bytes and rejecting a stale source identity. Verified by 52 TypeScript and 41 Python tests.",
     "ostfpScaleAdditions": "Both SDKs save and reopen OSTFP 1.4 Scale additions with local assets and no companion documents, checking the original archive identity.",
-    "nextAction": "Model Studio note/chord/section/take velocity scopes with explicit onset and retained missing velocity; investigate OSTFP companion rebinding for Scale edits."
+    "draftToolVelocityScope": "Both SDKs resolve active Take note onsets against host-supplied half-open ranges and optional selections, retaining authored null separately from effective velocity.",
+    "nextAction": "Connect velocity scope output to guarded edit transactions across Clip ownership and test Studio chord and section range mapping; investigate OSTFP companion rebinding for Scale edits."
   }
 }
