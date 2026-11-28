@@ -752,6 +752,17 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
       coreSubtitleIdentity = scoreIdentity;
       await unlink(candidateCoreOutput);
       await unlink(candidateCliOutput);
+      const coreProjection = run("ostf-convert", "project-candidate-core", coreSubtitleInput, candidateCoreOutput);
+      assert.equal(coreProjection.status, 0, coreProjection.error?.message ?? coreProjection.stderr);
+      const packageProjection = run("ostf-convert", "project-candidate", subtitleInput, projectedCandidatePath);
+      assert.equal(packageProjection.status, 0, packageProjection.error?.message ?? packageProjection.stderr);
+      const projectedPackage = await inspectOstfp(await readFile(projectedCandidatePath), candidateLimits);
+      const baselineScore = await readFile(candidateCoreOutput);
+      assert.deepEqual(new Uint8Array(baselineScore), projectedPackage.score.original.copyBytes());
+      const song = JSON.parse(baselineScore).song;
+      assert.equal(song.subtitle, subtitle ?? undefined);
+      await unlink(candidateCoreOutput);
+      await unlink(projectedCandidatePath);
     }
     const editedCandidate = run("ostf-convert", "set-candidate-score-title", candidatePath, candidateTitle, candidateCliOutput);
     assert.equal(editedCandidate.status, 0, editedCandidate.error?.message ?? editedCandidate.stderr);

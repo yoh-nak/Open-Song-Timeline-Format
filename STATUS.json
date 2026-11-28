@@ -98,6 +98,7 @@
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,
     "installedCandidateStandaloneSubtitleCliVerified": true,
+    "installedCandidateSubtitleBaselineProjectionParityVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
