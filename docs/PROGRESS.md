@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 音声TakeのSection束縛・派生・出自・評価を保持
+
+Production Session 0.7.0の音声Take GroupのSection参照と、候補のparentTakeId、origin、ratingsをOSTFP 1.4共通Score保存で保持する。既存のSection・派生参照検査を使い、SectionとGroupの区間が交差し、候補の親が同じGroupに存在し、派生が循環しないことを照合する。出自は保存された情報として扱い、評価は0〜1を検査する。仕様、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。ベロシティ編集後にSection、派生元、出自、評価を含むProductionをScoreハッシュ以外のバイトごと維持し、未解決Section・親Takeの自己循環・範囲外評価を拒否した。配布物の再構築とStudio実製品の往復は未実施。
+
+次工程ではCore 5.4.0のPerformance Planが指定するVisitと演奏方式を、Note Splitterの既存入力制限と突き合わせる。Performance Plan付きScoreのNote Splitter対応は未完了。
+
 ## 2026-11-28 — 音声Compのライブ選択と履歴をScore編集後も保持
 
 Production Session 0.7.0のライブポリシーと選択履歴をOSTFP 1.4共通Score保存で保持する。既存の選択検査を再利用して、モード、現在参照可能な候補、重み、重複、履歴連番を検査する。過去に削除されたComp IDは履歴で保持する。保存は抽選を実行せず、履歴を追加しない。規格草案、API、使用例を更新した。

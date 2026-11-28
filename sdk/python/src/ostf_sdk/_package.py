@@ -5488,7 +5488,6 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
                     if any(any(comp.get("outputMode") not in ("regions", "rendered") for comp in _records(group.get("comps")))
-                           or "sectionId" in group
                            for group in groups):
                         reasons.append("production-audio-state")
                     if not reasons and ("audioRegions" in production or groups):
@@ -5515,9 +5514,13 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                             if inspection.playback is None or inspection.playback.selection_issues:
                                 raise _invalid("Invalid Production audio Take membership.")
                             regions_by_id = {region["id"]: region for region in regions}
+                            check_anchor = _take_group_anchor_check(score, lambda: None)
                             for group in groups:
                                 _closed(group, "Production audio Take Group",
-                                        "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections liveSelection takeSelectionHistory")
+                                        "id channelId startTick durationTicks takes comps activeCompId", "name sectionId visitSelections liveSelection takeSelectionHistory")
+                                if "sectionId" in group:
+                                    _identifier(group["sectionId"])
+                                check_anchor(group, None, None)
                                 for entry in _records(group.get("visitSelections", [])):
                                     _closed(entry, "Production saved Visit selection", "performancePlanId visitId compId")
                                     _identifier(entry["performancePlanId"])
@@ -5550,7 +5553,27 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                 if not takes:
                                     raise _invalid("Production audio Take Group requires a candidate.")
                                 for take in takes.values():
-                                    _closed(take, "Production audio Take candidate", "id kind audioRegionIds", "name laneOrder")
+                                    _closed(take, "Production audio Take candidate", "id kind audioRegionIds", "name laneOrder parentTakeId origin ratings")
+                                    if "parentTakeId" in take:
+                                        _identifier(take["parentTakeId"])
+                                    if "origin" in take:
+                                        origin = _closed(take["origin"], "Production Take origin", "kind",
+                                                         "actorId participantId sessionId proposalId commitEventId prompt createdAt model sourceUri")
+                                        if origin["kind"] not in ("human", "ai", "import", "derived", "unknown"):
+                                            raise _invalid("Invalid Production Take origin kind.")
+                                        for key in ("actorId", "participantId", "sessionId", "proposalId", "commitEventId"):
+                                            if key in origin:
+                                                _identifier(origin[key])
+                                        if any(key in origin and not isinstance(origin[key], str)
+                                               for key in ("prompt", "createdAt", "model", "sourceUri")):
+                                            raise _invalid("Invalid Production Take origin text.")
+                                    for rating in _records(take.get("ratings", [])):
+                                        _closed(rating, "Production Take rating", "evaluatorId score", "comment")
+                                        _identifier(rating["evaluatorId"])
+                                        score_value = rating["score"]
+                                        if (type(score_value) not in (int, float) or not 0 <= score_value <= 1
+                                                or ("comment" in rating and not isinstance(rating["comment"], str))):
+                                            raise _invalid("Invalid Production Take rating.")
                                     _identifier(take["id"])
                                     refs = take["audioRegionIds"]
                                     if (take["kind"] not in ("take", "variation", "alternative")

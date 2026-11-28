@@ -463,7 +463,8 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9), (48000, 1, 800, 10), (48000, 1, 800, 11), (48000, 1, 800, 12), (48000, 1, 800, 13), (48000, 1, 800, 14)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9), (48000, 1, 800, 10), (48000, 1, 800, 11), (48000, 1, 800, 12), (48000, 1, 800, 13), (48000, 1, 800, 14),
+                (48000, 1, 800, 15), (48000, 1, 800, 16), (48000, 1, 800, 17), (48000, 1, 800, 18)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -524,6 +525,8 @@ class ToolNegotiationTest(unittest.TestCase):
             saved_score = score
             if output_gain is not None and output_gain >= 10:
                 planned = json.loads(score.copy_bytes())
+                if output_gain >= 15:
+                    planned["timeline"]["sections"] = [{"id": "section", "name": "Verse", "start": 800, "duration": 240}]
                 planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
                     "visits": [{"id": visit, "ordinal": ordinal, "sourceRange": {"start": 800, "duration": 240}, "parts": []}
                                for ordinal, visit in enumerate(("first", "second", "third"))]}]
@@ -538,6 +541,13 @@ class ToolNegotiationTest(unittest.TestCase):
                         {"compId": "missing" if output_gain == 14 else "comp", "weight": 2}]}
                     group["takeSelectionHistory"] = [{"sequence": 1, "compId": "deleted-comp"},
                         {"sequence": 1 if output_gain == 13 else 2, "compId": None}]
+                if output_gain >= 15:
+                    group["sectionId"] = "missing" if output_gain == 16 else "section"
+                    document["audioRegions"].append({**document["audioRegions"][0], "id": "alternate"})
+                    group["takes"].append({"id": "derived", "kind": "variation", "audioRegionIds": ["alternate"],
+                        "parentTakeId": "derived" if output_gain == 17 else "take1",
+                        "origin": {"kind": "derived", "actorId": "editor", "prompt": ""},
+                        "ratings": [{"evaluatorId": "reviewer", "score": 2 if output_gain == 18 else 0.75, "comment": ""}]})
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
             audio_manifest = {**routed_manifest, "score": {**routed_manifest["score"], "sha256": document["score"]["sha256"]},
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
@@ -556,8 +566,9 @@ class ToolNegotiationTest(unittest.TestCase):
                 if output_gain == 11:
                     with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):
                         write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
-                elif output_gain in (13, 14):
-                    reason = "invalid-history-sequence" if output_gain == 13 else "unresolved-live-comp"
+                elif output_gain in (13, 14, 16, 17, 18):
+                    reason = {13: "invalid-history-sequence", 14: "unresolved-live-comp", 16: "unresolved-section-anchor",
+                              17: "cyclic-parent-take", 18: "Invalid Production Take rating"}[output_gain]
                     with self.assertRaisesRegex(SdkError, reason):
                         write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
                 else:
@@ -572,7 +583,7 @@ class ToolNegotiationTest(unittest.TestCase):
                                          [(comp_id, selection_source)])
                     self.assertEqual(after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
                                      rendered.copy_bytes())
-                    if output_gain == 12:
+                    if output_gain in (12, 15):
                         live = after.inspect_live_audio_comp("group", unit_draw=0.25)
                         self.assertEqual(live.source, "weighted")
                         self.assertEqual(live, before.inspect_live_audio_comp("group", unit_draw=0.25))

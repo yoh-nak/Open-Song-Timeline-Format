@@ -4991,8 +4991,7 @@ function collectMusicalScoreEditReviews(
           reasons.push("production-routing-invalid");
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
-          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" && comp.outputMode !== "rendered") ||
-              Object.hasOwn(group, "sectionId"))) {
+          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" && comp.outputMode !== "rendered"))) {
             reasons.push("production-audio-state");
           }
           if (!reasons.length && (production.audioRegions !== undefined || groups.length)) {
@@ -5020,8 +5019,11 @@ function collectMusicalScoreEditReviews(
             if (groups.length) {
               if (inspection.playback?.selectionIssues.length !== 0) invalid("Invalid Production audio Take membership.");
               const regionsById = new Map(regions.map(region => [requiredString(region.id), region]));
+              const checkAnchor = takeGroupAnchorCheck(score, () => {});
               for (const group of groups) {
-                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections liveSelection takeSelectionHistory");
+                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name sectionId visitSelections liveSelection takeSelectionHistory");
+                if (group.sectionId !== undefined) identifier(group.sectionId);
+                checkAnchor(group);
                 for (const entry of records(group.visitSelections === undefined ? [] : group.visitSelections)) {
                   closed(entry, "Production saved Visit selection", "performancePlanId visitId compId");
                   identifier(entry.performancePlanId);
@@ -5053,7 +5055,25 @@ function collectMusicalScoreEditReviews(
                 const takes = indexTakes(group, () => {});
                 if (!takes.size) invalid("Production audio Take Group requires a candidate.");
                 for (const take of takes.values()) {
-                  closed(take, "Production audio Take candidate", "id kind audioRegionIds", "name laneOrder");
+                  closed(take, "Production audio Take candidate", "id kind audioRegionIds", "name laneOrder parentTakeId origin ratings");
+                  if (take.parentTakeId !== undefined) identifier(take.parentTakeId);
+                  if (take.origin !== undefined) {
+                    const origin = closed(take.origin, "Production Take origin", "kind",
+                      "actorId participantId sessionId proposalId commitEventId prompt createdAt model sourceUri");
+                    if (!["human", "ai", "import", "derived", "unknown"].includes(origin.kind as string)) invalid("Invalid Production Take origin kind.");
+                    for (const key of ["actorId", "participantId", "sessionId", "proposalId", "commitEventId"]) {
+                      if (origin[key] !== undefined) identifier(origin[key]);
+                    }
+                    for (const key of ["prompt", "createdAt", "model", "sourceUri"]) {
+                      if (origin[key] !== undefined && typeof origin[key] !== "string") invalid("Invalid Production Take origin text.");
+                    }
+                  }
+                  for (const rating of records(take.ratings === undefined ? [] : take.ratings)) {
+                    closed(rating, "Production Take rating", "evaluatorId score", "comment");
+                    identifier(rating.evaluatorId);
+                    if (typeof rating.score !== "number" || !(rating.score >= 0 && rating.score <= 1) ||
+                        (rating.comment !== undefined && typeof rating.comment !== "string")) invalid("Invalid Production Take rating.");
+                  }
                   identifier(take.id);
                   if (!["take", "variation", "alternative"].includes(take.kind as string) ||
                       (take.name !== undefined && typeof take.name !== "string") ||
