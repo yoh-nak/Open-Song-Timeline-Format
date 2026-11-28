@@ -84,6 +84,7 @@
     "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "candidatePublicLayoutInheritedBytesVerified": true,
     "candidatePublicLayoutReferenceFragmentsVerified": true,
+    "candidatePublicLayoutRegistryWireVersionsVerified": true,
     "candidateHistoricalZipDeferredVersionValidationVerified": true,
     "candidateHistoryMemberIdentityChecksVerified": true,
     "candidateHistoryIdAndPathCollisionChecksVerified": true,

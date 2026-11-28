@@ -99,6 +99,8 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-public-layout` で公開予定の配置をローカルに生成できる。新規ファイルには公開予定IDと対応する参照を付与し、`schema/6.0.0/` に配置する。固定5.4の依存スキーマとライセンスは `baseline/` に完全バイトで同梱する。公開配置の検証では、それらを配置目録と固定5.4の原典台帳の両方に照合する。原典のバイトと異なるファイルは、配置目録の値が一致していても拒否する。`public-schema-catalog.json` は配置パス、ID、バイト長、SHA-256を記録する。配備前の照合では、同梱された参照先スキーマと、URLデコードしたJSON Pointerの参照先が存在することも確認する。URLの配備は別工程とする。
 
 `node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH` は、その目録に対しファイル一覧、識別情報、IDと配置パスの対応、参照先を照合し、スキーマをオフラインでコンパイルする。配布検証では生成直後にこれを実行し、目録自体のSHA-256と長さを保存する。
+
+候補配置の名前空間は、検証に使用するチェックアウトの移行契約台帳に記録した公開予定の値と一致させる。CoreとManifestの形式・版、およびManifestが参照するScoreの版も台帳に照合する。変更したスキーマのSHA-256と長さを目録に反映しても、台帳と版が異なる配置は拒否する。
 ### 公開予定の配置と仕様の対応
 
 以下のパスはローカルで生成する候補公開配置の相対パス。表の仕様に基づいて適合範囲を確認する。

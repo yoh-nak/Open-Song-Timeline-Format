@@ -3,14 +3,18 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
+import { proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
 export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
+  const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
+  const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire } = registry;
+  assert.equal(catalog.namespace, proposal.base, "Candidate namespace from migration registry");
   const namespace = new URL(catalog.namespace);
   const version = namespace.pathname.match(/\/schema\/(\d+\.\d+\.\d+)\/$/u)?.[1];
   assert.ok(namespace.protocol === "https:" && version && !namespace.search && !namespace.hash && !namespace.username && !namespace.password);
+  assert.equal(version, wire.score.version, "Candidate namespace version");
   const schemaDirectory = `schema/${version}`;
   const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url)));
   const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
@@ -47,6 +51,14 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     schemas.set(entry.id, { schema, inherited: entry.inherited });
   }
   assert.ok(paths.has("baseline/LICENSE.baseline"));
+  const core = schemas.get(proposedSchemaId("native-core.candidate.schema.json", proposal))?.schema;
+  const manifest = schemas.get(proposedSchemaId("native-ostfp-manifest.candidate.schema.json", proposal))?.schema;
+  assert.equal(core?.properties?.format?.const, wire.score.format, "Candidate Core format");
+  assert.equal(core?.properties?.version?.const, wire.score.version, "Candidate Core version");
+  assert.equal(manifest?.properties?.packageFormat?.const, wire.manifest.packageFormat, "Candidate Manifest format");
+  assert.equal(manifest?.properties?.packageVersion?.const, wire.manifest.packageVersion, "Candidate Manifest version");
+  assert.equal(manifest?.$defs?.score?.properties?.version?.const, wire.score.version, "Candidate Manifest Score version");
+  assert.equal(wire.manifest.scoreVersion, wire.score.version, "Candidate registry Score version");
   for (const folder of ["baseline", schemaDirectory]) {
     const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();
     const actual = (await readdir(join(directory, folder))).map(name => `${folder}/${name}`).sort();
