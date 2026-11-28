@@ -1178,6 +1178,16 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(extension.production.copyBytes(), hostProduction.copyBytes());
   assert.deepEqual(extension.original.copyBytes(), hostArchive.copyBytes());
   assert.equal(extension.inspectionScope, "package");
+  const migrationReview = await sdk.extractOstfpMigrationReviewCompanions(hostArchive.copyBytes(), limits, hostProduction.byteLength);
+  assert.deepEqual(migrationReview.original.copyBytes(), hostArchive.copyBytes());
+  assert.deepEqual(migrationReview.originalIdentity, await hostArchive.identify());
+  assert.equal(migrationReview.entries.length, 1);
+  assert.deepEqual(migrationReview.entries[0].blocker, { code: "draft-production-review-required", path: "production.json" });
+  assert.deepEqual(migrationReview.entries[0].bytes.copyBytes(), hostProduction.copyBytes());
+  await assert.rejects(sdk.extractOstfpMigrationReviewCompanions(hostArchive.copyBytes(), limits, hostProduction.byteLength - 1),
+    error => error.diagnostic.code === "SDK.RESOURCE_LIMIT");
+  await assert.rejects(sdk.migrateOstfpToNativeDraft(hostArchive.copyBytes(), limits),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   const candidateManifest = JSON.parse(Buffer.from(routedBefore.readMember("manifest.json").copyBytes()));
   const candidateProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(routedBefore.readMember("production.json").copyBytes())),
     hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: { globalTools } }] }));

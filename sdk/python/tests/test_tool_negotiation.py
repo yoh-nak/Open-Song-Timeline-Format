@@ -1237,6 +1237,21 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(extension.production.copy_bytes(), host_production.copy_bytes())
         self.assertEqual(extension.original.copy_bytes(), host_archive.copy_bytes())
         self.assertEqual(extension.inspection_scope, "package")
+        from ostf_sdk import extract_ostfp_migration_review_companions
+
+        review = extract_ostfp_migration_review_companions(host_archive.copy_bytes(), limits, host_production.byte_length)
+        self.assertEqual(review.original.copy_bytes(), host_archive.copy_bytes())
+        self.assertEqual(review.original_identity, host_archive.identify())
+        self.assertEqual(len(review.entries), 1)
+        self.assertEqual(review.entries[0].blocker.code, "draft-production-review-required")
+        self.assertEqual(review.entries[0].blocker.path, "production.json")
+        self.assertEqual(review.entries[0].bytes.copy_bytes(), host_production.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            extract_ostfp_migration_review_companions(host_archive.copy_bytes(), limits, host_production.byte_length - 1)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        with self.assertRaises(SdkError) as error:
+            migrate_ostfp_to_native_draft(host_archive.copy_bytes(), limits)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         candidate_manifest = json.loads(routed_before.read_member("manifest.json").copy_bytes())
         candidate_doc = json.loads(routed_before.read_member("production.json").copy_bytes())
         candidate_doc["hostExtensions"] = host_doc["hostExtensions"]
