@@ -144,7 +144,7 @@ export { authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCom
 export type { DraftAudioRenderMigrationDiagnostic, DraftAudioRenderProvenanceLimits, DraftAudioRenderProvenanceHop, DraftAudioRenderProvenanceDiagnostic } from "./conversion.js";
 export { validateNativeOstfpHistory } from "./native-history.js";
 export { AudioModelPlaybackError, attachDraftPackageEvidence, inspectNativeOstfpDraft, replaceDraftPackageTitleAndReissueEvidence, replaceDraftScoreTitleAndReissueEvidence, setDraftScoreSubtitleAndReissueEvidence, validateDraftAudioModel, validateOstfpAudioModel } from "./package.js";
-export type { BaselinePreparedSessionProjection, DraftOstfpBaselineProjectionOptions } from "./conversion.js";
+export type { BaselineAudioRenderReplayOptions, BaselinePreparedSessionProjection, DraftOstfpBaselineProjectionOptions } from "./conversion.js";
 export type { DraftAudioModelDeferredRender, DraftAudioModelDiagnostic } from "./package.js";
 export type { DraftScoreMetadataEditOptions } from "./package.js";
 export type { PackageEvidenceRole } from "./package-evidence.js";

@@ -2518,19 +2518,34 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   assert.deepEqual(baselineRender.extensions["org.ostf.render-baseline-projection"].data.sourceArchive, combinedCandidate.outputIdentity);
   assert.deepEqual(baselineCandidate.inspection.resolveResource("production.json", "productionAsset", asset.id).copyBytes(), wave.copyBytes());
   assert.equal(baselineCandidate.archivedEvidence.extractedBytes, evidenceCap);
+  const replayOptions = { candidateSource: true, maxArchivedEvidenceBytes: evidenceCap };
+  const verifiedBaseline = await verifyBaselineAudioRenderProjection(baselineCandidate.output.copyBytes(), limits,
+    baselineRender.id, combinedCandidate.output.copyBytes(), limits, replayOptions);
+  const auditedBaseline = await validateBaselineAudioRenderProjections(baselineCandidate.output.copyBytes(), limits,
+    combinedCandidate.output.copyBytes(), limits, replayOptions);
+  assert.deepEqual(auditedBaseline.verified, [verifiedBaseline]);
+  assert.deepEqual(auditedBaseline.diagnostics, []);
   if (process.env.OSTF_TEST_PYTHON) {
     const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline, verify_candidate_audio_render_migration
+from ostf_sdk import validate_baseline_audio_render_projections, verify_baseline_audio_render_projection
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 result = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits, reissue_audio_renders=True)
 verified = verify_candidate_audio_render_migration(result.output.copy_bytes(), limits, sys.argv[2], limits)
 assert verified.output_identity == result.output_identity
 print(verified.output_identity.sha256)
-print(project_candidate_ostfp_to_baseline(result.output.copy_bytes(), limits,
-    max_archived_evidence_bytes=int(sys.argv[3])).output_identity.sha256)
-`, fileURLToPath(new URL("../../python/src", import.meta.url)), combinedSource.id, String(evidenceCap)],
+baseline = project_candidate_ostfp_to_baseline(result.output.copy_bytes(), limits,
+    max_archived_evidence_bytes=int(sys.argv[3]))
+verified_baseline = verify_baseline_audio_render_projection(baseline.output.copy_bytes(), limits, sys.argv[4],
+    result.output.copy_bytes(), limits, candidate_source=True, max_archived_evidence_bytes=int(sys.argv[3]))
+audited = validate_baseline_audio_render_projections(baseline.output.copy_bytes(), limits,
+    result.output.copy_bytes(), limits, candidate_source=True, max_archived_evidence_bytes=int(sys.argv[3]))
+assert audited.verified == (verified_baseline,)
+assert audited.diagnostics == ()
+print(baseline.output_identity.sha256)
+`, fileURLToPath(new URL("../../python/src", import.meta.url)), combinedSource.id, String(evidenceCap), baselineRender.id],
     { input: Buffer.from(renderWithEvidence.copyBytes()), encoding: "utf8" });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, result.stderr);

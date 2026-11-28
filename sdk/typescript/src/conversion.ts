@@ -942,10 +942,14 @@ class AudioRenderMigrationError extends SdkError {
   }
 }
 
+export interface BaselineAudioRenderReplayOptions extends DraftOstfpBaselineProjectionOptions {
+  readonly candidateSource?: boolean;
+}
+
 /** Verify a selected baseline Render and all members reproduced by the projection. */
 export async function verifyBaselineAudioRenderProjection(
   baselineSource: Uint8Array, baselineLimits: OstfpLimits, renderId: string,
-  draftSource: Uint8Array, draftLimits: OstfpLimits, options: DraftOstfpBaselineProjectionOptions = {},
+  draftSource: Uint8Array, draftLimits: OstfpLimits, options: BaselineAudioRenderReplayOptions = {},
 ) {
   const { verified, errors } = await auditBaselineRenderProjection(baselineSource, baselineLimits, draftSource, draftLimits, options, renderId);
   if (errors.length) throw errors[0];
@@ -955,7 +959,7 @@ export async function verifyBaselineAudioRenderProjection(
 /** Audit declared baseline Render projections with one replay of the supplied draft. */
 export async function validateBaselineAudioRenderProjections(
   baselineSource: Uint8Array, baselineLimits: OstfpLimits, draftSource: Uint8Array, draftLimits: OstfpLimits,
-  options: DraftOstfpBaselineProjectionOptions = {},
+  options: BaselineAudioRenderReplayOptions = {},
 ) {
   const { verified, errors } = await auditBaselineRenderProjection(baselineSource, baselineLimits, draftSource, draftLimits, options);
   return Object.freeze({ scope: "baseline-audio-render-projections" as const, verified: Object.freeze(verified),
@@ -966,7 +970,7 @@ export async function validateBaselineAudioRenderProjections(
 
 async function auditBaselineRenderProjection(
   baselineSource: Uint8Array, baselineLimits: OstfpLimits, draftSource: Uint8Array, draftLimits: OstfpLimits,
-  options: DraftOstfpBaselineProjectionOptions, renderId?: string,
+  options: BaselineAudioRenderReplayOptions, renderId?: string,
 ) {
   const baseline = await inspectOstfp(baselineSource, baselineLimits);
   const production = activeRenderMigrationDocument(baseline);
@@ -1005,7 +1009,8 @@ async function auditBaselineRenderProjection(
     participants: (parseJson(baseline.readMember(session.path).copyBytes()) as { participants: readonly BaselineSessionParticipant[] }).participants,
     maxDocumentBytes: draftLimits.maxExpandedBytes,
   } };
-  const replay = await projectDraftOstfpToBaseline(suppliedDraft.copyBytes(), draftLimits, replayOptions);
+  const replay = await projectNativeOstfpToBaseline(suppliedDraft.copyBytes(), draftLimits, replayOptions,
+    options.candidateSource === true);
   try {
     await checkBaselineProjectionMembers(baseline, replay.inspection);
   } catch (error) {

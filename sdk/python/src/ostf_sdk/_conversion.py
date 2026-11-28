@@ -1511,10 +1511,11 @@ def verify_baseline_audio_render_projection(
     baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, render_id: str,
     draft_source: bytes | bytearray, draft_limits: OstfpLimits, *,
     prepared_session: BaselinePreparedSessionProjection | None = None, max_archived_evidence_bytes: int | None = None,
+    candidate_source: bool = False,
 ) -> BaselineAudioRenderProjectionVerification:
     """Verify a selected baseline Render and all members reproduced by projection."""
     verified, errors = _audit_baseline_render_projection(
-        baseline_source, baseline_limits, draft_source, draft_limits, prepared_session, max_archived_evidence_bytes, render_id)
+        baseline_source, baseline_limits, draft_source, draft_limits, prepared_session, max_archived_evidence_bytes, candidate_source, render_id)
     if errors:
         raise errors[0]
     return verified[0]
@@ -1523,17 +1524,18 @@ def verify_baseline_audio_render_projection(
 def validate_baseline_audio_render_projections(
     baseline_source: bytes | bytearray, baseline_limits: OstfpLimits, draft_source: bytes | bytearray, draft_limits: OstfpLimits, *,
     prepared_session: BaselinePreparedSessionProjection | None = None, max_archived_evidence_bytes: int | None = None,
+    candidate_source: bool = False,
 ) -> BaselineAudioRenderProjectionValidation:
     """Audit declared Render projections with one replay of the supplied draft."""
     verified, errors = _audit_baseline_render_projection(
-        baseline_source, baseline_limits, draft_source, draft_limits, prepared_session, max_archived_evidence_bytes)
+        baseline_source, baseline_limits, draft_source, draft_limits, prepared_session, max_archived_evidence_bytes, candidate_source)
     diagnostics = tuple(DraftAudioRenderMigrationDiagnostic(error.diagnostic.code, str(error), *error.location)
                         for error in errors)
     return BaselineAudioRenderProjectionValidation(verified, diagnostics)
 
 
 def _audit_baseline_render_projection(baseline_source, baseline_limits, draft_source, draft_limits,
-                                      prepared_session, max_archived_evidence_bytes, render_id=None):
+                                      prepared_session, max_archived_evidence_bytes, candidate_source, render_id=None):
     baseline = inspect_ostfp(baseline_source, baseline_limits)
     manifest = _record(parse_json(baseline.read_member("manifest.json").copy_bytes()))
     path = next((entry["path"] for entry in manifest.get("documents", []) if entry["role"] == "productionSession"), None)
@@ -1575,8 +1577,8 @@ def _audit_baseline_render_projection(baseline_source, baseline_limits, draft_so
     if session is not None and prepared_session is None:
         roster = _record(parse_json(baseline.read_member(session["path"]).copy_bytes())).get("participants")
         prepared_session = BaselinePreparedSessionProjection(roster, draft_limits.max_expanded_bytes)
-    replay = project_draft_ostfp_to_baseline(supplied.copy_bytes(), draft_limits, prepared_session=prepared_session,
-                                            max_archived_evidence_bytes=max_archived_evidence_bytes)
+    replay = _project_native_ostfp_to_baseline(supplied.copy_bytes(), draft_limits, prepared_session,
+                                               max_archived_evidence_bytes, candidate_source)
     try:
         _check_baseline_projection_members(baseline, replay.inspection)
     except _AudioRenderMigrationError as error:
