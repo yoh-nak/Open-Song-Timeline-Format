@@ -5390,11 +5390,14 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
             if production.keys() <= {"profile", "profileVersion", "score", "channels"} and all(
-                    channel.get("kind") in ("track", "master") and channel.get("deviceIds") == [] and
+                    channel.get("kind") in ("track", "bus", "master") and channel.get("deviceIds") == [] and
                     channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
-                                       "mute", "solo", "soloSafe", "deviceIds", "outputChannelId"}
+                                       "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"}
                     for channel in channels):
-                continue
+                _validate_draft_companion_shape(role, production, _record(parse_json(inspection.score.original.copy_bytes())))
+                if inspection.production_routing is not None and inspection.production_routing.cycle_status == "not-detected":
+                    continue
+                reasons.append("production-routing-invalid")
             if "devices" in production or any(isinstance(channel.get("deviceIds"), list) and channel["deviceIds"] for channel in channels):
                 reasons.append("production-device-routing")
             if production.keys() & {"audioModel", "audioRegions", "audioTakeGroups"}:

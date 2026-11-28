@@ -434,7 +434,9 @@ class ToolNegotiationTest(unittest.TestCase):
         channel = {"audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False, "solo": False, "soloSafe": False, "deviceIds": []}
         production_text = json.dumps({"profile": "OSTF-Production-Session", "profileVersion": "0.7.0",
             "score": {"formatVersion": "5.4.0", "sha256": manifest["score"]["sha256"]},
-            "channels": [{**channel, "id": "channel", "kind": "track", "trackId": args["track_id"], "outputChannelId": "master"},
+            "channels": [{**channel, "id": "channel", "kind": "track", "trackId": args["track_id"], "outputChannelId": "master",
+                          "sends": [{"id": "send", "targetChannelId": "bus", "gainDb": -6, "preFader": True, "enabled": True}]},
+                         {**channel, "id": "bus", "kind": "bus", "outputChannelId": "master"},
                          {**channel, "id": "master", "kind": "master"}]}, indent=2)
         production = ByteSequence.capture(production_text.encode(), 100000)
         routed_manifest = {**manifest, "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
@@ -451,6 +453,20 @@ class ToolNegotiationTest(unittest.TestCase):
                          production_text.replace(manifest["score"]["sha256"], reopened_split.score.original.identify().sha256))
         split_manifest = json.loads(reopened_split.read_member("manifest.json").copy_bytes())
         self.assertEqual(split_manifest["documents"][0]["sha256"], split_production.identify().sha256)
+        for bus_output in ("bus", "missing"):
+            invalid_routing = json.loads(production_text)
+            invalid_routing["channels"][1]["outputChannelId"] = bus_output
+            invalid_production = ByteSequence.capture(json.dumps(invalid_routing).encode(), 100000)
+            invalid_manifest = {**routed_manifest, "documents": [{**routed_manifest["documents"][0],
+                                                                  "sha256": invalid_production.identify().sha256}]}
+            invalid_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                ByteSequence.capture(json.dumps(invalid_manifest).encode(), 100000), score,
+                [("production.json", invalid_production), ("asset.bin", asset)], limits)
+            with self.assertRaisesRegex(SdkError, "companion review") as error:
+                write_ostfp_note_splits(invalid_archive.copy_bytes(), invalid_archive.identify(), limits, *split_args)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            review = inspect_ostfp_velocity_edit_scope(invalid_archive.copy_bytes(), limits).reviews[0]
+            self.assertEqual(review.reasons, ("production-routing-invalid",))
         saved_scale_routing = write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
         reopened_scale_routing = inspect_ostfp(saved_scale_routing.copy_bytes(), limits)
         self.assertEqual(reopened_scale_routing.score.original.copy_bytes(), scale_package.score.original.copy_bytes())

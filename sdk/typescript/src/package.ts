@@ -4896,10 +4896,14 @@ function collectMusicalScoreEditReviews(
       const channels = records(production.channels);
       if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels"].includes(key)) &&
           channels.every(channel =>
-            (channel.kind === "track" || channel.kind === "master") &&
+            ["track", "bus", "master"].includes(channel.kind as string) &&
             Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
-              "mute", "solo", "soloSafe", "deviceIds", "outputChannelId"].includes(key)))) continue;
+              "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
+        validateDraftCompanionShape(role, production, record(parseJson(inspection.score.original.copyBytes())));
+        if (inspection.productionRouting?.cycleStatus === "not-detected") continue;
+        reasons.push("production-routing-invalid");
+      }
       if (production.devices !== undefined || channels.some(channel => Array.isArray(channel.deviceIds) && channel.deviceIds.length)) {
         reasons.push("production-device-routing");
       }

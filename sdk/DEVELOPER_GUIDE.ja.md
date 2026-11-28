@@ -506,4 +506,4 @@ Pythonも確認する場合は Python 3.11以上のビルド環境で sdk/python
 
 ### Note SplitterでOSTFPの保存候補を作る
 
-[共通サンプル](fixtures/tool-note-split-cases.json)と同じ形式の提案を用意し、選択時に得た元ZIPの識別子、Track／Clip ID、選択Note ID、ホストが予約した新規IDを `writeOstfpNoteSplits`（Pythonでは `write_ostfp_note_splits`）に渡します。分割したNoteの先頭発音は元IDを維持し、明示されたリリースベロシティ、確率0または1、ベロシティ偏差は各発音が引き継ぎます。例えば偏差+50のNoteからベロシティ80の発音を作ると、端点が130になるため保存候補は返りません。ルーティング専用Production 0.7.0がある場合はScoreへの参照も更新されます。戻り値は保存候補です。現行プロジェクトの改訂を再確認し、ホストのUndo単位で採用してください。
+[共通サンプル](fixtures/tool-note-split-cases.json)と同じ形式の提案を用意し、選択時に得た元ZIPの識別子、Track／Clip ID、選択Note ID、ホストが予約した新規IDを `writeOstfpNoteSplits`（Pythonでは `write_ostfp_note_splits`）に渡します。分割したNoteの先頭発音は元IDを維持し、明示されたリリースベロシティ、確率0または1、ベロシティ偏差は各発音が引き継ぎます。例えば偏差+50のNoteからベロシティ80の発音を作ると、端点が130になるため保存候補は返りません。ルーティング専用Production 0.7.0がある場合はScoreへの参照も更新されます。TrackからMasterへ直接出力しつつBusへのセンドを置く構成では、Busの出力もMasterへつなげられます。出力やセンドが循環している場合、または参照先が存在しない場合は保存候補を作成できません。戻り値は保存候補です。現行プロジェクトの改訂を再確認し、ホストのUndo単位で採用してください。

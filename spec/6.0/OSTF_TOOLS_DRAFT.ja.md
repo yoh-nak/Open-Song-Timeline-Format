@@ -47,7 +47,7 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 
 明示的な `velocityDeviation` は相対値を各発音に引き継ぐ。元Noteとすべての分割先で、ベロシティと偏差の合計が1〜127に収まる必要がある。例えば元のベロシティ40、偏差+50から、ベロシティ70と80の2発音を提案すると、後者の端点が130になるため提案全体を拒否する。省略は省略のままとし、固定トリガーは引き続き対象外とする。既存Core 5.4.0のフィールドを使い、スキーマ変更や移行は不要とする。
 
-OSTFP 1.4の初期保存は、Companion文書なし、またはデバイスとセンドを持たないTrack・Masterルーティング専用のProduction 0.7.0を含む場合に、同じScoreの範囲を扱う。後者ではProduction内のScore SHA-256とManifestのProduction SHA-256も更新する。その他のCompanion文書やProduction状態は別途確認が必要である。Portable DSP 1.0の保持レンダー（固定5.4.0資料のPortable DSP §13）は、元Scoreに束縛されたグラフ・デバイスとソースチャンネル上の半開Tick区間を参照する。分割前後で区間が一致しても発音回数や強さが変わるため、Scoreのハッシュだけ更新して保持レンダーの適用性を引き継ぐことはできない。固定例05はこの保存経路で拒否する。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
+OSTFP 1.4の初期保存は、Companion文書なし、またはTrack・Bus・Masterを持つルーティング専用のProduction 0.7.0を含む場合に、同じScoreの範囲を扱う。後者ではProduction内のScore SHA-256とManifestのProduction SHA-256も更新する。その他のCompanion文書やProduction状態は別途確認が必要である。Portable DSP 1.0の保持レンダー（固定5.4.0資料のPortable DSP §13）は、元Scoreに束縛されたグラフ・デバイスとソースチャンネル上の半開Tick区間を参照する。分割前後で区間が一致しても発音回数や強さが変わるため、Scoreのハッシュだけ更新して保持レンダーの適用性を引き継ぐことはできない。固定例05はこの保存経路で拒否する。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
 
 ### Scale Editorの和声範囲（試作）
 
@@ -59,7 +59,7 @@ OSTFP 1.4の初期保存は、Companion文書なし、またはデバイスと�
 
 単体Coreへの試作保存では、選択時に取得したScoreのSHA-256と長さを現在のバイト列と照合し、`harmony.scales` の配列に追加する。既存のScoreバイトは、配列を拡張するための挿入箇所以外で保持する。ホストは出力を永続化する直前にも自身の改訂を照合する。
 
-OSTFP 1.4への試作保存では、選択時のZIP全体のSHA-256と長さを照合し、更新したScoreのSHA-256をManifestへ反映する。ローカル素材の内容と束縛を維持する。TrackとMasterのチャンネルだけを持つルーティング専用Production 0.7.0については、ベロシティ保存と同じ許可範囲で、ProductionのScore参照とManifestの文書SHA-256も更新する。デバイス、センド、Audio Regionや他のCompanion文書、外部素材、Manifestのメタデータや拡張はこの保存経路の対象外とする。
+OSTFP 1.4への試作保存では、選択時のZIP全体のSHA-256と長さを照合し、更新したScoreのSHA-256をManifestへ反映する。ローカル素材の内容と束縛を維持する。Track・Bus・Masterのルーティング専用Production 0.7.0については、ベロシティ保存と同じ許可範囲で、ProductionのScore参照とManifestの文書SHA-256も更新する。デバイス、Audio Regionや他のCompanion文書、外部素材、Manifestのメタデータや拡張はこの保存経路の対象外とする。
 
 ### ベロシティ編集
 
@@ -105,9 +105,9 @@ TypeScriptのインメモリ参照ホストは1プロジェクトインスタン
 
 TypeScriptとPythonは同じCore入出力の例を使う。OSTFP 1.4では、元ZIPの長さとSHA-256を確認し、変更したScoreのSHA-256をManifestに反映する。素材とその束縛を保持し、結果を読み直してから返す。
 
-Companionを含む場合の最初の対応範囲は、デバイス・センドを持たないTrackとMasterのルーティングだけを宣言したProduction 0.7.0である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。Renderや音声編集、機器状態、Expression、Portable DSP、補足文書を伴う場合は保存を拒否する。これらの参照や成果物の有効性は、ベロシティ変更後に別途評価する。履歴を指す識別子の扱いも別工程とする。
+Companionを含む場合の最初の対応範囲は、デバイスを持たないTrack・Bus・Masterのルーティングを宣言したProduction 0.7.0である。Track参照を元Scoreに照合し、出力とセンドを合わせたグラフの参照先と非循環性を確認する。センドはBusを指す。例えばTrackからMasterへ直接出力しつつ、-6 dBのプリフェーダーセンドをBusへ送り、BusからMasterへ出力できる。この設定はNote IDやレンダーを参照しないため、分割などのScore編集後もルーティング設定を維持する。循環や未解決経路を持つ候補は保存を拒否する。既存フィールドを使うため移行やスキーマ変更は不要である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。Renderや音声編集、機器状態、Expression、Portable DSP、補足文書を伴う場合は保存を拒否する。これらの参照や成果物の有効性は、ベロシティ変更後に別途評価する。履歴を指す識別子の扱いも別工程とする。
 
-両SDKは拒否時に `SDK.UNSUPPORTED_FORMAT` と、Manifest順の確認対象リストを返す。各項目には文書パス、役割、確認理由がある。`production-device-routing` はデバイス経路、`production-audio-state` はAudio Model・Region・Take、`production-configuration` はそれ以外の未対応Production構成を示す。 `expression-state` は演奏解釈やレポートの再照合、`dsp-graph` はグラフの依存、`dsp-retained-render` は保持レンダー代替の適用性、`companion-role` はその他の役割の確認が必要なことを示す。例えば固定例05ではDSP文書にグラフと保持レンダーの両理由を報告する。理由は確認対象を示すもので、レンダーの無効化や再発行を自動で実行しない。
+両SDKは拒否時に `SDK.UNSUPPORTED_FORMAT` と、Manifest順の確認対象リストを返す。各項目には文書パス、役割、確認理由がある。`production-device-routing` はデバイス経路、`production-audio-state` はAudio Model・Region・Take、`production-routing-invalid` は出力やセンドの参照不備または循環、`production-configuration` はそれ以外の未対応Production構成を示す。 `expression-state` は演奏解釈やレポートの再照合、`dsp-graph` はグラフの依存、`dsp-retained-render` は保持レンダー代替の適用性、`companion-role` はその他の役割の確認が必要なことを示す。例えば固定例05ではDSP文書にグラフと保持レンダーの両理由を報告する。理由は確認対象を示すもので、レンダーの無効化や再発行を自動で実行しない。
 
 ## 保存と採用
 

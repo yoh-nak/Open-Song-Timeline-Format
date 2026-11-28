@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFPのScore編集でBusとセンドを保持
+
+Production Session 0.7.0の既存スキーマと固定5.4.0資料の出力・センド規則を照合した。OSTFP 1.4の共通Score編集経路を広げ、デバイスなしのTrack・Bus・Masterに対し、ScoreのTrack参照、センドの形状、出力とセンドの参照解決および非循環性を照合する。Note分割、Scale追加、ベロシティ保存で共通の再束縛を使う。ProductionはScoreハッシュ以外のバイトを保ち、ManifestはScoreとProductionのハッシュを更新する。参照不備と循環は事前照会で production-routing-invalid として報告する。
+
+TypeScriptビルドと58件、Python 47件が通過した。TrackからBusへのプリフェーダーセンドを持つ例で再読込とバイト保持を検証し、Busの自己循環と存在しない出力先を拒否した。配布物とStudio実製品の往復は今回未実行。
+
+次工程ではProduction 0.7.0の automation と両SDKの評価器を確認した。channel/send は維持されるIDを対象にできるが、device・deviceControl・audioRegion はこの保存範囲の外にある。同じSend IDが複数チャンネルにあると評価器で対象があいまいになる。保存範囲を広げる際は、レーンの形状と一意な所有者を検査し、Score Tickを維持したまま再読込した候補で評価値を比較する。オートメーション付きの保存は未対応。
+
 ## 2026-11-28 — Note Splitterの確率とベロシティ偏差
 
 Core 5.4.0のNote分割で明示的な確率0・1と相対ベロシティ偏差を両SDKが引き継ぐ。省略は維持する。中間の確率、元ベロシティがない偏差、いずれかの発音で端点が範囲外になる提案は拒否する。OSTFP 1.4でも同じScore書き込みを使用する。草案、API、マニュアル、回帰用の例を更新した。
