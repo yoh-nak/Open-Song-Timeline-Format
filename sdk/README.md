@@ -219,7 +219,7 @@ ostf-convert remove-candidate-core-subtitle WITH_SUBTITLE.ostf WITHOUT_SUBTITLE.
 
 候補OSTFPのManifestタイトルを変更するには、TypeScriptの `replaceCandidatePackageTitleAndReissueEvidence` またはPythonの `replace_candidate_package_title_and_reissue_evidence` を使う。入力ZIP、読込上限、新しいタイトル、既存の証拠役割それぞれの新しいID、証拠文書ごとのバイト上限を渡す。戻り値の `output` は再検査済みのZIPで、`reissued` で旧証拠の完全バイトと新しい識別情報を取得できる。ScoreやPrepared Distributed Session、素材は元のバイトを保持する。 [TypeScript・Pythonの保存例](../examples/sdk/candidate-manifest-evidence.ja.md)
 
-CLIでは次のコマンドで保存する。証拠が存在しない役割には `-` を渡す。出力がすでにある場合は拒否する。JSONレポートには再発行した役割と旧ID・新ID・新しいバイト識別情報が含まれる。
+CLIでは次のコマンドで保存する。証拠が存在しない役割には `-` を渡す。出力がすでにある場合は拒否する。JSONレポートには再発行した役割と旧ID・新ID・新しいバイト識別情報が含まれる。旧証拠は入力ファイルに残る。必要な場合は、レポートのメンバーパスを使い、入力ファイルから `extract-candidate-evidence` で取り出す。
 
 ```text
 ostf-convert reissue-candidate-package-title INPUT.ostfp "New title" generation-v2 claim-v2 OUTPUT.ostfp
