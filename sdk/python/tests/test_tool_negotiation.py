@@ -463,7 +463,7 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -492,8 +492,9 @@ class ToolNegotiationTest(unittest.TestCase):
                         group["comps"][0]["compRegions"].append(
                             {"id": "silence", "kind": "silence", "startTick": 920, "durationTicks": 120})
                     if output_gain >= 3:
-                        document["audioRegions"].append({**document["audioRegions"][0], "id": "right"})
-                        document["audioRegions"][1].update(gainDb=0, startTick=801 if output_gain == 4 else 800,
+                        document["audioRegions"][0]["durationTicks"] = 140
+                        document["audioRegions"].append({**document["audioRegions"][0], "id": "right", "startTick": 900})
+                        document["audioRegions"][1].update(gainDb=-3 if output_gain == 7 else 0, startTick=801 if output_gain == 4 else 800,
                                                            durationTicks=139 if output_gain == 4 else 140, fadeOutTicks=40)
                         document["audioRegions"].append({**document["audioRegions"][0], "id": "right-output",
                             "startTick": 900, "durationTicks": 140, "mute": False, "fadeInTicks": 40})
@@ -524,7 +525,17 @@ class ToolNegotiationTest(unittest.TestCase):
             if output_gain is not None and output_gain >= 3:
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
                 self.assertEqual(any(row.code == "transition-output-coverage" for row in report.diagnostics), output_gain == 4)
-                self.assertEqual(any(row.code == "crop-gain-differs" for row in report.diagnostics), output_gain == 6)
+                self.assertEqual(any(row.code == "crop-gain-differs" for row in report.diagnostics), output_gain in (6, 7))
+                self.assertFalse(any(row.code in ("crop-phase-differs", "crop-fade-differs") for row in report.diagnostics))
+                if output_gain in (3, 5):
+                    before = inspect_ostfp(audio.copy_bytes(), limits)
+                    saved = write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+                    reopened = inspect_ostfp(saved.copy_bytes(), limits)
+                    self.assertEqual(reopened.inspect_playback_at(920), before.inspect_playback_at(920))
+                    self.assertEqual(reopened.read_member("source.wav").copy_bytes(), wave.copy_bytes())
+                else:
+                    with self.assertRaisesRegex(SdkError, "transition-output-coverage|must match its source frames, gain and fades"):
+                        write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
                 continue
             if sample_rate == 0:
                 with self.assertRaisesRegex(SdkError, "Invalid Production audio source sampling metadata"):

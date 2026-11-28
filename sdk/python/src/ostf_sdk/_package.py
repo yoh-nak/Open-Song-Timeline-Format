@@ -2199,7 +2199,8 @@ def _validate_audio_comp_maps(
             for index in range(1, len(selections)):
                 spend()
                 junctions[selections[index][0]] = index
-        windows: list[tuple[int, int, str]] = []
+        windows: list[tuple[int, int, str, int]] = []
+        expanded = [[start, end] for start, end, *_ in selections]
         for i, transition in enumerate(transitions):
             spend()
             pointer = f"/transitions/{i}"
@@ -2221,10 +2222,12 @@ def _validate_audio_comp_maps(
             curve = transition.get("curve")
             if curve != "linear" and (mode != "rendered" or curve not in ("equalPower", "customRendered")):
                 raise _AudioTransitionError("transition-output-mode", pointer + "/curve")
-            windows.append((start, end, pointer))
+            windows.append((start, end, pointer, index))
+            expanded[index - 1][1] = end
+            expanded[index][0] = start
         previous_end = bounds[0]
         windows.sort(key=lambda window: window[0])
-        for start, end, pointer in windows:
+        for start, end, pointer, _ in windows:
             spend()
             if start < previous_end:
                 raise _AudioTransitionError("overlapping-transition-windows", pointer)
@@ -2235,11 +2238,23 @@ def _validate_audio_comp_maps(
             output.append((*_validate_comp_audio_region(_string(value), regions, assets, bounds), i))
         if mode != "regions":
             continue
-        declared = {start: (end, pointer) for start, end, pointer in windows}
+        declared = {start: (end, pointer, junction) for start, end, pointer, junction in windows}
         output.sort(key=lambda item: (item[0], item[1]))
+        assignments: dict[int, tuple[int, dict[str, int]] | None] = {}
+
+        def assign(index: int, selection: int, fade: str, duration: int) -> None:
+            if index not in assignments:
+                assignments[index] = (selection, {fade: duration})
+                return
+            current = assignments[index]
+            if current is None or current[0] != selection:
+                assignments[index] = None
+            else:
+                current[1][fade] = duration
+
         for index in range(1, len(output)):
             spend()
-            left_start, left_end, left, _ = output[index - 1]
+            left_start, left_end, left, left_index = output[index - 1]
             right_start, right_end, right, right_index = output[index]
             if right_start >= left_end:
                 continue
@@ -2254,8 +2269,13 @@ def _validate_audio_comp_maps(
                 raise _AudioTransitionError("undeclared-output-overlap", f"/outputAudioRegionIds/{right_index}")
             if not (forward or reverse):
                 raise _AudioTransitionError("transition-fade-mismatch", window[1])
+            if forward and reverse:
+                assignments[left_index] = assignments[right_index] = None
+            else:
+                assign(left_index if forward else right_index, window[2] - 1, "inferredOut", duration)
+                assign(right_index if forward else left_index, window[2], "inferredIn", duration)
             del declared[right_start]
-        for _, pointer in declared.values():
+        for _, pointer, _ in declared.values():
             raise _AudioTransitionError("unmatched-transition-window", pointer)
         if transitions:
             ranges = []
@@ -2283,7 +2303,7 @@ def _validate_audio_comp_maps(
                 raise _AudioTransitionError("transition-output-coverage", "/outputAudioRegionIds")
         selection_index = 0
         window_index = 0
-        for start, end, region, _ in output:
+        for start, end, region, index in output:
             spend()
             while selection_index < len(selections) and selections[selection_index][1] <= start:
                 spend()
@@ -2293,7 +2313,13 @@ def _validate_audio_comp_maps(
                 spend()
                 window_index += 1
             outside_window = window_index == len(windows) or end <= windows[window_index][0]
-            if outside_window and selection_index < len(selections):
+            assignment = assignments.get(index)
+            transition_fades = {}
+            if assignment is not None:
+                source_index, transition_fades = assignment
+                if expanded[source_index][0] <= start and end <= expanded[source_index][1]:
+                    candidate_id = selections[source_index][2]
+            elif index not in assignments and outside_window and selection_index < len(selections):
                 _, selection_end, identifier, _, _ = selections[selection_index]
                 if end <= selection_end:
                     candidate_id = identifier
@@ -2308,12 +2334,12 @@ def _validate_audio_comp_maps(
                 fade_out = int(cast(float, candidate.get("fadeOutTicks", 0.0)))
                 fade_in_end, fade_out_start = candidate_start + fade_in, candidate_end - fade_out
                 uses_fade_in, uses_fade_out = start < fade_in_end, end > fade_out_start
-                if ((uses_fade_in and (start != candidate_start or end < fade_in_end))
-                        or (uses_fade_out and (end != candidate_end or start > fade_out_start))):
+                if ((uses_fade_in and ("inferredIn" in transition_fades or start != candidate_start or end < fade_in_end))
+                        or (uses_fade_out and ("inferredOut" in transition_fades or end != candidate_end or start > fade_out_start))):
                     fade_status = "unrepresentable"
                 else:
-                    same_fades = (region.get("fadeInTicks", 0.0) == (fade_in if uses_fade_in else 0)
-                                  and region.get("fadeOutTicks", 0.0) == (fade_out if uses_fade_out else 0))
+                    same_fades = (region.get("fadeInTicks", 0.0) == transition_fades.get("inferredIn", fade_in if uses_fade_in else 0)
+                                  and region.get("fadeOutTicks", 0.0) == transition_fades.get("inferredOut", fade_out if uses_fade_out else 0))
                     fade_status = "exact" if same_fades else "differs"
                 original_gain, output_gain = candidate.get("gainDb"), region.get("gainDb")
                 if isinstance(original_gain, float) and isinstance(output_gain, float):
@@ -5453,8 +5479,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                     reasons.append("production-routing-invalid")
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
-                    if any(any(comp.get("outputMode") != "regions"
-                               or bool(_records(comp.get("transitions", []))) for comp in _records(group.get("comps")))
+                    if any(any(comp.get("outputMode") != "regions" for comp in _records(group.get("comps")))
                            or group.keys() & {"sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"}
                            for group in groups):
                         reasons.append("production-audio-state")
@@ -5527,6 +5552,11 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                     outputs = comp["outputAudioRegionIds"]
                                     if not isinstance(outputs, list):
                                         raise _invalid("Expected Production Comp output IDs.")
+                                    transitions = _records(comp.get("transitions", []))
+                                    for transition in transitions:
+                                        _closed(transition, "Production Comp transition", "atTick startTick durationTicks curve")
+                                    if transitions:
+                                        continue
                                     output_ranges = []
                                     for ref in outputs:
                                         output = regions_by_id.get(_identifier(ref))

@@ -1953,7 +1953,8 @@ function validateAudioCompMaps(
       spend();
       junctions.set(selections[i]!.start, i);
     }
-    const windows: { start: number; end: number; pointer: string }[] = [];
+    const windows: { start: number; end: number; pointer: string; junction: number }[] = [];
+    const expanded = selections.map(({ start, end }) => ({ start, end }));
     for (const [i, transition] of transitions.entries()) {
       spend();
       const pointer = `/transitions/${i}`;
@@ -1981,7 +1982,9 @@ function validateAudioCompMaps(
       if (curve !== "linear" && (mode !== "rendered" || (curve !== "equalPower" && curve !== "customRendered"))) {
         throw new AudioTransitionError("transition-output-mode", pointer + "/curve");
       }
-      windows.push({ start, end, pointer });
+      windows.push({ start, end, pointer, junction: index });
+      expanded[index - 1]!.end = end;
+      expanded[index]!.start = start;
     }
     let previousEnd = bounds[0];
     for (const { start, end, pointer } of windows.sort((a, b) => a.start - b.start)) {
@@ -1996,6 +1999,12 @@ function validateAudioCompMaps(
     if (mode !== "regions") continue;
     const declared = new Map(windows.map((window) => [window.start, window] as const));
     output.sort((a, b) => a.start - b.start || a.end - b.end);
+    const assignments = new Map<number, { selection: number; fadeIn?: number; fadeOut?: number } | null>();
+    function assign(index: number, selection: number, fade: "fadeIn" | "fadeOut", duration: number) {
+      const current = assignments.get(index);
+      assignments.set(index, current === null || (current !== undefined && current.selection !== selection)
+        ? null : { ...current, selection, [fade]: duration });
+    }
     for (let i = 1; i < output.length; i++) {
       spend();
       const left = output[i - 1]!;
@@ -2010,6 +2019,13 @@ function validateAudioCompMaps(
         throw new AudioTransitionError("undeclared-output-overlap", `/outputAudioRegionIds/${right.index}`);
       }
       if (!forward && !reverse) throw new AudioTransitionError("transition-fade-mismatch", window.pointer);
+      if (forward && reverse) {
+        assignments.set(left.index, null);
+        assignments.set(right.index, null);
+      } else {
+        assign((forward ? left : right).index, window.junction - 1, "fadeOut", duration);
+        assign((forward ? right : left).index, window.junction, "fadeIn", duration);
+      }
       declared.delete(right.start);
     }
     for (const window of declared.values()) throw new AudioTransitionError("unmatched-transition-window", window.pointer);
@@ -2039,7 +2055,7 @@ function validateAudioCompMaps(
     }
     let selectionIndex = 0;
     let windowIndex = 0;
-    for (const { start, end, region } of output) {
+    for (const { start, end, region, index } of output) {
       spend();
       while (selectionIndex < selections.length && selections[selectionIndex]!.end <= start) {
         spend();
@@ -2051,8 +2067,11 @@ function validateAudioCompMaps(
         windowIndex++;
       }
       const window = windows[windowIndex];
-      const candidateId = (window === undefined || end <= window.start) && selection !== undefined && end <= selection.end
-        ? selection.candidateId : null;
+      const assignment = assignments.get(index);
+      const limits = assignment && expanded[assignment.selection]!;
+      const candidateId = assignment === undefined
+        ? ((window === undefined || end <= window.start) && selection !== undefined && end <= selection.end ? selection.candidateId : null)
+        : (assignment !== null && limits && start >= limits.start && end <= limits.end ? selections[assignment.selection]!.candidateId : null);
       const candidate = candidateId === null ? undefined : regions.get(candidateId);
       let status: OstfpAudioCropCheck["status"] = "unresolved";
       let gainStatus: OstfpAudioCropCheck["gainStatus"] = "unresolved";
@@ -2066,12 +2085,12 @@ function validateAudioCompMaps(
         const fadeOutStart = candidateEnd - fadeOut;
         const usesFadeIn = start < fadeInEnd;
         const usesFadeOut = end > fadeOutStart;
-        if ((usesFadeIn && (start !== candidateStart || end < fadeInEnd)) ||
-            (usesFadeOut && (end !== candidateEnd || start > fadeOutStart))) {
+        if ((usesFadeIn && (assignment?.fadeIn !== undefined || start !== candidateStart || end < fadeInEnd)) ||
+            (usesFadeOut && (assignment?.fadeOut !== undefined || end !== candidateEnd || start > fadeOutStart))) {
           fadeStatus = "unrepresentable";
         } else {
-          fadeStatus = (region.fadeInTicks ?? 0) === (usesFadeIn ? fadeIn : 0) &&
-            (region.fadeOutTicks ?? 0) === (usesFadeOut ? fadeOut : 0) ? "exact" : "differs";
+          fadeStatus = (region.fadeInTicks ?? 0) === (assignment?.fadeIn ?? (usesFadeIn ? fadeIn : 0)) &&
+            (region.fadeOutTicks ?? 0) === (assignment?.fadeOut ?? (usesFadeOut ? fadeOut : 0)) ? "exact" : "differs";
         }
         const originalGain = candidate.gainDb;
         const outputGain = region.gainDb;
@@ -4959,8 +4978,7 @@ function collectMusicalScoreEditReviews(
           reasons.push("production-routing-invalid");
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
-          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" ||
-              (comp.transitions !== undefined && records(comp.transitions).length > 0)) ||
+          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions") ||
               ["sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
             reasons.push("production-audio-state");
           }
@@ -5024,6 +5042,11 @@ function collectMusicalScoreEditReviews(
                     else sourceRanges.push([from, to]);
                   }
                   if (!Array.isArray(comp.outputAudioRegionIds)) invalid("Expected Production Comp output IDs.");
+                  const transitions = records(comp.transitions === undefined ? [] : comp.transitions);
+                  for (const transition of transitions) {
+                    closed(transition, "Production Comp transition", "atTick startTick durationTicks curve");
+                  }
+                  if (transitions.length) continue;
                   const outputRanges = comp.outputAudioRegionIds.map(id => {
                     const output = regionsById.get(identifier(id));
                     if (output === undefined) invalid("Missing Production Comp output.");
