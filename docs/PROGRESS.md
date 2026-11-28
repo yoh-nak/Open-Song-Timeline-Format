@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 証拠再発行の配布検証とStudio製品試験
+
+sdk-distribution-Y57Hddの隔離npm・wheelで候補Manifestタイトル編集と証拠再発行を含む配布検証が終了コード0。成果物、スキーマ、候補適合ログの識別子を再照合した。Studio本体のHEAD e9f97caのPreviewソースは引き続きManifest 1.2.0までを受理する。既存のWindows製品モジュールを最小ホストで個別に試し、Velocity Shaper（SHA-256 04c80d02328bb84c44950a9e40ee3554a4b88beab8b31a49c91ccebd6818ac98）は公開IIDで発見し、編集提案の確定とOSTFP再読込まで確認した。Scale EditorのEffectsビルド（6d3d37cf443736737b150d7c8665e347ba493f10881d389a812a4b08cdf380e8）とSynthビルド（7b8ec62d1fa4c33a37a960eec51c20bdd582129e300d09a76493974c33a3dfc6）はqueryInterfaceが1を返し、製品の編集試験には未到達。既存バイナリのビルド元コミットは未確認。次はScale Editorの公開IID実装・生成物を照合する。
+
 ## 2026-11-29 — 候補Manifestのタイトル変更と証拠再発行
 
 両SDKに、候補Manifestのタイトルを書き換え、明示された新IDで証拠を再発行する公開APIを追加した。6役割のパッケージで保存・再読込し、Pythonの出力をTypeScriptで読み直した。証拠JSONは意味が一致し、他の文書と素材は元のバイトに一致した。SDK間のZIP全体のSHA-256は異なる。TypeScript型検査と両ソースSDKの候補適合試験は通過。SDK APIリファレンスに引数、出力、拒否条件を追記した。更新後の隔離npm・wheelによる配布検証を開始し、TypeScript 5.9.3のビルド通過を確認した。
