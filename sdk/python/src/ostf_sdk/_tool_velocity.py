@@ -107,6 +107,26 @@ def resolve_draft_core_comp_output_notes(
     return tuple(result)
 
 
+def write_draft_core_comp_output_velocities(
+    source: bytes, expected: ArtifactIdentity, max_byte_length: int, max_checks: int, group_id: str, comp_id: str,
+    selected_note_ids: Sequence[str], changes: Sequence[DraftVelocityChange],
+) -> DraftCoreVelocityOutput:
+    """Prepare a velocity-only edit to the explicitly selected Comp's authored outputs."""
+    data = ByteSequence.capture(source, max_byte_length).copy_bytes()
+    outputs = resolve_draft_core_comp_output_notes(data, max_byte_length, max_checks, group_id, comp_id, selected_note_ids)
+    by_id = {note["noteId"]: note for note in outputs}
+    edits: dict[tuple[str, str], list[DraftVelocityChange]] = {}
+    for change in changes:
+        owner = by_id.get(change.note_id)
+        if owner is None:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Change is outside the selected Comp output Notes.")
+        edits.setdefault((owner["trackId"], owner["clipId"]), []).append(change)
+    return write_draft_core_velocity_batch(data, expected, max_byte_length, tuple(
+        DraftClipVelocityEdit(track, clip, tuple(change.note_id for change in rows), tuple(rows))
+        for (track, clip), rows in edits.items()
+    ))
+
+
 def _read_draft_core_comp(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str):
     if not group_id or not comp_id:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.")

@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -224,6 +224,24 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   const adoptedBytes = () => Buffer.from(JSON.stringify(adopted));
   assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
     spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));
+  const otherOutput = { ...clipList[2], id: "preview-output", enabled: false,
+    notes: [{ ...clipList[2].notes[0], id: "preview.note" }] };
+  clipList.push(otherOutput);
+  const selectedComp = adopted.takeGroups[0].comps[0];
+  adopted.takeGroups[0].comps.push({ ...selectedComp, id: "preview", outputClipIds: [otherOutput.id],
+    noteLinks: [{ sourceNoteId: "n1", outputNoteId: "preview.note" }],
+    compRegions: selectedComp.compRegions.map(region => ({ ...region, id: `preview.${region.id}` })) });
+  const beforePreview = adoptedBytes();
+  const previewIdentity = await ByteSequence.capture(beforePreview, 100000).identify();
+  const writtenPreview = await writeDraftCoreCompOutputVelocities(beforePreview, previewIdentity, 100000, 10000,
+    "group", "preview", ["preview.note"], [{ noteId: "preview.note", before: 60, after: 74 }]);
+  const expectedPreview = structuredClone(adopted);
+  expectedPreview.tracks[0].clips.at(-1).notes[0].velocity = 74;
+  assert.equal(Buffer.from(writtenPreview.output.copyBytes()).toString(), JSON.stringify(expectedPreview));
+  assert.equal(resolveDraftCoreCompOutputNotes(writtenPreview.output.copyBytes(), 100000, 10000, "group", "preview", ["preview.note"])[0].before, 74);
+  await assert.rejects(writeDraftCoreCompOutputVelocities(beforePreview, previewIdentity, 100000, 10000,
+    "group", "preview", ["preview.note"], [{ noteId: "output.note", before: 60, after: 74 }]),
+    error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
   adopted.version = "5.2.0";
   assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
     spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));

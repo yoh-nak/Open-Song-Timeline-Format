@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 非採用Compの出力NoteをCoreへ保存
+
+両SDKに、ホストが指定したCompの出力Noteだけにベロシティ変更を適用する単体Core 5.4.0の公開APIを追加した。元Scoreの識別子を照合し、既存の一括保存経路で選択と変更前の値を検査する。SDK APIリファレンスとOSTF Tools草案に、採用状態を変えずに保存する契約を追加した。
+
+TypeScriptビルドと対象11件、Python対象9件が通過した。合成例では非採用Compの出力Noteの値が60から74になり、変更した値以外のファイルバイトは一致した。再読み込み後の値を確認し、採用CompのNoteを非採用Compの編集対象として渡した場合は拒否した。次はOSTFP 1.4のCompanionレビュー付き保存に接続する。実製品との編集往復は未検証。
+
 ## 2026-11-28 — 明示指定したCompの出力Note所有者
 
 Studioの `SectionToolEdits.cpp` では非採用Compの投影から候補を作り、編集時にもComp IDを渡す。両SDKに、指定Compの `outputClipIds` 内で選択Noteを解決し、Track・Clip・Note IDと元ベロシティを返すAPIを追加した。ソースNoteへの書き戻しは行わず、非採用Compも明示IDで読み取る。草案とAPIリファレンスを更新した。

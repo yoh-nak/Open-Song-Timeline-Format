@@ -110,6 +110,28 @@ export function resolveDraftCoreCompOutputNotes(
   }));
 }
 
+/** Prepare a velocity-only edit to the explicitly selected Comp's authored outputs. */
+export async function writeDraftCoreCompOutputVelocities(
+  source: Uint8Array, expected: ArtifactIdentity, maxBytes: number, maxChecks: number, groupId: string, compId: string,
+  selectedNoteIds: readonly string[], changes: readonly DraftVelocityChange[],
+) {
+  const original = ByteSequence.capture(source, maxBytes);
+  const bytes = original.copyBytes();
+  const outputs = resolveDraftCoreCompOutputNotes(bytes, maxBytes, maxChecks, groupId, compId, selectedNoteIds);
+  const byId = new Map(outputs.map(note => [note.noteId, note]));
+  const edits = new Map<string, { trackId: string; clipId: string; selectedNoteIds: string[]; changes: DraftVelocityChange[] }>();
+  for (const change of changes) {
+    const owner = byId.get(change.noteId);
+    if (!owner) throw new SdkError("SDK.INVALID_ARGUMENT", "Change is outside the selected Comp output Notes.");
+    const { trackId, clipId } = owner;
+    const edit = edits.get(clipId) ?? { trackId, clipId, selectedNoteIds: [], changes: [] };
+    edit.selectedNoteIds.push(change.noteId);
+    edit.changes.push(change);
+    edits.set(clipId, edit);
+  }
+  return writeDraftCoreVelocityBatch(bytes, expected, maxBytes, [...edits.values()]);
+}
+
 function readDraftCoreComp(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string) {
   if (!groupId || !compId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.");
   const original = ByteSequence.capture(source, maxBytes);

@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from pathlib import Path
 import sys
@@ -7,6 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
+from ostf_sdk import write_draft_core_comp_output_velocities
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -96,6 +98,26 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
                          "group", "selected", span["startTick"], span["endTick"]),
                          tuple({**row, "clipId": comp["destinations"][index]} for index, row in enumerate(spans)))
+        other_output = {**clip_list[2], "id": "preview-output", "enabled": False,
+                        "notes": [{**clip_list[2]["notes"][0], "id": "preview.note"}]}
+        clip_list.append(other_output)
+        adopted["takeGroups"][0]["comps"].append({**selected, "id": "preview", "outputClipIds": [other_output["id"]],
+            "noteLinks": [{"sourceNoteId": "n1", "outputNoteId": "preview.note"}],
+            "compRegions": [{**region, "id": "preview." + region["id"]} for region in selected["compRegions"]]})
+        before_preview = json.dumps(adopted).encode()
+        preview_identity = ByteSequence.capture(before_preview, 100000).identify()
+        written_preview = write_draft_core_comp_output_velocities(before_preview, preview_identity, 100000, 10000,
+            "group", "preview", ["preview.note"], [DraftVelocityChange("preview.note", 60, 74)])
+        expected_preview = deepcopy(adopted)
+        expected_preview["tracks"][0]["clips"][-1]["notes"][0]["velocity"] = 74
+        self.assertEqual(written_preview.output.copy_bytes(), json.dumps(expected_preview).encode())
+        reopened_preview = resolve_draft_core_comp_output_notes(written_preview.output.copy_bytes(), 100000, 10000,
+                                                               "group", "preview", ["preview.note"])
+        self.assertEqual(reopened_preview[0]["before"], 74)
+        with self.assertRaises(SdkError) as error:
+            write_draft_core_comp_output_velocities(before_preview, preview_identity, 100000, 10000,
+                "group", "preview", ["preview.note"], [DraftVelocityChange("output.note", 60, 74)])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
         adopted["version"] = "5.2.0"
         self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
                          "group", "selected", span["startTick"], span["endTick"]),
