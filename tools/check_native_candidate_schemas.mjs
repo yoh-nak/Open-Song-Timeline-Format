@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { identifySchemaReferences, proposedSchemaId } from "./schema_bundle_references.mjs";
+import { identifySchemaReferences, proposedSchemaId, schemaDifferences } from "./schema_bundle_references.mjs";
 
 import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
 
@@ -30,6 +30,23 @@ const uri = name => `https://ostf.invalid/${name}`;
 const names = (await readdir(directory)).filter(name => name.endsWith(".schema.json"));
 const bundle = new Map();
 for (const name of names) bundle.set(name, JSON.parse(await readFile(join(directory, name))));
+const lock = await readRepositoryJson("baseline.lock.json");
+for (const { baselinePath, draftFile, differences } of registry.schemaInheritance) {
+  const filename = draftFile.replace(".draft-1.", ".candidate.");
+  const candidate = bundle.get(filename);
+  assert.ok(candidate, `Missing schema inheritance target: ${filename}`);
+  const pinned = lock.members.find(member => member.path === baselinePath);
+  const baseline = await readFile(new URL(`../${lock.extractTo}/${baselinePath}`, import.meta.url));
+  assert.equal(baseline.byteLength, pinned.byteLength, `Pinned schema length: ${baselinePath}`);
+  assert.equal(createHash("sha256").update(baseline).digest("hex"), pinned.sha256, `Pinned schema digest: ${baselinePath}`);
+  const pointers = Object.values(differences).flat();
+  const declared = new Set(pointers);
+  assert.equal(declared.size, pointers.length, `Duplicate inheritance pointer: ${filename}`);
+  assert.ok(!declared.has(""), `Root inheritance exception: ${filename}`);
+  const actual = schemaDifferences(JSON.parse(baseline), candidate, declared).sort();
+  assert.deepEqual(actual, [...declared].sort(), `Undeclared or unapplied inheritance differences: ${filename}`);
+}
+console.log("Checked candidate Core and Manifest inheritance against pinned 5.4 schemas.");
 const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
   proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
 assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");

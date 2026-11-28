@@ -1,3 +1,19 @@
+import { isDeepStrictEqual } from "node:util";
+
+export function schemaDifferences(source, draft, declared, pointer = "") {
+  if (isDeepStrictEqual(source, draft)) return [];
+  if (declared.has(pointer)) return [pointer];
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!isObject(source) || !isObject(draft)) return [pointer];
+  const keys = new Set([...Object.keys(source), ...Object.keys(draft)]);
+  return [...keys].flatMap(key => {
+    const token = key.replaceAll("~", "~0").replaceAll("/", "~1");
+    const before = Object.hasOwn(source, key) ? source[key] : undefined;
+    const after = Object.hasOwn(draft, key) ? draft[key] : undefined;
+    return schemaDifferences(before, after, declared, `${pointer}/${token}`);
+  });
+}
+
 export function* schemaReferences(value) {
   if (!value || typeof value !== "object") return;
   if (typeof value.$ref === "string") yield value.$ref;

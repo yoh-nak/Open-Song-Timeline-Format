@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { parseBundleReference, proposedSchemaId } from "./schema_bundle_references.mjs";
+import { parseBundleReference, proposedSchemaId, schemaDifferences } from "./schema_bundle_references.mjs";
 const [directory, validatorModule, python, npmDirectory, pythonSite] = process.argv.slice(2);
 if (!directory || !validatorModule || process.argv.length > 7 || (pythonSite && !python)) {
   throw new Error("Usage: node tools/check_native_draft_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY [PYTHON_SITE]]]");
@@ -173,20 +173,6 @@ console.log(`PASS scoped decimal tokens and accumulated durations (${python ? "T
 
 async function readRepositoryJson(path) {
   return JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
-}
-
-function schemaDifferences(source, draft, declared, pointer = "") {
-  if (isDeepStrictEqual(source, draft)) return [];
-  if (declared.has(pointer)) return [pointer];
-  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
-  if (!isObject(source) || !isObject(draft)) return [pointer];
-  const keys = new Set([...Object.keys(source), ...Object.keys(draft)]);
-  return [...keys].flatMap(key => {
-    const token = key.replaceAll("~", "~0").replaceAll("/", "~1");
-    const before = Object.hasOwn(source, key) ? source[key] : undefined;
-    const after = Object.hasOwn(draft, key) ? draft[key] : undefined;
-    return schemaDifferences(before, after, declared, `${pointer}/${token}`);
-  });
 }
 
 const lock = await readRepositoryJson("baseline.lock.json");
