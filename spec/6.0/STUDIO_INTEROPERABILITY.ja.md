@@ -31,6 +31,8 @@ OSTFP 1.4で選択ノートのベロシティを保存する場合、Studioは�
 
 現行StudioはProductionの `hostExtensions` にある名前空間 `org.ostf.studio`、版 `1.0` の `data.globalTools` にツールの順序と状態を記録する。試作SDKはこのペイロードの読み取りと元バイトの取得を提供する。製品固有の状態は所有ホストが解釈する。拡張を伴うProductionのScore再束縛は依存の確認が必要であり、現在のScope編集保存の対象外とする。
 
+TypeScript SDKをビルドした後、リポジトリルートで `node tools/check_studio_host_extension.mjs PROJECT.ostfp PYTHON` を実行すると、両SDKで拡張の有無、ProductionのSHA-256、ツール件数を比較できる。検査結果にはプラグインの状態値を出力しない。拡張がない場合と未対応版は、拡張の検出成功と区別して終了値1を返す。
+
 ## Studio側の利用・検証記録
 
 機能を利用し始めたときや使用版を切り替えたときは、Studioリポジトリ側で次の項目を記録する。OSTF側の対応状況の更新は、この文書と `STATUS.json` で追跡する。

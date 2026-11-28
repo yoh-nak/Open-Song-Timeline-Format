@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio保存例の版確認とホスト拡張の照合ツール
+
+Studio作業フォルダー内でManifestを読めたOSTFP 159件を調査した。OSTFP 1.4.0でStudioホスト拡張を含む例と、`globalTools` が非空の例は見つからなかった。たとえば `examples/demo-songs/first-light-vector.ostfp` は `org.ostf.studio` 版1.0の拡張を含むが、OSTFP 1.1.0／Core 5.1.0だった。
+
+`tools/check_studio_host_extension.mjs` を追加し、TypeScript・Pythonで同じファイルを検査して拡張の有無、Productionの完全バイト識別子、ツール件数を照合できるようにした。合成OSTFP 1.4.0では件数1で一致し、上記のStudio例は両SDKで `SDK.UNSUPPORTED_FORMAT` になった。次は現行Studioから対象形式の保存例を得て、ホスト拡張とコンピングを検証する。実製品の往復は未検証。
+
 ## 2026-11-28 — AI開発ツール向けのDAW・OSTF Tools共通ガイド
 
 GitHubの両言語のREADMEとSDK READMEから、`docs/AI_DEVELOPMENT_GUIDE.ja.md` にたどれるようにした。DAW本体、対応ホスト、ツールプラグインの開始手順を分け、CodexやClaude Codeなどに渡せる依頼例と適合確認を記載した。SDKとサンプルは現行リポジトリで共通管理する。正式配布物が揃った段階で、対応版の取得、インストール、Core・OSTFPの読み取り、VST3検証を実行した画面を追加する。今回は文書のリンク先を確認し、SDK動作の再検証と配布用画面の撮影は行っていない。
