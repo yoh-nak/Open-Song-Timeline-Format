@@ -19,7 +19,7 @@ const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspe
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
-  inspectNativeOstfpCandidate, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline } =
+  inspectNativeOstfpCandidate, replaceCandidateScoreTitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -277,6 +277,13 @@ try {
   const expectedProjection = await projectCandidateOstfpToBaseline(candidateEdit.output.copyBytes(), candidateLimits);
   const projectedCandidatePath = join(directory, "candidate-projected.ostfp");
   auditFiles.push(projectedCandidatePath);
+  const evidenceDraft = await attachDraftPackageEvidence(candidateDraft.output.copyBytes(), candidateLimits, "generation",
+    "fixture-evidence", "generation.json", candidateLimits.maxExpandedBytes);
+  const evidenceCandidate = await migrateDraftOstfpToCandidate(evidenceDraft.copyBytes(), candidateLimits);
+  const evidencePath = await store("candidate-evidence.ostfp", evidenceCandidate.output.copyBytes());
+  const evidenceMember = evidenceCandidate.inspection.readMember("generation.json");
+  const extractedEvidencePath = join(directory, "retained-evidence.json");
+  auditFiles.push(extractedEvidencePath);
   const candidateReport = { reportVersion: 1, stage: "candidate-package", diagnostics: [], error: null,
     candidatePackage: { packageVersion: "2.0.0", archive: candidate.outputIdentity,
       score: { path: candidate.inspection.scorePath, version: "6.0.0", ...await candidate.inspection.score.original.identify() } } };
@@ -682,6 +689,23 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.equal(occupiedProjection.status, 1);
     assert.match(occupiedProjection.stderr, /CLI\.OUTPUT_EXISTS/u);
     assert.deepEqual(new Uint8Array(await readFile(projectedCandidatePath)), expectedProjection.output.copyBytes());
+    await unlink(projectedCandidatePath);
+    const insufficientEvidence = run("ostf-convert", "project-candidate", evidencePath, projectedCandidatePath,
+      "--max-archived-evidence-bytes", String(evidenceMember.byteLength - 1));
+    assert.equal(insufficientEvidence.status, 1);
+    assert.match(insufficientEvidence.stderr, /SDK\.RESOURCE_LIMIT/u);
+    await assert.rejects(readFile(projectedCandidatePath), { code: "ENOENT" });
+    const projectedEvidence = run("ostf-convert", "project-candidate", evidencePath, projectedCandidatePath,
+      "--max-archived-evidence-bytes", String(evidenceMember.byteLength));
+    assert.equal(projectedEvidence.status, 0, projectedEvidence.error?.message ?? projectedEvidence.stderr);
+    assert.deepEqual(JSON.parse(projectedEvidence.stdout).archivedEvidence,
+      [{ path: "generation.json", role: "generation", identity: await evidenceMember.identify() }]);
+    const extractedEvidence = run("ostf-convert", "extract-candidate-evidence", evidencePath, "generation.json", extractedEvidencePath);
+    assert.equal(extractedEvidence.status, 0, extractedEvidence.error?.message ?? extractedEvidence.stderr);
+    assert.deepEqual(JSON.parse(extractedEvidence.stdout).identity, await evidenceMember.identify());
+    assert.deepEqual(new Uint8Array(await readFile(extractedEvidencePath)), evidenceMember.copyBytes());
+    assert.deepEqual(new Uint8Array(await readFile(evidencePath)), evidenceCandidate.output.copyBytes());
+    await unlink(extractedEvidencePath);
     await unlink(projectedCandidatePath);
     await unlink(candidateCliOutput);
     const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);

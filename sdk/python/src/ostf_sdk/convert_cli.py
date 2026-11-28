@@ -8,12 +8,12 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-from . import (SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
+from . import (MAX_SAFE_INTEGER, SdkError, extract_ostfp_interchange_original, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source,
                migrate_draft_core_to_candidate, migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
                restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
-               inspect_draft_audio_render_provenance, inspect_native_ostfp_draft, replace_candidate_score_title,
+               inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title,
                verify_candidate_audio_render_migration)
 from ._cli_input import _LIMITS, _read_bounded
 
@@ -27,7 +27,8 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT\n"
           "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT\n"
-          "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT\n"
+          "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N]\n"
+          "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
           "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID\n"
@@ -125,7 +126,13 @@ def main(argv: list[str] | None = None) -> int:
     verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
     edit_candidate = operation == "set-candidate-score-title" and len(args) == 4
     candidate_core = operation in ("migrate-candidate-core", "project-candidate-core") and len(args) == 3
-    project_candidate = operation == "project-candidate" and len(args) == 3
+    evidence_limit = None
+    if len(args) == 5 and args[3] == "--max-archived-evidence-bytes" and re.fullmatch(r"[0-9]+", args[4]):
+        digits = args[4].lstrip("0") or "0"
+        if len(digits) <= 16 and int(digits) <= MAX_SAFE_INTEGER:
+            evidence_limit = int(digits)
+    project_candidate = operation == "project-candidate" and (len(args) == 3 or evidence_limit is not None)
+    extract_candidate_evidence = operation == "extract-candidate-evidence" and len(args) == 4
     hop_count = None
     if operation == "trace-render" and len(args) in (3, 5) and args[2]:
         if len(args) == 3:
@@ -141,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
     if (not extract_review and not restore and not restore_snapshot and not verify_renders and not verify_candidate
-            and hop_count is None and not migration_command and not candidate and not edit_candidate and not candidate_core and not project_candidate
+            and hop_count is None and not migration_command and not candidate and not edit_candidate and not candidate_core
+            and not project_candidate and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
         return 2
@@ -171,12 +179,27 @@ def main(argv: list[str] | None = None) -> int:
             report, status = _migration_report(operation, data, options, None if plan_only else args[2])
             print(json.dumps(report))
             return status
-        if project_candidate:
-            projected = project_candidate_ostfp_to_baseline(data, _LIMITS)
+        if extract_candidate_evidence:
+            project = inspect_native_ostfp_candidate(data, _LIMITS)
+            path, output = args[2:]
+            manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+            descriptor = next((row for row in manifest["documents"]
+                               if row["path"] == path and row["role"] in ("generation", "reproducibility")), None)
+            if descriptor is None:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "No candidate evidence at the selected path.")
+            member = project.read_member(path)
+            _write_new(Path(output), member.copy_bytes())
+            report = {"reportVersion": 1, "operation": operation, "path": path, "role": descriptor["role"],
+                      "sourceIdentity": project.original.identify().as_dict(), "identity": member.identify().as_dict()}
+        elif project_candidate:
+            projected = project_candidate_ostfp_to_baseline(data, _LIMITS, max_archived_evidence_bytes=evidence_limit)
             _write_new(Path(args[2]), projected.output.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "sourceIdentity": projected.original_identity.as_dict(),
                       "identity": projected.output_identity.as_dict(), "targetPackageVersion": "1.4.0",
                       "targetScoreVersion": projected.inspection.score.version, "omittedHistoryIds": projected.omitted_history_ids}
+            if evidence_limit is not None:
+                report["archivedEvidence"] = [{"path": entry.blocker.path, "role": entry.blocker.role,
+                                               "identity": entry.identity.as_dict()} for entry in projected.archived_evidence]
         elif candidate_core:
             convert = migrate_draft_core_to_candidate if operation == "migrate-candidate-core" else project_candidate_core_to_baseline
             migrated = convert(data, _LIMITS.max_archive_bytes)

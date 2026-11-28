@@ -197,4 +197,4 @@ ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した�
 保存Renderの候補移行を履歴から検証するには `ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID` を使う。履歴から再発行してZIP全体が一致すれば、入力履歴と候補出力の識別子を `status: "verified"` のJSONで返す。一致しない場合は `status: "invalid"`、構造化された診断、終了コード1を返す。
 配布試験は保存Renderと埋込証拠を含む同一入力を両Converterへ渡し、候補版への変換、履歴からのZIP再現、後編集したZIPの拒否も確認する。結果は `verification.json` の `installedCandidateRenderCliChecks` に記録する。
 単体の草案OSTFを候補Coreへ変換するには `ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT` を使う。対応する入力は、固定5.4への投影と再移行で元の草案バイトを再現できるCore。成功時は原本と出力のバイト識別子と、出力のScore版をJSONで返す。
-候補OSTFPの現行状態を固定5.4へ投影するには `ostf-convert project-candidate CANDIDATE.ostfp OUTPUT` を使う。成功時は出力のManifest版・Score版・バイト識別子と、省略した履歴IDをJSONで返す。候補原本には履歴が保持される。対応範囲はAPIリファレンスを参照する。
+候補OSTFPの現行状態を固定5.4へ投影するには `ostf-convert project-candidate CANDIDATE.ostfp OUTPUT` を使う。成功時は出力のManifest版・Score版・バイト識別子と、省略した履歴IDをJSONで返す。埋込証拠を持つ入力では `--max-archived-evidence-bytes N` を指定すると、5.4出力から省略した証拠のパス・役割・識別子も返す。証拠の完全バイトは候補原本から `ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT` で取り出せる。対応範囲はAPIリファレンスを参照する。

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
+import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   replaceCandidateScoreTitle, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
@@ -17,7 +17,8 @@ const usage = [
   "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate-core DRAFT.ostf OUTPUT",
   "       ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT",
-  "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT",
+  "       ostf-convert project-candidate CANDIDATE.ostfp OUTPUT [--max-archived-evidence-bytes N]",
+  "       ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
   "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
@@ -80,7 +81,11 @@ async function main(args) {
   const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
   const editCandidate = operation === "set-candidate-score-title" && args.length === 4;
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
-  const projectCandidate = operation === "project-candidate" && args.length === 3;
+  const evidenceLimit = args[3] === "--max-archived-evidence-bytes" && /^[0-9]+$/u.test(args[4] ?? "")
+    ? Number(args[4]) : undefined;
+  const projectCandidate = operation === "project-candidate" &&
+    (args.length === 3 || (args.length === 5 && Number.isSafeInteger(evidenceLimit)));
+  const extractCandidateEvidence = operation === "extract-candidate-evidence" && args.length === 4;
   const maxHops = args.length === 3 ? 16 : Number(args[4]);
   const trace = operation === "trace-render" && !!args[2] && (args.length === 3 ||
     (args.length === 5 && args[3] === "--max-hops" && /^[0-9]+$/u.test(args[4]) && Number.isSafeInteger(maxHops)));
@@ -92,7 +97,7 @@ async function main(args) {
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
   if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
-      !migrationCommand && !candidate && !editCandidate && !candidateCore && !projectCandidate &&
+      !migrationCommand && !candidate && !editCandidate && !candidateCore && !projectCandidate && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -129,12 +134,25 @@ async function main(args) {
         console.log(JSON.stringify({ ...report, status: "invalid", verified: null, error: error.diagnostic }));
         return 1;
       }
+    } else if (extractCandidateEvidence) {
+      const project = await inspectNativeOstfpCandidate(source, limits);
+      const [, , path, output] = args;
+      const { documents } = JSON.parse(new TextDecoder().decode(project.readMember("manifest.json").copyBytes()));
+      const descriptor = documents.find(row => row.path === path && ["generation", "reproducibility"].includes(row.role));
+      if (!descriptor) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No candidate evidence at the selected path.");
+      const member = project.readMember(path);
+      await writeNew(output, member.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, path, role: descriptor.role,
+        sourceIdentity: await project.original.identify(), identity: await member.identify() }));
     } else if (projectCandidate) {
-      const result = await projectCandidateOstfpToBaseline(source, limits);
+      const result = await projectCandidateOstfpToBaseline(source, limits,
+        evidenceLimit === undefined ? {} : { maxArchivedEvidenceBytes: evidenceLimit });
+      const archivedEvidence = result.archivedEvidence?.entries.map(({ blocker, identity }) =>
+        ({ path: blocker.path, role: blocker.role, identity }));
       await writeNew(args[2], result.output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity: result.originalIdentity,
         identity: result.outputIdentity, targetPackageVersion: "1.4.0", targetScoreVersion: result.inspection.score.version,
-        omittedHistoryIds: result.omittedHistoryIds }));
+        omittedHistoryIds: result.omittedHistoryIds, ...(archivedEvidence === undefined ? {} : { archivedEvidence }) }));
     } else if (candidateCore) {
       const convert = operation === "migrate-candidate-core" ? migrateDraftCoreToCandidate : projectCandidateCoreToBaseline;
       const result = await convert(source, limits.maxArchiveBytes);
