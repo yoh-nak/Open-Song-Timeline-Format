@@ -8,6 +8,8 @@ const [directory, ajvPath] = process.argv.slice(2);
 if (!directory || !ajvPath || process.argv.length !== 4) {
   throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH");
 }
+const { ByteSequence } = await import("../sdk/typescript/dist/index.js");
+const { writeStoredOstfp, readZip } = await import("../sdk/typescript/dist/zip.js");
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
 const readRepositoryJson = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url)));
 const registry = await readRepositoryJson("registry/native-migration-draft-1.json");
@@ -27,7 +29,8 @@ function check(name, value, expected, label) {
 }
 
 const { core } = await readRepositoryJson("sdk/fixtures/lite-collapse-cases.json");
-const jsonHash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const hash = value => createHash("sha256").update(value).digest("hex");
+const jsonHash = value => hash(JSON.stringify(value));
 const score = { ...core, version: wire.score.version };
 check("core", score, true, "Candidate Core");
 check("core", core, false, "Reject fixed Core version");
@@ -93,9 +96,54 @@ for (const [name, role, payload] of [["production", "productionSession", product
   check(name, { ...payload, profileVersion: target[role].version }, false, `Reject draft ${role} payload`);
   check(name, { ...payload, score: { ...scorePin, formatVersion: target.score.version } }, false, `Reject draft Score pin in ${role}`);
 }
-check("ostfp-manifest", { ...manifest, documents: [
+const packageManifest = { ...manifest, documents: [
   { ...productionDescriptor, sha256: jsonHash(production) },
   { ...expressionDescriptor, sha256: jsonHash(expression) },
   { ...dspDescriptor, sha256: jsonHash(dsp) },
-] }, true, "Candidate Manifest with scoped companion payload digests");
+] };
+const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 16 };
+const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
+const encode = value => capture(Buffer.from(JSON.stringify(value)));
+const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
+
+function packageBytes(declaration, productionPayload, expressionPayload) {
+  return writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(score), [
+    [productionDescriptor.path, encode(productionPayload)],
+    [expressionDescriptor.path, encode(expressionPayload)],
+    [dspDescriptor.path, encode(dsp)],
+  ], limits);
+}
+
+async function checkPackage(archive) {
+  const members = await readZip(archive, limits);
+  const json = path => JSON.parse(Buffer.from(members.get(path).copyBytes()));
+  const declaration = json("manifest.json");
+  check("ostfp-manifest", declaration, true, "Candidate ZIP Manifest");
+  const scoreBytes = members.get(declaration.score.path).copyBytes();
+  const scoreHash = hash(scoreBytes);
+  assert.equal(scoreHash, declaration.score.sha256, "ZIP Score digest");
+  check("core", json(declaration.score.path), true, "Candidate ZIP Score");
+  const productionHash = declaration.documents.find(entry => entry.role === "productionSession").sha256;
+  for (const entry of declaration.documents) {
+    assert.equal(hash(members.get(entry.path).copyBytes()), entry.sha256, `ZIP member digest: ${entry.role}`);
+    const payload = json(entry.path);
+    assert.equal(payload.score.sha256, scoreHash, `Score pin: ${entry.role}`);
+    if (entry.role !== "productionSession") {
+      assert.equal(payload.productionSha256, productionHash, `Production pin: ${entry.role}`);
+    }
+  }
+}
+
+await checkPackage(packageBytes(packageManifest, production, expression));
+await assert.rejects(checkPackage(packageBytes(packageManifest, { ...production, notes: "edited" }, expression)),
+  /ZIP member digest: productionSession/u);
+for (const [staleExpression, diagnostic] of [
+  [{ ...expression, productionSha256: "0".repeat(64) }, /Production pin: expression/u],
+  [{ ...expression, score: { ...scorePin, sha256: "0".repeat(64) } }, /Score pin: expression/u],
+]) {
+  const staleManifest = { ...packageManifest, documents: packageManifest.documents.map(entry =>
+    entry.role === "expression" ? { ...entry, sha256: jsonHash(staleExpression) } : entry) };
+  await assert.rejects(checkPackage(packageBytes(staleManifest, production, staleExpression)), diagnostic);
+}
 console.log(`Compiled ${names.length} schemas and checked candidate Core, Manifest and scoped companion payload versions.`);
+console.log("Checked candidate OSTFP member digests and rejected stale Score and Production references.");
