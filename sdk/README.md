@@ -206,6 +206,8 @@ ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT は、指定した�
 
 候補OSTFPの副題を追加・置換するには `ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp "Subtitle" OUTPUT.ostfp`、削除するには `ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT.ostfp` を使う。両操作とも入力・出力の識別子と再束縛した文書のパスをJSONで返し、既存ファイルは上書きしない。
 
+候補OSTFPの曲名や副題に保存済みの値を指定した場合、出力には元ZIPの完全バイトを保存する。このときJSONの入力・出力識別子は同じになり、`rebound` は空配列になる。副題のない候補で削除を指定すると `SDK.UNSUPPORTED_FORMAT` を返す。
+
 単体の候補OSTFは、TypeScript版・Python版の両方で次のコマンドを使用できます。JSON応答に入力と出力のSHA-256・バイト長を返し、既存ファイルへの上書きは終了コード1で拒否します。
 
 ```sh

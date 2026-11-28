@@ -102,6 +102,7 @@
     "installedCandidateSubtitleDependencyRejectionVerified": true,
     "installedCandidateSubtitleStoredRenderRejectionVerified": true,
     "candidateUnchangedScoreMetadataPreservesArchiveVerified": true,
+    "installedCandidateUnchangedScoreMetadataPreservesArchiveVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

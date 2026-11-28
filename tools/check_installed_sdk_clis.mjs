@@ -763,7 +763,32 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
       assert.equal(song.subtitle, subtitle ?? undefined);
       await unlink(candidateCoreOutput);
       await unlink(projectedCandidatePath);
+      if (subtitle !== null) {
+        const identity = await expected.output.identify();
+        const unchanged = run("ostf-convert", operation, subtitleInput, subtitle, candidateCliOutput);
+        assert.equal(unchanged.status, 0, unchanged.stderr);
+        assert.deepEqual(JSON.parse(unchanged.stdout), { reportVersion: 1, operation,
+          sourceIdentity: identity, identity, rebound: [] });
+        assert.deepEqual(await readFile(candidateCliOutput), bytes);
+        const occupiedUnchanged = run("ostf-convert", operation, subtitleInput, subtitle, candidateCliOutput);
+        assert.equal(occupiedUnchanged.status, 1);
+        assert.match(occupiedUnchanged.stderr, /CLI\.OUTPUT_EXISTS/u);
+        assert.deepEqual(await readFile(candidateCliOutput), bytes);
+        await unlink(candidateCliOutput);
+      } else {
+        const absent = run("ostf-convert", operation, subtitleInput, candidateCliOutput);
+        assert.equal(absent.status, 1, absent.stderr);
+        assert.match(absent.stderr, /SDK\.UNSUPPORTED_FORMAT.*existing subtitle/u);
+        await assert.rejects(readFile(candidateCliOutput), { code: "ENOENT" });
+      }
     }
+    const unchangedTitleOperation = "set-candidate-score-title";
+    const unchangedTitle = run("ostf-convert", unchangedTitleOperation, candidatePath, candidate.inspection.score.title, candidateCliOutput);
+    assert.equal(unchangedTitle.status, 0, unchangedTitle.stderr);
+    assert.deepEqual(JSON.parse(unchangedTitle.stdout), { reportVersion: 1, operation: unchangedTitleOperation,
+      sourceIdentity: candidate.outputIdentity, identity: candidate.outputIdentity, rebound: [] });
+    assert.deepEqual(new Uint8Array(await readFile(candidateCliOutput)), candidate.output.copyBytes());
+    await unlink(candidateCliOutput);
     for (const [path, original] of [
       [evidencePath, evidenceCandidate.output],
       [sessionCandidatePath, sessionCandidate.output],

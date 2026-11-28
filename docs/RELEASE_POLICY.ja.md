@@ -15,7 +15,7 @@
 | Studio・第三者ホスト | SDKと試験ホストで対象経路を検証した。Studio Previewの確認対象コミットはManifest 1.2.0までを受理する実装。 | 対応する製品ビルドで対象形式の読込・編集・再読込を記録し、OSTF Toolsの実製品シナリオを検証する。 |
 | GitHubとパッケージ配布 | ソースを公式リポジトリの `develop` で管理し、検査用配布物はローカルに保存している。 | 正式リリースの実行、タグ、公開設定は別途の指示に従う。 |
 
-検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-LltG2w/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
+検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-aNw5T4/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
 
 5.4のアーカイブに含まれる過去の報告書は、その当時の版と作業だけを説明します。6.0の検証結果として転用しません。
 
