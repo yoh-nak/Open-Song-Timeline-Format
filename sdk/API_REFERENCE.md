@@ -777,3 +777,5 @@ const issued = await authorMigratedGenerationRequest(
 ```
 
 Supply a track and range from the newly migrated snapshot. The SDK returns the new request and its explicit historical lineage. The fixed example 12 check verifies the new Context identity and checks that reusing the historical request ID is rejected in TypeScript.
+
+After extracting the fixed baseline and building the TypeScript SDK, run the [complete history-to-candidate example](../examples/sdk/generation_from_history.mjs) with `node examples/sdk/generation_from_history.mjs`. It checks the restored archive and request binding, submits a deterministic one-note edit to the candidate authoring API, and prints the artifact identities and the archived Expression report path. The candidate remains available for an explicit adoption decision by the host.
