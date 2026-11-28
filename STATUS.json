@@ -94,6 +94,7 @@
     "candidateHostInventoryHistoryVerified": true,
     "installedCandidateHostInventoryCliVerified": true,
     "externalHostCandidateInventoryExampleVerified": true,
+    "externalHostCandidateInventoryBothInstalledValidatorsVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,

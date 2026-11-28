@@ -109,6 +109,8 @@ const asset = binding && project.readMember(binding.memberPath);
 
 SDKのインベントリの `history` から候補OSTFP内の履歴ID・エントリー・識別子を取得できる。 CLIからは `ostf-validate --candidate-inventory FILE.ostfp` を使い、成功時のJSONの `inventory` から文書・素材・束縛・履歴を取得する。既存の `--candidate` の応答にはインベントリを追加しない。[外部ホストのサンプル](../examples/sdk/candidate_host_inventory.mjs) は、終了コードとJSONの版を確認し、パッケージ版・Score版・ローカル束縛数・移行元履歴を表示する。配布CLIをPATHで解決できる場合の実行例を示す。
 
+`node examples/sdk/candidate_host_inventory.mjs FILE.ostfp` は、インベントリと検査結果のアーカイブ識別子、およびScoreのパス・版・SHA-256を照合してから概要を出力する。固定5.4ファイルを候補として指定すると、Validatorの診断を標準エラーに返す。JSONを返さない起動コマンドでは `HOST.INVALID_VALIDATOR_RESPONSE` を返す。ローカル束縛数と未解決の外部素材IDは、その場で再生や編集が可能かを判断する際の入力になる。
+
 ```text
 node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
 ```履歴の中身を開く場合は復元操作を使用する。

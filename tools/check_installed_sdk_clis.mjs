@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, unlink, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkPcmAuditCliCases } from "./check_pcm_audit_cli_cases.mjs";
 
 const [npmDirectory, python, pythonSite] = process.argv.slice(2);
@@ -649,6 +649,20 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.equal(candidateInventory.status, 0, candidateInventory.error?.message ?? candidateInventory.stderr);
     assert.deepEqual(JSON.parse(candidateInventory.stdout),
       { ...candidateReport, inventory: await inspectOstfpHostInventory(candidate.inspection) });
+    const inventoryExample = fileURLToPath(new URL("../examples/sdk/candidate_host_inventory.mjs", import.meta.url));
+    const hostInventory = input => spawnSync(process.execPath, [
+      inventoryExample, input, executable, ...launcher("ostf-validate"),
+    ], { encoding: "utf8", timeout: 30000 });
+    const host = hostInventory(candidatePath);
+    assert.equal(host.status, 0, host.error?.message ?? host.stderr);
+    const inventory = JSON.parse(candidateInventory.stdout).inventory;
+    assert.deepEqual(JSON.parse(host.stdout), { packageVersion: "2.0.0", scoreVersion: "6.0.0",
+      archive: candidate.outputIdentity, localBindingCount: inventory.bindings.length,
+      unresolvedExternalAssetIds: [], migrationSource: inventory.history.entries.find(row => row.id === "source") });
+    const rejectedHost = hostInventory(source);
+    assert.equal(rejectedHost.status, 1, rejectedHost.error?.message ?? rejectedHost.stderr);
+    assert.equal(rejectedHost.stdout, "");
+    assert.equal(JSON.parse(rejectedHost.stderr).code, "SDK.UNSUPPORTED_FORMAT");
     const baselineInventory = run("ostf-validate", "--candidate-inventory", source);
     assert.equal(baselineInventory.status, 1);
     const rejectedInventory = JSON.parse(baselineInventory.stdout);

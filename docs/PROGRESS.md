@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 外部ホスト向け候補インベントリ例を両Validatorで検証
+
+外部ホスト例でアーカイブ識別子に加えScoreのパス・版・SHA-256を照合するようにした。`sdk-distribution-pzs1th` の隔離npm・wheelの両Validatorで、候補OSTFPの素材束縛数と移行元を表示し、旧版を指定した場合は診断を返すことを確認した。JSONを返さない起動コマンドも独立に試験した。配布再構築とStudio実製品試験は未実施。次工程は候補の外部素材が未解決の場合のホスト表示と、操作別の対応範囲を照合する。
+
 ## 2026-11-29 — Section・Chord参照を含むOSTFPのNote分割を配布版で検証
 
 変更しないNote・Section・Chordを同時に参照するCore拡張を含む固定5.4互換OSTFPを、再構築した隔離npm・wheelで分割して再読込した。拡張を含むScoreの完全バイト、更新後のManifestのScore・Productionハッシュ、Productionから解決した素材を照合した。候補スキーマとStudio受入対照試験を含む配布一括試験も通過した。配布記録は `artifacts/sdk-distribution-pzs1th/verification.json`。Studio実製品は未検証。次工程は外部ホスト向けの対応表と実製品の残条件を照合する。
