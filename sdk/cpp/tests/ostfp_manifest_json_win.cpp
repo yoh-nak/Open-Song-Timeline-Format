@@ -76,6 +76,14 @@ int main(int argc, char** argv) {
     assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 1, nullptr, 0));
     assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 2, &output, 1));
     checkScoreFixture(argv[2], "valid", true);
+    checkScoreFixture(argv[2], "descriptor-signed", true);
+    checkScoreFixture(argv[2], "descriptor-unsigned", true);
+    try {
+        openArchive(std::string(argv[2]) + "/ostfp-descriptor-wrong-size.ostfp");
+        assert(false && "Expected a descriptor size diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_PACKAGE_HEADER");
+    }
     checkScoreFixture(argv[2], "wrong-digest", false);
     checkScoreFixture(argv[2], "missing", false);
     checkScoreFixture(argv[2], "duplicate", false);

@@ -16,6 +16,35 @@ const descriptor = { id: "asset", path: "assets/sample.txt", purpose: "other",
 const resource = { id: "sample", kind: "text", uri: "assets/sample.txt",
   mediaType: descriptor.mediaType, sha256: descriptor.sha256, byteLength: asset.length };
 
+function writeDescriptorFixtures(bytes) {
+  const original = Buffer.from(bytes);
+  const central = original.readUInt32LE(original.length - 6);
+  let last = central;
+  for (let at = central; at < original.length - 22;) {
+    last = at;
+    at += 46 + original.readUInt16LE(at + 28);
+  }
+  for (const signed of [false, true]) {
+    const header = Buffer.from(original.subarray(0, central));
+    const tail = Buffer.from(original.subarray(central));
+    const entry = last - central;
+    const local = tail.readUInt32LE(entry + 42);
+    header.writeUInt16LE(header.readUInt16LE(local + 6) | 8, local + 6);
+    header.fill(0, local + 14, local + 26);
+    tail.writeUInt16LE(tail.readUInt16LE(entry + 8) | 8, entry + 8);
+    const fields = tail.subarray(entry + 16, entry + 28);
+    const prefix = signed ? Buffer.from([0x50, 0x4b, 0x07, 0x08]) : Buffer.alloc(0);
+    tail.writeUInt32LE(central + prefix.length + fields.length, tail.length - 6);
+    const label = signed ? "signed" : "unsigned";
+    writeFileSync(join(output, `ostfp-score-binding-descriptor-${label}.ostfp`), Buffer.concat([header, prefix, fields, tail]));
+    if (signed) {
+      const invalid = Buffer.from(fields);
+      invalid[4] ^= 1;
+      writeFileSync(join(output, "ostfp-descriptor-wrong-size.ostfp"), Buffer.concat([header, prefix, invalid, tail]));
+    }
+  }
+}
+
 // Minimal Score registry fixtures for the scoped C++ reader.
 for (const [name, resources] of [
   ["valid", [resource]],
@@ -34,6 +63,7 @@ for (const [name, resources] of [
   const archive = writeStoredOstfp("score.ostf", capture(Buffer.from("application/vnd.ostf-project+zip")),
     capture(manifest), capture(score), [[descriptor.path, capture(asset)]], limits);
   writeFileSync(join(output, `ostfp-score-binding-${name}.ostfp`), archive.copyBytes());
+  if (name === "valid") writeDescriptorFixtures(archive.copyBytes());
 }
 
 for (const [role, family, profileVersion, resourceKind, kind, baseline] of [

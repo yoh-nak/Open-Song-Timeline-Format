@@ -119,7 +119,8 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
         const auto attributes = read32(source, cursor + 38);
         const auto kind = (attributes >> 16) & 0xf000;
         const bool deflated = method == 8 && bool(inflate);
-        if ((flags & ~(deflated ? 0x0806U : 0x0800U)) != 0 || (method != 0 && !deflated) ||
+        const bool descriptor = (flags & 8U) != 0;
+        if ((flags & ~(deflated ? 0x080eU : 0x0808U)) != 0 || (method != 0 && !deflated) ||
             extraLength != 0 || read16(source, cursor + 34) != 0 ||
             (attributes & 0x10) != 0 || (kind != 0 && kind != 0x8000) ||
             size == 0xffffffffU || packed == 0xffffffffU || offset == 0xffffffffU) unsupported();
@@ -132,14 +133,33 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
         expanded += size;
 
         const auto crc = read32(source, cursor + 16);
+        const auto matchesLocal = [descriptor](std::uint32_t localValue, std::uint32_t expected) {
+            return localValue == expected || (descriptor && localValue == 0);
+        };
         if (read32(source, local) != localSignature || read16(source, local + 6) != flags ||
-            read16(source, local + 8) != method || read32(source, local + 14) != crc ||
-            read32(source, local + 18) != packed || read32(source, local + 22) != size ||
+            read16(source, local + 8) != method || !matchesLocal(read32(source, local + 14), crc) ||
+            !matchesLocal(read32(source, local + 18), packed) || !matchesLocal(read32(source, local + 22), size) ||
             read16(source, local + 26) != nameLength) invalid();
         if (read16(source, local + 28) != 0) unsupported();
         if (nameLength > central - local - 30) invalid();
         const auto data = local + 30 + nameLength;
         if (!std::equal(path.begin(), path.end(), source.data() + local + 30) || packed > central - data) invalid();
+        cursor += 46 + nameLength + extraLength + commentLength;
+        local = data + packed;
+        if (descriptor) {
+            if (index + 1 < count && (tail - cursor < 46 || read32(source, cursor) != centralSignature)) invalid();
+            const auto next = index + 1 == count ? central : read32(source, cursor + 42);
+            if (next < local || next > central) invalid();
+            const auto length = next - local;
+            if (length != 12 && length != 16) invalid();
+            if (length == 16) {
+                if (read32(source, local) != 0x08074b50) invalid();
+                local += 4;
+            }
+            if (read32(source, local) != crc || read32(source, local + 4) != packed ||
+                read32(source, local + 8) != size) invalid();
+            local = next;
+        }
         OstfpStoredMember member{path, data, size};
         if (deflated) {
             ByteSequence::Bytes output(size);
@@ -148,8 +168,6 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
             member.inflated = ByteSequence::capture(output, size);
         } else if (crc32(source, data, size) != crc) invalid();
         members.push_back(std::move(member));
-        local = data + packed;
-        cursor += 46 + nameLength + extraLength + commentLength;
     }
     if (cursor != tail || local != central) invalid();
     return {std::move(prefix.original), std::move(members)};

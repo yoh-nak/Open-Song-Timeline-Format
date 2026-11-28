@@ -90,4 +90,4 @@ Set `OSTF_STUDIO_SCALE_MODULE` to the module inside a Studio Scale Editor VST3 b
 
 ## Deflate ZIP32 members
 
-Call inspectOstfpZip32 with a raw Deflate callback, or compile src/ostfp_deflate_zlib.cpp and link zlib to use ostf::inflateOstfpWithZlib. The Windows test used Studio's existing zlib 1.3.2 under the zlib license. The reader bounds declared expanded sizes before allocation and checks expanded CRC and Manifest identity while retaining the original archive bytes. ZIP64, data descriptors and non-ASCII archive paths are outside this subset.
+Call inspectOstfpZip32 with a raw Deflate callback, or compile src/ostfp_deflate_zlib.cpp and link zlib to use ostf::inflateOstfpWithZlib. The Windows test used Studio's existing zlib 1.3.2 under the zlib license. The reader bounds declared expanded sizes before allocation and checks expanded CRC and Manifest identity while retaining the original archive bytes. Signed and unsigned ZIP32 data descriptors are accepted after non-leading entries and checked against the central directory. The Windows descriptor fixtures exercise stored entries. ZIP64 and non-ASCII archive paths are outside this subset.
