@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Windows版StudioツールのIID照会
+
+`sdk/cpp/tests/tools_vst3_loader_win.cpp` を改修し、VST3ファクトリのオーディオクラスを列挙して共通IIDを照会できるようにした。`--fixture` では試験用のツール1件と通常コンポーネント1件を引き続き要求する。Studio側の既存LLVM-MinGWとJUCE 9.0.5同梱VST3ヘッダーでビルドし、試験用モジュールが通過した。
+
+ローカルのWindows版Scale EditorとVelocity Shaperはどちらもファクトリからオーディオクラスを生成できた。共通IIDで記述子を取得する処理は両方で `tresult 1` を返し、ツールとして検出できなかった。次はStudio側コンポーネントが草案のIIDを公開する経路を照合し、対応ビルドで操作交渉と編集往復を確認する。実製品編集は未検証。
+
 ## 2026-11-28 — Deflate圧縮した履歴スナップショット
 
 `tools/check_native_draft_schemas.mjs` に、Python標準ライブラリでScoreだけをDeflate圧縮したOSTFP 2.0.0-draft.1の履歴例を追加した。両SDKで圧縮済みZIPの完全バイトと識別子を復元し、ZIP全体、展開後の合計、メンバー数の各上限で、等値の受理と1単位不足時の拒否を確認した。生成スキーマ、Ajv 2020、Python 3.13.9を指定した共通検証は終了コード0だった。D6-103に圧縮時の数え方を記載した。

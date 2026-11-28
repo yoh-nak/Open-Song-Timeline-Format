@@ -3,13 +3,19 @@
 
 #include <windows.h>
 #include <cassert>
+#include <cstring>
 #include <iostream>
+#include <string_view>
 
 using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
 
 int wmain(int argc, wchar_t** argv) {
-    assert(argc == 2);
+    const bool fixture = argc == 3 && std::wstring_view(argv[2]) == L"--fixture";
+    if (argc != 2 && !fixture) {
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture]\n";
+        return 2;
+    }
     HMODULE module = LoadLibraryW(argv[1]);
     assert(module);
     using Lifecycle = bool (*)();
@@ -18,12 +24,15 @@ int wmain(int argc, wchar_t** argv) {
     const auto getFactory = reinterpret_cast<GetFactoryProc>(GetProcAddress(module, "GetPluginFactory"));
     assert(init && exit && getFactory && init());
     IPluginFactory* factory = getFactory();
-    assert(factory && factory->countClasses() == 2);
+    assert(factory);
 
     int discovered = 0;
+    int ordinary = 0;
+    int probeErrors = 0;
     for (int32 index = 0; index < factory->countClasses(); ++index) {
         PClassInfo info{};
         assert(factory->getClassInfo(index, &info) == kResultOk);
+        if (std::strncmp(info.category, "Audio Module Class", sizeof(info.category)) != 0) continue;
         void* raw = nullptr;
         assert(factory->createInstance(info.cid, INLINE_UID_OF(Vst::IComponent), &raw) == kResultOk && raw);
         auto* component = static_cast<Vst::IComponent*>(raw);
@@ -32,16 +41,22 @@ int wmain(int argc, wchar_t** argv) {
         const auto result = draft::readToolDescription(*component, description);
         if (result == kResultOk) {
             ++discovered;
-            assert(description.find("edit-note-velocity") != std::string::npos);
+            if (fixture) assert(description.find("edit-note-velocity") != std::string::npos);
+            std::cout << "OSTF Tools descriptor: " << description << '\n';
+        } else if (result == kNoInterface && description.empty()) {
+            ++ordinary;
         } else {
-            assert(result == kNoInterface && description.empty());
+            ++probeErrors;
+            std::cerr << "Discovery failed for audio class " << index << " with tresult " << result << '\n';
         }
         assert(component->terminate() == kResultOk);
-        assert(component->release() == 0);
+        component->release();
     }
-    assert(discovered == 1);
-    assert(factory->release() == 0);
+    factory->release();
     assert(exit());
     assert(FreeLibrary(module));
-    std::cout << "PASS native VST3 factory and discovery: one tool, one ordinary component\n";
+    std::cout << "OSTF Tools components: " << discovered << "; ordinary audio components: " << ordinary << '\n';
+    if (probeErrors > 0) return 4;
+    if (fixture) return discovered == 1 && ordinary == 1 ? 0 : 1;
+    return discovered > 0 ? 0 : 3;
 }

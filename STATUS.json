@@ -357,6 +357,7 @@
     "d6HistorySnapshotRejections": "Both snapshot APIs reject standalone Core, OSTFP 1.4.0 declarations and baseline ZIPs declared as draft snapshots. Shared schema and behavioral checks passed.",
     "d6HistorySnapshotBounds": "Both snapshot APIs accepted the exact inner ZIP archive, expanded-byte and member-count limits and rejected each independent one-unit deficit with SDK.RESOURCE_LIMIT.",
     "d6HistoryDeflateSnapshot": "Both SDKs restored a Deflate Score snapshot with identical ZIP bytes and passed all three inner ZIP limit boundaries.",
-    "nextAction": "Adapt the fixture-specific Windows host test to enumerate the real Studio tool bundles by IID, then check the third-party edit round trip."
+    "studioToolsWindowsProductProbe": "The Windows factory probe passed the anonymous fixture. Both local Studio product modules loaded, but discovery returned tresult 1 without an OSTF Tools descriptor.",
+    "nextAction": "Check the Studio component discovery adapter against the draft IID and verify the edit round trip with product builds that expose the interface."
   }
 }

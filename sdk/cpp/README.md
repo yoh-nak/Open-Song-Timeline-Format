@@ -19,7 +19,7 @@ With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. Keep a
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
 clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/ostf-tools-vst3-loader.exe
-& (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3)
+& (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3) --fixture
 ```
 
-The loader opens the Windows module directly, calls its factory and queries the shared IID on each component. One component exposes a velocity operation and one returns `kNoInterface`. Both use ordinary names. The fixture targets the factory and discovery ABI. DAW scanning of a packaged bundle, processing buses and editing through a real tool remain separate tests.
+The loader opens the Windows module directly, calls its factory and queries the shared IID on each audio component. In fixture mode it expects one velocity tool and one ordinary component. To probe another plug-in, pass the path to the Windows module inside its VST3 bundle and omit `--fixture`. The loader prints descriptors and audio component counts. Exit 3 means no component exposed the IID and each query returned `kNoInterface`. Exit 4 means at least one component returned another discovery failure. The probe covers factory discovery; DAW bundle scanning, operation negotiation and editing require separate tests.
