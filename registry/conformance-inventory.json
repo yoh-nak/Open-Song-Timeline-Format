@@ -38,10 +38,11 @@
         "sdk/typescript/tests/bytes.test.mjs",
         "sdk/python/tests/test_bytes.py",
         "sdk/typescript/tests/tool-negotiation.test.mjs",
-        "sdk/python/tests/test_tool_negotiation.py"
+        "sdk/python/tests/test_tool_negotiation.py",
+        "tools/check_native_draft_schemas.mjs"
       ],
-      "verifiedWitness": "Core and Production share one asset through document-scoped memo bindings after Scale edit, draft migration, projection and exact source restore",
-      "nextWitness": "Verify retained shared-resource ownership across an edit that reissues an active Expression or DSP companion",
+      "verifiedWitness": "Core and Production retain one shared asset after Scale edit, draft migration and exact restore; Core and active Expression retain one shared asset while migration and projection rewrite the Expression Score pin",
+      "nextWitness": "Verify retained shared-resource ownership across candidate adoption that archives old Expression reports or replaces active DSP renders",
       "normativeSections": [
         "docs/PACKAGE_AND_MIGRATION.md §1 File forms and exact family combinations",
         "docs/PACKAGE_AND_MIGRATION.md §2 Native companion descriptors",

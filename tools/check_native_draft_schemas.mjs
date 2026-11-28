@@ -518,6 +518,74 @@ const mismatchedCore = await packBoundCore({ ...resource, sha256: "0".repeat(64)
 const expressionPath = document.path;
 const expression = JSON.parse(Buffer.from(inspection.readMember(expressionPath).copyBytes()).toString("utf8"));
 const expressionResource = { ...resource, mediaType: asset.mediaType, byteLength: asset.sizeBytes };
+const legacyExpressionProject = await inspectOstfp(originalHistoryFixture, limits);
+const decodeMember = (project, path) => JSON.parse(Buffer.from(project.readMember(path).copyBytes()));
+const sharedLegacyManifest = decodeMember(legacyExpressionProject, "manifest.json");
+const legacyExpressionEntry = sharedLegacyManifest.documents.find(row => row.role === "expression");
+const sharedLegacyScore = decodeMember(legacyExpressionProject, legacyExpressionProject.scorePath);
+sharedLegacyScore.resources.push(resource);
+const sharedLegacyCoreBytes = wrap(sharedLegacyScore);
+sharedLegacyManifest.score.sha256 = (await sharedLegacyCoreBytes.identify()).sha256;
+const sharedLegacyExpression = decodeMember(legacyExpressionProject, legacyExpressionEntry.path);
+sharedLegacyExpression.score.sha256 = sharedLegacyManifest.score.sha256;
+sharedLegacyExpression.resources.push(expressionResource);
+const sharedLegacyExpressionBytes = wrap(sharedLegacyExpression);
+legacyExpressionEntry.sha256 = (await sharedLegacyExpressionBytes.identify()).sha256;
+sharedLegacyManifest.assets.push(asset);
+const sharedBindings = [
+  { ...binding, documentPath: legacyExpressionProject.scorePath },
+  { ...binding, documentPath: legacyExpressionEntry.path, resourceKind: "expressionResource" },
+];
+sharedLegacyManifest.bindings.push(...sharedBindings);
+const fixedLegacyMembers = new Set(["mimetype", "manifest.json", legacyExpressionProject.scorePath, legacyExpressionEntry.path]);
+const untouchedLegacyMembers = legacyExpressionProject.memberPaths.filter(path => !fixedLegacyMembers.has(path))
+  .map(path => [path, legacyExpressionProject.readMember(path)]);
+const sharedLegacyArchive = writeStoredOstfp(legacyExpressionProject.scorePath, mime, wrap(sharedLegacyManifest),
+  sharedLegacyCoreBytes, [...untouchedLegacyMembers, [legacyExpressionEntry.path, sharedLegacyExpressionBytes], [asset.path, assetBytes]], limits);
+const sharedMigrated = await migrateOstfpToNativeDraft(sharedLegacyArchive.copyBytes(), limits);
+const sharedProjected = await projectDraftOstfpToBaseline(sharedMigrated.output.copyBytes(), limits);
+const sharedRestored = await restoreDraftMigrationSource(sharedMigrated.output.copyBytes(), limits, limits);
+const compare = (actual, expected, label) => {
+  if (!isDeepStrictEqual(actual, expected)) throw new Error(label);
+};
+for (const project of [sharedMigrated.inspection, sharedProjected.inspection]) {
+  const manifest = decodeMember(project, "manifest.json");
+  const expression = decodeMember(project, legacyExpressionEntry.path);
+  compare(expression.score.sha256, manifest.score.sha256, "Reissued Expression must bind the current Score");
+  compare(manifest.bindings, sharedLegacyManifest.bindings, "Shared material bindings changed");
+  for (const { documentPath, resourceKind, resourceId } of sharedBindings) {
+    compare(project.resolveResource(documentPath, resourceKind, resourceId).copyBytes(),
+      assetBytes.copyBytes(), "Shared material bytes changed");
+  }
+}
+compare(sharedRestored.output.copyBytes(), sharedLegacyArchive.copyBytes(), "Migration source archive changed");
+if (python) {
+  const result = spawnSync(python, ["-c", `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (OstfpLimits, migrate_ostfp_to_native_draft, project_draft_ostfp_to_baseline,
+                      restore_draft_migration_source)
+bindings, asset_hex = json.loads(sys.argv[2]), sys.argv[3]
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+source = sys.stdin.buffer.read()
+migrated = migrate_ostfp_to_native_draft(source, limits)
+projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)
+for project in (migrated.inspection, projected.inspection):
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    expression = json.loads(project.read_member(bindings[1]["documentPath"]).copy_bytes())
+    assert expression["score"]["sha256"] == manifest["score"]["sha256"]
+    for binding in bindings:
+        assert binding in manifest["bindings"]
+        data = project.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
+        assert data.copy_bytes().hex() == asset_hex
+assert restore_draft_migration_source(migrated.output.copy_bytes(), limits, limits).output.copy_bytes() == source
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), JSON.stringify(sharedBindings),
+    Buffer.from(assetBytes.copyBytes()).toString("hex")], { input: sharedLegacyArchive.copyBytes(), encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python shared Core–Expression migration failed: ${result.stderr}`);
+}
+console.log(`PASS shared Core–Expression material in migration, projection and restoration (${python ? "TypeScript and Python" : "TypeScript"})`);
+
 async function packBoundExpression(declarations, bindingIds = declarations.map(entry => entry.id)) {
   const root = { ...expression, resources: [...expression.resources, ...declarations] };
   check(roleSchemas.get("expression"), root, "Expression resource declaration has valid shape");
