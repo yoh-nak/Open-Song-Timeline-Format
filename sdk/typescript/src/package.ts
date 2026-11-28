@@ -4974,12 +4974,14 @@ export async function inspectOstfpProductionHostExtension(
     inspectionScope: legacy ? "legacy-production" as const : "package" as const });
 }
 
-function preservableBypassedDevices(value: unknown): boolean {
+function preservableNativeUtilityDevices(value: unknown): boolean {
   if (value === undefined) return true;
   return Array.isArray(value) && value.every(device => {
     if (!device || typeof device !== "object" ||
-        !Object.keys(device).every(key => ["id", "role", "plugin", "enabled", "bypass", "stateAssetId"].includes(key)) ||
-        device.role !== "utility" || typeof device.enabled !== "boolean" || device.bypass !== true) return false;
+        !Object.keys(device).every(key => ["id", "role", "plugin", "enabled", "bypass", "stateAssetId", "onUnavailable"].includes(key)) ||
+        device.role !== "utility" || typeof device.enabled !== "boolean" || typeof device.bypass !== "boolean" ||
+        (device.onUnavailable !== undefined &&
+          !["reportAndPreserve", "preserveAndBypass", "preserveAndSilence"].includes(device.onUnavailable))) return false;
     const plugin = device.plugin;
     return plugin && plugin.format === "vst3" &&
       ["pluginId", "name"].every(key => typeof plugin[key] === "string" && plugin[key].length > 0) &&
@@ -5001,7 +5003,7 @@ function collectMusicalScoreEditReviews(
       const channels = records(production.channels);
       if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
-          preservableBypassedDevices(production.devices) &&
+          preservableNativeUtilityDevices(production.devices) &&
           (!Array.isArray(production.devices) || !production.devices.length || inspection.productionRouting?.issues.length === 0) &&
           channels.every(channel =>
             ["track", "audioTrack", "bus", "master"].includes(channel.kind as string) &&

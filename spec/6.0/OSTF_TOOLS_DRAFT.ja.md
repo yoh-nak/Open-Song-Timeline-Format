@@ -65,7 +65,7 @@ OSTFP 1.4の初期保存は、Companion文書なし、またはルーティン�
 
 単体Coreへの試作保存では、選択時に取得したScoreのSHA-256と長さを現在のバイト列と照合し、`harmony.scales` の配列に追加する。既存のScoreバイトは、配列を拡張するための挿入箇所以外で保持する。ホストは出力を永続化する直前にも自身の改訂を照合する。
 
-OSTFP 1.4への試作保存では、選択時のZIP全体のSHA-256と長さを照合し、更新したScoreのSHA-256をManifestへ反映する。ローカル素材の内容と束縛を維持する。ルーティングと単独の音声領域を扱うProduction 0.7.0については、ベロシティ保存と同じ許可範囲で、ProductionのScore参照とManifestの文書SHA-256も更新する。保持レンダーや他のCompanion文書、外部素材、Manifestのメタデータや拡張はこの保存経路の対象外とする。Production Session 0.7.0では、バイパス済みのVST3 utilityで、Portable DSP・専用オートメーションがないデバイス列を、各IDに一意の所有チャンネルがあり経路検査に合格する場合に保持できる。順序、enabled・bypass、プラグイン記述子は維持する。stateAssetIdがあれば、明示的に束縛されたローカルのpluginStateを原本のバイトで保持する。状態参照が未解決の場合は production-plugin-state-unresolved を報告する。SDKはプラグインをロードせず、発見はホスト側のIID照会で行う。
+OSTFP 1.4への試作保存では、選択時のZIP全体のSHA-256と長さを照合し、更新したScoreのSHA-256をManifestへ反映する。ローカル素材の内容と束縛を維持する。ルーティングと単独の音声領域を扱うProduction 0.7.0については、ベロシティ保存と同じ許可範囲で、ProductionのScore参照とManifestの文書SHA-256も更新する。保持レンダーや他のCompanion文書、外部素材、Manifestのメタデータや拡張はこの保存経路の対象外とする。Production Session 0.7.0では、有効・無効またはバイパス状態を問わず、ネイティブVST3 utilityで、Portable DSP・専用オートメーションがないデバイス列を、各IDに一意の所有チャンネルがあり経路検査に合格する場合に保持できる。順序、enabled・bypass、プラグイン記述子と指定されたonUnavailableは維持する。Score編集に伴うツールの再実行やレンダーの再生成は行わない。stateAssetIdがあれば、明示的に束縛されたローカルのpluginStateを原本のバイトで保持する。状態参照が未解決の場合は production-plugin-state-unresolved を報告する。SDKはプラグインをロードせず、発見はホスト側のIID照会で行う。
 
 ### ベロシティ編集
 

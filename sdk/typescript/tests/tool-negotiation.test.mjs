@@ -835,6 +835,8 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const state = ByteSequence.capture(Uint8Array.of(0, 255, 42), 100000);
   const stateHash = (await state.identify()).sha256;
   toolDocument.devices[0].stateAssetId = "scale-state";
+  toolDocument.devices[0].bypass = false;
+  toolDocument.devices[0].onUnavailable = "preserveAndBypass";
   toolDocument.devices.reverse();
   toolDocument.assets.push({ id: "scale-state", purpose: "pluginState", uri: "state.bin", sha256: stateHash, byteLength: 3 });
   const toolProduction = wrap(JSON.stringify(toolDocument));
@@ -855,7 +857,7 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const reopenedTools = await inspectOstfp(savedTools.copyBytes(), limits);
   const chain = reopenedTools.inspectProductionDeviceChain("channel");
   assert.deepEqual(chain.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), [
-    ["scale-slot", true, true], ["velocity-slot", true, true],
+    ["scale-slot", true, false], ["velocity-slot", true, true],
   ]);
   assert.equal(chain[0].plugin.pluginId, "scale-slot");
   assert.equal(chain[0].state.status, "bound");

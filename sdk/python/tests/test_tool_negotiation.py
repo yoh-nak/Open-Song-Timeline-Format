@@ -849,6 +849,8 @@ class ToolNegotiationTest(unittest.TestCase):
         state = ByteSequence.capture(b"\x00\xff\x2a", 100000)
         state_hash = state.identify().sha256
         tool_document["devices"][0]["stateAssetId"] = "scale-state"
+        tool_document["devices"][0]["bypass"] = False
+        tool_document["devices"][0]["onUnavailable"] = "preserveAndBypass"
         tool_document["devices"].reverse()
         tool_document["assets"].append({"id": "scale-state", "purpose": "pluginState", "uri": "state.bin",
                                         "sha256": state_hash, "byteLength": 3})
@@ -867,7 +869,7 @@ class ToolNegotiationTest(unittest.TestCase):
         reopened_tools = inspect_ostfp(saved_tools.copy_bytes(), limits)
         chain = reopened_tools.inspect_production_device_chain("channel")
         self.assertEqual([(slot.device_id, slot.enabled, slot.bypass) for slot in chain],
-                         [("scale-slot", True, True), ("velocity-slot", True, True)])
+                         [("scale-slot", True, False), ("velocity-slot", True, True)])
         self.assertEqual(chain[0].plugin["pluginId"], "scale-slot")
         self.assertEqual(chain[0].state.status, "bound")
         self.assertEqual(chain[0].state_bytes.copy_bytes(), state.copy_bytes())
