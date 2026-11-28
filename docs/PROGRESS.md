@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio受入用入力を配布検証記録に関連付け
+
+隔離配布SDKのCLI、保存Renderの履歴再現、草案と候補の適合試験を同じ実行で検証した。そのnpmから受入用候補OSTFPと期待値を生成し、`artifacts/sdk-distribution-d1vsXN/verification.json` に識別情報を記録した。保存後の一括検査が通過し、候補OSTFPの同じ長さの改変を拒否した。Studio製品での実行は未実施。次工程は候補形式を扱う製品経路で受入用入力を試験する。
+
 ## 2026-11-28 — 配布Converterで候補Renderの再発行と履歴照合
 
 隔離インストールしたnpmとwheelのConverterに、保存Renderと埋込証拠を含む同じ草案OSTFPを入力した。両方が同じ候補ZIPを生成し、指定した履歴からの完全再現を検証した。変更済みManifestは両方がSTALE_ARTIFACTで拒否した。配布検証記録は `artifacts/sdk-distribution-DVNzhI/verification.json`。次工程は配布CLIと候補スキーマの正式版候補の組み合わせを製品受入資料へ反映する。

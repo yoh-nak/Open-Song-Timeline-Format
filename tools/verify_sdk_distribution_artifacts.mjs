@@ -61,3 +61,13 @@ if (report.installedCandidateSchemaAndSdkChecks === "passed") {
   assert.equal(report.installedCandidateSchemaAndSdkChecks ?? "not-run", "not-run");
   assert.equal(report.candidateSchemaFiles ?? null, null);
 }
+
+if (report.studioCandidateFixture) {
+  assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
+  const fixture = join(directory, "studio-candidate-fixture");
+  const filename = "portable-dsp.candidate.ostfp";
+  await verify(join(fixture, filename), report.studioCandidateFixture.archive);
+  const expected = JSON.parse(await verify(join(fixture, "expected.json"), report.studioCandidateFixture.expected));
+  assert.deepEqual(expected.candidate, { filename, ...report.studioCandidateFixture.archive }, "Studio candidate fixture identity");
+  console.log("Verified Studio candidate fixture and expected results.");
+}

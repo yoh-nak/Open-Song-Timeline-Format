@@ -90,6 +90,7 @@ console.log(run(process.execPath, ["--experimental-transform-types", "--test",
 console.log("PASS candidate Render migration and replay against both installed converter CLIs");
 
 let candidateSchemaFiles;
+let studioCandidateFixture;
 if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
     resolve(ajv), python, installed, pythonTarget]));
@@ -102,6 +103,13 @@ if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
     resolve(ajv), python, installed, pythonTarget]));
   assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
+  const acceptance = join(work, "studio-candidate-fixture");
+  console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_studio_candidate_fixture.mjs"),
+    acceptance, join(installed, "dist", "index.js")]));
+  const expected = JSON.parse(await readFile(join(acceptance, "expected.json"), "utf8"));
+  const archive = await identify(join(acceptance, "portable-dsp.candidate.ostfp"));
+  assert.deepEqual(expected.candidate, { filename: "portable-dsp.candidate.ostfp", ...archive });
+  studioCandidateFixture = { archive, expected: await identify(join(acceptance, "expected.json")) };
 }
 
 async function identify(path) {
@@ -121,6 +129,7 @@ const verification = {
   installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   candidateSchemaFiles: candidateSchemaFiles ?? null,
+  studioCandidateFixture: studioCandidateFixture ?? null,
   testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
 };

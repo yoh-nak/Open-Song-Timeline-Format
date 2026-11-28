@@ -107,6 +107,8 @@ const asset = binding && project.readMember(binding.memberPath);
 
 候補OSTFPの受入用入力は、SDKをビルドしてから `node examples/sdk/prepare_studio_candidate_fixture.mjs NEW_DIRECTORY` で生成できる。第2引数にインストール済みnpmパッケージの `dist/index.js` を指定できる。固定5.4のPortable DSP例04から候補OSTFPと `expected.json` を出力する。候補版に対応する製品ビルドで開き、表示されたCore・Manifest版、素材の取得、履歴の保持を照合する。編集後に再保存して読み戻し、未変更素材と履歴のハッシュ、変更されたScoreと依存文書の束縛を確認する。
 
+草案スキーマとAjvを指定した配布試験は、同じ隔離インストール済みnpmから `studio-candidate-fixture/` を生成する。製品試験に持ち込む前に、配布ディレクトリを `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY` で検査する。これによりnpm、wheel、草案・候補スキーマ、入力OSTFP、期待値の同一性を同じ検証記録で照合できる。
+
 Studioの確認対象コミット `7e1dbd8` の `src/ui/OstfpPreview.cpp` はManifest 1.0.0、1.1.0、1.2.0を受理する。候補2.0.0を受理する経路は当該静的確認で見つからず、製品での候補OSTFPの起動・編集・再保存は未検証。
 
 Studioの `7e1dbd8f933f86371fea7717df0cacfdaf704675` の `src/ui/OstfpPreview.cpp` にある `readOstfpPreview` をソース上で確認した。
