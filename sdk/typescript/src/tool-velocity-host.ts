@@ -75,10 +75,26 @@ export function resolveDraftCoreVelocityCompSpans(
   source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string,
   startTick: number, endTick: number,
 ) {
+  const { trackId, comp } = readDraftCoreComp(source, maxBytes, maxChecks, groupId, compId);
+  return resolveDraftVelocityCompSpans(trackId, comp.compRegions, startTick, endTick);
+}
+
+/** Read the selected Comp's declared source-to-output Note links in order. */
+export function inspectDraftCoreCompNoteLinks(
+  source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string,
+) {
+  const { trackId, comp } = readDraftCoreComp(source, maxBytes, maxChecks, groupId, compId);
+  const noteLinks = (comp.noteLinks ?? []).map(({ sourceNoteId, outputNoteId }) => Object.freeze({ sourceNoteId, outputNoteId }));
+  return Object.freeze({ trackId, groupId, compId, noteLinks: Object.freeze(noteLinks) });
+}
+
+function readDraftCoreComp(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string) {
   if (!groupId || !compId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.");
   const original = ByteSequence.capture(source, maxBytes);
   const root = parseJson(original.copyBytes()) as (Record<string, unknown> & {
-    takeGroups?: { id: string; trackId: string; comps: { id: string; compRegions: DraftVelocityCompRegion[] }[] }[];
+    takeGroups?: { id: string; trackId: string; comps: {
+      id: string; compRegions: DraftVelocityCompRegion[]; noteLinks?: { sourceNoteId: string; outputNoteId: string }[];
+    }[] }[];
   }) | null;
   if (!root || root.format !== "OSTF" || (root.version !== "5.2.0" && root.version !== "5.4.0")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.2.0 or 5.4.0 for Comp inspection.");
@@ -89,7 +105,7 @@ export function resolveDraftCoreVelocityCompSpans(
   const group = root.takeGroups?.find(row => row.id === groupId);
   const comp = group?.comps.find(row => row.id === compId);
   if (!group || !comp) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.");
-  return resolveDraftVelocityCompSpans(group.trackId, comp.compRegions, startTick, endTick);
+  return { trackId: group.trackId, comp };
 }
 
 /** Project the host-selected Core Comp region list to editable ownership spans. */

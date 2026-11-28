@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, plan_draft_velocity_clip_edits, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -84,9 +84,11 @@ class ToolNegotiationTest(unittest.TestCase):
         clip_list = adopted["tracks"][0]["clips"]
         for item in clip_list:
             item["enabled"] = False
-        clip_list.append({"id": "output", "start": 0, "duration": 3840, "enabled": True, "notes": []})
+        clip_list.append({"id": "output", "start": 0, "duration": 3840, "enabled": True,
+                          "notes": [{**clip_list[0]["notes"][0], "id": "output.note"}]})
         regions = [{**region, "clipId": comp["destinations"][index]} for index, region in enumerate(comp["compRegions"])]
         selected = {"id": "selected", "outputClipIds": ["output"], "noteBoundary": "truncate",
+                    "noteLinks": [{"sourceNoteId": "n1", "outputNoteId": "output.note"}],
                     "compRegions": [*regions, {"id": "rest", "kind": "silence", "startTick": 960, "durationTicks": 2880}]}
         adopted["takeGroups"] = [{"id": "group", "trackId": track["id"], "startTick": 0, "durationTicks": 3840,
                                  "activeCompId": "selected", "takes": [{"id": row["takeId"], "clipIds": [row["clipId"]]} for row in regions],
@@ -98,6 +100,12 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,
                          "group", "selected", span["startTick"], span["endTick"]),
                          tuple({**row, "clipId": comp["destinations"][index]} for index, row in enumerate(spans)))
+        links = inspect_draft_core_comp_note_links(json.dumps(adopted).encode(), 100000, 10000, "group", "selected")
+        self.assertEqual(links["noteLinks"], tuple(selected["noteLinks"]))
+        selected["noteLinks"][0]["outputNoteId"] = "missing"
+        with self.assertRaisesRegex(SdkError, "unresolved-comp-note-link"):
+            inspect_draft_core_comp_note_links(json.dumps(adopted).encode(), 100000, 10000, "group", "selected")
+        selected["noteLinks"][0]["outputNoteId"] = "output.note"
         selected["compRegions"][0]["clipId"] = "unknown"
         with self.assertRaisesRegex(SdkError, "unresolved-comp-source"):
             resolve_draft_core_velocity_comp_spans(json.dumps(adopted).encode(), 100000, 10000,

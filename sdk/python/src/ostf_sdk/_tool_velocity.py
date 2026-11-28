@@ -66,6 +66,21 @@ def resolve_draft_core_velocity_comp_spans(
     start_tick: int, end_tick: int,
 ) -> tuple[dict, ...]:
     """Validate Core Take Groups before looking up a host-selected Comp."""
+    track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
+    return resolve_draft_velocity_comp_spans(track_id, comp["compRegions"], start_tick, end_tick)
+
+
+def inspect_draft_core_comp_note_links(
+    source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str,
+) -> dict:
+    """Read the selected Comp's declared source-to-output Note links in order."""
+    track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
+    links = tuple({"sourceNoteId": row["sourceNoteId"], "outputNoteId": row["outputNoteId"]}
+                  for row in comp.get("noteLinks", []))
+    return {"trackId": track_id, "groupId": group_id, "compId": comp_id, "noteLinks": links}
+
+
+def _read_draft_core_comp(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str):
     if not group_id or not comp_id:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.")
     original = ByteSequence.capture(source, max_byte_length)
@@ -82,7 +97,7 @@ def resolve_draft_core_velocity_comp_spans(
     comp = next((row for row in group["comps"] if row["id"] == comp_id), None) if group else None
     if group is None or comp is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.")
-    return resolve_draft_velocity_comp_spans(group["trackId"], comp["compRegions"], start_tick, end_tick)
+    return group["trackId"], comp
 
 
 def resolve_draft_velocity_comp_spans(

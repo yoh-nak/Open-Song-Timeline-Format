@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — CompのソースNoteと出力Noteの明示リンク
+
+両SDKに、Core 5.2.0／5.4.0の選択Compに宣言された `noteLinks` を取得する公開APIを追加した。既存の上限付き Take Group 検査でリンクの両端を照合し、リンクの宣言順を保持する。SDKはリンクを使って書き込み先を自動選択しない。OSTF Tools草案とAPIリファレンスを更新した。
+
+TypeScriptビルドと対象11件、Pythonの対象9件が通過した。Studioの `03-midi-take-comp.ostf` の `compA` で `n1 → n4` と `n3 → n5`、`compB` で空の一覧を両SDKが返した。合成例で存在しない出力Noteへのリンクを拒否した。次はStudioの `SectionToolEdits.cpp` が非採用Compを投影して編集候補を作る経路と、実際の書き込み先を照合する。実製品の往復は未検証。
+
 ## 2026-11-28 — StudioのCore 5.2コンピング例を限定読み取り
 
 Core 5.2.0のComp参照解決に、既存の上限付きTake Group検査を再利用した。Studioの `tests/fixtures/ostf52/03-midi-take-comp.ostf` で、両SDKが明示指定した `compA` の `[0,1920)`／`[1920,3840)` と、`compB` の `[0,3840)` を一致して解決した。後者は保存時の採用Compと異なる明示指定を検証した。旧版はこの読み取り経路に限定し、保存対象版は変更していない。

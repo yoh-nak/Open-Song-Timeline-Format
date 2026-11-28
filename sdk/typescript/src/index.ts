@@ -181,7 +181,7 @@ export type { EfficientCheckpointRecord, EfficientCheckpointStorage, EfficientCh
 export { compareDraftVisitDurationLimit } from "./generation_exchange.js";
 export { draftVst3ToolDiscoveryId, negotiateDraftTool, parseDraftToolDescription } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation } from "./tool-negotiation.js";
-export { DraftVelocityHost, parseDraftVelocityChanges, planDraftVelocityClipEdits, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityScope, resolveDraftVelocityTargetRange,
+export { DraftVelocityHost, inspectDraftCoreCompNoteLinks, parseDraftVelocityChanges, planDraftVelocityClipEdits, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityScope, resolveDraftVelocityTargetRange,
   writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch } from "./tool-velocity-host.js";
 export type { DraftClipVelocityEdit, DraftOwnedVelocityChange, DraftToolTake, DraftVelocityChange, DraftVelocityCompRegion, DraftVelocityOwnerNotes, DraftVelocityOwnerSpan, DraftVelocityScopeNote, DraftVelocityWriteTarget } from "./tool-velocity-host.js";
 export { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions } from "./tool-scale.js";

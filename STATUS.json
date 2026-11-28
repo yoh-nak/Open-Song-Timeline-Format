@@ -387,6 +387,7 @@
     "draftToolCoreCompSpans": "Both SDKs map an explicitly selected Core Comp region list to guarded velocity owner spans. The shared batch round trip now starts with Comp regions and rejects ranges containing silence.",
     "draftToolCoreVelocityCompLookup": "Both SDKs resolve explicitly selected Comp IDs from Core 5.4 bytes only after bounded Take Group and source-reference validation.",
     "studioLegacyCompLookup": "Both SDKs returned matching source ownership for explicitly selected compA and compB in Studio's Core 5.2.0 fixture. This lookup does not extend legacy write support.",
-    "nextAction": "Validate Comp source/output Note links for Studio edit preparation and verify a current Studio-exported artifact containing Comp data or globalTools."
+    "draftCoreCompNoteLinks": "Both SDKs read validated source/output Note links for explicit Core 5.2.0 and 5.4.0 Comp selections. The Studio 5.2.0 fixture yields two links in compA and no links in compB.",
+    "nextAction": "Compare Studio projected Comp output edit ownership with explicit source and output destinations. Verify a current Studio-exported artifact containing Comp data or globalTools."
   }
 }
