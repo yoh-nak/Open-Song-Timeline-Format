@@ -103,6 +103,8 @@ const asset = binding && project.readMember(binding.memberPath);
 
 ## OSTFP製品受入試験
 
+`ostf-validate --candidate FILE.ostfp` は、候補Readerで検査した製品受入用データのManifest版、アーカイブとScoreの長さ・SHA-256をJSONで返す。ステージは `candidate-package`。ホストは終了コードと `error` を確認し、試験データの `expected.json` と照合できる。検査経路は候補SDKの対応範囲を対象とする。
+
 候補OSTFPの受入用入力は、SDKをビルドしてから `node examples/sdk/prepare_studio_candidate_fixture.mjs NEW_DIRECTORY` で生成できる。第2引数にインストール済みnpmパッケージの `dist/index.js` を指定できる。固定5.4のPortable DSP例04から候補OSTFPと `expected.json` を出力する。候補版に対応する製品ビルドで開き、表示されたCore・Manifest版、素材の取得、履歴の保持を照合する。編集後に再保存して読み戻し、未変更素材と履歴のハッシュ、変更されたScoreと依存文書の束縛を確認する。
 
 Studioの確認対象コミット `7e1dbd8` の `src/ui/OstfpPreview.cpp` はManifest 1.0.0、1.1.0、1.2.0を受理する。候補2.0.0を受理する経路は当該静的確認で見つからず、製品での候補OSTFPの起動・編集・再保存は未検証。
