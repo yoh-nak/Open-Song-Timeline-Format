@@ -4,6 +4,12 @@
 
 This reference covers byte ownership and the bounded Core and OSTFP inspection APIs. It does not declare an OSTF 6.0 serialization or completion of the 17 conceptual SDK Contract operations. Public names and signatures may change before SDK 1.0.
 
+## Candidate OSTFP Manifest title and evidence
+
+`replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, newIds, maxDocumentBytes)` / `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)` changes the Manifest title of a candidate OSTFP. Supply one new, unique ID for each embedded evidence role. The document byte limit applies to each reissued evidence member.
+
+The result contains the original and validated output archives. Each `reissued` entry includes the role, member path, old and new IDs, new byte identity, and original evidence bytes. The Score and other members retain their exact bytes. An unchanged title or an incomplete ID map is rejected. Save the returned `output` bytes to persist the edit.
+
 ## Byte and identity APIs
 
 | TypeScript | Python | Meaning |
