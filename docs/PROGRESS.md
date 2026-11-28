@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — C++ SDKのScore素材バインディング試験
+
+TypeScriptの既存ZIP32ライターでScoreのリソース宣言に絞った試験用OSTFPを4件生成した。Windows C++17で正しい宣言から素材が取得できること、Score自体のハッシュが正しくても素材SHA-256の不一致、宣言欠落、重複IDを拒否することを確認した。既存のProduction SessionとPortable DSP試験も通過した。次は他の付属文書のリソース種別と必須フィールドを規格と照合する。
+
 ## 2026-11-29 — C++ SDKの文書内リソース宣言の照合
 
 Score、Production Session、Portable DSPを対象に、Manifestの参照元文書を読み、宣言されたリソースIDと素材メタデータを照合するAPIを追加した。Windows LLVM-MinGWのC++17で候補OSTFPのProduction SessionとPortable DSPからの参照を解決し、素材IDで直接取得したバイトとの一致を確認した。Score経路の実ファイル試験、文書宣言不一致の試験、他の付属文書と完全な意味検証を次の対象とする。

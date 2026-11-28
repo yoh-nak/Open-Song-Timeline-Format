@@ -5,6 +5,24 @@
 #include <iterator>
 
 namespace {
+ostf::OstfpStoredZipInspection openArchive(const std::string& path) {
+    std::ifstream file(path, std::ios::binary);
+    assert(file);
+    const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
+    return ostf::inspectOstfpStoredZip(bytes, 2'000'000, 100, 2'000'000);
+}
+
+void checkScoreFixture(const std::string& directory, std::string_view name, bool valid) {
+    const auto archive = openArchive(directory + "/ostfp-score-binding-" + std::string(name) + ".ostfp");
+    const auto direct = ostf::readOstfpEmbeddedAsset(archive, "asset", 65536, 65536);
+    try {
+        const auto resolved = ostf::readOstfpDeclaredResource(archive, "score.ostf", "coreResource", "sample", 65536, 65536);
+        assert(valid && resolved.copyBytes() == direct.copyBytes());
+    } catch (const ostf::ByteError& error) {
+        assert(!valid && std::string_view(error.code()) == "SDK.INVALID_MANIFEST");
+    }
+}
+
 void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_MANIFEST") {
     try {
         const ostf::ByteSequence::Bytes input(text.begin(), text.end());
@@ -18,11 +36,12 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2) return 2;
-    std::ifstream file(argv[1], std::ios::binary);
-    assert(file);
-    const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
-    const auto archive = ostf::inspectOstfpStoredZip(bytes, 2'000'000, 100, 2'000'000);
+    if (argc != 3) return 2;
+    checkScoreFixture(argv[2], "valid", true);
+    checkScoreFixture(argv[2], "wrong-digest", false);
+    checkScoreFixture(argv[2], "missing", false);
+    checkScoreFixture(argv[2], "duplicate", false);
+    const auto archive = openArchive(argv[1]);
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
     assert(score.identify().sha256 == manifest.score.sha256);
