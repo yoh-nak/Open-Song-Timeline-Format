@@ -103,6 +103,8 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 候補配置の名前空間は、検証に使用するチェックアウトの移行契約台帳に記録した公開予定の値と一致させる。CoreとManifestの形式・版、およびManifestが参照するScoreの版も台帳に照合する。変更したスキーマのSHA-256と長さを目録に反映しても、台帳と版が異なる配置は拒否する。
 
 アクティブなCompanionは、Manifestが許可する各 `role`・`family`・`version` の組み合わせと、対応する本文スキーマの `profile`・`profileVersion` を台帳から照合する。任意補足文書では許可したファミリーと版に加え、記述子の `required: false` を照合する。
+
+公開配置の検証では、ManifestのScore記述子とProductionのScore pinが各自の定義を参照することを確認する。ExpressionとPortable DSPは同じProductionのScore pinを参照し、準備済みDistributed Sessionはバイト識別子の定義、Package Evidenceのsubjectは候補Manifest、ProductionのaudioModelは候補Audio Modelを参照する。参照先の存在と併せて、これらの参照URIとProductionのScore版指定を照合する。
 ### 公開予定の配置と仕様の対応
 
 以下のパスはローカルで生成する候補公開配置の相対パス。表の仕様に基づいて適合範囲を確認する。

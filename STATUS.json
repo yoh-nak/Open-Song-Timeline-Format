@@ -86,6 +86,7 @@
     "candidatePublicLayoutReferenceFragmentsVerified": true,
     "candidatePublicLayoutRegistryWireVersionsVerified": true,
     "candidatePublicLayoutRegistryCompanionVersionsVerified": true,
+    "candidatePublicLayoutPinnedCompanionReferencesVerified": true,
     "candidateHistoricalZipDeferredVersionValidationVerified": true,
     "candidateHistoryMemberIdentityChecksVerified": true,
     "candidateHistoryIdAndPathCollisionChecksVerified": true,

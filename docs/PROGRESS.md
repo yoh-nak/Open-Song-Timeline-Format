@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 公開予定スキーマの文書間参照を照合
+
+Manifest、Production、Expression、Portable DSP、準備済みDistributed Session、Package Evidenceの所定の参照先とProductionのScore版指定を公開配置検証器に組み込んだ。既存配布の15スキーマのコンパイルと配布成果物の再照合が通過した。目録を更新したうえで、ExpressionのScoreとPackage Evidenceのsubjectを別の有効な定義に差し替えたケース、およびProductionのScoreを草案版に戻したケースを拒否した。SDKの再ビルド、公開URLの配備、Studio実製品の検証は未実施。次工程は生成済みの候補パッケージと公開予定スキーマを使い、対応範囲の適合証拠を照合する。
+
 ## 2026-11-28 — 公開予定スキーマのCompanion版結合を台帳に照合
 
 公開配置検証器で、アクティブな6役割のManifest記述子と本文スキーマのファミリー・版、および任意補足文書の `required: false` を移行契約台帳に照合するようにした。既存配布の15スキーマのコンパイルと成果物の再照合が通過した。Production旧版、Distributed Sessionの旧ファミリー、Package Evidenceの草案版、Manifestの旧版許可、補足文書の必須指定制約の除去の5件は、目録を更新しても拒否した。SDKの再ビルドとStudio実製品の検証は未実施。次工程は公開予定スキーマ間で参照先の版を固定する束縛規則と候補適合ケースの照合。

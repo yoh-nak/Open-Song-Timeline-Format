@@ -88,6 +88,27 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     ...(role === "supplement" ? { required: { const: false } } : {}),
   } }));
   assert.deepEqual(manifest.$defs.document.allOf, [{ oneOf: descriptorRules }], "Candidate Manifest companion descriptors");
+  const production = candidateSchema("native-production.candidate.schema.json");
+  assert.equal(manifest.$defs.score.properties.format.const, wire.score.format, "Candidate Manifest Score format");
+  assert.equal(production.$defs?.score?.properties?.formatVersion?.const, wire.score.version, "Production Score pin version");
+  assert.ok(production.$defs?.score?.required?.includes("formatVersion"), "Production Score pin requires a version");
+  const pinnedReferences = [
+    [manifest.properties.score, "#/$defs/score", "Manifest Score descriptor"],
+    [production.properties.score, "#/$defs/score", "Production Score pin"],
+    [production.properties.audioModel, "audio-model.schema.json", "Production Audio Model"],
+    [candidateSchema("native-expression.candidate.schema.json").properties.score,
+      "production.schema.json#/$defs/score", "Expression Score pin"],
+    [candidateSchema("native-portable-dsp.candidate.schema.json").properties.score,
+      "production.schema.json#/$defs/score", "Portable DSP Score pin"],
+    [candidateSchema(authoredPayloads.distributedSession).properties.score,
+      "evidence.schema.json#/$defs/identity", "Prepared Session Score identity"],
+    [candidateSchema(authoredPayloads.generation).properties.subject,
+      "ostfp-manifest.schema.json", "Package Evidence subject"],
+  ];
+  for (const [reference, path, label] of pinnedReferences) {
+    const expected = path.startsWith("#") ? path : new URL(path, namespace).href;
+    assert.equal(reference?.$ref, expected, `Candidate ${label} reference`);
+  }
   for (const folder of ["baseline", schemaDirectory]) {
     const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();
     const actual = (await readdir(join(directory, folder))).map(name => `${folder}/${name}`).sort();
