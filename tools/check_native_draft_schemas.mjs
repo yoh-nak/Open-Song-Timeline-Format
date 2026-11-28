@@ -10,7 +10,7 @@ import { adoptDraftGenerationCandidate, adoptDraftRenderReplacementCandidate, at
   inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftHistorySnapshot, restoreDraftMigrationSource,
-  projectDraftSessionLifecycleToBaseline } from "../sdk/typescript/dist/index.js";
+  projectDraftSessionLifecycleToBaseline, verifyDraftDspFallbackReplacement } from "../sdk/typescript/dist/index.js";
 import { readZip, writeStoredOstfp } from "../sdk/typescript/dist/zip.js";
 import { scopedDecimalRatio } from "../sdk/typescript/dist/json.js";
 import { compareDraftDecimalIntervals } from "../sdk/typescript/dist/generation_exchange.js";
@@ -798,29 +798,52 @@ async function packReplacementFallback(mode) {
   const production = decodeMember(fallback, "production.json");
   const dsp = decodeMember(fallback, "dsp.json");
   const originalAsset = production.assets.find(row => row.id === "retained-audio");
-  production.assets.push({ ...originalAsset, id: alternativeId, uri: alternativePath, sha256: alternativeSha });
-  if (mode !== "region-mismatch") {
+  if (mode !== "base") production.assets.push({ ...originalAsset, id: alternativeId, uri: alternativePath, sha256: alternativeSha });
+  if (mode !== "region-mismatch" && mode !== "base") {
     production.audioRegions.find(row => row.id === "retained-region").sourceAssetId = alternativeId;
   }
+  if (mode === "unrelated") production.notes = "Out-of-scope change";
   const productionBytes = wrap(production);
   const productionHash = (await productionBytes.identify()).sha256;
   manifest.documents.find(row => row.role === "productionSession").sha256 = productionHash;
   if (mode !== "stale-production") dsp.productionSha256 = productionHash;
-  dsp.renderAlternatives[0].audioAssetId = alternativeId;
+  if (mode !== "base") dsp.renderAlternatives[0].audioAssetId = alternativeId;
   dsp.resources.push({ id: "historical-audio", kind: "evidence", uri: retained.path, sha256: retained.sha256,
     byteLength: retained.sizeBytes, mediaType: retained.mediaType });
   const dspBytes = wrap(dsp);
   manifest.documents.find(row => row.role === "dsp").sha256 = (await dspBytes.identify()).sha256;
-  manifest.assets.push({ ...retained, id: alternativePackageId, path: alternativePath, sha256: alternativeSha });
-  manifest.bindings.push({ documentPath: "production.json", resourceKind: "productionAsset", resourceId: alternativeId,
-    assetId: alternativePackageId }, { documentPath: "dsp.json", resourceKind: "dspResource", resourceId: "historical-audio",
-    assetId: retained.id });
+  if (mode !== "base") {
+    manifest.assets.push({ ...retained, id: alternativePackageId, path: alternativePath, sha256: alternativeSha });
+    manifest.bindings.push({ documentPath: "production.json", resourceKind: "productionAsset", resourceId: alternativeId,
+      assetId: alternativePackageId });
+  }
+  manifest.bindings.push({ documentPath: "dsp.json", resourceKind: "dspResource", resourceId: "historical-audio", assetId: retained.id });
   const replaced = new Set(["mimetype", "manifest.json", fallback.scorePath, "production.json", "dsp.json"]);
   const members = fallback.memberPaths.filter(path => !replaced.has(path)).map(path => [path, fallback.readMember(path)]);
+  if (mode !== "base") members.push([alternativePath, alternativeAsset]);
   return writeStoredOstfp(fallback.scorePath, fallback.readMember("mimetype"), wrap(manifest), fallback.score.original,
-    [...members, ["production.json", productionBytes], ["dsp.json", dspBytes], [alternativePath, alternativeAsset]], limits);
+    [...members, ["production.json", productionBytes], ["dsp.json", dspBytes]], limits);
 }
 const fallbackReplacement = await packReplacementFallback("matched");
+const fallbackBase = await packReplacementFallback("base");
+const unrelatedFallback = await packReplacementFallback("unrelated");
+const fallbackBaseIdentity = await fallbackBase.identify();
+const selectionId = "retained-alternative";
+const checkedFallback = await verifyDraftDspFallbackReplacement(fallbackBase.copyBytes(), fallbackBaseIdentity,
+  fallbackReplacement.copyBytes(), limits, selectionId);
+compare(checkedFallback.output.copyBytes(), fallbackReplacement.copyBytes(), "Verified fallback candidate bytes changed");
+compare(checkedFallback.outputIdentity.sha256, alternativeSha, "Unexpected replacement audio identity");
+for (const [identity, candidate, code] of [
+  [await fallbackReplacement.identify(), fallbackReplacement, "SDK.STALE_ARTIFACT"],
+  [fallbackBaseIdentity, unrelatedFallback, "SDK.UNSUPPORTED_FORMAT"],
+]) {
+  try {
+    await verifyDraftDspFallbackReplacement(fallbackBase.copyBytes(), identity, candidate.copyBytes(), limits, selectionId);
+    throw new Error("Accepted invalid fallback change scope");
+  } catch (error) {
+    if (error.diagnostic?.code !== code) throw error;
+  }
+}
 const replacedFallback = await inspectNativeOstfpDraft(fallbackReplacement.copyBytes(), limits);
 compare(replacedFallback.storedRenderers.alternatives[0].assetId, alternativeId, "Fallback association still points to the old asset");
 compare(replacedFallback.storedRenderers.alternatives[0].savedRegionIds, ["retained-region"], "Unexpected saved fallback Region");
@@ -849,11 +872,26 @@ if (python) {
 from base64 import b64decode
 import json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft, restore_draft_migration_source
+from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, inspect_native_ostfp_draft, restore_draft_migration_source,
+                      verify_draft_dsp_fallback_replacement)
 
 data = json.load(sys.stdin)
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 replacement = b64decode(data["replacement"])
+base = b64decode(data["base"])
+identity = ByteSequence.capture(base, limits.max_archive_bytes).identify()
+checked = verify_draft_dsp_fallback_replacement(base, identity, replacement, limits, "retained-alternative")
+assert checked.output.copy_bytes() == replacement and checked.asset_id == "retained-next"
+for expected, candidate, code in (
+    (ByteSequence.capture(replacement, limits.max_archive_bytes).identify(), replacement, "SDK.STALE_ARTIFACT"),
+    (identity, b64decode(data["unrelated"]), "SDK.UNSUPPORTED_FORMAT"),
+):
+    try:
+        verify_draft_dsp_fallback_replacement(base, expected, candidate, limits, "retained-alternative")
+    except SdkError as error:
+        assert error.diagnostic.code == code
+    else:
+        raise AssertionError(f"Accepted invalid fallback change: {code}")
 project = inspect_native_ostfp_draft(replacement, limits)
 assert project.stored_renderers.alternatives[0].asset_id == "retained-next"
 assert project.stored_renderers.alternatives[0].saved_region_ids == ("retained-region",)
@@ -870,6 +908,7 @@ for invalid, code in data["negative"]:
     else:
         raise AssertionError(f"Accepted incomplete fallback: {code}")
 `, fileURLToPath(new URL("../sdk/python/src", import.meta.url))], { encoding: "utf8", input: JSON.stringify({
+    base: Buffer.from(fallbackBase.copyBytes()).toString("base64"), unrelated: Buffer.from(unrelatedFallback.copyBytes()).toString("base64"),
     replacement: Buffer.from(fallbackReplacement.copyBytes()).toString("base64"), source: fallbackSource.toString("base64"),
     oldBytes: Buffer.from(retainedBytes).toString("base64"), newBytes: Buffer.from(alternativeBytes).toString("base64"),
     negative: invalidFallbackCases,

@@ -740,3 +740,8 @@ Production Session 0.7.0では、有効・無効またはバイパス状態を�
 VST3ホストからのScale提案取得には、C++の `readScaleProposal` と `IScaleProposal` を使用する。要求には `readDraftScaleContext` または `read_draft_scale_context` で取得したPPQ、区間、コード、スケールを渡す。`encodeDraftScaleContext` または `encode_draft_scale_context` はこの5項目だけをUTF-8 JSONにし、65,536バイト超を拒否する。返却バイトはホストでステージし、Score保存には別途、原本の識別子と改訂を照合する。 [VST3連携手順](cpp/README.md)
 
 TypeScriptとPythonの `DraftOstfpScaleHost` は、単一OSTFP向けのインメモリ参照実装です。`select` で和声文脈を取得し、`stage` で提案を検証して保存候補を準備し、`commit` で採用します。`discard` で保留候補を破棄できます。`undo` は採用前のアーカイブ全体を復元し、改訂を進めます。Pythonでは `select` の結果の `context` に和声文脈、`commit` や `undo` の結果の `archive` にアーカイブがあります。永続ストレージへの書き出しと復旧は呼び出し側が管理します。
+
+
+### Portable DSPフォールバック置換の候補検査
+
+verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、原本OSTFP、原本のSHA-256と長さ、作成済み候補OSTFP、読み取り上限、代替IDを受け取る。対象代替、対応するProduction領域、新規ローカル音声と明示束縛、関連するハッシュだけを更新した候補を受理する。新旧素材のメディア型、サンプルレート、フレーム数、チャンネル数、宣言済み長さは一致させる。成功時は候補バイトと新素材の識別子を返す。永続化直前の競合照合と保存はホストが管理する。
