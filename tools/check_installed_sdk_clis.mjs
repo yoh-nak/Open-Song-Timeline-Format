@@ -18,7 +18,8 @@ assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
-  writeOstfpNoteSplits, writeOstfpNoteVelocities } = await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
+  writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate } =
+  await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
 const host = { revisions: [1], operations: [operation] };
@@ -255,6 +256,14 @@ try {
     await writeFile(path, contents);
     return path;
   };
+  const candidateLimits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
+  const candidateSource = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
+  const candidateDraft = await migrateOstfpToNativeDraft(candidateSource, candidateLimits);
+  const candidate = await migrateDraftOstfpToCandidate(candidateDraft.output.copyBytes(), candidateLimits);
+  const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
+  const candidateReport = { reportVersion: 1, stage: "candidate-package", diagnostics: [], error: null,
+    candidatePackage: { packageVersion: "2.0.0", archive: candidate.outputIdentity,
+      score: { path: candidate.inspection.scorePath, version: "6.0.0", ...await candidate.inspection.score.original.identify() } } };
   const velocity = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-velocity-core-cases.json", import.meta.url), "utf8"));
   assert.ok(agreement.operations.includes("edit-note-velocity"));
   const originalScore = bytes(velocity.source);
@@ -590,6 +599,12 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const validated = run("ostf-validate", source);
     assert.equal(validated.status, 0, validated.error?.message ?? validated.stderr);
     assert.deepEqual(JSON.parse(validated.stdout), { reportVersion: 1, stage: "interchange", diagnostics: [], error: null });
+    const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
+    assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
+    assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);
+    const wrongCandidateVersion = run("ostf-validate", "--candidate", source);
+    assert.equal(wrongCandidateVersion.status, 1, wrongCandidateVersion.error?.message ?? wrongCandidateVersion.stderr);
+    assert.equal(JSON.parse(wrongCandidateVersion.stdout).error.code, "SDK.UNSUPPORTED_FORMAT");
     const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);
     const verifiedAudit = runAudit(externalPairs);
     assert.equal(verifiedAudit.status, 0, verifiedAudit.error?.message ?? (verifiedAudit.stderr || verifiedAudit.stdout));
@@ -669,7 +684,7 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.deepEqual(new Uint8Array(await readFile(restored)), archive.copyBytes());
     await unlink(restored);
     await unlink(draft);
-    console.log(`${label}: Validator, PCM audit, extraction, migration, Render audit, restoration and non-overwrite verified`);
+    console.log(`${label}: Validator (baseline and candidate), PCM audit, extraction, migration, Render audit, restoration and non-overwrite verified`);
   }
 } finally {
   for (const item of [output, source, draft, restored, blocked, invalidRender, ...auditFiles]) {

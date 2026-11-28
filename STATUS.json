@@ -34,6 +34,7 @@
     "installedCandidateSchemaFileIdentitiesVerified": true,
     "studioCandidateAcceptanceFixtureVerified": true,
     "candidateValidatorCliReportsVerified": true,
+    "installedCandidateValidatorCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
