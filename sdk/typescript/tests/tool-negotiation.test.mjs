@@ -835,6 +835,7 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const state = ByteSequence.capture(Uint8Array.of(0, 255, 42), 100000);
   const stateHash = (await state.identify()).sha256;
   toolDocument.devices[0].stateAssetId = "scale-state";
+  toolDocument.devices.reverse();
   toolDocument.assets.push({ id: "scale-state", purpose: "pluginState", uri: "state.bin", sha256: stateHash, byteLength: 3 });
   const toolProduction = wrap(JSON.stringify(toolDocument));
   const toolManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
@@ -852,10 +853,21 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     { revision: 1, operations: ["edit-scale"] });
   const savedTools = await writeOstfpScaleAdditions(toolBundle.copyBytes(), await toolBundle.identify(), limits, 480, 960, proposal);
   const reopenedTools = await inspectOstfp(savedTools.copyBytes(), limits);
+  const chain = reopenedTools.inspectProductionDeviceChain("channel");
+  assert.deepEqual(chain.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), [
+    ["scale-slot", true, true], ["velocity-slot", true, true],
+  ]);
+  assert.equal(chain[0].plugin.pluginId, "scale-slot");
+  assert.equal(chain[0].state.status, "bound");
+  assert.deepEqual(chain[0].stateBytes.copyBytes(), state.copyBytes());
+  assert.equal(chain[1].stateBytes, null);
   assert.deepEqual(reopenedTools.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
   toolManifest.bindings.pop();
   const unboundState = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(toolManifest)),
     score, [["production.json", toolProduction], ["asset.bin", asset], ["state.bin", state]], limits);
+  const unresolvedSlot = (await inspectOstfp(unboundState.copyBytes(), limits)).inspectProductionDeviceChain("channel")[0];
+  assert.equal(unresolvedSlot.state.status, "unbound");
+  assert.equal(unresolvedSlot.stateBytes, null);
   assert.ok((await inspectOstfpVelocityEditScope(unboundState.copyBytes(), limits)).reviews[0].reasons.includes("production-plugin-state-unresolved"));
   assert.deepEqual(reopenedTools.score.original.copyBytes(), scalePackage.score.original.copyBytes());
   assert.equal(Buffer.from(reopenedTools.readMember("production.json").copyBytes()).toString(),

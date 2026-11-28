@@ -849,6 +849,7 @@ class ToolNegotiationTest(unittest.TestCase):
         state = ByteSequence.capture(b"\x00\xff\x2a", 100000)
         state_hash = state.identify().sha256
         tool_document["devices"][0]["stateAssetId"] = "scale-state"
+        tool_document["devices"].reverse()
         tool_document["assets"].append({"id": "scale-state", "purpose": "pluginState", "uri": "state.bin",
                                         "sha256": state_hash, "byteLength": 3})
         tool_text = json.dumps(tool_document)
@@ -864,12 +865,22 @@ class ToolNegotiationTest(unittest.TestCase):
             [("production.json", tool_production), ("asset.bin", asset), ("state.bin", state)], limits)
         saved_tools = write_ostfp_scale_additions(tool_bundle.copy_bytes(), tool_bundle.identify(), limits, 480, 960, proposal)
         reopened_tools = inspect_ostfp(saved_tools.copy_bytes(), limits)
+        chain = reopened_tools.inspect_production_device_chain("channel")
+        self.assertEqual([(slot.device_id, slot.enabled, slot.bypass) for slot in chain],
+                         [("scale-slot", True, True), ("velocity-slot", True, True)])
+        self.assertEqual(chain[0].plugin["pluginId"], "scale-slot")
+        self.assertEqual(chain[0].state.status, "bound")
+        self.assertEqual(chain[0].state_bytes.copy_bytes(), state.copy_bytes())
+        self.assertIsNone(chain[1].state_bytes)
         self.assertEqual(reopened_tools.resolve_resource("production.json", "productionAsset", "scale-state").copy_bytes(),
                          state.copy_bytes())
         tool_manifest["bindings"].pop()
         unbound_state = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(tool_manifest).encode(), 100000), score,
             [("production.json", tool_production), ("asset.bin", asset), ("state.bin", state)], limits)
+        unresolved_slot = inspect_ostfp(unbound_state.copy_bytes(), limits).inspect_production_device_chain("channel")[0]
+        self.assertEqual(unresolved_slot.state.status, "unbound")
+        self.assertIsNone(unresolved_slot.state_bytes)
         self.assertIn("production-plugin-state-unresolved",
                       inspect_ostfp_velocity_edit_scope(unbound_state.copy_bytes(), limits).reviews[0].reasons)
         self.assertEqual(reopened_tools.score.original.copy_bytes(), scale_package.score.original.copy_bytes())

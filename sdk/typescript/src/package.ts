@@ -371,6 +371,7 @@ export interface OstfpVisitPlaybackInspection {
 }
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
+  inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[];
   inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[];
   inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection;
   inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection;
@@ -396,6 +397,16 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   readonly unresolvedExternalAssetIds: readonly string[];
   readMember(path: string): ByteSequence;
   resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence;
+}
+
+export interface OstfpProductionDeviceSlot {
+  readonly deviceId: string;
+  readonly role: string;
+  readonly enabled: boolean;
+  readonly bypass: boolean;
+  readonly plugin: Readonly<RecordValue> | null;
+  readonly state: OstfpNativeStateInspection | null;
+  readonly stateBytes: ByteSequence | null;
 }
 
 function invalid(message: string): never {
@@ -3636,6 +3647,24 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       }
       const finite = finiteVisit(scoreRoot, planId, visitId);
       return resolveAudioVisit(scoreRoot, productionDocument, playback, finite.plan, finite.visit, maxChecks, registries.get(path)!.resources);
+    },
+    inspectProductionDeviceChain(channelId: string) {
+      const channel = routingIndex?.channels.get(channelId);
+      if (!channel || !routingIndex || path === null) {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Production channel was not supplied.");
+      }
+      const states = new Map(storedRenderers?.nativeStates.map(state => [state.deviceId, state]));
+      return Object.freeze((channel.deviceIds as string[]).map(deviceId => {
+        const device = routingIndex.devices.get(deviceId);
+        if (!device || routingIndex.slots.get(deviceId)?.length !== 1) invalid("Unresolved or ambiguous Production device slot.");
+        if (typeof device.enabled !== "boolean" || typeof device.bypass !== "boolean") invalid("Invalid Production device flags.");
+        const state = states.get(deviceId);
+        const plugin = device.plugin === undefined ? null : Object.freeze({ ...record(device.plugin) });
+        return Object.freeze({ deviceId, role: requiredString(device.role), enabled: device.enabled, bypass: device.bypass, plugin,
+          state: state ?? null, stateBytes: state?.status === "bound"
+            ? bindings.get(bindingKey(path, "productionAsset", state.assetId)) ?? null : null,
+        });
+      }));
     },
     productionRouting,
     portableDeviceDependencies: Object.freeze(inspectPortableDevices(routingIndex, dspDocument, resourceUseInspections)),

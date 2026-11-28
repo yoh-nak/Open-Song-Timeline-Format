@@ -150,3 +150,6 @@ SDKの試験ホストでは、ホストが作成したOSTFPのコードを読み
 ## OSTFPベロシティ編集の保存前照会
 
 ホストはOSTFP 1.4のScoreを変更する前に、対象アーカイブの識別情報、Manifest全体の再確認の要否、Companion文書ごとの再確認理由を読み取り専用で取得できる。文書はManifest順に返す。照会に使用したアーカイブの識別情報を保存時に渡し、保存経路で現在のアーカイブ、編集対象、変更前のベロシティを再検証する。照会結果が空でも、個々の編集の適用可否は保存時の検証で決まる。
+
+
+再オープン時の保存済みデバイス列は channel.deviceIds の順序で取得する。enabled、bypass、プラグイン記述子、状態素材の解決状況を返し、解決済みのローカル素材だけを元のバイトで取得できる。これは保存時点の値であり、オートメーション適用後の状態は別途評価する。 TypeScriptでは project.inspectProductionDeviceChain(channelId)、Pythonでは project.inspect_production_device_chain(channel_id) を使う。

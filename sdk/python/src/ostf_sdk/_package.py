@@ -498,6 +498,17 @@ class OstfpVisitPlaybackInspection:
 
 
 @dataclass(frozen=True, slots=True)
+class OstfpProductionDeviceSlot:
+    device_id: str
+    role: str
+    enabled: bool
+    bypass: bool
+    plugin: Mapping[str, object] | None
+    state: OstfpNativeStateInspection | None
+    state_bytes: ByteSequence | None
+
+
+@dataclass(frozen=True, slots=True)
 class OstfpInspection:
     stored_renderers: OstfpStoredRenderersInspection | None
     playback: OstfpPlaybackInspection | None
@@ -522,8 +533,13 @@ class OstfpInspection:
     _inspect_visit_playback: Callable[[str, str, int, int], OstfpVisitPlaybackInspection] = field(repr=False, compare=False)
     _inspect_audio_visit_overrides: Callable[[int, bool], tuple[OstfpAudioSelectionDiagnostic, ...]] = field(repr=False, compare=False)
     _validate_visit_audio_model: Callable[[str, str, int, int], tuple[int, int]] = field(repr=False, compare=False)
+    _inspect_production_device_chain: Callable[[str], tuple[OstfpProductionDeviceSlot, ...]] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
+
+    def inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]:
+        """Read saved slots and opaque local state in channel order."""
+        return self._inspect_production_device_chain(channel_id)
 
     def inspect_audio_visit_override_diagnostics(
         self, max_checks: int, include_saved_selection: bool = False,
@@ -3959,6 +3975,26 @@ def _inspect_ostfp_members(
                             _string(comp.get("id"))))
         return tuple(diagnostics)
 
+    def inspect_production_device_chain(channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]:
+        channel = routing_index.channels.get(channel_id) if routing_index is not None else None
+        if channel is None or routing_index is None or production_path is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Production channel was not supplied.")
+        states = {state.device_id: state for state in stored_renderers.native_states} if stored_renderers else {}
+        result = []
+        for device_id in channel["deviceIds"]:
+            device = routing_index.devices.get(device_id)
+            if device is None or len(routing_index.slots.get(device_id, ())) != 1:
+                raise _invalid("Unresolved or ambiguous Production device slot.")
+            if not isinstance(device.get("enabled"), bool) or not isinstance(device.get("bypass"), bool):
+                raise _invalid("Invalid Production device flags.")
+            state = states.get(device_id)
+            state_bytes = (bindings.get((production_path, "productionAsset", state.asset_id))
+                           if state is not None and state.status == "bound" else None)
+            plugin = MappingProxyType(dict(_record(device["plugin"]))) if "plugin" in device else None
+            result.append(OstfpProductionDeviceSlot(device_id, _string(device.get("role")), device["enabled"],
+                                                    device["bypass"], plugin, state, state_bytes))
+        return tuple(result)
+
     return OstfpInspection(
         stored_renderers,
         playback,
@@ -3966,7 +4002,7 @@ def _inspect_ostfp_members(
         _inspect_portable_devices(routing_index, dsp_document, resource_use_inspections),
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
-        inspect_audio_visit_overrides, validate_visit_audio_model, history=history,
+        inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain, history=history,
     )
 
 
