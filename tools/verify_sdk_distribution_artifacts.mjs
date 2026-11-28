@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
 
 const [directory] = process.argv.slice(2);
 if (!directory || process.argv.length !== 3) {
@@ -70,4 +71,12 @@ if (report.studioCandidateFixture) {
   const expected = JSON.parse(await verify(join(fixture, "expected.json"), report.studioCandidateFixture.expected));
   assert.deepEqual(expected.candidate, { filename, ...report.studioCandidateFixture.archive }, "Studio candidate fixture identity");
   console.log("Verified Studio candidate fixture and expected results.");
+}
+
+if (report.candidatePublicLayoutCatalog) {
+  assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
+  const layout = join(directory, "candidate-public-layout");
+  const catalog = await verify(join(layout, "public-schema-catalog.json"), report.candidatePublicLayoutCatalog);
+  const schemas = await verifyPublicSchemaLayout(layout, catalog);
+  console.log(`Verified ${schemas.size} public-layout schemas and their catalog.`);
 }

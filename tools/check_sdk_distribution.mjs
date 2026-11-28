@@ -91,6 +91,7 @@ console.log("PASS candidate Render migration and replay against both installed c
 
 let candidateSchemaFiles;
 let studioCandidateFixture;
+let candidatePublicLayoutCatalog;
 if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
     resolve(ajv), python, installed, pythonTarget]));
@@ -103,6 +104,10 @@ if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
     resolve(ajv), python, installed, pythonTarget]));
   assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
+  const publicLayout = join(work, "candidate-public-layout");
+  console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), publicLayout, "--candidate-public-layout"]));
+  console.log(run(process.execPath, [join(root, "tools", "check_public_schema_layout.mjs"), publicLayout, resolve(ajv)]));
+  candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
   const acceptance = join(work, "studio-candidate-fixture");
   console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_studio_candidate_fixture.mjs"),
     acceptance, join(installed, "dist", "index.js")]));
@@ -129,6 +134,7 @@ const verification = {
   installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   candidateSchemaFiles: candidateSchemaFiles ?? null,
+  candidatePublicLayoutCatalog: candidatePublicLayoutCatalog ?? null,
   studioCandidateFixture: studioCandidateFixture ?? null,
   testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,

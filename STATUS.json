@@ -44,6 +44,7 @@
     "installedCandidateOstfpScoreTitleEditCliVerified": true,
     "candidatePublicSchemaIdRehearsalVerified": true,
     "localCandidatePublicSchemaLayoutVerified": true,
+    "candidatePublicSchemaLayoutDistributionVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",

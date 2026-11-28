@@ -95,3 +95,5 @@ preparedセッションを含むNote候補では、対応するScoreの完全バ
 候補スキーマの適合試験では、ローカル名と公開予定IDの両方で同じ受理・拒否例を照合する。公開IDでの試験は新規スキーマ間の参照を候補URLに、固定5.4への参照を既存のIDに解決する。
 
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-public-layout` で公開予定の配置をローカルに生成できる。新規ファイルには公開予定IDと対応する参照を付与し、`schema/6.0.0/` に配置する。固定5.4の依存スキーマとライセンスは `baseline/` に完全バイトで同梱する。`public-schema-catalog.json` は配置パス、ID、バイト長、SHA-256を記録する。URLの配備は別工程とする。
+
+`node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH` は、その目録に対しファイル一覧、識別情報、IDと配置パスの対応、参照先を照合し、スキーマをオフラインでコンパイルする。配布検証では生成直後にこれを実行し、目録自体のSHA-256と長さを保存する。

@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile, readdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { schemaReferences } from "./schema_bundle_references.mjs";
+
+export async function verifyPublicSchemaLayout(directory, catalogBytes) {
+  const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
+  assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
+  const namespace = new URL(catalog.namespace);
+  const version = namespace.pathname.match(/\/schema\/(\d+\.\d+\.\d+)\/$/u)?.[1];
+  assert.ok(namespace.protocol === "https:" && version && !namespace.search && !namespace.hash && !namespace.username && !namespace.password);
+  const schemaDirectory = `schema/${version}`;
+  const schemas = new Map();
+  const paths = new Set();
+  for (const entry of catalog.files) {
+    const folder = entry.inherited ? "baseline" : schemaDirectory;
+    assert.ok(entry.path.startsWith(folder + "/"), `Unexpected schema folder: ${entry.path}`);
+    const name = entry.path.slice(folder.length + 1);
+    assert.match(name, /^(?:LICENSE\.baseline|[a-z0-9.-]+\.schema\.json)$/u);
+    assert.ok(!paths.has(entry.path), `Duplicate catalog path: ${entry.path}`);
+    paths.add(entry.path);
+    const bytes = await readFile(join(directory, entry.path));
+    assert.equal(bytes.length, entry.byteLength, `Byte length: ${entry.path}`);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), entry.sha256, `SHA-256: ${entry.path}`);
+    if (name === "LICENSE.baseline") {
+      assert.equal(entry.inherited, true);
+      assert.equal(entry.id, undefined);
+      continue;
+    }
+    const schema = JSON.parse(bytes);
+    assert.equal(typeof schema.$id, "string");
+    assert.equal(schema.$id, entry.id);
+    if (!entry.inherited) assert.equal(entry.id, new URL(name, namespace).href, `Public path for ${entry.path}`);
+    assert.ok(!schemas.has(entry.id), `Duplicate schema ID: ${entry.id}`);
+    schemas.set(entry.id, { schema, inherited: entry.inherited });
+  }
+  assert.ok(paths.has("baseline/LICENSE.baseline"));
+  for (const folder of ["baseline", schemaDirectory]) {
+    const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();
+    const actual = (await readdir(join(directory, folder))).map(name => `${folder}/${name}`).sort();
+    assert.deepEqual(actual, listed, `Catalog membership: ${folder}`);
+  }
+  for (const [id, { schema, inherited }] of schemas) {
+    for (const reference of schemaReferences(schema)) {
+      if (!inherited && !reference.startsWith("#")) assert.match(reference, /^https:\/\//u, `Published reference: ${id}`);
+      const target = new URL(reference, id);
+      target.hash = "";
+      assert.ok(schemas.has(target.href), `Unbundled reference: ${id} → ${reference}`);
+    }
+  }
+  return schemas;
+}
+
+if (import.meta.main) {
+  const [directory, ajvPath] = process.argv.slice(2);
+  if (!directory || !ajvPath || process.argv.length !== 4) {
+    throw new Error("Usage: node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH");
+  }
+  const schemas = await verifyPublicSchemaLayout(directory);
+  const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
+  const validator = new Ajv2020({ strict: false, validateFormats: false });
+  for (const { schema } of schemas.values()) validator.addSchema(schema);
+  for (const id of schemas.keys()) assert.ok(validator.getSchema(id), `Compile ${id}`);
+  console.log(`Verified and compiled ${schemas.size} staged public layout schemas.`);
+}
