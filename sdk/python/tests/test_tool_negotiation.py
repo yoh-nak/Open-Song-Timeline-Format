@@ -583,6 +583,19 @@ class ToolNegotiationTest(unittest.TestCase):
                                          [(comp_id, selection_source)])
                     self.assertEqual(after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
                                      rendered.copy_bytes())
+                    if output_gain == 10:
+                        split = write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+                        reopened = inspect_ostfp(split.copy_bytes(), limits)
+                        before_score = json.loads(saved_score.copy_bytes())
+                        self.assertEqual(json.loads(reopened.score.original.copy_bytes())["performancePlans"],
+                                         before_score["performancePlans"])
+                        for visit in ("first", "second", "third"):
+                            self.assertEqual(reopened.inspect_visit_playback("linear", visit, 120, 1000).visit,
+                                             before.inspect_visit_playback("linear", visit, 120, 1000).visit)
+                        before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
+                        invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "Visit ordinals"):
+                            write_draft_core_note_splits(invalid.copy_bytes(), invalid.identify(), 100000, *split_args)
                     if output_gain in (12, 15):
                         live = after.inspect_live_audio_comp("group", unit_draw=0.25)
                         self.assertEqual(live.source, "weighted")

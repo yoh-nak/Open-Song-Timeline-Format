@@ -580,6 +580,21 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           assert.deepEqual(playback.visit.groups.map(group => [group.compId, group.source]), [[compId, selectionSource]]);
         }
         assert.deepEqual(after.resolveResource("production.json", "productionAsset", "render").copyBytes(), rendered.copyBytes());
+        if (outputGain === 10) {
+          const split = await writeOstfpNoteSplits(audio.copyBytes(), await audio.identify(), limits,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+          const reopened = await inspectOstfp(split.copyBytes(), limits);
+          const beforeScore = JSON.parse(Buffer.from(savedScore.copyBytes()));
+          assert.deepEqual(JSON.parse(Buffer.from(reopened.score.original.copyBytes())).performancePlans, beforeScore.performancePlans);
+          for (const visit of ["first", "second", "third"]) {
+            assert.deepEqual(reopened.inspectVisitPlayback("linear", visit, 120, 1000).visit,
+              before.inspectVisitPlayback("linear", visit, 120, 1000).visit);
+          }
+          beforeScore.performancePlans[0].visits[1].ordinal = 0;
+          const invalid = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Visit ordinals/u);
+        }
         if (outputGain === 12 || outputGain === 15) {
           const live = after.inspectLiveAudioComp("group", { unitDraw: 0.25 });
           assert.equal(live.source, "weighted");

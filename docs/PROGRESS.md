@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note Splitterで有限Performance Planを保持
+
+Core 5.4.0の直接Note分割で有限Performance Planを保持できるようにした。両SDKでPlanとVisitのID、序数、ソース区間とSection参照、PartのTrackと演奏方式を検査する。Directionの置換を持つPartは別工程。有限Visitの診断には既存の順序とソース範囲検査を再利用した。規格草案、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。OSTFP 1.4を分割保存し再読込した後もPlanが一致し、3つのVisitで音声の無音・保存済み選択・Visit固有選択の結果が維持された。序数が重複するPlanを拒否した。配布物の再構築とStudio実製品での往復は今回未実施。
+
+次工程では、Core 5.4.0のVisit Partが置き換えるDirection参照を調査し、分割前後で役割指定の意味を維持するための所有Trackと範囲の検査を定める。
+
 ## 2026-11-28 — 音声TakeのSection束縛・派生・出自・評価を保持
 
 Production Session 0.7.0の音声Take GroupのSection参照と、候補のparentTakeId、origin、ratingsをOSTFP 1.4共通Score保存で保持する。既存のSection・派生参照検査を使い、SectionとGroupの区間が交差し、候補の親が同じGroupに存在し、派生が循環しないことを照合する。出自は保存された情報として扱い、評価は0〜1を検査する。仕様、API、使用例を更新した。

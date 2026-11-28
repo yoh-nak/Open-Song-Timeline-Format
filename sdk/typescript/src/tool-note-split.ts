@@ -2,6 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { parseJson, replaceValidatedClipNoteRows } from "./json.js";
+import { orderedFiniteVisits, visitSourceRanges } from "./validation.js";
 
 export interface DraftSplitNote {
   readonly noteId: string;
@@ -26,10 +27,11 @@ export async function writeDraftCoreNoteSplits(
   }
   const bytes = original.copyBytes();
   const root = parseJson(bytes) as { tracks: { id: string; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
-    lyrics: Record<string, unknown>; harmony: Record<string, unknown> };
+    lyrics: Record<string, unknown>; harmony: Record<string, unknown>; performancePlans?: unknown };
   inspectCoreVersion(original, root, "5.4.0");
-  const fields = (value: object, allowed: string) => Object.keys(value).every(key => allowed.split(" ").includes(key));
-  if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources") ||
+  const fields = (value: unknown, allowed: string): value is Record<string, unknown> =>
+    value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every(key => allowed.split(" ").includes(key));
+  if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans") ||
       !Object.values(root.lyrics).every(value => Array.isArray(value) && !value.length) ||
       !Object.values(root.harmony).every(value => Array.isArray(value) && !value.length)) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Core references require separate Note split review.");
@@ -37,6 +39,44 @@ export async function writeDraftCoreNoteSplits(
   if (root.tracks.some(track => !track || (track.clips !== undefined && !Array.isArray(track.clips)) ||
       (track.clips ?? []).some(clip => !clip || (clip.notes !== undefined && !Array.isArray(clip.notes))))) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected Track, Clip and Note containers.");
+  }
+  if (root.performancePlans !== undefined) {
+    const invalidPlan = () => new SdkError("SDK.INVALID_STRUCTURE", "Invalid Performance Plan for Note split.");
+    const id = (value: unknown): value is string => typeof value === "string" && value.length > 0;
+    const plans = root.performancePlans;
+    if (!Array.isArray(plans)) throw invalidPlan();
+    const planIds = new Set<string>();
+    const trackCounts = new Map<string, number>();
+    for (const track of root.tracks) trackCounts.set(track.id, (trackCounts.get(track.id) ?? 0) + 1);
+    let checks = 0;
+    const spend = () => {
+      if (++checks > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Performance Plan Note split check limit exceeded.");
+    };
+    for (const plan of plans) {
+      spend();
+      if (!fields(plan, "id name mode defaultRealization visits") || !id(plan.id) || planIds.has(plan.id) ||
+          plan.mode !== "orderedFinite" || !["fixed", "silent", "unspecified"].includes(plan.defaultRealization as string) ||
+          (plan.name !== undefined && typeof plan.name !== "string") || !Array.isArray(plan.visits) || !plan.visits.length) {
+        throw invalidPlan();
+      }
+      planIds.add(plan.id);
+      const visitIds = new Set<string>();
+      for (const visit of orderedFiniteVisits(plan, spend)) {
+        if (!fields(visit, "id ordinal label sourceSectionIds sourceRange parts") || !id(visit.id) || visitIds.has(visit.id) ||
+            (visit.label !== undefined && typeof visit.label !== "string") || !Array.isArray(visit.parts) ||
+            (visit.sourceRange !== undefined && !fields(visit.sourceRange, "start duration"))) throw invalidPlan();
+        visitIds.add(visit.id);
+        visitSourceRanges(root, visit, spend);
+        const parts = new Set<string>();
+        for (const part of visit.parts) {
+          spend();
+          if (!fields(part, "trackId realization role") || !id(part.trackId) || trackCounts.get(part.trackId) !== 1 ||
+              parts.has(part.trackId) || !["fixed", "open", "silent"].includes(part.realization as string) ||
+              (part.role !== undefined && !id(part.role))) throw invalidPlan();
+          parts.add(part.trackId);
+        }
+      }
+    }
   }
   const tracks = root.tracks.filter(track => track?.id === trackId);
   const clips = tracks.length === 1 ? tracks[0]!.clips?.filter(clip => clip?.id === clipId) : undefined;

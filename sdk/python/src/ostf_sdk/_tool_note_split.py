@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _replace_validated_clip_note_rows, parse_json
+from ._validation import _ordered_finite_visits, _visit_source_ranges
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,7 +28,7 @@ def write_draft_core_note_splits(
     data = original.copy_bytes()
     root = parse_json(data)
     _inspect_core_value(original, root)
-    if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources".split())
+    if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources performancePlans".split())
             or not all(isinstance(value, list) and not value for container in (root["lyrics"], root["harmony"])
                        for value in container.values())):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Core references require separate Note split review.")
@@ -35,6 +36,60 @@ def write_draft_core_note_splits(
            or any(not isinstance(clip, dict) or not isinstance(clip.get("notes", []), list)
                   for clip in track.get("clips", [])) for track in root["tracks"]):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected Track, Clip and Note containers.")
+    if "performancePlans" in root:
+        def fields(value, allowed):
+            return isinstance(value, dict) and value.keys() <= set(allowed.split())
+
+        def valid_id(value):
+            return isinstance(value, str) and bool(value)
+
+        def invalid_plan():
+            return SdkError("SDK.INVALID_STRUCTURE", "Invalid Performance Plan for Note split.")
+
+        plans = root["performancePlans"]
+        if not isinstance(plans, list):
+            raise invalid_plan()
+        plan_ids = set()
+        track_counts = {}
+        for track in root["tracks"]:
+            identifier = track.get("id")
+            if valid_id(identifier):
+                track_counts[identifier] = track_counts.get(identifier, 0) + 1
+        checks = 0
+
+        def spend():
+            nonlocal checks
+            checks += 1
+            if checks > 100000:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Performance Plan Note split check limit exceeded.")
+
+        for plan in plans:
+            spend()
+            if (not fields(plan, "id name mode defaultRealization visits") or not valid_id(plan.get("id"))
+                    or plan["id"] in plan_ids or plan.get("mode") != "orderedFinite"
+                    or plan.get("defaultRealization") not in ("fixed", "silent", "unspecified")
+                    or ("name" in plan and not isinstance(plan["name"], str))
+                    or not isinstance(plan.get("visits"), list) or not plan["visits"]):
+                raise invalid_plan()
+            plan_ids.add(plan["id"])
+            visit_ids = set()
+            for visit in _ordered_finite_visits(plan, spend):
+                if (not fields(visit, "id ordinal label sourceSectionIds sourceRange parts") or not valid_id(visit.get("id"))
+                        or visit["id"] in visit_ids or ("label" in visit and not isinstance(visit["label"], str))
+                        or not isinstance(visit.get("parts"), list)
+                        or ("sourceRange" in visit and not fields(visit["sourceRange"], "start duration"))):
+                    raise invalid_plan()
+                visit_ids.add(visit["id"])
+                _visit_source_ranges(root, visit, spend)
+                parts = set()
+                for part in visit["parts"]:
+                    spend()
+                    if (not fields(part, "trackId realization role") or not valid_id(part.get("trackId"))
+                            or track_counts.get(part["trackId"]) != 1 or part["trackId"] in parts
+                            or part.get("realization") not in ("fixed", "open", "silent")
+                            or ("role" in part and not valid_id(part["role"]))):
+                        raise invalid_plan()
+                    parts.add(part["trackId"])
     tracks = [(i, track) for i, track in enumerate(root["tracks"]) if isinstance(track, dict) and track.get("id") == track_id]
     owned = tracks[0][1].get("clips", []) if len(tracks) == 1 else []
     clips = [(i, clip) for i, clip in enumerate(owned) if isinstance(clip, dict) and clip.get("id") == clip_id]
