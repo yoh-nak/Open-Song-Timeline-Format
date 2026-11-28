@@ -104,7 +104,7 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 
 アクティブなCompanionは、Manifestが許可する各 `role`・`family`・`version` の組み合わせと、対応する本文スキーマの `profile`・`profileVersion` を台帳から照合する。任意補足文書では許可したファミリーと版に加え、記述子の `required: false` を照合する。
 
-公開配置の検証では、ManifestのScore記述子とProductionのScore pinが各自の定義を参照することを確認する。ExpressionとPortable DSPは同じProductionのScore pinを参照し、準備済みDistributed Sessionはバイト識別子の定義、Package Evidenceのsubjectは候補Manifest、ProductionのaudioModelは候補Audio Modelを参照する。参照先の存在と併せて、これらの参照URIとProductionのScore版指定を照合する。
+公開配置の検証では、ManifestのScore記述子とProductionのScore pinが各自の定義を参照することを確認する。ExpressionとPortable DSPは同じProductionのScore pinを参照し、準備済みDistributed Sessionはバイト識別子の定義、Package Evidenceのsubjectは候補Manifest、ProductionのaudioModelは候補Audio Modelを参照する。参照先の存在と併せて、これらの参照URIとProductionのScore版指定を照合する。 Manifestの履歴と移行は移行履歴スキーマの対応する別々の定義を、SHA-256とIDは証拠スキーマの対応する共通定義を参照する。公開配置の監査では、各参照が所定のURIとフラグメントを指すことも照合する。
 ### 公開予定の配置と仕様の対応
 
 以下のパスはローカルで生成する候補公開配置の相対パス。表の仕様に基づいて適合範囲を確認する。

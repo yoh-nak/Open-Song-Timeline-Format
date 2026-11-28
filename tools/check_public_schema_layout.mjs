@@ -94,6 +94,10 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   assert.ok(production.$defs?.score?.required?.includes("formatVersion"), "Production Score pin requires a version");
   const pinnedReferences = [
     [manifest.properties.score, "#/$defs/score", "Manifest Score descriptor"],
+    [manifest.properties.history, "migration-history.schema.json#/properties/history", "Manifest history"],
+    [manifest.properties.migration, "migration-history.schema.json#/properties/migration", "Manifest migration provenance"],
+    [manifest.$defs.sha256, "evidence.schema.json#/$defs/sha256", "Manifest SHA-256"],
+    [manifest.$defs.id, "evidence.schema.json#/$defs/id", "Manifest identifier"],
     [production.properties.score, "#/$defs/score", "Production Score pin"],
     [production.properties.audioModel, "audio-model.schema.json", "Production Audio Model"],
     [candidateSchema("native-expression.candidate.schema.json").properties.score,
