@@ -182,6 +182,7 @@ def _inspect_native_core_version(source: bytes | bytearray, max_byte_length: int
     _validate_song_reference_value(root)
     if version == "6.0.0":
         _inspect_core_special_track_references(root)
+        inspect_interchange(root)
         inspect_draft_entity_refs(root)
         if "notation" in root:
             _inspect_notation(root)

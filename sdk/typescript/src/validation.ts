@@ -156,6 +156,7 @@ function inspectNativeCoreVersion<Version extends CoreReadVersion>(source: Uint8
   validateSongReferenceValue(root);
   if (version === "6.0.0") {
     inspectCoreSpecialTrackReferences(root);
+    inspectInterchange(root);
     inspectDraftEntityRefs(root);
     if (root.notation !== undefined) inspectNotation(root);
   }
