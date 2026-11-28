@@ -201,8 +201,13 @@ from ostf_sdk import OstfpLimits, SdkError, inspect_native_core_candidate, inspe
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 source = sys.stdin.buffer.read()
 try:
-    score = (inspect_native_core_candidate(source, limits.max_expanded_bytes) if sys.argv[3] == "true"
-             else inspect_native_ostfp_candidate(source, limits).score)
+    if sys.argv[3] == "true":
+        score = inspect_native_core_candidate(source, limits.max_expanded_bytes)
+        original = score.original
+    else:
+        project = inspect_native_ostfp_candidate(source, limits)
+        score, original = project.score, project.original
+    assert original.copy_bytes() == source
 except SdkError as error:
     print(error.diagnostic.code if sys.argv[2] == "true" else "rejected")
 else:
@@ -1078,6 +1083,48 @@ print(projection.output_identity.sha256)
   assert.deepEqual(result.stdout.trim().split(/\r?\n/u), [prepared.outputIdentity.sha256, sessionProjection.outputIdentity.sha256]);
 }
 console.log("Migrated a prepared Distributed Session and projected it to fixed 0.7 with the pinned roster.");
+
+const preparedScore = prepared.inspection.score.original;
+const combinedPin = { formatVersion: wire.score.version, sha256: hash(preparedScore.copyBytes()) };
+const combinedProduction = { ...production, score: combinedPin };
+const combinedDependencies = { score: combinedPin, productionSha256: jsonHash(combinedProduction) };
+const companionMembers = new Map();
+const combinedDocuments = [];
+function addCombinedCompanion(descriptor, payload) {
+  const bytes = encode(payload);
+  companionMembers.set(descriptor.path, bytes);
+  combinedDocuments.push({ ...descriptor, sha256: hash(bytes.copyBytes()) });
+}
+addCombinedCompanion(productionDescriptor, combinedProduction);
+addCombinedCompanion(expressionDescriptor, { ...expression, ...combinedDependencies });
+addCombinedCompanion(dspDescriptor, { ...dsp, ...combinedDependencies });
+addCombinedCompanion(additionalDocuments[0], preparedSnapshot);
+const combinedSubject = { ...packageManifest, score: { ...packageManifest.score, sha256: combinedPin.sha256 },
+  documents: [...combinedDocuments] };
+for (const [descriptor, kind] of [[additionalDocuments[1], "generation-context"],
+  [additionalDocuments[2], "reproducibility-claim"]]) {
+  const body = { profile: descriptor.family, profileVersion: descriptor.version, kind, id: descriptor.id,
+    subject: combinedSubject, ...(kind === "reproducibility-claim" ? { assertion: "unknown" } : {}) };
+  check("package-evidence", body, true, "Combined candidate evidence " + descriptor.role);
+  addCombinedCompanion(descriptor, body);
+}
+const combinedManifest = { ...combinedSubject, documents: combinedDocuments };
+check("ostfp-manifest", combinedManifest, true, "Combined candidate Manifest");
+const combinedMembers = [...companionMembers, [asset.path, capture(assetBytes)]];
+const combinedArchive = writeStoredOstfp(manifest.score.path, mime, encode(combinedManifest), preparedScore, combinedMembers, migrationLimits);
+const combinedView = await inspectNativeOstfpCandidate(combinedArchive.copyBytes(), migrationLimits);
+assert.deepEqual(combinedView.original.copyBytes(), combinedArchive.copyBytes());
+for (const [path, bytes] of combinedMembers) assert.deepEqual(combinedView.readMember(path).copyBytes(), bytes.copyBytes());
+checkPythonCandidate(combinedArchive.copyBytes(), wire.score.version, "Read all six candidate companions");
+await assert.rejects(replaceCandidateScoreTitle(combinedArchive.copyBytes(), migrationLimits, "Requires evidence reissue"),
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+const staleCombined = writeStoredOstfp(manifest.score.path, mime, encode({ ...combinedManifest, title: "Changed evidence subject" }),
+  preparedScore, combinedMembers, migrationLimits);
+await assert.rejects(inspectNativeOstfpCandidate(staleCombined.copyBytes(), migrationLimits),
+  error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+checkPythonCandidate(staleCombined.copyBytes(), "SDK.STALE_ARTIFACT", "Reject stale evidence with six companions", true);
+console.log("Verified a candidate OSTFP with all six active roles, bound asset and shared evidence subject.");
+
 
 const fixedDsp = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
 const draftDsp = await migrateOstfpToNativeDraft(fixedDsp, migrationLimits);
