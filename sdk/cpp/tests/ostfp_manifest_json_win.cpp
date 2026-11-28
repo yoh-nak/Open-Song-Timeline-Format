@@ -112,7 +112,8 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 
 int main(int argc, char** argv) {
     if (argc != 4 && argc != 5) return 2;
-    const std::string invalidClip = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"soundSlots":[],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":0,"duration":0,"notes":[]}]}]})";
+    const std::string timelinePrefix = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"timeline":{"sections":[],"tempoChanges":[{"at":0,"bpm":89.5},{"at":960,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],"barOrigin":120},)";
+    const std::string invalidClip = timelinePrefix + R"("soundSlots":[],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":0,"duration":0,"notes":[]}]}]})";
     try {
         ostf::inspectOstfScoreOverview(ostf::ByteSequence::capture(
             {invalidClip.begin(), invalidClip.end()}, invalidClip.size()));
@@ -120,11 +121,24 @@ int main(int argc, char** argv) {
     } catch (const ostf::ByteError& error) {
         assert(std::string_view(error.code()) == "SDK.INVALID_STRUCTURE");
     }
-    std::string slotted = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"soundSlots":[{"id":"kick"}],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":120,"duration":480,"notes":[{"id":"note","start":-12,"duration":1,"soundSlotId":"kick"}]}]}]})";
+    std::string slotted = timelinePrefix + R"("soundSlots":[{"id":"kick"}],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":120,"duration":480,"notes":[{"id":"note","start":-12,"duration":1,"soundSlotId":"kick"}]}]}]})";
     const auto readOverview = [](const std::string& json) {
         return ostf::inspectOstfScoreOverview(ostf::ByteSequence::capture({json.begin(), json.end()}, json.size()));
     };
     const auto slottedOverview = readOverview(slotted);
+    const auto& timeline = slottedOverview.timeline;
+    assert(timeline.tempos.size() == 2 && timeline.tempos[0].bpm == 89.5 && timeline.tempos[1].atTick == 960);
+    assert(timeline.meters.size() == 1 && timeline.meters.front().numerator == 7 &&
+        timeline.meters.front().denominator == 8 && timeline.meters.front().beatGroups.back() == 3);
+    assert(timeline.barOriginTick == 120 && !timeline.durationTicks);
+    auto invalidMeter = slotted;
+    invalidMeter.replace(invalidMeter.find("[2,2,3]"), 7, "[2,2,2]");
+    try {
+        readOverview(invalidMeter);
+        assert(false && "Expected a beat group total diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_STRUCTURE");
+    }
     const auto& note = slottedOverview.tracks.front().clips.front().notes.front();
     assert(note.relativeStartTick == -12 && note.startTick == 108 && note.soundSlotId == "kick" && !note.pitch && !note.velocity);
     slotted.replace(slotted.rfind("kick"), 4, "missing");

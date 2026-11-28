@@ -50,11 +50,31 @@ struct OstfTrackOverview final {
     std::vector<OstfClipOverview> clips{};
 };
 
+struct OstfTempoOverview final {
+    std::uint64_t atTick;
+    double bpm;
+};
+
+struct OstfMeterOverview final {
+    std::uint64_t atTick;
+    std::uint8_t numerator;
+    std::uint8_t denominator;
+    std::vector<std::uint8_t> beatGroups;
+};
+
+struct OstfTimelineOverview final {
+    std::vector<OstfTempoOverview> tempos;
+    std::vector<OstfMeterOverview> meters;
+    std::optional<std::uint64_t> durationTicks;
+    std::optional<std::uint64_t> barOriginTick;
+};
+
 struct OstfScoreOverview final {
     std::string version;
     std::string title;
     std::uint32_t ppq;
     std::vector<OstfTrackOverview> tracks;
+    OstfTimelineOverview timeline{};
 };
 
 /// Validate the fields needed for a read-only Score overview.

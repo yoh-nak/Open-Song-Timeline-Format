@@ -288,6 +288,44 @@ bool enabledField(const Json& object) {
     return enabled.as<bool>();
 }
 
+OstfTimelineOverview timelineOverview(const Json& timeline) {
+    OstfTimelineOverview result;
+    const auto& tempos = required(timeline, "tempoChanges");
+    const auto& meters = required(timeline, "meterChanges");
+    if (!tempos.is_array() || tempos.empty() || !meters.is_array() || meters.empty()) invalid();
+    for (const auto& tempo : tempos.array_range()) {
+        const auto& bpmField = required(tempo, "bpm");
+        if (!bpmField.is_number()) invalid();
+        const auto bpm = bpmField.as<double>();
+        if (!(bpm > 0 && bpm <= 1000)) invalid();
+        result.tempos.push_back({static_cast<std::uint64_t>(integerField(tempo, "at", 0, maxScoreTick)), bpm});
+    }
+    for (const auto& meter : meters.array_range()) {
+        const auto numerator = integerField(meter, "numerator", 1, 64);
+        const auto denominator = integerField(meter, "denominator", 1, 64);
+        if ((denominator & (denominator - 1)) != 0) invalid();
+        OstfMeterOverview entry{static_cast<std::uint64_t>(integerField(meter, "at", 0, maxScoreTick)),
+            static_cast<std::uint8_t>(numerator), static_cast<std::uint8_t>(denominator), {}};
+        if (meter.contains("beatGroups")) {
+            const auto& groups = meter.at("beatGroups");
+            if (!groups.is_array() || groups.empty() || groups.size() > 64) invalid();
+            unsigned sum = 0;
+            for (const auto& group : groups.array_range()) {
+                if (!group.is_number()) invalid();
+                const auto size = group.as<double>();
+                if (!(size >= 1 && size <= 64) || std::floor(size) != size) invalid();
+                entry.beatGroups.push_back(static_cast<std::uint8_t>(size));
+                sum += entry.beatGroups.back();
+            }
+            if (sum != numerator) invalid();
+        }
+        result.meters.push_back(std::move(entry));
+    }
+    if (timeline.contains("duration")) result.durationTicks = integerField(timeline, "duration", 0, maxScoreTick);
+    if (timeline.contains("barOrigin")) result.barOriginTick = integerField(timeline, "barOrigin", 0, maxScoreTick);
+    return result;
+}
+
 OstfNoteOverview noteOverview(const Json& note, std::int64_t clipStart,
     const std::unordered_set<std::string>& slots) {
     auto id = text(note, "id");
@@ -317,6 +355,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             const auto ticks = integerField(root, "ppq", 1, 960000);
             OstfScoreOverview overview{std::move(version), text(required(root, "song"), "title"),
                 static_cast<std::uint32_t>(ticks), {}};
+            overview.timeline = timelineOverview(required(root, "timeline"));
             const auto& tracks = required(root, "tracks");
             if (!tracks.is_array()) invalid();
             const auto& soundSlots = required(root, "soundSlots");
