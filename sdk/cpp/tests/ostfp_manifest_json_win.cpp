@@ -11,7 +11,7 @@ ostf::OstfpStoredZipInspection openArchive(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
     assert(file);
     const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
-    return ostf::inspectOstfpStoredZip(bytes, 2'000'000, 100, 2'000'000);
+    return ostf::inspectOstfpZip32(bytes, 2'000'000, 100, 2'000'000, ostf::inflateOstfpWithZlib);
 }
 
 void checkScoreFixture(const std::string& directory, std::string_view name, bool valid) {
@@ -78,6 +78,7 @@ int main(int argc, char** argv) {
     checkScoreFixture(argv[2], "valid", true);
     checkScoreFixture(argv[2], "descriptor-signed", true);
     checkScoreFixture(argv[2], "descriptor-unsigned", true);
+    checkScoreFixture(argv[2], "descriptor-deflate", true);
     try {
         openArchive(std::string(argv[2]) + "/ostfp-descriptor-wrong-size.ostfp");
         assert(false && "Expected a descriptor size diagnostic");

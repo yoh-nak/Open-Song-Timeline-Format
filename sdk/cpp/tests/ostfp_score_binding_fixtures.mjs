@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { deflateRawSync } from "node:zlib";
 import { ByteSequence } from "../../typescript/dist/index.js";
 import { writeStoredOstfp } from "../../typescript/dist/zip.js";
 
@@ -20,9 +21,11 @@ function writeDescriptorFixtures(bytes) {
   const original = Buffer.from(bytes);
   const central = original.readUInt32LE(original.length - 6);
   let last = central;
+  const records = [];
   for (let at = central; at < original.length - 22;) {
     last = at;
     at += 46 + original.readUInt16LE(at + 28);
+    records.push(original.subarray(last, at));
   }
   for (const signed of [false, true]) {
     const header = Buffer.from(original.subarray(0, central));
@@ -41,6 +44,15 @@ function writeDescriptorFixtures(bytes) {
       const invalid = Buffer.from(fields);
       invalid[4] ^= 1;
       writeFileSync(join(output, "ostfp-descriptor-wrong-size.ostfp"), Buffer.concat([header, prefix, invalid, tail]));
+      const packed = deflateRawSync(asset);
+      const data = central - asset.length;
+      header.writeUInt16LE(8, local + 8);
+      tail.writeUInt16LE(8, entry + 10);
+      fields.writeUInt32LE(packed.length, 4);
+      tail.writeUInt32LE(data + packed.length + prefix.length + fields.length, tail.length - 6);
+      const reordered = [tail.subarray(entry, tail.length - 22), ...records.slice(0, -1).reverse()];
+      writeFileSync(join(output, "ostfp-score-binding-descriptor-deflate.ostfp"),
+        Buffer.concat([header.subarray(0, data), packed, prefix, fields, ...reordered, tail.subarray(-22)]));
     }
   }
 }
