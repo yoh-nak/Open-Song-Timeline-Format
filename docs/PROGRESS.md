@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 候補Renderの履歴検証CLI
+
+両Converterに `verify-candidate-render` を追加した。保存Renderと両証拠を持つ入力をCLIから候補版へ再発行し、両CLIで候補ZIPと履歴からの再現結果が一致することを確認した。編集済みManifestは両CLIがSTALE_ARTIFACTで拒否した。今回は開発CLIの試験。次工程は保存Render付き候補の変換と履歴検証を配布CLIでも実行する。
+
 ## 2026-11-28 — 候補OSTFPへの変換を両配布CLIに追加
 
 `ostf-convert migrate-candidate` を追加した。隔離インストール済みnpmとwheelで固定例04由来の草案を変換し、報告、出力バイト、既存出力の非上書きを照合した。保存RenderオプションはCLIに公開したが、この配布試験には保存Render付き入力を含めていない。ローカル記録は `artifacts/sdk-distribution-Oj3eSi/verification.json`。次工程は候補Renderの履歴検証をCLIから操作できるようにする。

@@ -2540,6 +2540,7 @@ print(verified.output_identity.sha256)
   assert.deepEqual(verified.historyIdentity, await historical.project.original.identify());
   const cliDir = await mkdtemp(join(tmpdir(), "ostf-render-migration-"));
   const cliSource = join(cliDir, "legacy.ostfp"), cliOutput = join(cliDir, "draft.ostfp");
+  const cliCandidate = join(cliDir, "candidate.ostfp");
   const cliCommand = process.features.typescript === "transform"
     ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--converter"]
     : [fileURLToPath(new URL("../bin/ostf-convert.mjs", import.meta.url))];
@@ -2568,8 +2569,29 @@ print(verified.output_identity.sha256)
     assert.deepEqual(JSON.parse(absent.stdout), { reportVersion: 1, operation: "verify-render-migrations",
       status: "absent", verified: [], diagnostics: [] });
     assert.equal(runCli("plan-migration", cliSource, "--reissue-audio-renders", "--reissue-audio-renders").status, 2);
+    await writeFile(cliOutput, renderWithEvidence.copyBytes());
+    const candidateCommands = [runCli];
+    if (process.env.OSTF_TEST_PYTHON) {
+      candidateCommands.push((...args) => spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c",
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.convert_cli import main; sys.exit(main(sys.argv[1:]))",
+        fileURLToPath(new URL("../../python/src", import.meta.url)), ...args], { encoding: "utf8" }));
+    }
+    for (const run of candidateCommands) {
+      const conversion = run("migrate-candidate", cliOutput, cliCandidate, "--reissue-audio-renders");
+      assert.equal(conversion.status, 0, conversion.stderr);
+      assert.deepEqual(JSON.parse(conversion.stdout).identity, combinedCandidate.outputIdentity);
+      const replay = run("verify-candidate-render", cliCandidate, combinedSource.id);
+      assert.equal(replay.status, 0, replay.stderr);
+      assert.deepEqual(JSON.parse(replay.stdout), { reportVersion: 1, operation: "verify-candidate-render",
+        status: "verified", verified: combinedReplay, error: null });
+      await writeFile(cliCandidate, editedArchive.copyBytes());
+      const refusedReplay = run("verify-candidate-render", cliCandidate, candidateHistory.id);
+      assert.equal(refusedReplay.status, 1, refusedReplay.stderr);
+      assert.equal(JSON.parse(refusedReplay.stdout).error.code, "SDK.STALE_ARTIFACT");
+      await unlink(cliCandidate);
+    }
   } finally {
-    for (const file of [cliOutput, cliSource]) {
+    for (const file of [cliOutput, cliSource, cliCandidate]) {
       await unlink(file).catch(error => { if (error.code !== "ENOENT") throw error; });
     }
     await rmdir(cliDir);

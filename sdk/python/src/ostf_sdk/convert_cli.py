@@ -12,7 +12,7 @@ from . import (SdkError, extract_ostfp_interchange_original, extract_ostfp_migra
                migrate_draft_ostfp_to_candidate, migrate_ostfp_to_native_draft, plan_native_ostfp_migration,
                restore_draft_history_snapshot, restore_draft_migration_source,
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
-               inspect_draft_audio_render_provenance, inspect_native_ostfp_draft)
+               inspect_draft_audio_render_provenance, inspect_native_ostfp_draft, verify_candidate_audio_render_migration)
 from ._cli_input import _LIMITS, _read_bounded
 
 
@@ -24,6 +24,7 @@ _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
           "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]\n"
           "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]\n"
           "       ostf-convert verify-render-migrations DRAFT.ostfp\n"
+          "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID\n"
           "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]")
 
 
@@ -115,6 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     extract_review = operation == "extract-migration-review" and len(args) == 4
     restore_snapshot = operation == "restore-snapshot" and len(args) == 4
     verify_renders = operation == "verify-render-migrations" and len(args) == 2
+    verify_candidate = operation == "verify-candidate-render" and len(args) == 3 and bool(args[2])
     hop_count = None
     if operation == "trace-render" and len(args) in (3, 5) and args[2]:
         if len(args) == 3:
@@ -129,7 +131,8 @@ def main(argv: list[str] | None = None) -> int:
     required = 2 if plan_only else 3
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
-    if (not extract_review and not restore and not restore_snapshot and not verify_renders and hop_count is None and not migration_command and not candidate
+    if (not extract_review and not restore and not restore_snapshot and not verify_renders and not verify_candidate
+            and hop_count is None and not migration_command and not candidate
             and (len(args) != 4 or args[0] != "extract-original")):
         print(_USAGE, file=sys.stderr)
         return 2
@@ -144,6 +147,17 @@ def main(argv: list[str] | None = None) -> int:
             report, status = _verify_render_migrations(data)
             print(json.dumps(report))
             return status
+        if verify_candidate:
+            report = {"reportVersion": 1, "operation": operation}
+            try:
+                verified = verify_candidate_audio_render_migration(data, _LIMITS, args[2], _LIMITS)
+            except SdkError as exc:
+                print(json.dumps({**report, "status": "invalid", "verified": None, "error": asdict(exc.diagnostic)}))
+                return 1
+            result = {"sourceHistoryId": verified.source_history_id, "sourceIdentity": verified.source_identity.as_dict(),
+                      "outputIdentity": verified.output_identity.as_dict()}
+            print(json.dumps({**report, "status": "verified", "verified": result, "error": None}))
+            return 0
         if migration_command:
             report, status = _migration_report(operation, data, options, None if plan_only else args[2])
             print(json.dumps(report))

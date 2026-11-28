@@ -36,6 +36,7 @@
     "candidateValidatorCliReportsVerified": true,
     "installedCandidateValidatorCliVerified": true,
     "installedCandidateConverterCliVerified": true,
+    "candidateRenderReplayCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",

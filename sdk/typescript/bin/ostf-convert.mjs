@@ -2,7 +2,8 @@
 import { link, mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
-  migrateDraftOstfpToCandidate, planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError, validateDraftAudioRenderMigrations } from "../dist/index.js";
+  migrateDraftOstfpToCandidate, planNativeOstfpMigration, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
+  validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded } from "./cli-input.mjs";
 
 const usage = [
@@ -14,6 +15,7 @@ const usage = [
   "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-candidate DRAFT.ostfp OUTPUT [--reissue-audio-renders]",
   "       ostf-convert verify-render-migrations DRAFT.ostfp",
+  "       ostf-convert verify-candidate-render CANDIDATE.ostfp HISTORY_ID",
   "       ostf-convert trace-render DRAFT.ostfp RENDER_ID [--max-hops N]",
 ].join("\n");
 
@@ -70,6 +72,7 @@ async function main(args) {
   const restore = operation === "restore-source" && args.length === 3;
   const restoreSnapshot = operation === "restore-snapshot" && args.length === 4;
   const verifyRenders = operation === "verify-render-migrations" && args.length === 2;
+  const verifyCandidate = operation === "verify-candidate-render" && args.length === 3 && !!args[2];
   const maxHops = args.length === 3 ? 16 : Number(args[4]);
   const trace = operation === "trace-render" && !!args[2] && (args.length === 3 ||
     (args.length === 5 && args[3] === "--max-hops" && /^[0-9]+$/u.test(args[4]) && Number.isSafeInteger(maxHops)));
@@ -80,7 +83,7 @@ async function main(args) {
   const required = planOnly ? 2 : 3;
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
-  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !trace && !migrationCommand && !candidate &&
+  if (!extractReview && !restore && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace && !migrationCommand && !candidate &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -106,6 +109,17 @@ async function main(args) {
       const status = diagnostics.length ? "invalid" : verified.length ? "verified" : "absent";
       console.log(JSON.stringify({ reportVersion: 1, operation, status, verified, diagnostics }));
       return status === "verified" ? 0 : 1;
+    } else if (verifyCandidate) {
+      const report = { reportVersion: 1, operation };
+      try {
+        const verified = await verifyCandidateAudioRenderMigration(source, limits, args[2], limits);
+        console.log(JSON.stringify({ ...report, status: "verified", verified, error: null }));
+        return 0;
+      } catch (error) {
+        if (!(error instanceof SdkError)) throw error;
+        console.log(JSON.stringify({ ...report, status: "invalid", verified: null, error: error.diagnostic }));
+        return 1;
+      }
     } else if (candidate) {
       const result = await migrateDraftOstfpToCandidate(source, limits, { reissueAudioRenders: args.length === 4 });
       await writeNew(args[2], result.output.copyBytes());
