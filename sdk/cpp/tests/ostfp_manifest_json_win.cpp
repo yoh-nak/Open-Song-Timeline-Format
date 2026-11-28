@@ -80,9 +80,17 @@ int main(int argc, char** argv) {
     checkScoreFixture(argv[2], "descriptor-unsigned", true);
     checkScoreFixture(argv[2], "descriptor-deflate", true);
     checkScoreFixture(argv[2], "zip64", true);
+    checkScoreFixture(argv[2], "zip64-descriptor-signed", true);
+    checkScoreFixture(argv[2], "zip64-descriptor-unsigned", true);
     try {
         openArchive(std::string(argv[2]) + "/ostfp-zip64-invalid-locator.ostfp");
         assert(false && "Expected a ZIP64 locator diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_PACKAGE_HEADER");
+    }
+    try {
+        openArchive(std::string(argv[2]) + "/ostfp-zip64-descriptor-invalid-size.ostfp");
+        assert(false && "Expected a ZIP64 descriptor size diagnostic");
     } catch (const ostf::ByteError& error) {
         assert(std::string_view(error.code()) == "SDK.INVALID_PACKAGE_HEADER");
     }

@@ -99,11 +99,32 @@ function writeZip64Fixtures(bytes) {
   locator.writeUInt32LE(1, 16);
   const eocd = Buffer.from(original.subarray(end));
   eocd.fill(0xff, 8, 20);
-  const write = name => writeFileSync(join(output, name),
-    Buffer.concat([localHeaders, localExtra, asset, entries, centralExtra, record, locator, eocd]));
+  const write = (name, descriptorBytes = Buffer.alloc(0)) => writeFileSync(join(output, name),
+    Buffer.concat([localHeaders, localExtra, asset, descriptorBytes, entries, centralExtra, record, locator, eocd]));
   write("ostfp-score-binding-zip64.ostfp");
   locator[8] ^= 1;
   write("ostfp-zip64-invalid-locator.ostfp");
+  locator[8] ^= 1;
+
+  for (const signed of [false, true]) {
+    const signatureBytes = signed ? 4 : 0;
+    const fields = Buffer.alloc(20 + signatureBytes);
+    if (signed) fields.writeUInt32LE(0x08074b50);
+    fields.writeUInt32LE(entries.readUInt32LE(entry + 16), signatureBytes);
+    fields.writeBigUInt64LE(BigInt(asset.length), signatureBytes + 4);
+    fields.writeBigUInt64LE(BigInt(asset.length), signatureBytes + 12);
+    localHeaders.writeUInt16LE(localHeaders.readUInt16LE(local + 6) | 8, local + 6);
+    localHeaders.writeUInt32LE(0, local + 14);
+    localExtra.fill(0, 4);
+    entries.writeUInt16LE(entries.readUInt16LE(entry + 8) | 8, entry + 8);
+    record.writeBigUInt64LE(BigInt(central + localExtra.length + fields.length), 48);
+    locator.writeBigUInt64LE(BigInt(end + localExtra.length + fields.length + centralExtra.length), 8);
+    write(`ostfp-score-binding-zip64-descriptor-${signed ? "signed" : "unsigned"}.ostfp`, fields);
+    if (signed) {
+      fields.writeBigUInt64LE((1n << 32n) + BigInt(asset.length), signatureBytes + 4);
+      write("ostfp-zip64-descriptor-invalid-size.ostfp", fields);
+    }
+  }
 }
 
 // Minimal Score registry fixtures for the scoped C++ reader.
