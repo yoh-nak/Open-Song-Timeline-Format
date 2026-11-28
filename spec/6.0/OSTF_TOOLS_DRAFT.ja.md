@@ -47,7 +47,7 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 
 明示的な `velocityDeviation` は相対値を各発音に引き継ぐ。元Noteとすべての分割先で、ベロシティと偏差の合計が1〜127に収まる必要がある。例えば元のベロシティ40、偏差+50から、ベロシティ70と80の2発音を提案すると、後者の端点が130になるため提案全体を拒否する。省略は省略のままとし、固定トリガーは引き続き対象外とする。既存Core 5.4.0のフィールドを使い、スキーマ変更や移行は不要とする。
 
-OSTFP 1.4の初期保存は、Companion文書なし、またはTrack・Bus・Masterを持つルーティング専用のProduction 0.7.0を含む場合に、同じScoreの範囲を扱う。後者ではProduction内のScore SHA-256とManifestのProduction SHA-256も更新する。その他のCompanion文書やProduction状態は別途確認が必要である。Portable DSP 1.0の保持レンダー（固定5.4.0資料のPortable DSP §13）は、元Scoreに束縛されたグラフ・デバイスとソースチャンネル上の半開Tick区間を参照する。分割前後で区間が一致しても発音回数や強さが変わるため、Scoreのハッシュだけ更新して保持レンダーの適用性を引き継ぐことはできない。固定例05はこの保存経路で拒否する。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
+OSTFP 1.4の初期保存は、Companion文書なし、またはルーティングと単独の音声領域を扱う限定範囲のProduction 0.7.0を含む場合に、同じScoreの範囲を扱う。後者ではProduction内のScore SHA-256とManifestのProduction SHA-256も更新する。その他のCompanion文書やProduction状態は別途確認が必要である。Portable DSP 1.0の保持レンダー（固定5.4.0資料のPortable DSP §13）は、元Scoreに束縛されたグラフ・デバイスとソースチャンネル上の半開Tick区間を参照する。分割前後で区間が一致しても発音回数や強さが変わるため、Scoreのハッシュだけ更新して保持レンダーの適用性を引き継ぐことはできない。固定例05はこの保存経路で拒否する。元ZIPの識別子を照合し、Scoreを変更したときはManifestのScore参照を更新する。ローカル素材のバイトと束縛は維持する。外部素材、Manifestメタデータ・拡張の再検証は今後の対応とする。
 
 ### Scale Editorの和声範囲（試作）
 
@@ -59,7 +59,7 @@ OSTFP 1.4の初期保存は、Companion文書なし、またはTrack・Bus・Mas
 
 単体Coreへの試作保存では、選択時に取得したScoreのSHA-256と長さを現在のバイト列と照合し、`harmony.scales` の配列に追加する。既存のScoreバイトは、配列を拡張するための挿入箇所以外で保持する。ホストは出力を永続化する直前にも自身の改訂を照合する。
 
-OSTFP 1.4への試作保存では、選択時のZIP全体のSHA-256と長さを照合し、更新したScoreのSHA-256をManifestへ反映する。ローカル素材の内容と束縛を維持する。Track・Bus・Masterのルーティング専用Production 0.7.0については、ベロシティ保存と同じ許可範囲で、ProductionのScore参照とManifestの文書SHA-256も更新する。デバイス、Audio Regionや他のCompanion文書、外部素材、Manifestのメタデータや拡張はこの保存経路の対象外とする。
+OSTFP 1.4への試作保存では、選択時のZIP全体のSHA-256と長さを照合し、更新したScoreのSHA-256をManifestへ反映する。ローカル素材の内容と束縛を維持する。ルーティングと単独の音声領域を扱うProduction 0.7.0については、ベロシティ保存と同じ許可範囲で、ProductionのScore参照とManifestの文書SHA-256も更新する。デバイス、Take/Comp管理下のAudio Regionや他のCompanion文書、外部素材、Manifestのメタデータや拡張はこの保存経路の対象外とする。
 
 ### ベロシティ編集
 
@@ -105,7 +105,7 @@ TypeScriptのインメモリ参照ホストは1プロジェクトインスタン
 
 TypeScriptとPythonは同じCore入出力の例を使う。OSTFP 1.4では、元ZIPの長さとSHA-256を確認し、変更したScoreのSHA-256をManifestに反映する。素材とその束縛を保持し、結果を読み直してから返す。
 
-Companionを含む場合の最初の対応範囲は、デバイスを持たないTrack・Bus・Masterのルーティングを宣言したProduction 0.7.0である。Track参照を元Scoreに照合し、出力とセンドを合わせたグラフの参照先と非循環性を確認する。センドはBusを指す。例えばTrackからMasterへ直接出力しつつ、-6 dBのプリフェーダーセンドをBusへ送り、BusからMasterへ出力できる。この設定はNote IDやレンダーを参照しないため、分割などのScore編集後もルーティング設定を維持する。循環や未解決経路を持つ候補は保存を拒否する。既存フィールドを使うため移行やスキーマ変更は不要である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。ChannelのgainDb・pan・mute、およびSendのgainDb・enabledのオートメーションは、所有者が一意に解決し、レーンとポイントがProduction 0.7.0の範囲に収まる場合に保存できる。この範囲のScore編集はチャンネルとセンドのIDやオートメーションのScore Tick座標系を変えないため、オートメーションのバイトを維持する。その他の対象は `production-automation-target` として別途確認する。Productionの自由記述 `notes` と明示的な空の `devices` は保持する。デバイス、音声領域、音声Take/Comp、その他のCompanionを持たない保存範囲では、未使用の `purpose: "audioSource"` と `purpose: "other"` 素材を保持できる。音声素材にはメディア型、1〜768,000 Hzのサンプルレート、正の安全整数のフレーム数、1または2チャンネルの宣言を要求する。ここで検証するのは宣言とローカル束縛であり、デコードした内容と宣言との一致は別の検証とする。スキーマ変更は不要である。各宣言には同じProduction文書を指す `productionAsset` 束縛とローカルManifest素材が必要で、SHA-256と宣言済みの長さ・メディア型を照合する。URIからの探索は行わない。束縛なしは `production-asset-unbound`、別用途は `production-asset-purpose` として確認対象にする。保持レンダーにこの規則は適用しない。デバイス等に対応するためのフィールド追加や移行は行わない。[共通サンプル](../../sdk/fixtures/tool-mixer-automation.json)
+Companionを含む場合の最初の対応範囲は、デバイスを持たないTrack・Audio Track・Bus・Masterのルーティングを宣言したProduction 0.7.0である。Track参照を元Scoreに照合し、出力とセンドを合わせたグラフの参照先と非循環性を確認する。センドはBusを指す。例えばTrackからMasterへ直接出力しつつ、-6 dBのプリフェーダーセンドをBusへ送り、BusからMasterへ出力できる。この設定はNote IDやレンダーを参照しないため、分割などのScore編集後もルーティング設定を維持する。循環や未解決経路を持つ候補は保存を拒否する。既存フィールドを使うため移行やスキーマ変更は不要である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。ChannelのgainDb・pan・mute、およびSendのgainDb・enabledのオートメーションは、所有者が一意に解決し、レーンとポイントがProduction 0.7.0の範囲に収まる場合に保存できる。この範囲のScore編集はチャンネルとセンドのIDやオートメーションのScore Tick座標系を変えないため、オートメーションのバイトを維持する。その他の対象は `production-automation-target` として別途確認する。Productionの自由記述 `notes` と明示的な空の `devices` は保持する。デバイス、音声Take/Comp、その他のCompanionを持たない保存範囲では、`purpose: "audioSource"` と `purpose: "other"` 素材を保持できる。単独のAudio RegionはTrackまたはAudio Trackチャンネルに置く。ローカルに束縛された音声素材を参照し、半開Tick区間とソースフレーム範囲が有効で、フェードの合計が領域長を超えないことを確認する。保存では配置と再生設定のバイトを維持する。音声素材にはメディア型、1〜768,000 Hzのサンプルレート、正の安全整数のフレーム数、1または2チャンネルの宣言を要求する。ここで検証するのは宣言とローカル束縛であり、デコードした内容と宣言との一致は別の検証とする。スキーマ変更は不要である。各宣言には同じProduction文書を指す `productionAsset` 束縛とローカルManifest素材が必要で、SHA-256と宣言済みの長さ・メディア型を照合する。URIからの探索は行わない。束縛なしは `production-asset-unbound`、別用途は `production-asset-purpose` として確認対象にする。保持レンダーにこの規則は適用しない。デバイス等に対応するためのフィールド追加や移行は行わない。[共通サンプル](../../sdk/fixtures/tool-mixer-automation.json)
 
 Renderや音声編集、機器状態、Expression、Portable DSP、補足文書を伴う場合は保存を拒否する。これらの参照や成果物の有効性は、ベロシティ変更後に別途評価する。履歴を指す識別子の扱いも別工程とする。
 

@@ -4894,11 +4894,11 @@ function collectMusicalScoreEditReviews(
     if (role === "productionSession") {
       const production = record(parseJson(inspection.readMember(documentPath).copyBytes()));
       const channels = records(production.channels);
-      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets"].includes(key)) &&
+      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
           (production.devices === undefined || (Array.isArray(production.devices) && !production.devices.length)) &&
           channels.every(channel =>
-            ["track", "bus", "master"].includes(channel.kind as string) &&
+            ["track", "audioTrack", "bus", "master"].includes(channel.kind as string) &&
             Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
@@ -4927,6 +4927,28 @@ function collectMusicalScoreEditReviews(
         if (inspection.productionRouting?.cycleStatus !== "not-detected") {
           reasons.push("production-routing-invalid");
         } else {
+          if (!reasons.length && production.audioRegions !== undefined) {
+            const assetsById = new Map(assets.map(asset => [requiredString(asset.id), asset]));
+            const channelsById = new Map(channels.map(channel => [requiredString(channel.id), channel]));
+            for (const region of records(production.audioRegions)) {
+              closed(region, "Production audio region",
+                "id channelId sourceAssetId startTick durationTicks sourceStartFrame sourceFrameCount playbackMode gainDb mute",
+                "pitchPolicy fadeInTicks fadeOutTicks");
+              const { startTick, durationTicks, playbackMode, pitchPolicy, gainDb } = region;
+              if (!integerIn(startTick, 0, Number.MAX_SAFE_INTEGER) ||
+                  !integerIn(durationTicks, 1, Number.MAX_SAFE_INTEGER - startTick) ||
+                  (playbackMode === "fit" ? pitchPolicy !== "preserve" && pitchPolicy !== "followRate"
+                    : playbackMode !== "native" || pitchPolicy !== undefined) ||
+                  typeof gainDb !== "number" || !(gainDb >= -120 && gainDb <= 24)) {
+                invalid("Invalid Production audio region timing or playback fields.");
+              }
+              const owner = channelsById.get(requiredString(region.channelId));
+              if ((owner?.kind !== "track" && owner?.kind !== "audioTrack") ||
+                  audioMemberIssue(region, assetsById, durationTicks) !== null) {
+                invalid("Invalid Production audio region channel, source frames or fades.");
+              }
+            }
+          }
           const lanes = records(production.automation === undefined ? [] : production.automation);
           if (!reasons.length && lanes.some(lane => !["channel", "send"].includes(record(lane.target).kind as string))) {
             reasons.push("production-automation-target");

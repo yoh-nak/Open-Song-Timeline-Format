@@ -14,4 +14,4 @@ Manifestの `assets` に同じSHA-256を持つローカルメンバー `asset.bi
 
 Score編集の保存候補を読み直し、TypeScriptでは `resolveResource("production.json", "productionAsset", "memo")`、Pythonでは `resolve_resource("production.json", "productionAsset", "memo")` で元の素材を取得できます。ProductionのScore参照とManifestの文書ハッシュは更新され、添付資料の宣言、束縛、メンバーのバイトは維持されます。
 
-未使用のWAVを保持する場合は、ProductionとManifest双方の用途を `audioSource` とし、Production宣言に `mediaType`、`sampleRateHz`、`frameCount`、`audioChannels` を追加します。例えば48 kHzのモノラル音声1フレームなら、メディア型は `audio/wav`、残りの値は順に48000、1、1です。空の音声やサンプルレート0は宣言できません。保存前の検査では音声をデコードしません。
+WAVを保持する場合は、ProductionとManifest双方の用途を `audioSource` とし、Production宣言に `mediaType`、`sampleRateHz`、`frameCount`、`audioChannels` を追加します。例えば48 kHzのモノラル音声1フレームなら、メディア型は `audio/wav`、残りの値は順に48000、1、1です。空の音声やサンプルレート0は宣言できません。保存前の検査では音声をデコードしません。通常の音声領域から参照する場合は、TrackまたはAudio Trackチャンネルを指定し、この例の1フレームを使うなら `sourceStartFrame: 0` と `sourceFrameCount: 1` を指定します。配置のTickと素材内のフレームは独立した座標です。

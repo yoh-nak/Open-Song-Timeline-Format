@@ -5389,10 +5389,10 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
         if role == "productionSession":
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
-            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets"}
+            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions"}
                     and ("notes" not in production or isinstance(production["notes"], str))
                     and production.get("devices", []) == [] and all(
-                    channel.get("kind") in ("track", "bus", "master") and channel.get("deviceIds") == [] and
+                    channel.get("kind") in ("track", "audioTrack", "bus", "master") and channel.get("deviceIds") == [] and
                     channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
                                        "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"}
                     for channel in channels)):
@@ -5421,6 +5421,25 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                 if inspection.production_routing is None or inspection.production_routing.cycle_status != "not-detected":
                     reasons.append("production-routing-invalid")
                 elif not reasons:
+                    if "audioRegions" in production:
+                        assets_by_id = {asset["id"]: asset for asset in assets}
+                        channels_by_id = {channel["id"]: channel for channel in channels}
+                        for region in _records(production["audioRegions"]):
+                            _closed(region, "Production audio region",
+                                    "id channelId sourceAssetId startTick durationTicks sourceStartFrame sourceFrameCount playbackMode gainDb mute",
+                                    "pitchPolicy fadeInTicks fadeOutTicks")
+                            start, duration = region["startTick"], region["durationTicks"]
+                            mode, pitch, gain = region["playbackMode"], region.get("pitchPolicy"), region["gainDb"]
+                            valid_mode = (pitch in ("preserve", "followRate") if mode == "fit"
+                                          else mode == "native" and "pitchPolicy" not in region)
+                            if (not _integer_in(start, 0, MAX_SAFE_INTEGER)
+                                    or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start)
+                                    or not valid_mode or type(gain) not in (int, float) or not -120 <= gain <= 24):
+                                raise _invalid("Invalid Production audio region timing or playback fields.")
+                            owner = channels_by_id.get(_string(region["channelId"]))
+                            if (owner is None or owner.get("kind") not in ("track", "audioTrack")
+                                    or _audio_member_issue(region, assets_by_id, int(duration)) is not None):
+                                raise _invalid("Invalid Production audio region channel, source frames or fades.")
                     lanes = _records(production.get("automation", []))
                     if any(_record(lane.get("target")).get("kind") not in ("channel", "send") for lane in lanes):
                         reasons.append("production-automation-target")
