@@ -44,6 +44,7 @@ class NativeOstfpMigrationPlan:
     reissue_audio_renders: bool = False
     archive_reproducibility_path: str | None = None
     archive_generation_path: str | None = None
+    archive_optional_supplement_path: str | None = None
     target_score_version: str = field(default="6.0.0-draft.1", init=False)
     target_package_version: str = field(default="2.0.0-draft.1", init=False)
 
@@ -51,6 +52,7 @@ class NativeOstfpMigrationPlan:
 def plan_native_ostfp_migration(
     source: OstfpMigrationSource, *, reissue_audio_renders: bool = False, archive_reproducibility_path: str | None = None,
     archive_generation_path: str | None = None,
+    archive_optional_supplement_path: str | None = None,
 ) -> NativeOstfpMigrationPlan:
     """Determine eligibility for the package prototype without writing or rebinding it."""
     if archive_reproducibility_path is not None and not any(
@@ -59,8 +61,14 @@ def plan_native_ostfp_migration(
     if archive_generation_path is not None and not any(
             row.role == "generation" and row.path == archive_generation_path for row in source.profiles):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly selected Generation member.")
+    if archive_optional_supplement_path is not None:
+        project = source.inspection
+        if (project is None or archive_optional_supplement_path not in project.opaque_document_paths
+                or archive_optional_supplement_path in project.required_opaque_document_paths
+                or not any(row.role == "supplement" and row.path == archive_optional_supplement_path for row in source.profiles)):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly selected optional supplement member.")
     return _plan_package_migration(source, reissue_audio_renders is True, archived_path=archive_reproducibility_path,
-                                   archived_generation_path=archive_generation_path)
+                                   archived_generation_path=archive_generation_path, archived_supplement_path=archive_optional_supplement_path)
 
 
 @dataclass(frozen=True, slots=True)
@@ -360,7 +368,7 @@ def author_migrated_generation_request(
 
 
 def _plan_package_migration(source, reissue_audio_renders, allowed_render_extension=None, prepared_session_path=None,
-                            archived_path=None, archived_generation_path=None):
+                            archived_path=None, archived_generation_path=None, archived_supplement_path=None):
     blockers = tuple(item for item in source.blockers if item.code != "target-format-not-finalized")
     review = []
     dsp = next((profile for profile in source.profiles if profile.role == "dsp"), None)
@@ -370,6 +378,8 @@ def _plan_package_migration(source, reissue_audio_renders, allowed_render_extens
     for profile in source.profiles[1:]:
         if ((profile.role == "reproducibility" and profile.path == archived_path) or
                 (profile.role == "generation" and profile.path == archived_generation_path)):
+            continue
+        if profile.role == "supplement" and profile.path == archived_supplement_path:
             continue
         if profile.role == "distributedSession" and profile.path == prepared_session_path:
             continue
@@ -387,7 +397,7 @@ def _plan_package_migration(source, reissue_audio_renders, allowed_render_extens
             review.append(MigrationBlocker(code, path=profile.path))
     blockers += tuple(review)
     return NativeOstfpMigrationPlan(source.original, source.archive_identity, not blockers, blockers, reissue_audio_renders,
-                                   archived_path, archived_generation_path)
+                                   archived_path, archived_generation_path, archived_supplement_path)
 
 
 def matches_migration_history_member(member: ByteSequence, expected: ArtifactIdentity) -> bool:
@@ -982,12 +992,13 @@ def _rewrite_migration_companion(source, version, score_version, score_sha, limi
 
 def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool = False,
                                  archive_reproducibility_path: str | None = None,
-                                 archive_generation_path: str | None = None) -> NativeOstfpMigration:
+                                 archive_generation_path: str | None = None,
+                                 archive_optional_supplement_path: str | None = None) -> NativeOstfpMigration:
     """Write and re-open the draft-1 migration of an eligible baseline package."""
     preflight = inspect_ostfp_migration_source(source, limits)
     plan = plan_native_ostfp_migration(preflight, reissue_audio_renders=reissue_audio_renders,
                                       archive_reproducibility_path=archive_reproducibility_path,
-                                      archive_generation_path=archive_generation_path)
+                                      archive_generation_path=archive_generation_path, archive_optional_supplement_path=archive_optional_supplement_path)
     project = preflight.inspection
     if preflight.special_track_diagnostic and all(item.code == "special-track-references-unverified" for item in plan.blockers):
         raise SdkError(preflight.special_track_diagnostic.code, preflight.special_track_diagnostic.message)
@@ -1015,7 +1026,7 @@ def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits
     manifest = _insert_validated_nested_string(manifest.copy_bytes(), None, "packageVersion", "history", history, limit)
     manifest = _insert_validated_nested_string(manifest.copy_bytes(), None, "packageVersion", "migration",
                                                {"sourceHistoryId": identifier}, limit)
-    archived_paths = {path for path in (plan.archive_reproducibility_path, plan.archive_generation_path) if path is not None}
+    archived_paths = {path for path in (plan.archive_reproducibility_path, plan.archive_generation_path, plan.archive_optional_supplement_path) if path is not None}
     archived_only_assets = set()
     if archived_paths:
         values = parse_json(old_manifest)

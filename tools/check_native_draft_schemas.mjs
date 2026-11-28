@@ -1321,6 +1321,22 @@ for (const [label, family, required, payload, expectedBlocker] of [
       review.entries[0].blocker.path !== supplementPath || !Buffer.from(review.entries[0].bytes.copyBytes()).equals(payload.copyBytes()))) {
     throw new Error(`TypeScript supplement review bytes: ${label}`);
   }
+  if (family !== exampleFamily && !required) {
+    const archived = await migrateOstfpToNativeDraft(input, limits, { archiveOptionalSupplementPath: supplementPath });
+    if (archived.inspection.memberPaths.includes(supplementPath) ||
+        !Buffer.from(archived.inspection.readMember("history/source.ostfp").copyBytes()).equals(input)) {
+      throw new Error("Optional supplement archive did not retain the exact source");
+    }
+  }
+  if (family !== exampleFamily && required) {
+    let refused = false;
+    try {
+      await migrateOstfpToNativeDraft(input, limits, { archiveOptionalSupplementPath: supplementPath });
+    } catch (error) {
+      refused = error.diagnostic?.code === "SDK.INVALID_ARGUMENT";
+    }
+    if (!refused) throw new Error("Required supplement was eligible for archival");
+  }
   if (!expectedBlocker) {
     const migrated = await migrateOstfpToNativeDraft(input, limits);
     const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);
@@ -1351,6 +1367,16 @@ if blocker:
     entry = review.entries[0]
     assert entry.blocker.code == blocker and entry.blocker.path == path
     assert entry.bytes.copy_bytes().hex() == expected
+if blocker in ("draft-companion-unsupported", "required-opaque-document"):
+    from ostf_sdk import SdkError
+    try:
+        archived = migrate_ostfp_to_native_draft(source_bytes, limits, archive_optional_supplement_path=path)
+    except SdkError as error:
+        assert blocker == "required-opaque-document" and error.diagnostic.code == "SDK.INVALID_ARGUMENT"
+    else:
+        assert blocker == "draft-companion-unsupported"
+        assert path not in archived.inspection.member_paths
+        assert archived.inspection.read_member("history/source.ostfp").copy_bytes() == source_bytes
 if not blocker:
     migrated = migrate_ostfp_to_native_draft(source_bytes, limits)
     projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)

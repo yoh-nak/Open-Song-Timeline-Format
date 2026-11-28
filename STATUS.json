@@ -70,6 +70,7 @@
     "installedCandidateAuthoredSupplementBoundaryVerified": true,
     "baselineOpaqueSupplementMigrationReviewExtractionVerified": true,
     "installedOpaqueSupplementReviewCliVerified": true,
+    "baselineOptionalSupplementArchiveVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
