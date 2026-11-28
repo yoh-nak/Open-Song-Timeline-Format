@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Studio Scale Editor向け候補形式の受入条件
+
+製品モジュールの任意受入試験を候補OSTFPにも拡張した。同じ公開VST3提案で単体CoreとOSTFPのScoreバイトを比較し、競合確定の拒否とUndoの完全復元を確認する。隔離npmに接続し、匿名VST3を製品指定欄に入れた対照ケースで旧版・候補版の両受入経路が通過した。製品アダプターの適合は未確認。次は公開IIDを備えたStudio製モジュールと第三者ホストで受入試験を行う。
+
 ## 2026-11-29 — 匿名VST3提案の候補OSTFP受入試験
 
 配布CLI試験に、匿名VST3から得た同じScale提案を両SDKの候補OSTFP参照ホストで確定し、Scoreバイトの一致、競合拒否、Undo後の原本一致を検証する経路を追加した。`artifacts/sdk-distribution-P8Oao1` の隔離npmとwheelで実行し、旧OSTFPと候補OSTFPの確定・再読込・Undoを確認した。CLI、OSTF Tools、Render移行試験も通過し、npmとwheelの識別情報を再照合した。今回の配布実行ではスキーマ検査を省略した。独立プローブでStudioのsection-tools-windows同梱Scale Editor（SHA-256 `7d540c80319749317988faf6591df253cfdfe99e0e673e40afbc1d841eb19680`）も確認したが、公開IIDの照会が tresult 1 を返した。製品の編集確定には公開インターフェースを備えたビルドが必要。

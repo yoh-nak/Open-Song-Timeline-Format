@@ -414,25 +414,36 @@ try {
       assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [scaleOperation] },
         parseDraftToolDescription(Buffer.from(descriptor)), scaleOperation.target,
         new Set(scaleOperation.requiredHostFeatures)), { revision: 1, operations: [scaleOperation.operation] });
-      const productHost = new DraftOstfpScaleHost(archive.copyBytes(), limits);
-      const productSelection = await productHost.select(480, 960);
-      const productRequest = await store("studio-scale-context.json", encodeDraftScaleContext(productSelection));
+      const productRequest = await store("studio-scale-context.json", candidateRequest);
       const response = spawnSync(resolve(probe), [modulePath, "--class-id", cid, "--scale-context", productRequest],
         { encoding: "utf8", timeout: 30000 });
       assert.equal(response.status, 0, response.error?.message ?? response.stderr);
       const result = /^OSTF Tools scale proposal: (.+)$/mu.exec(response.stdout)?.[1];
       assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
       const changes = Buffer.from(result);
-      const standalone = await writeDraftCoreScaleAdditions(score.copyBytes(), await score.identify(),
-        limits.maxExpandedBytes, 480, 960, changes);
-      const committed = productHost.commit(await productHost.stage(productSelection, changes));
-      const reopened = await inspectOstfp(committed.archive.copyBytes(), limits);
-      assert.deepEqual(reopened.score.original.copyBytes(), standalone.output.copyBytes());
-      const harmony = readDraftScaleContext(reopened.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
-      assert.deepEqual(harmony.chords, [chord]);
-      assert.ok(harmony.scales.length > 0);
-      assert.deepEqual(productHost.undo().archive.copyBytes(), archive.copyBytes());
-      console.log("Studio Scale Editor product proposal committed, reopened and undone");
+      for (const variant of [
+        { source: archive.copyBytes(), inspect: inspectOstfp, candidate: false },
+        { source: candidateScaleSource, inspect: inspectNativeOstfpCandidate, candidate: true },
+      ]) {
+        const productHost = new DraftOstfpScaleHost(variant.source, limits, { candidate: variant.candidate });
+        const selection = await productHost.select(480, 960);
+        assert.deepEqual(encodeDraftScaleContext(selection), candidateRequest);
+        const sourceProject = await variant.inspect(variant.source, limits);
+        const sourceScore = sourceProject.score.original;
+        const standalone = await writeDraftCoreScaleAdditions(sourceScore.copyBytes(), await sourceScore.identify(),
+          limits.maxExpandedBytes, 480, 960, changes);
+        const transaction = await productHost.stage(selection, changes);
+        const competing = await productHost.stage(selection, changes);
+        const committed = productHost.commit(transaction);
+        const reopened = await variant.inspect(committed.archive.copyBytes(), limits);
+        assert.deepEqual(reopened.score.original.copyBytes(), standalone.output.copyBytes());
+        const harmony = readDraftScaleContext(reopened.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
+        assert.deepEqual(harmony.chords, [chord]);
+        assert.ok(harmony.scales.length > 0);
+        assert.throws(() => productHost.commit(competing), /base revision has changed/u);
+        assert.deepEqual(productHost.undo().archive.copyBytes(), variant.source);
+      }
+      console.log("Studio Scale Editor module proposal committed, reopened and undone in baseline and candidate OSTFP");
     }
     if (python) {
       const originalPath = await store("scale-original.ostfp", archive.copyBytes());

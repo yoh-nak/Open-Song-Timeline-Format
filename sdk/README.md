@@ -159,7 +159,7 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 同じ実行で候補スキーマをローカル生成し、インストールしたnpmパッケージとwheelを使って候補版への移行、素材束縛、準備済みセッション、埋込証拠の試験を行う。結果は `installedCandidateSchemaAndSdkChecks` に記録する。公開配置の実ファイルは候補バンドルの参照を書き換えた構造と照合し、同じ適合ケースに使用する。候補バンドルの各ファイルの長さとSHA-256を `candidateSchemaFiles` に記録し、試験前後と保存済み成果物の検査時に照合する。
 
-検査はネットワークなしでTypeScriptをビルドしてnpmアーカイブを作り、Python wheelもビルドする。両方を `artifacts/sdk-distribution-*` 内の新規ディレクトリへインストールして同じCLI検査を実行し、成功時に処理系の版と両配布物のSHA-256・長さを `verification.json` へ記録する。配布物と検証用ディレクトリはGitの管理外に置く。
+検査はネットワークなしでTypeScriptをビルドしてnpmアーカイブを作り、Python wheelもビルドする。両方を `artifacts/sdk-distribution-*` 内の新規ディレクトリへインストールして同じCLI検査を実行し、成功時に処理系の版と両配布物のSHA-256・長さを `verification.json` へ記録する。配布物と検証用ディレクトリはGitの管理外に置く。`OSTF_STUDIO_SCALE_MODULE` を指定する製品受入試験では、公開IIDで得たScale提案を旧版と候補版の単体Score・OSTFPで比較し、競合拒否とUndoも確認する。
 
 配布検査は同じOSTF Toolsの試験をインストール済みのnpmとwheelに対して実行する。後続Clipの拡張依存衝突で一括編集を拒否し、元のOSTFPをそのまま再読込できるケースも含む。結果は `installedToolsEditingTests` に記録する。既存の匿名Scale試験モジュールと最小ホストを `OSTF_VST3_FIXTURE` と `OSTF_VST3_PROBE` に指定すると、ホスト作成コードから得たVST3提案を両SDKの候補OSTFP参照ホストでも確定し、両者のScoreバイト、競合拒否、Undo後の原本を比較する。
 
