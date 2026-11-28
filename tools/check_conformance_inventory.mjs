@@ -14,6 +14,15 @@ const plan = json("registry/specification-plan.json");
 const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
 const draft = json("registry/native-migration-draft-1.json");
+const releaseCandidate = draft.releaseCandidateWireVersions;
+assert.equal(releaseCandidate.score.version, plan.targetSpecificationVersion, "Candidate Score version");
+assert.equal(releaseCandidate.score.format, draft.target.score.format, "Candidate Score format");
+assert.equal(draft.target.score.version, `${releaseCandidate.score.version}-draft.${draft.draftRevision}`,
+  "Candidate Score version must correspond to the draft series");
+assert.equal(releaseCandidate.manifest.packageFormat, draft.target.manifest.packageFormat, "Candidate package format");
+assert.equal(releaseCandidate.manifest.scoreVersion, releaseCandidate.score.version, "Candidate Manifest Score pin");
+assert.equal(draft.target.manifest.packageVersion, `${releaseCandidate.manifest.packageVersion}-draft.${draft.draftRevision}`,
+  "Candidate package version must correspond to the draft series");
 const archive = read(lock.archive);
 if (audit.baselineVersion !== lock.sourceRelease ||
     plan.baseline.version !== lock.sourceRelease ||

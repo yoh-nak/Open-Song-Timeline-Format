@@ -2,6 +2,10 @@
   "kind": "OSTF Development Migration Contract",
   "status": "proposed",
   "draftRevision": 1,
+  "releaseCandidateWireVersions": {
+    "score": {"format": "OSTF", "version": "6.0.0"},
+    "manifest": {"packageFormat": "OSTFP", "packageVersion": "2.0.0", "scoreVersion": "6.0.0"}
+  },
   "publicSchemaNamespaceProposal": {
     "status": "proposed",
     "base": "https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/"
