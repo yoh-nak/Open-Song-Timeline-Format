@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rmdir, unlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { identifySchemaReferences, proposedSchemaId, schemaDifferences } from "./schema_bundle_references.mjs";
@@ -672,6 +673,37 @@ for project in (candidate, baseline):
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
 console.log("Checked bounded host-supplied external bytes for candidate and 5.4 packages without resolving saved bindings.");
+
+const exampleDirectory = await mkdtemp(join(tmpdir(), "ostf-external-host-"));
+try {
+  const assetFile = join(exampleDirectory, "acquired.bin");
+  await writeFile(assetFile, opaqueBytes);
+  const example = fileURLToPath(new URL("../examples/sdk/check_host_external_asset.mjs", import.meta.url));
+  const candidateSha256 = (await externalProject.original.identify()).sha256;
+  for (const [format, project] of [["candidate", externalProject], ["baseline", externalBaseline]]) {
+    const path = join(exampleDirectory, `${format}.ostfp`);
+    await writeFile(path, project.original.copyBytes());
+    const identity = await project.original.identify();
+    const run = digest => spawnSync(process.execPath, [example, format, path, digest, "pinned", assetFile,
+      fileURLToPath(npmEntry("index.js"))], { encoding: "utf8", timeout: 30000 });
+    const good = run(identity.sha256);
+    assert.equal(good.status, 0, good.error?.message ?? good.stderr);
+    assert.deepEqual(JSON.parse(good.stdout), { archiveIdentity: identity, assetId: "pinned",
+      identity: { sha256: hash(opaqueBytes), byteLength: opaqueBytes.length }, declaredSha256: hash(opaqueBytes) });
+    if (format === "baseline") {
+      const stale = run(candidateSha256);
+      assert.equal(stale.status, 1, stale.error?.message ?? stale.stderr);
+      assert.equal(stale.stdout, "");
+      assert.equal(JSON.parse(stale.stderr).code, "SDK.STALE_ARTIFACT");
+    }
+  }
+} finally {
+  for (const name of ["acquired.bin", "candidate.ostfp", "baseline.ostfp"]) {
+    await unlink(join(exampleDirectory, name)).catch(error => { if (error.code !== "ENOENT") throw error; });
+  }
+  await rmdir(exampleDirectory);
+}
+console.log("Checked the external asset host example and rejected a stale archive identity.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {

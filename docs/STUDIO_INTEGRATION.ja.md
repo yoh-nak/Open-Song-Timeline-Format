@@ -119,6 +119,8 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 
 同じAPIを候補OSTFPにも、そこから投影した固定5.4のOSTFPにも使用できる。ホストが供給結果を一時保存する場合は、返された `archiveIdentity` と `assetId` を組として保持する。例えば投影前後で素材IDが同じでもアーカイブ識別子は異なるため、後者のManifestに対して改めて照合する。
 
+[外部素材の照合サンプル](../examples/sdk/check_host_external_asset.mjs) は、選択時に控えたアーカイブのSHA-256と、認可後にホストが用意したローカルファイルを受け取る。例えば `node examples/sdk/check_host_external_asset.mjs candidate PROJECT.ostfp ARCHIVE_SHA256 ASSET_ID ACQUIRED_FILE` と実行する。固定5.4を検査する場合は `baseline` を指定する。アーカイブが変わっていると `SDK.STALE_ARTIFACT` を返す。
+
 ```text
 node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
 ```履歴の中身を開く場合は復元操作を使用する。
