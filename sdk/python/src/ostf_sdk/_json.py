@@ -147,6 +147,24 @@ def _array_item_token(decoded: str, opening: re.Match[str], index: int) -> re.Ma
     raise SdkError("SDK.INVALID_STRUCTURE", "Missing array member for scoped edit.")
 
 
+def _replace_validated_clip_note_rows(source, track_index, clip_index, replacements, max_byte_length):
+    decoded = source.decode("utf-8")
+    track = _array_item_token(decoded, _object_field_token(decoded, 0, "tracks"), track_index)
+    clip = _array_item_token(decoded, _object_field_token(decoded, track.start(), "clips"), clip_index)
+    notes = _object_field_token(decoded, clip.start(), "notes")
+    fragments = []
+    cursor = 0
+    for index, item in enumerate(_array_value_tokens(decoded, notes)):
+        rows = replacements.get(index)
+        if rows is None:
+            continue
+        fragments.extend((decoded[cursor:item.start()], ",".join(
+            json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in rows)))
+        cursor = _json_value_end(decoded, item)
+    fragments.append(decoded[cursor:])
+    return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
+
+
 def _rewrite_validated_note_velocities(source, track_index, clip_index, updates, max_byte_length):
     decoded = source.decode("utf-8")
     track = _array_item_token(decoded, _object_field_token(decoded, 0, "tracks"), track_index)

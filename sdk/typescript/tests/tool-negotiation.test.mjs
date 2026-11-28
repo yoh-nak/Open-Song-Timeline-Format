@@ -8,7 +8,24 @@ import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 import { writeOstfpCompOutputVelocities } from "../dist/index.js";
-import { parseDraftNoteSplits, stageDraftNoteSplits } from "../dist/index.js";
+import { parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "../dist/index.js";
+
+test("standalone Note split rewrites only the selected direct Note", async () => {
+  const { source, target } = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
+  const bytes = Buffer.from(source);
+  const identity = await ByteSequence.capture(bytes, 100000).identify();
+  const proposal = Buffer.from(JSON.stringify([{ noteId: "n2", strokes: [
+    { startTick: 800, endTick: 900, velocity: 70 }, { startTick: 920, endTick: 1040, velocity: 80 },
+  ] }]));
+  const edited = await writeDraftCoreNoteSplits(bytes, identity, 100000, target.trackId, target.clipId, ["n2"], proposal, ["n2.split"]);
+  const text = Buffer.from(edited.output.copyBytes()).toString();
+  const notes = JSON.parse(text).tracks[0].clips[0].notes;
+  assert.deepEqual(notes.slice(1, 3), [{ id: "n2", start: 800, duration: 100, pitch: 60, velocity: 70 },
+    { id: "n2.split", start: 920, duration: 120, pitch: 60, velocity: 80 }]);
+  assert.equal(text, source.replace(/\{\s*"id": "n2"[^}]*\}/u, notes.slice(1, 3).map(note => JSON.stringify(note)).join(",")));
+  await assert.rejects(writeDraftCoreNoteSplits(bytes, identity, 100000, target.trackId, target.clipId, ["n1"], proposal, ["n2.split"]),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+});
 
 test("Note Splitter checks ordered strokes against the selected Note intervals", () => {
   const { selection, proposal } = JSON.parse(readFileSync(new URL("../../fixtures/tool-note-split-cases.json", import.meta.url)));

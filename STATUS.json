@@ -393,6 +393,7 @@
     "ostfpCompOutputVelocitySave": "Both SDKs save explicitly selected inactive Comp output velocity edits in OSTFP 1.4 with routing-only Production, preserving active Comp and linked source Notes.",
     "draftToolNoteSplitProposal": "Both SDKs validate bounded Note Splitter proposal arrays against host-selected Note intervals, checking containment, ordering and velocity.",
     "draftToolNoteSplitStaging": "Both SDKs stage Note Splitter proposals with host revision checks, source ID retention and validated fresh IDs for additional strokes.",
-    "nextAction": "Implement bounded Score persistence for unambiguous single-Clip Note splits and check retained references and attributes before widening support."
+    "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
+    "nextAction": "Extend basic Note Splitter saves to companion-free OSTFP 1.4 with local asset preservation and verify installed SDK interoperability."
   }
 }

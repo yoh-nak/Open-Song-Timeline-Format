@@ -2,9 +2,77 @@
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
-from . import MAX_SAFE_INTEGER, SdkError
-from ._json import parse_json
+from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
+from ._core import CoreInspection, _inspect_core_value
+from ._json import _replace_validated_clip_note_rows, parse_json
+
+
+@dataclass(frozen=True, slots=True)
+class DraftCoreNoteSplitOutput:
+    original: ByteSequence
+    output: ByteSequence
+    inspection: CoreInspection
+
+
+def write_draft_core_note_splits(
+    source: bytes, expected: ArtifactIdentity, max_byte_length: int, track_id: str, clip_id: str,
+    selected_ids: Sequence[str], proposal: bytes, new_note_ids: Sequence[str],
+) -> DraftCoreNoteSplitOutput:
+    """Prepare an edit to direct Notes in a basic standalone Core 5.4 Score."""
+    original = ByteSequence.capture(source, max_byte_length)
+    if original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Note split selection.")
+    data = original.copy_bytes()
+    root = parse_json(data)
+    _inspect_core_value(original, root)
+    if (root.keys() - set("format version ppq song timeline harmony tracks soundSlots lyrics resources".split())
+            or not all(isinstance(value, list) and not value for container in (root["lyrics"], root["harmony"])
+                       for value in container.values())):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Core references require separate Note split review.")
+    if any(not isinstance(track, dict) or not isinstance(track.get("clips", []), list)
+           or any(not isinstance(clip, dict) or not isinstance(clip.get("notes", []), list)
+                  for clip in track.get("clips", [])) for track in root["tracks"]):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected Track, Clip and Note containers.")
+    tracks = [(i, track) for i, track in enumerate(root["tracks"]) if isinstance(track, dict) and track.get("id") == track_id]
+    owned = tracks[0][1].get("clips", []) if len(tracks) == 1 else []
+    clips = [(i, clip) for i, clip in enumerate(owned) if isinstance(clip, dict) and clip.get("id") == clip_id]
+    if len(clips) != 1:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Clip owner.")
+    track_index, track = tracks[0]
+    clip_index, clip = clips[0]
+    start, duration = clip.get("start"), clip.get("duration")
+    if (track.keys() - set("id name role instrument enabled clips trackType preferredView soundSource".split())
+            or clip.keys() - set("id name start duration enabled notes".split())
+            or not isinstance(clip.get("notes"), list) or not _integer(start, 0, MAX_SAFE_INTEGER)
+            or not _integer(duration, 1, MAX_SAFE_INTEGER - start)):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.")
+    selected, positions = [], {}
+    for identifier in selected_ids:
+        matches = [(i, note) for i, note in enumerate(clip["notes"]) if isinstance(note, dict) and note.get("id") == identifier]
+        if len(matches) != 1:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.")
+        index, note = matches[0]
+        at, length = note.get("start"), note.get("duration")
+        if (note.keys() - set("id start duration pitch velocity enabled".split())
+                or not _integer(at, 0, duration - 1) or not _integer(length, 1, duration - at)
+                or not _integer(note.get("pitch"), 0, 127)
+                or ("enabled" in note and type(note["enabled"]) is not bool)):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Selected Note attributes or timing require review.")
+        selected.append({"noteId": identifier, "startTick": int(start + at), "endTick": int(start + at + length)})
+        positions[identifier] = index, note
+    reserved = [note["id"] for track in root["tracks"] for clip in track.get("clips", [])
+                for note in clip.get("notes", []) if isinstance(note, dict) and isinstance(note.get("id"), str)]
+    edits = _plan_note_splits(proposal, selected, reserved, new_note_ids)
+    replacements = {}
+    for group in edits:
+        index, note = positions[group["sourceNoteId"]]
+        replacements[index] = [{**note, "pitch": int(note["pitch"]), "id": stroke["noteId"], "start": stroke["startTick"] - int(start),
+                                "duration": stroke["endTick"] - stroke["startTick"], "velocity": stroke["velocity"]}
+                               for stroke in group["notes"]]
+    output = _replace_validated_clip_note_rows(data, track_index, clip_index, replacements, max_byte_length) if replacements else original
+    return DraftCoreNoteSplitOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes())))
 
 
 def _integer(value, low, high):
@@ -20,6 +88,10 @@ def stage_draft_note_splits(
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.")
     if expected_revision != current_revision:
         raise SdkError("SDK.STALE_ARTIFACT", "Note split selection revision changed.")
+    return _plan_note_splits(source, selected_notes, reserved_ids, new_note_ids)
+
+
+def _plan_note_splits(source, selected_notes, reserved_ids, new_note_ids):
     groups = [group for group in parse_draft_note_splits(source, selected_notes) if group["strokes"]]
     if len(new_note_ids) != sum(len(group["strokes"]) - 1 for group in groups):
         raise SdkError("SDK.INVALID_ARGUMENT", "Incorrect number of new Note IDs.")

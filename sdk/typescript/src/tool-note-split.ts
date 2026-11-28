@@ -1,5 +1,7 @@
 import { SdkError } from "./errors.js";
-import { parseJson } from "./json.js";
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
+import { inspectCoreVersion } from "./core.js";
+import { parseJson, replaceValidatedClipNoteRows } from "./json.js";
 
 export interface DraftSplitNote {
   readonly noteId: string;
@@ -12,6 +14,68 @@ export interface DraftNoteSplit {
   readonly strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[];
 }
 
+/** Prepare an edit to direct Notes in a basic standalone Core 5.4 Score. */
+export async function writeDraftCoreNoteSplits(
+  source: Uint8Array, expected: ArtifactIdentity, maxBytes: number, trackId: string, clipId: string,
+  selectedIds: readonly string[], proposal: Uint8Array, newNoteIds: readonly string[],
+) {
+  const original = ByteSequence.capture(source, maxBytes);
+  const identity = await original.identify();
+  if (identity.sha256 !== expected.sha256 || identity.byteLength !== expected.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Note split selection.");
+  }
+  const bytes = original.copyBytes();
+  const root = parseJson(bytes) as { tracks: { id: string; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
+    lyrics: Record<string, unknown>; harmony: Record<string, unknown> };
+  inspectCoreVersion(original, root, "5.4.0");
+  const fields = (value: object, allowed: string) => Object.keys(value).every(key => allowed.split(" ").includes(key));
+  if (!fields(root, "format version ppq song timeline harmony tracks soundSlots lyrics resources") ||
+      !Object.values(root.lyrics).every(value => Array.isArray(value) && !value.length) ||
+      !Object.values(root.harmony).every(value => Array.isArray(value) && !value.length)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Core references require separate Note split review.");
+  }
+  if (root.tracks.some(track => !track || (track.clips !== undefined && !Array.isArray(track.clips)) ||
+      (track.clips ?? []).some(clip => !clip || (clip.notes !== undefined && !Array.isArray(clip.notes))))) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected Track, Clip and Note containers.");
+  }
+  const tracks = root.tracks.filter(track => track?.id === trackId);
+  const clips = tracks.length === 1 ? tracks[0]!.clips?.filter(clip => clip?.id === clipId) : undefined;
+  if (clips?.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Clip owner.");
+  const track = tracks[0]!;
+  const clip = clips[0]!;
+  if (!fields(track, "id name role instrument enabled clips trackType preferredView soundSource") ||
+      !fields(clip, "id name start duration enabled notes") || !Array.isArray(clip.notes) ||
+      !Number.isSafeInteger(clip.start) || clip.start < 0 || !Number.isSafeInteger(clip.duration) ||
+      clip.duration < 1 || clip.duration > Number.MAX_SAFE_INTEGER - clip.start) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.");
+  }
+  const selected = selectedIds.map(noteId => {
+    const matches = clip.notes.filter(note => note?.id === noteId);
+    if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.");
+    const note = matches[0]!;
+    const { start, duration, pitch } = note;
+    if (!fields(note, "id start duration pitch velocity enabled") || typeof start !== "number" ||
+        !Number.isSafeInteger(start) || start < 0 || typeof duration !== "number" || !Number.isSafeInteger(duration) ||
+        duration < 1 || duration > clip.duration - start || typeof pitch !== "number" ||
+        !Number.isInteger(pitch) || pitch < 0 || pitch > 127 ||
+        (note.enabled !== undefined && typeof note.enabled !== "boolean")) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Selected Note attributes or timing require review.");
+    }
+    return { noteId, startTick: clip.start + start, endTick: clip.start + start + duration };
+  });
+  const reserved = root.tracks.flatMap(track => (track?.clips ?? []).flatMap(clip =>
+    (clip?.notes ?? []).flatMap(note => typeof note?.id === "string" ? [note.id] : [])));
+  const plan = planNoteSplits(proposal, selected, reserved, newNoteIds);
+  const replacements = new Map(plan.map(group => {
+    const index = clip.notes.findIndex(note => note.id === group.sourceNoteId);
+    return [index, group.notes.map(stroke => ({ ...clip.notes[index], id: stroke.noteId, start: stroke.startTick - clip.start,
+      duration: stroke.endTick - stroke.startTick, velocity: stroke.velocity }))] as const;
+  }));
+  const output = replacements.size ? replaceValidatedClipNoteRows(bytes, root.tracks.indexOf(track), track.clips!.indexOf(clip),
+    replacements, maxBytes) : original;
+  return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), "5.4.0") });
+}
+
 /** Assign host-provided IDs to a proposal at the same project revision. */
 export function stageDraftNoteSplits(
   source: Uint8Array, selectedNotes: readonly DraftSplitNote[], expectedRevision: number, currentRevision: number,
@@ -21,6 +85,12 @@ export function stageDraftNoteSplits(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative safe revisions.");
   }
   if (expectedRevision !== currentRevision) throw new SdkError("SDK.STALE_ARTIFACT", "Note split selection revision changed.");
+  return planNoteSplits(source, selectedNotes, reservedIds, newNoteIds);
+}
+
+function planNoteSplits(
+  source: Uint8Array, selectedNotes: readonly DraftSplitNote[], reservedIds: readonly string[], newNoteIds: readonly string[],
+) {
   const groups = parseDraftNoteSplits(source, selectedNotes).filter(group => group.strokes.length > 0);
   const needed = groups.reduce((total, group) => total + group.strokes.length - 1, 0);
   if (newNoteIds.length !== needed) throw new SdkError("SDK.INVALID_ARGUMENT", "Incorrect number of new Note IDs.");

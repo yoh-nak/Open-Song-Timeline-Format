@@ -1,6 +1,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,7 +11,7 @@ from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_d
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
 from ostf_sdk import write_ostfp_comp_output_velocities
-from ostf_sdk import parse_draft_note_splits, stage_draft_note_splits
+from ostf_sdk import parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -18,6 +19,30 @@ from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_standalone_note_split_rewrites_only_selected_direct_note(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
+        fixture = json.loads(path.read_text(encoding="utf-8"))
+        source, target = fixture["source"].encode(), fixture["target"]
+        identity = ByteSequence.capture(source, 100000).identify()
+        proposal = json.dumps([{"noteId": "n2", "strokes": [
+            {"startTick": 800, "endTick": 900, "velocity": 70},
+            {"startTick": 920, "endTick": 1040, "velocity": 80},
+        ]}]).encode()
+        saved = write_draft_core_note_splits(source, identity, 100000, target["trackId"], target["clipId"],
+                                            ["n2"], proposal, ["n2.split"])
+        data = saved.output.copy_bytes()
+        self.assertEqual(json.loads(data)["tracks"][0]["clips"][0]["notes"][1:3], [
+            {"id": "n2", "start": 800, "duration": 100, "pitch": 60, "velocity": 70},
+            {"id": "n2.split", "start": 920, "duration": 120, "pitch": 60, "velocity": 80},
+        ])
+        replacement = b",".join(json.dumps(note, separators=(",", ":")).encode()
+                                for note in json.loads(data)["tracks"][0]["clips"][0]["notes"][1:3])
+        self.assertEqual(data, re.sub(rb'\{\s*"id": "n2"[^}]*\}', replacement, source, count=1))
+        with self.assertRaises(SdkError) as error:
+            write_draft_core_note_splits(source, identity, 100000, target["trackId"], target["clipId"],
+                                         ["n1"], proposal, ["n2.split"])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_note_split_checks_order_and_selected_note_intervals(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-note-split-cases.json"
         sample = json.loads(path.read_text(encoding="utf-8"))

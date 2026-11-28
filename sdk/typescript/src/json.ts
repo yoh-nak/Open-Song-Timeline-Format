@@ -254,6 +254,27 @@ export function replaceValidatedNestedString(
   return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
 }
 
+/** Replace selected Note rows while retaining unrelated Score tokens. */
+export function replaceValidatedClipNoteRows(
+  source: Uint8Array, trackIndex: number, clipIndex: number,
+  replacements: ReadonlyMap<number, readonly object[]>, maxByteLength: number,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const track = arrayItemToken(decoded, objectFieldToken(decoded, 0, "tracks"), trackIndex);
+  const clip = arrayItemToken(decoded, objectFieldToken(decoded, track.index, "clips"), clipIndex);
+  const notes = objectFieldToken(decoded, clip.index, "notes");
+  const fragments: string[] = [];
+  let cursor = 0, index = 0;
+  for (const item of arrayValueTokens(decoded, notes)) {
+    const rows = replacements.get(index++);
+    if (!rows) continue;
+    fragments.push(decoded.slice(cursor, item.index), rows.map(row => JSON.stringify(row)).join(","));
+    cursor = jsonValueEnd(decoded, item);
+  }
+  fragments.push(decoded.slice(cursor));
+  return ByteSequence.capture(new TextEncoder().encode(fragments.join("")), maxByteLength);
+}
+
 /** Change only the selected performed Note velocity tokens in an inspected Core Clip. */
 export function rewriteValidatedNoteVelocities(
   source: Uint8Array, trackIndex: number, clipIndex: number,
