@@ -34,6 +34,19 @@ function run(executable, args) {
   if (result.status !== 0) throw new Error(`${executable} failed (${result.status})\n${result.stdout}${result.stderr}`);
   return result.stdout.trim();
 }
+function observeSourceCheckout() {
+  const git = args => spawnSync("git", ["--no-optional-locks", ...args], {
+    cwd: root, encoding: "utf8", timeout: 10000,
+  });
+  const head = git(["rev-parse", "--verify", "HEAD"]);
+  const commit = head.stdout?.trim();
+  if (head.status !== 0 || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(commit ?? "")) return null;
+  const status = git(["status", "--porcelain=v1", "--untracked-files=normal"]);
+  if (status.status !== 0) return null;
+  return { commit, clean: status.stdout.trim() === "" };
+}
+const sourceCheckoutStarted = observeSourceCheckout();
+
 const npm = args => process.platform === "win32" || process.env.npm_execpath
   ? run(process.execPath, [npmCli, ...args]) : run("npm", args);
 const pip = args => run(python, [...(pipZipapp ? [resolve(pipZipapp)] : ["-m", "pip"]), ...args]);
@@ -268,6 +281,7 @@ async function identifySchemaFiles(directory) {
   return Promise.all(names.map(async filename => ({ filename, ...await identify(join(directory, filename)) })));
 }
 const verification = {
+  sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
   installedToolsEditingTests: "passed",

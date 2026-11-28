@@ -18,6 +18,19 @@ async function verify(path, identity) {
 }
 
 const report = JSON.parse(await readFile(join(directory, "verification.json"), "utf8"));
+if (report.sourceCheckout !== undefined) {
+  const { started, finished } = report.sourceCheckout;
+  for (const observation of [started, finished]) {
+    if (observation === null) continue;
+    assert.match(observation?.commit ?? "", /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u, "Observed source commit");
+    assert.equal(typeof observation.clean, "boolean", "Observed worktree cleanliness");
+  }
+  if (started?.clean && finished?.clean && started.commit === finished.commit) {
+    console.log("Recorded matching clean checkout observations for " + started.commit + ".");
+  } else {
+    console.log("Source commit attribution is incomplete or the checkout was observed to differ.");
+  }
+}
 const artifacts = await readdir(directory);
 for (const [extension, identity] of [[".tgz", report.npmArchive], [".whl", report.pythonWheel]]) {
   const names = artifacts.filter(name => name.endsWith(extension));
