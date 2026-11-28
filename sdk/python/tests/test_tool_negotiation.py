@@ -424,6 +424,19 @@ class ToolNegotiationTest(unittest.TestCase):
             self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
             self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
 
+        def dependent_on(text, kind, identifier):
+            refs = json.dumps([{"type": kind, "id": identifier}]).encode()
+            return with_extension(text).replace(b'"unverified"', b'"current"').replace(
+                b'"scope": "none"', b'"scope": "objects", "refs": ' + refs)
+
+        for kind, identifier in (("note", "n1"), ("clip", args["clip_id"]), ("track", args["track_id"]), ("note", "missing")):
+            with self.assertRaises(SdkError) as error:
+                write_draft_core_note_velocities(dependent_on(fixture["source"], kind, identifier), 100_000, **args)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            self.assertEqual(error.exception.pointer, "/extensions/org.example.annotation")
+        independent = write_draft_core_note_velocities(dependent_on(fixture["source"], "note", "untouched"), 100_000, **args)
+        self.assertEqual(independent.output.copy_bytes(), dependent_on(fixture["expected"], "note", "untouched"))
+
         migrated = migrate_core_to_native_draft(with_extension(fixture["source"]), 100_000)
         edited = write_draft_core_note_velocities(migrated.output.copy_bytes(), 100_000, **args)
         projected = project_draft_core_to_baseline(edited.output.copy_bytes(), 100_000)

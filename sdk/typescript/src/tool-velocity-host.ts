@@ -2,7 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { parseJson, rewriteValidatedNoteVelocities } from "./json.js";
-import { auditCoreTakeGroups } from "./validation.js";
+import { auditClipChoiceDependencies, auditCoreTakeGroups } from "./validation.js";
 
 export interface DraftToolTake {
   readonly trackId: string;
@@ -451,7 +451,7 @@ export function writeDraftCoreNoteVelocities(
   const value = parseJson(bytes) as {
     version?: unknown;
     tracks: unknown[];
-    extensions?: Record<string, { status?: unknown; dependencies?: { scope?: unknown } } | null>;
+    extensions?: Record<string, { status?: unknown; dependencies?: { scope?: unknown; refs?: unknown } } | null>;
   } | null;
   const version = value?.version;
   if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
@@ -482,11 +482,24 @@ export function writeDraftCoreNoteVelocities(
     const change = byId.get(note.id);
     return change ? [[index, change] as const] : [];
   }));
-  if (changes.some(change => change.before !== change.after)) {
+  const changedNotes = new Set(changes.filter(change => change.before !== change.after).map(change => change.noteId));
+  if (changedNotes.size) {
+    const changed = new Map([["note", changedNotes], ["clip", new Set([target.clipId])], ["track", new Set([target.trackId])]]);
+    let checks = bytes.byteLength;
+    const spend = () => {
+      if (--checks < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Core extension dependency check limit exceeded.");
+    };
     for (const [namespace, extension] of Object.entries(value?.extensions ?? {})) {
-      if (extension?.status === "current" && extension.dependencies?.scope === "document") {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT",
-          "Velocity edit requires review of a current document-scoped Core extension.", `/extensions/${namespace.replaceAll("~", "~0").replaceAll("/", "~1")}`);
+      if (extension?.status !== "current" || extension.dependencies?.scope === "none") continue;
+      const pointer = `/extensions/${namespace.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+      const review = () => {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Velocity edit requires review of a current Core extension dependency.", pointer);
+      };
+      if (extension.dependencies?.scope !== "objects") review();
+      auditClipChoiceDependencies(value as Record<string, unknown>, extension, spend, review);
+      const refs = extension.dependencies!.refs as { type: string; id: string }[];
+      for (const { type, id } of refs) {
+        if (changed.get(type)?.has(id) !== false) review();
       }
     }
   }

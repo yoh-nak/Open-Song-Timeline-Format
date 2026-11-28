@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _rewrite_validated_note_velocities, parse_json
-from ._validation import _audit_core_take_groups
+from ._validation import _audit_clip_choice_dependencies, _audit_core_take_groups
 
 
 @dataclass(frozen=True, slots=True)
@@ -388,13 +388,36 @@ def write_draft_core_note_velocities(
             raise SdkError("SDK.INVALID_STRUCTURE", "Velocity or retained deviation endpoint is out of range.")
         updates[index] = (change.before, int(change.after))
     extensions = root.get("extensions")
-    if isinstance(extensions, dict) and any(before != after for before, after in updates.values()):
+    changed_notes = {notes[index]["id"] for index, (before, after) in updates.items() if before != after}
+    if isinstance(extensions, dict) and changed_notes:
+        checks = len(data)
+
+        def spend():
+            nonlocal checks
+            checks -= 1
+            if checks < 0:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Core extension dependency check limit exceeded.")
+
+        changed = {"note": changed_notes, "clip": {clip_id}, "track": {track_id}}
         for namespace, extension in extensions.items():
-            dependencies = extension.get("dependencies") if isinstance(extension, dict) else None
-            if isinstance(dependencies, dict) and dependencies.get("scope") == "document" and extension.get("status") == "current":
-                key = namespace.replace("~", "~0").replace("/", "~1")
-                raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                               "Velocity edit requires review of a current document-scoped Core extension.",
+            if not isinstance(extension, dict) or extension.get("status") != "current":
+                continue
+            dependencies = extension.get("dependencies")
+            scope = dependencies.get("scope") if isinstance(dependencies, dict) else None
+            if scope == "none":
+                continue
+            key = namespace.replace("~", "~0").replace("/", "~1")
+
+            def review(_finding=None):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Velocity edit requires review of a current Core extension dependency.",
                                pointer=f"/extensions/{key}")
+
+            if scope != "objects":
+                review()
+            _audit_clip_choice_dependencies(root, extension, spend, review)
+            for ref in dependencies["refs"]:
+                kind = ref["type"]
+                if kind not in changed or ref["id"] in changed[kind]:
+                    review()
     output = _rewrite_validated_note_velocities(data, track_index, clip_index, updates, max_byte_length)
     return DraftCoreVelocityOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes()), version))

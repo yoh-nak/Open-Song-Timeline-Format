@@ -280,6 +280,14 @@ test("standalone Core saves and reopens scoped Velocity Shaper changes without r
     assert.throws(() => writeDraftCoreNoteVelocities(Buffer.from(dependent), 100000, target, selection, changes),
       error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
   }
+  const dependentOn = (text, type, id) => withExtension(text).replace('"unverified"', '"current"')
+    .replace('"scope": "none"', `"scope": "objects", "refs": ${JSON.stringify([{ type, id }])}`);
+  for (const [type, id] of [["note", "n1"], ["clip", target.clipId], ["track", target.trackId], ["note", "missing"]]) {
+    assert.throws(() => writeDraftCoreNoteVelocities(Buffer.from(dependentOn(input, type, id)), 100000, target, selection, changes),
+      error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/extensions/org.example.annotation");
+  }
+  const independent = writeDraftCoreNoteVelocities(Buffer.from(dependentOn(input, "note", "untouched")), 100000, target, selection, changes);
+  assert.equal(Buffer.from(independent.output.copyBytes()).toString(), dependentOn(expected, "note", "untouched"));
   const migrated = await migrateCoreToNativeDraft(Buffer.from(withExtension(input)), 100000);
   const edited = writeDraftCoreNoteVelocities(migrated.output.copyBytes(), 100000, target, selection, changes);
   const projected = await projectDraftCoreToBaseline(edited.output.copyBytes(), 100000);

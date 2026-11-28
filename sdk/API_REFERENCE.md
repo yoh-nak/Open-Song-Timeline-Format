@@ -782,4 +782,4 @@ After extracting the fixed baseline and building the TypeScript SDK, run the [co
 
 An optional argument selects an installed SDK entry point. The offline distribution checker uses this argument to run the same example against the freshly installed npm archive and stores its output in `verification.json`.
 
-Direct Clip velocity writes that change a value reject a current document-scoped Core extension with `SDK.UNSUPPORTED_FORMAT`. The error points to the extension namespace. The same check applies when a package writer delegates to the direct Clip writer. This is the bounded draft edit policy for document dependencies.
+Direct Clip velocity writes that change a value reject a current document-scoped Core extension with `SDK.UNSUPPORTED_FORMAT`. The error points to the extension namespace. The same check applies when a package writer delegates to the direct Clip writer. For current object-scoped extensions, a write is supported when every reference resolves uniquely to an unaffected Note, Clip or Track. Changed Notes and their containing Clip and Track trigger the same review diagnostic, as do unresolved or unsupported references.
