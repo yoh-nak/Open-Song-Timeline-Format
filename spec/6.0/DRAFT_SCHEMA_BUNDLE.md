@@ -99,3 +99,26 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-public-layout` で公開予定の配置をローカルに生成できる。新規ファイルには公開予定IDと対応する参照を付与し、`schema/6.0.0/` に配置する。固定5.4の依存スキーマとライセンスは `baseline/` に完全バイトで同梱する。公開配置の検証では、それらを配置目録と固定5.4の原典台帳の両方に照合する。原典のバイトと異なるファイルは、配置目録の値が一致していても拒否する。`public-schema-catalog.json` は配置パス、ID、バイト長、SHA-256を記録する。配備前の照合では、同梱された参照先スキーマと、URLデコードしたJSON Pointerの参照先が存在することも確認する。URLの配備は別工程とする。
 
 `node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH` は、その目録に対しファイル一覧、識別情報、IDと配置パスの対応、参照先を照合し、スキーマをオフラインでコンパイルする。配布検証では生成直後にこれを実行し、目録自体のSHA-256と長さを保存する。
+### 公開予定の配置と仕様の対応
+
+以下のパスはローカルで生成する候補公開配置の相対パス。表の仕様に基づいて適合範囲を確認する。
+
+| スキーマ | 対応する仕様 |
+|---|---|
+| `schema/6.0.0/core.schema.json` | [Coreの継承](NATIVE_MIGRATION_DRAFT.md#coreとmanifestのスキーマ継承) |
+| `schema/6.0.0/ostfp-manifest.schema.json` | [版結合](NATIVE_MIGRATION_DRAFT.md#m5の再束縛対象と版候補)、[素材と束縛](NATIVE_MIGRATION_DRAFT.md#素材の完全性と束縛)、[補足文書](NATIVE_MIGRATION_DRAFT.md#任意補足文書) |
+| `schema/6.0.0/production.schema.json` | [アクティブ文書の移行](NATIVE_MIGRATION_DRAFT.md#アクティブコンパニオン移行の設計案) |
+| `schema/6.0.0/audio-model.schema.json` | [保存Renderを含む変換](NATIVE_MIGRATION_DRAFT.md#変換手順と失敗) |
+| `schema/6.0.0/expression.schema.json` | [文書と素材の再束縛](NATIVE_MIGRATION_DRAFT.md#m5の再束縛対象と版候補) |
+| `schema/6.0.0/portable-dsp.schema.json` | [文書と素材の再束縛](NATIVE_MIGRATION_DRAFT.md#m5の再束縛対象と版候補) |
+| `schema/6.0.0/session-snapshot.schema.json` | [準備済みセッション](NATIVE_MIGRATION_DRAFT.md#版とスコープ) |
+| `schema/6.0.0/package-evidence.schema.json` | [生成と再現性の埋込証拠](NATIVE_MIGRATION_DRAFT.md#生成と再現性の証拠) |
+| `schema/6.0.0/migration-history.schema.json` | [履歴領域と復元](NATIVE_MIGRATION_DRAFT.md#manifestの履歴領域) |
+| `schema/6.0.0/evidence.schema.json` | [新状態の束縛と識別子](NATIVE_MIGRATION_DRAFT.md#新状態の束縛を作成する試作プロファイル) |
+| `baseline/ostf-common-1.0.schema.json` | 固定5.4 Common |
+| `baseline/ostf-musical-model-1.0.schema.json` | 固定5.4 Musical Model |
+| `baseline/ostf-notation-1.0.schema.json` | 固定5.4 Notation |
+| `baseline/ostf-interchange-1.0.schema.json` | 固定5.4 Interchange |
+| `baseline/ostf-special-tracks-1.0.schema.json` | 固定5.4 Special Tracks |
+
+固定5.4の依存スキーマとライセンスの原典識別子は [原典台帳](../../baseline.lock.json) に記録している。各系列の規範資料と適合試験は [適合性台帳](../../registry/conformance-inventory.json) を参照。
