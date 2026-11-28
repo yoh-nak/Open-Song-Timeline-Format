@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 証拠再発行のSDK保存例
+
+配布npm・wheel（sdk-distribution-Y57Hdd）で、同じ候補OSTFPからガイド記載の両コード例を実行した。出力を候補Validatorで再読込し、両方で診断なし、ScoreのSHA-256一致を確認した。サンプルをSDK利用手順から案内した。次は公開IIDを備えたScale Editorビルドで製品受入を進める。
+
 ## 2026-11-29 — 証拠再発行の配布検証とStudio製品試験
 
 sdk-distribution-Y57Hddの隔離npm・wheelで候補Manifestタイトル編集と証拠再発行を含む配布検証が終了コード0。成果物、スキーマ、候補適合ログの識別子を再照合した。Studio本体のHEAD e9f97caのPreviewソースは引き続きManifest 1.2.0までを受理する。既存のWindows製品モジュールを最小ホストで個別に試し、Velocity Shaper（SHA-256 04c80d02328bb84c44950a9e40ee3554a4b88beab8b31a49c91ccebd6818ac98）は公開IIDで発見し、編集提案の確定とOSTFP再読込まで確認した。Scale EditorのEffectsビルド（6d3d37cf443736737b150d7c8665e347ba493f10881d389a812a4b08cdf380e8）とSynthビルド（7b8ec62d1fa4c33a37a960eec51c20bdd582129e300d09a76493974c33a3dfc6）はqueryInterfaceが1を返し、製品の編集試験には未到達。既存バイナリのビルド元コミットは未確認。StudioのScaleEditor.cppを確認し、VST3照会がStudio内の2つのIIDを扱い、公開IIDはJUCEへ委譲することを特定した。連携ガイドに製品側の受入条件を追記した。次は公開契約を提供する製品ビルドで再試験する。
