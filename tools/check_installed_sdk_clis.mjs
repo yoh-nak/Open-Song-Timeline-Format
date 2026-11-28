@@ -388,6 +388,22 @@ try {
     assert.equal(undone.revision, committed.revision + 1);
     assert.deepEqual(undone.archive.copyBytes(), archive.copyBytes());
     await assert.rejects(archiveHost.stage(context, payload), /base revision has changed/u);
+    const draftScaleProject = await migrateOstfpToNativeDraft(archive.copyBytes(), limits);
+    const candidateScaleProject = await migrateDraftOstfpToCandidate(draftScaleProject.output.copyBytes(), limits);
+    const candidateScaleSource = candidateScaleProject.output.copyBytes();
+    const candidateScaleHost = new DraftOstfpScaleHost(candidateScaleSource, limits, { candidate: true });
+    const candidateSelection = await candidateScaleHost.select(480, 960);
+    const candidateRequest = encodeDraftScaleContext(candidateSelection);
+    assert.deepEqual(candidateRequest, encodeDraftScaleContext(context));
+    const candidateEdit = await candidateScaleHost.stage(candidateSelection, payload);
+    const competingCandidateEdit = await candidateScaleHost.stage(candidateSelection, payload);
+    const candidateSaved = candidateScaleHost.commit(candidateEdit).archive.copyBytes();
+    const candidateReopened = await inspectNativeOstfpCandidate(candidateSaved, limits);
+    const candidateHarmony = readDraftScaleContext(candidateReopened.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
+    assert.deepEqual(candidateHarmony.chords, reopened.chords);
+    assert.deepEqual(candidateHarmony.scales, reopened.scales);
+    assert.throws(() => candidateScaleHost.commit(competingCandidateEdit), /base revision has changed/u);
+    assert.deepEqual(candidateScaleHost.undo().archive.copyBytes(), candidateScaleSource);
     if (studioScale) {
       const modulePath = resolve(studioScale);
       const product = spawnSync(resolve(probe), [modulePath], { encoding: "utf8", timeout: 30000 });
@@ -421,13 +437,15 @@ try {
     if (python) {
       const originalPath = await store("scale-original.ostfp", archive.copyBytes());
       const proposalPath = await store("native-scale-proposal.json", payload);
+      const candidateSourcePath = await store("native-scale-candidate-original.ostfp", candidateScaleSource);
+      const candidateSavedPath = await store("native-scale-candidate-edited.ostfp", candidateSaved);
       const pythonResult = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 from pathlib import Path
-site, archive_path, proposal_path, expected_path = sys.argv[1:]
+site, proposal_path, *paths = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
-from ostf_sdk import DraftOstfpScaleHost, OstfpLimits, SdkError, inspect_ostfp
+from ostf_sdk import DraftOstfpScaleHost, OstfpLimits, SdkError, inspect_ostfp, inspect_native_ostfp_candidate
 
 def require_error(action, code):
     try:
@@ -437,33 +455,35 @@ def require_error(action, code):
     else:
         raise AssertionError(f"Expected {code}")
 
-original = Path(archive_path).read_bytes()
 proposal = Path(proposal_path).read_bytes()
 limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
-host = DraftOstfpScaleHost(original, limits)
-selection = host.select(480, 960)
-assert selection.context.chords[0]["id"] == "host-chord"
-foreign = DraftOstfpScaleHost(original, limits)
-require_error(lambda: foreign.stage(selection, proposal), "SDK.INVALID_ARGUMENT")
-transaction = host.stage(selection, proposal)
-concurrent = host.stage(selection, proposal)
-discarded = host.stage(selection, proposal)
-assert host.discard(discarded) and not host.discard(discarded)
-assert host.snapshot().archive.copy_bytes() == original
-committed = host.commit(transaction)
-expected = inspect_ostfp(Path(expected_path).read_bytes(), limits)
-actual = inspect_ostfp(committed.archive.copy_bytes(), limits)
-assert actual.score.original.copy_bytes() == expected.score.original.copy_bytes()
-require_error(lambda: host.commit(concurrent), "SDK.STALE_ARTIFACT")
-require_error(lambda: host.commit(transaction), "SDK.INVALID_ARGUMENT")
-undone = host.undo()
-assert undone.revision == committed.revision + 1
-assert undone.archive.copy_bytes() == original
-require_error(lambda: host.stage(selection, proposal), "SDK.STALE_ARTIFACT")
-`, pythonSite ? resolve(pythonSite) : "", originalPath, proposalPath, savedPath], { encoding: "utf8", timeout: 30000 });
+for candidate, archive_path, expected_path in ((False, *paths[:2]), (True, *paths[2:])):
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    original = Path(archive_path).read_bytes()
+    host = DraftOstfpScaleHost(original, limits, candidate=candidate)
+    selection = host.select(480, 960)
+    assert selection.context.chords[0]["id"] == "host-chord"
+    foreign = DraftOstfpScaleHost(original, limits, candidate=candidate)
+    require_error(lambda: foreign.stage(selection, proposal), "SDK.INVALID_ARGUMENT")
+    transaction = host.stage(selection, proposal)
+    concurrent = host.stage(selection, proposal)
+    discarded = host.stage(selection, proposal)
+    assert host.discard(discarded) and not host.discard(discarded)
+    assert host.snapshot().archive.copy_bytes() == original
+    committed = host.commit(transaction)
+    expected = inspect(Path(expected_path).read_bytes(), limits)
+    actual = inspect(committed.archive.copy_bytes(), limits)
+    assert actual.score.original.copy_bytes() == expected.score.original.copy_bytes()
+    require_error(lambda: host.commit(concurrent), "SDK.STALE_ARTIFACT")
+    require_error(lambda: host.commit(transaction), "SDK.INVALID_ARGUMENT")
+    undone = host.undo()
+    assert undone.revision == committed.revision + 1
+    assert undone.archive.copy_bytes() == original
+    require_error(lambda: host.stage(selection, proposal), "SDK.STALE_ARTIFACT")
+`, pythonSite ? resolve(pythonSite) : "", proposalPath, originalPath, savedPath, candidateSourcePath, candidateSavedPath], { encoding: "utf8", timeout: 30000 });
       assert.equal(pythonResult.status, 0, pythonResult.error?.message ?? pythonResult.stderr);
     }
-    console.log("Native VST3 Scale proposal committed, reopened and undone in OSTFP");
+    console.log("Native VST3 Scale proposal committed, reopened and undone in baseline and candidate OSTFP");
   }
   const proposal = nativeProposal ?? JSON.stringify(velocity.changes);
   const changes = parseDraftVelocityChanges(Buffer.from(proposal));

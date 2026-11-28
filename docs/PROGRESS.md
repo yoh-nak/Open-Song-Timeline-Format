@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 匿名VST3提案の候補OSTFP受入試験
+
+配布CLI試験に、匿名VST3から得た同じScale提案を両SDKの候補OSTFP参照ホストで確定し、Scoreバイトの一致、競合拒否、Undo後の原本一致を検証する経路を追加した。`artifacts/sdk-distribution-P8Oao1` の隔離npmとwheelで実行し、旧OSTFPと候補OSTFPの確定・再読込・Undoを確認した。CLI、OSTF Tools、Render移行試験も通過し、npmとwheelの識別情報を再照合した。今回の配布実行ではスキーマ検査を省略した。独立プローブでStudioのsection-tools-windows同梱Scale Editor（SHA-256 `7d540c80319749317988faf6591df253cfdfe99e0e673e40afbc1d841eb19680`）も確認したが、公開IIDの照会が tresult 1 を返した。製品の編集確定には公開インターフェースを備えたビルドが必要。
+
 ## 2026-11-29 — 候補Scaleの参照ホストと一括配布検証
 
 制限を延長した一括配布検証が完走した。`artifacts/sdk-distribution-JGbywS/verification.json` で隔離SDKのCLI、OSTF Tools、草案・候補スキーマを確認し、成果物と目録の識別子を再照合した。その後、両SDKのScale参照ホストに候補OSTFPの選択・ステージ・確定を追加した。競合確定の拒否とUndoによるZIP原本の復元をTypeScript 13件、Python 11件のソース試験で確認した。参照ホスト追加後の再配布検証とStudio製品は未検証。次は匿名VST3を使う候補OSTFPの参照ホスト試験を配布検証に追加する。
