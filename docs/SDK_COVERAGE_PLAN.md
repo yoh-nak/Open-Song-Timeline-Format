@@ -461,4 +461,4 @@ Generation・Reproducibilityの証拠抽出に資源束縛を追加し、固定�
 
 ### Note Splitterの保存
 
-TypeScript・Pythonの試作APIはCore 5.4.0の単一Clipの直接Noteを対象とする。OSTFP 1.4では、Companionなし、またはProduction 0.7.0のデバイスなしTrack・Bus・Masterルーティングと、参照が解決できる非循環のセンドを許容し、ScoreとProductionのハッシュ参照を更新する。Channel・Sendの検証済みミキサーオートメーションと、明示的なローカル束縛を持つProductionの `other` 素材は内容を保持する。明示されたリリースベロシティは分割先すべてに引き継ぐ。明示された確率0・1と、全発音で範囲内の相対ベロシティ偏差も継承する。中間確率、固定トリガーおよび他のCompanion依存は別工程。 [API](../sdk/API_REFERENCE.md) · [共通サンプル](../sdk/fixtures/tool-note-split-cases.json)
+TypeScript・Pythonの試作APIはCore 5.4.0の単一Clipの直接Noteを対象とする。OSTFP 1.4では、Companionなし、またはProduction 0.7.0のデバイスなしTrack・Bus・Masterルーティングと、参照が解決できる非循環のセンドを許容し、ScoreとProductionのハッシュ参照を更新する。Channel・Sendの検証済みミキサーオートメーションと、明示的なローカル束縛を持つProductionの `other` 素材または未使用の `audioSource` 素材は内容を保持する。明示されたリリースベロシティは分割先すべてに引き継ぐ。明示された確率0・1と、全発音で範囲内の相対ベロシティ偏差も継承する。中間確率、固定トリガーおよび他のCompanion依存は別工程。 [API](../sdk/API_REFERENCE.md) · [共通サンプル](../sdk/fixtures/tool-note-split-cases.json)

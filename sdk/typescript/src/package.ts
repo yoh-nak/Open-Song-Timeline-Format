@@ -4904,11 +4904,17 @@ function collectMusicalScoreEditReviews(
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
         validateDraftCompanionShape(role, production, record(parseJson(inspection.score.original.copyBytes())));
         const assets = records(production.assets === undefined ? [] : production.assets);
-        if (assets.some(asset => asset.purpose !== "other")) {
+        if (assets.some(asset => asset.purpose !== "other" && asset.purpose !== "audioSource")) {
           reasons.push("production-asset-purpose");
         } else {
           for (const asset of assets) {
-            closed(asset, "Production attachment", "id purpose uri sha256", "mediaType byteLength");
+            if (asset.purpose === "audioSource") {
+              closed(asset, "Production audio source", "id purpose uri sha256 mediaType sampleRateHz frameCount audioChannels", "byteLength");
+              if (!integerIn(asset.sampleRateHz, 1, 768000) || !integerIn(asset.frameCount, 1, Number.MAX_SAFE_INTEGER) ||
+                  !integerIn(asset.audioChannels, 1, 2)) invalid("Invalid Production audio source sampling metadata.");
+            } else {
+              closed(asset, "Production attachment", "id purpose uri sha256", "mediaType byteLength");
+            }
             try {
               inspection.resolveResource(documentPath, "productionAsset", requiredString(asset.id));
             } catch (error) {

@@ -459,6 +459,29 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   assert.deepEqual(reopenedSplit.readMember("asset.bin").copyBytes(), asset.copyBytes());
   assert.deepEqual(reopenedSplit.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
+  const wave = wrap(Buffer.from("524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000", "hex"));
+  const waveHash = (await wave.identify()).sha256;
+  for (const sampleRateHz of [48000, 0]) {
+    const document = JSON.parse(productionText);
+    document.assets = [{ id: "memo", purpose: "audioSource", uri: "source.wav", sha256: waveHash,
+      mediaType: "audio/wav", byteLength: wave.byteLength, sampleRateHz, frameCount: 1, audioChannels: 1 }];
+    const bytes = wrap(JSON.stringify(document));
+    const audioManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
+    audioManifest.documents[0].sha256 = (await bytes.identify()).sha256;
+    audioManifest.assets[0] = { ...audioManifest.assets[0], path: "source.wav", purpose: "audioSource",
+      mediaType: "audio/wav", sha256: waveHash, sizeBytes: wave.byteLength };
+    const audio = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(audioManifest)),
+      score, [["production.json", bytes], ["source.wav", wave]], limits);
+    const splitAudio = writeOstfpNoteSplits(audio.copyBytes(), await audio.identify(), limits,
+      target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+    if (sampleRateHz === 0) {
+      await assert.rejects(splitAudio, /Invalid Production audio source sampling metadata/u);
+    } else {
+      const reopened = await inspectOstfp((await splitAudio).copyBytes(), limits);
+      assert.deepEqual(reopened.resolveResource("production.json", "productionAsset", "memo").copyBytes(), wave.copyBytes());
+      assert.deepEqual(reopened.score.original.copyBytes(), directSplit.output.copyBytes());
+    }
+  }
   const unboundManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
   unboundManifest.bindings = [];
   const unbound = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(unboundManifest)),

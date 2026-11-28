@@ -457,6 +457,31 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(reopened_split.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(),
                          asset.copy_bytes())
         original_routing = inspect_ostfp(routed.copy_bytes(), limits)
+        wave = ByteSequence.capture(bytes.fromhex(
+            "524946462600000057415645666d7420100000000100010080bb0000007701000200100064617461020000000000"), 100000)
+        wave_hash = wave.identify().sha256
+        for sample_rate in (48000, 0):
+            document = json.loads(production_text)
+            document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
+                                   "mediaType": "audio/wav", "byteLength": wave.byte_length,
+                                   "sampleRateHz": sample_rate, "frameCount": 1, "audioChannels": 1}]
+            payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
+            audio_manifest = {**routed_manifest,
+                "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
+                "assets": [{**routed_manifest["assets"][0], "path": "source.wav", "purpose": "audioSource",
+                            "mediaType": "audio/wav", "sha256": wave_hash, "sizeBytes": wave.byte_length}]}
+            audio = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                ByteSequence.capture(json.dumps(audio_manifest).encode(), 100000), score,
+                [("production.json", payload), ("source.wav", wave)], limits)
+            if sample_rate == 0:
+                with self.assertRaisesRegex(SdkError, "Invalid Production audio source sampling metadata"):
+                    write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+            else:
+                split_audio = write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+                reopened = inspect_ostfp(split_audio.copy_bytes(), limits)
+                self.assertEqual(reopened.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(),
+                                 wave.copy_bytes())
+                self.assertEqual(reopened.score.original.copy_bytes(), split_package.score.original.copy_bytes())
         unbound = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps({**routed_manifest, "bindings": []}).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)

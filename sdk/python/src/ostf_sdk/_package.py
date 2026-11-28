@@ -5398,11 +5398,19 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                     for channel in channels)):
                 _validate_draft_companion_shape(role, production, _record(parse_json(inspection.score.original.copy_bytes())))
                 assets = _records(production.get("assets", []))
-                if any(asset.get("purpose") != "other" for asset in assets):
+                if any(asset.get("purpose") not in ("other", "audioSource") for asset in assets):
                     reasons.append("production-asset-purpose")
                 else:
                     for asset in assets:
-                        _closed(asset, "Production attachment", "id purpose uri sha256", "mediaType byteLength")
+                        if asset.get("purpose") == "audioSource":
+                            _closed(asset, "Production audio source",
+                                    "id purpose uri sha256 mediaType sampleRateHz frameCount audioChannels", "byteLength")
+                            if (not _integer_in(asset.get("sampleRateHz"), 1, 768000)
+                                    or not _integer_in(asset.get("frameCount"), 1, MAX_SAFE_INTEGER)
+                                    or not _integer_in(asset.get("audioChannels"), 1, 2)):
+                                raise _invalid("Invalid Production audio source sampling metadata.")
+                        else:
+                            _closed(asset, "Production attachment", "id purpose uri sha256", "mediaType byteLength")
                         try:
                             inspection.resolve_resource(path, "productionAsset", _string(asset["id"]))
                         except SdkError as error:
