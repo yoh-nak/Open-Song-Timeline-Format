@@ -764,6 +764,16 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
       await unlink(candidateCoreOutput);
       await unlink(projectedCandidatePath);
     }
+    for (const [path, original] of [
+      [evidencePath, evidenceCandidate.output],
+      [sessionCandidatePath, sessionCandidate.output],
+    ]) {
+      const refused = run("ostf-convert", "set-candidate-score-subtitle", path, "Requires dependency review", candidateCliOutput);
+      assert.equal(refused.status, 1, refused.stderr);
+      assert.match(refused.stderr, /SDK\.UNSUPPORTED_FORMAT.*separate review/iu);
+      await assert.rejects(readFile(candidateCliOutput), { code: "ENOENT" });
+      assert.deepEqual(new Uint8Array(await readFile(path)), original.copyBytes());
+    }
     const editedCandidate = run("ostf-convert", "set-candidate-score-title", candidatePath, candidateTitle, candidateCliOutput);
     assert.equal(editedCandidate.status, 0, editedCandidate.error?.message ?? editedCandidate.stderr);
     assert.deepEqual(JSON.parse(editedCandidate.stdout), { reportVersion: 1, operation: "set-candidate-score-title",

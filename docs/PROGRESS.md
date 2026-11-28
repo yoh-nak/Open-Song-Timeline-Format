@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補OSTFPの副題編集に依存文書の拒否試験を追加
+
+`sdk-distribution-LltG2w` の隔離npm・wheelで、埋込Generation証拠付き候補と準備済みDistributed Session付き候補を試験した。両Converterが副題の変更を `SDK.UNSUPPORTED_FORMAT` で拒否し、出力ファイルを作らず、入力の完全バイトを維持することを確認した。APIリファレンスに条件を記載した。保存Audio Model Renderだけを持つ候補の副題編集拒否は次工程で独立に試験する。Studio実製品の試験は未実施。
+
 ## 2026-11-29 — 副題編集後の5.4投影を両配布CLIで照合
 
 `sdk-distribution-LltG2w` の隔離npm・wheelを使い、固定Portable DSP例04の副題を追加・置換・削除した各段階で、単体OSTFとOSTFPの双方を固定5.4へ投影した。6通りのSDK・編集段階の組み合わせで、投影後のScoreが両経路で完全バイト一致し、指定した副題またはその削除が反映されることを確認した。対応表を更新した。配布の再構築とStudio実製品の試験はこの工程では未実施。次工程は残る候補操作の対応範囲と配布適合ケースを照合する。
