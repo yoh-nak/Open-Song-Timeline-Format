@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
-  restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
+  appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, replaceCandidatePackageTitleAndReissueEvidence, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded, writeNew } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
@@ -12,6 +12,7 @@ const usage = [
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT",
   "       ostf-convert restore-snapshot DRAFT.ostfp HISTORY_ID OUTPUT",
+  "       ostf-convert append-candidate-snapshot CANDIDATE.ostfp HISTORY_ID MEMBER_PATH OUTPUT",
   "       ostf-convert restore-candidate-snapshot CANDIDATE.ostfp HISTORY_ID OUTPUT",
   "       ostf-convert plan-migration FILE.ostfp [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
   "       ostf-convert migrate-draft FILE.ostfp OUTPUT [--archive-reproducibility PATH] [--archive-generation PATH] [--archive-optional-supplement PATH] [--reissue-audio-renders]",
@@ -108,6 +109,7 @@ async function main(args) {
     (["set-candidate-core-title", "set-candidate-core-subtitle"].includes(operation) && args.length === 4);
   const setSubtitle = operation === "set-candidate-score-subtitle" && args.length === 4;
   const removeSubtitle = operation === "remove-candidate-score-subtitle" && args.length === 3;
+  const appendSnapshot = operation === "append-candidate-snapshot" && args.length === 5;
   const reissueTitle = operation === "reissue-candidate-package-title" && args.length === 6;
   const editCandidate = (operation === "set-candidate-score-title" && args.length === 4) || setSubtitle || removeSubtitle;
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
@@ -127,7 +129,7 @@ async function main(args) {
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
   if (!extractReview && !restore && !restoreCandidate && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
-      !migrationCommand && !candidate && !reissueTitle && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
+      !migrationCommand && !candidate && !appendSnapshot && !reissueTitle && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -207,6 +209,12 @@ async function main(args) {
         : await setCandidateCoreSubtitle(source, sourceIdentity, removeCoreSubtitle ? null : args[2], limits.maxArchiveBytes);
       await writeNew(args.at(-1), output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity, identity: await output.identify() }));
+    } else if (appendSnapshot) {
+      const [, , historyId, path, output] = args;
+      const result = await appendCandidateHistorySnapshot(source, limits, historyId, path);
+      await writeNew(output, result.output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, historyId, path,
+        sourceIdentity: await result.original.identify(), identity: result.outputIdentity }));
     } else if (reissueTitle) {
       const [, , title, generation, reproducibility, output] = args;
       const ids = { ...(generation === "-" ? {} : { generation }),

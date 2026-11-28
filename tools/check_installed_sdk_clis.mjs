@@ -405,15 +405,6 @@ try {
   const evidenceCandidate = await migrateDraftOstfpToCandidate(evidenceDraft.copyBytes(), candidateLimits);
   const evidencePath = await store("candidate-evidence.ostfp", evidenceCandidate.output.copyBytes());
   const evidenceMember = evidenceCandidate.inspection.readMember("generation.json");
-  const historyBytes = candidate.output;
-  const historyEntry = { id: "candidate-snapshot", path: "history/candidate-snapshot.ostfp",
-    kind: "project", formatVersion: "2.0.0", ...await historyBytes.identify() };
-  const historyManifest = { ...candidateManifestValue, history: [...(candidateManifestValue.history ?? []), historyEntry] };
-  const snapshotContainer = writeStoredOstfp(candidateMembers.scorePath, mime, bytes(JSON.stringify(historyManifest)),
-    candidateMembers.score.original, [...candidateMembers.memberPaths
-      .filter(path => !["manifest.json", "mimetype", candidateMembers.scorePath].includes(path))
-      .map(path => [path, candidateMembers.readMember(path)]), [historyEntry.path, historyBytes]], candidateLimits);
-  const snapshotContainerPath = await store("candidate-snapshot-container.ostfp", snapshotContainer.copyBytes());
   const preparedScore = bytes(JSON.stringify({ ...JSON.parse(decimalScore), version: "6.0.0-draft.1",
     document: { id: "session-score", revisionId: "r1" } }));
   const sessionBase = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), bytes(JSON.stringify({
@@ -1013,10 +1004,16 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(rejectedInventory.inventory, undefined);
     const restoredSnapshotPath = join(directory, label + "-restored-candidate-snapshot.ostfp");
     auditFiles.push(restoredSnapshotPath);
-    const restoreArgs = ["restore-candidate-snapshot", snapshotContainerPath, historyEntry.id, restoredSnapshotPath];
+    const snapshotContainerPath = join(directory, label + "-candidate-snapshot-container.ostfp");
+    auditFiles.push(snapshotContainerPath);
+    const appendedSnapshot = run("ostf-convert", "append-candidate-snapshot", candidatePath,
+      "candidate-snapshot", "history/candidate-snapshot.ostfp", snapshotContainerPath);
+    assert.equal(appendedSnapshot.status, 0, appendedSnapshot.error?.message ?? appendedSnapshot.stderr);
+    assert.deepEqual(JSON.parse(appendedSnapshot.stdout).sourceIdentity, candidate.outputIdentity);
+    const restoreArgs = ["restore-candidate-snapshot", snapshotContainerPath, "candidate-snapshot", restoredSnapshotPath];
     const restoredSnapshot = run("ostf-convert", ...restoreArgs);
     assert.equal(restoredSnapshot.status, 0, restoredSnapshot.error?.message ?? restoredSnapshot.stderr);
-    assert.deepEqual(await readFile(restoredSnapshotPath), Buffer.from(historyBytes.copyBytes()));
+    assert.deepEqual(await readFile(restoredSnapshotPath), Buffer.from(candidate.output.copyBytes()));
     const duplicateSnapshot = run("ostf-convert", ...restoreArgs);
     assert.equal(duplicateSnapshot.status, 1);
     assert.match(duplicateSnapshot.stderr, /CLI\.OUTPUT_EXISTS/u);
