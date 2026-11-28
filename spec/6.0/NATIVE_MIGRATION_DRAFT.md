@@ -299,6 +299,8 @@ Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0
 
 GenerationとReproducibilityの埋込証拠の候補は `OSTF-Package-Evidence` 0.1.0。草案ZIP全体を履歴に追加し、両方の証拠記述子を除いた候補Manifestを新しい対象にする。再発行したReproducibilityの主張は `unknown` とする。この処理は生成や再現の実行を伴わない。
 
+保存Renderと埋込証拠を同時に再発行するときは、同一入力の草案ZIPを一つの履歴メンバーとして保持する。証拠の対象には、その履歴と再発行済みProductionの記述子が含まれる。証拠の内容を変更して記述子のハッシュを更新した場合でも、候補Manifestから得る対象と一致しなければ、Readerは `SDK.STALE_ARTIFACT` を返す。
+
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。ManifestはProduction、Expression、DSP、準備済みDistributed Session、Generation・Reproducibilityの埋込証拠と任意補足を扱う。候補には公開IDを付けない。
 
 両SDKの候補変換は草案OSTFPを検査した後、Score、Production、Productionを参照する文書、Manifestの順に版とハッシュを更新する。既存の素材・履歴・対応する補足文書は完全バイトで保持し、変換前の外側ZIPも結果に返す。候補版のReaderで書き出したZIPを再検査する。候補の版が未確定のアクティブ文書は診断を返す。

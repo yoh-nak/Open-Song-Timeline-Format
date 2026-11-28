@@ -261,6 +261,18 @@ check("package-evidence", claim, true, "Candidate Reproducibility evidence");
 assert.deepEqual(generation.subject, claim.subject);
 assert.equal(claim.assertion, "unknown");
 assert.ok(generation.subject.documents.every(row => row.family !== generation.profile));
+const evidenceView = migratedEvidence.inspection;
+const evidenceManifest = JSON.parse(Buffer.from(evidenceView.readMember("manifest.json").copyBytes()));
+const forgedGeneration = encode({ ...generation, subject: { ...generation.subject, title: "Changed subject" } });
+const forgedDigest = (await forgedGeneration.identify()).sha256;
+const forgedManifest = encode({ ...evidenceManifest, documents: evidenceManifest.documents.map(row =>
+  row.role === "generation" ? { ...row, sha256: forgedDigest } : row) });
+const evidenceReserved = new Set(["mimetype", "manifest.json", evidenceView.scorePath]);
+const forgedArchive = writeStoredOstfp(evidenceView.scorePath, mime, forgedManifest, evidenceView.score.original,
+  evidenceView.memberPaths.filter(path => !evidenceReserved.has(path))
+    .map(path => [path, path === "generation.json" ? forgedGeneration : evidenceView.readMember(path)]), migrationLimits);
+await assert.rejects(inspectNativeOstfpCandidate(forgedArchive.copyBytes(), migrationLimits),
+  error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
@@ -272,6 +284,20 @@ print(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits).output_i
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trim(), migratedEvidence.outputIdentity.sha256);
+  const rejected = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+try:
+    inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+else:
+    raise AssertionError("The candidate reader accepted stale evidence")
+`, pythonSource], { input: Buffer.from(forgedArchive.copyBytes()), encoding: "utf8" });
+  if (rejected.error) throw rejected.error;
+  assert.equal(rejected.status, 0, rejected.stderr);
 }
 console.log("Reissued Generation and Reproducibility evidence and retained the exact draft package.");
 

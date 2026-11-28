@@ -2492,6 +2492,21 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     candidateView.memberPaths.filter(path => !reserved.has(path)).map(path => [path, candidateView.readMember(path)]), limits);
   await assert.rejects(verifyCandidateAudioRenderMigration(editedArchive.copyBytes(), limits, candidateHistory.id, limits),
     error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+  const renderWithGeneration = await attachDraftPackageEvidence(migratedRender.output.copyBytes(), limits,
+    "generation", "render-context", "generation.json", limits.maxExpandedBytes);
+  const renderWithEvidence = await attachDraftPackageEvidence(renderWithGeneration.copyBytes(), limits,
+    "reproducibility", "render-claim", "claim.json", limits.maxExpandedBytes);
+  const combinedCandidate = await migrateDraftOstfpToCandidate(renderWithEvidence.copyBytes(), limits, options);
+  const combinedHistory = combinedCandidate.inspection.history.entries;
+  assert.equal(combinedHistory.length, migratedRender.inspection.history.entries.length + 1);
+  const combinedSource = combinedHistory.find(row => row.id === candidateHistory.id);
+  assert.deepEqual(combinedCandidate.inspection.readMember(combinedSource.path).copyBytes(), renderWithEvidence.copyBytes());
+  const combinedClaim = object(combinedCandidate.inspection.readMember("claim.json"));
+  assert.equal(combinedClaim.assertion, "unknown");
+  assert.ok(combinedClaim.subject.history.some(row => row.id === combinedSource.id));
+  assert.ok(combinedClaim.subject.documents.every(row => row.family !== combinedClaim.profile));
+  const combinedReplay = await verifyCandidateAudioRenderMigration(combinedCandidate.output.copyBytes(), limits, combinedSource.id, limits);
+  assert.deepEqual(combinedReplay.outputIdentity, combinedCandidate.outputIdentity);
   if (process.env.OSTF_TEST_PYTHON) {
     const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
 import sys
@@ -2502,11 +2517,11 @@ result = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits, reiss
 verified = verify_candidate_audio_render_migration(result.output.copy_bytes(), limits, sys.argv[2], limits)
 assert verified.output_identity == result.output_identity
 print(verified.output_identity.sha256)
-`, fileURLToPath(new URL("../../python/src", import.meta.url)), candidateHistory.id],
-    { input: Buffer.from(migratedRender.output.copyBytes()), encoding: "utf8" });
+`, fileURLToPath(new URL("../../python/src", import.meta.url)), combinedSource.id],
+    { input: Buffer.from(renderWithEvidence.copyBytes()), encoding: "utf8" });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout.trim(), candidateRender.outputIdentity.sha256);
+    assert.equal(result.stdout.trim(), combinedCandidate.outputIdentity.sha256);
   }
   const historical = await inspectDraftHistoryProject(migratedRender.inspection, "source", limits);
   assert.deepEqual(historical.project.original.copyBytes(), legacyRender);

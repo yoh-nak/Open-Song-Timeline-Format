@@ -29,6 +29,7 @@
     "candidateStoredRenderMigrationReplayVerified": true,
     "candidatePreparedDistributedSessionMigrationVerified": true,
     "candidateEmbeddedEvidenceReissueVerified": true,
+    "candidateEvidenceAndStoredRenderCombinedVerified": true,
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
