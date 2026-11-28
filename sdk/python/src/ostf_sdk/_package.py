@@ -5296,6 +5296,7 @@ class OstfpProductionHostExtension:
     production: ByteSequence
     original: ByteSequence
     data: object
+    inspection_scope: str = "package"
 
 
 def inspect_ostfp_production_host_extension(
@@ -5304,20 +5305,44 @@ def inspect_ostfp_production_host_extension(
     """Read one opaque Production host extension and retain the source bytes."""
     if not namespace or not version:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.")
-    inspection = inspect_ostfp(source, limits)
-    manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
-    descriptor = next((document for document in _records(manifest.get("documents"))
-                       if document.get("role") == "productionSession"), None)
-    if descriptor is None:
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    members = read_zip(original, limits)
+    manifest = _record(parse_json(members["manifest.json"].copy_bytes()))
+    score = _record(manifest.get("score"))
+    legacy = (manifest.get("packageFormat") == "OSTFP" and manifest.get("packageVersion") == "1.1.0"
+              and score.get("format") == "OSTF" and score.get("version") == "5.1.0")
+    if not legacy:
+        _inspect_ostfp_members(original, members)
+    descriptors = [document for document in _records(manifest.get("documents")) if document.get("role") == "productionSession"]
+    if len(descriptors) > 1:
+        raise _invalid("Ambiguous Production document.")
+    if not descriptors:
         return None
+    descriptor = descriptors[0]
     path = _string(descriptor.get("path"))
-    production = inspection.read_member(path)
+    production = members.get(path)
+    if production is None:
+        raise _invalid("Missing Production document.")
     value = _record(parse_json(production.copy_bytes()))
+    if legacy:
+        if (descriptor.get("family") != "OSTF-Production-Session" or descriptor.get("version") != "0.4.0"
+                or value.get("profile") != descriptor["family"] or value.get("profileVersion") != descriptor["version"]):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected legacy Production 0.4.0.")
+        score_bytes = members.get(_string(score.get("path")))
+        if (score_bytes is None or score_bytes.identify().sha256 != _digest(score.get("sha256"))
+                or production.identify().sha256 != _digest(descriptor.get("sha256"))):
+            raise _invalid("Legacy Production or Score identity does not match.")
+        score_document = _record(parse_json(score_bytes.copy_bytes()))
+        pin = _record(value.get("score"))
+        if (score_document.get("format") != score["format"] or score_document.get("version") != score["version"]
+                or pin.get("formatVersion") != score["version"] or pin.get("sha256") != score["sha256"]):
+            raise _invalid("Legacy Production Score binding does not match.")
     matches = [row for row in _records(value.get("hostExtensions", []))
                if row.get("namespace") == namespace and row.get("version") == version]
     if len(matches) > 1:
         raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.")
-    return OstfpProductionHostExtension(path, production, inspection.original, matches[0].get("data")) if matches else None
+    return OstfpProductionHostExtension(path, production, original, matches[0].get("data"),
+                                        "legacy-production" if legacy else "package") if matches else None
 
 
 def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVelocityEditReview, ...]:

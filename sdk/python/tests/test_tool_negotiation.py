@@ -294,6 +294,25 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(extension.data, {"globalTools": global_tools})
         self.assertEqual(extension.production.copy_bytes(), host_production.copy_bytes())
         self.assertEqual(extension.original.copy_bytes(), host_archive.copy_bytes())
+        self.assertEqual(extension.inspection_scope, "package")
+        legacy_score = ByteSequence.capture(score.copy_bytes().replace(b'"5.4.0"', b'"5.1.0"', 1), 100000)
+        legacy_pin = {"formatVersion": "5.1.0", "sha256": legacy_score.identify().sha256}
+        legacy_production = ByteSequence.capture(json.dumps({**host_doc, "profileVersion": "0.4.0", "score": legacy_pin}).encode(), 100000)
+        legacy_manifest = {**host_manifest, "packageVersion": "1.1.0",
+                           "score": {**host_manifest["score"], "version": "5.1.0", "sha256": legacy_pin["sha256"]},
+                           "documents": [{**host_manifest["documents"][0], "version": "0.4.0",
+                                          "sha256": legacy_production.identify().sha256}]}
+        def legacy_package(document):
+            return _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                ByteSequence.capture(json.dumps(legacy_manifest).encode(), 100000), legacy_score,
+                [("production.json", document), ("asset.bin", asset)], limits)
+        legacy = inspect_ostfp_production_host_extension(legacy_package(legacy_production).copy_bytes(), limits, "org.ostf.studio", "1.0")
+        self.assertEqual(legacy.inspection_scope, "legacy-production")
+        self.assertEqual(legacy.data, {"globalTools": global_tools})
+        altered = ByteSequence.capture(legacy_production.copy_bytes() + b" ", 100000)
+        with self.assertRaises(SdkError) as error:
+            inspect_ostfp_production_host_extension(legacy_package(altered).copy_bytes(), limits, "org.ostf.studio", "1.0")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
         self.assertIsNone(inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.ostf.studio", "2.0"))
         with self.assertRaises(SdkError) as error:
             write_ostfp_scale_additions(host_archive.copy_bytes(), host_archive.identify(), limits, 480, 960, proposal)

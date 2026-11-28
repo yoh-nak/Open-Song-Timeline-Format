@@ -33,6 +33,8 @@ OSTFP 1.4で選択ノートのベロシティを保存する場合、Studioは�
 
 TypeScript SDKをビルドした後、リポジトリルートで `node tools/check_studio_host_extension.mjs PROJECT.ostfp PYTHON` を実行すると、両SDKで拡張の有無、ProductionのSHA-256、ツール件数を比較できる。検査結果にはプラグインの状態値を出力しない。拡張がない場合と未対応版は、拡張の検出成功と区別して終了値1を返す。
 
+Studioの旧デモで使われるOSTFP 1.1.0／Core 5.1.0／Production 0.4.0では、ホスト拡張の検査範囲を `legacy-production` として報告する。ZIP、ScoreとProductionの版・ハッシュ、ProductionのScore参照を照合して読み取る。形式全体の適合確認と編集・保存は別の対応範囲とする。
+
 ## Studio側の利用・検証記録
 
 機能を利用し始めたときや使用版を切り替えたときは、Studioリポジトリ側で次の項目を記録する。OSTF側の対応状況の更新は、この文書と `STATUS.json` で追跡する。

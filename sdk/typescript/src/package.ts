@@ -4817,17 +4817,41 @@ export async function inspectOstfpProductionHostExtension(
   source: Uint8Array, limits: OstfpLimits, namespace: string, version: string,
 ) {
   if (!namespace || !version) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.");
-  const inspection = await inspectOstfp(source, limits);
-  const manifest = record(parseJson(inspection.readMember("manifest.json").copyBytes()));
-  const descriptor = records(manifest.documents).find(document => document.role === "productionSession");
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  const members = await readZip(original, limits);
+  const manifest = record(parseJson(members.get("manifest.json")!.copyBytes()));
+  const score = record(manifest.score);
+  const legacy = manifest.packageFormat === "OSTFP" && manifest.packageVersion === "1.1.0" &&
+    score.format === "OSTF" && score.version === "5.1.0";
+  if (!legacy) await inspectOstfpMembers(original, members, "5.4.0");
+  const descriptors = records(manifest.documents).filter(document => document.role === "productionSession");
+  if (descriptors.length > 1) invalid("Ambiguous Production document.");
+  const descriptor = descriptors[0];
   if (!descriptor) return null;
   const documentPath = requiredString(descriptor.path);
-  const production = inspection.readMember(documentPath);
+  const production = members.get(documentPath);
+  if (!production) invalid("Missing Production document.");
   const value = record(parseJson(production.copyBytes()));
+  if (legacy) {
+    if (descriptor.family !== "OSTF-Production-Session" || descriptor.version !== "0.4.0" ||
+        value.profile !== descriptor.family || value.profileVersion !== descriptor.version) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected legacy Production 0.4.0.");
+    }
+    const scoreBytes = members.get(requiredString(score.path));
+    if (!scoreBytes || (await scoreBytes.identify()).sha256 !== digest(score.sha256) ||
+        (await production.identify()).sha256 !== digest(descriptor.sha256)) {
+      invalid("Legacy Production or Score identity does not match.");
+    }
+    const scoreDocument = record(parseJson(scoreBytes.copyBytes()));
+    const pin = record(value.score);
+    if (scoreDocument.format !== score.format || scoreDocument.version !== score.version ||
+        pin.formatVersion !== score.version || pin.sha256 !== score.sha256) invalid("Legacy Production Score binding does not match.");
+  }
   const matches = records(value.hostExtensions ?? []).filter(row => row.namespace === namespace && row.version === version);
   if (matches.length > 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.");
   if (!matches.length) return null;
-  return Object.freeze({ documentPath, production, original: inspection.original, data: matches[0]!.data });
+  return Object.freeze({ documentPath, production, original, data: matches[0]!.data,
+    inspectionScope: legacy ? "legacy-production" as const : "package" as const });
 }
 
 function collectMusicalScoreEditReviews(

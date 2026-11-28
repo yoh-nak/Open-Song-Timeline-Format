@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Studio旧デモのProduction拡張読み取り
+
+OSTFP 1.1.0／Core 5.1.0／Production 0.4.0専用の読み取り経路を両SDKに追加した。ZIP、Score・Productionのハッシュと版、ProductionのScore参照を検査し、結果を `legacy-production` として区別する。旧形式全体の検証と書き込みは今回の範囲外とした。
+
+Studioの `examples/demo-songs/first-light-vector.ostfp` で両SDKが同じProduction SHA-256とStudioホスト拡張を報告した。実例に `globalTools` はなく、合成OSTFP 1.4の件数1とは別の結果として記録した。TypeScriptビルドと対象11件、Python対象9件が通過し、Productionのハッシュ不一致も拒否した。次は現行形式で `globalTools` を含むStudioの保存例と実コンピング情報を検証する。
+
 ## 2026-11-28 — Studio保存例の版確認とホスト拡張の照合ツール
 
 Studio作業フォルダー内でManifestを読めたOSTFP 159件を調査した。OSTFP 1.4.0でStudioホスト拡張を含む例と、`globalTools` が非空の例は見つからなかった。たとえば `examples/demo-songs/first-light-vector.ostfp` は `org.ostf.studio` 版1.0の拡張を含むが、OSTFP 1.1.0／Core 5.1.0だった。

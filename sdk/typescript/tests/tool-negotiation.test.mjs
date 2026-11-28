@@ -319,6 +319,22 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   assert.deepEqual(extension.data, { globalTools });
   assert.deepEqual(extension.production.copyBytes(), hostProduction.copyBytes());
   assert.deepEqual(extension.original.copyBytes(), hostArchive.copyBytes());
+  assert.equal(extension.inspectionScope, "package");
+  const legacyScore = wrap(Buffer.from(score.copyBytes()).toString().replace('"5.4.0"', '"5.1.0"'));
+  const legacyPin = { formatVersion: "5.1.0", sha256: (await legacyScore.identify()).sha256 };
+  const legacyProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(hostProduction.copyBytes())),
+    profileVersion: "0.4.0", score: legacyPin }));
+  const legacyManifest = { ...hostManifest, packageVersion: "1.1.0",
+    score: { ...hostManifest.score, version: "5.1.0", sha256: legacyPin.sha256 },
+    documents: [{ ...hostManifest.documents[0], version: "0.4.0", sha256: (await legacyProduction.identify()).sha256 }] };
+  const legacyPackage = document => writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"),
+    wrap(JSON.stringify(legacyManifest)), legacyScore, [["production.json", document], ["asset.bin", asset]], limits);
+  const legacy = await inspectOstfpProductionHostExtension(legacyPackage(legacyProduction).copyBytes(), limits, "org.ostf.studio", "1.0");
+  assert.equal(legacy.inspectionScope, "legacy-production");
+  assert.deepEqual(legacy.data, { globalTools });
+  const alteredProduction = wrap(Buffer.concat([Buffer.from(legacyProduction.copyBytes()), Buffer.from(" ")]));
+  await assert.rejects(inspectOstfpProductionHostExtension(legacyPackage(alteredProduction).copyBytes(), limits, "org.ostf.studio", "1.0"),
+    error => error.diagnostic.code === "SDK.INVALID_MANIFEST");
   assert.equal(await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.ostf.studio", "2.0"), null);
   await assert.rejects(writeOstfpScaleAdditions(hostArchive.copyBytes(), await hostArchive.identify(), limits, 480, 960, proposal),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");

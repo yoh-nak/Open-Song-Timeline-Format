@@ -20,7 +20,7 @@ try {
   if (extension) {
     assert.deepEqual(Buffer.from(extension.original.copyBytes()), source);
     const tools = extension.data?.globalTools;
-    observation = { status: "present", documentPath: extension.documentPath,
+    observation = { status: "present", inspectionScope: extension.inspectionScope, documentPath: extension.documentPath,
       productionSha256: (await extension.production.identify()).sha256,
       globalToolCount: Array.isArray(tools) ? tools.length : null };
   } else {
@@ -48,7 +48,7 @@ else:
     else:
         assert extension.original.copy_bytes() == source
         tools = extension.data.get("globalTools") if isinstance(extension.data, dict) else None
-        observation = {"status": "present", "documentPath": extension.document_path,
+        observation = {"status": "present", "inspectionScope": extension.inspection_scope, "documentPath": extension.document_path,
                        "productionSha256": extension.production.identify().sha256,
                        "globalToolCount": len(tools) if isinstance(tools, list) else None}
 print(json.dumps(observation))
