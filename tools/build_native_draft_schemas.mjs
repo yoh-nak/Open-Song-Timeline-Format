@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer,
+import { assertPublicCandidateCatalogMembership, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer,
   schemaReferences } from "./schema_bundle_references.mjs";
 
 const [directory, mode, extra] = process.argv.slice(2);
@@ -212,6 +212,7 @@ if (mode === "--candidate-public-layout") {
     staged.set(path, bytes);
     files.push({ path, id, inherited, byteLength: bytes.length, sha256: digest(bytes) });
   }
+  assertPublicCandidateCatalogMembership(staged.keys(), proposal, version);
   await mkdir(directory);
   await mkdir(join(directory, "schema", version), { recursive: true });
   await mkdir(join(directory, "baseline"));

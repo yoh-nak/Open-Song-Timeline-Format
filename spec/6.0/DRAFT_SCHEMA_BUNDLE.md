@@ -127,4 +127,4 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 | `baseline/ostf-interchange-1.0.schema.json` | 固定5.4 Interchange |
 | `baseline/ostf-special-tracks-1.0.schema.json` | 固定5.4 Special Tracks |
 
-公開予定目録のファイル集合は [移行台帳](../../registry/native-migration-draft-1.json) と完全一致させる。固定5.4の依存スキーマとライセンスの原典識別子は [原典台帳](../../baseline.lock.json) に記録している。各系列の規範資料と適合試験は [適合性台帳](../../registry/conformance-inventory.json) を参照。
+公開予定目録のファイル集合は [移行台帳](../../registry/native-migration-draft-1.json) と完全一致させる。生成器は出力ディレクトリを作成する前に、監査ツールは読み込んだ目録に対して、同じファイル集合を照合する。固定5.4の依存スキーマとライセンスの原典識別子は [原典台帳](../../baseline.lock.json) に記録している。各系列の規範資料と適合試験は [適合性台帳](../../registry/conformance-inventory.json) を参照。

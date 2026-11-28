@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 
 export function schemaDifferences(source, draft, declared, pointer = "") {
@@ -41,6 +42,14 @@ export function requireBundlePointer(schema, pointer, source, reference) {
     }
     value = value[key];
   }
+}
+
+export function assertPublicCandidateCatalogMembership(paths, proposal, version) {
+  const expected = [
+    ...proposal.candidateFiles.map(name => "schema/" + version + "/" + name),
+    ...proposal.inheritedFiles.map(name => "baseline/" + name),
+  ].sort();
+  assert.deepEqual([...paths].sort(), expected, "Public candidate catalog membership");
 }
 
 export function proposedSchemaId(filename, proposal) {
