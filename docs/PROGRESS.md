@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note Splitterの発音提案契約
+
+Studioの `NoteSplitPlan.h` と `SectionToolEdits.cpp` を参照し、生成済みの発音とホストが保持する元Note区間の照合をOSTF Tools草案に記載した。TypeScript・Pythonに最大65,536バイトのJSON提案を検査する公開APIを追加した。順序、重複、元Noteの範囲、ベロシティ、選択IDを検査し、空の発音一覧は変更なしとした。
+
+TypeScriptビルドと対象12件、Python対象10件が通過した。共通例で発音間の空白と終端一致を受理し、選択外ID、重複区間、元区間の超過、範囲外ベロシティを拒否した。次は保存前の改訂照合、新規Note IDと既存参照の維持規則を詰める。発音の生成、Score書き込みとStudio製品の往復は今回の検証範囲外。
+
 ## 2026-11-28 — 非採用Compの出力NoteをOSTFPへ保存
 
 両SDKで、明示したCompの出力Note編集をOSTFP 1.4のCompanionレビュー付き保存につないだ。元ZIPの識別子を照合して、最終ScoreからManifestと対応するルーティング専用Productionの参照を更新する。OSTF Tools草案とAPIリファレンスに掲載した。

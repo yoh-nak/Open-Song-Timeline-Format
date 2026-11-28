@@ -8,6 +8,21 @@ import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
 import { writeOstfpCompOutputVelocities } from "../dist/index.js";
+import { parseDraftNoteSplits } from "../dist/index.js";
+
+test("Note Splitter checks ordered strokes against the selected Note intervals", () => {
+  const { selection, proposal } = JSON.parse(readFileSync(new URL("../../fixtures/tool-note-split-cases.json", import.meta.url)));
+  const encode = value => Buffer.from(JSON.stringify(value));
+  assert.deepEqual(parseDraftNoteSplits(encode(proposal), selection), proposal);
+  const [group] = proposal;
+  assert.throws(() => parseDraftNoteSplits(encode([{ ...group, noteId: "unselected" }]), selection),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+  for (const stroke of [{ ...group.strokes[1], startTick: 409 }, { ...group.strokes[1], endTick: 561 },
+    { ...group.strokes[1], velocity: 128 }]) {
+    assert.throws(() => parseDraftNoteSplits(encode([{ ...group, strokes: [group.strokes[0], stroke] }]), selection),
+      error => error.diagnostic.code === "SDK.INVALID_STRUCTURE");
+  }
+});
 import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {

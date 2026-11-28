@@ -391,6 +391,7 @@
     "draftCoreCompOutputNotes": "Both SDKs resolve selected output Note owners and authored velocities by explicit Comp ID. Studio's Core 5.2.0 fixture resolved both adopted compA and unadopted compB.",
     "draftCoreCompOutputVelocitySave": "Both SDKs prepare standalone Core 5.4 velocity edits to explicitly selected Comp output Notes and preserve the active Comp, source Notes and all other bytes.",
     "ostfpCompOutputVelocitySave": "Both SDKs save explicitly selected inactive Comp output velocity edits in OSTFP 1.4 with routing-only Production, preserving active Comp and linked source Notes.",
-    "nextAction": "Specify the Studio Note Splitter proposal boundary from its host snapshot and generated strokes; verify real Studio tool round trips when matching artifacts are available."
+    "draftToolNoteSplitProposal": "Both SDKs validate bounded Note Splitter proposal arrays against host-selected Note intervals, checking containment, ordering and velocity.",
+    "nextAction": "Specify Note Splitter staging with revision checks, stable ID allocation and reference preservation before implementing writes; verify real Studio tool round trips when matching artifacts are available."
   }
 }

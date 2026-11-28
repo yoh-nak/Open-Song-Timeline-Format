@@ -10,6 +10,7 @@ from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_d
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
 from ostf_sdk import write_ostfp_comp_output_velocities
+from ostf_sdk import parse_draft_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -17,6 +18,22 @@ from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_note_split_checks_order_and_selected_note_intervals(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-note-split-cases.json"
+        sample = json.loads(path.read_text(encoding="utf-8"))
+        selection, proposal = sample["selection"], sample["proposal"]
+        encode = lambda value: json.dumps(value).encode()
+        self.assertEqual(json.loads(json.dumps(parse_draft_note_splits(encode(proposal), selection))), proposal)
+        group = proposal[0]
+        with self.assertRaises(SdkError) as error:
+            parse_draft_note_splits(encode([{**group, "noteId": "unselected"}]), selection)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        first, second = group["strokes"]
+        for stroke in ({**second, "startTick": 409}, {**second, "endTick": 561}, {**second, "velocity": 128}):
+            with self.assertRaises(SdkError) as error:
+                parse_draft_note_splits(encode([{**group, "strokes": [first, stroke]}]), selection)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
     def test_adopted_take_ownership_partitions_ranges(self):
         first = {"trackId": "t", "clipId": "c1", "takeId": "a", "startTick": 0, "endTick": 480}
         second = {"trackId": "t", "clipId": "c2", "takeId": "b", "startTick": 480, "endTick": 960}

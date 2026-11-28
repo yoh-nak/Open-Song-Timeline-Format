@@ -12,6 +12,7 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 |---|---|---|
 | `edit-scale` | `harmony-range` | コードを読み取る文脈と、標準Scaleへの書き戻し範囲を明示する |
 | `edit-note-velocity` | `note-selection` | 選択時に固定したTrack・Clip・Take・Noteのアタックベロシティを提案する |
+| `split-notes` | `note-selection` | 選択したNote内の分割後の発音を提案する |
 | `process-note-events` | `track-event-stream` | ブロック内の演奏イベントを次段へ送る |
 
 オーディオクリップ編集は将来の独立した操作とする。音源の数とツール枠の表示はホストに委ねる。同じトラックで複数のツールと音源を併用できる。演奏処理を有効にしたツールだけを順序どおりに通し、次段の音源へ送る。編集確定を演奏処理やそのパラメーターのオートメーションから起動しない。
@@ -31,6 +32,12 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 製品固有のIIDも公開するコンポーネントでは、共通IIDを独立して照会できるようにする。記述子にはそのツールが実際に提供する操作を宣言する。C++ SDKの `writeToolDescription` は上記のバッファ規則を実装している。 [プラグイン側の組み込み手順](../../sdk/cpp/README.md)
 
 ## 編集と演奏
+
+### Note Splitter（提案の試作）
+
+ホストは選択したNoteのIDと元の半開Score Tick区間を保持する。提案は最大65,536バイトのUTF-8 JSON配列で、各要素には `noteId` と `strokes` を指定する。各発音は `startTick`・`endTick`・1〜127の整数 `velocity` を持つ。発音の長さは正で、元のNote区間内に収まり、開始順で重複しない。発音間の空白は許容する。配列にないNoteや空の `strokes` を持つNoteは変更しない。 [共通試験例](../../sdk/fixtures/tool-note-split-cases.json)
+
+プレビュー時に使った選択と改訂を確定前にホストが再確認する。Studioの内部パラメーターで生成した場合も、共通契約では生成済みの発音を渡す。新規NoteのID発行、属性、参照更新、保存は別途定める。
 
 ### Scale Editorの和声範囲（試作）
 

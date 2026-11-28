@@ -185,6 +185,8 @@ export { DraftVelocityHost, inspectDraftCoreCompNoteLinks, parseDraftVelocityCha
   writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch } from "./tool-velocity-host.js";
 export type { DraftClipVelocityEdit, DraftOwnedVelocityChange, DraftToolTake, DraftVelocityChange, DraftVelocityCompRegion, DraftVelocityOwnerNotes, DraftVelocityOwnerSpan, DraftVelocityScopeNote, DraftVelocityWriteTarget } from "./tool-velocity-host.js";
 export { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions } from "./tool-scale.js";
+export { parseDraftNoteSplits } from "./tool-note-split.js";
+export type { DraftNoteSplit, DraftSplitNote } from "./tool-note-split.js";
 export type { DraftScaleAddition, DraftScalePlacement } from "./tool-scale.js";
 export { inspectOstfpProductionHostExtension, inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpCompOutputVelocities, writeOstfpNoteVelocities, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";
