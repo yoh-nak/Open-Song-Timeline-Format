@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -229,6 +229,10 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));
   const selected = adopted.takeGroups[0].comps[0];
   assert.deepEqual(inspectDraftCoreCompNoteLinks(adoptedBytes(), 100000, 10000, "group", "selected").noteLinks, selected.noteLinks);
+  assert.deepEqual(resolveDraftCoreCompOutputNotes(adoptedBytes(), 100000, 10000, "group", "selected", ["output.note"]),
+    [{ trackId: track.id, clipId: "output", noteId: "output.note", before: 60 }]);
+  assert.throws(() => resolveDraftCoreCompOutputNotes(adoptedBytes(), 100000, 10000, "group", "selected", ["n1"]),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
   selected.noteLinks[0].outputNoteId = "missing";
   assert.throws(() => inspectDraftCoreCompNoteLinks(adoptedBytes(), 100000, 10000, "group", "selected"),
     error => error.diagnostic.code === "SDK.INVALID_STRUCTURE" && error.message.includes("unresolved-comp-note-link"));

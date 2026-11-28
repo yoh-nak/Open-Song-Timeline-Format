@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -102,6 +102,12 @@ class ToolNegotiationTest(unittest.TestCase):
                          tuple({**row, "clipId": comp["destinations"][index]} for index, row in enumerate(spans)))
         links = inspect_draft_core_comp_note_links(json.dumps(adopted).encode(), 100000, 10000, "group", "selected")
         self.assertEqual(links["noteLinks"], tuple(selected["noteLinks"]))
+        self.assertEqual(resolve_draft_core_comp_output_notes(json.dumps(adopted).encode(), 100000, 10000,
+                         "group", "selected", ["output.note"]),
+                         ({"trackId": track["id"], "clipId": "output", "noteId": "output.note", "before": 60},))
+        with self.assertRaises(SdkError) as error:
+            resolve_draft_core_comp_output_notes(json.dumps(adopted).encode(), 100000, 10000, "group", "selected", ["n1"])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         selected["noteLinks"][0]["outputNoteId"] = "missing"
         with self.assertRaisesRegex(SdkError, "unresolved-comp-note-link"):
             inspect_draft_core_comp_note_links(json.dumps(adopted).encode(), 100000, 10000, "group", "selected")

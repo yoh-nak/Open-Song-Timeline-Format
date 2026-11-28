@@ -66,7 +66,7 @@ def resolve_draft_core_velocity_comp_spans(
     start_tick: int, end_tick: int,
 ) -> tuple[dict, ...]:
     """Validate Core Take Groups before looking up a host-selected Comp."""
-    track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
+    _, track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
     return resolve_draft_velocity_comp_spans(track_id, comp["compRegions"], start_tick, end_tick)
 
 
@@ -74,10 +74,37 @@ def inspect_draft_core_comp_note_links(
     source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str,
 ) -> dict:
     """Read the selected Comp's declared source-to-output Note links in order."""
-    track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
+    _, track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
     links = tuple({"sourceNoteId": row["sourceNoteId"], "outputNoteId": row["outputNoteId"]}
                   for row in comp.get("noteLinks", []))
     return {"trackId": track_id, "groupId": group_id, "compId": comp_id, "noteLinks": links}
+
+
+def resolve_draft_core_comp_output_notes(
+    source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str, note_ids: Sequence[str],
+) -> tuple[dict, ...]:
+    """Locate explicitly selected Notes in the chosen Comp's authored output Clips."""
+    if not note_ids or len(set(note_ids)) != len(note_ids):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique Comp output Note IDs.")
+    root, track_id, comp = _read_draft_core_comp(source, max_byte_length, max_checks, group_id, comp_id)
+    tracks = [row for row in root["tracks"] if isinstance(row, dict) and row.get("id") == track_id]
+    if len(tracks) != 1:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Comp Track.")
+    output = set(comp["outputClipIds"])
+    by_id = {note["id"]: (clip["id"], note) for clip in tracks[0].get("clips", []) if clip.get("id") in output
+             for note in clip.get("notes", []) if "id" in note}
+    result = []
+    for identifier in note_ids:
+        match = by_id.get(identifier)
+        if match is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Note is outside the selected Comp output.")
+        clip_id, note = match
+        velocity = note.get("velocity")
+        if "velocity" in note and not _velocity(velocity):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid authored velocity.")
+        result.append({"trackId": track_id, "clipId": clip_id, "noteId": identifier,
+                       "before": None if velocity is None else int(velocity)})
+    return tuple(result)
 
 
 def _read_draft_core_comp(source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str):
@@ -97,7 +124,7 @@ def _read_draft_core_comp(source: bytes, max_byte_length: int, max_checks: int, 
     comp = next((row for row in group["comps"] if row["id"] == comp_id), None) if group else None
     if group is None or comp is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.")
-    return group["trackId"], comp
+    return root, group["trackId"], comp
 
 
 def resolve_draft_velocity_comp_spans(

@@ -685,6 +685,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)` / `inspect_draft_core_comp_note_links(...)` returns the selected Comp's validated `noteLinks` in order, with Track, Take Group and Comp IDs. Links identify explicit `sourceNoteId` and `outputNoteId` pairs. Use the host's owner and revision checks before staging changes.
 
+`resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, noteIds)` / `resolve_draft_core_comp_output_notes(...)` finds explicitly selected Notes in the Comp's `outputClipIds` and returns Track, Clip, Note ID and authored velocity (`before`). It accepts the same Core versions as Comp inspection and keeps the selected output Clip distinct from any linked source Clip.
+
 `resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)` / `resolve_draft_velocity_owner_notes(...)` combines each partition with its matching note source. Each source carries `trackId`, `clipId`, `takeId`, `notes` and optional `selectedNoteIds`. The result retains that ownership and the interval alongside the scoped notes. The host uses those identities when preparing edits for writable Clips.
 
 `planDraftVelocityClipEdits(candidates, targets, proposals)` / `plan_draft_velocity_clip_edits(...)` groups scoped proposals into the edit records accepted by the Core and OSTFP batch writers. Each host-supplied target maps an owner to `targetTrackId` and `targetClipId`. Each proposal pairs the owner with a `change`. Note IDs must be shared with the destination. A missing target, an out-of-scope Note, a stale value or a repeated destination Note blocks planning.

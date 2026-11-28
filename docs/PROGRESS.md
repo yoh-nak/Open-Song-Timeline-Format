@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 明示指定したCompの出力Note所有者
+
+Studioの `SectionToolEdits.cpp` では非採用Compの投影から候補を作り、編集時にもComp IDを渡す。両SDKに、指定Compの `outputClipIds` 内で選択Noteを解決し、Track・Clip・Note IDと元ベロシティを返すAPIを追加した。ソースNoteへの書き戻しは行わず、非採用Compも明示IDで読み取る。草案とAPIリファレンスを更新した。
+
+TypeScriptビルドと対象11件、Python対象9件が通過した。合成例でソースNoteの誤指定を拒否した。StudioのCore 5.2.0試験例では、採用 `compA` の `n4` を `outA`、非採用 `compB` の `n6` を `outB` として両SDKが照合し、元値はいずれも95だった。次は保存対応版で、非採用Compを編集しても採用状態とソースNoteが保持されることを検証する。実製品との編集往復は未検証。
+
 ## 2026-11-28 — CompのソースNoteと出力Noteの明示リンク
 
 両SDKに、Core 5.2.0／5.4.0の選択Compに宣言された `noteLinks` を取得する公開APIを追加した。既存の上限付き Take Group 検査でリンクの両端を照合し、リンクの宣言順を保持する。SDKはリンクを使って書き込み先を自動選択しない。OSTF Tools草案とAPIリファレンスを更新した。

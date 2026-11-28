@@ -88,12 +88,36 @@ export function inspectDraftCoreCompNoteLinks(
   return Object.freeze({ trackId, groupId, compId, noteLinks: Object.freeze(noteLinks) });
 }
 
+/** Locate explicitly selected Notes in the chosen Comp's authored output Clips. */
+export function resolveDraftCoreCompOutputNotes(
+  source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string, noteIds: readonly string[],
+) {
+  if (!noteIds.length || new Set(noteIds).size !== noteIds.length) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique Comp output Note IDs.");
+  }
+  const { root, trackId, comp } = readDraftCoreComp(source, maxBytes, maxChecks, groupId, compId);
+  const tracks = root.tracks.filter(candidate => candidate?.id === trackId);
+  if (tracks.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Comp Track.");
+  const output = new Set(comp.outputClipIds);
+  const byId = new Map((tracks[0]!.clips ?? []).filter(clip => output.has(clip.id)).flatMap(clip =>
+    (clip.notes ?? []).map(note => [note.id, { trackId, clipId: clip.id, noteId: note.id, velocity: note.velocity }] as const)));
+  return Object.freeze(noteIds.map(id => {
+    const note = byId.get(id);
+    if (!note) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Note is outside the selected Comp output.");
+    const { velocity, ...owner } = note;
+    if (velocity !== undefined && !validVelocity(velocity)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid authored velocity.");
+    return Object.freeze({ ...owner, before: velocity ?? null });
+  }));
+}
+
 function readDraftCoreComp(source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string) {
   if (!groupId || !compId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.");
   const original = ByteSequence.capture(source, maxBytes);
   const root = parseJson(original.copyBytes()) as (Record<string, unknown> & {
+    tracks: { id: string; clips: { id: string; notes: { id: string; velocity?: number }[] }[] }[];
     takeGroups?: { id: string; trackId: string; comps: {
-      id: string; compRegions: DraftVelocityCompRegion[]; noteLinks?: { sourceNoteId: string; outputNoteId: string }[];
+      id: string; compRegions: DraftVelocityCompRegion[]; outputClipIds: string[];
+      noteLinks?: { sourceNoteId: string; outputNoteId: string }[];
     }[] }[];
   }) | null;
   if (!root || root.format !== "OSTF" || (root.version !== "5.2.0" && root.version !== "5.4.0")) {
@@ -105,7 +129,7 @@ function readDraftCoreComp(source: Uint8Array, maxBytes: number, maxChecks: numb
   const group = root.takeGroups?.find(row => row.id === groupId);
   const comp = group?.comps.find(row => row.id === compId);
   if (!group || !comp) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.");
-  return { trackId: group.trackId, comp };
+  return { root, trackId: group.trackId, comp };
 }
 
 /** Project the host-selected Core Comp region list to editable ownership spans. */

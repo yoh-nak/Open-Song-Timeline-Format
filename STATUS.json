@@ -388,6 +388,7 @@
     "draftToolCoreVelocityCompLookup": "Both SDKs resolve explicitly selected Comp IDs from Core 5.4 bytes only after bounded Take Group and source-reference validation.",
     "studioLegacyCompLookup": "Both SDKs returned matching source ownership for explicitly selected compA and compB in Studio's Core 5.2.0 fixture. This lookup does not extend legacy write support.",
     "draftCoreCompNoteLinks": "Both SDKs read validated source/output Note links for explicit Core 5.2.0 and 5.4.0 Comp selections. The Studio 5.2.0 fixture yields two links in compA and no links in compB.",
-    "nextAction": "Compare Studio projected Comp output edit ownership with explicit source and output destinations. Verify a current Studio-exported artifact containing Comp data or globalTools."
+    "draftCoreCompOutputNotes": "Both SDKs resolve selected output Note owners and authored velocities by explicit Comp ID. Studio's Core 5.2.0 fixture resolved both adopted compA and unadopted compB.",
+    "nextAction": "Verify non-adopted Comp output edit persistence with a supported Core package, preserving its saved active Comp and unrelated source Notes."
   }
 }
