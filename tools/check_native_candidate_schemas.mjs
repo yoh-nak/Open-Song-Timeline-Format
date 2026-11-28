@@ -421,6 +421,44 @@ print(projection.output_identity.sha256)
 }
 console.log("Preserved shared Core and Expression asset bindings through candidate edit and 5.4 projection.");
 
+const opaqueBytes = Buffer.from([0, 255, 130, 10]);
+const opaqueAsset = { id: "opaque-asset", path: "assets/opaque.bin", purpose: "other",
+  sha256: hash(opaqueBytes), sizeBytes: opaqueBytes.length, mediaType: "application/octet-stream" };
+const opaqueMembers = [[opaqueAsset.path, capture(opaqueBytes)]];
+const opaqueManifest = { ...manifest, assets: [opaqueAsset] };
+const opaqueCandidate = writeStoredOstfp(manifest.score.path, mime, encode(opaqueManifest), encode(score), opaqueMembers, limits);
+const undeclaredCandidate = writeStoredOstfp(manifest.score.path, mime, encode(manifest), encode(score), opaqueMembers, limits);
+await assert.rejects(inspectNativeOstfpCandidate(undeclaredCandidate.copyBytes(), limits), /Undeclared ZIP member/u);
+checkPythonCandidate(undeclaredCandidate.copyBytes(), "rejected", "Undeclared opaque member");
+const opaqueEdit = await replaceCandidateScoreTitle(opaqueCandidate.copyBytes(), limits, "Opaque asset preservation");
+const opaqueBaseline = await projectCandidateOstfpToBaseline(opaqueEdit.output.copyBytes(), limits);
+for (const project of [await inspectNativeOstfpCandidate(opaqueEdit.output.copyBytes(), limits), opaqueBaseline.inspection]) {
+  const declaration = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  assert.deepEqual(declaration.assets, [opaqueAsset]);
+  assert.deepEqual(declaration.bindings, []);
+  assert.deepEqual(Buffer.from(project.readMember(opaqueAsset.path).copyBytes()), opaqueBytes);
+}
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import json
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_score_title, project_candidate_ostfp_to_baseline
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+edit = replace_candidate_score_title(sys.stdin.buffer.read(), limits, "Opaque asset preservation")["output"].copy_bytes()
+baseline = project_candidate_ostfp_to_baseline(edit, limits)
+for project in (inspect_native_ostfp_candidate(edit, limits), baseline.inspection):
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    assert len(manifest["assets"]) == 1
+    assert not manifest["bindings"]
+    assert project.read_member("assets/opaque.bin").copy_bytes() == bytes([0, 255, 130, 10])
+print(baseline.output_identity.sha256)
+`, pythonSource], { input: Buffer.from(opaqueCandidate.copyBytes()), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  assert.equal(result.stdout.trim(), opaqueBaseline.outputIdentity.sha256);
+}
+console.log("Preserved declared unbound opaque asset bytes and rejected an undeclared member.");
+
 const migrationLimits = { ...limits, maxMembers: 100 };
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
   const baseline = await readFile(new URL(`../reference/ostf-5.4.0/examples/${fixture}.ostfp`, import.meta.url));
