@@ -339,13 +339,34 @@ for history_limits in (replace(limits, max_archive_bytes=len(original) - 1),
 }
 console.log(`PASS independent history bounds, exact restoration and current-state projection (${python ? "TypeScript and Python" : "TypeScript"})`);
 const sourceHistory = candidate.history.find(row => row.id === candidate.migration.sourceHistoryId);
-for (const [label, replacement, declaredVersion, expected, snapshotCode, kind = "project"] of [
+const historyCases = [
   ["non-ZIP history payload", wrap({ format: "OSTF" }), "1.4.0", "SDK.INVALID_PACKAGE_HEADER"],
   ["nested ZIP disagrees with history version", bare, "1.4.0", "SDK.INVALID_MANIFEST"],
   ["history is declared as an unsupported version", inspection.readMember(sourceHistory.path), "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT"],
   ["draft snapshot is restored only by the snapshot API", bare, "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT", ""],
   ["standalone Core is ineligible for project restoration", score, "6.0.0-draft.1", "SDK.UNRESOLVED_RESOURCE", "SDK.UNSUPPORTED_FORMAT", "core"],
-]) {
+];
+if (python) {
+  const compressed = spawnSync(python, ["-c", `
+import io, sys
+from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
+
+out = io.BytesIO()
+with ZipFile(io.BytesIO(sys.stdin.buffer.read())) as original, ZipFile(out, "w") as snapshot:
+    for name in original.namelist():
+        method = ZIP_DEFLATED if name == "score.json" else ZIP_STORED
+        snapshot.writestr(name, original.read(name), compress_type=method)
+with ZipFile(out) as snapshot:
+    score = snapshot.getinfo("score.json")
+    assert score.compress_type == ZIP_DEFLATED and score.compress_size < score.file_size
+sys.stdout.buffer.write(out.getvalue())
+`], { input: Buffer.from(bare.copyBytes()) });
+  if (compressed.error) throw compressed.error;
+  if (compressed.status !== 0) throw new Error(`Could not build Deflate snapshot: ${compressed.stderr}`);
+  historyCases.push(["Deflate snapshot preserves ZIP bytes and exact limits",
+    ByteSequence.capture(compressed.stdout, limits.maxArchiveBytes), "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT", ""]);
+}
+for (const [label, replacement, declaredVersion, expected, snapshotCode, kind = "project"] of historyCases) {
   const replacementIdentity = await replacement.identify();
   const historyManifest = { ...candidate,
     history: candidate.history.map(row => row === sourceHistory
