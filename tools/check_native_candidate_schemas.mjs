@@ -515,8 +515,11 @@ const opaqueBytes = Buffer.from([0, 255, 130, 10]);
 const opaqueAsset = { id: "opaque-asset", path: "assets/opaque.bin", purpose: "other",
   sha256: hash(opaqueBytes), sizeBytes: opaqueBytes.length, mediaType: "application/octet-stream" };
 const opaqueMembers = [[opaqueAsset.path, capture(opaqueBytes)]];
-const opaqueManifest = { ...manifest, assets: [opaqueAsset] };
-const opaqueCandidate = writeStoredOstfp(manifest.score.path, mime, encode(opaqueManifest), encode(score), opaqueMembers, limits);
+const { extensionMember } = await readRepositoryJson("sdk/fixtures/tool-velocity-core-cases.json");
+const opaqueScore = Buffer.from(`{${extensionMember}${JSON.stringify(score).slice(1)}`);
+check("core", JSON.parse(opaqueScore), true, "Candidate Core with an opaque extension");
+const opaqueManifest = { ...manifest, score: { ...manifest.score, sha256: hash(opaqueScore) }, assets: [opaqueAsset] };
+const opaqueCandidate = writeStoredOstfp(manifest.score.path, mime, encode(opaqueManifest), capture(opaqueScore), opaqueMembers, limits);
 const undeclaredCandidate = writeStoredOstfp(manifest.score.path, mime, encode(manifest), encode(score), opaqueMembers, limits);
 await assert.rejects(inspectNativeOstfpCandidate(undeclaredCandidate.copyBytes(), limits), /Undeclared ZIP member/u);
 checkPythonCandidate(undeclaredCandidate.copyBytes(), "rejected", "Undeclared opaque member");
@@ -527,6 +530,7 @@ for (const project of [await inspectNativeOstfpCandidate(opaqueEdit.output.copyB
   assert.deepEqual(declaration.assets, [opaqueAsset]);
   assert.deepEqual(declaration.bindings, []);
   assert.deepEqual(Buffer.from(project.readMember(opaqueAsset.path).copyBytes()), opaqueBytes);
+  assert.ok(Buffer.from(project.score.original.copyBytes()).includes(Buffer.from(extensionMember)));
 }
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
@@ -542,12 +546,13 @@ for project in (inspect_native_ostfp_candidate(edit, limits), baseline.inspectio
     assert len(manifest["assets"]) == 1
     assert not manifest["bindings"]
     assert project.read_member("assets/opaque.bin").copy_bytes() == bytes([0, 255, 130, 10])
+    assert sys.argv[2].encode("utf-8") in project.score.original.copy_bytes()
 print(baseline.output_identity.sha256)
-`, pythonSource], { input: Buffer.from(opaqueCandidate.copyBytes()), encoding: "utf8" });
+`, pythonSource, extensionMember], { input: Buffer.from(opaqueCandidate.copyBytes()), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.equal(result.stdout.trim(), opaqueBaseline.outputIdentity.sha256);
 }
-console.log("Preserved declared unbound opaque asset bytes and rejected an undeclared member.");
+console.log("Preserved an opaque Core extension and declared unbound asset bytes; rejected an undeclared member.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
