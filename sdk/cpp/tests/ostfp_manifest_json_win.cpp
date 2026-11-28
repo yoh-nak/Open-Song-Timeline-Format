@@ -130,6 +130,26 @@ int main(int argc, char** argv) {
     };
     const auto slottedOverview = readOverview(slotted);
     const auto& timeline = slottedOverview.timeline;
+    auto displayClock = slottedOverview;
+    displayClock.timeline.tempos = {{0, 120}, {480, 60}, {960, 240}};
+    assert(ostf::ostfElapsedScoreSeconds(displayClock, 0, 1440) == 1.75);
+    assert(ostf::ostfElapsedScoreSeconds(displayClock, 240, 720) == 0.75);
+    assert(ostf::ostfElapsedScoreSeconds(displayClock, 480, 960) == 1.0);
+    assert(ostf::ostfElapsedScoreSeconds(displayClock, 960, 960) == 0.0);
+    displayClock.timeline.tempos.front().atTick = 120;
+    try {
+        ostf::ostfElapsedScoreSeconds(displayClock, 0, 480);
+        assert(false && "Expected a missing initial tempo diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.UNRESOLVED_RESOURCE");
+    }
+    displayClock.timeline.tempos[1].atTick = 120;
+    try {
+        ostf::ostfElapsedScoreSeconds(displayClock, 120, 480);
+        assert(false && "Expected a duplicate tempo position diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.INVALID_STRUCTURE");
+    }
     assert(timeline.tempos.size() == 2 && timeline.tempos[0].bpm == 89.5 && timeline.tempos[1].atTick == 960);
     assert(timeline.meters.size() == 1 && timeline.meters.front().numerator == 7 &&
         timeline.meters.front().denominator == 8 && timeline.meters.front().beatGroups.back() == 3);

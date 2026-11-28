@@ -3,6 +3,7 @@
 #include <jsoncons/json.hpp>
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <set>
 #include <tuple>
 #include <unordered_map>
@@ -437,6 +438,37 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
         if (std::string_view(error.code()) == "SDK.INVALID_MANIFEST") throw ByteError("SDK.INVALID_STRUCTURE");
         throw;
     }
+}
+
+double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick) {
+    if (startTick > endTick || endTick > static_cast<std::uint64_t>(maxScoreTick))
+        throw ByteError("SDK.INVALID_ARGUMENT");
+    if (score.ppq == 0 || score.ppq > 960000) throw ByteError("SDK.INVALID_STRUCTURE");
+    const auto& tempos = score.timeline.tempos;
+    std::uint64_t previous = 0;
+    for (std::size_t index = 0; index < tempos.size(); ++index) {
+        const auto& tempo = tempos[index];
+        if (tempo.atTick > static_cast<std::uint64_t>(maxScoreTick) || (index != 0 && tempo.atTick <= previous) ||
+            !(tempo.bpm > 0 && tempo.bpm <= 1000)) throw ByteError("SDK.INVALID_STRUCTURE");
+        previous = tempo.atTick;
+    }
+    if (startTick == endTick) return 0;
+    const auto firstLater = std::upper_bound(tempos.begin(), tempos.end(), startTick,
+        [](auto tick, const auto& tempo) { return tick < tempo.atTick; });
+    if (firstLater == tempos.begin()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+    auto active = std::prev(firstLater);
+    auto tick = startTick;
+    long double seconds = 0;
+    for (auto next = firstLater; tick < endTick; ++next) {
+        const auto boundary = next == tempos.end() ? endTick : std::min(endTick, next->atTick);
+        seconds += (60.0L * (boundary - tick) / score.ppq) / active->bpm;
+        tick = boundary;
+        if (tick == endTick) break;
+        active = next;
+    }
+    const auto result = static_cast<double>(seconds);
+    if (!std::isfinite(result)) throw ByteError("SDK.RESOURCE_LIMIT");
+    return result;
 }
 
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,

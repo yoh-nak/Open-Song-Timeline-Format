@@ -110,6 +110,10 @@ struct OstfScoreOverview final {
 /// Validate the fields needed for a read-only Score overview.
 OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score);
 
+/// Integrate authored tempos over a half-open Score tick range for host display, in seconds.
+/// Throws if no tempo is effective at the start or the map cannot describe the interval.
+double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick);
+
 /// Verify the package members and Score header before handing exact Score bytes to a read-only host view.
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
