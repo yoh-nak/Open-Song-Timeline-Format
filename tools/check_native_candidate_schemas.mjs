@@ -654,6 +654,34 @@ assert.equal(reopenedDsp.score.title, "Studio accept title");
 assert.deepEqual(editedDsp.original.copyBytes(), candidateDsp.output.copyBytes());
 const originalDspManifest = JSON.parse(Buffer.from(candidateDsp.inspection.readMember("manifest.json").copyBytes()));
 assert.deepEqual(projectedDsp.omittedHistoryIds, originalDspManifest.history.map(entry => entry.id));
+const supplement = originalDspManifest.documents.find(row => row.role === "supplement");
+assert.ok(supplement, "Fixed DSP example contains a recognized supplement");
+const supplementView = candidateDsp.inspection;
+const supplementBytes = supplementView.readMember(supplement.path);
+for (const project of [reopenedDsp, projectedDsp.inspection]) {
+  const declaration = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  assert.deepEqual(declaration.documents.find(row => row.path === supplement.path), supplement);
+  assert.deepEqual(project.readMember(supplement.path).copyBytes(), supplementBytes.copyBytes());
+}
+const supplementPayload = JSON.parse(Buffer.from(supplementBytes.copyBytes()));
+const executedExample = encode({ ...supplementPayload, executed: true });
+const supplementReserved = new Set(["mimetype", "manifest.json", supplementView.scorePath]);
+for (const [descriptor, data, schemaAccepts, label] of [
+  [{ ...supplement, family: "Example-Unknown-Supplement" }, supplementBytes, false, "Unknown supplement family"],
+  [{ ...supplement, required: true }, supplementBytes, false, "Required supplement"],
+  [{ ...supplement, sha256: hash(executedExample.copyBytes()) }, executedExample, true, "Invalid authored supplement body"],
+]) {
+  const declaration = { ...originalDspManifest, documents: originalDspManifest.documents.map(row =>
+    row.path === supplement.path ? descriptor : row) };
+  check("ostfp-manifest", declaration, schemaAccepts, label);
+  const trailing = supplementView.memberPaths.filter(path => !supplementReserved.has(path))
+    .map(path => [path, path === supplement.path ? data : supplementView.readMember(path)]);
+  const archive = writeStoredOstfp(supplementView.scorePath, mime, encode(declaration), supplementView.score.original,
+    trailing, migrationLimits).copyBytes();
+  await assert.rejects(inspectNativeOstfpCandidate(archive, migrationLimits), { name: "SdkError" }, label);
+  checkPythonCandidate(archive, "rejected", label);
+}
+console.log("Preserved the authored DSP supplement and rejected three incompatible declarations or bodies.");
 for (const { path } of originalDspManifest.assets) {
   assert.deepEqual(projectedDsp.inspection.readMember(path).copyBytes(), candidateDsp.inspection.readMember(path).copyBytes());
 }

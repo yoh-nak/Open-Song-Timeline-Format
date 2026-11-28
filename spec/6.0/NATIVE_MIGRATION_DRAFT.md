@@ -98,6 +98,8 @@ Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `medi
 
 固定5.4.0の `docs/PACKAGE_AND_MIGRATION.md` とManifest 1.4では、補足文書の役割と識別子を区別する。試作版のアクティブなManifestが受理する補足文書は、任意の `OSTF-Authored-DSP-Example` 1.0.0に限る。例えば `required: false` の文書で、本文の `authorship` が `authored-fixture`、`executed` と `verificationPerformed` がともに `false` なら、移行と5.4への投影で補足文書のバイトとダイジェストを保持する。本文の識別子も宣言と一致させる。
 
+候補OSTFPもこの補足文書の受理条件を継承する。対応する曲名編集と5.4投影では、元の記述子と補足文書の完全バイトを維持する。候補Readerは未知ファミリー、必須指定、または本文条件が不適合な補足文書を拒否する。例えば本文の `executed` が `true` の場合、Manifestの記述子が候補スキーマに適合し、SHA-256が本文と一致していても受理しない。
+
 未知ファミリー、またはこの識別条件を満たさない補足文書があれば、移行計画は元ZIPと補足文書を保持し、対象パスに `draft-companion-unsupported` を報告する。必須と指定された不透明文書には `required-opaque-document` を報告する。例えば宣言上は既知で本文が `{` の場合、宣言の構造だけはスキーマを通過する。本文の適格性を判断する両SDKは移行を拒否する。
 
 ## Manifestの履歴領域
