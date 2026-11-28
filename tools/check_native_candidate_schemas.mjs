@@ -178,7 +178,7 @@ const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
 
-function checkPythonCandidate(bytes, expected, label) {
+function checkPythonCandidate(bytes, expected, label, reportCode = false) {
   if (!python) return;
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
@@ -187,11 +187,11 @@ from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 try:
     project = inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
-except SdkError:
-    print("rejected")
+except SdkError as error:
+    print(error.diagnostic.code if sys.argv[2] == "true" else "rejected")
 else:
     print(project.score.version)
-`, pythonSource], { input: Buffer.from(bytes), encoding: "utf8" });
+`, pythonSource, String(reportCode)], { input: Buffer.from(bytes), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.equal(result.stdout.trim(), expected, label);
 }
@@ -320,6 +320,26 @@ await checkPackage(validPackage);
 const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
 assert.equal(inspection.score.version, wire.score.version);
 assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));
+for (const [label, descriptorChange, payload, manifestValid, payloadValid, message] of [
+  ["baseline Production descriptor version", { version: transitions.productionSession.baselineVersion },
+    production, false, true, /Invalid companion family, version or role/u],
+  ["draft Production descriptor version", { version: target.productionSession.version },
+    production, false, true, /Invalid companion family, version or role/u],
+  ["draft Production payload version", {}, { ...production, profileVersion: target.productionSession.version },
+    true, false, /Companion version or Score pin/u],
+  ["draft Production Score pin", {}, { ...production, score: { ...scorePin, formatVersion: target.score.version } },
+    true, false, /Companion version or Score pin/u],
+]) {
+  const declaration = { ...packageManifest, documents: packageManifest.documents.map(row =>
+    row.role === "productionSession" ? { ...row, ...descriptorChange, sha256: jsonHash(payload) } : row) };
+  check("ostfp-manifest", declaration, manifestValid, label);
+  check("production", payload, payloadValid, label);
+  const archive = packageBytes(declaration, payload, expression).copyBytes();
+  await assert.rejects(inspectNativeOstfpCandidate(archive, limits),
+    error => error.diagnostic?.code === "SDK.INVALID_MANIFEST" && message.test(error.message), label);
+  checkPythonCandidate(archive, "SDK.INVALID_MANIFEST", label, true);
+}
+console.log("Checked Production descriptor, payload and Score wire version diagnostics with valid digests.");
 for (const [role, schemaName] of [["productionSession", "production"], ["expression", "expression"], ["dsp", "portable-dsp"]]) {
   await checkCompanionVersionRejection(inspection, limits, role, schemaName, target[role].version);
 }

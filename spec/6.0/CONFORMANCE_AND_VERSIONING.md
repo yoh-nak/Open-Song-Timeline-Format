@@ -290,6 +290,19 @@ Audio Modelのdeltaレンダー置換では、新しい出力を再生用領域�
 
 ## 候補OSTFPの適合性と受入証拠
 
+### Core・Manifest・Productionの版照合
+
+候補の組み合わせはCore `6.0.0`、OSTFP Manifest `2.0.0`、Production Sessionを含む場合は `0.8.0` とする。ManifestのScore宣言、実際のScore本文、Production本文のScore参照は同じCore版を指す。ProductionのManifest宣言と本文は同じProduction版を持つ。
+
+| 不一致 | SDKの診断 |
+|---|---|
+| 候補Readerに旧版のManifestまたは旧版のCore宣言を渡す | `SDK.UNSUPPORTED_FORMAT` |
+| Production宣言の版が候補の組み合わせと異なる | `SDK.INVALID_MANIFEST` |
+| 実際のProduction本文の版、または本文のCore版参照が宣言と異なる | `SDK.INVALID_MANIFEST` |
+| 宣言したメンバーのSHA-256が実バイトと異なる | `SDK.INVALID_MANIFEST` |
+
+メンバーのSHA-256照合を通過してから、そのメンバーの版と参照を検査する。適合試験では本文の版を書き換えた後に正しいSHA-256をManifestへ反映し、ダイジェスト拒否とは別に版の不一致による拒否を確認する。公開予定スキーマの検査はManifestと本文それぞれの構造を、SDKは同梱バイトと文書間の参照まで検査する。
+
 対象の形式は候補Manifest 2.0.0とCore 6.0.0。文書の版、素材束縛、履歴の規則は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。SDKが適合と報告できる操作は、試験した入力の条件と検査範囲で特定する。
 
 | 検査範囲 | 確認する条件 | 検証記録 |
