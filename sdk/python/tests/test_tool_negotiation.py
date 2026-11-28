@@ -525,11 +525,18 @@ class ToolNegotiationTest(unittest.TestCase):
             saved_score = score
             if output_gain is not None and output_gain >= 10:
                 planned = json.loads(score.copy_bytes())
+                if output_gain == 10:
+                    owner = next(track for track in planned["tracks"] if track["id"] == args["track_id"])
+                    owner["directions"] = [{"id": "role-direction", "type": "playingRole", "start": 800, "duration": 240,
+                                             "parameters": {"role": "backing"}}]
                 if output_gain >= 15:
                     planned["timeline"]["sections"] = [{"id": "section", "name": "Verse", "start": 800, "duration": 240}]
                 planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
                     "visits": [{"id": visit, "ordinal": ordinal, "sourceRange": {"start": 800, "duration": 240}, "parts": []}
                                for ordinal, visit in enumerate(("first", "second", "third"))]}]
+                if output_gain == 10:
+                    planned["performancePlans"][0]["visits"][2]["parts"] = [{"trackId": args["track_id"],
+                        "realization": "fixed", "role": "solo", "replacesDirectionIds": ["role-direction"]}]
                 saved_score = ByteSequence.capture(json.dumps(planned).encode(), 100000)
                 document["score"]["sha256"] = saved_score.identify().sha256
                 document["audioTakeGroups"][0]["visitSelections"] = [{"performancePlanId": "linear",
@@ -592,6 +599,15 @@ class ToolNegotiationTest(unittest.TestCase):
                         for visit in ("first", "second", "third"):
                             self.assertEqual(reopened.inspect_visit_playback("linear", visit, 120, 1000).visit,
                                              before.inspect_visit_playback("linear", visit, 120, 1000).visit)
+                        self.assertEqual(json.loads(reopened.score.original.copy_bytes())["tracks"][0]["directions"],
+                                         before_score["tracks"][0]["directions"])
+                        part = before_score["performancePlans"][0]["visits"][2]["parts"][0]
+                        for replacement in ([], ["missing"]):
+                            part["replacesDirectionIds"] = replacement
+                            invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                            with self.assertRaisesRegex(SdkError, "Invalid playingRole Direction or Visit replacement"):
+                                write_draft_core_note_splits(invalid.copy_bytes(), invalid.identify(), 100000, *split_args)
+                        part["replacesDirectionIds"] = ["role-direction"]
                         before_score["performancePlans"][0]["visits"][1]["ordinal"] = 0
                         invalid = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
                         with self.assertRaisesRegex(SdkError, "Visit ordinals"):

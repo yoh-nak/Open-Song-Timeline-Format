@@ -2,7 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { parseJson, replaceValidatedClipNoteRows } from "./json.js";
-import { orderedFiniteVisits, visitSourceRanges } from "./validation.js";
+import { orderedFiniteVisits, visitSourceRanges, visitTickRange } from "./validation.js";
 
 export interface DraftSplitNote {
   readonly noteId: string;
@@ -26,7 +26,7 @@ export async function writeDraftCoreNoteSplits(
     throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Note split selection.");
   }
   const bytes = original.copyBytes();
-  const root = parseJson(bytes) as { tracks: { id: string; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
+  const root = parseJson(bytes) as { tracks: { id: string; directions?: unknown; clips?: { id: string; start: number; duration: number; notes: Record<string, unknown>[] }[] }[];
     lyrics: Record<string, unknown>; harmony: Record<string, unknown>; performancePlans?: unknown };
   inspectCoreVersion(original, root, "5.4.0");
   const fields = (value: unknown, allowed: string): value is Record<string, unknown> =>
@@ -40,18 +40,44 @@ export async function writeDraftCoreNoteSplits(
       (track.clips ?? []).some(clip => !clip || (clip.notes !== undefined && !Array.isArray(clip.notes))))) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected Track, Clip and Note containers.");
   }
+  const id = (value: unknown): value is string => typeof value === "string" && value.length > 0;
+  const invalidDirection = () => new SdkError("SDK.INVALID_STRUCTURE", "Invalid playingRole Direction or Visit replacement for Note split.");
+  const roleCache = new Map<object, Map<string, { role: string; start: number; end: number }>>();
+  let checks = 0;
+  const spend = () => {
+    if (++checks > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Performance Plan Note split check limit exceeded.");
+  };
+  function roleDirections(track: typeof root.tracks[number]) {
+    const cached = roleCache.get(track);
+    if (cached !== undefined) return cached;
+    const rows = track.directions === undefined ? [] : track.directions;
+    if (!Array.isArray(rows)) throw invalidDirection();
+    const roles = new Map<string, { role: string; start: number; end: number }>();
+    const ids = new Set<string>();
+    for (const direction of rows) {
+      spend();
+      if (!direction || !id(direction.id) || ids.has(direction.id)) throw invalidDirection();
+      ids.add(direction.id);
+      if (direction.type !== "playingRole") continue;
+      if (!fields(direction, "id start duration label instruction type parameters") ||
+          (direction.label !== undefined && typeof direction.label !== "string") ||
+          (direction.instruction !== undefined && typeof direction.instruction !== "string") ||
+          !fields(direction.parameters, "role") || !id(direction.parameters.role)) throw invalidDirection();
+      const [start, end] = visitTickRange(direction.start, direction.duration);
+      roles.set(direction.id as string, { role: direction.parameters.role, start, end });
+    }
+    const ordered = [...roles.values()].sort((a, b) => a.start - b.start);
+    if (ordered.some((row, i) => i > 0 && row.start < ordered[i - 1]!.end)) throw invalidDirection();
+    roleCache.set(track, roles);
+    return roles;
+  }
   if (root.performancePlans !== undefined) {
     const invalidPlan = () => new SdkError("SDK.INVALID_STRUCTURE", "Invalid Performance Plan for Note split.");
-    const id = (value: unknown): value is string => typeof value === "string" && value.length > 0;
     const plans = root.performancePlans;
     if (!Array.isArray(plans)) throw invalidPlan();
     const planIds = new Set<string>();
-    const trackCounts = new Map<string, number>();
-    for (const track of root.tracks) trackCounts.set(track.id, (trackCounts.get(track.id) ?? 0) + 1);
-    let checks = 0;
-    const spend = () => {
-      if (++checks > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Performance Plan Note split check limit exceeded.");
-    };
+    const owners = new Map<string, typeof root.tracks[number] | null>();
+    for (const track of root.tracks) owners.set(track.id, owners.has(track.id) ? null : track);
     for (const plan of plans) {
       spend();
       if (!fields(plan, "id name mode defaultRealization visits") || !id(plan.id) || planIds.has(plan.id) ||
@@ -66,14 +92,33 @@ export async function writeDraftCoreNoteSplits(
             (visit.label !== undefined && typeof visit.label !== "string") || !Array.isArray(visit.parts) ||
             (visit.sourceRange !== undefined && !fields(visit.sourceRange, "start duration"))) throw invalidPlan();
         visitIds.add(visit.id);
-        visitSourceRanges(root, visit, spend);
+        const ranges = visitSourceRanges(root, visit, spend);
         const parts = new Set<string>();
         for (const part of visit.parts) {
           spend();
-          if (!fields(part, "trackId realization role") || !id(part.trackId) || trackCounts.get(part.trackId) !== 1 ||
+          if (!fields(part, "trackId realization role replacesDirectionIds") || !id(part.trackId) || !owners.get(part.trackId) ||
               parts.has(part.trackId) || !["fixed", "open", "silent"].includes(part.realization as string) ||
               (part.role !== undefined && !id(part.role))) throw invalidPlan();
           parts.add(part.trackId);
+          const replacements = part.replacesDirectionIds === undefined ? [] : part.replacesDirectionIds;
+          if (!Array.isArray(replacements) || replacements.some(value => !id(value)) ||
+              new Set(replacements).size !== replacements.length || (replacements.length && part.role === undefined)) {
+            throw invalidDirection();
+          }
+          if (part.role !== undefined) {
+            const intersecting = new Map<string, string>();
+            for (const [directionId, direction] of roleDirections(owners.get(part.trackId)!)) {
+              if (ranges.some(([from, to]) => {
+                spend();
+                return direction.start < to && from < direction.end;
+              })) intersecting.set(directionId, direction.role);
+            }
+            const replaced = new Set(replacements);
+            if (replacements.some(directionId => !intersecting.has(directionId)) ||
+                [...intersecting].some(([directionId, role]) => role !== part.role && !replaced.has(directionId))) {
+              throw invalidDirection();
+            }
+          }
         }
       }
     }
@@ -83,11 +128,15 @@ export async function writeDraftCoreNoteSplits(
   if (clips?.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Clip owner.");
   const track = tracks[0]!;
   const clip = clips[0]!;
-  if (!fields(track, "id name role instrument enabled clips trackType preferredView soundSource") ||
+  if (!fields(track, "id name role instrument enabled clips trackType preferredView soundSource directions") ||
       !fields(clip, "id name start duration enabled notes") || !Array.isArray(clip.notes) ||
       !Number.isSafeInteger(clip.start) || clip.start < 0 || !Number.isSafeInteger(clip.duration) ||
       clip.duration < 1 || clip.duration > Number.MAX_SAFE_INTEGER - clip.start) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.");
+  }
+  const roles = roleDirections(track);
+  if (Array.isArray(track.directions) && roles.size !== track.directions.length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only playingRole Directions are supported on the edited Track.");
   }
   const selected = selectedIds.map(noteId => {
     const matches = clip.notes.filter(note => note?.id === noteId);

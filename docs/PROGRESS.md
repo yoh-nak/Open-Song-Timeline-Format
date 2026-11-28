@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note SplitterでVisit PartのplayingRole置換を保持
+
+Core 5.4.0の単一Clip直接Noteの分割で、編集対象TrackのplayingRole Directionと、有限Visit PartのreplacesDirectionIdsを扱う。置換先は同じTrackに属し、Visitのソース区間と交差するplayingRoleに限る。競合する役割は明示的な置換を要求する。元のDirection・Visit Partは書き換えない。仕様、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。OSTFP 1.4を分割・再読込してDirectionとVisit指定を保持できること、競合する役割の置換漏れと未知のIDの指定を拒否することを確認した。配布物の再構築、Studio実製品での往復は今回未実施。
+
+次工程として、編集Trackに置ける標準Directionのうち、まだ許容していないimprovisationとpitchRangeの定義を確認した。音符の分割とピッチ語彙・音域制約の関係を確認し、他種のDirectionを保持できる範囲を定める。
+
 ## 2026-11-28 — Note Splitterで有限Performance Planを保持
 
 Core 5.4.0の直接Note分割で有限Performance Planを保持できるようにした。両SDKでPlanとVisitのID、序数、ソース区間とSection参照、PartのTrackと演奏方式を検査する。Directionの置換を持つPartは別工程。有限Visitの診断には既存の順序とソース範囲検査を再利用した。規格草案、API、使用例を更新した。

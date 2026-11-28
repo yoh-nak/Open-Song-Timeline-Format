@@ -523,12 +523,16 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     let savedScore = score;
     if (outputGain >= 10) {
       const planned = JSON.parse(source);
+      if (outputGain === 10) planned.tracks.find(track => track.id === target.trackId).directions = [
+        { id: "role-direction", type: "playingRole", start: 800, duration: 240, parameters: { role: "backing" } },
+      ];
       if (outputGain >= 15) planned.timeline.sections = [{ id: "section", name: "Verse", start: 800, duration: 240 }];
       savedScore = wrap(JSON.stringify({ ...planned, performancePlans: [{
         id: "linear", mode: "orderedFinite", defaultRealization: "fixed", visits: [
           { id: "first", ordinal: 0, sourceRange: { start: 800, duration: 240 }, parts: [] },
           { id: "second", ordinal: 1, sourceRange: { start: 800, duration: 240 }, parts: [] },
-          { id: "third", ordinal: 2, sourceRange: { start: 800, duration: 240 }, parts: [] },
+          { id: "third", ordinal: 2, sourceRange: { start: 800, duration: 240 }, parts: outputGain === 10
+            ? [{ trackId: target.trackId, realization: "fixed", role: "solo", replacesDirectionIds: ["role-direction"] }] : [] },
         ],
       }] }));
       document.score.sha256 = (await savedScore.identify()).sha256;
@@ -590,6 +594,16 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
             assert.deepEqual(reopened.inspectVisitPlayback("linear", visit, 120, 1000).visit,
               before.inspectVisitPlayback("linear", visit, 120, 1000).visit);
           }
+          assert.deepEqual(JSON.parse(Buffer.from(reopened.score.original.copyBytes())).tracks[0].directions,
+            beforeScore.tracks[0].directions);
+          const part = beforeScore.performancePlans[0].visits[2].parts[0];
+          for (const replacement of [[], ["missing"]]) {
+            part.replacesDirectionIds = replacement;
+            const invalid = wrap(JSON.stringify(beforeScore));
+            await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,
+              target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Invalid playingRole Direction or Visit replacement/u);
+          }
+          part.replacesDirectionIds = ["role-direction"];
           beforeScore.performancePlans[0].visits[1].ordinal = 0;
           const invalid = wrap(JSON.stringify(beforeScore));
           await assert.rejects(writeDraftCoreNoteSplits(invalid.copyBytes(), await invalid.identify(), limits.maxExpandedBytes,

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _replace_validated_clip_note_rows, parse_json
-from ._validation import _ordered_finite_visits, _visit_source_ranges
+from ._validation import _ordered_finite_visits, _visit_source_ranges, _visit_tick_range
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,13 +36,53 @@ def write_draft_core_note_splits(
            or any(not isinstance(clip, dict) or not isinstance(clip.get("notes", []), list)
                   for clip in track.get("clips", [])) for track in root["tracks"]):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected Track, Clip and Note containers.")
+    def fields(value, allowed):
+        return isinstance(value, dict) and value.keys() <= set(allowed.split())
+
+    def valid_id(value):
+        return isinstance(value, str) and bool(value)
+
+    def invalid_direction():
+        return SdkError("SDK.INVALID_STRUCTURE", "Invalid playingRole Direction or Visit replacement for Note split.")
+
+    role_cache = {}
+    checks = 0
+
+    def spend():
+        nonlocal checks
+        checks += 1
+        if checks > 100000:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Performance Plan Note split check limit exceeded.")
+
+    def role_directions(track):
+        key = id(track)
+        if key in role_cache:
+            return role_cache[key]
+        rows = track.get("directions", [])
+        if not isinstance(rows, list):
+            raise invalid_direction()
+        roles, ids = {}, set()
+        for direction in rows:
+            spend()
+            if not isinstance(direction, dict) or not valid_id(direction.get("id")) or direction["id"] in ids:
+                raise invalid_direction()
+            ids.add(direction["id"])
+            if direction.get("type") != "playingRole":
+                continue
+            parameters = direction.get("parameters")
+            if (not fields(direction, "id start duration label instruction type parameters")
+                    or any(key in direction and not isinstance(direction[key], str) for key in ("label", "instruction"))
+                    or not fields(parameters, "role") or not valid_id(parameters.get("role"))):
+                raise invalid_direction()
+            start, end = _visit_tick_range(direction.get("start"), direction.get("duration"))
+            roles[direction["id"]] = (start, end, parameters["role"])
+        ordered = sorted(roles.values())
+        if any(current[0] < previous[1] for previous, current in zip(ordered, ordered[1:])):
+            raise invalid_direction()
+        role_cache[key] = roles
+        return roles
+
     if "performancePlans" in root:
-        def fields(value, allowed):
-            return isinstance(value, dict) and value.keys() <= set(allowed.split())
-
-        def valid_id(value):
-            return isinstance(value, str) and bool(value)
-
         def invalid_plan():
             return SdkError("SDK.INVALID_STRUCTURE", "Invalid Performance Plan for Note split.")
 
@@ -50,18 +90,11 @@ def write_draft_core_note_splits(
         if not isinstance(plans, list):
             raise invalid_plan()
         plan_ids = set()
-        track_counts = {}
+        owners = {}
         for track in root["tracks"]:
             identifier = track.get("id")
             if valid_id(identifier):
-                track_counts[identifier] = track_counts.get(identifier, 0) + 1
-        checks = 0
-
-        def spend():
-            nonlocal checks
-            checks += 1
-            if checks > 100000:
-                raise SdkError("SDK.RESOURCE_LIMIT", "Performance Plan Note split check limit exceeded.")
+                owners[identifier] = None if identifier in owners else track
 
         for plan in plans:
             spend()
@@ -80,16 +113,33 @@ def write_draft_core_note_splits(
                         or ("sourceRange" in visit and not fields(visit["sourceRange"], "start duration"))):
                     raise invalid_plan()
                 visit_ids.add(visit["id"])
-                _visit_source_ranges(root, visit, spend)
+                ranges = _visit_source_ranges(root, visit, spend)
                 parts = set()
                 for part in visit["parts"]:
                     spend()
-                    if (not fields(part, "trackId realization role") or not valid_id(part.get("trackId"))
-                            or track_counts.get(part["trackId"]) != 1 or part["trackId"] in parts
+                    if (not fields(part, "trackId realization role replacesDirectionIds") or not valid_id(part.get("trackId"))
+                            or owners.get(part["trackId"]) is None or part["trackId"] in parts
                             or part.get("realization") not in ("fixed", "open", "silent")
                             or ("role" in part and not valid_id(part["role"]))):
                         raise invalid_plan()
                     parts.add(part["trackId"])
+                    replacements = part.get("replacesDirectionIds", [])
+                    if (not isinstance(replacements, list) or any(not valid_id(value) for value in replacements)
+                            or len(set(replacements)) != len(replacements) or (replacements and "role" not in part)):
+                        raise invalid_direction()
+                    if "role" in part:
+                        intersecting = {}
+                        for direction_id, (start, end, role) in role_directions(owners[part["trackId"]]).items():
+                            for low, high in ranges:
+                                spend()
+                                if start < high and low < end:
+                                    intersecting[direction_id] = role
+                                    break
+                        replaced = set(replacements)
+                        if (replaced - intersecting.keys() or any(
+                                role != part["role"] and direction_id not in replaced
+                                for direction_id, role in intersecting.items())):
+                            raise invalid_direction()
     tracks = [(i, track) for i, track in enumerate(root["tracks"]) if isinstance(track, dict) and track.get("id") == track_id]
     owned = tracks[0][1].get("clips", []) if len(tracks) == 1 else []
     clips = [(i, clip) for i, clip in enumerate(owned) if isinstance(clip, dict) and clip.get("id") == clip_id]
@@ -98,11 +148,13 @@ def write_draft_core_note_splits(
     track_index, track = tracks[0]
     clip_index, clip = clips[0]
     start, duration = clip.get("start"), clip.get("duration")
-    if (track.keys() - set("id name role instrument enabled clips trackType preferredView soundSource".split())
+    if (track.keys() - set("id name role instrument enabled clips trackType preferredView soundSource directions".split())
             or clip.keys() - set("id name start duration enabled notes".split())
             or not isinstance(clip.get("notes"), list) or not _integer(start, 0, MAX_SAFE_INTEGER)
             or not _integer(duration, 1, MAX_SAFE_INTEGER - start)):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Clip is outside the supported Note split scope.")
+    if len(role_directions(track)) != len(track.get("directions", [])):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only playingRole Directions are supported on the edited Track.")
     selected, positions = [], {}
     for identifier in selected_ids:
         matches = [(i, note) for i, note in enumerate(clip["notes"]) if isinstance(note, dict) and note.get("id") == identifier]
