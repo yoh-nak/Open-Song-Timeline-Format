@@ -2612,6 +2612,7 @@ print(baseline.output_identity.sha256)
     }
     await writeFile(cliSource, baselineCandidate.output.copyBytes());
     const projectionCommand = "verify-candidate-render-projection";
+    const refusedOutput = join(cliDir, "refused-subtitle.ostfp");
     for (const run of candidateCommands) {
       const conversion = run("migrate-candidate", cliOutput, cliCandidate, "--reissue-audio-renders");
       assert.equal(conversion.status, 0, conversion.stderr);
@@ -2632,6 +2633,20 @@ print(baseline.output_identity.sha256)
       const refusedReplay = run("verify-candidate-render", cliCandidate, candidateHistory.id);
       assert.equal(refusedReplay.status, 1, refusedReplay.stderr);
       assert.equal(JSON.parse(refusedReplay.stdout).error.code, "SDK.STALE_ARTIFACT");
+      const renderBytes = candidateRender.output.copyBytes();
+      await writeFile(cliCandidate, renderBytes);
+      try {
+        const subtitle = run("set-candidate-score-subtitle", cliCandidate, "Edited Render subtitle", refusedOutput);
+        assert.equal(subtitle.status, 1, subtitle.stderr);
+        assert.match(subtitle.stderr, /SDK\.UNSUPPORTED_FORMAT.*separate review of stored Audio Model renders/u);
+        await assert.rejects(readFile(refusedOutput), { code: "ENOENT" });
+        assert.deepEqual(new Uint8Array(await readFile(cliCandidate)), renderBytes);
+        const preserved = run("verify-candidate-render", cliCandidate, candidateHistory.id);
+        assert.equal(preserved.status, 0, preserved.stderr);
+        assert.deepEqual(JSON.parse(preserved.stdout).verified, verifiedCandidate);
+      } finally {
+        await unlink(refusedOutput).catch(error => { if (error.code !== "ENOENT") throw error; });
+      }
       await unlink(cliCandidate);
     }
   } finally {

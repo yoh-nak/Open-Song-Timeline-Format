@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 保存済みRender付き候補の副題編集拒否を検証
+
+埋込証拠を持たず、再発行済みAudio Model Renderを持つ候補について、`sdk-distribution-LltG2w` の隔離npm・wheelの両Converterで副題編集を試験した。両方が保存Renderの別途レビューを求める `SDK.UNSUPPORTED_FORMAT` を返し、出力を作らず、候補の完全バイトと既存Renderの検証結果を維持した。Audio Modelの対象ソース試験は1件通過した。この工程では配布の再構築とStudio製品試験は未実施。次工程は候補対応範囲と正式版に残る規範・実装の差分を照合する。
+
 ## 2026-11-29 — 候補OSTFPの副題編集に依存文書の拒否試験を追加
 
 `sdk-distribution-LltG2w` の隔離npm・wheelで、埋込Generation証拠付き候補と準備済みDistributed Session付き候補を試験した。両Converterが副題の変更を `SDK.UNSUPPORTED_FORMAT` で拒否し、出力ファイルを作らず、入力の完全バイトを維持することを確認した。APIリファレンスに条件を記載した。保存Audio Model Renderだけを持つ候補の副題編集拒否は次工程で独立に試験する。Studio実製品の試験は未実施。
