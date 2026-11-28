@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFPのミキサーオートメーション付きScore保存
+
+Production Session 0.7.0 のChannel・Sendオートメーションを、OSTFP 1.4の共通Score書き込みで保持できるようにした。両SDKはレーン・対象・ポイントの許可フィールドと既存評価器による参照解決・値域・順序を検証する。デバイス等のターゲットは対象外。次工程として、同じProductionの自由記述と明示的な空のデバイス一覧も保持対象に追加した。新しいスキーマや移行は不要。
+
+TypeScriptビルドと58件、Python 47件が通過した。共通サンプルで再読込前後のTick 480の値が一致し、ゲイン−6 dB・センド無効であること、存在しないセンドの指定を拒否すること、ProductionのScoreハッシュ以外を維持することを確認した。配布物の再構築とStudio実製品の往復は今回未実行。
+
+次はProductionのasset宣言を扱う。固定スキーマの purpose は pluginState、renderedAudio、audioSource、other を区別する。保持レンダーの適用性を継承する経路には使わず、再束縛を検討する最初の候補は再生から参照されないローカル other 素材とする。対応前にManifest束縛と素材同一性の照合が必要。
+
 ## 2026-11-28 — OSTFPのScore編集でBusとセンドを保持
 
 Production Session 0.7.0の既存スキーマと固定5.4.0資料の出力・センド規則を照合した。OSTFP 1.4の共通Score編集経路を広げ、デバイスなしのTrack・Bus・Masterに対し、ScoreのTrack参照、センドの形状、出力とセンドの参照解決および非循環性を照合する。Note分割、Scale追加、ベロシティ保存で共通の再束縛を使う。ProductionはScoreハッシュ以外のバイトを保ち、ManifestはScoreとProductionのハッシュを更新する。参照不備と循環は事前照会で production-routing-invalid として報告する。

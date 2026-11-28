@@ -1,0 +1,38 @@
+[
+  {
+    "id": "channel-gain",
+    "target": {
+      "kind": "channel",
+      "channelId": "channel",
+      "parameter": "gainDb"
+    },
+    "valueType": "number",
+    "interpolation": "linear",
+    "points": [
+      {
+        "atTick": 0,
+        "value": 0
+      },
+      {
+        "atTick": 960,
+        "value": -12
+      }
+    ]
+  },
+  {
+    "id": "send-enabled",
+    "target": {
+      "kind": "send",
+      "sendId": "send",
+      "parameter": "enabled"
+    },
+    "valueType": "boolean",
+    "interpolation": "step",
+    "points": [
+      {
+        "atTick": 480,
+        "value": false
+      }
+    ]
+  }
+]

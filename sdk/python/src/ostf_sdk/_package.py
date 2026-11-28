@@ -5389,16 +5389,33 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
         if role == "productionSession":
             production = _record(parse_json(inspection.read_member(path).copy_bytes()))
             channels = _records(production.get("channels"))
-            if production.keys() <= {"profile", "profileVersion", "score", "channels"} and all(
+            if (production.keys() <= {"profile", "profileVersion", "score", "channels", "automation", "notes", "devices"}
+                    and ("notes" not in production or isinstance(production["notes"], str))
+                    and production.get("devices", []) == [] and all(
                     channel.get("kind") in ("track", "bus", "master") and channel.get("deviceIds") == [] and
                     channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
                                        "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"}
-                    for channel in channels):
+                    for channel in channels)):
                 _validate_draft_companion_shape(role, production, _record(parse_json(inspection.score.original.copy_bytes())))
-                if inspection.production_routing is not None and inspection.production_routing.cycle_status == "not-detected":
-                    continue
-                reasons.append("production-routing-invalid")
-            if "devices" in production or any(isinstance(channel.get("deviceIds"), list) and channel["deviceIds"] for channel in channels):
+                if inspection.production_routing is None or inspection.production_routing.cycle_status != "not-detected":
+                    reasons.append("production-routing-invalid")
+                else:
+                    lanes = _records(production.get("automation", []))
+                    if any(_record(lane.get("target")).get("kind") not in ("channel", "send") for lane in lanes):
+                        reasons.append("production-automation-target")
+                    else:
+                        for lane in lanes:
+                            _closed(lane, "Production mixer automation lane", "id target valueType interpolation points")
+                            target = _record(lane["target"])
+                            _closed(target, "Production mixer automation target",
+                                    "kind channelId parameter" if target["kind"] == "channel" else "kind sendId parameter")
+                            for point in _records(lane["points"]):
+                                _closed(point, "Production mixer automation point", "atTick value")
+                        if lanes:
+                            inspection.inspect_production_automation(0)
+                        continue
+            if production.get("devices", []) != [] or any(
+                    isinstance(channel.get("deviceIds"), list) and channel["deviceIds"] for channel in channels):
                 reasons.append("production-device-routing")
             if production.keys() & {"audioModel", "audioRegions", "audioTakeGroups"}:
                 reasons.append("production-audio-state")

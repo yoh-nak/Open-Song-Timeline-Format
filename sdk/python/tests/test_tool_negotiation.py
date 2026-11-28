@@ -437,7 +437,10 @@ class ToolNegotiationTest(unittest.TestCase):
             "channels": [{**channel, "id": "channel", "kind": "track", "trackId": args["track_id"], "outputChannelId": "master",
                           "sends": [{"id": "send", "targetChannelId": "bus", "gainDb": -6, "preFader": True, "enabled": True}]},
                          {**channel, "id": "bus", "kind": "bus", "outputChannelId": "master"},
-                         {**channel, "id": "master", "kind": "master"}]}, indent=2)
+                         {**channel, "id": "master", "kind": "master"}],
+            "notes": "Mixer settings", "devices": [],
+            "automation": json.loads((Path(__file__).resolve().parents[2] / "fixtures/tool-mixer-automation.json").read_text(encoding="utf-8"))},
+            indent=2)
         production = ByteSequence.capture(production_text.encode(), 100000)
         routed_manifest = {**manifest, "documents": [{"id": "production", "path": "production.json", "role": "productionSession",
             "family": "OSTF-Production-Session", "version": "0.7.0", "sha256": production.identify().sha256}]}
@@ -448,20 +451,31 @@ class ToolNegotiationTest(unittest.TestCase):
         reopened_split = inspect_ostfp(routed_split.copy_bytes(), limits)
         self.assertEqual(reopened_split.score.original.copy_bytes(), split_package.score.original.copy_bytes())
         self.assertEqual(reopened_split.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        original_routing = inspect_ostfp(routed.copy_bytes(), limits)
+        automation = reopened_split.inspect_production_automation(480)
+        self.assertEqual(automation, original_routing.inspect_production_automation(480))
+        self.assertEqual([lane.value for lane in automation], [-6, False])
         split_production = reopened_split.read_member("production.json")
         self.assertEqual(split_production.copy_bytes().decode(),
                          production_text.replace(manifest["score"]["sha256"], reopened_split.score.original.identify().sha256))
         split_manifest = json.loads(reopened_split.read_member("manifest.json").copy_bytes())
         self.assertEqual(split_manifest["documents"][0]["sha256"], split_production.identify().sha256)
-        for bus_output in ("bus", "missing"):
+        for bus_output in ("bus", "missing", None):
             invalid_routing = json.loads(production_text)
-            invalid_routing["channels"][1]["outputChannelId"] = bus_output
+            if bus_output is None:
+                invalid_routing["automation"][1]["target"]["sendId"] = "missing"
+            else:
+                invalid_routing["channels"][1]["outputChannelId"] = bus_output
             invalid_production = ByteSequence.capture(json.dumps(invalid_routing).encode(), 100000)
             invalid_manifest = {**routed_manifest, "documents": [{**routed_manifest["documents"][0],
                                                                   "sha256": invalid_production.identify().sha256}]}
             invalid_archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                 ByteSequence.capture(json.dumps(invalid_manifest).encode(), 100000), score,
                 [("production.json", invalid_production), ("asset.bin", asset)], limits)
+            if bus_output is None:
+                with self.assertRaisesRegex(SdkError, "ambiguous Production automation owner"):
+                    write_ostfp_note_splits(invalid_archive.copy_bytes(), invalid_archive.identify(), limits, *split_args)
+                continue
             with self.assertRaisesRegex(SdkError, "companion review") as error:
                 write_ostfp_note_splits(invalid_archive.copy_bytes(), invalid_archive.identify(), limits, *split_args)
             self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")

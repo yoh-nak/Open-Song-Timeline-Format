@@ -442,7 +442,9 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     channels: [{ ...channel, id: "channel", kind: "track", trackId: target.trackId, outputChannelId: "master",
       sends: [{ id: "send", targetChannelId: "bus", gainDb: -6, preFader: true, enabled: true }] },
       { ...channel, id: "bus", kind: "bus", outputChannelId: "master" },
-      { ...channel, id: "master", kind: "master" }] }, null, 2);
+      { ...channel, id: "master", kind: "master" }],
+    notes: "Mixer settings", devices: [],
+    automation: JSON.parse(readFileSync(new URL("../../fixtures/tool-mixer-automation.json", import.meta.url))) }, null, 2);
   const production = wrap(productionText);
   const withRouting = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify({
     ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
@@ -453,19 +455,29 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   const reopenedSplit = await inspectOstfp(routedSplit.copyBytes(), limits);
   assert.deepEqual(reopenedSplit.score.original.copyBytes(), directSplit.output.copyBytes());
   assert.deepEqual(reopenedSplit.readMember("asset.bin").copyBytes(), asset.copyBytes());
+  const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
+  const automation = reopenedSplit.inspectProductionAutomation(480);
+  assert.deepEqual(automation, originalRouting.inspectProductionAutomation(480));
+  assert.deepEqual(automation.map(lane => lane.value), [-6, false]);
   const splitProduction = reopenedSplit.readMember("production.json");
   assert.equal(Buffer.from(splitProduction.copyBytes()).toString(),
     productionText.replace(manifest.score.sha256, (await reopenedSplit.score.original.identify()).sha256));
   assert.equal(JSON.parse(Buffer.from(reopenedSplit.readMember("manifest.json").copyBytes())).documents[0].sha256,
     (await splitProduction.identify()).sha256);
-  for (const busOutput of ["bus", "missing"]) {
+  for (const busOutput of ["bus", "missing", null]) {
     const invalidRouting = JSON.parse(productionText);
-    invalidRouting.channels[1].outputChannelId = busOutput;
+    if (busOutput === null) invalidRouting.automation[1].target.sendId = "missing";
+    else invalidRouting.channels[1].outputChannelId = busOutput;
     const invalidProduction = wrap(JSON.stringify(invalidRouting));
     const invalidArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify({
       ...manifest, documents: [{ id: "production", path: "production.json", role: "productionSession",
         family: "OSTF-Production-Session", version: "0.7.0", sha256: (await invalidProduction.identify()).sha256 }],
     })), score, [["production.json", invalidProduction], ["asset.bin", asset]], limits);
+    if (busOutput === null) {
+      await assert.rejects(writeOstfpNoteSplits(invalidArchive.copyBytes(), await invalidArchive.identify(), limits,
+        target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /ambiguous Production automation owner/u);
+      continue;
+    }
     await assert.rejects(writeOstfpNoteSplits(invalidArchive.copyBytes(), await invalidArchive.identify(), limits,
       target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]),
       error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /companion review/u.test(error.message));

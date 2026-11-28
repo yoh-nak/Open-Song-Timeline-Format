@@ -4894,17 +4894,36 @@ function collectMusicalScoreEditReviews(
     if (role === "productionSession") {
       const production = record(parseJson(inspection.readMember(documentPath).copyBytes()));
       const channels = records(production.channels);
-      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels"].includes(key)) &&
+      if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices"].includes(key)) &&
+          (production.notes === undefined || typeof production.notes === "string") &&
+          (production.devices === undefined || (Array.isArray(production.devices) && !production.devices.length)) &&
           channels.every(channel =>
             ["track", "bus", "master"].includes(channel.kind as string) &&
             Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
         validateDraftCompanionShape(role, production, record(parseJson(inspection.score.original.copyBytes())));
-        if (inspection.productionRouting?.cycleStatus === "not-detected") continue;
-        reasons.push("production-routing-invalid");
+        if (inspection.productionRouting?.cycleStatus !== "not-detected") {
+          reasons.push("production-routing-invalid");
+        } else {
+          const lanes = records(production.automation === undefined ? [] : production.automation);
+          if (lanes.some(lane => !["channel", "send"].includes(record(lane.target).kind as string))) {
+            reasons.push("production-automation-target");
+          } else {
+            for (const lane of lanes) {
+              closed(lane, "Production mixer automation lane", "id target valueType interpolation points");
+              const target = record(lane.target);
+              closed(target, "Production mixer automation target",
+                target.kind === "channel" ? "kind channelId parameter" : "kind sendId parameter");
+              for (const point of records(lane.points)) closed(point, "Production mixer automation point", "atTick value");
+            }
+            if (lanes.length) inspection.inspectProductionAutomation(0);
+            continue;
+          }
+        }
       }
-      if (production.devices !== undefined || channels.some(channel => Array.isArray(channel.deviceIds) && channel.deviceIds.length)) {
+      if ((production.devices !== undefined && (!Array.isArray(production.devices) || production.devices.length > 0)) ||
+          channels.some(channel => Array.isArray(channel.deviceIds) && channel.deviceIds.length)) {
         reasons.push("production-device-routing");
       }
       if (["audioModel", "audioRegions", "audioTakeGroups"].some(key => Object.hasOwn(production, key))) {

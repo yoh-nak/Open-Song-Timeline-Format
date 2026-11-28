@@ -105,7 +105,9 @@ TypeScriptのインメモリ参照ホストは1プロジェクトインスタン
 
 TypeScriptとPythonは同じCore入出力の例を使う。OSTFP 1.4では、元ZIPの長さとSHA-256を確認し、変更したScoreのSHA-256をManifestに反映する。素材とその束縛を保持し、結果を読み直してから返す。
 
-Companionを含む場合の最初の対応範囲は、デバイスを持たないTrack・Bus・Masterのルーティングを宣言したProduction 0.7.0である。Track参照を元Scoreに照合し、出力とセンドを合わせたグラフの参照先と非循環性を確認する。センドはBusを指す。例えばTrackからMasterへ直接出力しつつ、-6 dBのプリフェーダーセンドをBusへ送り、BusからMasterへ出力できる。この設定はNote IDやレンダーを参照しないため、分割などのScore編集後もルーティング設定を維持する。循環や未解決経路を持つ候補は保存を拒否する。既存フィールドを使うため移行やスキーマ変更は不要である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。Renderや音声編集、機器状態、Expression、Portable DSP、補足文書を伴う場合は保存を拒否する。これらの参照や成果物の有効性は、ベロシティ変更後に別途評価する。履歴を指す識別子の扱いも別工程とする。
+Companionを含む場合の最初の対応範囲は、デバイスを持たないTrack・Bus・Masterのルーティングを宣言したProduction 0.7.0である。Track参照を元Scoreに照合し、出力とセンドを合わせたグラフの参照先と非循環性を確認する。センドはBusを指す。例えばTrackからMasterへ直接出力しつつ、-6 dBのプリフェーダーセンドをBusへ送り、BusからMasterへ出力できる。この設定はNote IDやレンダーを参照しないため、分割などのScore編集後もルーティング設定を維持する。循環や未解決経路を持つ候補は保存を拒否する。既存フィールドを使うため移行やスキーマ変更は不要である。ScoreのSHA-256をProduction内で更新し、変更後のProductionのSHA-256をManifestに反映する。ChannelのgainDb・pan・mute、およびSendのgainDb・enabledのオートメーションは、所有者が一意に解決し、レーンとポイントがProduction 0.7.0の範囲に収まる場合に保存できる。この範囲のScore編集はチャンネルとセンドのIDやオートメーションのScore Tick座標系を変えないため、オートメーションのバイトを維持する。その他の対象は `production-automation-target` として別途確認する。Productionの自由記述 `notes` と明示的な空の `devices` は保持する。デバイス等に対応するためのフィールド追加や移行は行わない。[共通サンプル](../../sdk/fixtures/tool-mixer-automation.json)
+
+Renderや音声編集、機器状態、Expression、Portable DSP、補足文書を伴う場合は保存を拒否する。これらの参照や成果物の有効性は、ベロシティ変更後に別途評価する。履歴を指す識別子の扱いも別工程とする。
 
 両SDKは拒否時に `SDK.UNSUPPORTED_FORMAT` と、Manifest順の確認対象リストを返す。各項目には文書パス、役割、確認理由がある。`production-device-routing` はデバイス経路、`production-audio-state` はAudio Model・Region・Take、`production-routing-invalid` は出力やセンドの参照不備または循環、`production-configuration` はそれ以外の未対応Production構成を示す。 `expression-state` は演奏解釈やレポートの再照合、`dsp-graph` はグラフの依存、`dsp-retained-render` は保持レンダー代替の適用性、`companion-role` はその他の役割の確認が必要なことを示す。例えば固定例05ではDSP文書にグラフと保持レンダーの両理由を報告する。理由は確認対象を示すもので、レンダーの無効化や再発行を自動で実行しない。
 
