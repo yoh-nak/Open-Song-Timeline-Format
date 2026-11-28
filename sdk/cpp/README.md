@@ -41,6 +41,15 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/t
 & (Resolve-Path artifacts/ostf-cpp-stored-zip.exe) CANDIDATE.ostfp
 ```
 
+### Reading and verifying a selected member
+
+`readMember(path, maxByteLength)` returns an owned snapshot for an exact member path. `readVerifiedMember(path, expected, maxByteLength)` also checks the supplied byte length and lowercase SHA-256 before returning bytes. Link `ostfp_member_identity.cpp` and an identity backend, such as `byte_identity_win.cpp` with `bcrypt` on Windows. The host supplies the expected identity from the relevant manifest declaration.
+
+```powershell
+clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/src/ostfp_member_identity.cpp sdk/cpp/src/byte_identity_win.cpp sdk/cpp/tests/ostfp_member_identity_win.cpp -lbcrypt -o artifacts/ostf-cpp-member-identity.exe
+& (Resolve-Path artifacts/ostf-cpp-member-identity.exe) CANDIDATE.ostfp MEMBER_PATH BYTE_LENGTH SHA256
+```
+
 ## Windows native module smoke test
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.

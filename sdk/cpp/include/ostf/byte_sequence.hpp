@@ -56,6 +56,10 @@ public:
         return Bytes(begin, begin + static_cast<Bytes::difference_type>(length));
     }
 
+    ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const {
+        return ByteSequence(copyRange(offset, length, maxResultBytes));
+    }
+
 private:
     explicit ByteSequence(Bytes bytes) : bytes_(std::move(bytes)) {}
 

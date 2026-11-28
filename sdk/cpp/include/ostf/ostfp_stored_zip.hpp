@@ -14,9 +14,12 @@ struct OstfpStoredMember final {
 };
 
 struct OstfpStoredZipInspection final {
-    ByteSequence original;
-    std::vector<OstfpStoredMember> members;
+    const ByteSequence original;
+    const std::vector<OstfpStoredMember> members;
     static constexpr std::string_view scope = "stored-zip32";
+
+    ByteSequence readMember(std::string_view path, std::uint64_t maxByteLength) const;
+    ByteSequence readVerifiedMember(std::string_view path, const ArtifactIdentity& expected, std::uint64_t maxByteLength) const;
 };
 
 /// Validate a stored ZIP32 archive with ordinary ASCII member paths.

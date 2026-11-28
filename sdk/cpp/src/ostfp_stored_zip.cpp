@@ -73,6 +73,13 @@ std::size_t findEnd(const ByteSequence::Bytes& source) {
 }
 }
 
+ByteSequence OstfpStoredZipInspection::readMember(std::string_view path, std::uint64_t maxByteLength) const {
+    const auto entry = std::find_if(members.begin(), members.end(),
+        [path](const OstfpStoredMember& member) { return member.path == path; });
+    if (entry == members.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+    return original.snapshotRange(entry->dataOffset, entry->byteLength, maxByteLength);
+}
+
 OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes) {
     if (maxMembers > maxCount || maxExpandedBytes > maxCount) throw ByteError("SDK.INVALID_ARGUMENT");
