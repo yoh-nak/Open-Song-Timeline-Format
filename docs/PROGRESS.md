@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note SplitterでChordを指すHarmony Scaleを保持
+
+Core 5.4.0のharmony.chordsを検査し、ScaleのChord対象を一意に解決する。ChordとScaleのIDを新規Note断片IDの採番で予約する。OSTFPの編集・再読込で、オンコードのベース、拡張音程、重複するボイシング音、未指定ベロシティを保った。存在しないChordを指すScaleは拒否する。規格草案、APIリファレンス、SDK対応表と使用例を更新した。
+
+TypeScriptは npm run build と npm test（58件）、Pythonは -m unittest discover -s sdk/python/tests（47件）が成功した。配布物の再構築とStudio実製品の往復は未実施。次工程は拡張Directionの契約と保存条件の照合。
+
+
 ## 2026-11-28 — 分割したNoteにHarmony Scale対象を引き継ぐ
 
 Core 5.4.0のScaleが分割対象Noteを直接指す場合、元IDの対象トークンを保持し、その直後に新しい断片IDを発音順に追加する。Scaleの区間とその他の対象は維持する。対象追加をバイト上限内で行い、途中の候補は外部に公開しない。規格草案、API、使用例を更新した。

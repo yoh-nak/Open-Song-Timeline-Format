@@ -525,9 +525,12 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
       const planned = JSON.parse(source);
       if (outputGain === 10) {
         planned.song.scale = { id: "song-scale", tonic: { step: "C", alter: 0 }, intervals: [0, 2, 7] };
+        planned.harmony.chords = [{ id: "verse-chord", start: 200, duration: 200, label: "Cadd9/G",
+          root: { step: "C", alter: 0 }, bass: { step: "G", alter: 0 }, intervals: [0, 4, 7, 14],
+          voicing: { pitches: [55, 60, 60, 74], velocities: [80, null, 60, 90] } }];
         planned.harmony.scales = [
           { id: "early", start: 200, duration: 100, tonic: { step: "C", alter: 0 }, intervals: [0, 5, 7],
-            targets: [{ type: "clip", id: target.clipId }] },
+            targets: [{ type: "clip", id: target.clipId }, { type: "chord", id: "verse-chord" }] },
           { id: "late", start: 300, duration: 100, tonic: { step: "G", alter: 0 }, intervals: [0, 2, 7] },
         ];
         planned.song.key = { state: "tonal", tonic: { step: "C", alter: 0 }, mode: "major" };
@@ -656,6 +659,12 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
             target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /Unresolved effectiveKeyScale/u);
           key.mode = "dorian";
           assert.deepEqual(JSON.parse(Buffer.from(reopened.score.original.copyBytes())).harmony, beforeScore.harmony);
+          const harmonyTargets = beforeScore.harmony.scales[0].targets;
+          beforeScore.harmony.scales[0].targets = [{ type: "chord", id: "missing-chord" }];
+          const unresolved = wrap(JSON.stringify(beforeScore));
+          await assert.rejects(writeDraftCoreNoteSplits(unresolved.copyBytes(), await unresolved.identify(), limits.maxExpandedBytes,
+            target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), /unresolved Harmony Scale target/u);
+          beforeScore.harmony.scales[0].targets = harmonyTargets;
           beforeScore.harmony.scales[1].start = 299;
           const overlap = wrap(JSON.stringify(beforeScore));
           await assert.rejects(writeDraftCoreNoteSplits(overlap.copyBytes(), await overlap.identify(), limits.maxExpandedBytes,

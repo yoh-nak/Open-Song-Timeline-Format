@@ -527,9 +527,12 @@ class ToolNegotiationTest(unittest.TestCase):
                 planned = json.loads(score.copy_bytes())
                 if output_gain == 10:
                     planned["song"]["scale"] = {"id": "song-scale", "tonic": {"step": "C", "alter": 0}, "intervals": [0, 2, 7]}
+                    planned["harmony"]["chords"] = [{"id": "verse-chord", "start": 200, "duration": 200, "label": "Cadd9/G",
+                        "root": {"step": "C", "alter": 0}, "bass": {"step": "G", "alter": 0}, "intervals": [0, 4, 7, 14],
+                        "voicing": {"pitches": [55, 60, 60, 74], "velocities": [80, None, 60, 90]}}]
                     planned["harmony"]["scales"] = [
                         {"id": "early", "start": 200, "duration": 100, "tonic": {"step": "C", "alter": 0}, "intervals": [0, 5, 7],
-                         "targets": [{"type": "clip", "id": args["clip_id"]}]},
+                         "targets": [{"type": "clip", "id": args["clip_id"]}, {"type": "chord", "id": "verse-chord"}]},
                         {"id": "late", "start": 300, "duration": 100, "tonic": {"step": "G", "alter": 0}, "intervals": [0, 2, 7]},
                     ]
                     planned["song"]["key"] = {"state": "tonal", "tonic": {"step": "C", "alter": 0}, "mode": "major"}
@@ -665,6 +668,12 @@ class ToolNegotiationTest(unittest.TestCase):
                             write_draft_core_note_splits(missing_key.copy_bytes(), missing_key.identify(), 100000, *split_args)
                         key["mode"] = "dorian"
                         self.assertEqual(json.loads(reopened.score.original.copy_bytes())["harmony"], before_score["harmony"])
+                        harmony_targets = before_score["harmony"]["scales"][0]["targets"]
+                        before_score["harmony"]["scales"][0]["targets"] = [{"type": "chord", "id": "missing-chord"}]
+                        unresolved = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
+                        with self.assertRaisesRegex(SdkError, "unresolved Harmony Scale target"):
+                            write_draft_core_note_splits(unresolved.copy_bytes(), unresolved.identify(), 100000, *split_args)
+                        before_score["harmony"]["scales"][0]["targets"] = harmony_targets
                         before_score["harmony"]["scales"][1]["start"] = 299
                         overlap = ByteSequence.capture(json.dumps(before_score).encode(), 100000)
                         with self.assertRaisesRegex(SdkError, "Overlapping harmonyScales"):
