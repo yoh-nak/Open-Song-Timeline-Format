@@ -72,6 +72,12 @@ async function checkPackage() {
   }
   const before = await restoreCandidateMigrationSource(source.original.copyBytes(), limits, limits);
   const after = await restoreCandidateMigrationSource(saved.original.copyBytes(), limits, limits);
+  assert.equal(expected.sourceFixture, "04-portable-dsp.ostfp", "Expected fixed Portable DSP fixture");
+  const lock = JSON.parse(await readFile(new URL("../../baseline.lock.json", import.meta.url), "utf8"));
+  const fixedSource = lock.members.find(member => member.path === "examples/04-portable-dsp.ostfp");
+  assert.ok(fixedSource, "Missing fixed source in baseline lock");
+  assert.deepEqual(before.outputIdentity, { sha256: fixedSource.sha256, byteLength: fixedSource.byteLength },
+    "Migration source identity from fixed 5.4 lock");
   assert.equal(after.historyId, before.historyId, "Preserved migration source ID");
   assert.deepEqual(after.output.copyBytes(), before.output.copyBytes(), "Restored source ZIP");
   console.log(JSON.stringify({ source: sourceIdentity, saved: savedIdentity, score: await saved.score.original.identify(),

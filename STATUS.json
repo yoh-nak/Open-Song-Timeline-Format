@@ -76,6 +76,7 @@
     "installedCandidateMigrationSourceRestorationCliVerified": true,
     "candidateMigrationRoundTripExampleVerified": true,
     "studioCandidateAcceptanceRestoresBaselineFixtureVerified": true,
+    "studioCandidateAcceptanceChecksPinnedBaselineIdentity": true,
     "candidateCoreManifestPinnedInheritanceVerified": true,
     "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "candidatePublicLayoutInheritedBytesVerified": true,
