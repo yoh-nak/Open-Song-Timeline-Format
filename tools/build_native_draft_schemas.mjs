@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parseBundleReference, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
+import { identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer,
+  schemaReferences } from "./schema_bundle_references.mjs";
 
 const [directory, mode, extra] = process.argv.slice(2);
-if (!directory || extra !== undefined || (mode !== undefined && mode !== "--candidate-rebind")) {
-  throw new Error("Usage: node tools/build_native_draft_schemas.mjs NEW_DIRECTORY [--candidate-rebind]");
+if (!directory || extra !== undefined || (mode !== undefined && !["--candidate-rebind", "--candidate-public-layout"].includes(mode))) {
+  throw new Error("Usage: node tools/build_native_draft_schemas.mjs NEW_DIRECTORY [--candidate-rebind | --candidate-public-layout]");
 }
-const candidate = mode === "--candidate-rebind";
+const candidate = mode !== undefined;
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root));
 const lock = JSON.parse(await read("baseline.lock.json"));
@@ -177,6 +178,50 @@ for (const [name, bytes] of output) {
   }
 }
 output.set("LICENSE.baseline", await baseline("LICENSE"));
-await mkdir(directory);
-for (const [name, bytes] of output) await writeFile(join(directory, name), bytes, { flag: "wx" });
-console.log(`Wrote ${output.size - 1} schemas and the baseline license.`);
+if (mode === "--candidate-public-layout") {
+  const proposal = registry.publicSchemaNamespaceProposal;
+  const version = registry.releaseCandidateWireVersions.score.version;
+  if (!/^\d+\.\d+\.\d+$/u.test(version) || !new URL(proposal.base).pathname.endsWith(`/schema/${version}/`)) {
+    throw new Error("Proposed namespace does not match the candidate Score version.");
+  }
+  const schemas = new Map([...output].filter(([name]) => name.endsWith(".schema.json"))
+    .map(([name, bytes]) => [name, JSON.parse(bytes)]));
+  const ids = new Map([...schemas].map(([name, schema]) => {
+    if (name.startsWith("ostf-")) {
+      if (typeof schema.$id !== "string") throw new Error(`Missing inherited ID: ${name}`);
+      return [name, schema.$id];
+    }
+    if (schema.$id !== undefined) throw new Error(`Unexpected ID in candidate source: ${name}`);
+    return [name, proposedSchemaId(name, proposal)];
+  }));
+  if (new Set(ids.values()).size !== ids.size) throw new Error("Duplicate public schema ID.");
+  const files = [];
+  const staged = new Map();
+  for (const [name, original] of output) {
+    const schema = schemas.get(name);
+    const inherited = !schema || schema.$id !== undefined;
+    const id = ids.get(name);
+    const path = inherited ? `baseline/${name}` : `schema/${version}/${new URL(id).pathname.split("/").at(-1)}`;
+    let bytes = original;
+    if (!inherited) {
+      schema.$id = id;
+      identifySchemaReferences(schema, name, ids);
+      bytes = Buffer.from(JSON.stringify(schema, null, 2) + "\n");
+    }
+    if (staged.has(path)) throw new Error(`Duplicate staged path: ${path}`);
+    staged.set(path, bytes);
+    files.push({ path, id, inherited, byteLength: bytes.length, sha256: digest(bytes) });
+  }
+  await mkdir(directory);
+  await mkdir(join(directory, "schema", version), { recursive: true });
+  await mkdir(join(directory, "baseline"));
+  for (const [path, bytes] of staged) await writeFile(join(directory, path), bytes, { flag: "wx" });
+  await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
+    kind: "OSTF Candidate Public Schema Layout", namespace: proposal.base, files,
+  }, null, 2) + "\n", { flag: "wx" });
+  console.log(`Staged ${files.length} candidate bundle files and their identities.`);
+} else {
+  await mkdir(directory);
+  for (const [name, bytes] of output) await writeFile(join(directory, name), bytes, { flag: "wx" });
+  console.log(`Wrote ${output.size - 1} schemas and the baseline license.`);
+}
