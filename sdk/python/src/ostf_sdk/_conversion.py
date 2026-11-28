@@ -37,18 +37,24 @@ class NativeOstfpMigrationPlan:
     blockers: tuple[MigrationBlocker, ...]
     reissue_audio_renders: bool = False
     archive_reproducibility_path: str | None = None
+    archive_generation_path: str | None = None
     target_score_version: str = field(default="6.0.0-draft.1", init=False)
     target_package_version: str = field(default="2.0.0-draft.1", init=False)
 
 
 def plan_native_ostfp_migration(
     source: OstfpMigrationSource, *, reissue_audio_renders: bool = False, archive_reproducibility_path: str | None = None,
+    archive_generation_path: str | None = None,
 ) -> NativeOstfpMigrationPlan:
     """Determine eligibility for the package prototype without writing or rebinding it."""
     if archive_reproducibility_path is not None and not any(
             row.role == "reproducibility" and row.path == archive_reproducibility_path for row in source.profiles):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly selected Reproducibility member.")
-    return _plan_package_migration(source, reissue_audio_renders is True, archived_path=archive_reproducibility_path)
+    if archive_generation_path is not None and not any(
+            row.role == "generation" and row.path == archive_generation_path for row in source.profiles):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly selected Generation member.")
+    return _plan_package_migration(source, reissue_audio_renders is True, archived_path=archive_reproducibility_path,
+                                   archived_generation_path=archive_generation_path)
 
 
 @dataclass(frozen=True, slots=True)
@@ -348,7 +354,7 @@ def author_migrated_generation_request(
 
 
 def _plan_package_migration(source, reissue_audio_renders, allowed_render_extension=None, prepared_session_path=None,
-                            archived_path=None):
+                            archived_path=None, archived_generation_path=None):
     blockers = tuple(item for item in source.blockers if item.code != "target-format-not-finalized")
     review = []
     dsp = next((profile for profile in source.profiles if profile.role == "dsp"), None)
@@ -356,7 +362,8 @@ def _plan_package_migration(source, reissue_audio_renders, allowed_render_extens
         parse_json(source.inspection.read_member(dsp.path).copy_bytes()))
     graph_ids = set(source.inspection.dsp_graph_ids) if source.inspection is not None else set()
     for profile in source.profiles[1:]:
-        if profile.role == "reproducibility" and profile.path == archived_path:
+        if ((profile.role == "reproducibility" and profile.path == archived_path) or
+                (profile.role == "generation" and profile.path == archived_generation_path)):
             continue
         if profile.role == "distributedSession" and profile.path == prepared_session_path:
             continue
@@ -374,7 +381,7 @@ def _plan_package_migration(source, reissue_audio_renders, allowed_render_extens
             review.append(MigrationBlocker(code, path=profile.path))
     blockers += tuple(review)
     return NativeOstfpMigrationPlan(source.original, source.archive_identity, not blockers, blockers, reissue_audio_renders,
-                                   archived_path)
+                                   archived_path, archived_generation_path)
 
 
 def matches_migration_history_member(member: ByteSequence, expected: ArtifactIdentity) -> bool:
@@ -925,11 +932,13 @@ def _rewrite_migration_companion(source, version, score_version, score_sha, limi
 
 
 def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *, reissue_audio_renders: bool = False,
-                                 archive_reproducibility_path: str | None = None) -> NativeOstfpMigration:
+                                 archive_reproducibility_path: str | None = None,
+                                 archive_generation_path: str | None = None) -> NativeOstfpMigration:
     """Write and re-open the draft-1 migration of an eligible baseline package."""
     preflight = inspect_ostfp_migration_source(source, limits)
     plan = plan_native_ostfp_migration(preflight, reissue_audio_renders=reissue_audio_renders,
-                                      archive_reproducibility_path=archive_reproducibility_path)
+                                      archive_reproducibility_path=archive_reproducibility_path,
+                                      archive_generation_path=archive_generation_path)
     project = preflight.inspection
     if preflight.special_track_diagnostic and all(item.code == "special-track-references-unverified" for item in plan.blockers):
         raise SdkError(preflight.special_track_diagnostic.code, preflight.special_track_diagnostic.message)
@@ -957,13 +966,14 @@ def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits
     manifest = _insert_validated_nested_string(manifest.copy_bytes(), None, "packageVersion", "history", history, limit)
     manifest = _insert_validated_nested_string(manifest.copy_bytes(), None, "packageVersion", "migration",
                                                {"sourceHistoryId": identifier}, limit)
+    archived_paths = {path for path in (plan.archive_reproducibility_path, plan.archive_generation_path) if path is not None}
     archived_only_assets = set()
-    if archive_reproducibility_path is not None:
+    if archived_paths:
         values = parse_json(old_manifest)
-        shared = {row["assetId"] for row in values["bindings"] if row["documentPath"] != archive_reproducibility_path}
+        shared = {row["assetId"] for row in values["bindings"] if row["documentPath"] not in archived_paths}
         omitted_bindings = set()
         for index, row in enumerate(values["bindings"]):
-            if row["documentPath"] == archive_reproducibility_path:
+            if row["documentPath"] in archived_paths:
                 omitted_bindings.add(index)
                 if row["assetId"] not in shared:
                     archived_only_assets.add(row["assetId"])
@@ -976,7 +986,7 @@ def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits
     companions = sorted(enumerate(preflight.profiles[1:]), key=lambda item: item[1].role != "productionSession")
     production_digest = None
     for index, profile in companions:
-        if profile.path == archive_reproducibility_path:
+        if profile.path in archived_paths:
             continue
         if profile.role == "supplement":
             trailing.append((profile.path, project.read_member(profile.path)))
@@ -994,9 +1004,9 @@ def migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits
         manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
                                                     digest, limit, index=index)
         trailing.append((profile.path, document))
-    if archive_reproducibility_path is not None:
-        index = next(index for index, profile in companions if profile.path == archive_reproducibility_path)
-        manifest = _omit_validated_root_array_items(manifest.copy_bytes(), "documents", {index}, limit)
+    if archived_paths:
+        omitted = {index for index, profile in companions if profile.path in archived_paths}
+        manifest = _omit_validated_root_array_items(manifest.copy_bytes(), "documents", omitted, limit)
     trailing.append((path, plan.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest, score, trailing, limits)
     inspection = inspect_native_ostfp_draft(output.copy_bytes(), limits)

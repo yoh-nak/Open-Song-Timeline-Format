@@ -254,12 +254,13 @@ for (const [name, path] of [
       !Buffer.from(plan.original.copyBytes()).equals(bytes)) {
     throw new Error(`Incorrect evidence migration preflight: ${name}`);
   }
-  if (name === "09-reproducibility") {
-    const migrated = await migrateOstfpToNativeDraft(bytes, limits, { archiveReproducibilityPath: path });
-    const restored = await restoreDraftMigrationSource(migrated.output.copyBytes(), limits, limits);
-    if (migrated.inspection.memberPaths.includes(path) || !Buffer.from(restored.output.copyBytes()).equals(bytes)) {
-      throw new Error("Reproducibility archival migration did not preserve the exact source");
-    }
+  const options = name === "09-reproducibility" ? { archiveReproducibilityPath: path } : { archiveGenerationPath: path };
+  const archived = planNativeOstfpMigration(source, options);
+  if (!archived.eligible) throw new Error(`Archival migration still blocked: ${name}`);
+  const migrated = await migrateOstfpToNativeDraft(bytes, limits, options);
+  const restored = await restoreDraftMigrationSource(migrated.output.copyBytes(), limits, limits);
+  if (migrated.inspection.memberPaths.includes(path) || !Buffer.from(restored.output.copyBytes()).equals(bytes)) {
+    throw new Error(`Archival migration did not preserve the exact source: ${name}`);
   }
   if (python) {
     const result = spawnSync(python, ["-I", "-c", `
@@ -274,10 +275,10 @@ plan = plan_native_ostfp_migration(inspect_ostfp_migration_source(data, limits))
 assert not plan.eligible
 assert [(item.code, item.path) for item in plan.blockers] == [("draft-evidence-reissue-required", path)]
 assert plan.original.copy_bytes() == data
-if name == "09-reproducibility":
-    migrated = migrate_ostfp_to_native_draft(data, limits, archive_reproducibility_path=path)
-    assert path not in migrated.inspection.member_paths
-    assert restore_draft_migration_source(migrated.output.copy_bytes(), limits, limits).output.copy_bytes() == data
+option = "archive_reproducibility_path" if name == "09-reproducibility" else "archive_generation_path"
+migrated = migrate_ostfp_to_native_draft(data, limits, **{option: path})
+assert path not in migrated.inspection.member_paths
+assert restore_draft_migration_source(migrated.output.copy_bytes(), limits, limits).output.copy_bytes() == data
 `, pythonSdkPath, name, path], { input: bytes, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python evidence migration failed (${name}): ${result.stderr}`);

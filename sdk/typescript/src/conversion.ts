@@ -18,6 +18,7 @@ import { authorDraftGenerationRequest, type DraftGenerationInput } from "./nativ
 interface OstfpMigrationOptions {
   readonly reissueAudioRenders?: boolean;
   readonly archiveReproducibilityPath?: string;
+  readonly archiveGenerationPath?: string;
 }
 
 export function planNativeOstfpMigration(source: Awaited<ReturnType<typeof inspectOstfpMigrationSource>>, options: OstfpMigrationOptions = {}) {
@@ -25,7 +26,11 @@ export function planNativeOstfpMigration(source: Awaited<ReturnType<typeof inspe
   if (path !== undefined && !source.profiles.some(row => row.role === "reproducibility" && row.path === path)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly selected Reproducibility member.");
   }
-  return planPackageMigration(source, options.reissueAudioRenders === true, undefined, undefined, path);
+  const generationPath = options.archiveGenerationPath;
+  if (generationPath !== undefined && !source.profiles.some(row => row.role === "generation" && row.path === generationPath)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly selected Generation member.");
+  }
+  return planPackageMigration(source, options.reissueAudioRenders === true, undefined, undefined, path, generationPath);
 }
 
 /** Read exact baseline evidence members requiring explicit reissue for draft migration. */
@@ -260,14 +265,15 @@ function missingHistoricalReference(kind: string): Readonly<Diagnostic> {
 }
 
 function planPackageMigration(source: Awaited<ReturnType<typeof inspectOstfpMigrationSource>>,
-  reissueAudioRenders: boolean, allowedRenderExtension?: string, preparedSessionPath?: string, archivedPath?: string) {
+  reissueAudioRenders: boolean, allowedRenderExtension?: string, preparedSessionPath?: string, archivedPath?: string, archivedGenerationPath?: string) {
   const blockers = source.blockers.filter(item => item.code !== "target-format-not-finalized");
   const dsp = source.profiles.find(profile => profile.role === "dsp");
   const dspPinned = dsp !== undefined && source.inspection !== null &&
     Object.hasOwn(parseJson(source.inspection.readMember(dsp.path).copyBytes()) as object, "productionSha256");
   const graphIds = new Set(source.inspection?.dspGraphIds);
   for (const profile of source.profiles.slice(1)) {
-    if (profile.role === "reproducibility" && profile.path === archivedPath) continue;
+    if ((profile.role === "reproducibility" && profile.path === archivedPath) ||
+        (profile.role === "generation" && profile.path === archivedGenerationPath)) continue;
     if (profile.role === "distributedSession" && profile.path === preparedSessionPath) continue;
     if (source.inspection && profile.role === "supplement" && profile.family === draftAuthoredDspExample &&
         profile.version === "1.0.0" && isDraftAuthoredDspExample(source.inspection.readMember(profile.path))) continue;
@@ -288,6 +294,7 @@ function planPackageMigration(source: Awaited<ReturnType<typeof inspectOstfpMigr
     targetPackageVersion: "2.0.0-draft.1" as const,
     reissueAudioRenders,
     ...(archivedPath === undefined ? {} : { archiveReproducibilityPath: archivedPath }),
+    ...(archivedGenerationPath === undefined ? {} : { archiveGenerationPath: archivedGenerationPath }),
     eligible: blockers.length === 0,
     blockers: Object.freeze(blockers.map(item => Object.freeze(item))),
   });
@@ -412,16 +419,16 @@ export async function migrateOstfpToNativeDraft(source: Uint8Array, limits: Ostf
   manifest = replaceValidatedNestedString(manifest.copyBytes(), "score", "sha256", scoreIdentity.sha256, limit);
   manifest = insertValidatedNestedString(manifest.copyBytes(), null, "packageVersion", "history", history, limit);
   manifest = insertValidatedNestedString(manifest.copyBytes(), null, "packageVersion", "migration", { sourceHistoryId: id }, limit);
-  const archivedPath = migrationOptions.archiveReproducibilityPath;
+  const archivedPaths = new Set([plan.archiveReproducibilityPath, plan.archiveGenerationPath].filter(path => path !== undefined));
   const archivedOnlyAssets = new Set<string>();
-  if (archivedPath !== undefined) {
+  if (archivedPaths.size) {
     const { bindings, assets } = parseJson(oldManifest) as {
       bindings: { documentPath: string; assetId: string }[]; assets: { id: string }[];
     };
-    const shared = new Set(bindings.filter(row => row.documentPath !== archivedPath).map(row => row.assetId));
+    const shared = new Set(bindings.filter(row => !archivedPaths.has(row.documentPath)).map(row => row.assetId));
     const omittedBindings = new Set<number>();
     for (const [index, row] of bindings.entries()) {
-      if (row.documentPath !== archivedPath) continue;
+      if (!archivedPaths.has(row.documentPath)) continue;
       omittedBindings.add(index);
       if (!shared.has(row.assetId)) archivedOnlyAssets.add(row.assetId);
     }
@@ -435,7 +442,7 @@ export async function migrateOstfpToNativeDraft(source: Uint8Array, limits: Ostf
   companions.sort((a, b) => Number(b.profile.role === "productionSession") - Number(a.profile.role === "productionSession"));
   let productionDigest: string | undefined;
   for (const { profile, index } of companions) {
-    if (profile.path === archivedPath) continue;
+    if (archivedPaths.has(profile.path)) continue;
     if (profile.role === "supplement") {
       trailing.push([profile.path, project.readMember(profile.path)]);
       continue;
@@ -450,9 +457,9 @@ export async function migrateOstfpToNativeDraft(source: Uint8Array, limits: Ostf
     manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", identity.sha256, limit, index);
     trailing.push([profile.path, document]);
   }
-  if (archivedPath !== undefined) {
-    const index = companions.find(row => row.profile.path === archivedPath)!.index;
-    manifest = omitValidatedRootArrayItems(manifest.copyBytes(), "documents", new Set([index]), limit);
+  if (archivedPaths.size) {
+    const omitted = new Set(companions.filter(row => archivedPaths.has(row.profile.path)).map(row => row.index));
+    manifest = omitValidatedRootArrayItems(manifest.copyBytes(), "documents", omitted, limit);
   }
   trailing.push([path, plan.original]);
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), manifest, score, trailing, limits);
