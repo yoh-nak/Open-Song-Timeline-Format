@@ -4992,7 +4992,7 @@ function collectMusicalScoreEditReviews(
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
           if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" && comp.outputMode !== "rendered") ||
-              ["sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
+              ["sectionId", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
             reasons.push("production-audio-state");
           }
           if (!reasons.length && (production.audioRegions !== undefined || groups.length)) {
@@ -5021,7 +5021,13 @@ function collectMusicalScoreEditReviews(
               if (inspection.playback?.selectionIssues.length !== 0) invalid("Invalid Production audio Take membership.");
               const regionsById = new Map(regions.map(region => [requiredString(region.id), region]));
               for (const group of groups) {
-                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name");
+                closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections");
+                for (const entry of records(group.visitSelections === undefined ? [] : group.visitSelections)) {
+                  closed(entry, "Production saved Visit selection", "performancePlanId visitId compId");
+                  identifier(entry.performancePlanId);
+                  identifier(entry.visitId);
+                  if (entry.compId !== null) identifier(entry.compId);
+                }
                 identifier(group.id);
                 identifier(group.channelId);
                 const { startTick, durationTicks } = group;
@@ -5082,6 +5088,10 @@ function collectMusicalScoreEditReviews(
                   }
                 }
               }
+              const visitIssue = groups.some(group => Array.isArray(group.visitSelections) && group.visitSelections.length)
+                ? inspection.inspectAudioVisitOverrideDiagnostics(100000)[0] : undefined;
+              if (visitIssue) throw new SdkError("SDK.INVALID_STRUCTURE",
+                `Production audio Visit selection: ${visitIssue.code}.`, visitIssue.pointer);
               auditTakeIntervals(production, true, () => {}, (code, pointer) => {
                 throw new SdkError("SDK.INVALID_STRUCTURE", `Production audio Take interval: ${code}.`, pointer);
               });

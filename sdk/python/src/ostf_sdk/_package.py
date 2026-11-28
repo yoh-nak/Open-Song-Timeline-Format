@@ -5488,7 +5488,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
                     if any(any(comp.get("outputMode") not in ("regions", "rendered") for comp in _records(group.get("comps")))
-                           or group.keys() & {"sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"}
+                           or group.keys() & {"sectionId", "liveSelection", "takeSelectionHistory"}
                            for group in groups):
                         reasons.append("production-audio-state")
                     if not reasons and ("audioRegions" in production or groups):
@@ -5517,7 +5517,13 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                             regions_by_id = {region["id"]: region for region in regions}
                             for group in groups:
                                 _closed(group, "Production audio Take Group",
-                                        "id channelId startTick durationTicks takes comps activeCompId", "name")
+                                        "id channelId startTick durationTicks takes comps activeCompId", "name visitSelections")
+                                for entry in _records(group.get("visitSelections", [])):
+                                    _closed(entry, "Production saved Visit selection", "performancePlanId visitId compId")
+                                    _identifier(entry["performancePlanId"])
+                                    _identifier(entry["visitId"])
+                                    if entry["compId"] is not None:
+                                        _identifier(entry["compId"])
                                 _identifier(group["id"])
                                 _identifier(group["channelId"])
                                 start, duration = group["startTick"], group["durationTicks"]
@@ -5591,6 +5597,12 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                         raise _invalid("Production Comp output must match its source frames, gain and fades.")
                             def reject_interval(code, pointer):
                                 raise SdkError("SDK.INVALID_STRUCTURE", f"Production audio Take interval: {code}.", pointer=pointer)
+                            visit_issues = (inspection.inspect_audio_visit_override_diagnostics(100000)
+                                            if any(group.get("visitSelections") for group in groups) else ())
+                            if visit_issues:
+                                issue = visit_issues[0]
+                                raise SdkError("SDK.INVALID_STRUCTURE", f"Production audio Visit selection: {issue.code}.",
+                                               pointer=issue.pointer)
                             _audit_take_intervals(production, True, lambda: None, reject_interval)
                     if reasons:
                         reviews.append(OstfpVelocityEditReview(path, role, tuple(reasons)))

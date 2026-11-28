@@ -463,7 +463,7 @@ class ToolNegotiationTest(unittest.TestCase):
         for sample_rate, frame_count, take_start, output_gain in (
                 (48000, 0, None, None), (48000, 1, None, None), (48000, 2, None, None), (0, 0, None, None),
                 (48000, 1, 800, None), (48000, 1, 801, None), (48000, 1, 800, 0), (48000, 1, 800, -3),
-                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9)):
+                (48000, 1, 800, 1), (48000, 1, 800, 2), (48000, 1, 800, 3), (48000, 1, 800, 4), (48000, 1, 800, 5), (48000, 1, 800, 6), (48000, 1, 800, 7), (48000, 1, 800, 8), (48000, 1, 800, 9), (48000, 1, 800, 10), (48000, 1, 800, 11)):
             document = json.loads(production_text)
             document["assets"] = [{"id": "memo", "purpose": "audioSource", "uri": "source.wav", "sha256": wave_hash,
                                    "mediaType": "audio/wav", "byteLength": wave.byte_length,
@@ -518,23 +518,51 @@ class ToolNegotiationTest(unittest.TestCase):
             rendered_hash = rendered.identify().sha256
             if output_gain is not None and output_gain >= 8:
                 document["audioTakeGroups"][0]["comps"][0]["outputMode"] = "rendered"
-            if output_gain == 9:
+            if output_gain is not None and output_gain >= 9:
                 document["assets"].append({**document["assets"][0], "id": "render", "uri": "render.wav", "sha256": rendered_hash})
                 document["audioRegions"][1]["sourceAssetId"] = "render"
+            saved_score = score
+            if output_gain is not None and output_gain >= 10:
+                planned = json.loads(score.copy_bytes())
+                planned["performancePlans"] = [{"id": "linear", "mode": "orderedFinite", "defaultRealization": "fixed",
+                    "visits": [{"id": visit, "ordinal": ordinal, "sourceRange": {"start": 800, "duration": 240}, "parts": []}
+                               for ordinal, visit in enumerate(("first", "second", "third"))]}]
+                saved_score = ByteSequence.capture(json.dumps(planned).encode(), 100000)
+                document["score"]["sha256"] = saved_score.identify().sha256
+                document["audioTakeGroups"][0]["visitSelections"] = [{"performancePlanId": "linear",
+                    "visitId": "first" if output_gain == 10 else "missing", "compId": None},
+                    {"performancePlanId": "linear", "visitId": "third", "compId": "comp"}]
             payload = ByteSequence.capture(json.dumps(document).encode(), 100000)
-            audio_manifest = {**routed_manifest,
+            audio_manifest = {**routed_manifest, "score": {**routed_manifest["score"], "sha256": document["score"]["sha256"]},
                 "documents": [{**routed_manifest["documents"][0], "sha256": payload.identify().sha256}],
                 "assets": [{**routed_manifest["assets"][0], "path": "source.wav", "purpose": "audioSource",
                             "mediaType": "audio/wav", "sha256": wave_hash, "sizeBytes": wave.byte_length}]}
             members = [("production.json", payload), ("source.wav", wave)]
-            if output_gain == 9:
+            if output_gain is not None and output_gain >= 9:
                 audio_manifest["assets"].append({**audio_manifest["assets"][0], "id": "render-bytes",
                                                  "path": "render.wav", "sha256": rendered_hash})
                 audio_manifest["bindings"] = [binding, {**binding, "resourceId": "render", "assetId": "render-bytes"}]
                 members.append(("render.wav", rendered))
             audio = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
-                ByteSequence.capture(json.dumps(audio_manifest).encode(), 100000), score,
+                ByteSequence.capture(json.dumps(audio_manifest).encode(), 100000), saved_score,
                 members, limits)
+            if output_gain is not None and output_gain >= 10:
+                if output_gain == 11:
+                    with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):
+                        write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
+                else:
+                    before = inspect_ostfp(audio.copy_bytes(), limits)
+                    saved = write_ostfp_note_velocities(audio.copy_bytes(), audio.identify(), limits, **args)
+                    after = inspect_ostfp(saved.copy_bytes(), limits)
+                    for visit, comp_id, selection_source in (("first", None, "visit"), ("second", "comp", "saved"),
+                                                               ("third", "comp", "visit")):
+                        playback = after.inspect_visit_playback("linear", visit, 120, 1000)
+                        self.assertEqual(playback, before.inspect_visit_playback("linear", visit, 120, 1000))
+                        self.assertEqual([(group.comp_id, group.source) for group in playback.visit.groups],
+                                         [(comp_id, selection_source)])
+                    self.assertEqual(after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
+                                     rendered.copy_bytes())
+                continue
             if output_gain is not None and output_gain >= 8:
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
                 self.assertEqual([row.code for row in report.diagnostics],

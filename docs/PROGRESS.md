@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — OSTFPの有限Visit別音声Comp選択をScore編集後も保持
+
+Production Session 0.7.0の保存済みvisitSelectionsを、Performance Planを保持できるOSTFP 1.4のScore編集で扱う。既存の有限Visit診断を再利用して、Plan・Visit・Compの解決、重複、グループとの範囲交差を検査する。音声Take Groupの保存済み採用状態とVisit別の指定を維持し、素材や選択を再生成しない。仕様、API、使用例を更新した。
+
+TypeScriptビルドと58件、Python 47件が合格した。同じScore区間を再生する3つのVisitで、明示的な無音、Groupの保存済み採用、明示的なComp指定がベロシティ編集と再読込の後も区別され、レンダー素材は同じバイトで解決できた。存在しないVisitへの参照は保存時に拒否した。現在のNote SplitterのCore保存範囲はPerformance Planを含まない。配布物とStudio実製品の往復は未実施。
+
+次工程として、ライブ選択のモードと履歴の連番を検査する既存SDKコードを確認した。ライブ選択と履歴の参照をScore編集時に保持できる範囲を定める。
+
 ## 2026-11-28 — OSTFPのレンダー済み音声CompをScore編集後も保持
 
 Production Session 0.7.0のrendered方式CompをOSTFP 1.4の共通Score保存経路に追加した。出力の参照、配置とフレーム範囲、候補素材との分離、ローカル束縛、採用とミュート状態を既存検査で照合する。レンダーと候補の素材、出力設定、採用状態、遷移記録を維持し、Score・Productionハッシュ参照を更新する。保存時に音声は再生成しない。規格草案、API、使用例を更新した。
