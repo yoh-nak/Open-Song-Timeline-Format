@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import {
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const [sdkEntry] = process.argv.slice(2);
+const {
   authorDraftGenerationCandidate, authorMigratedGenerationContext, authorMigratedGenerationRequest,
   migrateOstfpToNativeDraft, planOstfpGenerationReissue, restoreDraftMigrationSource,
   verifyDraftGenerationRequest,
-} from "../../sdk/typescript/dist/index.js";
+} = await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
 
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
 const maxDocumentBytes = 4096;

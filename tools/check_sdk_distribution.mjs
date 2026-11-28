@@ -61,6 +61,13 @@ pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
 const result = run(process.execPath, [join(root, "tools", "check_installed_sdk_clis.mjs"), installed, python, pythonTarget]);
 console.log(result);
+const historyExample = JSON.parse(run(process.execPath, [
+  join(root, "examples", "sdk", "generation_from_history.mjs"), join(installed, "dist", "index.js"),
+]));
+assert.equal(historyExample.changedNoteCount, 1);
+assert.deepEqual(historyExample.archivedExpressionReportPaths, ["expression.json"]);
+console.log("PASS Generation history example using installed npm package");
+
 if (schemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), resolve(schemas),
     resolve(ajv), python, installed, pythonTarget]));
@@ -73,6 +80,7 @@ async function identify(path) {
 const verification = {
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+  installedGenerationHistoryExample: historyExample,
   installedDraftSchemaAndSdkChecks: schemas ? "passed" : "not-run",
 };
 await writeFile(join(work, "verification.json"), JSON.stringify(verification, null, 2) + "\n");
