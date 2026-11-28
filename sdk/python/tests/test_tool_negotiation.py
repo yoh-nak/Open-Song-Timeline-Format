@@ -7,13 +7,31 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, write_draft_core_velocity_batch, write_ostfp_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_velocity_target_ranges_resolve_chord_and_section(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
+        score = json.loads(json.loads(path.read_text(encoding="utf-8"))["source"])
+        chord = {"id": "chord.1", "label": "C", "start": 240, "duration": 720}
+        score["harmony"]["chords"] = [chord]
+        source = json.dumps(score).encode()
+        self.assertEqual(resolve_draft_velocity_target_range(source, 100000, "section", "lite.section.1"),
+                         {"startTick": 0, "endTick": 3840})
+        span = resolve_draft_velocity_target_range(source, 100000, "chord", "chord.1", (480, 800))
+        self.assertEqual(span, {"startTick": 480, "endTick": 800})
+        notes = [{**note, "startTick": note["start"]} for note in score["tracks"][0]["clips"][0]["notes"]]
+        self.assertEqual(resolve_draft_velocity_scope(notes, span["startTick"], span["endTick"], 96), ())
+        self.assertIsNone(resolve_draft_velocity_target_range(source, 100000, "chord", "chord.1", (960, 1200)))
+        score["harmony"]["chords"].append(chord)
+        with self.assertRaises(SdkError) as error:
+            resolve_draft_velocity_target_range(json.dumps(score).encode(), 100000, "chord", "chord.1")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+
     def test_velocity_batch_checks_clip_owners_and_score_identity(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
         score = json.loads(json.loads(path.read_text(encoding="utf-8"))["source"])

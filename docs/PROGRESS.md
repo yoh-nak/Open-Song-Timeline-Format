@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Chord・Sectionのベロシティ編集範囲
+
+固定Core 5.4.0の `$defs/chord`、`$defs/section` とStudioの `src/ui/SectionToolEdits.cpp` を参照した。両SDKでChord・SectionのIDからScore Tick範囲を解決し、任意の編集可能範囲と交差させる公開APIを追加した。OSTF Tools草案とSDK APIリファレンスに契約を記載した。
+
+TypeScriptビルドと対象10件、Pythonの対象8件が通過した。Section全体、Chordとホスト範囲の交差、終端を含めないNote抽出、交差なし、重複IDを照合した。次工程の調査で、Studioは採用区間をまたぐ場合に複合ターゲットを返すことを確認した。次はこの範囲を明示的なTakeとClip所有者に対応付ける。実製品との往復は未検証。
+
 ## 2026-11-28 — 複数ClipのOSTFPベロシティ保存
 
 両SDKにOSTFP 1.4一括保存APIを追加した。既存のCompanionレビューと元ZIP照合を通し、全Clipの変更を検証してから最終Scoreの識別子をManifestに反映する。ローカル素材を保持し、保存候補を再検査する。OSTF Tools草案とAPIリファレンスへ対応範囲を記載した。

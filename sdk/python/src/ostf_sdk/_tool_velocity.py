@@ -56,20 +56,52 @@ def _velocity(value: object) -> bool:
     return type(value) in (int, float) and 1 <= value <= 127 and value == int(value)
 
 
+def _tick(value):
+    return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
+
+
+def resolve_draft_velocity_target_range(
+    source: bytes, max_byte_length: int, kind: str, identifier: str, bounds: tuple[int, int] | None = None,
+) -> dict[str, int] | None:
+    """Resolve a Core Chord or Section by ID in Score ticks."""
+    if (kind not in ("chord", "section") or not isinstance(identifier, str) or not identifier
+            or (bounds is not None and (not isinstance(bounds, tuple) or len(bounds) != 2
+                                       or not all(_tick(value) for value in bounds) or bounds[1] <= bounds[0]))):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid velocity target or bounds.")
+    original = ByteSequence.capture(source, max_byte_length)
+    value = parse_json(original.copy_bytes())
+    version = value.get("version") if isinstance(value, dict) else None
+    if version not in ("5.4.0", "6.0.0-draft.1"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.")
+    _inspect_core_value(original, value, version)
+    parent, child = ("harmony", "chords") if kind == "chord" else ("timeline", "sections")
+    container = value.get(parent)
+    rows = container.get(child) if isinstance(container, dict) else None
+    if not isinstance(rows, list):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Missing velocity target collection.")
+    matches = [row for row in rows if isinstance(row, dict) and row.get("id") == identifier]
+    if len(matches) != 1:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous velocity target.")
+    start, duration = matches[0].get("start"), matches[0].get("duration")
+    if not _tick(start) or not _tick(duration) or duration == 0 or duration > MAX_SAFE_INTEGER - start:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid velocity target tick range.")
+    start_tick, end_tick = int(start), int(start + duration)
+    if bounds is not None:
+        start_tick, end_tick = max(start_tick, int(bounds[0])), min(end_tick, int(bounds[1]))
+    return {"startTick": start_tick, "endTick": end_tick} if end_tick > start_tick else None
+
+
 def resolve_draft_velocity_scope(
     notes: Sequence[Mapping[str, object]], start_tick: int, end_tick: int, default_velocity: int,
     selected_note_ids: Sequence[str] | None = None,
 ) -> tuple[dict, ...]:
     """Resolve a host-supplied range in the active Take while preserving missing velocities."""
-    def tick(value):
-        return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
-
-    if not tick(start_tick) or not tick(end_tick) or end_tick <= start_tick or not _velocity(default_velocity):
+    if not _tick(start_tick) or not _tick(end_tick) or end_tick <= start_tick or not _velocity(default_velocity):
         raise SdkError("SDK.INVALID_ARGUMENT", "Invalid velocity scope range or default.")
     ids: set[str] = set()
     for note in notes:
         identifier, onset, velocity = note.get("id"), note.get("startTick"), note.get("velocity")
-        if not isinstance(identifier, str) or not identifier or identifier in ids or not tick(onset) or (
+        if not isinstance(identifier, str) or not identifier or identifier in ids or not _tick(onset) or (
             velocity is not None and not _velocity(velocity)
         ):
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid or duplicate Take note.")

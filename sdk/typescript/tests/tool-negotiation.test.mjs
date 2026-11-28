@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { parseDraftScaleAdditions, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -70,6 +70,22 @@ test("velocity scopes resolve Take note onsets and retain missing authored veloc
   assert.deepEqual(resolveDraftVelocityScope(notes, 480, 960, 96, []), []);
   assert.throws(() => resolveDraftVelocityScope(notes, 480, 960, 96, ["other-take"]),
     error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+});
+
+test("velocity target ranges resolve Chord and Section IDs before selecting note onsets", () => {
+  const { source } = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
+  const score = JSON.parse(source);
+  score.harmony.chords = [{ id: "chord.1", label: "C", start: 240, duration: 720 }];
+  const bytes = () => Buffer.from(JSON.stringify(score));
+  assert.deepEqual(resolveDraftVelocityTargetRange(bytes(), 100000, "section", "lite.section.1"), { startTick: 0, endTick: 3840 });
+  const range = resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1", { startTick: 480, endTick: 800 });
+  assert.deepEqual(range, { startTick: 480, endTick: 800 });
+  const notes = score.tracks[0].clips[0].notes.map(note => ({ ...note, startTick: note.start }));
+  assert.deepEqual(resolveDraftVelocityScope(notes, range.startTick, range.endTick, 96), []);
+  assert.equal(resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1", { startTick: 960, endTick: 1200 }), null);
+  score.harmony.chords.push({ ...score.harmony.chords[0] });
+  assert.throws(() => resolveDraftVelocityTargetRange(bytes(), 100000, "chord", "chord.1"),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
 });
 const mockComponent = descriptor => ({
   queryInterface: id => id === draftVst3ToolDiscoveryId ? descriptor : null,

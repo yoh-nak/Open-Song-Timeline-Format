@@ -56,6 +56,39 @@ export interface DraftVelocityScopeNote {
   readonly velocity?: number | null;
 }
 
+/** Resolve a Core Chord or Section by ID in Score ticks. */
+export function resolveDraftVelocityTargetRange(
+  source: Uint8Array, maxByteLength: number, kind: "chord" | "section", id: string,
+  bounds?: { readonly startTick: number; readonly endTick: number },
+) {
+  if ((kind !== "chord" && kind !== "section") || typeof id !== "string" || !id ||
+      (bounds && (!Number.isSafeInteger(bounds.startTick) || !Number.isSafeInteger(bounds.endTick) ||
+        bounds.startTick < 0 || bounds.endTick <= bounds.startTick))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid velocity target or bounds.");
+  }
+  const original = ByteSequence.capture(source, maxByteLength);
+  const value = parseJson(original.copyBytes()) as {
+    version?: unknown; harmony?: { chords?: unknown }; timeline?: { sections?: unknown };
+  } | null;
+  const version = value?.version;
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0-draft.1.");
+  }
+  inspectCoreVersion(original, value, version);
+  const rows = kind === "chord" ? value?.harmony?.chords : value?.timeline?.sections;
+  if (!Array.isArray(rows)) throw new SdkError("SDK.INVALID_STRUCTURE", "Missing velocity target collection.");
+  const matches = rows.filter(row => row && typeof row === "object" && row.id === id);
+  if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous velocity target.");
+  const { start, duration } = matches[0];
+  if (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(duration) ||
+      duration <= 0 || duration > Number.MAX_SAFE_INTEGER - start) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid velocity target tick range.");
+  }
+  const startTick = Math.max(start, bounds?.startTick ?? start);
+  const endTick = Math.min(start + duration, bounds?.endTick ?? start + duration);
+  return endTick > startTick ? Object.freeze({ startTick, endTick }) : null;
+}
+
 /** Resolve a host-supplied range in the active Take without materializing missing velocities. */
 export function resolveDraftVelocityScope(
   notes: readonly DraftVelocityScopeNote[], startTick: number, endTick: number, defaultVelocity: number,
