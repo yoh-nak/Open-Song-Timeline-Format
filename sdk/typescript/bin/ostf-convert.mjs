@@ -2,7 +2,7 @@
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
-  ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
+  ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, replaceCandidatePackageTitleAndReissueEvidence, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
 import { limits, readBounded, writeNew } from "./cli-input.mjs";
 import { parseJson } from "../dist/json.js";
 
@@ -22,6 +22,7 @@ const usage = [
   "       ostf-convert set-candidate-core-title CANDIDATE.ostf TITLE OUTPUT",
   "       ostf-convert set-candidate-core-subtitle CANDIDATE.ostf SUBTITLE OUTPUT",
   "       ostf-convert remove-candidate-core-subtitle CANDIDATE.ostf OUTPUT",
+  "       ostf-convert reissue-candidate-package-title CANDIDATE.ostfp TITLE GENERATION_ID_OR_DASH REPRODUCIBILITY_ID_OR_DASH OUTPUT",
   "       ostf-convert set-candidate-score-title CANDIDATE.ostfp TITLE OUTPUT",
   "       ostf-convert set-candidate-score-subtitle CANDIDATE.ostfp SUBTITLE OUTPUT",
   "       ostf-convert remove-candidate-score-subtitle CANDIDATE.ostfp OUTPUT",
@@ -103,6 +104,7 @@ async function main(args) {
     (["set-candidate-core-title", "set-candidate-core-subtitle"].includes(operation) && args.length === 4);
   const setSubtitle = operation === "set-candidate-score-subtitle" && args.length === 4;
   const removeSubtitle = operation === "remove-candidate-score-subtitle" && args.length === 3;
+  const reissueTitle = operation === "reissue-candidate-package-title" && args.length === 6;
   const editCandidate = (operation === "set-candidate-score-title" && args.length === 4) || setSubtitle || removeSubtitle;
   const candidateCore = ["migrate-candidate-core", "project-candidate-core"].includes(operation) && args.length === 3;
   const projectionOptions = operation === "project-candidate" && args.length >= 3 ? readProjectionOptions(args.slice(3)) : null;
@@ -121,7 +123,7 @@ async function main(args) {
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
   if (!extractReview && !restore && !restoreCandidate && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
-      !migrationCommand && !candidate && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
+      !migrationCommand && !candidate && !reissueTitle && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
     return 2;
@@ -201,6 +203,15 @@ async function main(args) {
         : await setCandidateCoreSubtitle(source, sourceIdentity, removeCoreSubtitle ? null : args[2], limits.maxArchiveBytes);
       await writeNew(args.at(-1), output.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity, identity: await output.identify() }));
+    } else if (reissueTitle) {
+      const [, , title, generation, reproducibility, output] = args;
+      const ids = { ...(generation === "-" ? {} : { generation }),
+        ...(reproducibility === "-" ? {} : { reproducibility }) };
+      const result = await replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, ids, limits.maxExpandedBytes);
+      const reissued = result.reissued.map(({ role, path, oldId, id, identity }) => ({ role, path, oldId, id, identity }));
+      await writeNew(output, result.output.copyBytes());
+      console.log(JSON.stringify({ reportVersion: 1, operation, sourceIdentity: await result.original.identify(),
+        identity: await result.output.identify(), reissued }));
     } else if (editCandidate) {
       const result = setSubtitle || removeSubtitle
         ? await setCandidateScoreSubtitle(source, limits, removeSubtitle ? null : args[2])

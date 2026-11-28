@@ -1002,6 +1002,21 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     const rejectedInventory = JSON.parse(baselineInventory.stdout);
     assert.equal(rejectedInventory.error.code, "SDK.UNSUPPORTED_FORMAT");
     assert.equal(rejectedInventory.inventory, undefined);
+    const reissuedPath = join(directory, label + "-reissued-candidate.ostfp");
+    auditFiles.push(reissuedPath);
+    const reissueArgs = ["reissue-candidate-package-title", evidencePath, "Reissued Manifest title", "fixture-evidence-v2", "-", reissuedPath];
+    const reissue = run("ostf-convert", ...reissueArgs);
+    assert.equal(reissue.status, 0, reissue.error?.message ?? reissue.stderr);
+    const reissueReport = JSON.parse(reissue.stdout);
+    assert.deepEqual(reissueReport.reissued.map(({ role, oldId, id }) => ({ role, oldId, id })),
+      [{ role: "generation", oldId: parse(evidenceMember).id, id: "fixture-evidence-v2" }]);
+    const reissuedBytes = await readFile(reissuedPath);
+    const reopenedReissue = await inspectNativeOstfpCandidate(reissuedBytes, candidateLimits);
+    assert.deepEqual(reopenedReissue.score.original.copyBytes(), evidenceCandidate.inspection.score.original.copyBytes());
+    const duplicateReissue = run("ostf-convert", ...reissueArgs);
+    assert.equal(duplicateReissue.status, 1);
+    assert.match(duplicateReissue.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(await readFile(reissuedPath), reissuedBytes);
     const validatedCandidateCore = run("ostf-validate", "--candidate-core", candidateCorePath);
     assert.equal(validatedCandidateCore.status, 0, validatedCandidateCore.error?.message ?? validatedCandidateCore.stderr);
     assert.deepEqual(JSON.parse(validatedCandidateCore.stdout), { reportVersion: 1, stage: "candidate-core", diagnostics: [], error: null,
