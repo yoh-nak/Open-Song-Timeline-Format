@@ -298,6 +298,8 @@ Core 5.4.0の `extensions` 宣言を維持する。ベロシティの限定編�
 
 試作の直接Clipベロシティ編集で値が変わる場合、`status: current` かつ `dependencies.scope: document` のCore拡張があれば、文書全体に対する主張を維持できる根拠が必要になる。両SDKの限定Writerはその拡張のJSON Pointerを診断に含めて編集を拒否する。読み取りによる原本保持は可能。`dependencies.scope: objects` の現在有効な拡張については、固定Coreの型とIDで各参照を一意に解決する。変更するNoteと、そのClipおよびTrackを編集の影響範囲とする。全参照がその範囲外のNote・Clip・Track、または編集で変更しないSection・Chordであれば、拡張を元バイトのまま保持する。いずれも一意に解決できることを要し、参照の不足・曖昧さ、影響範囲との交差、その他の参照種別はレビューが必要と診断する。固定Core 5.4.0の限定Note分割でも同じ条件を適用する。最初の断片が元Note IDを引き継いでも、分割前のNoteへの依存はレビューを要求する。分割の対象外と確認した拡張の内容は元バイトのまま保持する。明示選択したComp出力のベロシティ変更では、対象出力Noteへの依存はレビューを要求する。変更が及ばない元TakeのNoteだけに解決する参照は、Note Linkが両者を結んでいても、その参照と拡張のバイトを保持する。Manifest 1.4.0の限定OSTFP保存経路でも、Scoreを再束縛して再読込した際に同じScore出力を得る。独立したローカル素材は元バイトで保持する。Production Session 0.7.0のルーティングとミキサー自動化を含む作例では、ProductionのScoreハッシュだけを書き換え、ManifestにScoreとProduction両方の新しいハッシュを記録する。Productionからの素材束縛は維持する。
 
+固定5.4互換パッケージでのNote分割の適合例は、変更しないNote・Section・Chordを同時に参照するCore拡張を含む。再読込したScoreが単体分割から得た期待バイトと一致し、ManifestのScoreとProductionの識別子、Productionから取得した素材を照合できることを確認する。
+
 ## 固定版コンパニオンの未知拡張を含む移行
 
 Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0の文書ルート `extensions` に未知の名前空間がある場合、固定版で読み出した文書と元ZIPを保持する。草案への限定再束縛は、拡張の動作や新しいScoreとの関係を検証できるまで対象パス付きで保留する。ExpressionとDSPの文書ルート、およびDSPグラフの拡張欄が空オブジェクトの場合は、未知のデータが存在しないため移行と逆投影でその欄を保持できる。素材束縛や別文書のハッシュが正しくても、この条件は適用する。固定例03・05から派生した適合試験は固定版スキーマに通る拡張を用いる。

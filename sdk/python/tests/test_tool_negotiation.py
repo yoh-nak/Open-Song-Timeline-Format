@@ -644,8 +644,12 @@ class ToolNegotiationTest(unittest.TestCase):
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
 
+        combined_refs = [{"type": "note", "id": "untouched"}, {"type": "section", "id": "lite.section.1"},
+                         {"type": "chord", "id": "host-chord"}]
+        combined_extension = fixture["extensionMember"].replace('"unverified"', '"current"').replace(
+            '"scope": "none"', '"scope": "objects", "refs": ' + json.dumps(combined_refs))
         extension_score = ByteSequence.capture(
-            score_text.replace("{\n", "{\n" + split_extension("untouched"), 1).encode(), limits.max_expanded_bytes)
+            score_text.replace("{\n", "{\n" + combined_extension, 1).encode(), limits.max_expanded_bytes)
         extension_score_hash = extension_score.identify().sha256
         extension_production = ByteSequence.capture(
             production_text.replace(manifest["score"]["sha256"], extension_score_hash).encode(), limits.max_expanded_bytes)
@@ -657,7 +661,8 @@ class ToolNegotiationTest(unittest.TestCase):
                                       [("production.json", extension_production), ("asset.bin", asset)], limits)
         combined_output = write_ostfp_note_splits(combined.copy_bytes(), combined.identify(), limits, *split_args)
         combined_project = inspect_ostfp(combined_output.copy_bytes(), limits)
-        self.assertEqual(combined_project.score.original.copy_bytes(), expected)
+        self.assertEqual(combined_project.score.original.copy_bytes(),
+                         direct_split.output.copy_bytes().replace(b"{\n", b"{\n" + combined_extension.encode(), 1))
         combined_manifest = json.loads(combined_project.read_member("manifest.json").copy_bytes())
         combined_production = combined_project.read_member("production.json")
         self.assertEqual(combined_manifest["score"]["sha256"], combined_project.score.original.identify().sha256)

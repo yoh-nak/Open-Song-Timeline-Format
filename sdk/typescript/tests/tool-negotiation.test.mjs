@@ -624,7 +624,11 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.deepEqual(reopenedSplit.resolveResource("production.json", "productionAsset", "memo").copyBytes(), asset.copyBytes());
   const originalRouting = await inspectOstfp(withRouting.copyBytes(), limits);
 
-  const extensionScore = wrap(withHostChord(source).replace("{\n", "{\n" + splitExtension("untouched")));
+  const combinedExtension = extensionMember.replace('"unverified"', '"current"').replace('"scope": "none"',
+    `"scope": "objects", "refs": ${JSON.stringify([
+      { type: "note", id: "untouched" }, { type: "section", id: "lite.section.1" }, { type: "chord", id: "host-chord" },
+    ])}`);
+  const extensionScore = wrap(withHostChord(source).replace("{\n", "{\n" + combinedExtension));
   const extensionScoreHash = (await extensionScore.identify()).sha256;
   const extensionProduction = wrap(productionText.replace(manifest.score.sha256, extensionScoreHash));
   const extensionManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
@@ -635,7 +639,8 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   const combinedOutput = await writeOstfpNoteSplits(combined.copyBytes(), await combined.identify(), limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
   const combinedProject = await inspectOstfp(combinedOutput.copyBytes(), limits);
-  assert.deepEqual(combinedProject.score.original.copyBytes(), retainedExtension.output.copyBytes());
+  assert.equal(Buffer.from(combinedProject.score.original.copyBytes()).toString(),
+    Buffer.from(directSplit.output.copyBytes()).toString().replace("{\n", "{\n" + combinedExtension));
   const combinedManifest = JSON.parse(Buffer.from(combinedProject.readMember("manifest.json").copyBytes()));
   const combinedProduction = combinedProject.readMember("production.json");
   assert.equal(combinedManifest.score.sha256, (await combinedProject.score.original.identify()).sha256);

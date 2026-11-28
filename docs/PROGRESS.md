@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Section・Chord参照を含むOSTFPのNote分割を配布版で検証
+
+変更しないNote・Section・Chordを同時に参照するCore拡張を含む固定5.4互換OSTFPを、再構築した隔離npm・wheelで分割して再読込した。拡張を含むScoreの完全バイト、更新後のManifestのScore・Productionハッシュ、Productionから解決した素材を照合した。候補スキーマとStudio受入対照試験を含む配布一括試験も通過した。配布記録は `artifacts/sdk-distribution-pzs1th/verification.json`。Studio実製品は未検証。次工程は外部ホスト向けの対応表と実製品の残条件を照合する。
+
 ## 2026-11-29 — 変更対象外のSection・Chordを参照する拡張の保持
 
 両SDKの限定ノート編集で、依存監査が一意に解決したSectionとChordを変更対象外として扱うようにした。Velocity Shaperの共有作例で両種別の拡張と対象オブジェクトを保持し、存在しないSectionや変更対象のNote・Clip・Trackへの依存は拒否した。TypeScriptのビルドとOSTF Tools試験13件、Pythonの同試験11件が通過した。配布再構築とStudio実製品試験は未実施。次工程は配布版での確認と、パッケージ内の同じ依存条件の照合。
