@@ -1,0 +1,66 @@
+# ValidatorでOSTFとOSTFPの診断を読む
+
+固定5.4と6.0候補を扱う開発版SDKをインストールした環境で実行します。npm版とPython版は同じコマンド名で起動できます。両方を検証する場合は、それぞれのインストール環境で同じ入力を使います。
+
+```sh
+ostf-validate --auto-core score.ostf
+ostf-validate --auto project.ostfp
+```
+
+単体ScoreはJSON本文、パッケージはZIP内のManifestから版を判定します。版が既知なら、固定版には `--core` またはファイル名だけの検証、候補には `--candidate-core` または `--candidate` を使って同じ検証に直接進めます。
+
+```mermaid
+flowchart TD
+    Input["単体Score または OSTFP"] --> Read["入力を制限付きで読み取る"]
+    Read -->|読み取り失敗| Io["input"]
+    Read --> Detect["JSON本文またはManifestで版を判別"]
+    Detect -->|判別失敗・未対応版| Format["format-detection"]
+    Detect -->|固定5.4| Baseline["固定版の検証"]
+    Detect -->|候補6.0| Candidate["候補版の検証"]
+    Baseline --> Report["診断と終了コードを確認"]
+    Candidate --> Report
+```
+
+## 診断の例
+
+次の2件は隔離インストールしたnpm版・Python版に同じファイルを渡し、終了コード1と同一のJSONを確認したものです。
+
+**草案Core `6.0.0-draft.1` を `--auto-core` に渡した場合**
+
+```json
+{
+  "reportVersion": 1,
+  "stage": "format-detection",
+  "diagnostics": [],
+  "error": {
+    "code": "SDK.UNSUPPORTED_FORMAT",
+    "message": "Expected an OSTF Core 5.4.0 or 6.0.0 Score."
+  }
+}
+```
+
+作成元が使った版を確認します。草案ファイルを候補形式にするときは、該当するConverterの移行操作を使います。
+
+**候補Coreの `ppq` が0の場合**
+
+```json
+{
+  "reportVersion": 1,
+  "stage": "candidate-core",
+  "diagnostics": [],
+  "error": {
+    "code": "SDK.INVALID_STRUCTURE",
+    "message": "Expected song.title and integer ppq in [1, 960000]."
+  }
+}
+```
+
+この入力は候補版として判別済みです。作成元で `ppq` を有効な値に修正し、再検査します。候補OSTFPで `SDK.INVALID_MANIFEST` が出た場合は、同梱文書の版、Score・Productionへの参照、SHA-256を確認します。診断の分岐や自動処理には `stage` と `error.code` を使い、人向けの `message` は詳細の確認に使います。
+
+| 終了コード | 扱い |
+|---|---|
+| `0` | 指定した検証が通過。 |
+| `1` | 形式の判別または検証で問題を検出。JSONの `stage`、`error`、`diagnostics` を記録。 |
+| `2` | ファイルの読み取り失敗またはコマンドの使い方の誤り。読み取り失敗はJSONの `input`、使い方の誤りは標準エラーを確認。 |
+
+[Validatorの利用手順](../../sdk/README.md#ostfp-validator-cli) · [候補の版照合と適合性](../../spec/6.0/CONFORMANCE_AND_VERSIONING.md#coremanifestproductionの版照合)
