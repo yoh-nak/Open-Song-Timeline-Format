@@ -200,6 +200,14 @@ def replace_candidate_core_title(
     return _replace_core_song_string(source, expected, "title", title, max_byte_length, version="6.0.0")
 
 
+def set_candidate_core_subtitle(
+    source: bytes | bytearray, expected: ArtifactIdentity, subtitle: str | None, max_byte_length: int,
+) -> ByteSequence:
+    """Set the subtitle of a standalone candidate Core, or remove it with None."""
+    return _replace_core_song_string(source, expected, "subtitle", "" if subtitle is None else subtitle, max_byte_length,
+                                     action="remove" if subtitle is None else "set", version="6.0.0")
+
+
 @dataclass(frozen=True, slots=True)
 class CoreSubtitleEditPreview:
     original_identity: ArtifactIdentity
@@ -279,7 +287,7 @@ def remove_core_subtitle(
 
 def _replace_core_song_string(
     source: bytes | bytearray, expected: ArtifactIdentity, field: Literal["title", "subtitle"],
-    value: str, max_byte_length: int, *, action: Literal["add", "replace", "remove"] = "replace",
+    value: str, max_byte_length: int, *, action: Literal["add", "replace", "remove", "set"] = "replace",
     version: Literal["5.4.0", "6.0.0"] = "5.4.0",
 ) -> ByteSequence:
     _require_core_title(value, field)
@@ -299,12 +307,12 @@ def _replace_core_song_string(
 
 def _subtitle_edited_bytes(
     core: CoreInspection, subtitle: str, max_byte_length: int,
-    *, action: Literal["add", "replace", "remove"] = "replace",
+    *, action: Literal["add", "replace", "remove", "set"] = "replace",
 ) -> tuple[str, ByteSequence]:
     data = core.original.copy_bytes()
     root = parse_json(data)
     song = root.get("song") if isinstance(root, dict) else None
-    if action == "add":
+    if action == "add" or (action == "set" and isinstance(song, dict) and "subtitle" not in song):
         if isinstance(song, dict) and "subtitle" in song:
             raise SdkError("SDK.INVALID_ARGUMENT", "Core already has a subtitle.")
         if len(subtitle) > max_byte_length:

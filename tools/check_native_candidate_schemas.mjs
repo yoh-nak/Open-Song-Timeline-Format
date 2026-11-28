@@ -17,7 +17,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateMigrationSource, inspectOstfpHostInventory } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -739,12 +739,16 @@ const reopenedDsp = await inspectNativeOstfpCandidate(editedDsp.output.copyBytes
 const subtitleValues = ["補足 🎼", "Revised subtitle", null];
 const subtitleDigests = [];
 let subtitleSource = candidateDsp.output.copyBytes();
+let standaloneSubtitle = candidateDsp.inspection.score.original;
 for (const subtitle of subtitleValues) {
   const edited = await setCandidateScoreSubtitle(subtitleSource, migrationLimits, subtitle);
   subtitleSource = edited.output.copyBytes();
   const inspected = await inspectNativeOstfpCandidate(subtitleSource, migrationLimits);
   const song = JSON.parse(Buffer.from(inspected.score.original.copyBytes())).song;
   assert.equal(song.subtitle, subtitle ?? undefined);
+  standaloneSubtitle = await setCandidateCoreSubtitle(standaloneSubtitle.copyBytes(), await standaloneSubtitle.identify(),
+    subtitle, migrationLimits.maxExpandedBytes);
+  assert.deepEqual(standaloneSubtitle.copyBytes(), inspected.score.original.copyBytes());
   assert.equal(song.title, candidateDsp.inspection.score.title);
   assert.deepEqual(inspected.history, candidateDsp.inspection.history);
   const original = await restoreCandidateMigrationSource(subtitleSource, migrationLimits, migrationLimits);
@@ -756,16 +760,19 @@ if (python) {
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, restore_candidate_migration_source, set_candidate_score_subtitle
+from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, restore_candidate_migration_source, set_candidate_score_subtitle, set_candidate_core_subtitle
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 source = sys.stdin.buffer.read()
 digests = []
+standalone = inspect_native_ostfp_candidate(source, limits).score.original
 for subtitle in json.loads(sys.argv[2]):
     edited = set_candidate_score_subtitle(source, limits, subtitle)
     source = edited["output"].copy_bytes()
     inspected = inspect_native_ostfp_candidate(source, limits)
     song = json.loads(inspected.score.original.copy_bytes())["song"]
     assert song.get("subtitle") == subtitle
+    standalone = set_candidate_core_subtitle(standalone.copy_bytes(), standalone.identify(), subtitle, limits.max_expanded_bytes)
+    assert standalone.copy_bytes() == inspected.score.original.copy_bytes()
     assert restore_candidate_migration_source(source, limits, limits).output_identity.sha256 == sys.argv[3]
     digests.append(edited["output"].identify().sha256)
 print(json.dumps(digests))

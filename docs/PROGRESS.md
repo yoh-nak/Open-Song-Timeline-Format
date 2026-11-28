@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 単体候補OSTFの副題編集を両SDKに追加
+
+入力の完全バイト識別子を照合してから、単体候補OSTFの副題を追加・置換・削除できるようにした。固定DSP例の候補で、各変更後の単体Scoreと候補OSTFP内ScoreがTypeScript・Pythonの両方で完全バイト一致することを確認した。TypeScriptビルドと候補スキーマ適合試験が通過した。次工程は単体副題のConverter対応と配布検証。Studio実製品は未検証。
+
 ## 2026-11-28 — 候補OSTFPの副題編集を配布Converterで検証
 
 両Converterに副題の追加・置換と削除を公開した。隔離npm版・wheel版で、Unicode副題の3段階の出力をSDKと比較し、ZIPの完全バイト、入力・出力識別子、再束縛先、既存出力の非上書きを確認した。配布記録は `artifacts/sdk-distribution-lNqn8y/verification.json`。この工程ではスキーマ付き配布試験とStudio実製品は未実施。次工程は単体候補OSTFの副題編集とホストの履歴保持を照合する。

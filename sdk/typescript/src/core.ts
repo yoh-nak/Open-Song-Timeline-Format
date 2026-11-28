@@ -196,6 +196,14 @@ export async function replaceCandidateCoreTitle(
   return replaceCoreSongString(source, expected, "title", title, maxByteLength, "replace", "6.0.0");
 }
 
+/** Set the subtitle of a standalone candidate Core, or remove it with null. */
+export async function setCandidateCoreSubtitle(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtitle: string | null, maxByteLength: number,
+): Promise<ByteSequence> {
+  return replaceCoreSongString(source, expected, "subtitle", subtitle === null ? "" : subtitle, maxByteLength,
+    subtitle === null ? "remove" : "set", "6.0.0");
+}
+
 export interface CoreSubtitleEditPreview {
   readonly originalIdentity: Readonly<ArtifactIdentity>;
   readonly resultIdentity: Readonly<ArtifactIdentity>;
@@ -273,7 +281,7 @@ export async function removeCoreSubtitle(
 
 async function replaceCoreSongString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, field: "title" | "subtitle",
-  value: string, maxByteLength: number, action: "add" | "replace" | "remove" = "replace",
+  value: string, maxByteLength: number, action: "add" | "replace" | "remove" | "set" = "replace",
   version: "5.4.0" | "6.0.0" = "5.4.0",
 ): Promise<ByteSequence> {
   requireCoreTitle(value, field);
@@ -295,13 +303,13 @@ async function replaceCoreSongString(
 }
 
 function subtitleEditedBytes(
-  core: CoreInspection<CoreReadVersion>, subtitle: string, maxByteLength: number, action: "add" | "replace" | "remove" = "replace",
+  core: CoreInspection<CoreReadVersion>, subtitle: string, maxByteLength: number, action: "add" | "replace" | "remove" | "set" = "replace",
 ) {
   const bytes = core.original.copyBytes();
   const root = parseJson(bytes);
   const song = isObject(root) ? root.song : undefined;
   const hasSubtitle = isObject(song) && Object.prototype.hasOwnProperty.call(song, "subtitle");
-  if (action === "add") {
+  if (action === "add" || (action === "set" && !hasSubtitle)) {
     if (hasSubtitle) throw new SdkError("SDK.INVALID_ARGUMENT", "Core already has a subtitle.");
     if (subtitle.length > maxByteLength) throw new SdkError("SDK.RESOURCE_LIMIT", "Core subtitle exceeds the byte limit.");
     const result = insertValidatedNestedString(bytes, "song", "title", "subtitle", subtitle, maxByteLength);
