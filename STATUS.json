@@ -105,6 +105,7 @@
     "installedCandidateUnboundCoreResourceOperationBoundariesVerified": true,
     "installedCandidateLocalCoreBindingProjectionVerified": true,
     "externalHostCandidateSubtitleSaveWithLocalBindingExampleVerified": true,
+    "rebuiltDistributionHostCandidateSubtitleSaveVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,

@@ -136,7 +136,9 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 
 ```text
 node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
-```履歴の中身を開く場合は復元操作を使用する。
+```
+
+履歴の中身を開く場合は復元操作を使用する。
 
 候補OSTFPの受入用入力は、SDKをビルドしてから `node examples/sdk/prepare_studio_candidate_fixture.mjs NEW_DIRECTORY` で生成できる。第2引数にインストール済みnpmパッケージの `dist/index.js` を指定できる。固定5.4のPortable DSP例04から候補OSTFPと `expected.json` を出力する。生成時に元の5.4 ZIPを復元してバイト一致を確認し、履歴ID・SHA-256・バイト長を期待値に記録する。候補版に対応する製品ビルドで開き、表示されたCore・Manifest版、素材の取得、履歴の保持を照合する。編集後に再保存して読み戻し、未変更素材と履歴のハッシュ、変更されたScoreと依存文書の束縛を確認する。
 
@@ -165,6 +167,9 @@ Studioの `7e1dbd8f933f86371fea7717df0cacfdaf704675` の `src/ui/OstfpPreview.cp
 | Studio Preview | 1.0.0は4.3.0・5.0.0。1.1.0は5.1.0も受理候補。1.2.0は5.2.0も受理候補。 |
 | SDKの基準読込 | 1.4.0と5.4.0。 |
 | SDKの6.0草案読込 | 2.0.0-draft.1と6.0.0-draft.1。 |
+| SDKの6.0候補読込 | 2.0.0と6.0.0。 |
+
+製品受入では、対応ビルドの識別子、入力のアーカイブ識別子、操作対象、保存したファイルを記録し、同じ候補用チェッカーで出力を照合する。ホストのサンプルで確認した古い識別子の拒否と既存出力への非上書きは、製品側の保存操作でも個別に確認する。
 
 Previewでは上記の版に加え、ZIP全体80 MiB、通常読込メンバー4 MiB、音声16 MiBなどの実装上限が適用される。外部素材宣言を含むパッケージも拒否する。これは当該実装の受理条件であり、ファイル形式自体の上限ではない。
 
