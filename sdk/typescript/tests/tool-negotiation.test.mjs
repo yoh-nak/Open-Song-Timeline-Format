@@ -832,11 +832,19 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     id, role: "utility", enabled: true, bypass: true,
     plugin: { format: "vst3", pluginId: id, name: "Test utility" },
   }));
+  const state = ByteSequence.capture(Uint8Array.of(0, 255, 42), 100000);
+  const stateHash = (await state.identify()).sha256;
+  toolDocument.devices[0].stateAssetId = "scale-state";
+  toolDocument.assets.push({ id: "scale-state", purpose: "pluginState", uri: "state.bin", sha256: stateHash, byteLength: 3 });
   const toolProduction = wrap(JSON.stringify(toolDocument));
   const toolManifest = JSON.parse(Buffer.from(originalRouting.readMember("manifest.json").copyBytes()));
   toolManifest.documents[0].sha256 = (await toolProduction.identify()).sha256;
+  toolManifest.assets.push({ id: "local-state", path: "state.bin", purpose: "pluginState",
+    mediaType: "application/octet-stream", sha256: stateHash, sizeBytes: 3 });
+  toolManifest.bindings.push({ documentPath: "production.json", resourceKind: "productionAsset",
+    resourceId: "scale-state", assetId: "local-state" });
   const toolBundle = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(toolManifest)),
-    score, [["production.json", toolProduction], ["asset.bin", asset]], limits);
+    score, [["production.json", toolProduction], ["asset.bin", asset], ["state.bin", state]], limits);
   const discovered = mockComponent({ revisions: [1], operations: [
     { operation: "edit-scale", target: "harmony-range", requiredHostFeatures: ["edit-transaction"] },
   ] }).queryInterface(draftVst3ToolDiscoveryId);
@@ -844,6 +852,11 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     { revision: 1, operations: ["edit-scale"] });
   const savedTools = await writeOstfpScaleAdditions(toolBundle.copyBytes(), await toolBundle.identify(), limits, 480, 960, proposal);
   const reopenedTools = await inspectOstfp(savedTools.copyBytes(), limits);
+  assert.deepEqual(reopenedTools.resolveResource("production.json", "productionAsset", "scale-state").copyBytes(), state.copyBytes());
+  toolManifest.bindings.pop();
+  const unboundState = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(toolManifest)),
+    score, [["production.json", toolProduction], ["asset.bin", asset], ["state.bin", state]], limits);
+  assert.ok((await inspectOstfpVelocityEditScope(unboundState.copyBytes(), limits)).reviews[0].reasons.includes("production-plugin-state-unresolved"));
   assert.deepEqual(reopenedTools.score.original.copyBytes(), scalePackage.score.original.copyBytes());
   assert.equal(Buffer.from(reopenedTools.readMember("production.json").copyBytes()).toString(),
     JSON.stringify(toolDocument).replace(manifest.score.sha256, (await reopenedTools.score.original.identify()).sha256));

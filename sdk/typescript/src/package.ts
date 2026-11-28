@@ -4949,7 +4949,7 @@ function preservableBypassedDevices(value: unknown): boolean {
   if (value === undefined) return true;
   return Array.isArray(value) && value.every(device => {
     if (!device || typeof device !== "object" ||
-        !Object.keys(device).every(key => ["id", "role", "plugin", "enabled", "bypass"].includes(key)) ||
+        !Object.keys(device).every(key => ["id", "role", "plugin", "enabled", "bypass", "stateAssetId"].includes(key)) ||
         device.role !== "utility" || typeof device.enabled !== "boolean" || device.bypass !== true) return false;
     const plugin = device.plugin;
     return plugin && plugin.format === "vst3" &&
@@ -4983,7 +4983,11 @@ function collectMusicalScoreEditReviews(
         const score = record(parseJson(inspection.score.original.copyBytes()));
         validateDraftCompanionShape(role, production, score);
         const assets = records(production.assets === undefined ? [] : production.assets);
-        if (assets.some(asset => asset.purpose !== "other" && asset.purpose !== "audioSource")) {
+        const states = inspection.storedRenderers?.nativeStates ?? [];
+        const stateIds = new Set(states.map(state => state.assetId));
+        if (states.some(state => state.status !== "bound")) reasons.push("production-plugin-state-unresolved");
+        if (assets.some(asset => asset.purpose !== "other" && asset.purpose !== "audioSource" &&
+            (asset.purpose !== "pluginState" || !stateIds.has(requiredString(asset.id))))) {
           reasons.push("production-asset-purpose");
         } else {
           for (const asset of assets) {

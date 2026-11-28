@@ -846,15 +846,32 @@ class ToolNegotiationTest(unittest.TestCase):
              "plugin": {"format": "vst3", "pluginId": slot, "name": "Test utility"}}
             for slot in tool_document["channels"][0]["deviceIds"]
         ]
+        state = ByteSequence.capture(b"\x00\xff\x2a", 100000)
+        state_hash = state.identify().sha256
+        tool_document["devices"][0]["stateAssetId"] = "scale-state"
+        tool_document["assets"].append({"id": "scale-state", "purpose": "pluginState", "uri": "state.bin",
+                                        "sha256": state_hash, "byteLength": 3})
         tool_text = json.dumps(tool_document)
         tool_production = ByteSequence.capture(tool_text.encode(), 100000)
         tool_manifest = {**routed_manifest, "documents": [{**routed_manifest["documents"][0],
-                                                          "sha256": tool_production.identify().sha256}]}
+                                                          "sha256": tool_production.identify().sha256}],
+                         "assets": [*routed_manifest["assets"], {"id": "local-state", "path": "state.bin",
+                             "purpose": "pluginState", "mediaType": "application/octet-stream", "sha256": state_hash, "sizeBytes": 3}],
+                         "bindings": [*routed_manifest["bindings"], {"documentPath": "production.json",
+                             "resourceKind": "productionAsset", "resourceId": "scale-state", "assetId": "local-state"}]}
         tool_bundle = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(tool_manifest).encode(), 100000), score,
-            [("production.json", tool_production), ("asset.bin", asset)], limits)
+            [("production.json", tool_production), ("asset.bin", asset), ("state.bin", state)], limits)
         saved_tools = write_ostfp_scale_additions(tool_bundle.copy_bytes(), tool_bundle.identify(), limits, 480, 960, proposal)
         reopened_tools = inspect_ostfp(saved_tools.copy_bytes(), limits)
+        self.assertEqual(reopened_tools.resolve_resource("production.json", "productionAsset", "scale-state").copy_bytes(),
+                         state.copy_bytes())
+        tool_manifest["bindings"].pop()
+        unbound_state = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+            ByteSequence.capture(json.dumps(tool_manifest).encode(), 100000), score,
+            [("production.json", tool_production), ("asset.bin", asset), ("state.bin", state)], limits)
+        self.assertIn("production-plugin-state-unresolved",
+                      inspect_ostfp_velocity_edit_scope(unbound_state.copy_bytes(), limits).reviews[0].reasons)
         self.assertEqual(reopened_tools.score.original.copy_bytes(), scale_package.score.original.copy_bytes())
         self.assertEqual(reopened_tools.read_member("production.json").copy_bytes().decode(),
                          tool_text.replace(manifest["score"]["sha256"], reopened_tools.score.original.identify().sha256))

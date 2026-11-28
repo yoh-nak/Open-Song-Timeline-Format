@@ -467,4 +467,4 @@ TypeScript・Pythonの試作APIはCore 5.4.0の単一Clipの直接Noteを対象�
 Scale Editor: "readDraftScaleContext" / "read_draft_scale_context"。和声文脈の読取結果は原本、PPQ、要求区間と、半開区間に交差するChord・Scaleを含む。元の順序と各項目の全フィールドを保つ。区間外を含め同種のID重複と不正な時刻を拒否する。確定時のID検査はScore全体を対象とする。
 
 
-Production Session 0.7.0では、バイパス済みのVST3 utilityで、状態素材・Portable DSP・専用オートメーションがないデバイス列を、各IDに一意の所有チャンネルがあり経路検査に合格する場合に保持できる。順序、enabled・bypass、プラグイン記述子は維持する。SDKはプラグインをロードせず、発見はホスト側のIID照会で行う。
+Production Session 0.7.0では、バイパス済みのVST3 utilityで、Portable DSP・専用オートメーションがないデバイス列を、各IDに一意の所有チャンネルがあり経路検査に合格する場合に保持できる。順序、enabled・bypass、プラグイン記述子は維持する。stateAssetIdがあれば、明示的に束縛されたローカルのpluginStateを原本のバイトで保持する。状態参照が未解決の場合は production-plugin-state-unresolved を報告する。SDKはプラグインをロードせず、発見はホスト側のIID照会で行う。

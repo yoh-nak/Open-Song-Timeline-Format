@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — バイパス済みVST3ツールの状態素材を保持
+
+Production Session 0.7.0のstateAssetIdとOSTFP 1.4のproductionAsset束縛を使用する。既存の検査でpluginStateのローカル束縛が解決できる場合、両SDKでScore編集後も状態バイトを保持する。未解決なら production-plugin-state-unresolved を報告し、保存を拒否する。規格草案とSDK資料を更新し、基準スキーマは維持した。
+
+TypeScriptビルドと関連テスト13件、Pythonの47件が成功した。非テキスト状態バイトをScale編集後に同じ束縛で読み戻し、束縛を削除した場合の診断を確認した。次工程は有効なツール列の依存関係と実ホストでの復元条件の確認。プラグインへの状態適用は未検証。
+
+
 ## 2026-11-28 — Score編集後にバイパス済みVST3ツール構成を保持
 
 Production Session 0.7.0のdevice、plugin、channel.deviceIdsを利用し、限定Score編集でバイパス済みの状態素材なしVST3 utilityを保持する。TypeScriptの試験ホストではIIDからの能力照合を同じ往復に接続した。両SDKで2スロットの順序と設定、更新後のScoreを確認した。スキーマは変更していない。

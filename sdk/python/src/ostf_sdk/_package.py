@@ -5455,7 +5455,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
             channels = _records(production.get("channels"))
             devices = production.get("devices", [])
             bypassed_tools = isinstance(devices, list) and all(
-                isinstance(device, dict) and device.keys() <= {"id", "role", "plugin", "enabled", "bypass"}
+                isinstance(device, dict) and device.keys() <= {"id", "role", "plugin", "enabled", "bypass", "stateAssetId"}
                 and device.get("role") == "utility" and isinstance(device.get("enabled"), bool)
                 and device.get("bypass") is True and isinstance(plugin := device.get("plugin"), dict)
                 and plugin.get("format") == "vst3" and {"pluginId", "name"} <= plugin.keys()
@@ -5474,7 +5474,12 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                 score = _record(parse_json(inspection.score.original.copy_bytes()))
                 _validate_draft_companion_shape(role, production, score)
                 assets = _records(production.get("assets", []))
-                if any(asset.get("purpose") not in ("other", "audioSource") for asset in assets):
+                states = inspection.stored_renderers.native_states if inspection.stored_renderers is not None else ()
+                state_ids = {state.asset_id for state in states}
+                if any(state.status != "bound" for state in states):
+                    reasons.append("production-plugin-state-unresolved")
+                if any(asset.get("purpose") not in ("other", "audioSource")
+                       and (asset.get("purpose") != "pluginState" or asset.get("id") not in state_ids) for asset in assets):
                     reasons.append("production-asset-purpose")
                 else:
                     for asset in assets:
