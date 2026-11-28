@@ -107,7 +107,11 @@ const asset = binding && project.readMember(binding.memberPath);
 
 単体の候補Coreには `ostf-validate --candidate-core FILE.ostf` を使う。候補CoreのメタデータとSong参照を検査し、ステージ `candidate-core`、`candidateCore` の版・長さ・SHA-256をJSONで返す。
 
-SDKのインベントリの `history` から候補OSTFP内の履歴ID・エントリー・識別子を取得できる。 CLIからは `ostf-validate --candidate-inventory FILE.ostfp` を使い、成功時のJSONの `inventory` から文書・素材・束縛・履歴を取得する。既存の `--candidate` の応答にはインベントリを追加しない。履歴の中身を開く場合は復元操作を使用する。
+SDKのインベントリの `history` から候補OSTFP内の履歴ID・エントリー・識別子を取得できる。 CLIからは `ostf-validate --candidate-inventory FILE.ostfp` を使い、成功時のJSONの `inventory` から文書・素材・束縛・履歴を取得する。既存の `--candidate` の応答にはインベントリを追加しない。[外部ホストのサンプル](../examples/sdk/candidate_host_inventory.mjs) は、終了コードとJSONの版を確認し、パッケージ版・Score版・ローカル束縛数・移行元履歴を表示する。配布CLIをPATHで解決できる場合の実行例を示す。
+
+```text
+node examples/sdk/candidate_host_inventory.mjs portable-dsp.candidate.ostfp
+```履歴の中身を開く場合は復元操作を使用する。
 
 候補OSTFPの受入用入力は、SDKをビルドしてから `node examples/sdk/prepare_studio_candidate_fixture.mjs NEW_DIRECTORY` で生成できる。第2引数にインストール済みnpmパッケージの `dist/index.js` を指定できる。固定5.4のPortable DSP例04から候補OSTFPと `expected.json` を出力する。生成時に元の5.4 ZIPを復元してバイト一致を確認し、履歴ID・SHA-256・バイト長を期待値に記録する。候補版に対応する製品ビルドで開き、表示されたCore・Manifest版、素材の取得、履歴の保持を照合する。編集後に再保存して読み戻し、未変更素材と履歴のハッシュ、変更されたScoreと依存文書の束縛を確認する。
 
