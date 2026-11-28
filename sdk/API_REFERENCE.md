@@ -790,3 +790,4 @@ Use `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` o
 候補OSTFPの公開Readerは `inspectNativeOstfpCandidate` / `inspect_native_ostfp_candidate`。Core 6.0.0、Manifest 2.0.0、候補版のProduction・Expression・DSPと対応する任意補足を対象とし、ZIP・素材・履歴を既存の上限と照合する。入力ZIPとメンバーの原本バイトは検査結果から参照できる。
 候補変換は `migrateDraftOstfpToCandidate` / `migrate_draft_ostfp_to_candidate`。対応する草案OSTFPとZIP上限を受け取り、原本、候補出力、両方の識別子、候補Readerの検査結果を返す。対応範囲はProduction・Expression・DSPと任意補足の再束縛。保存Renderは `reissueAudioRenders: true` / `reissue_audio_renders=True` で、元ZIPを履歴に保持した上で保存出力として再発行する。
 保存Renderの再発行を検証するには `verifyCandidateAudioRenderMigration` / `verify_candidate_audio_render_migration` に候補ZIP、外側の上限、草案の履歴ID、内側の上限を渡す。選択した草案を再変換し、候補ZIP全体のSHA-256と長さを照合する。再梱包や後編集を含む出力は完全一致の対象外。
+候補OSTFPのReaderと移行APIは `OSTF-Prepared-Distributed-Session` 0.1.0 の準備済みスナップショットを扱う。移行時に計画、Visit、Scoreの文書IDと改訂IDを照合し、候補Scoreのバイト識別子に更新する。

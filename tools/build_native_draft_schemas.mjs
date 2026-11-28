@@ -52,7 +52,15 @@ if (candidate) {
   const { score, manifest } = registry.releaseCandidateWireVersions;
   target.score = score;
   target.manifest.packageVersion = manifest.packageVersion;
-  target.authorableActiveCompanions = [];
+  const session = registry.companionVersionTransitions.distributedSession;
+  target.authorableActiveCompanions = [
+    { role: "distributedSession", family: session.candidateFamily, version: session.candidateVersion },
+  ];
+  const snapshot = JSON.parse(await read("spec/6.0/native-session-snapshot.draft-1.schema.json"));
+  snapshot.title = "OSTF prepared Distributed Session candidate snapshot";
+  snapshot.properties.profile.const = session.candidateFamily;
+  snapshot.properties.profileVersion.const = session.candidateVersion;
+  output.set("native-session-snapshot.candidate.schema.json", Buffer.from(JSON.stringify(snapshot, null, 2) + "\n"));
   for (const role of target.initialActiveCompanionRoles) {
     target[role].version = registry.companionVersionTransitions[role].candidateVersion;
     if (!target[role].version) throw new Error(`Missing candidate version: ${role}`);

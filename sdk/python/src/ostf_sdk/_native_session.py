@@ -135,6 +135,30 @@ def _inspect_bound_draft_session_snapshot(score: ByteSequence, original: ByteSeq
     return DraftSessionSnapshotVerification(original, binding, anchor, visits)
 
 
+_PREPARED_SESSION_CANDIDATE_FAMILY = "OSTF-Prepared-Distributed-Session"
+_PREPARED_SESSION_CANDIDATE_VERSION = "0.1.0"
+
+
+def _inspect_bound_candidate_session_snapshot(score, snapshot):
+    value = parse_json(snapshot.copy_bytes(), require_number_round_trip=True)
+    if (not isinstance(value, dict) or value.get("profile") != _PREPARED_SESSION_CANDIDATE_FAMILY
+            or value.get("profileVersion") != _PREPARED_SESSION_CANDIDATE_VERSION):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a candidate prepared session snapshot.")
+    expected, _ = _build_snapshot_for_score(
+        score, value.get("sessionId"), value.get("authorityParticipantId"),
+        value.get("performancePlanId"), value.get("visitId"), value.get("participants"),
+    )
+    expected.update(profile=_PREPARED_SESSION_CANDIDATE_FAMILY, profileVersion=_PREPARED_SESSION_CANDIDATE_VERSION)
+    if not _equal_json(value, parse_json(_encode(expected))):
+        raise SdkError("SDK.STALE_ARTIFACT", "Candidate snapshot does not match the supplied Score and prepared state.")
+
+
+def _migrate_prepared_session_snapshot(original_score, score, snapshot, limit):
+    rebased = _rebind_prepared_candidate_session(original_score, score, snapshot, limit)
+    family = _replace_validated_nested_string(rebased.copy_bytes(), None, "profile", _PREPARED_SESSION_CANDIDATE_FAMILY, limit)
+    return _replace_validated_nested_string(family.copy_bytes(), None, "profileVersion", _PREPARED_SESSION_CANDIDATE_VERSION, limit)
+
+
 def _rebind_prepared_candidate_session(original_score, candidate_score, snapshot, limit):
     original = _inspect_bound_draft_session_snapshot(original_score, snapshot)
     binding = original.binding

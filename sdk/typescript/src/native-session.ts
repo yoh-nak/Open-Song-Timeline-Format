@@ -103,6 +103,27 @@ export async function inspectBoundDraftSessionSnapshot(score: ByteSequence, snap
   return { binding, visits };
 }
 
+export const preparedSessionCandidateFamily = "OSTF-Prepared-Distributed-Session";
+export const preparedSessionCandidateVersion = "0.1.0";
+
+export async function inspectBoundCandidateSessionSnapshot(score: ByteSequence, snapshot: ByteSequence) {
+  const value = parseJson(snapshot.copyBytes(), "round-trip") as Record<string, unknown> | null;
+  if (!value || value.profile !== preparedSessionCandidateFamily || value.profileVersion !== preparedSessionCandidateVersion) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a candidate prepared session snapshot.");
+  }
+  const { binding, visits } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
+  const expected = { ...binding, profile: preparedSessionCandidateFamily, profileVersion: preparedSessionCandidateVersion };
+  if (!equalJson(value, expected)) throw new SdkError("SDK.STALE_ARTIFACT", "Candidate snapshot does not match the supplied Score and prepared state.");
+  return { binding: expected, visits };
+}
+
+export async function migratePreparedSessionSnapshot(originalScore: ByteSequence, score: ByteSequence,
+  snapshot: ByteSequence, limit: number) {
+  const rebased = await rebindPreparedCandidateSession(originalScore, score, snapshot, limit);
+  const family = replaceValidatedNestedString(rebased.copyBytes(), null, "profile", preparedSessionCandidateFamily, limit);
+  return replaceValidatedNestedString(family.copyBytes(), null, "profileVersion", preparedSessionCandidateVersion, limit);
+}
+
 export async function rebindPreparedCandidateSession(originalScore: ByteSequence, candidateScore: ByteSequence,
   snapshot: ByteSequence, limit: number): Promise<ByteSequence> {
   const original = await inspectBoundDraftSessionSnapshot(originalScore, snapshot);

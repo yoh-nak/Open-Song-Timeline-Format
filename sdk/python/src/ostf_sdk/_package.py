@@ -3571,12 +3571,16 @@ def _inspect_ostfp_members(
             verify_package_evidence_member(_record(parse_json(manifest_bytes, require_number_round_trip=True)), role, identifier, data)
             seen_roles[role] = sha256
             continue
-        if native and not candidate and role == "distributedSession":
-            from ._native_session import _inspect_bound_draft_session_snapshot
+        if native and role == "distributedSession":
+            from ._native_session import (_PREPARED_SESSION_CANDIDATE_FAMILY, _PREPARED_SESSION_CANDIDATE_VERSION,
+                                          _inspect_bound_candidate_session_snapshot, _inspect_bound_draft_session_snapshot)
 
-            if role in seen_roles or family != "OSTF-Draft-Distributed-Session" or version != "0.1.0-draft.1":
-                raise _invalid("Invalid draft Distributed Session descriptor.")
-            _inspect_bound_draft_session_snapshot(score_data, data)
+            expected_family = _PREPARED_SESSION_CANDIDATE_FAMILY if candidate else "OSTF-Draft-Distributed-Session"
+            expected_version = _PREPARED_SESSION_CANDIDATE_VERSION if candidate else "0.1.0-draft.1"
+            if role in seen_roles or family != expected_family or version != expected_version:
+                raise _invalid("Invalid prepared Distributed Session descriptor.")
+            inspect_snapshot = _inspect_bound_candidate_session_snapshot if candidate else _inspect_bound_draft_session_snapshot
+            inspect_snapshot(score_data, data)
             seen_roles[role] = sha256
             continue
         draft_version = _DRAFT_COMPANION_VERSIONS.get(role)

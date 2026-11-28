@@ -4,7 +4,7 @@ import type { Diagnostic, DiagnosticCode } from "./errors.js";
 import { addCoreSubtitle, inspectCoreVersion, previewCoreSubtitleAddition, previewCoreSubtitleEdit, previewCoreSubtitleRemoval, previewCoreTitleEdit, removeCoreSubtitle, replaceCoreSubtitle, replaceCoreTitle } from "./core.js";
 import type { CoreInspection, CoreReadVersion, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
-import { inspectBoundDraftSessionSnapshot } from "./native-session.js";
+import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
 import { appendValidatedRootArrayMember } from "./json.js";
 
@@ -3244,9 +3244,11 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       seenRoles.set(role, sha256);
       continue;
     }
-    if (native && !candidate && role === "distributedSession") {
-      if (seenRoles.has(role) || family !== "OSTF-Draft-Distributed-Session" || version !== "0.1.0-draft.1") invalid("Invalid draft Distributed Session descriptor.");
-      await inspectBoundDraftSessionSnapshot(scoreMember.data, data);
+    if (native && role === "distributedSession") {
+      if (seenRoles.has(role) || family !== (candidate ? preparedSessionCandidateFamily : "OSTF-Draft-Distributed-Session") ||
+          version !== (candidate ? preparedSessionCandidateVersion : "0.1.0-draft.1")) invalid("Invalid prepared Distributed Session descriptor.");
+      const inspectSnapshot = candidate ? inspectBoundCandidateSessionSnapshot : inspectBoundDraftSessionSnapshot;
+      await inspectSnapshot(scoreMember.data, data);
       seenRoles.set(role, sha256);
       continue;
     }

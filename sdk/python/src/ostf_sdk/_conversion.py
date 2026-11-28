@@ -21,7 +21,8 @@ from ._package import (
 from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _replace_validated_nested_string, _remove_validated_object_field, _rewrite_validated_object_array, parse_json
 from ._core import CoreInspection, inspect_core
 from ._native_history import NativeHistoryEntry
-from ._native_session import BaselinePreparedSession, _author_bound_baseline_prepared_session
+from ._native_session import (BaselinePreparedSession, _author_bound_baseline_prepared_session, _migrate_prepared_session_snapshot,
+                              _PREPARED_SESSION_CANDIDATE_FAMILY, _PREPARED_SESSION_CANDIDATE_VERSION)
 from ._validation import (inspect_core_migration_source, inspect_native_core_candidate, inspect_native_core_draft,
                           validate_core_song_references)
 from ._validation import validate_core_special_track_references
@@ -1041,7 +1042,8 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
     project = inspect_native_ostfp_draft(source, limits)
     old_manifest = project.read_member("manifest.json").copy_bytes()
     documents = _record(parse_json(old_manifest))["documents"]
-    if any(row["role"] != "supplement" and row["role"] not in _DRAFT_COMPANION_VERSIONS for row in documents):
+    if any(row["role"] not in ("supplement", "distributedSession") and row["role"] not in _DRAFT_COMPANION_VERSIONS
+           for row in documents):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration does not support an active companion role.")
     limit = limits.max_expanded_bytes
     core = migrate_draft_core_to_candidate(project.score.original.copy_bytes(), limit)
@@ -1054,6 +1056,13 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
     render_source_path = None
     for index, row in sorted(enumerate(documents), key=lambda entry: entry[1]["role"] != "productionSession"):
         role, path = row["role"], row["path"]
+        if role == "distributedSession":
+            snapshot = _migrate_prepared_session_snapshot(project.score.original, core.output, project.read_member(path), limit)
+            updated[path] = snapshot
+            for field, value in (("family", _PREPARED_SESSION_CANDIDATE_FAMILY), ("version", _PREPARED_SESSION_CANDIDATE_VERSION),
+                                 ("sha256", snapshot.identify().sha256)):
+                manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", field, value, limit, index=index)
+            continue
         draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
         if draft_version is None:
             continue

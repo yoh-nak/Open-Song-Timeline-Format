@@ -9,7 +9,8 @@ import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValida
 import { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences } from "./validation.js";
 import { inspectNativeOstfpCandidate } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
-import { authorBoundBaselinePreparedSession, type BaselineSessionParticipant } from "./native-session.js";
+import { authorBoundBaselinePreparedSession, migratePreparedSessionSnapshot, preparedSessionCandidateFamily,
+  preparedSessionCandidateVersion, type BaselineSessionParticipant } from "./native-session.js";
 import { zipPathKey } from "./zip-path.js";
 import { inspectContext } from "./generation_exchange.js";
 import { authorDraftEvidence, verifyDraftEvidence } from "./native-evidence.js";
@@ -483,7 +484,7 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
   const project = await inspectNativeOstfpDraft(source, limits);
   const oldManifest = project.readMember("manifest.json").copyBytes();
   const { documents } = parseJson(oldManifest) as { documents: { role: string; path: string }[] };
-  if (documents.some(({ role }) => role !== "supplement" && !draftCompanionVersions.has(role))) {
+  if (documents.some(({ role }) => role !== "supplement" && role !== "distributedSession" && !draftCompanionVersions.has(role))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate migration does not support an active companion role.");
   }
   const limit = limits.maxExpandedBytes;
@@ -497,6 +498,14 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
   let productionDigest: string | undefined;
   let renderSourcePath: string | undefined;
   for (const { role, path, index } of ordered) {
+    if (role === "distributedSession") {
+      const snapshot = await migratePreparedSessionSnapshot(project.score.original, score, project.readMember(path), limit);
+      updated.set(path, snapshot);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "family", preparedSessionCandidateFamily, limit, index);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "version", preparedSessionCandidateVersion, limit, index);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", (await snapshot.identify()).sha256, limit, index);
+      continue;
+    }
     const draftVersion = draftCompanionVersions.get(role);
     if (draftVersion === undefined) continue;
     const oldDocument = project.readMember(path).copyBytes();

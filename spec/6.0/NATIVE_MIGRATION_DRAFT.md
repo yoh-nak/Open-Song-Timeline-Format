@@ -295,9 +295,9 @@ Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0
 
 Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0.8.0、Musical Expression 1.1.0、Portable DSP 1.1.0を再束縛先の候補とする。系列名は固定5.4から継承する。例えばProduction 0.7.0のScore pinは5.4.0に固定されているため、新しいScoreと組み合わせる場合はProduction 0.8.0の候補スキーマで版とScore pinを検査する。同じパッケージのExpressionとDSPにProductionのダイジェストがある場合は、新しいProductionの完全バイトから再計算する。元の文書と識別情報は移行履歴で回収できるようにする。
 
-Distributed Sessionの準備済みスナップショットとGeneration・Reproducibilityの埋込証拠は、既存系列の全面的な移行と区別する。これらの候補系列名と版は未確定。台帳の `candidateVersion` は草案から対応先を確認するために使う。
+準備済みスナップショットの候補は `OSTF-Prepared-Distributed-Session` 0.1.0。草案から移す際は、文書ID・改訂IDとVisitの計画および座標を照合した上で、候補ScoreのSHA-256とバイト長に更新する。例えば状態改訂0の準備済みスナップショットは同じ計画・Visitの候補Scoreに再束縛できる。稼働中の状態や既存Distributed Session 0.7のイベント列をこの経路で移行することはできない。Generation・Reproducibilityの埋込証拠の候補系列名と版は未確定。
 
-`node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。Manifestは上記3役割と任意補足を扱う。候補には公開IDを付けない。
+`node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-rebind` で、この再束縛範囲のローカル候補スキーマを生成できる。ManifestはProduction、Expression、DSP、準備済みDistributed Sessionと任意補足を扱う。候補には公開IDを付けない。
 
 両SDKの候補変換は草案OSTFPを検査した後、Score、Production、Productionを参照する文書、Manifestの順に版とハッシュを更新する。既存の素材・履歴・対応する補足文書は完全バイトで保持し、変換前の外側ZIPも結果に返す。候補版のReaderで書き出したZIPを再検査する。候補の版が未確定のアクティブ文書は診断を返す。
 

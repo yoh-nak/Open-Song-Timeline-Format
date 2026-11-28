@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 準備済みDistributed Sessionを候補OSTFPへ移行
+
+候補系列をOSTF-Prepared-Distributed-Session 0.1.0とし、両SDKで準備済みスナップショットの移行と再読込を実装した。JSONの数値トークンの再直列化で生じた言語差を、版トークンの範囲編集に変更して解消した。候補14スキーマ、候補Scoreへの参照、同じ候補ZIPのSHA-256を確認した。次工程はGenerationとReproducibilityの埋込証拠への対応。
+
 ## 2026-11-28 — 保存Renderの候補ZIPを草案履歴から検証
 
 両SDKで選択した草案履歴を独立したZIP上限で開き、再発行を再実行して候補ZIP全体の識別子を照合するAPIを追加した。両SDKの再現一致、TypeScriptで履歴上限超過とManifest変更の拒否を確認した。次工程は候補版未確定のアクティブ文書の契約を照合する。

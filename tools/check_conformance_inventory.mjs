@@ -129,6 +129,9 @@ if (generatedDirectory) {
       assert.match(candidateVersion, /^\d+\.\d+\.\d+$/u, `Candidate version for ${role}`);
       assert.notEqual(candidateVersion, baselineVersion, `Candidate must distinguish the new Score pin for ${role}`);
       assert.equal(version, `${candidateVersion}-draft.${draft.draftRevision}`, `Candidate draft series for ${role}`);
+    } else if (draftMode === "author-prepared-snapshot") {
+      assert.equal(version, `${candidateVersion}-draft.${draft.draftRevision}`);
+      assert.equal(transitions[role].candidateFamily, "OSTF-Prepared-Distributed-Session");
     } else {
       assert.equal(candidateVersion, undefined, `Candidate family and version remain open for ${role}`);
     }

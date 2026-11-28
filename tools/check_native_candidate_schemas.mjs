@@ -10,7 +10,8 @@ if (!directory || !ajvPath || process.argv.length > 5) {
   throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON]");
 }
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeOstfpCandidate,
-  migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence } =
+  migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
   await import("../sdk/typescript/dist/index.js");
 const { writeStoredOstfp, readZip } = await import("../sdk/typescript/dist/zip.js");
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -266,3 +267,38 @@ else:
   assert.equal(result.status, 0, result.stderr);
 }
 console.log("Rejected candidate migration of active Generation evidence.");
+
+const plannedScore = { ...core, version: target.score.version, document: { id: "song", revisionId: "r1" },
+  performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
+    visits: [{ id: "start", ordinal: 0, sourceRange: { start: 0, duration: 960 }, parts: [] }] }] };
+const draftSessionManifest = { ...manifest, packageVersion: target.manifest.packageVersion,
+  score: { ...manifest.score, version: target.score.version, sha256: jsonHash(plannedScore) } };
+const draftSession = writeStoredOstfp(manifest.score.path, mime, encode(draftSessionManifest), encode(plannedScore), [], limits);
+const snapshot = await authorDraftSessionSnapshot(draftSession.copyBytes(), limits, {
+  sessionId: "session", authorityParticipantId: "authority", performancePlanId: "plan", visitId: "start",
+}, 4096);
+const withSnapshot = await attachDraftSessionSnapshot(draftSession.copyBytes(), limits, encode(snapshot).copyBytes(), 4096,
+  "snapshot", "session.json");
+const prepared = await migrateDraftOstfpToCandidate(withSnapshot.copyBytes(), limits);
+const preparedSnapshot = JSON.parse(Buffer.from(prepared.inspection.readMember("session.json").copyBytes()));
+check("session-snapshot", preparedSnapshot, true, "Candidate prepared session snapshot");
+check("session-snapshot", snapshot, false, "Reject draft session snapshot");
+assert.deepEqual(preparedSnapshot.score, await prepared.inspection.score.original.identify());
+assert.deepEqual(prepared.original.copyBytes(), withSnapshot.copyBytes());
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+sys.stdout.buffer.write(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits).output.copy_bytes())
+`, pythonSource], { input: Buffer.from(withSnapshot.copyBytes()) });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr.toString());
+  const members = await readZip(capture(result.stdout), limits);
+  for (const [name, bytes] of [...members].reverse()) {
+    assert.equal(Buffer.from(bytes.copyBytes()).toString(), Buffer.from(prepared.inspection.readMember(name).copyBytes()).toString(), name);
+  }
+  assert.equal(hash(result.stdout), prepared.outputIdentity.sha256);
+}
+console.log("Migrated a prepared Distributed Session with exact candidate Score identity.");
