@@ -77,11 +77,18 @@ ByteSequence OstfpStoredZipInspection::readMember(std::string_view path, std::ui
     const auto entry = std::find_if(members.begin(), members.end(),
         [path](const OstfpStoredMember& member) { return member.path == path; });
     if (entry == members.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+    if (entry->inflated) return entry->inflated->snapshotRange(0, entry->byteLength, maxByteLength);
     return original.snapshotRange(entry->dataOffset, entry->byteLength, maxByteLength);
 }
 
 OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source,
     std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes) {
+    return inspectOstfpZip32(source, maxArchiveBytes, maxMembers, maxExpandedBytes, {});
+}
+
+OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source,
+    std::uint64_t maxArchiveBytes, std::uint64_t maxMembers, std::uint64_t maxExpandedBytes,
+    const InflateOstfpMember& inflate) {
     if (maxMembers > maxCount || maxExpandedBytes > maxCount) throw ByteError("SDK.INVALID_ARGUMENT");
     auto prefix = inspectOstfpPrefix(source, maxArchiveBytes);
     const auto tail = findEnd(source);
@@ -111,10 +118,12 @@ OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source
         const auto offset = read32(source, cursor + 42);
         const auto attributes = read32(source, cursor + 38);
         const auto kind = (attributes >> 16) & 0xf000;
-        if ((flags & ~0x0800U) != 0 || method != 0 || extraLength != 0 || read16(source, cursor + 34) != 0 ||
+        const bool deflated = method == 8 && bool(inflate);
+        if ((flags & ~(deflated ? 0x0806U : 0x0800U)) != 0 || (method != 0 && !deflated) ||
+            extraLength != 0 || read16(source, cursor + 34) != 0 ||
             (attributes & 0x10) != 0 || (kind != 0 && kind != 0x8000) ||
-            size == 0xffffffffU || offset == 0xffffffffU) unsupported();
-        if (packed != size || local > central || central - local < 30) invalid();
+            size == 0xffffffffU || packed == 0xffffffffU || offset == 0xffffffffU) unsupported();
+        if ((!deflated && packed != size) || local > central || central - local < 30) invalid();
         if (offset != local) unsupported();
         const std::string path(reinterpret_cast<const char*>(source.data() + cursor + 46), nameLength);
         if (!names.insert(pathKey(path)).second) invalid();
@@ -130,10 +139,16 @@ OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source
         if (read16(source, local + 28) != 0) unsupported();
         if (nameLength > central - local - 30) invalid();
         const auto data = local + 30 + nameLength;
-        if (!std::equal(path.begin(), path.end(), source.data() + local + 30) ||
-            size > central - data || crc32(source, data, size) != crc) invalid();
-        members.push_back({path, data, size});
-        local = data + size;
+        if (!std::equal(path.begin(), path.end(), source.data() + local + 30) || packed > central - data) invalid();
+        OstfpStoredMember member{path, data, size};
+        if (deflated) {
+            ByteSequence::Bytes output(size);
+            if (!inflate(source.data() + data, packed, output.data(), output.size()) ||
+                crc32(output, 0, output.size()) != crc) invalid();
+            member.inflated = ByteSequence::capture(output, size);
+        } else if (crc32(source, data, size) != crc) invalid();
+        members.push_back(std::move(member));
+        local = data + packed;
         cursor += 46 + nameLength + extraLength + commentLength;
     }
     if (cursor != tail || local != central) invalid();

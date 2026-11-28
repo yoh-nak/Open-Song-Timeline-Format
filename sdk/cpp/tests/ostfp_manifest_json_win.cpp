@@ -1,4 +1,5 @@
 #include "ostf/ostfp_manifest_json.hpp"
+#include "ostf/ostfp_deflate_zlib.hpp"
 
 #include <cassert>
 #include <fstream>
@@ -32,7 +33,11 @@ void checkCompanionFixture(const std::string& directory, const std::string& role
 }
 
 void checkBaselineFixture(const std::string& directory, std::string_view name, std::size_t count) {
-    const auto archive = openArchive(directory + "/baseline-stored-" + std::string(name) + ".ostfp");
+    std::ifstream file(directory + "/" + std::string(name) + ".ostfp", std::ios::binary);
+    assert(file);
+    const ostf::ByteSequence::Bytes bytes(std::istreambuf_iterator<char>{file}, {});
+    const auto archive = ostf::inspectOstfpZip32(bytes, 2'000'000, 100, 2'000'000, ostf::inflateOstfpWithZlib);
+    assert(archive.original.copyBytes() == bytes);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
     assert(manifest.packageVersion == "1.4.0" && manifest.scoreVersion == "5.4.0");
     assert(manifest.bindings.size() == count);
@@ -63,7 +68,13 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) return 2;
+    if (argc != 4) return 2;
+    const std::uint8_t emptyDeflate[] = {0x03, 0x00, 0x00};
+    std::uint8_t output{};
+    assert(ostf::inflateOstfpWithZlib(emptyDeflate, 2, nullptr, 0));
+    assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 3, nullptr, 0));
+    assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 1, nullptr, 0));
+    assert(!ostf::inflateOstfpWithZlib(emptyDeflate, 2, &output, 1));
     checkScoreFixture(argv[2], "valid", true);
     checkScoreFixture(argv[2], "wrong-digest", false);
     checkScoreFixture(argv[2], "missing", false);
@@ -73,12 +84,12 @@ int main(int argc, char** argv) {
     checkCompanionFixture(argv[2], "expression");
     checkCompanionFixture(argv[2], "generation");
     checkCompanionFixture(argv[2], "reproducibility");
-    checkBaselineFixture(argv[2], "03-musical-expression", 0);
-    checkBaselineFixture(argv[2], "04-portable-dsp", 2);
-    checkBaselineFixture(argv[2], "05-dsp-fallback", 2);
-    checkBaselineFixture(argv[2], "09-reproducibility", 2);
-    checkBaselineFixture(argv[2], "10-generative-portable-project", 4);
-    checkBaselineFixture(argv[2], "12-generation-candidate", 5);
+    checkBaselineFixture(argv[3], "03-musical-expression", 0);
+    checkBaselineFixture(argv[3], "04-portable-dsp", 2);
+    checkBaselineFixture(argv[3], "05-dsp-fallback", 2);
+    checkBaselineFixture(argv[3], "09-reproducibility", 2);
+    checkBaselineFixture(argv[3], "10-generative-portable-project", 4);
+    checkBaselineFixture(argv[3], "12-generation-candidate", 5);
     const auto archive = openArchive(argv[1]);
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));

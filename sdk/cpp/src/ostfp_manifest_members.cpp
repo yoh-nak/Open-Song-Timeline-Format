@@ -29,7 +29,9 @@ ByteSequence verifyOstfpManifestMembers(const OstfpStoredZipInspection& archive,
             throw ByteError("SDK.INVALID_MANIFEST");
         }
         const auto& member = *entry->second;
-        auto bytes = archive.original.snapshotRange(member.dataOffset, member.byteLength, maxMemberBytes);
+        auto bytes = member.inflated
+            ? member.inflated->snapshotRange(0, member.byteLength, maxMemberBytes)
+            : archive.original.snapshotRange(member.dataOffset, member.byteLength, maxMemberBytes);
         if (bytes.identify().sha256 != declaration.sha256) throw ByteError("SDK.INVALID_MANIFEST");
         remaining.erase(entry);
         return bytes;
