@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Note Splitterの配布版相互再読込
+
+同じ候補OSTFPを隔離インストールしたnpmとwheelで分割し、両方向の再読込でScoreバイトの一致とVST3状態の保持を確認した。候補Note Splitterの両言語向け使用例を追加した。公開予定スキーマを含む一括配布検証も通過した。`artifacts/sdk-distribution-THIOzk/verification.json` の配布物・目録・候補ログの識別子を再照合した。Studio製品での動作は未検証。次は候補形式での有限Performance Planと分割参照の適合性を照合する。
+
 ## 2026-11-29 — 候補形式のNote Splitter保存
 
 両SDKで候補Coreと候補OSTFPの直接Note分割を有効にした。単体とパッケージのScoreバイトの一致、和音とローカルプラグイン状態の保持、古いZIP識別子の拒否を確認した。候補単体ScoreのHarmony Scaleは元のNote参照を維持し、新規の分割片のIDを追加する。TypeScriptビルドと対象13件、Python対象11件が通過。次は隔離インストールしたSDKで候補形式の分割を再検証する。
