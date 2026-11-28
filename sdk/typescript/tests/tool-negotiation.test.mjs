@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -209,6 +209,22 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   const identity = await ByteSequence.capture(source, 100000).identify();
   const { startTick, endTick } = resolveDraftVelocityTargetRange(source, 100000, "section", comp.sectionId, comp);
   const spans = resolveDraftVelocityCompSpans(comp.trackId, comp.compRegions, startTick, endTick);
+  const adopted = structuredClone(score);
+  const clipList = adopted.tracks[0].clips;
+  clipList.forEach(clip => { clip.enabled = false; });
+  clipList.push({ id: "output", start: 0, duration: 3840, enabled: true, notes: [] });
+  const regions = comp.compRegions.map((region, index) => ({ ...region, clipId: comp.destinations[index] }));
+  adopted.takeGroups = [{ id: "group", trackId: track.id, startTick: 0, durationTicks: 3840, activeCompId: "selected",
+    takes: regions.map(region => ({ id: region.takeId, clipIds: [region.clipId] })),
+    comps: [{ id: "selected", outputClipIds: ["output"], noteBoundary: "truncate", compRegions: [
+      ...regions, { id: "rest", kind: "silence", startTick: 960, durationTicks: 2880 },
+    ] }] }];
+  const adoptedBytes = () => Buffer.from(JSON.stringify(adopted));
+  assert.deepEqual(resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
+    spans.map((span, index) => ({ ...span, clipId: comp.destinations[index] })));
+  adopted.takeGroups[0].comps[0].compRegions[0].clipId = "unknown";
+  assert.throws(() => resolveDraftCoreVelocityCompSpans(adoptedBytes(), 100000, 10000, "group", "selected", startTick, endTick),
+    error => error.diagnostic.code === "SDK.INVALID_STRUCTURE" && error.message.includes("unresolved-comp-source"));
   assert.throws(() => resolveDraftVelocityCompSpans(comp.trackId,
     [comp.compRegions[0], { kind: "silence", startTick: 480, durationTicks: 480 }], startTick, endTick),
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");

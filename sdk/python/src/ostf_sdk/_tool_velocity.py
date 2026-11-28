@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value
 from ._json import _rewrite_validated_note_velocities, parse_json
+from ._validation import validate_core_take_groups
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +59,25 @@ def _velocity(value: object) -> bool:
 
 def _tick(value):
     return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
+
+
+def resolve_draft_core_velocity_comp_spans(
+    source: bytes, max_byte_length: int, max_checks: int, group_id: str, comp_id: str,
+    start_tick: int, end_tick: int,
+) -> tuple[dict, ...]:
+    """Validate Core Take Groups before looking up a host-selected Comp."""
+    if not group_id or not comp_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.")
+    checked = validate_core_take_groups(source, max_byte_length, max_checks)
+    if checked.diagnostics:
+        issue = checked.diagnostics[0]
+        raise SdkError("SDK.INVALID_STRUCTURE", f"Core Take Group {issue.code} at {issue.pointer}.")
+    root = parse_json(checked.core.original.copy_bytes())
+    group = next((row for row in root.get("takeGroups", []) if row["id"] == group_id), None)
+    comp = next((row for row in group["comps"] if row["id"] == comp_id), None) if group else None
+    if group is None or comp is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.")
+    return resolve_draft_velocity_comp_spans(group["trackId"], comp["compRegions"], start_tick, end_tick)
 
 
 def resolve_draft_velocity_comp_spans(

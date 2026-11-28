@@ -681,6 +681,8 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)` / `resolve_draft_velocity_comp_spans(...)` maps the host-selected Core Comp's ordered `compRegions` to these ownership spans. A requested range that contains a silence region returns `SDK.UNRESOLVED_RESOURCE`. The host selects and checks the Comp and its source references before calling this API.
 
+`resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, startTick, endTick)` / `resolve_draft_core_velocity_comp_spans(...)` is the Core 5.4.0 entry point when the host has Score bytes and the selected IDs. It runs bounded Take Group validation before projecting the selected Comp, so an unresolved Take/Clip reference prevents an edit scope from being returned.
+
 `resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocity)` / `resolve_draft_velocity_owner_notes(...)` combines each partition with its matching note source. Each source carries `trackId`, `clipId`, `takeId`, `notes` and optional `selectedNoteIds`. The result retains that ownership and the interval alongside the scoped notes. The host uses those identities when preparing edits for writable Clips.
 
 `planDraftVelocityClipEdits(candidates, targets, proposals)` / `plan_draft_velocity_clip_edits(...)` groups scoped proposals into the edit records accepted by the Core and OSTFP batch writers. Each host-supplied target maps an owner to `targetTrackId` and `targetClipId`. Each proposal pairs the owner with a `change`. Note IDs must be shared with the destination. A missing target, an out-of-scope Note, a stale value or a repeated destination Note blocks planning.

@@ -2,6 +2,7 @@ import { SdkError } from "./errors.js";
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { inspectCoreVersion } from "./core.js";
 import { parseJson, rewriteValidatedNoteVelocities } from "./json.js";
+import { validateCoreTakeGroups } from "./validation.js";
 
 export interface DraftToolTake {
   readonly trackId: string;
@@ -68,6 +69,24 @@ export type DraftVelocityCompRegion =
   | { readonly kind: "source"; readonly startTick: number; readonly durationTicks: number;
       readonly takeId: string; readonly clipId: string }
   | { readonly kind: "silence"; readonly startTick: number; readonly durationTicks: number };
+
+/** Validate Core Take Groups before looking up a host-selected Comp. */
+export function resolveDraftCoreVelocityCompSpans(
+  source: Uint8Array, maxBytes: number, maxChecks: number, groupId: string, compId: string,
+  startTick: number, endTick: number,
+) {
+  if (!groupId || !compId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group and Comp IDs.");
+  const checked = validateCoreTakeGroups(source, maxBytes, maxChecks);
+  const issue = checked.diagnostics[0];
+  if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", `Core Take Group ${issue.code} at ${issue.pointer}.`);
+  const root = parseJson(checked.core.original.copyBytes()) as {
+    takeGroups?: { id: string; trackId: string; comps: { id: string; compRegions: DraftVelocityCompRegion[] }[] }[];
+  };
+  const group = root.takeGroups?.find(row => row.id === groupId);
+  const comp = group?.comps.find(row => row.id === compId);
+  if (!group || !comp) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Core Take Group or Comp.");
+  return resolveDraftVelocityCompSpans(group.trackId, comp.compRegions, startTick, endTick);
+}
 
 /** Project the host-selected Core Comp region list to editable ownership spans. */
 export function resolveDraftVelocityCompSpans(

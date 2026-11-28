@@ -385,6 +385,7 @@
     "studioHostExtensionFileCheck": "Cross-SDK check passed a synthetic OSTFP 1.4 with globalTools; a Studio example with OSTFP 1.1 was consistently rejected as unsupported. No matching Studio 1.4 globalTools artifact was found in the inventoried workspace.",
     "studioLegacyProductionHostExtension": "Both SDKs inspected the Studio extension in first-light-vector.ostfp with verified legacy Score and Production pins. Its globalTools field was absent.",
     "draftToolCoreCompSpans": "Both SDKs map an explicitly selected Core Comp region list to guarded velocity owner spans. The shared batch round trip now starts with Comp regions and rejects ranges containing silence.",
-    "nextAction": "Verify Comp selection and Take/Clip references against a Studio-exported Core and inspect a current Studio-exported 1.4 artifact containing globalTools."
+    "draftToolCoreVelocityCompLookup": "Both SDKs resolve explicitly selected Comp IDs from Core 5.4 bytes only after bounded Take Group and source-reference validation.",
+    "nextAction": "Compare Studio's Core 5.2 Comp fixture with the 5.4 lookup contract and verify a current Studio-exported artifact containing Comp data or globalTools."
   }
 }

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — CoreのComp選択と参照を検査して編集範囲を取得
+
+TypeScriptとPythonに、Core 5.4.0のScoreバイトとホストが指定したTake Group・Comp IDから編集所有区間を返すAPIを追加した。既存の上限付きTake Group検査を再利用し、未解決のTake・Clip参照などを含む場合は編集範囲の作成を拒否する。契約をOSTF Tools草案とSDK APIリファレンスに掲載した。
+
+TypeScriptビルドと対象11件、Pythonの対象9件が通過した。正しい二つのComp source区間と、存在しないClipを指す場合の拒否を合成Coreで確認した。Studioの `tests/fixtures/ostf52/03-midi-take-comp.ostf` はCore 5.2.0であり、今回の5.4.0経路の検証には使っていない。次は旧例との差を照合し、現行Studioが保存したCompまたは `globalTools` 入りの成果物を検証する。
+
 ## 2026-11-28 — Core Compの採用区間を編集所有者へ変換
 
 StudioのScore Comp選択とCoreの `compRegions` を照合し、ホストが選択したCompのsource区間をTrack・Clip・Takeの所有区間へ変換するAPIを両SDKに追加した。共通試験例をComp Region形式に変更し、Section範囲、候補抽出、編集計画、Core/OSTFP再読み込みまでの経路に接続した。無音区間をまたぐ要求は編集先が未解決として拒否する。
