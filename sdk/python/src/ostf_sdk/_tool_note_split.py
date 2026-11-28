@@ -255,6 +255,27 @@ def write_draft_core_note_splits(
         kind = direction.get("type")
         if kind == "playingRole":
             continue
+        if kind == "vendor":
+            point = "at" in direction
+            parameters = direction.get("parameters")
+            if (not fields(direction, "id at label instruction type parameters" if point
+                           else "id start duration label instruction type parameters")
+                    or any(key in direction and not isinstance(direction[key], str) for key in ("label", "instruction"))
+                    or not fields(parameters, "namespace name version data")
+                    or not isinstance(parameters.get("namespace"), str)
+                    or not re.fullmatch(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*){2,}", parameters["namespace"])
+                    or parameters["namespace"].startswith("org.ostf.")
+                    or not isinstance(parameters.get("name"), str) or not parameters["name"]
+                    or ("version" in parameters and (not isinstance(parameters["version"], str) or not parameters["version"]))
+                    or not isinstance(parameters.get("data"), dict)):
+                raise SdkError("SDK.INVALID_STRUCTURE", "Invalid vendor Direction for Note split.")
+            if point:
+                tick = direction["at"]
+                if not isinstance(tick, float) or not tick.is_integer() or not 0 <= tick <= MAX_SAFE_INTEGER:
+                    raise SdkError("SDK.INVALID_STRUCTURE", "Invalid vendor Direction point Tick.")
+            else:
+                _visit_tick_range(direction.get("start"), direction.get("duration"))
+            continue
         if (not fields(direction, "id start duration label instruction type parameters")
                 or any(key in direction and not isinstance(direction[key], str) for key in ("label", "instruction"))):
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Direction fields for Note split.")

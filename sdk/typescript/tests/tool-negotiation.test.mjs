@@ -548,6 +548,10 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
           parameters: { adherence: "strict", pitchSource: { type: "effectiveKeyScale" } } },
         { id: "harmony-improv", type: "improvisation", start: 200, duration: 200,
           parameters: { adherence: "strict", pitchSource: { type: "harmonyScales", scaleIds: ["late", "early"] } } },
+        { id: "vendor-point", type: "vendor", at: 800,
+          parameters: { namespace: "com.example.tools", name: "cue", data: { notes: ["n2"] } } },
+        { id: "vendor-range", type: "vendor", start: 800, duration: 240,
+          parameters: { namespace: "com.example.tools", name: "cue", version: "1", data: {} } },
         ];
       }
       if (outputGain >= 15) planned.timeline.sections = [{ id: "section", name: "Verse", start: 800, duration: 240 }];

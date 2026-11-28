@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Note Splitterで拡張Directionを保持
+
+Core 5.4.0の固定スキーマの vendorPointDirection、vendorRangeDirection、vendorDirectionParameters と COMPLETE_MANUAL.md の §98・§110–111 を参照した。両SDKで時刻と名前空間付きパラメーターを検査し、分割後も独自データを保持する。Score内の独自参照の意味と再生時の動作は検証対象外。
+
+TypeScriptビルドとtool-negotiationの13件、Pythonの47件が成功した。OSTFP往復で一点および区間Directionの内容を確認した。Studio実製品の検証と配布物の再構築は未実施。リリース条件の照合を開始した。STATUS.jsonではネイティブ形式と正式スキーマが未確定で、SDKの正式適合性も未確認。次工程ではStudio向けの保存APIと実製品の往復で必要な検証範囲を照合する。
+
+
 ## 2026-11-28 — Note SplitterでChordを指すHarmony Scaleを保持
 
 Core 5.4.0のharmony.chordsを検査し、ScaleのChord対象を一意に解決する。ChordとScaleのIDを新規Note断片IDの採番で予約する。OSTFPの編集・再読込で、オンコードのベース、拡張音程、重複するボイシング音、未指定ベロシティを保った。存在しないChordを指すScaleは拒否する。規格草案、APIリファレンス、SDK対応表と使用例を更新した。

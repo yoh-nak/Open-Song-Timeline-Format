@@ -227,6 +227,30 @@ export async function writeDraftCoreNoteSplits(
   };
   for (const direction of Array.isArray(track.directions) ? track.directions : []) {
     if (direction.type === "playingRole") continue;
+    if (direction.type === "vendor") {
+      const point = Object.hasOwn(direction, "at");
+      const parameters = direction.parameters;
+      if (!fields(direction, point ? "id at label instruction type parameters" : "id start duration label instruction type parameters") ||
+          (direction.label !== undefined && typeof direction.label !== "string") ||
+          (direction.instruction !== undefined && typeof direction.instruction !== "string") ||
+          !fields(parameters, "namespace name version data") ||
+          typeof parameters.namespace !== "string" ||
+          !/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*){2,}(?![\s\S])/u.test(parameters.namespace) ||
+          parameters.namespace.startsWith("org.ostf.") ||
+          typeof parameters.name !== "string" || !parameters.name.length ||
+          (parameters.version !== undefined && (typeof parameters.version !== "string" || !parameters.version.length)) ||
+          !parameters.data || typeof parameters.data !== "object" || Array.isArray(parameters.data)) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid vendor Direction for Note split.");
+      }
+      if (point) {
+        if (typeof direction.at !== "number" || !Number.isSafeInteger(direction.at) || direction.at < 0) {
+          throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid vendor Direction point Tick.");
+        }
+      } else {
+        visitTickRange(direction.start, direction.duration);
+      }
+      continue;
+    }
     if (!fields(direction, "id start duration label instruction type parameters") ||
         (direction.label !== undefined && typeof direction.label !== "string") ||
         (direction.instruction !== undefined && typeof direction.instruction !== "string")) {
