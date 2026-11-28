@@ -63,6 +63,16 @@ if (report.installedCandidateSchemaAndSdkChecks === "passed") {
   assert.equal(report.candidateSchemaFiles ?? null, null);
 }
 
+if (report.candidateConformanceLog !== undefined) {
+  if (report.installedCandidateSchemaAndSdkChecks === "passed") {
+    assert.equal(report.candidateConformanceLog?.filename, "candidate-conformance.log", "Missing candidate conformance log");
+    await verify(join(directory, "candidate-conformance.log"), report.candidateConformanceLog);
+    console.log("Verified candidate conformance log identity.");
+  } else {
+    assert.equal(report.candidateConformanceLog, null, "Unexpected candidate conformance log without a run");
+  }
+}
+
 if (report.studioCandidateFixture) {
   assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
   const fixture = join(directory, "studio-candidate-fixture");

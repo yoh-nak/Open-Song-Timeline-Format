@@ -113,6 +113,7 @@ console.log("PASS candidate Render migration and replay against both installed c
 let candidateSchemaFiles;
 let studioCandidateFixture;
 let candidatePublicLayoutCatalog;
+let candidateConformanceLog;
 if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
     resolve(ajv), python, installed, pythonTarget]));
@@ -124,8 +125,13 @@ if (validatedSchemas) {
   candidateSchemaFiles = await identifySchemaFiles(candidateSchemas);
   const publicLayout = join(work, "candidate-public-layout");
   console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), publicLayout, "--candidate-public-layout"]));
-  console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
-    resolve(ajv), python, installed, pythonTarget, publicLayout]));
+  const candidateOutput = run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
+    resolve(ajv), python, installed, pythonTarget, publicLayout]);
+  console.log(candidateOutput);
+  const logName = "candidate-conformance.log";
+  const logPath = join(work, logName);
+  await writeFile(logPath, candidateOutput + "\n", { flag: "wx" });
+  candidateConformanceLog = { filename: logName, ...await identify(logPath) };
   assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
   console.log(run(process.execPath, [join(root, "tools", "check_public_schema_layout.mjs"), publicLayout, resolve(ajv)]));
   candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
@@ -158,6 +164,7 @@ const verification = {
   installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   candidateSchemaFiles: candidateSchemaFiles ?? null,
   candidatePublicLayoutCatalog: candidatePublicLayoutCatalog ?? null,
+  candidateConformanceLog: candidateConformanceLog ?? null,
   studioCandidateFixture: studioCandidateFixture ?? null,
   testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
