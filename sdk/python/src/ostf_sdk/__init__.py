@@ -330,7 +330,7 @@ from ._dsp_fallback_replacement import DraftDspFallbackReplacement, verify_draft
 __all__ += ["DraftDspFallbackReplacement", "verify_draft_dsp_fallback_replacement"]
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]
-from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_host_extension,
+from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_host_extension, replace_candidate_production_host_extension,
                        OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,
                        inspect_ostfp_velocity_edit_scope, write_ostfp_comp_output_velocities, write_ostfp_note_splits, write_ostfp_note_velocities,
                        write_ostfp_scale_additions, write_ostfp_velocity_batch)
@@ -338,4 +338,4 @@ from ._package import (OstfpProductionHostExtension, inspect_ostfp_production_ho
 __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_velocity_changes", "resolve_draft_velocity_scope", "write_draft_core_note_velocities", "write_ostfp_note_velocities",
             "OstfpVelocityEditReview", "OstfpVelocityEditReviewError", "OstfpVelocityEditScope", "inspect_ostfp_velocity_edit_scope",
             "write_ostfp_scale_additions", "write_ostfp_velocity_batch", "OstfpProductionHostExtension",
-            "inspect_ostfp_production_host_extension", "write_ostfp_comp_output_velocities", "write_ostfp_note_splits"]
+            "inspect_ostfp_production_host_extension", "replace_candidate_production_host_extension", "write_ostfp_comp_output_velocities", "write_ostfp_note_splits"]

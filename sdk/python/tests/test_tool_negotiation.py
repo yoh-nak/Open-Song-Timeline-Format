@@ -1261,6 +1261,22 @@ class ToolNegotiationTest(unittest.TestCase):
         with self.assertRaisesRegex(SdkError, "host extensions require separate projection review") as error:
             project_candidate_ostfp_to_baseline(host_candidate.copy_bytes(), limits)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        from ostf_sdk import replace_candidate_production_host_extension
+
+        replacement_data = {"globalTools": [], "future": {"marker": "retained"}}
+        host_identity = host_candidate.identify()
+        updated = replace_candidate_production_host_extension(host_candidate.copy_bytes(), host_identity, limits,
+            "org.ostf.studio", "1.0", json.dumps(replacement_data).encode())
+        updated_host = inspect_native_ostfp_candidate(updated.copy_bytes(), limits)
+        self.assertEqual(updated_host.score.original.copy_bytes(), routed_before.score.original.copy_bytes())
+        self.assertEqual(updated_host.read_member("state.bin").copy_bytes(), state.copy_bytes())
+        updated_extension = inspect_ostfp_production_host_extension(updated.copy_bytes(), limits,
+                                                                  "org.ostf.studio", "1.0", candidate=True)
+        self.assertEqual(updated_extension.data, replacement_data)
+        with self.assertRaises(SdkError) as error:
+            replace_candidate_production_host_extension(updated.copy_bytes(), host_identity, limits,
+                                                        "org.ostf.studio", "1.0", b"{}")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         legacy_score = ByteSequence.capture(score.copy_bytes().replace(b'"5.4.0"', b'"5.1.0"', 1), 100000)
         legacy_pin = {"formatVersion": "5.1.0", "sha256": legacy_score.identify().sha256}
         legacy_production = ByteSequence.capture(json.dumps({**host_doc, "profileVersion": "0.4.0", "score": legacy_pin}).encode(), 100000)

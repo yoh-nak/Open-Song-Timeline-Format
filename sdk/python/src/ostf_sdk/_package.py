@@ -5561,6 +5561,50 @@ def inspect_ostfp_production_host_extension(
                                         "legacy-production" if legacy else "package") if matches else None
 
 
+def replace_candidate_production_host_extension(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    namespace: str, version: str, payload: bytes,
+) -> ByteSequence:
+    """Replace one existing opaque payload in candidate OSTFP without rebinding Score."""
+    project = inspect_native_ostfp_candidate(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the host extension edit.")
+    manifest = project.read_member("manifest.json")
+    documents = _records(_record(parse_json(manifest.copy_bytes())).get("documents"))
+    index = next((i for i, doc in enumerate(documents) if doc.get("role") == "productionSession"), None)
+    if index is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production document.")
+    path = _string(documents[index].get("path"))
+    production = project.read_member(path)
+    value = _record(parse_json(production.copy_bytes()))
+    extensions = _records(value.get("hostExtensions", []))
+    matches = [item for item in extensions if item.get("namespace") == namespace and item.get("version") == version]
+    if not matches:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production host extension.")
+    if len(matches) != 1:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.")
+    renders = _records(_record(value.get("audioModel", {})).get("renders", []))
+    if renders or any(doc.get("family") == CANDIDATE_PACKAGE_EVIDENCE_FAMILY
+                      or (doc.get("role") in ("expression", "dsp")
+                          and "productionSha256" in _record(parse_json(project.read_member(doc["path"]).copy_bytes())))
+                      for doc in documents):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependencies require separate host extension edit review.")
+    limit = limits.max_expanded_bytes
+    data = _record(parse_json(ByteSequence.capture(payload, limit).copy_bytes(), require_number_round_trip=True))
+    updated = _rewrite_validated_object_array(production.copy_bytes(), None, "hostExtensions",
+        [({}, "namespace", {}, {"data": data} if item is matches[0] else {}) for item in extensions], limit)
+    digest = updated.identify().sha256
+    if digest == production.identify().sha256:
+        return project.original
+    updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", digest, limit, index=index)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                               project.score.original, trailing, limits)
+    return inspect_native_ostfp_candidate(output.copy_bytes(), limits).original
+
+
 def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVelocityEditReview, ...]:
     reviews = []
     for descriptor in documents:

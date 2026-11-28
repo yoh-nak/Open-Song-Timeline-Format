@@ -5052,6 +5052,49 @@ export async function inspectOstfpProductionHostExtension(
     inspectionScope: legacy ? "legacy-production" as const : "package" as const });
 }
 
+/** Replace one existing opaque payload in a candidate OSTFP without rebinding Score. */
+export async function replaceCandidateProductionHostExtension(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  namespace: string, version: string, payload: Uint8Array,
+): Promise<ByteSequence> {
+  const project = await inspectNativeOstfpCandidate(source, limits);
+  const identity = await project.original.identify();
+  if (identity.sha256 !== expected.sha256 || identity.byteLength !== expected.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the host extension edit.");
+  }
+  const manifest = project.readMember("manifest.json");
+  const documents = records(record(parseJson(manifest.copyBytes())).documents);
+  const index = documents.findIndex(doc => doc.role === "productionSession");
+  if (index < 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production document.");
+  const path = requiredString(documents[index]!.path);
+  const production = project.readMember(path);
+  const value = record(parseJson(production.copyBytes()));
+  const extensions = records(value.hostExtensions ?? []);
+  const matches = extensions.filter(item => item.namespace === namespace && item.version === version);
+  if (!matches.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production host extension.");
+  if (matches.length !== 1) throw new SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.");
+  const renders = records(record(value.audioModel ?? {}).renders ?? []);
+  if (renders.length || documents.some(doc => doc.family === candidatePackageEvidenceFamily ||
+      (["expression", "dsp"].includes(doc.role as string) &&
+        record(parseJson(project.readMember(requiredString(doc.path)).copyBytes())).productionSha256 !== undefined))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependencies require separate host extension edit review.");
+  }
+  const limit = limits.maxExpandedBytes;
+  const data = record(parseJson(ByteSequence.capture(payload, limit).copyBytes(), "round-trip"));
+  const updated = rewriteValidatedObjectArray(production.copyBytes(), null, "hostExtensions", extensions.map(item => ({
+    strings: {}, appendAfter: "namespace", added: {}, ...(item === matches[0] ? { objects: { data } } : {}),
+  })), limit);
+  const digest = (await updated.identify()).sha256;
+  if (digest === (await production.identify()).sha256) return project.original;
+  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", digest, limit, index);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === path ? updated : project.readMember(member)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
+    project.score.original, trailing, limits);
+  return (await inspectNativeOstfpCandidate(output.copyBytes(), limits)).original;
+}
+
 function preservableNativeVst3Devices(value: unknown): boolean {
   if (value === undefined) return true;
   return Array.isArray(value) && value.every(device => {

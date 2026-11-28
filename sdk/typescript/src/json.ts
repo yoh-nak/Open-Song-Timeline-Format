@@ -202,13 +202,13 @@ export function omitValidatedRootArrayItems(
 }
 
 export function rewriteValidatedObjectArray(
-  source: Uint8Array, owner: string, field: string,
+  source: Uint8Array, owner: string | null, field: string,
   updates: readonly { strings: Readonly<Record<string, string>>; appendAfter: string; added: Readonly<Record<string, unknown>>;
     objects?: Readonly<Record<string, object>> }[],
   maxByteLength: number,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  const array = objectFieldToken(decoded, objectFieldToken(decoded, 0, owner).index, field);
+  const array = objectFieldToken(decoded, owner === null ? 0 : objectFieldToken(decoded, 0, owner).index, field);
   const fragments: string[] = [];
   let cursor = 0, index = 0;
   for (const item of arrayValueTokens(decoded, array)) {

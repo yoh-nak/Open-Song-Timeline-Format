@@ -228,7 +228,7 @@ def _omit_validated_root_array_items(source, field, omitted_indices, max_byte_le
 
 def _rewrite_validated_object_array(source, owner, field, updates, max_byte_length):
     decoded = source.decode("utf-8")
-    array = _object_field_token(decoded, _object_field_token(decoded, 0, owner).start(), field)
+    array = _object_field_token(decoded, 0 if owner is None else _object_field_token(decoded, 0, owner).start(), field)
     fragments = []
     cursor = count = 0
     for count, item in enumerate(_array_value_tokens(decoded, array), start=1):
