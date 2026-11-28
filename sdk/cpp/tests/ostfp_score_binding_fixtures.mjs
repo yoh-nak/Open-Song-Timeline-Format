@@ -151,15 +151,23 @@ for (const [name, resources] of [
   }
 }
 
-for (const [role, family, profileVersion, resourceKind, kind, baseline] of [
+for (const [role, family, profileVersion, resourceKind, kind, baseline, variant] of [
   ["expression", "OSTF-Musical-Expression", "1.1.0", "expressionResource", "mapping", false],
   ["generation", "OSTF-Generative-Music", "1.1.0", "generationResource", "evidence", true],
   ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true],
+  ...["chain", "missing", "duplicate", "cycle"].map(variant =>
+    ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true, variant]),
 ]) {
   const version = baseline ? "5.4.0" : "6.0.0";
   const score = json({ format: "OSTF", version, resources: [] });
   const path = `${role}.json`;
-  const document = json({ profile: family, profileVersion, resources: [{ ...resource, kind }] });
+  const resources = [{ ...resource, kind }];
+  if (variant) {
+    resources[0].dependencies = variant === "missing" ? ["unknown"] :
+      variant === "duplicate" ? ["origin", "origin"] : ["origin"];
+    resources.push({ ...resource, kind, id: "origin", dependencies: variant === "cycle" ? ["sample"] : [] });
+  }
+  const document = json({ profile: family, profileVersion, resources });
   const manifest = json({ packageFormat: "OSTFP", packageVersion: baseline ? "1.4.0" : "2.0.0",
     score: { format: "OSTF", version, path: "score.ostf", sha256: sha256(score) },
     documents: [{ path, role, family, version: profileVersion, sha256: sha256(document) }],
@@ -167,5 +175,6 @@ for (const [role, family, profileVersion, resourceKind, kind, baseline] of [
   });
   const archive = writeStoredOstfp("score.ostf", capture(Buffer.from("application/vnd.ostf-project+zip")),
     capture(manifest), capture(score), [[path, capture(document)], [descriptor.path, capture(asset)]], limits);
-  writeFileSync(join(output, `ostfp-binding-${role}.ostfp`), archive.copyBytes());
+  const name = variant ? `${role}-${variant}` : role;
+  writeFileSync(join(output, `ostfp-binding-${name}.ostfp`), archive.copyBytes());
 }

@@ -32,6 +32,17 @@ void checkCompanionFixture(const std::string& directory, const std::string& role
     assert(checked.copyBytes() == ostf::readOstfpEmbeddedAsset(archive, "asset", 65536, 65536).copyBytes());
 }
 
+void checkDependencies(const std::string& directory, const std::string& variant, bool valid) {
+    const auto archive = openArchive(directory + "/ostfp-binding-reproducibility-" + variant + ".ostfp");
+    try {
+        const auto checked = ostf::readOstfpDeclaredResource(archive, "reproducibility.json",
+            "reproducibilityResource", "sample", 65536, 65536);
+        assert(valid && checked.copyBytes() == ostf::readOstfpEmbeddedAsset(archive, "asset", 65536, 65536).copyBytes());
+    } catch (const ostf::ByteError& error) {
+        assert(!valid && std::string_view(error.code()) == "SDK.INVALID_MANIFEST");
+    }
+}
+
 void checkBaselineFixture(const std::string& directory, std::string_view name, std::size_t count) {
     std::ifstream file(directory + "/" + std::string(name) + ".ostfp", std::ios::binary);
     assert(file);
@@ -108,6 +119,10 @@ int main(int argc, char** argv) {
     checkCompanionFixture(argv[2], "expression");
     checkCompanionFixture(argv[2], "generation");
     checkCompanionFixture(argv[2], "reproducibility");
+    checkDependencies(argv[2], "chain", true);
+    checkDependencies(argv[2], "missing", false);
+    checkDependencies(argv[2], "duplicate", false);
+    checkDependencies(argv[2], "cycle", false);
     checkBaselineFixture(argv[3], "03-musical-expression", 0);
     checkBaselineFixture(argv[3], "04-portable-dsp", 2);
     checkBaselineFixture(argv[3], "05-dsp-fallback", 2);

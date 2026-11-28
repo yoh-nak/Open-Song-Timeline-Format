@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 #include <tuple>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace ostf {
@@ -119,6 +120,39 @@ const OstfpResourceBinding* findBinding(const OstfpManifestProjection& manifest,
     return nullptr;
 }
 
+void checkDependencies(const Json& rows, const std::unordered_set<std::string>& ids) {
+    struct Node {
+        std::size_t remaining = 0;
+        std::vector<Node*> dependants;
+    };
+    std::unordered_map<std::string, Node> graph;
+    for (const auto& id : ids) graph.try_emplace(id);
+    std::vector<Node*> ready;
+    for (const auto& row : rows.array_range()) {
+        auto& node = graph.at(text(row, "id"));
+        if (row.contains("dependencies")) {
+            const auto& dependencies = row.at("dependencies");
+            if (!dependencies.is_array()) invalid();
+            std::unordered_set<std::string> seen;
+            for (const auto& dependency : dependencies.array_range()) {
+                if (!dependency.is_string()) invalid();
+                auto id = dependency.as<std::string>();
+                const auto target = graph.find(id);
+                if (target == graph.end() || !seen.insert(std::move(id)).second) invalid();
+                target->second.dependants.push_back(&node);
+                ++node.remaining;
+            }
+        }
+        if (node.remaining == 0) ready.push_back(&node);
+    }
+    for (std::size_t cursor = 0; cursor < ready.size(); ++cursor) {
+        for (auto* dependant : ready[cursor]->dependants) {
+            if (--dependant->remaining == 0) ready.push_back(dependant);
+        }
+    }
+    if (ready.size() != graph.size()) invalid();
+}
+
 void checkDeclaration(const Json& root, const char* field, std::string_view id,
     std::string_view kind, const OstfpMemberDeclaration& asset) {
     const bool core = kind == "coreResource";
@@ -155,6 +189,7 @@ void checkDeclaration(const Json& root, const char* field, std::string_view id,
         }
     }
     if (!found) invalid();
+    if (kind == "reproducibilityResource") checkDependencies(rows, ids);
 }
 
 struct RegistryProfile {
