@@ -39,6 +39,14 @@
     "dsp": {"family": "OSTF-Portable-DSP", "version": "1.1.0-draft.1"},
     "preservedOptionalSupplements": [{"family": "OSTF-Authored-DSP-Example", "version": "1.0.0"}]
   },
+  "companionVersionTransitions": {
+    "productionSession": {"baselineFamily": "production", "baselineVersion": "0.7.0", "draftMode": "scoped-rebind", "releaseVersion": null},
+    "expression": {"baselineFamily": "musical-expression", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": null},
+    "dsp": {"baselineFamily": "portable-dsp", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": null},
+    "distributedSession": {"baselineFamily": "distributed", "baselineVersion": "0.7", "draftMode": "author-prepared-snapshot", "releaseVersion": null},
+    "generation": {"baselineFamily": "generative-music", "baselineVersion": "1.1.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null},
+    "reproducibility": {"baselineFamily": "reproducibility", "baselineVersion": "1.0.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null}
+  },
   "companionSchemaFiles": {
     "productionSession": ["native-production.draft-1.schema.json"],
     "expression": ["native-expression.draft-1.schema.json"],

@@ -11,7 +11,7 @@
 
 ZIPの物理形式、mimetype、パス、メンバーの完全バイト識別子、素材バインディングの所有者は基準版の規則を継承する。試作版のManifestは履歴メンバーの明示と、直前の移行元への参照を追加する。Coreの音楽構造は基準版のルート版制約以外を継承し、各埋め込みProfileの版・所有関係は原典に従う。新しい伴奏・歌声・レンダー・モデルの処理はこの契約で発生しない。
 
-第1版の試作は単体Scoreと、下記の条件を満たすProduction、Expression、Portable DSPを含むパッケージを扱う。正式版での機能継承には下表のアクティブ経路を確定し、対応する新版と検証を追加する必要がある。
+第1版の試作は単体Scoreと、下記の条件を満たすProduction、Expression、Portable DSPを含むパッケージを扱う。正式版での機能継承には下表のアクティブ経路を確定し、対応する新版と検証を追加する必要がある。移行レジストリの `companionVersionTransitions` は各アクティブ役割の継承元と試作で行う操作を記録する。限定再束縛、スナップショットの新規作成、履歴保持と証拠の新規作成を区別する。草案目録では固定版のスキーマファイルも照合できる。
 
 第1版の試作パッケージの `documents` はProduction、Expression、Portable DSP、準備済みDistributed Sessionをそれぞれ最大1件宣言できる。固定例04・05で使う任意の `OSTF-Authored-DSP-Example` 1.0.0は、宣言と実バイトをそのまま保持できる。文書の `format` と `version` が宣言と一致し、`authorship` が `authored-fixture`、`executed` と `verificationPerformed` が `false` であることを検査する。ZIP内のファイルは、予約済みの2メンバー、Score、文書、素材、履歴のいずれかで明示する。履歴ファイルは素材の束縛先にできない。
 

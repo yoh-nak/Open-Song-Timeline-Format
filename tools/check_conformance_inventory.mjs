@@ -100,6 +100,18 @@ if (generatedDirectory) {
   assert.equal(new Set(active.map(entry => entry.role)).size, active.length, "Duplicate active draft role");
   const companionSchemas = draft.companionSchemaFiles;
   assert.deepEqual(new Set(Object.keys(companionSchemas)), new Set(active.map(entry => entry.role)), "Companion schema role coverage");
+  const transitions = draft.companionVersionTransitions;
+  assert.deepEqual(new Set(Object.keys(transitions)), new Set(active.map(entry => entry.role)), "Companion version transition coverage");
+  const baselineFamilies = new Map(plan.families.map(family => [family.key, family]));
+  for (const { role } of active) {
+    const { baselineFamily, baselineVersion, draftMode, releaseVersion } = transitions[role];
+    const family = baselineFamilies.get(baselineFamily);
+    assert.ok(family, `Missing baseline family for ${role}`);
+    assert.equal(baselineVersion, family.baselineVersion, `Baseline version for ${role}`);
+    assert.ok(["scoped-rebind", "author-prepared-snapshot", "retain-history-and-author-evidence"].includes(draftMode),
+      `Unrecognized draft transition mode for ${role}`);
+    assert.equal(releaseVersion, null, `The draft catalog cannot declare a release version for ${role}`);
+  }
   for (const { role, family, version } of active) {
     const files = companionSchemas[role];
     assert.ok(files.length && new Set(files).size === files.length, `Missing or duplicate companion schema file for ${role}`);
@@ -151,7 +163,10 @@ if (generatedDirectory) {
     writeFileSync(resolve(catalogPath), JSON.stringify({
       kind: "OSTF Draft Schema Bundle Catalog", draftRevision: draft.draftRevision,
       baselineVersion: lock.sourceRelease,
-      companions: active.map(entry => ({ ...entry, schemaFiles: companionSchemas[entry.role] })), files, crossFileReferences,
+      companions: active.map(entry => ({ ...entry, schemaFiles: companionSchemas[entry.role],
+        transition: transitions[entry.role],
+        baselineSchema: baselineFamilies.get(transitions[entry.role].baselineFamily).baselineSchema.archiveMember })),
+      files, crossFileReferences,
     }, null, 2) + "\n", { flag: "wx" });
   }
   console.log(`Draft bundle identities checked for ${files.length} files and ${crossFileReferences.length} cross-file schema references.`);
