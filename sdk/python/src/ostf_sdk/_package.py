@@ -31,6 +31,7 @@ from ._validation import (
 from ._zip import OstfpLimits, _measure_stored_ostfp, _write_stored_ostfp, read_zip
 from ._zip_path import zip_path_key
 from ._tool_velocity import DraftVelocityChange, write_draft_core_note_velocities
+from ._tool_scale import write_draft_core_scale_additions
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
 _DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
@@ -5188,7 +5189,21 @@ def write_ostfp_note_velocities(
                                                selected_note_ids=selected_note_ids, changes=changes).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, velocity_edit=True)
+                                         replace_score=replace_score, edit_kind="velocity")
+    inspect_ostfp(output.copy_bytes(), limits)
+    return output
+
+
+def write_ostfp_scale_additions(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    start_tick: int, end_tick: int, proposal: bytes,
+) -> ByteSequence:
+    """Add Scales to an OSTFP 1.4 Score with no companion documents."""
+    def replace_score(score, identity, _value, max_bytes):
+        return write_draft_core_scale_additions(score, identity, max_bytes, start_tick, end_tick, proposal).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, edit_kind="scale")
     inspect_ostfp(output.copy_bytes(), limits)
     return output
 
@@ -5196,7 +5211,7 @@ def write_ostfp_note_velocities(
 def _replace_ostfp_score_string(
     source: bytes | bytearray, expected: ArtifactIdentity, value: str, limits: OstfpLimits, *, allow_assets: bool,
     replace_score: Callable[[bytes, ArtifactIdentity, str, int], ByteSequence] = replace_core_title,
-    velocity_edit: bool = False,
+    edit_kind: str | None = None,
 ) -> ByteSequence:
     if (not isinstance(expected, ArtifactIdentity) or not isinstance(expected.sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected.sha256) is None
@@ -5206,7 +5221,9 @@ def _replace_ostfp_score_string(
     if inspection.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Score edit.")
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
-    if velocity_edit:
+    if edit_kind == "scale" and _records(manifest.get("documents")):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.")
+    if edit_kind == "velocity":
         reviews = _collect_velocity_edit_companion_reviews(inspection, _records(manifest.get("documents")))
         if reviews:
             raise OstfpVelocityEditReviewError(reviews)

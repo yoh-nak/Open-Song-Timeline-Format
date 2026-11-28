@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
-from ostf_sdk import write_draft_core_scale_additions
+from ostf_sdk import write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -108,6 +108,17 @@ class ToolNegotiationTest(unittest.TestCase):
         archive = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                                      ByteSequence.capture(json.dumps(manifest).encode(), 100000), score, [("asset.bin", asset)], limits)
         identity = archive.identify()
+        scale = {"id": "scale.1", "start": 480, "duration": 480, "tonic": {"step": "C", "alter": 0},
+                 "intervals": [0, 2, 4, 7, 9]}
+        proposal = json.dumps([scale], separators=(",", ":")).encode()
+        scaled = write_ostfp_scale_additions(archive.copy_bytes(), identity, limits, 480, 960, proposal)
+        scale_package = inspect_ostfp(scaled.copy_bytes(), limits)
+        self.assertEqual(scale_package.score.original.copy_bytes(),
+                         score.copy_bytes().replace(b'"scales": []', b'"scales": ' + proposal))
+        self.assertEqual(scale_package.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_scale_additions(scaled.copy_bytes(), identity, limits, 480, 960, proposal)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         edited = write_ostfp_note_velocities(archive.copy_bytes(), identity, limits, **args)
         reopened = inspect_ostfp(edited.copy_bytes(), limits)
         self.assertEqual(reopened.score.original.copy_bytes(), fixture["expected"].encode())
@@ -125,6 +136,9 @@ class ToolNegotiationTest(unittest.TestCase):
         routed = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
             ByteSequence.capture(json.dumps(routed_manifest).encode(), 100000), score,
             [("production.json", production), ("asset.bin", asset)], limits)
+        with self.assertRaises(SdkError) as error:
+            write_ostfp_scale_additions(routed.copy_bytes(), routed.identify(), limits, 480, 960, proposal)
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         scope = inspect_ostfp_velocity_edit_scope(routed.copy_bytes(), limits)
         self.assertEqual(scope.archive_identity, routed.identify())
         self.assertFalse(scope.package_review_required)

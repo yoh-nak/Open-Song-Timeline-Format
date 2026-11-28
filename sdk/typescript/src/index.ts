@@ -185,5 +185,5 @@ export { DraftVelocityHost, parseDraftVelocityChanges, writeDraftCoreNoteVelocit
 export type { DraftToolTake, DraftVelocityChange } from "./tool-velocity-host.js";
 export { parseDraftScaleAdditions, stageDraftScaleAdditions, writeDraftCoreScaleAdditions } from "./tool-scale.js";
 export type { DraftScaleAddition, DraftScalePlacement } from "./tool-scale.js";
-export { inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpNoteVelocities } from "./package.js";
+export { inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpNoteVelocities, writeOstfpScaleAdditions } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";

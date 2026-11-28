@@ -17,6 +17,7 @@ import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode,
 import { measureStoredOstfp, readZip, writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
 import { writeDraftCoreNoteVelocities, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
+import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { zipPathKey } from "./zip-path.js";
 import { createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
@@ -4709,14 +4710,26 @@ export async function writeOstfpNoteVelocities(
 ): Promise<ByteSequence> {
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, _identity, _value, maxBytes) =>
-      writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, true);
+      writeDraftCoreNoteVelocities(score, maxBytes, target, selectedNoteIds, changes).output, "velocity");
+  await inspectOstfp(output.copyBytes(), limits);
+  return output;
+}
+
+/** Add Scales to an OSTFP 1.4 Score with no companion documents. */
+export async function writeOstfpScaleAdditions(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  startTick: number, endTick: number, proposal: Uint8Array,
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, identity, _value, maxBytes) =>
+      (await writeDraftCoreScaleAdditions(score, identity, maxBytes, startTick, endTick, proposal)).output, "scale");
   await inspectOstfp(output.copyBytes(), limits);
   return output;
 }
 
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle, velocityEdit = false,
+  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale",
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an original OSTFP identity.");
@@ -4733,7 +4746,10 @@ async function replaceOstfpScoreString(
   }
   const manifestBytes = inspection.readMember("manifest.json").copyBytes();
   const manifest = record(parseJson(manifestBytes));
-  if (velocityEdit) {
+  if (editKind === "scale" && records(manifest.documents).length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Scale edits require separate companion review.");
+  }
+  if (editKind === "velocity") {
     const reviews = collectVelocityEditCompanionReviews(inspection, records(manifest.documents));
     if (reviews.length) throw new OstfpVelocityEditReviewError(reviews);
   }

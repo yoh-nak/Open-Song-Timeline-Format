@@ -370,6 +370,7 @@
     "draftToolScaleAdditions": "TypeScript and Python validate bounded add-only Scale proposals derived from Core 5.4.0, including write-range containment and proposal ID uniqueness.",
     "draftToolScaleStaging": "Both SDKs stage add-only Scale proposals against the host revision and current Scale intervals, allowing adjacent ranges and rejecting stale revisions, ID collisions and overlaps.",
     "draftToolCoreScaleSave": "Both SDKs append Scale additions to standalone Core while preserving unrelated bytes and rejecting a stale source identity. Verified by 52 TypeScript and 41 Python tests.",
-    "nextAction": "Prioritize Studio-used operations: Scale save in OSTFP, note/chord/section/take velocity scope, and APIs for Studio work in progress before remaining SDK APIs."
+    "ostfpScaleAdditions": "Both SDKs save and reopen OSTFP 1.4 Scale additions with local assets and no companion documents, checking the original archive identity.",
+    "nextAction": "Model Studio note/chord/section/take velocity scopes with explicit onset and retained missing velocity; investigate OSTFP companion rebinding for Scale edits."
   }
 }
