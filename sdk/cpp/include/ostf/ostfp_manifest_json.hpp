@@ -5,6 +5,15 @@
 
 namespace ostf {
 
+struct OstfpDeclaredVersions final {
+    std::string packageVersion;
+    std::string scoreVersion;
+};
+
+/// Inspect the declared versions for host routing. Document and member validation is a separate step.
+OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes);
+
 /// Decode local Manifest declarations using the optional jsoncons backend.
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest);
 

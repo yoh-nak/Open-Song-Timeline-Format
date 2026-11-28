@@ -95,7 +95,14 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 }
 
 int main(int argc, char** argv) {
-    if (argc != 4) return 2;
+    if (argc != 4 && argc != 5) return 2;
+    if (argc == 5) {
+        const auto studio = std::string(argv[4]);
+        const auto legacy11 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/blue-hour-waltz.ostfp"), 65536);
+        assert(legacy11.packageVersion == "1.1.0" && legacy11.scoreVersion == "5.1.0");
+        const auto legacy12 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/four-notes-pitch-study.ostfp"), 65536);
+        assert(legacy12.packageVersion == "1.2.0" && legacy12.scoreVersion == "5.2.0");
+    }
     assert(ostf::ostfpUnicode15PathKey(u8"\uac01") == u8"\uac01");
     assert(ostf::ostfpUnicode15PathKey(u8"\u00c5") == u8"\u00e5");
     try {
@@ -156,6 +163,8 @@ int main(int argc, char** argv) {
     checkBaselineFixture(argv[3], "10-generative-portable-project", 4);
     checkBaselineFixture(argv[3], "12-generation-candidate", 5);
     const auto archive = openArchive(argv[1]);
+    const auto versions = ostf::identifyOstfpDeclaredVersions(archive, 65536);
+    assert(versions.packageVersion == "2.0.0" && versions.scoreVersion == "6.0.0");
     const auto score = ostf::verifyOstfpManifestMembers(archive, ostf::decodeOstfpManifestJson, 65536, 2'000'000);
     const auto manifest = ostf::decodeOstfpManifestJson(archive.readMember("manifest.json", 65536));
     assert(score.identify().sha256 == manifest.score.sha256);

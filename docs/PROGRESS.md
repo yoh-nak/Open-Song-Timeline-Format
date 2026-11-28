@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Studio読込経路に向けたC++版識別
+
+Studioの `src/ui/OstfpPreview.cpp` のManifest版制限を確認し、C++ SDKに版宣言を読む制御スレッド向けAPIを追加した。Windows C++17でStudioデモ実ファイル2件のOSTFP 1.1.0／Core 5.1.0、OSTFP 1.2.0／Core 5.2.0と、候補OSTFP 2.0.0／Score 6.0.0を識別した。既存SDK試験も通過した。次はStudio本体側の読込先分岐と参照専用表示の統合。
+
 ## 2026-11-29 — C++ Unicode 15.0公式正規化ケース
 
 Unicode Consortiumの15.0.0 NormalizationTest.txtのSHA-256を固定した。19,074行の5列から得た95,370入力をWindows C++17のOSTFPパス照合に通し、公式NFC列との一致による受理・拒否と、受理時の固定フォールドキーを確認した。従来の差分302,718件も再実行した。次はStudioの実際のOSTFP読込経路への組み込みを確認する。

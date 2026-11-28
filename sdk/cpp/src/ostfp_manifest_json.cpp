@@ -111,6 +111,16 @@ Json parseDocument(const ByteSequence& document) {
     return Json::parse(source, options);
 }
 
+template<class Read>
+auto readManifestJson(const ByteSequence& bytes, Read read) {
+    try {
+        return read(parseDocument(bytes));
+    } catch (const jsoncons::ser_error& error) {
+        if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");
+        invalid();
+    }
+}
+
 const OstfpResourceBinding* findBinding(const OstfpManifestProjection& manifest, std::string_view documentPath,
     std::string_view resourceKind, std::string_view resourceId) {
     for (const auto& binding : manifest.bindings) {
@@ -223,18 +233,25 @@ ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset sele
 }
 
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
-    try {
-        const auto root = parseDocument(manifest);
+    return readManifestJson(manifest, [](const Json& root) {
         const auto& score = required(root, "score");
         OstfpManifestProjection manifest{ text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
                 text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
                 members(root, "assets", "sizeBytes", false, true), members(root, "history", "byteLength", true)};
         decodeBindings(root, manifest);
         return manifest;
-    } catch (const jsoncons::ser_error& error) {
-        if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");
-        invalid();
-    }
+    });
+}
+
+OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes) {
+    return readManifestJson(archive.readMember("manifest.json", maxManifestBytes), [](const Json& root) {
+        const auto& score = required(root, "score");
+        if (text(root, "packageFormat") != "OSTFP" || text(score, "format") != "OSTF") invalid();
+        OstfpDeclaredVersions versions{text(root, "packageVersion"), text(score, "version")};
+        if (versions.packageVersion.empty() || versions.scoreVersion.empty()) invalid();
+        return versions;
+    });
 }
 
 ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,

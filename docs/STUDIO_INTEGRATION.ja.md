@@ -24,6 +24,10 @@ Studio側への統合を依頼されたCodexは、アクセスできる実際の
 
 ## 2. 小さく置き換える順序
 
+2026-11-29に確認したStudioのC++／JUCE実装では、`src/ui/MainComponent.cpp` が試聴用OSTFPを `src/ui/OstfpPreview.cpp` の `readOstfpPreview` に渡します。この経路が受理するManifestは1.0.0・1.1.0・1.2.0です。C++ SDKの `identifyOstfpDeclaredVersions` は、ZIPを検査した後にManifest宣言の版を読み、既存プレビューへ渡すか、5.4または6.0候補のSDK側検査へ進むかを制御スレッドで判断するために使えます。受理や編集可否の判定には、選んだ経路での文書・メンバー検証が必要です。
+
+WindowsのSDK試験では、Studio配布デモの `blue-hour-waltz.ostfp` と `four-notes-pitch-study.ostfp`、および6.0候補の宣言版を確認しました。Studio本体の読み込み経路への組み込み、UIでの表示・再生・再保存は未検証です。
+
 1. **参照専用で読む。** SDKで開いた内容を、既存UIと独立した情報表示に利用する。再生エンジンを変更する必要はない。
 2. **別ファイルへの保持・書き出しに使う。** 原本と編集中の状態を区別し、保存処理の担当を明確にする。
 3. **影響が追える編集を渡す。** 許可範囲、保護範囲、変更前の状態、変更後の全依存関係をSDKの提案へ結び付ける。

@@ -95,3 +95,5 @@ Call inspectOstfpZip32 with a raw Deflate callback, or compile src/ostfp_deflate
 Run the standalone Unicode differential test by generating cases with python sdk/cpp/tests/ostfp_unicode15_vectors.py artifacts/ostfp-unicode15-vectors.txt. Compile sdk/cpp/src/ostfp_unicode15.cpp with sdk/cpp/tests/ostfp_unicode15_vectors.cpp and pass that generated file as the sole executable argument. Python 3.13.9 was used for the recorded run.
 
 For the official NFC membership cases, pass the downloaded Unicode 15.0.0 test file as the second generator argument. The generator verifies its SHA-256 and uses the official NFC columns to determine whether each input is already NFC. For accepted inputs, the expected key uses the pinned folds and Python NFC. [Unicode 15.0.0 NormalizationTest.txt](https://www.unicode.org/Public/15.0.0/ucd/NormalizationTest.txt)
+
+For host routing, identifyOstfpDeclaredVersions reads the Manifest package and Score versions after ZIP inspection. Run profile and member validation after choosing the reader. The Windows test accepts the Studio demo-song directory as an optional fourth argument to exercise two actual legacy archives.
