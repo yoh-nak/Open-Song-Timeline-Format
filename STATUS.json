@@ -77,6 +77,7 @@
     "candidateMigrationRoundTripExampleVerified": true,
     "studioCandidateAcceptanceRestoresBaselineFixtureVerified": true,
     "candidateCoreManifestPinnedInheritanceVerified": true,
+    "draftAndCandidateCompanionPinnedInheritanceVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

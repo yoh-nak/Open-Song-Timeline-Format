@@ -31,8 +31,8 @@ const names = (await readdir(directory)).filter(name => name.endsWith(".schema.j
 const bundle = new Map();
 for (const name of names) bundle.set(name, JSON.parse(await readFile(join(directory, name))));
 const lock = await readRepositoryJson("baseline.lock.json");
-for (const { baselinePath, draftFile, differences } of registry.schemaInheritance) {
-  const filename = draftFile.replace(".draft-1.", ".candidate.");
+for (const { baselinePath, draftFile, candidateFile, differences } of registry.schemaInheritance) {
+  const filename = candidateFile ?? draftFile.replace(".draft-1.", ".candidate.");
   const candidate = bundle.get(filename);
   assert.ok(candidate, `Missing schema inheritance target: ${filename}`);
   const pinned = lock.members.find(member => member.path === baselinePath);
@@ -46,7 +46,7 @@ for (const { baselinePath, draftFile, differences } of registry.schemaInheritanc
   const actual = schemaDifferences(JSON.parse(baseline), candidate, declared).sort();
   assert.deepEqual(actual, [...declared].sort(), `Undeclared or unapplied inheritance differences: ${filename}`);
 }
-console.log("Checked candidate Core and Manifest inheritance against pinned 5.4 schemas.");
+console.log("Checked candidate inheritance against pinned 5.4 schemas.");
 const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
   proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
 assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");

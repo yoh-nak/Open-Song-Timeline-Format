@@ -19,6 +19,39 @@
       }
     },
     {
+      "baselinePath": "schema/ostf-production-session-0.7.schema.json",
+      "draftFile": "native-production.draft-1.schema.json",
+      "differences": {
+        "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/profileVersion", "/$defs/score/properties/formatVersion"],
+        "draftSubset": ["/properties/audioModel/$ref", "/properties/hostExtensions/maxItems"]
+      }
+    },
+    {
+      "baselinePath": "schema/ostf-audio-model-1.0.schema.json",
+      "draftFile": "native-audio-model.draft-1.schema.json",
+      "candidateFile": "native-audio-model.draft-1.schema.json",
+      "differences": {
+        "draftIdentity": ["/$comment", "/$id", "/description", "/title"],
+        "draftSubset": ["/$defs/EditPlan/allOf", "/$defs/Stft/allOf"]
+      }
+    },
+    {
+      "baselinePath": "schema/ostf-musical-expression-1.0.schema.json",
+      "draftFile": "native-expression.draft-1.schema.json",
+      "differences": {
+        "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/profileVersion", "/properties/score/$ref"],
+        "draftSubset": ["/properties/extensions", "/properties/reports/items"]
+      }
+    },
+    {
+      "baselinePath": "schema/ostf-portable-dsp-1.0.schema.json",
+      "draftFile": "native-portable-dsp.draft-1.schema.json",
+      "differences": {
+        "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/profileVersion", "/properties/score/$ref"],
+        "draftSubset": ["/properties/extensions", "/properties/graphs/items", "/properties/renderAlternatives/items"]
+      }
+    },
+    {
       "baselinePath": "schema/ostf-package-manifest-1.4.schema.json",
       "draftFile": "native-ostfp-manifest.draft-1.schema.json",
       "differences": {

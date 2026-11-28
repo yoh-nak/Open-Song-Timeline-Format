@@ -94,7 +94,7 @@ preparedセッションを含むNote候補では、対応するScoreの完全バ
 正式版候補の検証では、Manifest の Score 版と Core スキーマの版が一致し、アクティブ文書の各 role・family・version が対応するペイロードスキーマと一致することを確認する。任意補足の保持範囲は、アクティブ機能の対応範囲と別に示す。配布する両 SDK で同一の組み合わせを読み書きし、固定 5.4 形式を別途読み込み・保存できることも確認する。草案から正式版への変換は移行規則と適合試験で扱う。
 候補スキーマの適合試験では、ローカル名と公開予定IDの両方で同じ受理・拒否例を照合する。公開IDでの試験は新規スキーマ間の参照を候補URLに、固定5.4への参照を既存のIDに解決する。
 
-候補CoreとManifestの適合試験では、固定5.4の原典を台帳のSHA-256・長さと照合する。候補スキーマと原典をJSON Pointer単位で比較し、`schemaInheritance` で宣言した変更箇所だけが異なることを確認する。候補CoreのPPQ上限のような未宣言の変更は検査で拒否する。
+Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案・候補の継承監査では、固定5.4の原典を台帳のSHA-256・長さと照合する。候補スキーマと原典をJSON Pointer単位で比較し、`schemaInheritance` で宣言した変更箇所だけが異なることを確認する。候補CoreのPPQ上限のような未宣言の変更は検査で拒否する。
 
 `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-public-layout` で公開予定の配置をローカルに生成できる。新規ファイルには公開予定IDと対応する参照を付与し、`schema/6.0.0/` に配置する。固定5.4の依存スキーマとライセンスは `baseline/` に完全バイトで同梱する。`public-schema-catalog.json` は配置パス、ID、バイト長、SHA-256を記録する。URLの配備は別工程とする。
 
