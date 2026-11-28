@@ -1,0 +1,37 @@
+#ifndef OSTF_OSTFP_MANIFEST_MEMBERS_HPP
+#define OSTF_OSTFP_MANIFEST_MEMBERS_HPP
+
+#include "ostf/ostfp_stored_zip.hpp"
+
+#include <functional>
+#include <optional>
+
+namespace ostf {
+
+struct OstfpMemberDeclaration final {
+    std::string path;
+    std::string sha256;
+    std::optional<std::uint64_t> byteLength;
+};
+
+struct OstfpManifestProjection final {
+    std::string packageFormat;
+    std::string packageVersion;
+    std::string scoreFormat;
+    std::string scoreVersion;
+    OstfpMemberDeclaration score;
+    std::vector<OstfpMemberDeclaration> documents;
+    std::vector<OstfpMemberDeclaration> assets;
+    std::vector<OstfpMemberDeclaration> history;
+};
+
+/// Decode the supplied Manifest snapshot using the host's strict JSON parser.
+using DecodeOstfpManifest = std::function<OstfpManifestProjection(const ByteSequence&)>;
+
+/// Check completeness and byte identity of the host-decoded local declarations.
+ByteSequence verifyOstfpManifestMembers(const OstfpStoredZipInspection& archive,
+    const DecodeOstfpManifest& decode, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
+} // namespace ostf
+
+#endif

@@ -50,6 +50,10 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 & (Resolve-Path artifacts/ostf-cpp-member-identity.exe) CANDIDATE.ostfp MEMBER_PATH BYTE_LENGTH SHA256
 ```
 
+### Verifying decoded Manifest declarations
+
+`verifyOstfpManifestMembers` passes an exact, bounded Manifest snapshot to the host JSON decoder. The decoder must reject malformed or ambiguous JSON and provide the local member declarations. The SDK then checks the 5.4 or candidate version pairing, exact path coverage, lengths and SHA-256 before returning the Score bytes. Link `ostfp_manifest_members.cpp` and the identity backend. Full JSON/schema validation, external media, Score semantics and references remain separate.
+
 ## Windows native module smoke test
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.
