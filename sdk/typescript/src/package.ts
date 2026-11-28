@@ -4991,7 +4991,7 @@ function collectMusicalScoreEditReviews(
           reasons.push("production-routing-invalid");
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
-          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions") ||
+          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" && comp.outputMode !== "rendered") ||
               ["sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
             reasons.push("production-audio-state");
           }
@@ -5040,7 +5040,7 @@ function collectMusicalScoreEditReviews(
                   for (const ref of take.audioRegionIds) identifier(ref);
                 }
                 for (const comp of records(group.comps)) {
-                  closed(comp, "Production region Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions");
+                  closed(comp, "Production audio Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions");
                   identifier(comp.id);
                   if (comp.name !== undefined && typeof comp.name !== "string") invalid("Invalid Production Comp name.");
                   const sourceRanges: [number, number][] = [];
@@ -5059,7 +5059,7 @@ function collectMusicalScoreEditReviews(
                   for (const transition of transitions) {
                     closed(transition, "Production Comp transition", "atTick startTick durationTicks curve");
                   }
-                  if (transitions.length) continue;
+                  if (comp.outputMode === "rendered" || transitions.length) continue;
                   const outputRanges = comp.outputAudioRegionIds.map(id => {
                     const output = regionsById.get(identifier(id));
                     if (output === undefined) invalid("Missing Production Comp output.");

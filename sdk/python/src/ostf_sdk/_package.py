@@ -5487,7 +5487,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                     reasons.append("production-routing-invalid")
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
-                    if any(any(comp.get("outputMode") != "regions" for comp in _records(group.get("comps")))
+                    if any(any(comp.get("outputMode") not in ("regions", "rendered") for comp in _records(group.get("comps")))
                            or group.keys() & {"sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"}
                            for group in groups):
                         reasons.append("production-audio-state")
@@ -5541,7 +5541,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                         _identifier(ref)
                                 comps = _records(group["comps"])
                                 for comp in comps:
-                                    _closed(comp, "Production region Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions")
+                                    _closed(comp, "Production audio Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions")
                                     _identifier(comp["id"])
                                     if "name" in comp and not isinstance(comp["name"], str):
                                         raise _invalid("Invalid Production Comp name.")
@@ -5563,7 +5563,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                     transitions = _records(comp.get("transitions", []))
                                     for transition in transitions:
                                         _closed(transition, "Production Comp transition", "atTick startTick durationTicks curve")
-                                    if transitions:
+                                    if comp["outputMode"] == "rendered" or transitions:
                                         continue
                                     output_ranges = []
                                     for ref in outputs:

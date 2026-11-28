@@ -539,6 +539,19 @@ class ToolNegotiationTest(unittest.TestCase):
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)
                 self.assertEqual([row.code for row in report.diagnostics],
                                  ["rendered-output-reuses-source-asset"] if output_gain == 8 else [])
+                if output_gain == 8:
+                    with self.assertRaisesRegex(SdkError, "rendered-output-reuses-source-asset"):
+                        write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+                else:
+                    before = inspect_ostfp(audio.copy_bytes(), limits)
+                    saved = write_ostfp_note_splits(audio.copy_bytes(), audio.identify(), limits, *split_args)
+                    after = inspect_ostfp(saved.copy_bytes(), limits)
+                    self.assertEqual(after.inspect_playback_at(920), before.inspect_playback_at(920))
+                    self.assertEqual(after.resolve_resource("production.json", "productionAsset", "memo").copy_bytes(),
+                                     wave.copy_bytes())
+                    self.assertEqual(after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
+                                     rendered.copy_bytes())
+                    self.assertEqual(after.score.original.copy_bytes(), split_package.score.original.copy_bytes())
                 continue
             if output_gain is not None and output_gain >= 3:
                 report = validate_ostfp_audio_take_groups(audio.copy_bytes(), limits)

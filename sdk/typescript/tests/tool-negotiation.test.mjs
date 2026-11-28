@@ -534,6 +534,18 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     if (outputGain >= 8) {
       const report = await validateOstfpAudioTakeGroups(audio.copyBytes(), limits);
       assert.deepEqual(report.diagnostics.map(row => row.code), outputGain === 8 ? ["rendered-output-reuses-source-asset"] : []);
+      const saved = writeOstfpNoteSplits(audio.copyBytes(), await audio.identify(), limits,
+        target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]);
+      if (outputGain === 8) {
+        await assert.rejects(saved, /rendered-output-reuses-source-asset/u);
+      } else {
+        const before = await inspectOstfp(audio.copyBytes(), limits);
+        const after = await inspectOstfp((await saved).copyBytes(), limits);
+        assert.deepEqual(after.inspectPlaybackAt(920), before.inspectPlaybackAt(920));
+        assert.deepEqual(after.resolveResource("production.json", "productionAsset", "memo").copyBytes(), wave.copyBytes());
+        assert.deepEqual(after.resolveResource("production.json", "productionAsset", "render").copyBytes(), rendered.copyBytes());
+        assert.deepEqual(after.score.original.copyBytes(), directSplit.output.copyBytes());
+      }
       continue;
     }
     if (outputGain >= 3) {
