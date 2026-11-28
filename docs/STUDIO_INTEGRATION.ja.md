@@ -111,6 +111,8 @@ SDKのインベントリの `history` から候補OSTFP内の履歴ID・エン�
 
 `node examples/sdk/candidate_host_inventory.mjs FILE.ostfp` は、インベントリと検査結果のアーカイブ識別子、およびScoreのパス・版・SHA-256を照合してから概要を出力する。固定5.4ファイルを候補として指定すると、Validatorの診断を標準エラーに返す。JSONを返さない起動コマンドでは `HOST.INVALID_VALIDATOR_RESPONSE` を返す。ローカル束縛数と未解決の外部素材IDは、その場で再生や編集が可能かを判断する際の入力になる。
 
+`unboundResources` には、宣言済みのリソースにローカル素材との束縛がない場合に、文書パス・リソース種別・IDが入る。例えばScoreに宣言したメモ素材の束縛がなければ、そのIDがここに現れる。 `unresolvedExternalAssetIds` はManifestの外部素材宣言に対応する別の一覧である。 `requiredOpaqueDocumentPaths` は必須の不透明文書の一覧で、候補Readerが読み込みを拒否した場合はインベントリの代わりに診断を返す。
+
 外部素材の取得には利用者の認可が必要になる。候補Validatorは取得を行わず、`onMissing: "warn"` の未解決素材は `unresolvedExternalAssetIds` に含める。ローカル素材に対する束縛数は増えない。`onMissing: "fail"` の素材が供給されていない場合、ホスト例は一覧の代わりに `SDK.UNRESOLVED_RESOURCE` を標準エラーに返す。
 
 他の条件を満たす候補では、警告扱いの未解決素材を残したまま副題編集と5.4互換投影ができる。保存後も外部素材の宣言と未解決IDは維持される。必須素材の欠落は、編集・投影ともに読み込み段階で拒否する。

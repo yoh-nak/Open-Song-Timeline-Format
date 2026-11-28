@@ -101,6 +101,7 @@
     "candidateHostSuppliedExternalAssetInspectionVerified": true,
     "installedHostSuppliedExternalAssetCandidateAndBaselineVerified": true,
     "externalHostSuppliedAssetArchiveIdentityExampleVerified": true,
+    "externalHostCandidateUnboundResourceInventoryVerified": true,
     "candidatePackageScoreSubtitleEditVerified": true,
     "installedCandidatePackageScoreSubtitleCliVerified": true,
     "candidateStandaloneSubtitleEditParityVerified": true,

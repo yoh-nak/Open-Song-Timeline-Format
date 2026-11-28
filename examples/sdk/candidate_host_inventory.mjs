@@ -42,6 +42,8 @@ console.log(JSON.stringify({
   scoreVersion: inventory.score.version,
   archive: inventory.identity,
   localBindingCount: inventory.bindings.length,
+  unboundResources: inventory.unboundResources,
   unresolvedExternalAssetIds: inventory.unresolvedExternalAssetIds,
+  requiredOpaqueDocumentPaths: inventory.requiredOpaqueDocumentPaths,
   migrationSource: source,
 }, null, 2));

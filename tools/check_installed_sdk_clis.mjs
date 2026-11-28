@@ -275,6 +275,16 @@ try {
   };
   const externalWarn = await addExternalAsset("warn");
   const externalFail = await addExternalAsset("fail");
+  const unboundScore = bytes(JSON.stringify({
+    ...JSON.parse(decimalScore), version: "6.0.0",
+    resources: [{ id: "unbound-memo", kind: "text", uri: "memo.txt" }],
+  }));
+  const unboundArchive = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), bytes(JSON.stringify({
+    packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "unbound", title: "Unbound resource",
+    score: { path: "score.ostf", format: "OSTF", version: "6.0.0", sha256: (await unboundScore.identify()).sha256 },
+    documents: [], assets: [], bindings: [],
+  })), unboundScore, [], candidateLimits);
+  const unboundPath = await store("candidate-unbound.ostfp", unboundArchive.copyBytes());
   const candidatePath = await store("candidate.ostfp", candidate.output.copyBytes());
   const candidateCorePath = await store("candidate.ostf", candidate.inspection.score.original.copyBytes());
   const draftCorePath = await store("draft.ostf", candidateDraft.inspection.score.original.copyBytes());
@@ -671,7 +681,14 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     const inventory = JSON.parse(candidateInventory.stdout).inventory;
     assert.deepEqual(JSON.parse(host.stdout), { packageVersion: "2.0.0", scoreVersion: "6.0.0",
       archive: candidate.outputIdentity, localBindingCount: inventory.bindings.length,
-      unresolvedExternalAssetIds: [], migrationSource: inventory.history.entries.find(row => row.id === "source") });
+      unboundResources: inventory.unboundResources, unresolvedExternalAssetIds: [],
+      requiredOpaqueDocumentPaths: [], migrationSource: inventory.history.entries.find(row => row.id === "source") });
+    const hostUnbound = hostInventory(unboundPath);
+    assert.equal(hostUnbound.status, 0, hostUnbound.error?.message ?? hostUnbound.stderr);
+    assert.deepEqual(JSON.parse(hostUnbound.stdout), { packageVersion: "2.0.0", scoreVersion: "6.0.0",
+      archive: await unboundArchive.identify(), localBindingCount: 0,
+      unboundResources: [{ documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "unbound-memo" }],
+      unresolvedExternalAssetIds: [], requiredOpaqueDocumentPaths: [], migrationSource: null });
     const hostWithExternal = hostInventory(externalWarn.path);
     assert.equal(hostWithExternal.status, 0, hostWithExternal.error?.message ?? hostWithExternal.stderr);
     assert.deepEqual(JSON.parse(hostWithExternal.stdout), { ...JSON.parse(host.stdout),
