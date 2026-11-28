@@ -286,6 +286,20 @@ await assert.rejects(replaceCandidateScoreTitle(migratedEvidence.output.copyByte
 await assert.rejects(projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits),
   error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /generation-subject-reissue-required/u.test(error.message));
 const evidenceView = migratedEvidence.inspection;
+const evidencePaths = ["generation.json", "claim.json"];
+const evidenceLimit = evidencePaths.reduce((total, path) => total + evidenceView.readMember(path).byteLength, 0);
+const evidenceProjection = await projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits,
+  { maxArchivedEvidenceBytes: evidenceLimit });
+assert.deepEqual(evidenceProjection.original.copyBytes(), migratedEvidence.output.copyBytes());
+assert.equal(evidenceProjection.archivedEvidence.extractedBytes, evidenceLimit);
+assert.deepEqual(evidenceProjection.archivedEvidence.entries.map(entry => entry.blocker.path), evidencePaths);
+for (const { blocker, bytes, identity } of evidenceProjection.archivedEvidence.entries) {
+  assert.deepEqual(bytes.copyBytes(), evidenceView.readMember(blocker.path).copyBytes());
+  assert.deepEqual(identity, await evidenceView.readMember(blocker.path).identify());
+  assert.ok(!evidenceProjection.inspection.memberPaths.includes(blocker.path));
+}
+await assert.rejects(projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits,
+  { maxArchivedEvidenceBytes: evidenceLimit - 1 }), error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
 const evidenceManifest = JSON.parse(Buffer.from(evidenceView.readMember("manifest.json").copyBytes()));
 const forgedGeneration = encode({ ...generation, subject: { ...generation.subject, title: "Changed subject" } });
 const forgedDigest = (await forgedGeneration.identify()).sha256;
@@ -322,8 +336,33 @@ else:
 `, pythonSource], { input: Buffer.from(forgedArchive.copyBytes()), encoding: "utf8" });
   if (rejected.error) throw rejected.error;
   assert.equal(rejected.status, 0, rejected.stderr);
+  const projected = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, project_candidate_ostfp_to_baseline
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+source = sys.stdin.buffer.read()
+cap = int(sys.argv[2])
+original = inspect_native_ostfp_candidate(source, limits)
+result = project_candidate_ostfp_to_baseline(source, limits, max_archived_evidence_bytes=cap)
+assert result.original.copy_bytes() == source
+assert sum(entry.bytes.byte_length for entry in result.archived_evidence) == cap
+for entry in result.archived_evidence:
+    assert entry.bytes.copy_bytes() == original.read_member(entry.blocker.path).copy_bytes()
+    assert entry.blocker.path not in result.inspection.member_paths
+try:
+    project_candidate_ostfp_to_baseline(source, limits, max_archived_evidence_bytes=cap-1)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.RESOURCE_LIMIT"
+else:
+    raise AssertionError("Archive byte limit was not enforced")
+print(result.output_identity.sha256)
+`, pythonSource, String(evidenceLimit)], { input: Buffer.from(migratedEvidence.output.copyBytes()), encoding: "utf8" });
+  if (projected.error) throw projected.error;
+  assert.equal(projected.status, 0, projected.stderr);
+  assert.equal(projected.stdout.trim(), evidenceProjection.outputIdentity.sha256);
 }
-console.log("Reissued Generation and Reproducibility evidence and retained the exact draft package.");
+console.log("Reissued Generation and Reproducibility evidence and retained its exact bytes during explicit 5.4 projection.");
 
 const plannedScore = { ...core, version: target.score.version, document: { id: "song", revisionId: "r1" },
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",

@@ -743,8 +743,10 @@ export async function projectDraftOstfpToBaseline(source: Uint8Array, limits: Os
 }
 
 /** Project a candidate package with supported active companions into fixed 5.4. */
-export async function projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits) {
-  return projectNativeOstfpToBaseline(source, limits, {}, true);
+export async function projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits,
+  options: { readonly maxArchivedEvidenceBytes?: number } = {}) {
+  const { maxArchivedEvidenceBytes } = options;
+  return projectNativeOstfpToBaseline(source, limits, maxArchivedEvidenceBytes === undefined ? {} : { maxArchivedEvidenceBytes }, true);
 }
 
 async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLimits,
