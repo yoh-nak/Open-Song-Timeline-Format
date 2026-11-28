@@ -481,6 +481,29 @@ def restore_draft_history_snapshot(source: bytes | bytearray, limits: OstfpLimit
                                         ArtifactIdentity(entry.sha256, entry.byte_length))
 
 
+def append_candidate_history_snapshot(
+    source: bytes | bytearray, limits: OstfpLimits, history_id: str, path: str,
+) -> RestoredDraftMigrationSource:
+    """Append the input candidate ZIP itself as a named checkpoint."""
+    project = inspect_native_ostfp_candidate(source, limits)
+    manifest_bytes = project.read_member("manifest.json").copy_bytes()
+    manifest = _record(parse_json(manifest_bytes))
+    if any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY for doc in _records(manifest["documents"])):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Appending history requires embedded evidence reissue.")
+    entry = {"id": history_id, "path": path, "kind": "project", "formatVersion": "2.0.0",
+             **project.original.identify().as_dict()}
+    updated = (_insert_validated_nested_string(manifest_bytes, None, "packageVersion", "history", [entry],
+                                               limits.max_expanded_bytes) if "history" not in manifest
+               else _append_validated_root_array_member(manifest_bytes, "history", entry, limits.max_expanded_bytes))
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(name, project.read_member(name)) for name in project.member_paths if name not in reserved]
+    trailing.append((path, project.original))
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated,
+                                 project.score.original, trailing, limits)
+    checked = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+    return RestoredDraftMigrationSource(project.original, history_id, checked.original, checked.original.identify())
+
+
 def restore_candidate_history_snapshot(
     source: bytes | bytearray, limits: OstfpLimits, history_id: str, history_limits: OstfpLimits,
 ) -> RestoredDraftMigrationSource:

@@ -18,7 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -739,6 +739,18 @@ assert "history/foreign.ostfp" not in projected.inspection.member_paths
 }
 console.log("Checked deferred history version validation in the candidate reader, restoration and projection.");
 const candidateHistoryEntry = { ...foreignEntry, formatVersion: wire.manifest.packageVersion };
+const appendedSnapshot = await appendCandidateHistorySnapshot(foreignHistory, limits, "checkpoint", "history/checkpoint.ostfp");
+const openedCheckpoint = await inspectNativeOstfpCandidate(appendedSnapshot.output.copyBytes(), limits);
+assert.deepEqual(openedCheckpoint.readMember("history/checkpoint.ostfp").copyBytes(), foreignHistory);
+assert.deepEqual(openedCheckpoint.score.original.copyBytes(), inspection.score.original.copyBytes());
+for (const path of inspection.memberPaths.filter(path => path !== "manifest.json"))
+  assert.deepEqual(openedCheckpoint.readMember(path).copyBytes(), inspection.readMember(path).copyBytes());
+const secondCheckpoint = await appendCandidateHistorySnapshot(appendedSnapshot.output.copyBytes(), limits, "second", "history/second.ostfp");
+assert.deepEqual((await restoreCandidateHistorySnapshot(secondCheckpoint.output.copyBytes(), limits, "checkpoint", limits)).output.copyBytes(), foreignHistory);
+await assert.rejects(appendCandidateHistorySnapshot(appendedSnapshot.output.copyBytes(), limits, "checkpoint", "history/duplicate.ostfp"),
+  error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
+console.log("Appended candidate checkpoints without changing existing member bytes.");
+
 const candidateSnapshotContainer = writeStoredOstfp(manifest.score.path, mime,
   encode({ ...manifest, history: [candidateHistoryEntry] }), encode(score),
   [[candidateHistoryEntry.path, capture(foreignHistory)]], limits).copyBytes();
@@ -753,13 +765,16 @@ if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, restore_candidate_history_snapshot
+from ostf_sdk import OstfpLimits, SdkError, append_candidate_history_snapshot, restore_candidate_history_snapshot
 outer = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 size = int(sys.argv[3])
 source = sys.stdin.buffer.read()
 restored = restore_candidate_history_snapshot(source, outer, "source", outer)
 assert restored.original.copy_bytes() == source
 assert restored.output.identify().sha256 == sys.argv[2]
+appended = append_candidate_history_snapshot(restored.output.copy_bytes(), outer, "checkpoint", "history/checkpoint.ostfp")
+again = restore_candidate_history_snapshot(appended.output.copy_bytes(), outer, "checkpoint", outer)
+assert again.output.copy_bytes() == restored.output.copy_bytes()
 try:
     restore_candidate_history_snapshot(source, outer, "source",
         OstfpLimits(max_archive_bytes=size - 1, max_expanded_bytes=2000000, max_members=16))

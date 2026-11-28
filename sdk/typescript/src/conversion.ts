@@ -365,6 +365,30 @@ export async function restoreDraftHistorySnapshot(
     outputIdentity: Object.freeze({ sha256: entry.sha256, byteLength: entry.byteLength }) });
 }
 
+/** Append the input candidate ZIP itself as a named checkpoint. */
+export async function appendCandidateHistorySnapshot(
+  source: Uint8Array, limits: OstfpLimits, historyId: string, path: string,
+) {
+  const project = await inspectNativeOstfpCandidate(source, limits);
+  const manifestBytes = project.readMember("manifest.json").copyBytes();
+  const manifest = parseJson(manifestBytes) as { documents: { family: string }[]; history?: unknown[] };
+  if (manifest.documents.some(document => document.family === candidatePackageEvidenceFamily)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Appending history requires embedded evidence reissue.");
+  }
+  const entry = { id: historyId, path, kind: "project", formatVersion: "2.0.0", ...await project.original.identify() };
+  const updated = manifest.history === undefined
+    ? insertValidatedNestedString(manifestBytes, null, "packageVersion", "history", [entry], limits.maxExpandedBytes)
+    : appendValidatedRootArrayMember(manifestBytes, "history", entry, limits.maxExpandedBytes);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(name => !reserved.has(name))
+    .map(name => [name, project.readMember(name)] as const);
+  trailing.push([path, project.original]);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updated,
+    project.score.original, trailing, limits);
+  const inspection = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  return Object.freeze({ original: project.original, output: inspection.original, historyId, outputIdentity: await inspection.original.identify() });
+}
+
 /** Restore the exact bytes of a selected candidate project history member. */
 export async function restoreCandidateHistorySnapshot(
   source: Uint8Array, limits: OstfpLimits, historyId: string, historyLimits: OstfpLimits,
