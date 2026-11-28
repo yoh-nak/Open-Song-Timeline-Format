@@ -411,12 +411,15 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
 });
 
-test("OSTFP velocity save updates the Score pin and retains unrelated asset bytes", async () => {
+test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset bytes", async () => {
+  const { readDraftScaleContext } = await import("../dist/index.js");
   const { source, expected, selection, target, changes } =
     JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 32 };
   const wrap = value => ByteSequence.capture(Buffer.from(value), limits.maxExpandedBytes);
-  const score = wrap(source);
+  const authoredChord = { id: "host-chord", start: 240, duration: 480, label: "G", root: { step: "G", alter: 0 }, intervals: [0, 4, 7] };
+  const withHostChord = text => text.replace('"chords": []', `"chords": [${JSON.stringify(authoredChord)}]`);
+  const score = wrap(withHostChord(source));
   const asset = wrap("attachment bytes");
   const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "velocity", title: "Velocity",
     score: { path: "score.ostf", format: "OSTF", version: "5.4.0", sha256: (await score.identify()).sha256 },
@@ -437,10 +440,18 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
   assert.deepEqual(splitPackage.readMember("asset.bin").copyBytes(), asset.copyBytes());
   await assert.rejects(writeOstfpNoteSplits(split.copyBytes(), identity, limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
-  const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
-  const proposal = Buffer.from(JSON.stringify([scale]));
+  const hostProject = await inspectOstfp(archive.copyBytes(), limits);
+  const context = readDraftScaleContext(hostProject.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
+  assert.deepEqual(context.chords, [authoredChord]);
+  const scale = { id: "scale.1", start: 480, duration: 480, tonic: context.chords[0].root, intervals: [0, 2, 4, 7, 9] };
+  const wire = Buffer.from(JSON.stringify([scale]));
+  const staged = stageDraftScaleAdditions(wire, 480, 960, 1, 1, context.scales);
+  const proposal = Buffer.from(JSON.stringify(staged));
   const scaled = await writeOstfpScaleAdditions(archive.copyBytes(), identity, limits, 480, 960, proposal);
   const scalePackage = await inspectOstfp(scaled.copyBytes(), limits);
+  const reopenedContext = readDraftScaleContext(scalePackage.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
+  assert.deepEqual(reopenedContext.chords, [authoredChord]);
+  assert.deepEqual(reopenedContext.scales, [scale]);
   assert.equal(Buffer.from(scalePackage.score.original.copyBytes()).toString(),
     Buffer.from(score.copyBytes()).toString().replace('"scales": []', `"scales": [${JSON.stringify(scale)}]`));
   assert.deepEqual(scalePackage.readMember("asset.bin").copyBytes(), asset.copyBytes());
@@ -448,7 +459,7 @@ test("OSTFP velocity save updates the Score pin and retains unrelated asset byte
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const edited = await writeOstfpNoteVelocities(archive.copyBytes(), identity, limits, target, selection, changes);
   const reopened = await inspectOstfp(edited.copyBytes(), limits);
-  assert.equal(Buffer.from(reopened.score.original.copyBytes()).toString(), expected);
+  assert.equal(Buffer.from(reopened.score.original.copyBytes()).toString(), withHostChord(expected));
   assert.deepEqual(reopened.readMember("asset.bin").copyBytes(), asset.copyBytes());
   const pinned = JSON.parse(Buffer.from(reopened.readMember("manifest.json").copyBytes()));
   assert.equal(pinned.score.sha256, (await reopened.score.original.identify()).sha256);

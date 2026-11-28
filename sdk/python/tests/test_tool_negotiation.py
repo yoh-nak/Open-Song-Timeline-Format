@@ -405,13 +405,18 @@ class ToolNegotiationTest(unittest.TestCase):
                 self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
 
     def test_ostfp_velocity_save_rebinds_score_and_keeps_asset(self):
+        from ostf_sdk import read_draft_scale_context
         root = Path(__file__).resolve().parents[2]
         fixture = json.loads((root / "fixtures/tool-velocity-core-cases.json").read_text(encoding="utf-8"))
         args = {"track_id": fixture["target"]["trackId"], "clip_id": fixture["target"]["clipId"],
                 "selected_note_ids": fixture["selection"],
                 "changes": [DraftVelocityChange(row["noteId"], row["before"], row["after"]) for row in fixture["changes"]]}
         limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=32)
-        score = ByteSequence.capture(fixture["source"].encode(), 100000)
+        authored_chord = {"id": "host-chord", "start": 240, "duration": 480, "label": "G",
+                          "root": {"step": "G", "alter": 0}, "intervals": [0, 4, 7]}
+        chord_entry = '"chords": [' + json.dumps(authored_chord) + ']'
+        score_text = fixture["source"].replace('"chords": []', chord_entry)
+        score = ByteSequence.capture(score_text.encode(), 100000)
         asset = ByteSequence.capture(b"attachment bytes", 100000)
         manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "velocity", "title": "Velocity",
                     "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0", "sha256": score.identify().sha256},
@@ -433,11 +438,19 @@ class ToolNegotiationTest(unittest.TestCase):
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_splits(split.copy_bytes(), identity, limits, *split_args)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
-        scale = {"id": "scale.1", "start": 480, "duration": 480, "tonic": {"step": "C", "alter": 0},
+        host_project = inspect_ostfp(archive.copy_bytes(), limits)
+        context = read_draft_scale_context(host_project.score.original.copy_bytes(), 100000, 480, 960)
+        self.assertEqual(context.chords, (authored_chord,))
+        scale = {"id": "scale.1", "start": 480, "duration": 480, "tonic": context.chords[0]["root"],
                  "intervals": [0, 2, 4, 7, 9]}
-        proposal = json.dumps([scale], separators=(",", ":")).encode()
+        wire = json.dumps([scale], separators=(",", ":")).encode()
+        staged = stage_draft_scale_additions(wire, 480, 960, 1, 1, context.scales)
+        proposal = json.dumps(staged, separators=(",", ":")).encode()
         scaled = write_ostfp_scale_additions(archive.copy_bytes(), identity, limits, 480, 960, proposal)
         scale_package = inspect_ostfp(scaled.copy_bytes(), limits)
+        reopened_context = read_draft_scale_context(scale_package.score.original.copy_bytes(), 100000, 480, 960)
+        self.assertEqual(reopened_context.chords, (authored_chord,))
+        self.assertEqual(reopened_context.scales, (scale,))
         self.assertEqual(scale_package.score.original.copy_bytes(),
                          score.copy_bytes().replace(b'"scales": []', b'"scales": ' + proposal))
         self.assertEqual(scale_package.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
@@ -446,7 +459,7 @@ class ToolNegotiationTest(unittest.TestCase):
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         edited = write_ostfp_note_velocities(archive.copy_bytes(), identity, limits, **args)
         reopened = inspect_ostfp(edited.copy_bytes(), limits)
-        self.assertEqual(reopened.score.original.copy_bytes(), fixture["expected"].encode())
+        self.assertEqual(reopened.score.original.copy_bytes(), fixture["expected"].replace('"chords": []', chord_entry).encode())
         self.assertEqual(reopened.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
         pinned = json.loads(reopened.read_member("manifest.json").copy_bytes())
         self.assertEqual(pinned["score"]["sha256"], reopened.score.original.identify().sha256)
