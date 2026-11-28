@@ -140,6 +140,29 @@ def _array_item_token(decoded: str, opening: re.Match[str], index: int) -> re.Ma
     raise SdkError("SDK.INVALID_STRUCTURE", "Missing array member for scoped edit.")
 
 
+def _rewrite_validated_note_velocities(source, track_index, clip_index, updates, max_byte_length):
+    decoded = source.decode("utf-8")
+    track = _array_item_token(decoded, _object_field_token(decoded, 0, "tracks"), track_index)
+    clip = _array_item_token(decoded, _object_field_token(decoded, track.start(), "clips"), clip_index)
+    notes = _object_field_token(decoded, clip.start(), "notes")
+    fragments = []
+    cursor = 0
+    for index, item in enumerate(_array_value_tokens(decoded, notes)):
+        if index not in updates:
+            continue
+        before, after = updates[index]
+        if before is None:
+            end = _object_field_token(decoded, item.start(), "id").end()
+            fragments.extend((decoded[cursor:end], ',"velocity":' + str(after)))
+            cursor = end
+        else:
+            token = _object_field_token(decoded, item.start(), "velocity")
+            fragments.extend((decoded[cursor:token.start()], str(after)))
+            cursor = token.end()
+    fragments.append(decoded[cursor:])
+    return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
+
+
 def _omit_validated_root_array_items(source, field, omitted_indices, max_byte_length):
     decoded = source.decode("utf-8")
     opening = _object_field_token(decoded, 0, field)

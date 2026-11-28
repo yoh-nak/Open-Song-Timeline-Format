@@ -251,7 +251,7 @@ TypeScript's `DraftVelocityHost` is a single-Take in-memory transaction referenc
 
 The C++ draft header declares `IToolDiscovery` and `readToolDescription`. The host supplies the component and validates the returned JSON before negotiation. The C++ test exercises an in-process component mock. [C++ build instructions](cpp/README.md)
 
-TypeScript's `writeDraftCoreNoteVelocities(source, maxByteLength, {trackId, clipId}, selectedNoteIds, changes)` prepares standalone Core 5.4.0 or draft-1 output for direct Clip notes. It checks the original values, returns the original and edited byte sequences and reopens the result. The host supplies the intended base and saves the output. TakeGroup resolution and package pin updates are separate operations.
+`writeDraftCoreNoteVelocities(source, maxByteLength, {trackId, clipId}, selectedNoteIds, changes)` / `write_draft_core_note_velocities(source, max_byte_length, *, track_id, clip_id, selected_note_ids, changes)` prepares standalone Core 5.4.0 or draft-1 output for direct Clip notes. Python accepts `DraftVelocityChange(note_id, before, after)`. Both SDKs check the original values, return the original and edited byte sequences and reopen the result. The host supplies the intended base and saves the output. TakeGroup resolution and package pin updates are separate operations.
 
 ### Generation Exchange 1.1 project artifacts
 

@@ -303,3 +303,7 @@ from ._tool_negotiation import DRAFT_VST3_TOOL_DISCOVERY_ID, ToolAgreement, Tool
 __all__ += [
     "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "negotiate_draft_tool",
 ]
+
+from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, write_draft_core_note_velocities
+
+__all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "write_draft_core_note_velocities"]
