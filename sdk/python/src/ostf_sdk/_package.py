@@ -5396,7 +5396,8 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                     channel.keys() <= {"id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
                                        "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"}
                     for channel in channels)):
-                _validate_draft_companion_shape(role, production, _record(parse_json(inspection.score.original.copy_bytes())))
+                score = _record(parse_json(inspection.score.original.copy_bytes()))
+                _validate_draft_companion_shape(role, production, score)
                 assets = _records(production.get("assets", []))
                 if any(asset.get("purpose") not in ("other", "audioSource") for asset in assets):
                     reasons.append("production-asset-purpose")
@@ -5422,7 +5423,8 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                     reasons.append("production-routing-invalid")
                 elif not reasons:
                     groups = _records(production.get("audioTakeGroups", []))
-                    if any(group.get("activeCompId") is not None or group.get("comps") != []
+                    if any(any(comp.get("outputMode") != "regions" or len(_records(comp.get("compRegions"))) != 1
+                               or bool(_records(comp.get("transitions", []))) for comp in _records(group.get("comps")))
                            or group.keys() & {"sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"}
                            for group in groups):
                         reasons.append("production-audio-state")
@@ -5449,6 +5451,7 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                         if groups:
                             if inspection.playback is None or inspection.playback.selection_issues:
                                 raise _invalid("Invalid Production audio Take membership.")
+                            regions_by_id = {region["id"]: region for region in regions}
                             for group in groups:
                                 _closed(group, "Production audio Take Group",
                                         "id channelId startTick durationTicks takes comps activeCompId", "name")
@@ -5473,6 +5476,30 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                         raise _invalid("Invalid Production audio Take candidate.")
                                     for ref in refs:
                                         _identifier(ref)
+                                comps = _records(group["comps"])
+                                for comp in comps:
+                                    _closed(comp, "Production region Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions")
+                                    _identifier(comp["id"])
+                                    if "name" in comp and not isinstance(comp["name"], str):
+                                        raise _invalid("Invalid Production Comp name.")
+                                    segment = _records(comp["compRegions"])[0]
+                                    _closed(segment, "Production Comp map", "id kind startTick durationTicks",
+                                            "takeId audioRegionId" if segment.get("kind") == "source" else "")
+                                    _identifier(segment["id"])
+                                    outputs = comp["outputAudioRegionIds"]
+                                    if not isinstance(outputs, list) or len(outputs) != (1 if segment["kind"] == "source" else 0):
+                                        raise _invalid("Production region Comp requires one output for its source or none for silence.")
+                                    if outputs:
+                                        output = regions_by_id.get(_identifier(outputs[0]))
+                                        if output is None or output.get("startTick") != start or output.get("durationTicks") != duration:
+                                            raise _invalid("Production Comp output must cover its group.")
+                                if comps:
+                                    crop_checks = []
+                                    _validate_audio_comp_maps(group, (int(start), int(start + duration)), takes,
+                                                              regions_by_id, assets_by_id, lambda: None, score, crop_checks)
+                                    if any(check.status != "exact" or check.gain_status != "exact" or check.fade_status != "exact"
+                                           for check in crop_checks):
+                                        raise _invalid("Production Comp output must match its source frames, gain and fades.")
                             def reject_interval(code, pointer):
                                 raise SdkError("SDK.INVALID_STRUCTURE", f"Production audio Take interval: {code}.", pointer=pointer)
                             _audit_take_intervals(production, True, lambda: None, reject_interval)

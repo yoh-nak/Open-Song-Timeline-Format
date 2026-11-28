@@ -4902,7 +4902,8 @@ function collectMusicalScoreEditReviews(
             Array.isArray(channel.deviceIds) && !channel.deviceIds.length &&
             Object.keys(channel).every(key => ["id", "kind", "trackId", "name", "audioChannels", "gainDb", "pan",
               "mute", "solo", "soloSafe", "deviceIds", "outputChannelId", "sends"].includes(key)))) {
-        validateDraftCompanionShape(role, production, record(parseJson(inspection.score.original.copyBytes())));
+        const score = record(parseJson(inspection.score.original.copyBytes()));
+        validateDraftCompanionShape(role, production, score);
         const assets = records(production.assets === undefined ? [] : production.assets);
         if (assets.some(asset => asset.purpose !== "other" && asset.purpose !== "audioSource")) {
           reasons.push("production-asset-purpose");
@@ -4928,7 +4929,8 @@ function collectMusicalScoreEditReviews(
           reasons.push("production-routing-invalid");
         } else {
           const groups = records(production.audioTakeGroups === undefined ? [] : production.audioTakeGroups);
-          if (groups.some(group => group.activeCompId !== null || !Array.isArray(group.comps) || group.comps.length ||
+          if (groups.some(group => records(group.comps).some(comp => comp.outputMode !== "regions" ||
+              records(comp.compRegions).length !== 1 || (comp.transitions !== undefined && records(comp.transitions).length > 0)) ||
               ["sectionId", "visitSelections", "liveSelection", "takeSelectionHistory"].some(key => Object.hasOwn(group, key)))) {
             reasons.push("production-audio-state");
           }
@@ -4956,6 +4958,7 @@ function collectMusicalScoreEditReviews(
             }
             if (groups.length) {
               if (inspection.playback?.selectionIssues.length !== 0) invalid("Invalid Production audio Take membership.");
+              const regionsById = new Map(regions.map(region => [requiredString(region.id), region]));
               for (const group of groups) {
                 closed(group, "Production audio Take Group", "id channelId startTick durationTicks takes comps activeCompId", "name");
                 identifier(group.id);
@@ -4974,6 +4977,33 @@ function collectMusicalScoreEditReviews(
                       (take.laneOrder !== undefined && !integerIn(take.laneOrder, 0, Number.MAX_SAFE_INTEGER)) ||
                       !Array.isArray(take.audioRegionIds) || !take.audioRegionIds.length) invalid("Invalid Production audio Take candidate.");
                   for (const ref of take.audioRegionIds) identifier(ref);
+                }
+                for (const comp of records(group.comps)) {
+                  closed(comp, "Production region Comp", "id compRegions outputAudioRegionIds outputMode", "name transitions");
+                  identifier(comp.id);
+                  if (comp.name !== undefined && typeof comp.name !== "string") invalid("Invalid Production Comp name.");
+                  const segment = records(comp.compRegions)[0]!;
+                  closed(segment, "Production Comp map", "id kind startTick durationTicks",
+                    segment.kind === "source" ? "takeId audioRegionId" : "");
+                  identifier(segment.id);
+                  const outputs = comp.outputAudioRegionIds;
+                  if (!Array.isArray(outputs) || outputs.length !== (segment.kind === "source" ? 1 : 0)) {
+                    invalid("Production region Comp requires one output for its source or none for silence.");
+                  }
+                  if (outputs.length) {
+                    const output = regionsById.get(identifier(outputs[0]));
+                    if (output?.startTick !== startTick || output.durationTicks !== durationTicks) {
+                      invalid("Production Comp output must cover its group.");
+                    }
+                  }
+                }
+                if (records(group.comps).length) {
+                  const cropChecks: OstfpAudioCropCheck[] = [];
+                  validateAudioCompMaps(group, [startTick, startTick + durationTicks], takes, regionsById, assetsById,
+                    () => {}, score, cropChecks);
+                  if (cropChecks.some(check => check.status !== "exact" || check.gainStatus !== "exact" || check.fadeStatus !== "exact")) {
+                    invalid("Production Comp output must match its source frames, gain and fades.");
+                  }
                 }
               }
               auditTakeIntervals(production, true, () => {}, (code, pointer) => {
