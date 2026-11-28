@@ -339,16 +339,18 @@ for history_limits in (replace(limits, max_archive_bytes=len(original) - 1),
 }
 console.log(`PASS independent history bounds, exact restoration and current-state projection (${python ? "TypeScript and Python" : "TypeScript"})`);
 const sourceHistory = candidate.history.find(row => row.id === candidate.migration.sourceHistoryId);
-for (const [label, replacement, declaredVersion, expected, restoreSnapshot] of [
+for (const [label, replacement, declaredVersion, expected, snapshotCode, kind = "project"] of [
   ["non-ZIP history payload", wrap({ format: "OSTF" }), "1.4.0", "SDK.INVALID_PACKAGE_HEADER"],
   ["nested ZIP disagrees with history version", bare, "1.4.0", "SDK.INVALID_MANIFEST"],
   ["history is declared as an unsupported version", inspection.readMember(sourceHistory.path), "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT"],
-  ["draft snapshot is restored only by the snapshot API", bare, "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT", true],
+  ["draft snapshot is restored only by the snapshot API", bare, "2.0.0-draft.1", "SDK.UNSUPPORTED_FORMAT", ""],
+  ["standalone Core is ineligible for project restoration", score, "6.0.0-draft.1", "SDK.UNRESOLVED_RESOURCE", "SDK.UNSUPPORTED_FORMAT", "core"],
 ]) {
   const replacementIdentity = await replacement.identify();
   const historyManifest = { ...candidate,
     history: candidate.history.map(row => row === sourceHistory
-      ? { ...row, formatVersion: declaredVersion, ...replacementIdentity } : row) };
+      ? { ...row, kind, formatVersion: declaredVersion, ...replacementIdentity } : row) };
+  if (kind === "core") delete historyManifest.migration;
   const input = writeStoredOstfp(inspection.scorePath, mime, wrap(historyManifest), inspection.readMember(inspection.scorePath),
     inspection.memberPaths.filter(path => !["mimetype", "manifest.json", inspection.scorePath].includes(path))
       .map(path => [path, path === sourceHistory.path ? replacement : inspection.readMember(path)]), limits).copyBytes();
@@ -363,19 +365,22 @@ for (const [label, replacement, declaredVersion, expected, restoreSnapshot] of [
   } catch (error) {
     if (error.diagnostic?.code !== expected) throw error;
   }
-  if (restoreSnapshot) {
+  const expectedSnapshotCode = snapshotCode ?? "SDK.UNSUPPORTED_FORMAT";
+  try {
     const snapshot = await restoreDraftHistorySnapshot(input, limits, sourceHistory.id, limits);
-    if (!Buffer.from(snapshot.output.copyBytes()).equals(replacement.copyBytes()) ||
+    if (expectedSnapshotCode || !Buffer.from(snapshot.output.copyBytes()).equals(replacement.copyBytes()) ||
         !isDeepStrictEqual(snapshot.outputIdentity, replacementIdentity)) {
       throw new Error("TypeScript did not restore the exact draft snapshot");
     }
+  } catch (error) {
+    if (!expectedSnapshotCode || error.diagnostic?.code !== expectedSnapshotCode) throw error;
   }
   if (python) {
     const result = spawnSync(python, ["-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft, project_draft_ostfp_to_baseline, restore_draft_history_snapshot, restore_draft_migration_source
-history_id, path, expected, restore_snapshot = sys.argv[2:]
+history_id, path, expected, snapshot_code = sys.argv[2:]
 source = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
 opened = inspect_native_ostfp_draft(source, limits)
@@ -391,11 +396,15 @@ except SdkError as error:
         raise
 else:
     raise RuntimeError("Python unexpectedly restored history")
-if restore_snapshot == "true":
+try:
     snapshot = restore_draft_history_snapshot(source, limits, history_id, limits)
-    if snapshot.output.copy_bytes() != opened.read_member(path).copy_bytes() or snapshot.output_identity != member:
+except SdkError as error:
+    if not snapshot_code or error.diagnostic.code != snapshot_code:
+        raise
+else:
+    if snapshot_code or snapshot.output.copy_bytes() != opened.read_member(path).copy_bytes() or snapshot.output_identity != member:
         raise RuntimeError("Python did not restore the exact draft snapshot")
-`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), sourceHistory.id, sourceHistory.path, expected, String(Boolean(restoreSnapshot))],
+`, fileURLToPath(new URL("../sdk/python/src", import.meta.url)), sourceHistory.id, sourceHistory.path, expected, expectedSnapshotCode],
     { input, encoding: "utf8" });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Python history opening check failed: ${result.stderr}`);

@@ -83,9 +83,9 @@
 
 | 履歴の宣言と内容 | 移行元の完全バイト復元 | 指定スナップショットの完全バイト復元 |
 |---|---|---|
-| `project`、OSTFP 1.4.0、Core 5.4.0 | `migration.sourceHistoryId` を使う。固定例03で確認。 | 対応外。 |
+| `project`、OSTFP 1.4.0、Core 5.4.0 | `migration.sourceHistoryId` を使う。固定例03で確認。 | `SDK.UNSUPPORTED_FORMAT`。 |
 | `project`、OSTFP 2.0.0-draft.1、Core 6.0.0-draft.1 | `SDK.UNSUPPORTED_FORMAT`。 | 履歴IDで指定する。両SDKで完全バイトと識別子の一致を確認。 |
-| 単体Coreの履歴 | 移行元としての指定をManifest検査で拒否する。 | `project` を要求する。 |
+| 単体Coreの履歴 | 移行元としての指定をManifest検査で拒否する。 | `SDK.UNSUPPORTED_FORMAT`。 |
 
 共通の検証は `tools/check_native_draft_schemas.mjs` で実行する。正しいハッシュを持つ履歴でも、内側が非ZIPの場合や宣言版と異なる場合は復元できない。履歴メンバーを保持する経路ではそのバイトを保持できる。
 
