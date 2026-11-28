@@ -117,11 +117,11 @@ if (validatedSchemas) {
   const candidateSchemas = join(work, "candidate-schemas");
   console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), candidateSchemas, "--candidate-rebind"]));
   candidateSchemaFiles = await identifySchemaFiles(candidateSchemas);
-  console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
-    resolve(ajv), python, installed, pythonTarget]));
-  assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
   const publicLayout = join(work, "candidate-public-layout");
   console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), publicLayout, "--candidate-public-layout"]));
+  console.log(run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
+    resolve(ajv), python, installed, pythonTarget, publicLayout]));
+  assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
   console.log(run(process.execPath, [join(root, "tools", "check_public_schema_layout.mjs"), publicLayout, resolve(ajv)]));
   candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
   const acceptance = join(work, "studio-candidate-fixture");

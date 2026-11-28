@@ -6,9 +6,11 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { identifySchemaReferences, proposedSchemaId } from "./schema_bundle_references.mjs";
 
-const [directory, ajvPath, python, npmDirectory, pythonSite] = process.argv.slice(2);
-if (!directory || !ajvPath || process.argv.length > 7 || Boolean(npmDirectory) !== Boolean(pythonSite)) {
-  throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY PYTHON_SITE]]");
+import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
+
+const [directory, ajvPath, python, npmDirectory, pythonSite, publicLayout] = process.argv.slice(2);
+if (!directory || !ajvPath || process.argv.length > 8 || Boolean(npmDirectory) !== Boolean(pythonSite)) {
+  throw new Error("Usage: node tools/check_native_candidate_schemas.mjs SCHEMA_DIRECTORY AJV_2020_MODULE_PATH [PYTHON [NPM_DIRECTORY PYTHON_SITE [PUBLIC_LAYOUT_DIRECTORY]]]");
 }
 const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dist", name)).href
   : new URL(`../sdk/typescript/dist/${name}`, import.meta.url).href;
@@ -31,6 +33,10 @@ for (const name of names) bundle.set(name, JSON.parse(await readFile(join(direct
 const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
   proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
 assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");
+const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout) : undefined;
+if (stagedSchemas) {
+  assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
+}
 for (const [name, schema] of bundle) {
   validator.addSchema(schema, uri(name));
   const identified = structuredClone(schema);
@@ -38,7 +44,13 @@ for (const [name, schema] of bundle) {
     identified.$id = publicIds.get(name);
     identifySchemaReferences(identified, name, publicIds);
   }
-  publicValidator.addSchema(identified, uri(name));
+  if (stagedSchemas) {
+    const { schema: staged } = stagedSchemas.get(publicIds.get(name));
+    assert.deepEqual(staged, identified, `Staged schema differs from candidate bundle: ${name}`);
+    publicValidator.addSchema(staged, uri(name));
+  } else {
+    publicValidator.addSchema(identified, uri(name));
+  }
 }
 for (const name of names) {
   assert.ok(validator.getSchema(uri(name)), `Compile ${name}`);
