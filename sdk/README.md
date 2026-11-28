@@ -151,6 +151,8 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 `TSC_JS` は固定コンパイラの `typescript/bin/tsc`、`PYTHON` は準備した環境のPython実行ファイル。通常はPython環境のpipを使い、埋め込み環境では用意した `pip.pyz` を第3引数に指定できる。
 
+スキーマ付き検証では、同じチェックアウトで `node tools/build_native_draft_schemas.mjs NEW_DIRECTORY` を実行し、その出力を `SCHEMA_DIRECTORY` に渡す。生成済みの別リビジョンのバンドルは、現行SDKの検査ケースと異なる規則を含む場合がある。
+
 草案スキーマとAjvを指定して配布SDKの適合試験が通過すると、`verification.json` の `testedDraftWireVersions` に試験対象バンドルのワイヤ版が記録される。保存済み成果物の検査では、その値を識別情報で固定した `schema-audit.json` と照合する。各操作の対応範囲は適合試験の実行結果を参照する。
 
 同じ実行で候補スキーマをローカル生成し、インストールしたnpmパッケージとwheelを使って候補版への移行、素材束縛、準備済みセッション、埋込証拠の試験を行う。結果は `installedCandidateSchemaAndSdkChecks` に記録する。候補バンドルの各ファイルの長さとSHA-256を `candidateSchemaFiles` に記録し、試験前後と保存済み成果物の検査時に照合する。

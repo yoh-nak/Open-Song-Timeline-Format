@@ -59,6 +59,15 @@ The following is a development priority map, not a supported-capability report. 
 
 Preserving an opaque companion does not establish semantic `read` of that module. Editing a Core reference may require understanding a companion even if the UI only changes one note. Where that relationship is unsupported, a bounded SDK rejects or narrows the operation with explicit loss handling instead of silently deleting data.
 
+### 候補Coreの曲名編集と5.4互換投影
+
+| 入力 | TypeScript・Pythonの操作 | 対応条件 |
+|---|---|---|
+| 単体候補OSTF | 曲名トークンのみ編集し、単体Coreを5.4へ投影する。 | SDKの編集では元のSHA-256とバイト長が必要。投影は固定5.4の対応範囲と再移行の完全一致を要求する。 |
+| 候補OSTFP | パッケージ内Scoreの曲名と対応する文書の束縛を更新し、対応する素材や文書を5.4へ投影する。 | Scopeや依存文書の対応条件はAPIリファレンスを参照。保存Render、証拠、準備済みセッションは別の条件に従う。 |
+
+同じ候補Scoreへの同じ曲名編集では、両経路の5.4出力Scoreを完全バイトで比較する。配布CLIの試験対象は固定Portable DSP例04。Studio製品の保存結果は別途受入試験で扱う。
+
 ## 3. Capability record requirements
 
 When an operation is implemented, record at least the following in implementation documentation and, when authored, the native Implementation Profile:

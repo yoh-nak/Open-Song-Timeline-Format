@@ -701,6 +701,14 @@ assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_b
     assert.match(occupiedCoreTitle.stderr, /CLI\.OUTPUT_EXISTS/u);
     assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), expectedCore.copyBytes());
     await unlink(candidateCoreOutput);
+    const editedCorePath = await store("candidate-edited.ostf", expectedCore.copyBytes());
+    const projectedEditedCore = run("ostf-convert", "project-candidate-core", editedCorePath, candidateCoreOutput);
+    assert.equal(projectedEditedCore.status, 0, projectedEditedCore.error?.message ?? projectedEditedCore.stderr);
+    const expectedBaselineScore = expectedProjection.inspection.score.original;
+    assert.deepEqual(JSON.parse(projectedEditedCore.stdout), { reportVersion: 1, operation: "project-candidate-core",
+      sourceIdentity: await expectedCore.identify(), identity: await expectedBaselineScore.identify(), targetScoreVersion: "5.4.0" });
+    assert.deepEqual(new Uint8Array(await readFile(candidateCoreOutput)), expectedBaselineScore.copyBytes());
+    await unlink(candidateCoreOutput);
     const editedCandidate = run("ostf-convert", "set-candidate-score-title", candidatePath, candidateTitle, candidateCliOutput);
     assert.equal(editedCandidate.status, 0, editedCandidate.error?.message ?? editedCandidate.stderr);
     assert.deepEqual(JSON.parse(editedCandidate.stdout), { reportVersion: 1, operation: "set-candidate-score-title",

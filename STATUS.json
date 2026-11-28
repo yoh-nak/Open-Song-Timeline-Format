@@ -59,6 +59,7 @@
     "studioStandaloneCandidateAcceptanceCheckerFixtureVerified": true,
     "candidateStandaloneCoreTitleEditVerified": true,
     "installedCandidateStandaloneCoreTitleCliVerified": true,
+    "installedEditedCandidateCoreBaselineParityVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",

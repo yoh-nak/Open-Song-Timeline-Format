@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — 曲名編集後の互換投影を配布CLIで照合
+
+固定Portable DSP例04から候補を作成し、単体OSTFとOSTFP内の同一Scoreに同じ曲名編集を適用した。隔離npm・wheelで、単体の5.4投影がパッケージの5.4投影と同じScoreを完全バイトで返すことを確認した。SDK対応表に両経路の適用条件を追記した。現行ソースで草案18・候補15スキーマを生成し、配布SDKの適合試験と成果物の再照合も通過した。古い生成済み草案ではExpression・DSPの試験が失敗したため、同じチェックアウトからの再生成手順を記載した。配布記録は `artifacts/sdk-distribution-quNkvA/verification.json`。次工程は検査対象と現行生成スキーマの同一性を配布検証の開始時点で確認すること。Studio実製品での往復は未検証。
+
 ## 2026-11-28 — 配布Converterから候補単体OSTFの曲名を編集
 
 両Converterに `set-candidate-core-title` を追加した。隔離npm・wheelで、入力と出力の識別子、同じ編集を行った候補OSTFPのScoreとの完全バイト一致、既存出力の非上書きを確認した。規格草案に識別子と変更対象を明記した。配布記録は `artifacts/sdk-distribution-Dd3uV2/verification.json`。次工程は候補の移行・互換性試験と規格・SDKの対応表の再照合。Studio実製品の往復は未検証。
