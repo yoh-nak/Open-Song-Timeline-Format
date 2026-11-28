@@ -87,3 +87,8 @@ preparedセッションを含むNote候補では、対応するScoreの完全バ
 ## ManifestとScoreの版結合の検証
 
 試作の固定版ReaderはManifest 1.4.0とScore 5.4.0を、草案ReaderはManifest 2.0.0-draft.1とScore 6.0.0-draft.1を照合する。Manifest上のScore記述子に宣言する版と、ハッシュで照合したScoreメンバー内の版の両方が必要となる。7件の試験ZIPで、固定版と草案の混在や未発行の版が `SDK.UNSUPPORTED_FORMAT` になることを検査する。
+## 配布時のワイヤ版の互換条件
+
+草案目録の `wireVersions` は Score の形式・版、Manifest の形式・版と要求する Score 版、保持対象の任意補足を示す。アクティブ文書の role・family・version は同じ目録の `companions` に記載する。草案では Core 6.0.0-draft.1 と OSTFP 2.0.0-draft.1 を組み合わせる。
+
+正式版候補の検証では、Manifest の Score 版と Core スキーマの版が一致し、アクティブ文書の各 role・family・version が対応するペイロードスキーマと一致することを確認する。任意補足の保持範囲は、アクティブ機能の対応範囲と別に示す。配布する両 SDK で同一の組み合わせを読み書きし、固定 5.4 形式を別途読み込み・保存できることも確認する。草案から正式版への変換は移行規則と適合試験で扱う。

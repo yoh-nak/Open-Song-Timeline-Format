@@ -88,6 +88,11 @@ if (generatedDirectory) {
   assert.equal(manifest.properties.packageFormat.const, draft.target.manifest.packageFormat, "Draft package format");
   assert.equal(manifest.properties.packageVersion.const, draft.target.manifest.packageVersion, "Draft package version");
   assert.equal(manifest.$defs.score.properties.version.const, draft.target.score.version, "Manifest Score pin");
+  const wireVersions = {
+    score: draft.target.score,
+    manifest: { ...draft.target.manifest, scoreVersion: draft.target.score.version },
+    optionalSupplements: draft.target.preservedOptionalSupplements,
+  };
   const { initialActiveCompanionRoles, authorableActiveCompanions, preservedOptionalSupplements } = draft.target;
   const active = [...initialActiveCompanionRoles.map(role => ({ role, ...draft.target[role] })), ...authorableActiveCompanions];
   const expected = [...active, ...preservedOptionalSupplements.map(item => ({ role: "supplement", ...item, required: false }))];
@@ -167,6 +172,7 @@ if (generatedDirectory) {
     writeFileSync(resolve(catalogPath), JSON.stringify({
       kind: "OSTF Draft Schema Bundle Catalog", draftRevision: draft.draftRevision,
       baselineVersion: lock.sourceRelease,
+      wireVersions,
       companions: active.map(entry => ({ ...entry, schemaFiles: companionSchemas[entry.role],
         transition: transitions[entry.role],
         baselineSchema: baselineFamilies.get(transitions[entry.role].baselineFamily).baselineSchema.archiveMember })),
