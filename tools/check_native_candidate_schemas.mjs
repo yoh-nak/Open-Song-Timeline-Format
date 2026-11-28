@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rmdir, unlink, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, readdir, rm, rmdir, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -57,6 +57,34 @@ assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public sc
 const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout) : undefined;
 if (stagedSchemas) {
   assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
+  const fixture = await mkdtemp(join(tmpdir(), "ostf-public-history-"));
+  try {
+    await cp(publicLayout, fixture, { recursive: true });
+    const catalogPath = join(fixture, "public-schema-catalog.json");
+    const catalog = JSON.parse(await readFile(catalogPath));
+    const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
+    assert.ok(manifestEntry);
+    const manifestPath = join(fixture, manifestEntry.path);
+    const original = JSON.parse(await readFile(manifestPath));
+    for (const [section, property, wrongTarget, diagnostic] of [
+      ["properties", "history", original.properties.migration.$ref, /Candidate Manifest history reference/u],
+      ["properties", "migration", original.properties.history.$ref, /Candidate Manifest migration provenance reference/u],
+      ["$defs", "sha256", original.$defs.id.$ref, /Candidate Manifest SHA-256 reference/u],
+      ["$defs", "id", original.$defs.sha256.$ref, /Candidate Manifest identifier reference/u],
+    ]) {
+      const manifest = structuredClone(original);
+      manifest[section][property].$ref = wrongTarget;
+      const changed = Buffer.from(JSON.stringify(manifest));
+      await writeFile(manifestPath, changed);
+      manifestEntry.sha256 = createHash("sha256").update(changed).digest("hex");
+      manifestEntry.byteLength = changed.length;
+      await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(catalog)), diagnostic);
+    }
+    console.log("Rejected four recataloged Manifest references to valid but wrong public fragments.");
+  } finally {
+    assert.ok(resolve(fixture).startsWith(join(resolve(tmpdir()), "ostf-public-history-")));
+    await rm(fixture, { recursive: true, force: true });
+  }
 }
 for (const [name, schema] of bundle) {
   validator.addSchema(schema, uri(name));
