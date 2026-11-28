@@ -22,6 +22,17 @@ struct OstfpReadOnlyScore final {
 /// Read the declared version of bounded standalone or embedded Score bytes.
 std::string identifyOstfScoreVersion(const ByteSequence& score);
 
+struct OstfNoteOverview final {
+    std::string id;
+    std::int64_t relativeStartTick;
+    std::uint64_t startTick;
+    std::uint64_t durationTicks;
+    std::optional<std::uint8_t> pitch;
+    std::optional<std::string> soundSlotId;
+    std::optional<std::uint8_t> velocity;
+    bool enabled;
+};
+
 struct OstfClipOverview final {
     std::string id;
     std::optional<std::string> name;
@@ -29,6 +40,7 @@ struct OstfClipOverview final {
     std::uint64_t durationTicks;
     bool enabled;
     std::size_t noteCount;
+    std::vector<OstfNoteOverview> notes{};
 };
 
 struct OstfTrackOverview final {

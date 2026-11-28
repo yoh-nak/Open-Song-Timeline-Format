@@ -112,13 +112,27 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 
 int main(int argc, char** argv) {
     if (argc != 4 && argc != 5) return 2;
-    const std::string invalidClip = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":0,"duration":0,"notes":[]}]}]})";
+    const std::string invalidClip = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"soundSlots":[],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":0,"duration":0,"notes":[]}]}]})";
     try {
         ostf::inspectOstfScoreOverview(ostf::ByteSequence::capture(
             {invalidClip.begin(), invalidClip.end()}, invalidClip.size()));
         assert(false && "Expected a positive duration diagnostic");
     } catch (const ostf::ByteError& error) {
         assert(std::string_view(error.code()) == "SDK.INVALID_STRUCTURE");
+    }
+    std::string slotted = R"({"format":"OSTF","version":"6.0.0","song":{"title":"x"},"ppq":480,"soundSlots":[{"id":"kick"}],"tracks":[{"id":"t","name":"t","clips":[{"id":"clip","start":120,"duration":480,"notes":[{"id":"note","start":-12,"duration":1,"soundSlotId":"kick"}]}]}]})";
+    const auto readOverview = [](const std::string& json) {
+        return ostf::inspectOstfScoreOverview(ostf::ByteSequence::capture({json.begin(), json.end()}, json.size()));
+    };
+    const auto slottedOverview = readOverview(slotted);
+    const auto& note = slottedOverview.tracks.front().clips.front().notes.front();
+    assert(note.relativeStartTick == -12 && note.startTick == 108 && note.soundSlotId == "kick" && !note.pitch && !note.velocity);
+    slotted.replace(slotted.rfind("kick"), 4, "missing");
+    try {
+        readOverview(slotted);
+        assert(false && "Expected an unresolved Sound Slot diagnostic");
+    } catch (const ostf::ByteError& error) {
+        assert(std::string_view(error.code()) == "SDK.UNRESOLVED_RESOURCE");
     }
     if (argc == 5) {
         const auto studio = std::string(argv[4]);
