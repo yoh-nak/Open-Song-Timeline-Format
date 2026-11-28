@@ -1369,9 +1369,10 @@ def project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
 
 
 def project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, *,
+                                       prepared_session: BaselinePreparedSessionProjection | None = None,
                                        max_archived_evidence_bytes: int | None = None) -> DraftOstfpBaselineProjection:
     """Project a candidate package with supported active companions into fixed 5.4."""
-    return _project_native_ostfp_to_baseline(source, limits, None, max_archived_evidence_bytes, True)
+    return _project_native_ostfp_to_baseline(source, limits, prepared_session, max_archived_evidence_bytes, True)
 
 
 def _project_native_ostfp_to_baseline(source, limits, prepared_session, max_archived_evidence_bytes, candidate):

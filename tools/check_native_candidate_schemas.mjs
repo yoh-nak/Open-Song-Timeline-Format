@@ -370,8 +370,9 @@ const plannedScore = { ...core, version: target.score.version, document: { id: "
 const draftSessionManifest = { ...manifest, packageVersion: target.manifest.packageVersion,
   score: { ...manifest.score, version: target.score.version, sha256: jsonHash(plannedScore) } };
 const draftSession = writeStoredOstfp(manifest.score.path, mime, encode(draftSessionManifest), encode(plannedScore), [], limits);
+const participant = { participantId: "authority", kind: "human", assignedTrackIds: [core.tracks[0].id] };
 const snapshot = await authorDraftSessionSnapshot(draftSession.copyBytes(), limits, {
-  sessionId: "session", authorityParticipantId: "authority", performancePlanId: "plan", visitId: "start",
+  sessionId: "session", authorityParticipantId: "authority", performancePlanId: "plan", visitId: "start", participants: [participant],
 }, 4096);
 const withSnapshot = await attachDraftSessionSnapshot(draftSession.copyBytes(), limits, encode(snapshot).copyBytes(), 4096,
   "snapshot", "session.json");
@@ -381,23 +382,33 @@ check("session-snapshot", preparedSnapshot, true, "Candidate prepared session sn
 check("session-snapshot", snapshot, false, "Reject draft session snapshot");
 assert.deepEqual(preparedSnapshot.score, await prepared.inspection.score.original.identify());
 assert.deepEqual(prepared.original.copyBytes(), withSnapshot.copyBytes());
+const sessionProjection = await projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
+  { preparedSession: { participants: [participant], maxDocumentBytes: 4096 } });
+const fixedSnapshot = JSON.parse(Buffer.from(sessionProjection.inspection.readMember("session.json").copyBytes()));
+assert.equal(fixedSnapshot.profile, "OSTF-Distributed-Session-0.7");
+assert.equal(fixedSnapshot.scoreSha256, (await sessionProjection.inspection.score.original.identify()).sha256);
+assert.deepEqual(fixedSnapshot.participants, [participant]);
+await assert.rejects(projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
+  { preparedSession: { participants: [{ ...participant, assignedTrackIds: [] }], maxDocumentBytes: 4096 } }),
+error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, migrate_draft_ostfp_to_candidate
+from ostf_sdk import BaselinePreparedSessionProjection, OstfpLimits, migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
-sys.stdout.buffer.write(migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits).output.copy_bytes())
-`, pythonSource], { input: Buffer.from(withSnapshot.copyBytes()) });
+import json
+prepared = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits)
+print(prepared.output_identity.sha256)
+projection = project_candidate_ostfp_to_baseline(prepared.output.copy_bytes(), limits,
+    prepared_session=BaselinePreparedSessionProjection(participants=(json.loads(sys.argv[2]),), max_document_bytes=4096))
+print(projection.output_identity.sha256)
+`, pythonSource, JSON.stringify(participant)], { input: Buffer.from(withSnapshot.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
-  assert.equal(result.status, 0, result.stderr.toString());
-  const members = await readZip(capture(result.stdout), limits);
-  for (const [name, bytes] of [...members].reverse()) {
-    assert.equal(Buffer.from(bytes.copyBytes()).toString(), Buffer.from(prepared.inspection.readMember(name).copyBytes()).toString(), name);
-  }
-  assert.equal(hash(result.stdout), prepared.outputIdentity.sha256);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split(/\r?\n/u), [prepared.outputIdentity.sha256, sessionProjection.outputIdentity.sha256]);
 }
-console.log("Migrated a prepared Distributed Session with exact candidate Score identity.");
+console.log("Migrated a prepared Distributed Session and projected it to fixed 0.7 with the pinned roster.");
 
 const fixedDsp = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
 const draftDsp = await migrateOstfpToNativeDraft(fixedDsp, migrationLimits);

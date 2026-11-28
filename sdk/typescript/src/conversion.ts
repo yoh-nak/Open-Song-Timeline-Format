@@ -744,15 +744,13 @@ export async function projectDraftOstfpToBaseline(source: Uint8Array, limits: Os
 
 /** Project a candidate package with supported active companions into fixed 5.4. */
 export async function projectCandidateOstfpToBaseline(source: Uint8Array, limits: OstfpLimits,
-  options: { readonly maxArchivedEvidenceBytes?: number } = {}) {
-  const { maxArchivedEvidenceBytes } = options;
-  return projectNativeOstfpToBaseline(source, limits, maxArchivedEvidenceBytes === undefined ? {} : { maxArchivedEvidenceBytes }, true);
+  options: DraftOstfpBaselineProjectionOptions = {}) {
+  return projectNativeOstfpToBaseline(source, limits, options, true);
 }
 
 async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLimits,
   options: DraftOstfpBaselineProjectionOptions, candidate: boolean) {
-  const draftProject = candidate ? undefined : await inspectNativeOstfpDraft(source, limits);
-  const draft = draftProject ?? await inspectNativeOstfpCandidate(source, limits);
+  const draft = candidate ? await inspectNativeOstfpCandidate(source, limits) : await inspectNativeOstfpDraft(source, limits);
   const originalIdentity = await draft.original.identify();
   const limit = limits.maxExpandedBytes;
   const originalManifest = draft.readMember("manifest.json").copyBytes();
@@ -799,9 +797,8 @@ async function projectNativeOstfpToBaseline(source: Uint8Array, limits: OstfpLim
   for (const { path, role, index } of documents) {
     if (role === "supplement") continue;
     if (role === "distributedSession") {
-      if (!draftProject) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate prepared session requires separate 5.4 projection.");
       const { participants, maxDocumentBytes } = options.preparedSession!;
-      preparedSession = await authorBoundBaselinePreparedSession(draftProject, limits, draft.readMember(path).copyBytes(),
+      preparedSession = await authorBoundBaselinePreparedSession(draft, limits, draft.readMember(path).copyBytes(),
         score.copyBytes(), participants, maxDocumentBytes);
       preparedSessionPath = path;
       rewritten.set(path, preparedSession.output);

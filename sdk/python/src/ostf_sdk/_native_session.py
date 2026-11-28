@@ -144,13 +144,15 @@ def _inspect_bound_candidate_session_snapshot(score, snapshot):
     if (not isinstance(value, dict) or value.get("profile") != _PREPARED_SESSION_CANDIDATE_FAMILY
             or value.get("profileVersion") != _PREPARED_SESSION_CANDIDATE_VERSION):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a candidate prepared session snapshot.")
-    expected, _ = _build_snapshot_for_score(
+    expected, visits = _build_snapshot_for_score(
         score, value.get("sessionId"), value.get("authorityParticipantId"),
         value.get("performancePlanId"), value.get("visitId"), value.get("participants"),
     )
     expected.update(profile=_PREPARED_SESSION_CANDIDATE_FAMILY, profileVersion=_PREPARED_SESSION_CANDIDATE_VERSION)
     if not _equal_json(value, parse_json(_encode(expected))):
         raise SdkError("SDK.STALE_ARTIFACT", "Candidate snapshot does not match the supplied Score and prepared state.")
+    anchor = next(visit for visit in visits if visit["visitId"] == expected["visitId"])
+    return DraftSessionSnapshotVerification(snapshot, expected, anchor, visits)
 
 
 def _migrate_prepared_session_snapshot(original_score, score, snapshot, limit):
@@ -615,13 +617,15 @@ def author_baseline_prepared_session(
 
 def _author_bound_baseline_prepared_session(draft, limits, snapshot, baseline_score, participants, max_document_bytes):
     original = ByteSequence.capture(snapshot, max_document_bytes)
-    verified = _inspect_bound_draft_session_snapshot(draft.score.original, original)
+    candidate = draft.score.version == "6.0.0"
+    inspect = _inspect_bound_candidate_session_snapshot if candidate else _inspect_bound_draft_session_snapshot
+    verified = inspect(draft.score.original, original)
     score = ByteSequence.capture(baseline_score, limits.max_expanded_bytes)
     expected = _replace_validated_nested_string(
         draft.score.original.copy_bytes(), None, "version", "5.4.0", limits.max_expanded_bytes)
     score_identity = score.identify()
     if score_identity != expected.identify():
-        raise SdkError("SDK.STALE_ARTIFACT", "Baseline Score differs from the projected draft Score.")
+        raise SdkError("SDK.STALE_ARTIFACT", "Baseline Score differs from the projected source Score.")
     score_bytes = score.copy_bytes()
     validate_core_song_references(score_bytes, limits.max_expanded_bytes)
     track_ids = {track["id"] for track in parse_json(score_bytes)["tracks"]}
@@ -648,10 +652,14 @@ def _author_bound_baseline_prepared_session(draft, limits, snapshot, baseline_sc
         raise SdkError("SDK.INVALID_ARGUMENT", "The draft authority must appear in the baseline participant roster.")
     if "participants" in binding and roster != binding["participants"]:
         raise SdkError("SDK.STALE_ARTIFACT", "Projection roster differs from the pinned draft participants.")
-    output = ByteSequence.capture(_encode({
+    payload = {
         "profile": "OSTF-Distributed-Session-0.7", "recordType": "snapshot",
-        **{key: binding[key] for key in ("sessionId", "documentId", "revisionId", "performancePlanId", "authorityParticipantId")},
-        "scoreSha256": score_identity.sha256, "sessionStatus": "prepared", "stateRevision": 0, "participants": roster,
-    }), max_document_bytes)
+        **{key: binding[key] for key in ("sessionId", "documentId", "revisionId", "performancePlanId")},
+    }
+    if not candidate:
+        payload["authorityParticipantId"] = binding["authorityParticipantId"]
+    payload.update(scoreSha256=score_identity.sha256, sessionStatus="prepared", stateRevision=0,
+                   authorityParticipantId=binding["authorityParticipantId"], participants=roster)
+    output = ByteSequence.capture(_encode(payload), max_document_bytes)
     return BaselinePreparedSession(original, original.identify(), output, output.identify(),
                                   score_identity, draft.original.identify(), verified.anchor)

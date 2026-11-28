@@ -565,16 +565,19 @@ export async function authorBaselinePreparedSession(
 }
 
 export async function authorBoundBaselinePreparedSession(
-  draft: Awaited<ReturnType<typeof inspectNativeOstfpDraft>>, limits: OstfpLimits, snapshot: Uint8Array, baselineScore: Uint8Array,
+  draft: Pick<Awaited<ReturnType<typeof inspectNativeOstfpDraft>>, "original"> & {
+    score: { original: ByteSequence; version: "6.0.0-draft.1" | "6.0.0" };
+  }, limits: OstfpLimits, snapshot: Uint8Array, baselineScore: Uint8Array,
   participants: readonly BaselineSessionParticipant[], maxDocumentBytes: number,
 ) {
   const original = ByteSequence.capture(snapshot, maxDocumentBytes);
-  const { binding, visits } = await inspectBoundDraftSessionSnapshot(draft.score.original, original);
+  const inspect = draft.score.version === "6.0.0" ? inspectBoundCandidateSessionSnapshot : inspectBoundDraftSessionSnapshot;
+  const { binding, visits } = await inspect(draft.score.original, original);
   const score = ByteSequence.capture(baselineScore, limits.maxExpandedBytes);
   const expected = replaceValidatedNestedString(draft.score.original.copyBytes(), null, "version", "5.4.0", limits.maxExpandedBytes);
   const scoreIdentity = await score.identify();
   if (scoreIdentity.sha256 !== (await expected.identify()).sha256 || score.byteLength !== expected.byteLength) {
-    throw new SdkError("SDK.STALE_ARTIFACT", "Baseline Score differs from the projected draft Score.");
+    throw new SdkError("SDK.STALE_ARTIFACT", "Baseline Score differs from the projected source Score.");
   }
   const bytes = score.copyBytes();
   validateCoreSongReferences(bytes, limits.maxExpandedBytes);
