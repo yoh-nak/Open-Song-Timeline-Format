@@ -13,6 +13,11 @@ struct OstfpMemberDeclaration final {
     std::string sha256;
     std::optional<std::uint64_t> byteLength;
     std::string assetId{};
+    std::string purpose{};
+    std::string mediaType{};
+    std::string role{};
+    std::string family{};
+    std::string version{};
 };
 
 struct OstfpResourceBinding final {

@@ -17,6 +17,11 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
     std::string_view resourceKind, std::string_view resourceId,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
 
+/// Verify the bound source declaration in Score, Production Session or Portable DSP.
+ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, std::string_view documentPath,
+    std::string_view resourceKind, std::string_view resourceId,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
 } // namespace ostf
 
 #endif

@@ -34,6 +34,9 @@ int main(int argc, char** argv) {
             binding.resourceKind, binding.resourceId, 65536, 2'000'000);
         const auto direct = ostf::readOstfpEmbeddedAsset(archive, binding.assetId, 65536, 2'000'000);
         assert(resolved.copyBytes() == direct.copyBytes());
+        const auto checked = ostf::readOstfpDeclaredResource(archive, binding.documentPath,
+            binding.resourceKind, binding.resourceId, 65536, 2'000'000);
+        assert(checked.copyBytes() == direct.copyBytes());
     }
     for (const auto& asset : manifest.assets) {
         const auto resolved = ostf::readOstfpEmbeddedAsset(archive, asset.assetId, 65536, 2'000'000);

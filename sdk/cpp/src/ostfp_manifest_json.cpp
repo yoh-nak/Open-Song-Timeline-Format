@@ -1,6 +1,7 @@
 #include "ostf/ostfp_manifest_json.hpp"
 
 #include <jsoncons/json.hpp>
+#include <algorithm>
 #include <set>
 #include <tuple>
 #include <unordered_set>
@@ -20,6 +21,10 @@ std::string text(const Json& object, const char* name) {
     const auto& value = required(object, name);
     if (!value.is_string()) invalid();
     return value.as<std::string>();
+}
+
+std::string optionalText(const Json& object, const char* name) {
+    return object.contains(name) ? text(object, name) : std::string{};
 }
 
 OstfpMemberDeclaration member(const Json& object, const char* sizeField) {
@@ -45,6 +50,13 @@ std::vector<OstfpMemberDeclaration> members(const Json& manifest, const char* fi
         if (withAssetIds) {
             declaration.assetId = text(row, "id");
             if (declaration.assetId.empty() || !ids.insert(declaration.assetId).second) invalid();
+            declaration.purpose = optionalText(row, "purpose");
+            declaration.mediaType = optionalText(row, "mediaType");
+        }
+        if (std::string_view(field) == "documents") {
+            declaration.role = optionalText(row, "role");
+            declaration.family = optionalText(row, "family");
+            declaration.version = optionalText(row, "version");
         }
         result.push_back(std::move(declaration));
     }
@@ -90,6 +102,45 @@ void decodeBindings(const Json& root, OstfpManifestProjection& manifest) {
     }
 }
 
+Json parseDocument(const ByteSequence& document) {
+    const auto bytes = document.copyBytes();
+    const std::string source(bytes.begin(), bytes.end());
+    const auto options = jsoncons::json_options{}.allow_comments(false).max_nesting_depth(64);
+    rejectDuplicateKeys(source, options);
+    return Json::parse(source, options);
+}
+
+const OstfpResourceBinding* findBinding(const OstfpManifestProjection& manifest, std::string_view documentPath,
+    std::string_view resourceKind, std::string_view resourceId) {
+    for (const auto& binding : manifest.bindings) {
+        if (binding.documentPath == documentPath && binding.resourceKind == resourceKind &&
+            binding.resourceId == resourceId) return &binding;
+    }
+    return nullptr;
+}
+
+void checkDeclaration(const Json& root, const char* field, std::string_view id,
+    const OstfpMemberDeclaration& asset) {
+    const auto& rows = required(root, field);
+    if (!rows.is_array()) invalid();
+    std::unordered_set<std::string> ids;
+    bool found = false;
+    for (const auto& row : rows.array_range()) {
+        const auto rowId = text(row, "id");
+        if (rowId.empty() || !ids.insert(rowId).second) invalid();
+        if (rowId != id) continue;
+        found = true;
+        if ((row.contains("sha256") && text(row, "sha256") != asset.sha256) ||
+            (row.contains("mediaType") && text(row, "mediaType") != asset.mediaType) ||
+            (row.contains("purpose") && text(row, "purpose") != asset.purpose)) invalid();
+        if (row.contains("byteLength")) {
+            const auto& length = row.at("byteLength");
+            if (!length.is_uint64() || length.as<std::uint64_t>() != asset.byteLength) invalid();
+        }
+    }
+    if (!found) invalid();
+}
+
 template<class SelectAsset>
 ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset selectAsset,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
@@ -108,12 +159,8 @@ ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset sele
 }
 
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
-    const auto bytes = manifest.copyBytes();
-    const std::string source(bytes.begin(), bytes.end());
-    const auto options = jsoncons::json_options{}.allow_comments(false).max_nesting_depth(64);
     try {
-        rejectDuplicateKeys(source, options);
-        const auto root = Json::parse(source, options);
+        const auto root = parseDocument(manifest);
         const auto& score = required(root, "score");
         OstfpManifestProjection manifest{ text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
                 text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
@@ -135,11 +182,44 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
     std::string_view resourceKind, std::string_view resourceId,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
     return readAsset(archive, [&](const auto& manifest) -> std::string_view {
-        for (const auto& binding : manifest.bindings) {
-            if (binding.documentPath == documentPath && binding.resourceKind == resourceKind &&
-                binding.resourceId == resourceId) return binding.assetId;
+        const auto* binding = findBinding(manifest, documentPath, resourceKind, resourceId);
+        return binding ? std::string_view(binding->assetId) : std::string_view{};
+    }, maxManifestBytes, maxMemberBytes);
+}
+
+ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, std::string_view documentPath,
+    std::string_view resourceKind, std::string_view resourceId,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    return readAsset(archive, [&](const auto& manifest) -> std::string_view {
+        const auto* binding = findBinding(manifest, documentPath, resourceKind, resourceId);
+        if (!binding) return {};
+        const char* field = "resources";
+        try {
+            const auto root = parseDocument(archive.readMember(documentPath, maxMemberBytes));
+            if (documentPath == manifest.score.path) {
+                if (resourceKind != "coreResource" || text(root, "format") != manifest.scoreFormat ||
+                    text(root, "version") != manifest.scoreVersion) invalid();
+            } else {
+                const auto document = std::find_if(manifest.documents.begin(), manifest.documents.end(),
+                    [&](const auto& entry) { return entry.path == documentPath; });
+                if (document->role == "productionSession" && document->family == "OSTF-Production-Session") {
+                    if (resourceKind != "productionAsset") invalid();
+                    field = "assets";
+                } else if (document->role == "dsp" && document->family == "OSTF-Portable-DSP") {
+                    if (resourceKind != "dspResource") invalid();
+                } else {
+                    throw ByteError("SDK.UNSUPPORTED_FORMAT");
+                }
+                if (text(root, "profile") != document->family || text(root, "profileVersion") != document->version) invalid();
+            }
+            for (const auto& asset : manifest.assets) {
+                if (asset.assetId == binding->assetId) checkDeclaration(root, field, resourceId, asset);
+            }
+        } catch (const jsoncons::ser_error& error) {
+            if (error.code() == jsoncons::json_errc::max_nesting_depth_exceeded) throw ByteError("SDK.RESOURCE_LIMIT");
+            invalid();
         }
-        return {};
+        return binding->assetId;
     }, maxManifestBytes, maxMemberBytes);
 }
 
