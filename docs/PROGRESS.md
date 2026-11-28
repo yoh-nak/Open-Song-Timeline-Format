@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 候補Musical Model・Notationの参照検査
+
+固定5.4からの参照規則を確認し、既存の草案参照検査を候補単体ScoreのMusical ModelとNotation、および候補OSTFPのNotationにも接続した。スキーマに適合する候補で、Time Mapが指すクロックとSpanのイベント・小節アンカーを両SDKで照合し、存在しない参照は拒否、成立する例は原本バイトを保持した。次は隔離インストールした配布Validatorで同じ検査を確認する。
+
 ## 2026-11-29 — 候補Special Tracksの配布Validator適合
 
 隔離npmとwheelのValidatorで、空のSpecial Tracksと、存在しないVocalを参照するChorusを単体ScoreとOSTFPに入れて検査した。明示指定と自動判定で受理・拒否のJSONが一致し、欠落参照はSDK.UNRESOLVED_RESOURCEを返した。公開予定スキーマ付き配布検証が通過し、`artifacts/sdk-distribution-DhpVnc/verification.json` の配布物とスキーマ目録を再照合した。次は候補形式のMusical Model・Notationの依存参照を照合する。

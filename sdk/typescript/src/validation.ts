@@ -3,7 +3,7 @@ import { inspectCore, inspectCoreValue, inspectCoreVersion } from "./core.js";
 import type { CoreInspection, CoreReadVersion } from "./core.js";
 import { ByteSequence } from "./index.js";
 import { parseJson } from "./json.js";
-import { inspectCoreVocalReferences, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
+import { inspectCoreVocalReferences, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets, inspectNotation } from "./core-references.js";
 
 /** Validate Interchange references and declared digests without opening source URIs. */
 export function validateCoreInterchange(source: Uint8Array, maxByteLength: number) {
@@ -154,7 +154,11 @@ function inspectNativeCoreVersion<Version extends CoreReadVersion>(source: Uint8
   const root = object(parseJson(original.copyBytes()));
   const inspection = inspectCoreVersion(original, root, version);
   validateSongReferenceValue(root);
-  if (version === "6.0.0") inspectCoreSpecialTrackReferences(root);
+  if (version === "6.0.0") {
+    inspectCoreSpecialTrackReferences(root);
+    inspectDraftEntityRefs(root);
+    if (root.notation !== undefined) inspectNotation(root);
+  }
   return inspection;
 }
 

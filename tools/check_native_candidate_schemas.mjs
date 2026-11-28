@@ -178,20 +178,22 @@ const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
 
-function checkPythonCandidate(bytes, expected, label, reportCode = false) {
+function checkPythonCandidate(bytes, expected, label, reportCode = false, standalone = false) {
   if (!python) return;
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+source = sys.stdin.buffer.read()
 try:
-    project = inspect_native_ostfp_candidate(sys.stdin.buffer.read(), limits)
+    score = (inspect_native_core_candidate(source, limits.max_expanded_bytes) if sys.argv[3] == "true"
+             else inspect_native_ostfp_candidate(source, limits).score)
 except SdkError as error:
     print(error.diagnostic.code if sys.argv[2] == "true" else "rejected")
 else:
-    print(project.score.version)
-`, pythonSource, String(reportCode)], { input: Buffer.from(bytes), encoding: "utf8" });
+    print(score.version)
+`, pythonSource, String(reportCode), String(standalone)], { input: Buffer.from(bytes), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.equal(result.stdout.trim(), expected, label);
 }
@@ -342,6 +344,43 @@ else:
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
 console.log("Checked candidate standalone and packaged Special Tracks reference resolution.");
+const zero = { numerator: 0, denominator: 1 };
+const one = { numerator: 1, denominator: 1 };
+const model = { id: "model", profileVersion: "1.0.0", objects: [], relations: [], occurrences: [],
+  clocks: [{ id: "score-clock", unit: "quarter", role: "sourceScore" },
+    { id: "target-clock", unit: "quarter", role: "sourceScore" }],
+  timeMaps: [{ id: "map", kind: "alignment", fromClockId: "score-clock", toClockId: "missing-clock",
+    anchors: [{ source: zero, target: zero }, { source: one, target: one }],
+    interpolation: "linear", accuracy: "exact", status: "valid" }] };
+const notation = { id: "notation", profileVersion: "1.0.0",
+  parts: [{ id: "part", name: "Part", order: 0 }],
+  staves: [{ id: "staff", partId: "part", number: 1, kind: "standard" }],
+  voices: [{ id: "voice", partId: "part" }],
+  measures: [{ id: "measure", partId: "part", order: 0, label: "1", durationQuarter: one }],
+  events: [], spans: [{ id: "span", kind: "slur", status: "resolved",
+    start: { eventId: "missing-event", edge: "start" }, end: { measureId: "measure", offsetQuarter: one } }] };
+for (const [label, payload, valid] of [
+  ["missing model clock", { ...score, musicalModel: model }, false],
+  ["valid model clocks", { ...score, musicalModel: { ...model, timeMaps: [{ ...model.timeMaps[0], toClockId: "target-clock" }] } }, true],
+  ["missing resolved notation event", { ...score, notation }, false],
+  ["valid notation measure anchor", { ...score, notation: { ...notation, spans: [{ ...notation.spans[0],
+    start: { measureId: "measure", offsetQuarter: zero } }] } }, true],
+]) {
+  check("core", payload, true, label);
+  const member = encode(payload);
+  const declaration = { ...manifest, score: { ...manifest.score, sha256: hash(member.copyBytes()) } };
+  const archive = writeStoredOstfp(manifest.score.path, mime, encode(declaration), member, [], limits);
+  if (valid) {
+    assert.deepEqual(inspectNativeCoreCandidate(member.copyBytes(), limits.maxExpandedBytes).original.copyBytes(), member.copyBytes());
+    assert.deepEqual((await inspectNativeOstfpCandidate(archive.copyBytes(), limits)).score.original.copyBytes(), member.copyBytes());
+  } else {
+    assert.throws(() => inspectNativeCoreCandidate(member.copyBytes(), limits.maxExpandedBytes), unresolvedSpecialTarget);
+    await assert.rejects(inspectNativeOstfpCandidate(archive.copyBytes(), limits), unresolvedSpecialTarget);
+  }
+  checkPythonCandidate(archive.copyBytes(), valid ? wire.score.version : "SDK.UNRESOLVED_RESOURCE", label, true);
+  checkPythonCandidate(member.copyBytes(), valid ? wire.score.version : "SDK.UNRESOLVED_RESOURCE", label, true, true);
+}
+console.log("Checked local Musical Model clock references and Notation span anchors in standalone and packaged Scores.");
 const inspection = await inspectNativeOstfpCandidate(validPackage.copyBytes(), limits);
 assert.equal(inspection.score.version, wire.score.version);
 assert.deepEqual(inspection.readMember(asset.path).copyBytes(), new Uint8Array(assetBytes));

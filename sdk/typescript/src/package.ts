@@ -22,7 +22,7 @@ import { writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, write
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { writeDraftCoreNoteSplits } from "./tool-note-split.js";
 import { zipPathKey } from "./zip-path.js";
-import { createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
+import { inspectNotation, createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
 type RecordValue = Record<string, unknown>;
 export const draftCompanionVersions: ReadonlyMap<string, string> = new Map([
@@ -3237,7 +3237,10 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const scoreMember = await addMember(scoreDescriptor);
   const scoreRoot = record(parseJson(scoreMember.data.copyBytes()));
   const score = inspectCoreVersion(scoreMember.data, scoreRoot, scoreVersion);
-  if (candidate) inspectCoreSpecialTrackReferences(scoreRoot);
+  if (candidate) {
+    inspectCoreSpecialTrackReferences(scoreRoot);
+    if (scoreRoot.notation !== undefined) inspectNotation(scoreRoot);
+  }
   const scoreDocument = scoreRoot.document === undefined ? {} : record(scoreRoot.document);
   const registries = new Map<string, { kind: string; resources: Map<string, RecordValue> }>([
     [scoreMember.path, { kind: "coreResource", resources: indexResources("coreResource", scoreRoot.resources) }],

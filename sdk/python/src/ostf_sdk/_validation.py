@@ -8,7 +8,8 @@ from typing import Callable, Literal
 
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, _inspect_core_value, inspect_core
-from ._core_references import inspect_core_vocal_references, inspect_interchange, inspect_interchange_targets
+from ._core_references import (_inspect_notation, inspect_core_vocal_references, inspect_draft_entity_refs,
+                               inspect_interchange, inspect_interchange_targets)
 from ._json import parse_json
 
 
@@ -181,6 +182,9 @@ def _inspect_native_core_version(source: bytes | bytearray, max_byte_length: int
     _validate_song_reference_value(root)
     if version == "6.0.0":
         _inspect_core_special_track_references(root)
+        inspect_draft_entity_refs(root)
+        if "notation" in root:
+            _inspect_notation(root)
     return inspection
 
 

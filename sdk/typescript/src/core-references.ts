@@ -395,7 +395,7 @@ function inspectModelTime(score: Row, model: Row, production: Row | undefined, c
   }
 }
 
-function inspectNotation(score: Row): void {
+export function inspectNotation(score: Row): void {
   const notation = object(score.notation, "/notation");
   if (notation.profileVersion !== "1.0.0" || typeof notation.id !== "string" || !notation.id) malformed("/notation");
   const global = new Set<unknown>([notation.id]);
