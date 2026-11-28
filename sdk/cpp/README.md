@@ -11,3 +11,15 @@ c++ -std=c++17 -I sdk/cpp/include -isystem "$VST3_SDK_ROOT" \
 ```
 
 The host validates and negotiates the decoded JSON separately. The native fixture covers reference ownership, successful copy, inconsistent reported length, a size above the bound and a component that lacks the IID. See the [interop draft](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) for the wire contract and outstanding real plug-in checks.
+
+## Windows native module smoke test
+
+With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. Keep assertions enabled in both test executables.
+
+```powershell
+clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
+clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/ostf-tools-vst3-loader.exe
+& (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3)
+```
+
+The loader opens the Windows module directly, calls its factory and queries the shared IID on each component. One component exposes a velocity operation and one returns `kNoInterface`. Both use ordinary names. The fixture targets the factory and discovery ABI. DAW scanning of a packaged bundle, processing buses and editing through a real tool remain separate tests.

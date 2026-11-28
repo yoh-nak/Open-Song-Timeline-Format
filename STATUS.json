@@ -344,6 +344,7 @@
     "studioInteroperabilityGuide": "spec/6.0/STUDIO_INTEROPERABILITY.ja.md",
     "draftToolNegotiationParity": "TypeScript and Python passed the same six negotiation cases, including unique operation IDs and the shared revision boundary.",
     "draftToolVst3CppDiscovery": "Draft C++ discovery ABI and bounded host reader compiled and passed a Studio-independent C++ mock using Steinberg headers. Loading a native VST3 module remains unverified.",
-    "nextAction": "Load a native OSTF Tools test VST3 in a minimal host and verify a third-party Score save round-trip. Continue D6-103 historical evidence mapping."
+    "draftToolWindowsNativeDiscovery": "A standalone Windows loader opened a separate test VST3 module and discovered one of two component classes using the shared IID. Real DAW bundle discovery and edit operations remain unverified.",
+    "nextAction": "Verify a third-party Score velocity edit and save round-trip. Continue D6-103 historical evidence mapping."
   }
 }
