@@ -755,9 +755,14 @@ class ByteContractTests(unittest.TestCase):
                     clip = track["clips"][0]
                     note = clip["notes"][0]
 
+                    archive = migrate_ostfp_to_native_draft(input_bytes, limits, archive_generation_path=vector["path"])
+                    restored = restore_draft_migration_source(archive.output.copy_bytes(), limits, limits)
+                    self.assertEqual(restored.output.copy_bytes(), input_bytes)
+
                     def author_request(identifier):
                         return author_migrated_generation_request(
-                            input_bytes, limits, fresh.migration.output.copy_bytes(), limits, fresh.context.copy_bytes(),
+                            restored.output.copy_bytes(), limits, fresh.migration.output.copy_bytes(), limits,
+                            fresh.context.copy_bytes(),
                             4096, candidate_id=candidate.candidate_id, context_role="output", snapshot_limits=limits,
                             identifier=identifier, track_id=track["id"], start_tick=clip["start"] + note["start"],
                             duration_ticks=note["duration"],

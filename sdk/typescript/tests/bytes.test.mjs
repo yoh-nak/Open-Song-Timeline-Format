@@ -154,7 +154,10 @@ test("shared migration, baseline projection and Render adoption preserve exact a
       const track = revised.tracks[0], clip = track.clips[0], note = clip.notes[0];
       const requestInput = { id: "fresh-request", trackId: track.id, startTick: clip.start + note.start,
         durationTicks: note.duration, instruction: "New instruction." };
-      const author = args => authorMigratedGenerationRequest(input, limits, fresh.migration.output.copyBytes(),
+      const archive = await migrateOstfpToNativeDraft(input, limits, { archiveGenerationPath: vector.path });
+      const restored = await restoreDraftMigrationSource(archive.output.copyBytes(), limits, limits);
+      assert.deepEqual(Buffer.from(restored.output.copyBytes()), input);
+      const author = args => authorMigratedGenerationRequest(restored.output.copyBytes(), limits, fresh.migration.output.copyBytes(),
         limits, fresh.context.copyBytes(), 4096, selection, args);
       const newRequest = await author(requestInput);
       assert.deepEqual(newRequest.lineage, lineage);

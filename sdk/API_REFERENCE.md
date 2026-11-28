@@ -755,3 +755,25 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 ## Archive baseline Generation during migration
 
 Pass `{ archiveGenerationPath: "generation.json" }` to `planNativeOstfpMigration` and `migrateOstfpToNativeDraft`, or pass `archive_generation_path="generation.json"` to their Python equivalents. The path must select a Generation document in the checked Manifest. The draft project keeps the exact baseline ZIP as history and removes the selected declaration, its bindings, and assets bound only to archived documents from the active package. Shared active assets are kept. Use the existing history restore API to reopen the original baseline project.
+
+### Author a request from an archived Generation candidate
+
+Restore the original package from the migration history. Migrate the selected bound snapshot to create a fresh Context, then author a request against that snapshot. For example, for the output of a historical candidate in the restored package:
+
+```ts
+const restored = await restoreDraftMigrationSource(archive, archiveLimits, baselineLimits);
+const source = restored.output.copyBytes();
+const fresh = await authorMigratedGenerationContext(source, baselineLimits, snapshotLimits, {
+  sourceContextId: historicalOutputContextId,
+  contextId: "fresh-output",
+  maxDocumentBytes: 4096,
+});
+const issued = await authorMigratedGenerationRequest(
+  source, baselineLimits, fresh.migration.output.copyBytes(), snapshotLimits,
+  fresh.context.copyBytes(), 4096,
+  { candidateId: historicalCandidateId, contextRole: "output", snapshotLimits },
+  { id: "fresh-request", trackId, startTick, durationTicks, instruction },
+);
+```
+
+Supply a track and range from the newly migrated snapshot. The SDK returns the new request and its explicit historical lineage. The fixed example 12 check verifies the new Context identity and checks that reusing the historical request ID is rejected in TypeScript.
