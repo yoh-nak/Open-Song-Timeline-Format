@@ -457,6 +457,25 @@ for (const [label, declaration] of [
   checkPythonCandidate(malformed, "rejected", label);
 }
 console.log("Rejected three inconsistent history descriptors before opening any nested ZIP.");
+const aliasHistory = { ...foreignEntry, id: "other", path: foreignEntry.path.toUpperCase() };
+const duplicateId = { ...foreignEntry, path: "history/second.ostfp" };
+for (const [label, declaration, members] of [
+  ["History aliases another history path", { ...foreignDeclaration, history: [foreignEntry, aliasHistory] },
+    [[foreignEntry.path, capture(foreignHistory)]]],
+  ["History ID repeats across distinct members", { ...foreignDeclaration, history: [foreignEntry, duplicateId] },
+    [[foreignEntry.path, capture(foreignHistory)], [duplicateId.path, capture(foreignHistory)]]],
+  ["History aliases the active Score path", { ...foreignDeclaration, history: [{ ...foreignEntry,
+    path: manifest.score.path.toUpperCase(), sha256: jsonHash(score), byteLength: encode(score).byteLength }] }, []],
+  ["History aliases the reserved mimetype path", { ...foreignDeclaration, history: [{ ...foreignEntry,
+    path: "MIMETYPE", sha256: hash(mime.copyBytes()), byteLength: mime.byteLength }] }, []],
+]) {
+  check("ostfp-manifest", declaration, true, label);
+  const malformed = writeStoredOstfp(manifest.score.path, mime, encode(declaration), encode(score), members, limits).copyBytes();
+  await assert.rejects(inspectNativeOstfpCandidate(malformed, limits),
+    error => error.diagnostic?.code === "SDK.INVALID_MANIFEST", label);
+  checkPythonCandidate(malformed, "rejected", label);
+}
+console.log("Rejected candidate history ID and path collisions.");
 const preservedHistory = await inspectNativeOstfpCandidate(foreignArchive, limits);
 assert.deepEqual(preservedHistory.readMember(foreignEntry.path).copyBytes(), foreignHistory);
 await assert.rejects(restoreCandidateMigrationSource(foreignArchive, limits, limits),

@@ -82,6 +82,7 @@
     "candidatePublicLayoutReferenceFragmentsVerified": true,
     "candidateHistoricalZipDeferredVersionValidationVerified": true,
     "candidateHistoryMemberIdentityChecksVerified": true,
+    "candidateHistoryIdAndPathCollisionChecksVerified": true,
     "installedCandidateStoredRenderBaselineReplayCliVerified": true,
     "installedCandidatePreparedSessionProjectionCliVerified": true,
     "sourceBaselineVersion": "5.4.0",
