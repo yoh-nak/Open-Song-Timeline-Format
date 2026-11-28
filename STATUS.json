@@ -13,6 +13,7 @@
     "nativeSchemaIssued": false,
     "draftWireVersionCatalogVerified": true,
     "installedSdkDraftWireVersionEvidenceVerified": true,
+    "migrationAcceptanceCases": "docs/DEVELOPMENT_PLAN.ja.md",
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
