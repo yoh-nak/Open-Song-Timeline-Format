@@ -133,7 +133,7 @@ export type { CoreTakeGroupDiagnostic } from "./validation.js";
 export { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCoreDraft, validateCoreSongReferences, validateCoreSpecialTrackReferences, validateCoreTakeGroups } from "./validation.js";
 export { migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   verifyCandidateAudioRenderMigration } from "./conversion.js";
-export { inspectNativeOstfpCandidate, replaceCandidateScoreTitle } from "./package.js";
+export { inspectNativeOstfpCandidate, replaceCandidateScoreTitle, setCandidateScoreSubtitle } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
 export { extractOstfpInterchangeOriginal } from "./package.js";

@@ -3004,6 +3004,12 @@ export async function replaceCandidateScoreTitle(source: Uint8Array, limits: Ost
     limits.maxExpandedBytes, {}, true);
 }
 
+/** Set a candidate Score subtitle, or remove it by supplying null. */
+export async function setCandidateScoreSubtitle(source: Uint8Array, limits: OstfpLimits, subtitle: string | null) {
+  return editDraftMetadataAndReissueEvidence(source, limits, { target: "score-subtitle", value: subtitle }, {},
+    limits.maxExpandedBytes, {}, true);
+}
+
 /** Set a draft Score subtitle, or remove it by supplying null. */
 export async function setDraftScoreSubtitleAndReissueEvidence(
   source: Uint8Array, limits: OstfpLimits, subtitle: string | null,
@@ -3078,7 +3084,7 @@ async function editDraftMetadataAndReissueEvidence(
   if (previous === edit.value) throw new SdkError("SDK.INVALID_ARGUMENT", "Draft metadata must change to reissue evidence.");
   const documents = records(manifest.documents);
   if (candidate && documents.some(doc => doc.family === candidatePackageEvidenceFamily || doc.role === "distributedSession")) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score title edit requires separate review of embedded evidence or prepared sessions.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.");
   }
   const evidence = documents.filter(doc => doc.family === packageEvidenceFamily);
   if (ids.size !== evidence.length || evidence.some(doc => !ids.has(requiredString(doc.role)))) {

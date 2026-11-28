@@ -798,4 +798,6 @@ Use `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` o
 候補OSTFPの元ZIP復元は `restoreCandidateMigrationSource(source, limits, historyLimits)` / `restore_candidate_migration_source(source, limits, history_limits)`。宣言された移行元を独立したZIP上限で検査し、元ZIPの完全バイト、識別子、履歴IDを返す。
 
 単体候補Coreの5.4投影は `projectCandidateCoreToBaseline(source, maxByteLength)` / `project_candidate_core_to_baseline(source, max_byte_length)`。固定5.4の対応範囲にあり、草案経由で候補へ再変換して原本を完全再現できる場合に、5.4の出力と原本の識別子を返す。CLIは `ostf-convert project-candidate-core CANDIDATE.ostf OUTPUT`。
+候補OSTFPの副題は `setCandidateScoreSubtitle(source, limits, subtitle)` / `set_candidate_score_subtitle(source, limits, subtitle)` で追加・置換する。`null` /`None` は削除を指定する。曲名編集と同じ依存文書の再束縛と素材・履歴の保持条件を適用する。
+
 候補OSTFP全体の5.4投影は `projectCandidateOstfpToBaseline(source, limits)` / `project_candidate_ostfp_to_baseline(source, limits)`。現行Scoreと対応するProduction・Expression・DSPを固定5.4の版と束縛に変換し、素材を完全バイトで保持する。Scoreに素材参照がある場合は候補OSTFP内のローカル束縛を解決し、Scoreが宣言するSHA-256も照合する。出力から省略した履歴IDと、履歴を含む候補原本を返す。埋込証拠は `maxArchivedEvidenceBytes` / `max_archived_evidence_bytes` を指定した場合に、上限内で5.4出力とは別に原本バイトと識別情報を返す。準備済みセッションは `preparedSession` / `prepared_session` に参加者一覧と文書上限を指定した場合に0.7へ投影する。保存Renderは共有の草案履歴から候補ZIPを完全再現できる場合に投影する。5.4側のRender識別子とScore pinを更新し、保存音声は完全バイトで保持する。

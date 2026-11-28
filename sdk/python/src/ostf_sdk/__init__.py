@@ -46,7 +46,7 @@ __all__ = [
     "DraftAudioRenderProvenanceInspection", "inspect_draft_audio_render_provenance",
     "NativeCoreMigration", "migrate_core_to_native_draft", "DraftCoreBaselineProjection", "project_draft_core_to_baseline", "DraftOstfpBaselineProjection", "BaselinePreparedSessionProjection", "BaselinePreparedSessionProjectionVerification", "verify_baseline_prepared_session_projection", "BaselineProjectionProvenance", "author_baseline_projection_provenance", "DraftOstfpBaselineCompanionBlocker", "DraftOstfpBaselineCompanionInspection", "DraftOstfpBlockedCompanion", "DraftOstfpBlockedCompanionExtraction", "extract_draft_ostfp_baseline_blocked_companions", "extract_ostfp_migration_review_companions", "inspect_draft_ostfp_baseline_companions", "project_draft_ostfp_to_baseline", "inspect_native_core_draft",
     "NativeOstfpMigration", "migrate_ostfp_to_native_draft",
-    "inspect_native_ostfp_candidate", "inspect_native_ostfp_draft", "replace_candidate_score_title",
+    "inspect_native_ostfp_candidate", "inspect_native_ostfp_draft", "replace_candidate_score_title", "set_candidate_score_subtitle",
     "AudioModelPlaybackError", "DraftAudioModelDeferredRender", "DraftAudioModelDiagnostic", "DraftAudioModelValidation", "validate_draft_audio_model", "validate_ostfp_audio_model",
     "NativeHistoryEntry", "NativeHistoryValidation", "validate_native_ostfp_history",
     "NativeOstfpMigrationPlan", "plan_native_ostfp_migration", "extract_ostfp_migration_evidence", "plan_ostfp_generation_reissue", "author_migrated_generation_context", "author_migrated_reproducibility_subject", "restore_candidate_migration_source", "restore_draft_migration_source", "restore_draft_history_snapshot", "RestoredDraftMigrationSource", "MigratedReproducibilitySubject", "author_migrated_generation_request", "MigratedGenerationRequest", "inspect_migrated_generation_lineage", "MigratedGenerationContext", "OstfpGenerationReissuePlan", "HistoricalGenerationContext", "HistoricalGenerationRequest", "HistoricalGenerationCandidate", "OstfpMigrationEvidence", "OstfpMigrationEvidenceBinding", "OstfpMigrationEvidenceResource", "OstfpMigrationEvidenceExtraction", "matches_migration_history_member",
@@ -209,7 +209,7 @@ from ._native_generation import (
     verify_draft_generation_package_scope,
 )
 from ._package import (
-    attach_draft_package_evidence, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title,
+    attach_draft_package_evidence, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, set_candidate_score_subtitle,
     replace_draft_package_title_and_reissue_evidence,
     AudioModelPlaybackError, DraftAudioModelDeferredRender, DraftAudioModelDiagnostic, DraftAudioModelValidation, validate_draft_audio_model, validate_ostfp_audio_model,
     replace_draft_score_title_and_reissue_evidence, set_draft_score_subtitle_and_reissue_evidence,

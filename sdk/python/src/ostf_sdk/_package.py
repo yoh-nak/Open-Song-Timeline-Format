@@ -3380,6 +3380,12 @@ def replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits
                                                      target="score-title", candidate=True)
 
 
+def set_candidate_score_subtitle(source: bytes | bytearray, limits: OstfpLimits, subtitle: str | None):
+    """Set a candidate Score subtitle, or remove it by supplying None."""
+    return _edit_draft_metadata_and_reissue_evidence(source, limits, subtitle, {}, limits.max_expanded_bytes,
+                                                     target="score-subtitle", candidate=True)
+
+
 def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, max_document_bytes, *, target,
                                              reissue_audio_renders=False, candidate=False):
     if target == "score-subtitle":
@@ -3402,7 +3408,7 @@ def _edit_draft_metadata_and_reissue_evidence(source, limits, value, new_ids, ma
     documents = _records(manifest["documents"])
     if candidate and any(doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY or doc["role"] == "distributedSession"
                          for doc in documents):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score title edit requires separate review of embedded evidence or prepared sessions.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate Score metadata edit requires separate review of embedded evidence or prepared sessions.")
     evidence = [doc for doc in documents if doc["family"] == PACKAGE_EVIDENCE_FAMILY]
     if ids.keys() != {doc["role"] for doc in evidence}:
         raise SdkError("SDK.INVALID_ARGUMENT", "Supply a new ID for each embedded evidence role.")
