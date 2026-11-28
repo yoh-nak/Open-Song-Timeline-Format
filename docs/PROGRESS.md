@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-28 — Core Compの採用区間を編集所有者へ変換
+
+StudioのScore Comp選択とCoreの `compRegions` を照合し、ホストが選択したCompのsource区間をTrack・Clip・Takeの所有区間へ変換するAPIを両SDKに追加した。共通試験例をComp Region形式に変更し、Section範囲、候補抽出、編集計画、Core/OSTFP再読み込みまでの経路に接続した。無音区間をまたぐ要求は編集先が未解決として拒否する。
+
+TypeScriptビルドと対象11件、Pythonの対象9件が通過した。次は実Studioが保存したCoreから、選択CompとTake・Clipの参照を照合する。今回の区間は合成例で、Studio製品での往復と `globalTools` を含む現行保存例の検査は未実施。
+
 ## 2026-11-28 — Studio旧デモのProduction拡張読み取り
 
 OSTFP 1.1.0／Core 5.1.0／Production 0.4.0専用の読み取り経路を両SDKに追加した。ZIP、Score・Productionのハッシュと版、ProductionのScore参照を検査し、結果を `legacy-production` として区別する。旧形式全体の検証と書き込みは今回の範囲外とした。

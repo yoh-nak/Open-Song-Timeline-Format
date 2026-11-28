@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_draft_scale_additions, parse_draft_tool_description, stage_draft_scale_additions
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
-from ostf_sdk import DraftClipVelocityEdit, plan_draft_velocity_clip_edits, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
+from ostf_sdk import DraftClipVelocityEdit, plan_draft_velocity_clip_edits, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
@@ -79,15 +79,21 @@ class ToolNegotiationTest(unittest.TestCase):
         identity = ByteSequence.capture(source, 100000).identify()
         span = resolve_draft_velocity_target_range(source, 100000, "section", comp["sectionId"],
                                                    (comp["startTick"], comp["endTick"]))
+        spans = resolve_draft_velocity_comp_spans(comp["trackId"], comp["compRegions"], span["startTick"], span["endTick"])
+        with self.assertRaises(SdkError) as error:
+            resolve_draft_velocity_comp_spans(comp["trackId"],
+                [comp["compRegions"][0], {"kind": "silence", "startTick": 480, "durationTicks": 480}],
+                span["startTick"], span["endTick"])
+        self.assertEqual(error.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         owners = [{**owner, "selectedNoteIds": [comp["noteIds"][index]],
                    "notes": [{**note, "startTick": track["clips"][index]["start"] + note["start"]}
                              for note in track["clips"][index]["notes"]]}
-                  for index, owner in enumerate(comp["spans"])]
-        candidates = resolve_draft_velocity_owner_notes(span["startTick"], span["endTick"], comp["spans"],
+                  for index, owner in enumerate(spans)]
+        candidates = resolve_draft_velocity_owner_notes(span["startTick"], span["endTick"], spans,
                                                         owners, comp["defaultVelocity"])
         self.assertEqual([[note["startTick"] for note in row["notes"]] for row in candidates], [[320], [800]])
         targets = [{**owner, "targetTrackId": track["id"], "targetClipId": comp["destinations"][index]}
-                   for index, owner in enumerate(comp["spans"])]
+                   for index, owner in enumerate(spans)]
         proposals = [{**row, "change": DraftVelocityChange(row["notes"][0]["noteId"], row["notes"][0]["before"], comp["after"][index])}
                      for index, row in enumerate(candidates)]
         first, second = plan_draft_velocity_clip_edits(candidates, targets, proposals)

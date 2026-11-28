@@ -64,6 +64,35 @@ export interface DraftVelocityOwnerSpan {
   readonly takeId: string;
 }
 
+export type DraftVelocityCompRegion =
+  | { readonly kind: "source"; readonly startTick: number; readonly durationTicks: number;
+      readonly takeId: string; readonly clipId: string }
+  | { readonly kind: "silence"; readonly startTick: number; readonly durationTicks: number };
+
+/** Project the host-selected Core Comp region list to editable ownership spans. */
+export function resolveDraftVelocityCompSpans(
+  trackId: string, regions: readonly DraftVelocityCompRegion[], startTick: number, endTick: number,
+) {
+  if (typeof trackId !== "string" || !trackId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp Track ID.");
+  const owners: DraftVelocityOwnerSpan[] = [];
+  let previousEnd = 0;
+  for (const region of regions) {
+    const { startTick: start, durationTicks: duration } = region;
+    if (!Number.isSafeInteger(start) || start < previousEnd || !Number.isSafeInteger(duration) ||
+        duration < 1 || duration > Number.MAX_SAFE_INTEGER - start) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or unordered Comp region.");
+    }
+    const end = start + duration;
+    previousEnd = end;
+    if (region.kind === "source") {
+      owners.push({ trackId, clipId: region.clipId, takeId: region.takeId, startTick: start, endTick: end });
+    } else if (region.kind !== "silence") {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Unknown Comp region kind.");
+    }
+  }
+  return resolveDraftVelocityOwnerSpans(startTick, endTick, owners);
+}
+
 export interface DraftVelocityOwnerNotes extends Pick<DraftVelocityOwnerSpan, "trackId" | "clipId" | "takeId"> {
   readonly notes: readonly DraftVelocityScopeNote[];
   readonly selectedNoteIds?: readonly string[];

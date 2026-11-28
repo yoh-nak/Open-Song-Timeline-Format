@@ -7,7 +7,7 @@ import test from "node:test";
 import { ByteSequence, DraftVelocityHost, draftVst3ToolDiscoveryId, inspectCore, inspectOstfp, inspectOstfpProductionHostExtension, negotiateDraftTool, parseDraftToolDescription,
   OstfpVelocityEditReviewError, inspectOstfpVelocityEditScope, parseDraftVelocityChanges, resolveDraftVelocityScope, writeDraftCoreNoteVelocities, writeOstfpNoteVelocities } from "../dist/index.js";
 import { writeStoredOstfp } from "../dist/zip.js";
-import { parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
+import { parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "../dist/index.js";
 
 test("Scale Editor additions stay inside the host range", async () => {
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
@@ -208,11 +208,15 @@ test("velocity batch validates distinct Clip edits against one Core identity", a
   const source = Buffer.from(JSON.stringify(score));
   const identity = await ByteSequence.capture(source, 100000).identify();
   const { startTick, endTick } = resolveDraftVelocityTargetRange(source, 100000, "section", comp.sectionId, comp);
-  const owners = comp.spans.map((span, index) => ({ ...span, selectedNoteIds: [comp.noteIds[index]],
+  const spans = resolveDraftVelocityCompSpans(comp.trackId, comp.compRegions, startTick, endTick);
+  assert.throws(() => resolveDraftVelocityCompSpans(comp.trackId,
+    [comp.compRegions[0], { kind: "silence", startTick: 480, durationTicks: 480 }], startTick, endTick),
+    error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+  const owners = spans.map((span, index) => ({ ...span, selectedNoteIds: [comp.noteIds[index]],
     notes: track.clips[index].notes.map(note => ({ ...note, startTick: track.clips[index].start + note.start })) }));
-  const candidates = resolveDraftVelocityOwnerNotes(startTick, endTick, comp.spans, owners, comp.defaultVelocity);
+  const candidates = resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, comp.defaultVelocity);
   assert.deepEqual(candidates.map(span => span.notes.map(note => note.startTick)), [[320], [800]]);
-  const targets = comp.spans.map((span, index) => ({ ...span, targetTrackId: track.id, targetClipId: comp.destinations[index] }));
+  const targets = spans.map((span, index) => ({ ...span, targetTrackId: track.id, targetClipId: comp.destinations[index] }));
   const proposals = candidates.map((span, index) => ({ ...span,
     change: { noteId: span.notes[0].noteId, before: span.notes[0].before, after: comp.after[index] } }));
   const edits = planDraftVelocityClipEdits(candidates, targets, proposals);

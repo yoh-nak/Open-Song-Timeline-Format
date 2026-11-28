@@ -60,6 +60,29 @@ def _tick(value):
     return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
 
 
+def resolve_draft_velocity_comp_spans(
+    track_id: str, regions: Sequence[Mapping[str, object]], start_tick: int, end_tick: int,
+) -> tuple[dict, ...]:
+    """Project the host-selected Core Comp region list to editable ownership spans."""
+    if not isinstance(track_id, str) or not track_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp Track ID.")
+    owners = []
+    previous_end = 0
+    for region in regions:
+        start, duration = region.get("startTick"), region.get("durationTicks")
+        if (not _tick(start) or start < previous_end or not _tick(duration)
+                or duration < 1 or duration > MAX_SAFE_INTEGER - start):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid or unordered Comp region.")
+        end = start + duration
+        previous_end = end
+        if region.get("kind") == "source":
+            owners.append({"trackId": track_id, "clipId": region.get("clipId"), "takeId": region.get("takeId"),
+                           "startTick": start, "endTick": end})
+        elif region.get("kind") != "silence":
+            raise SdkError("SDK.INVALID_STRUCTURE", "Unknown Comp region kind.")
+    return resolve_draft_velocity_owner_spans(start_tick, end_tick, owners)
+
+
 def resolve_draft_velocity_owner_spans(
     start_tick: int, end_tick: int, spans: Sequence[Mapping[str, object]],
 ) -> tuple[dict, ...]:

@@ -384,6 +384,7 @@
     "aiDevelopmentGuide": "The repository includes a Japanese guide for AI-assisted DAW and OSTF Tools development using the shared SDK, plus a screenshot plan for future released packages.",
     "studioHostExtensionFileCheck": "Cross-SDK check passed a synthetic OSTFP 1.4 with globalTools; a Studio example with OSTFP 1.1 was consistently rejected as unsupported. No matching Studio 1.4 globalTools artifact was found in the inventoried workspace.",
     "studioLegacyProductionHostExtension": "Both SDKs inspected the Studio extension in first-light-vector.ostfp with verified legacy Score and Production pins. Its globalTools field was absent.",
-    "nextAction": "Verify a current Studio-exported 1.4 artifact containing globalTools and map real Studio comp snapshots onto the direct-Clip contract."
+    "draftToolCoreCompSpans": "Both SDKs map an explicitly selected Core Comp region list to guarded velocity owner spans. The shared batch round trip now starts with Comp regions and rejects ranges containing silence.",
+    "nextAction": "Verify Comp selection and Take/Clip references against a Studio-exported Core and inspect a current Studio-exported 1.4 artifact containing globalTools."
   }
 }
