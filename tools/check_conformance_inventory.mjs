@@ -15,6 +15,13 @@ const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
 const draft = json("registry/native-migration-draft-1.json");
 const releaseCandidate = draft.releaseCandidateWireVersions;
+const conformanceText = read("spec/6.0/CONFORMANCE_AND_VERSIONING.md").toString("utf8");
+const schemaTable = /^\| 文書・Manifestの役割・補助定義 \| 候補スキーマ \| 適用する版と範囲 \|\r?\n((?:\|[^\r\n]+\r?\n)+)/mu.exec(conformanceText);
+assert.ok(schemaTable, "Candidate schema crosswalk table");
+const documentedCandidateFiles = [...schemaTable[1].matchAll(/\| `([a-z-]+\.schema\.json)` \|/gu)]
+  .map(match => match[1]).sort();
+assert.deepEqual(documentedCandidateFiles, [...draft.publicSchemaNamespaceProposal.candidateFiles].sort(),
+  "Candidate schema crosswalk matches the proposed public catalog");
 const scope = json("sdk/SCOPE.json");
 assert.equal(scope.specificationTarget, plan.targetSpecificationVersion, "SDK specification target");
 assert.deepEqual(scope.candidateDistributionEvidence.wireVersions, releaseCandidate, "SDK evidence wire versions");

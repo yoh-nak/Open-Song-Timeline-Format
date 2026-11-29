@@ -338,7 +338,7 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 
 候補の公開スキーマ識別子は、[移行台帳](../../registry/native-migration-draft-1.json) の `publicSchemaNamespaceProposal.base` に下表のファイル名を加えたURIです。この名前空間の `6.0.0` は規格の版を表し、各文書が宣言する版は文書の種別ごとに照合します。
 
-| 文書またはManifestの役割 | 候補スキーマ | 文書が宣言する版 |
+| 文書・Manifestの役割・補助定義 | 候補スキーマ | 適用する版と範囲 |
 |---|---|---|
 | Core Score | `core.schema.json` | `version: 6.0.0` |
 | OSTFP Manifest | `ostfp-manifest.schema.json` | `packageVersion: 2.0.0`、内包Scoreは `6.0.0` |
@@ -347,8 +347,11 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 | `dsp` | `portable-dsp.schema.json` | `profileVersion: 1.1.0` |
 | `distributedSession` | `session-snapshot.schema.json` | `profileVersion: 0.1.0` |
 | `generation`、`reproducibility` | `package-evidence.schema.json` | `profileVersion: 0.1.0` |
+| Productionに埋め込むAudio Model | `audio-model.schema.json` | Audio Modelの `profileVersion: 1.0.0` |
+| Manifestの移行・履歴フィールド | `migration-history.schema.json` | Manifest `2.0.0` の補助定義。独立した文書版なし |
+| 識別子・ハッシュ・バイト識別情報の共通定義 | `evidence.schema.json` | 候補スキーマが参照する補助定義。ルートの `OSTF-Draft-Evidence` には草案版 `0.1.0-draft.1` が残る |
 
-固定5.4から引き継ぐスキーマは、元の `$id` とバイト列を保持します。候補の配布目録を使って参照先をローカルに解決できます。公開URIと版の組み合わせは候補であり、正式発行の判断は公開方針に従います。
+この表の補助定義3件を新しいManifestの文書役割として追加しない。候補の埋込証拠文書には `package-evidence.schema.json` を適用する。固定5.4から引き継ぐスキーマは、元の `$id` とバイト列を保持します。候補の配布目録を使って参照先をローカルに解決できます。公開URIと版の組み合わせは候補であり、正式発行の判断は公開方針に従います。
 
 | 検査範囲 | 確認する条件 | 検証記録 |
 |---|---|---|
