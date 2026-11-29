@@ -5702,11 +5702,26 @@ def write_candidate_audio_comp_selection(
     group_id: str, comp_id: str | None, *, retire_render_ids: tuple[str, ...] = (), retirement_history_id: str | None = None,
 ) -> ByteSequence:
     """Change the saved selection among existing Audio Comps in a candidate OSTFP."""
-    project = inspect_native_ostfp_candidate(source, limits)
+    return _write_audio_comp_selection(source, expected, limits, group_id, comp_id, True,
+                                       retire_render_ids, retirement_history_id)
+
+
+def write_ostfp_audio_comp_selection(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, comp_id: str | None,
+) -> ByteSequence:
+    """Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0."""
+    return _write_audio_comp_selection(source, expected, limits, group_id, comp_id, False)
+
+
+def _write_audio_comp_selection(
+    source, expected, limits, group_id, comp_id, candidate, retire_render_ids=(), retirement_history_id=None,
+) -> ByteSequence:
+    inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+    project = inspect(source, limits)
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.")
     review, manifest, production, index, group_index, mute_changes = _prepare_candidate_audio_comp_selection(
-        project, expected, group_id, comp_id)
+        project, expected, group_id, comp_id, candidate)
     retire = retirement_history_id is not None or bool(retire_render_ids)
     if review.existing_comp_id == comp_id and not retire:
         return project.original
@@ -5790,7 +5805,7 @@ def write_candidate_audio_comp_selection(
         trailing.append((history_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
                                 project.score.original, trailing, limits)
-    verified = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+    verified = inspect(output.copy_bytes(), limits)
     if _audio_take_group_diagnostics(verified, 100000).diagnostics:
         raise SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.")
     return verified.original
@@ -5817,11 +5832,11 @@ def inspect_candidate_audio_comp_selection(
 ) -> CandidateAudioCompSelectionInspection:
     """Inspect saved Render references before changing the default Audio Comp selection."""
     project = inspect_native_ostfp_candidate(source, limits)
-    review, *_ = _prepare_candidate_audio_comp_selection(project, project.original.identify(), group_id, comp_id)
+    review, *_ = _prepare_candidate_audio_comp_selection(project, project.original.identify(), group_id, comp_id, True)
     return review
 
 
-def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity, group_id: str, comp_id: str | None):
+def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity, group_id: str, comp_id: str | None, candidate: bool):
     manifest = project.read_member("manifest.json")
     manifest_value = _record(parse_json(manifest.copy_bytes()))
     documents = _records(manifest_value["documents"])
@@ -5843,6 +5858,9 @@ def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity,
     if diagnostics:
         raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.", pointer=diagnostics[0].pointer)
     existing_comp_id = group["activeCompId"]
+    if not candidate and "audioModel" in value:
+        review = CandidateAudioCompSelectionInspection(identity, path, existing_comp_id, existing_comp_id != comp_id, ())
+        return review, manifest, production, index, group_index, {}
     audio_model = _record(value.get("audioModel", {}))
     requires_review = existing_comp_id != comp_id and (
         _manifest_needs_score_review(manifest_value) or "extensions" in audio_model or bool(value.get("hostExtensions"))

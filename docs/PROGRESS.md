@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 固定5.4のComp選択を同じ版で保存
+
+TypeScriptとPythonの公開APIからOSTFP 1.4.0／Core 5.4.0の既存Comp選択を保存できるようにした。候補版の書込と事前検査を共用する。選択解除後もScore・音声素材・Visit指定が保持され、元のCompを再選択すると試験用ZIPが完全一致した。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。次は固定版Audio Model付きの保存条件を検討する。
+
 ## 固定5.4の管理対象Region診断を検証
 
 OSTFP 1.4.0／Core 5.4.0の試験入力でTake候補とComp出力に別々の自動化レーンを設定し、両方の位置を報告することを確認した。元のZIPとProductionのバイトは保持され、レーンを持たない対照に診断はなかった。WindowsでTypeScript 14試験、Python 12試験が通過した。次は固定5.4の既存Comp選択を保存できるよう、候補と共用する範囲を確認する。

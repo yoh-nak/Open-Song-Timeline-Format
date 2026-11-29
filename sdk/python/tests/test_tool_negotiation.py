@@ -919,6 +919,17 @@ class ToolNegotiationTest(unittest.TestCase):
                                  [("managed-region-automation", "production.json", f"/automation/{i}/target/audioRegionId", region_id)
                                   for i, region_id in enumerate(("region", "output"))])
                 self.assertEqual(validate_ostfp_audio_take_groups(audio.copy_bytes(), limits).diagnostics, ())
+                from ostf_sdk import write_ostfp_audio_comp_selection
+                cleared = write_ostfp_audio_comp_selection(audio.copy_bytes(), audio.identify(), limits, "group", None)
+                reopened = inspect_ostfp(cleared.copy_bytes(), limits)
+                saved = json.loads(reopened.read_member("production.json").copy_bytes())
+                self.assertIsNone(saved["audioTakeGroups"][0]["activeCompId"])
+                self.assertTrue(next(region["mute"] for region in saved["audioRegions"] if region["id"] == "output"))
+                self.assertEqual(saved["audioTakeGroups"][0]["visitSelections"], document["audioTakeGroups"][0]["visitSelections"])
+                self.assertEqual(reopened.score.original.copy_bytes(), saved_score.copy_bytes())
+                self.assertEqual(reopened.read_member("render.wav").copy_bytes(), rendered.copy_bytes())
+                self.assertEqual(write_ostfp_audio_comp_selection(cleared.copy_bytes(), cleared.identify(), limits, "group", "comp").copy_bytes(),
+                                 audio.copy_bytes())
             if output_gain is not None and output_gain >= 10:
                 if output_gain == 11:
                     with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):

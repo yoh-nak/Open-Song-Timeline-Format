@@ -876,6 +876,17 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
         code: "managed-region-automation", documentPath: "production.json", pointer: `/automation/${index}/target/audioRegionId`, subjectId,
       })));
       assert.deepEqual((await sdk.validateOstfpAudioTakeGroups(audio.copyBytes(), limits)).diagnostics, []);
+      const baselinePin = await audio.identify();
+      const cleared = await sdk.writeOstfpAudioCompSelection(audio.copyBytes(), baselinePin, limits, "group", null);
+      const reopened = await inspectOstfp(cleared.copyBytes(), limits);
+      const saved = JSON.parse(Buffer.from(reopened.readMember("production.json").copyBytes()));
+      assert.equal(saved.audioTakeGroups[0].activeCompId, null);
+      assert.equal(saved.audioRegions.find(region => region.id === "output").mute, true);
+      assert.deepEqual(saved.audioTakeGroups[0].visitSelections, document.audioTakeGroups[0].visitSelections);
+      assert.deepEqual(reopened.score.original.copyBytes(), savedScore.copyBytes());
+      assert.deepEqual(reopened.readMember("render.wav").copyBytes(), rendered.copyBytes());
+      assert.deepEqual((await sdk.writeOstfpAudioCompSelection(cleared.copyBytes(), await cleared.identify(), limits, "group", "comp")).copyBytes(),
+        audio.copyBytes());
     }
     if (outputGain >= 10) {
       const save = writeOstfpNoteVelocities(audio.copyBytes(), await audio.identify(), limits, target, selection, changes);

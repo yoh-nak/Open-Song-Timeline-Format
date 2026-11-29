@@ -5172,12 +5172,28 @@ export async function writeCandidateAudioCompSelection(
 ): Promise<ByteSequence> {
   const pin = { ...expected };
   const reviewed = retirement && { renderIds: [...retirement.renderIds], historyId: retirement.historyId };
-  const project = await inspectNativeOstfpCandidate(source, limits);
+  return writeAudioCompSelection(source, pin, limits, groupId, compId, true, reviewed);
+}
+
+/** Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0. */
+export function writeOstfpAudioCompSelection(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  groupId: string, compId: string | null,
+): Promise<ByteSequence> {
+  return writeAudioCompSelection(source, { ...expected }, limits, groupId, compId, false);
+}
+
+async function writeAudioCompSelection(
+  source: Uint8Array, pin: Readonly<ArtifactIdentity>, limits: OstfpLimits, groupId: string, compId: string | null,
+  candidate: boolean, reviewed?: { readonly renderIds: readonly string[]; readonly historyId: string },
+): Promise<ByteSequence> {
+  const inspect = candidate ? inspectNativeOstfpCandidate : inspectOstfp;
+  const project = await inspect(source, limits);
   const identity = await project.original.identify();
   if (identity.sha256 !== pin.sha256 || identity.byteLength !== pin.byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.");
   }
-  const edit = prepareCandidateAudioCompSelection(project, groupId, compId);
+  const edit = prepareAudioCompSelection(project, groupId, compId, candidate);
   if (edit.existingCompId === compId && !reviewed) return project.original;
   if (edit.requiresReview) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
@@ -5270,7 +5286,7 @@ export async function writeCandidateAudioCompSelection(
   }
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
     project.score.original, trailing, limits);
-  const verified = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  const verified = await inspect(output.copyBytes(), limits);
   if (inspectAudioTakeGroupDiagnostics(verified, 100000).diagnostics.length) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.");
   }
@@ -5282,13 +5298,13 @@ export async function inspectCandidateAudioCompSelection(
   source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null,
 ) {
   const project = await inspectNativeOstfpCandidate(source, limits);
-  const edit = prepareCandidateAudioCompSelection(project, groupId, compId);
+  const edit = prepareAudioCompSelection(project, groupId, compId, true);
   return Object.freeze({ archiveIdentity: await project.original.identify(), documentPath: edit.path,
     existingCompId: edit.existingCompId, requiresReview: edit.requiresReview,
     renderReferences: Object.freeze(edit.renderReferences) });
 }
 
-function prepareCandidateAudioCompSelection(project: OstfpInspection<CoreReadVersion>, groupId: string, compId: string | null) {
+function prepareAudioCompSelection(project: OstfpInspection<CoreReadVersion>, groupId: string, compId: string | null, candidate: boolean) {
   const manifest = project.readMember("manifest.json");
   const manifestValue = record(parseJson(manifest.copyBytes()));
   const documents = records(manifestValue.documents);
@@ -5310,6 +5326,10 @@ function prepareCandidateAudioCompSelection(project: OstfpInspection<CoreReadVer
     throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.", diagnostic.pointer);
   }
   const existingCompId = group.activeCompId === null ? null : requiredString(group.activeCompId);
+  if (!candidate && value.audioModel !== undefined) {
+    return { manifest, index, path, production, groupIndex, muteChanges: new Map<number, boolean>(),
+      existingCompId, requiresReview: existingCompId !== compId, renderReferences: [] };
+  }
   const audioModel = record(value.audioModel ?? {});
   const requiresReview = existingCompId !== compId && (manifestNeedsScoreReview(manifestValue) ||
     audioModel.extensions !== undefined || records(value.hostExtensions ?? []).length > 0 ||
