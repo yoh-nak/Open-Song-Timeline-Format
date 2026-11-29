@@ -384,6 +384,7 @@ OstfNoteOverview noteOverview(const Json& note, std::int64_t clipStart,
         if (!slots.count(slotId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
         result.soundSlotId = std::move(slotId);
     }
+    if (note.contains("channel")) integerField(note, "channel", 1, 16);
     if (note.contains("velocity")) result.velocity = static_cast<std::uint8_t>(integerField(note, "velocity", 1, 127));
     return result;
 }
