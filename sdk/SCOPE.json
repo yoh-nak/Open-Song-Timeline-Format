@@ -48,6 +48,22 @@
   },
   "additionalRuntimeEvidence": [
     {
+      "platform": "Ubuntu 24.04",
+      "runtimes": { "node": "22.13.1", "python": "3.13.9" },
+      "sourceCommit": "bb38ea501a43fd57da8f7979d899b937cf0a67e2",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46231857910/job/141249200564",
+      "test": "../tools/check_sdk_distribution.mjs",
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip"]
+    },
+    {
+      "platform": "macOS 15 arm64",
+      "runtimes": { "node": "22.13.1", "python": "3.13.9" },
+      "sourceCommit": "bb38ea501a43fd57da8f7979d899b937cf0a67e2",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46231857910/job/141249200702",
+      "test": "../tools/check_sdk_distribution.mjs",
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip"]
+    },
+    {
       "platform": "Windows x64",
       "runtimes": { "node": "22.13.1", "python": "3.11.9" },
       "sourceCommit": "cd696ceebc773ad7d8ce96bc683c0132bb35a7c2",

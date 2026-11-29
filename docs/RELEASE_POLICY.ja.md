@@ -31,6 +31,17 @@ node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-TCLJ
 
 この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。
 
+### 候補版の対応表を読むときの基準
+
+| 確認する範囲 | 規範本文・台帳 | SDKの証拠 |
+|---|---|---|
+| CoreとOSTFPの版結合 | [移行台帳](../registry/native-migration-draft-1.json) の releaseCandidateWireVersions。Core 6.0.0とManifest 2.0.0の組み合わせ。 | [SDK対応範囲](../sdk/SCOPE.json) の candidateDistributionEvidence。台帳と同じ版値を検査する。 |
+| 5.4から候補版への移行 | [互換性と移行](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) の現在検証できる経路。 | 固定例および追加試験で、素材の明示束縛、保留理由、埋込履歴からの原本復元を確認した。 |
+| 候補版から5.4への投影 | [互換性と移行](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#5-後方書き出しの判断表)。 | 現在状態の投影と履歴からの原本復元を別々に検証する。互換条件を満たさない場合は理由を報告する。 |
+| ランタイムと配布 | [適合性と版管理](../spec/6.0/CONFORMANCE_AND_VERSIONING.md)。 | Windows、Ubuntu、macOSの監査は、実測した処理系とコミットに対応する。WindowsのネイティブVST3の結果は、他OSのSDK監査とは別に記録する。 [Ubuntu・macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46231857910) |
+
+残っている規範文書の確定、正式な識別子の決定、未対応経路の明示は、上表の試験結果とは別に進める。
+
 ## 2. 版番号を分ける
 
 | 管理対象 | 変更を判断する単位 |
