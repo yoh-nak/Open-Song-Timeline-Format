@@ -133,6 +133,22 @@ if (stagedSchemas) {
       await writeFile(registryFile, originalRegistry);
       console.log("Rejected recataloged namespace and companion-version changes in the packaged registry.");
     }
+    const inheritedPath = "baseline/ostf-common-1.0.schema.json";
+    const inheritedFile = join(fixture, inheritedPath);
+    const inheritedBytes = await readFile(inheritedFile);
+    const changedInherited = Buffer.from(inheritedBytes);
+    const newline = inheritedBytes.indexOf(0x0a);
+    assert.ok(newline >= 0, "Pinned common schema contains a line break");
+    changedInherited[newline] = 0x20;
+    assert.deepEqual(JSON.parse(changedInherited), JSON.parse(inheritedBytes));
+    const inheritedCatalog = structuredClone(catalog);
+    const inheritedEntry = inheritedCatalog.files.find(entry => entry.path === inheritedPath);
+    assert.ok(inheritedEntry?.inherited);
+    inheritedEntry.sha256 = createHash("sha256").update(changedInherited).digest("hex");
+    await writeFile(inheritedFile, changedInherited);
+    await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(inheritedCatalog)), /Inherited SHA-256/u);
+    await writeFile(inheritedFile, inheritedBytes);
+    console.log("Rejected recataloged formatting changes to the pinned 5.4 common schema.");
     const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
     assert.ok(manifestEntry);
     const manifestPath = join(fixture, manifestEntry.path);
