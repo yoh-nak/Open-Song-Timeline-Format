@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 複数Audio Comp間の切替と有限Visitを検証
+
+同じ候補OSTFPの素材を参照する2つの保存済みComp間で選択を変更した。再読込後、既定を継承するVisitだけが新しい選択に切り替わり、無音指定と元のCompの明示指定は保持された。出力ミュートと再計算したManifestを含む期待ZIPと完全一致した。WindowsでTypeScript 14件、Python 12件が通過した。次はAudio Modelを含むパッケージで保存選択を変更した場合のRender依存と鮮度の扱いを確認する。
+
 ## 候補OSTFPの保存済みAudio Comp選択を更新
 
 TypeScriptとPythonに保存済みCompの選択・解除APIを追加した。元ZIPの識別子を検査し、Productionの選択と出力ミュートを同時に更新してManifestのハッシュを再計算する。WindowsのTypeScriptビルドと焦点試験、Pythonのツール試験12件が成功した。次は複数Comp間の切替と独立した有限Visit指定の組合せを検証する。復元用Renderの生成と依存文書の再計算は未実装。

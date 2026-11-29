@@ -980,6 +980,27 @@ class ToolNegotiationTest(unittest.TestCase):
                         self.assertEqual(write_candidate_audio_comp_selection(
                             cleared.copy_bytes(), cleared.identify(), limits, "group", "comp").copy_bytes(),
                             candidate_split.copy_bytes())
+                        alternate = json.loads(candidate_after.read_member("production.json").copy_bytes())
+                        group = alternate["audioTakeGroups"][0]
+                        group["comps"].append(dict(group["comps"][0], id="alternate-comp",
+                                                   outputAudioRegionIds=["alternate-output"],
+                                                   compRegions=[dict(row, id=row["id"] + "-alternate")
+                                                                for row in group["comps"][0]["compRegions"]]))
+                        alternate["audioRegions"].append(dict(alternate["audioRegions"][output_index],
+                                                              id="alternate-output", mute=True))
+                        two_comps = package_with_production(alternate)
+                        switched = write_candidate_audio_comp_selection(
+                            two_comps.copy_bytes(), two_comps.identify(), limits, "group", "alternate-comp")
+                        reopened = inspect_native_ostfp_candidate(switched.copy_bytes(), limits)
+                        for visit, selected, source in (("first", None, "visit"), ("second", "alternate-comp", "saved"),
+                                                         ("third", "comp", "visit")):
+                            playback = reopened.inspect_visit_playback("linear", visit, 120, 1000)
+                            self.assertEqual([(row.comp_id, row.source) for row in playback.visit.groups],
+                                             [(selected, source)])
+                        group["activeCompId"] = "alternate-comp"
+                        alternate["audioRegions"][output_index]["mute"] = True
+                        alternate["audioRegions"][-1]["mute"] = False
+                        self.assertEqual(switched.copy_bytes(), package_with_production(alternate).copy_bytes())
                         invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
                         invalid_archive = package_with_production(invalid_region_document)
                         invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)

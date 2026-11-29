@@ -914,6 +914,23 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           const pin = await candidateSplit.identify();
           const cleared = await sdk.writeCandidateAudioCompSelection(candidateSplit.copyBytes(), pin, limits, "group", null);
           assert.deepEqual(cleared.copyBytes(), consistent.copyBytes());
+          const alternate = structuredClone(invalidRegionDocument);
+          const group = alternate.audioTakeGroups[0];
+          group.comps.push({ ...group.comps[0], id: "alternate-comp", outputAudioRegionIds: ["alternate-output"],
+            compRegions: group.comps[0].compRegions.map(region => ({ ...region, id: region.id + "-alternate" })) });
+          alternate.audioRegions.push({ ...alternate.audioRegions[outputIndex], id: "alternate-output", mute: true });
+          const twoComps = await packageWithProduction(alternate);
+          const switched = await sdk.writeCandidateAudioCompSelection(twoComps.copyBytes(), await twoComps.identify(),
+            limits, "group", "alternate-comp");
+          const switchedProject = await sdk.inspectNativeOstfpCandidate(switched.copyBytes(), limits);
+          for (const [visit, selected, source] of [["first", null, "visit"], ["second", "alternate-comp", "saved"], ["third", "comp", "visit"]]) {
+            const playback = switchedProject.inspectVisitPlayback("linear", visit, 120, 1000);
+            assert.deepEqual(playback.visit.groups.map(row => [row.compId, row.source]), [[selected, source]]);
+          }
+          group.activeCompId = "alternate-comp";
+          alternate.audioRegions[outputIndex].mute = true;
+          alternate.audioRegions.at(-1).mute = false;
+          assert.deepEqual(switched.copyBytes(), (await packageWithProduction(alternate)).copyBytes());
           await assert.rejects(sdk.writeCandidateAudioCompSelection(cleared.copyBytes(), pin, limits, "group", null),
             error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;
