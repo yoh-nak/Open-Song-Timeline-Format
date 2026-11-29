@@ -106,7 +106,18 @@ assert.ok(wheelFile, "Python build did not emit a wheel");
 const wheel = join(work, wheelFile);
 pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
+const nativeInputs = Object.entries({
+  probe: env.OSTF_VST3_PROBE, fixture: env.OSTF_VST3_FIXTURE,
+  studioScale: env.OSTF_STUDIO_SCALE_MODULE, studioVelocity: env.OSTF_STUDIO_VELOCITY_MODULE,
+}).filter(([, path]) => path);
+const identifyNativeInputs = async () =>
+  Object.fromEntries(await Promise.all(nativeInputs.map(async ([role, path]) => [role, await identify(resolve(path))])));
+const nativeToolInputs = await identifyNativeInputs();
 const result = run(process.execPath, [join(root, "tools", "check_installed_sdk_clis.mjs"), installed, python, pythonTarget]);
+assert.deepEqual(await identifyNativeInputs(), nativeToolInputs, "Native tool test inputs changed during verification");
+const cliLogName = "installed-cli.log";
+const cliLogPath = join(work, cliLogName);
+await writeFile(cliLogPath, result + "\n");
 console.log(result);
 const historyExample = JSON.parse(run(process.execPath, [
   join(root, "examples", "sdk", "generation_from_history.mjs"), join(installed, "dist", "index.js"),
@@ -288,6 +299,8 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
+  installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
+  nativeToolInputs,
   installedToolsEditingTests: "passed",
   installedCandidateRenderCliChecks: "passed",
   installedGenerationHistoryExample: historyExample,

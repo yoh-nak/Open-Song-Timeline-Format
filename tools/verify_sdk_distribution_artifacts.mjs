@@ -38,6 +38,28 @@ for (const [extension, identity] of [[".tgz", report.npmArchive], [".whl", repor
   await verify(join(directory, names[0]), identity);
 }
 
+if (report.installedCliLog !== undefined) {
+  assert.equal(report.installedCliSmoke, "passed");
+  assert.equal(report.installedCliLog.filename, "installed-cli.log");
+  const log = (await verify(join(directory, "installed-cli.log"), report.installedCliLog)).toString("utf8");
+  const nativeInputs = Object.entries(report.nativeToolInputs);
+  for (const [role, { byteLength, sha256 }] of nativeInputs) {
+    assert.ok(["probe", "fixture", "studioScale", "studioVelocity"].includes(role));
+    assert.ok(Number.isSafeInteger(byteLength) && byteLength > 0);
+    assert.match(sha256, /^[a-f0-9]{64}$/u);
+  }
+  assert.equal(log.includes("Installed OSTF Tools negotiation verified (native Windows fixture)"),
+    nativeInputs.length > 0, "Native fixture evidence");
+  if (nativeInputs.length > 0) {
+    assert.ok(report.nativeToolInputs.probe && report.nativeToolInputs.fixture);
+  }
+  assert.equal(log.includes("Studio Scale Editor component restored its saved state and returned the same public proposal"),
+    Boolean(report.nativeToolInputs.studioScale), "Studio Scale state evidence");
+  assert.equal(log.includes("Installed SDKs reopened each other's candidate OSTFP edits from the Studio Velocity Shaper"),
+    Boolean(report.nativeToolInputs.studioVelocity), "Studio Velocity cross-SDK evidence");
+  console.log("Verified installed CLI log identity and native test input records.");
+}
+
 async function verifySchemaFiles(schemas, files) {
   assert.deepEqual(files.map(entry => entry.filename).sort(), (await readdir(schemas)).sort(), "Schema snapshot membership");
   for (const entry of files) {
