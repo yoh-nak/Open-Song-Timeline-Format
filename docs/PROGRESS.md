@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Rust候補Expressionの版照合がUbuntuで通過
+
+CI 46261271965のUbuntuネイティブジョブでRust単体試験とTypeScript生成候補の読込が通過した。候補Expression本文版、Score pinの版、Production依存の完全バイト照合のケースを含む。macOSネイティブジョブは記録時点で待機中。
+
 ## Rust候補文書の版とハッシュ検査を台帳に接続
 
 候補Expressionの本文版、Score pin、Production完全バイトの検証をRust READMEに明記し、適合台帳から対象単体試験へ参照を追加した。台帳の19分類・固定89ファイルの検査が通過。c12829bのCI 46261271965は確認時点で待機中。
