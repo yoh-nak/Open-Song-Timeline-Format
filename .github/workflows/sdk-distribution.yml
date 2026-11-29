@@ -97,7 +97,7 @@ jobs:
           node --test --test-name-pattern '^draft history binds exact archive bytes and rejects conflicting claims$'             sdk/typescript/tests/bytes.test.mjs
           python3 sdk/python/tests/test_bytes.py ByteContractTests.test_draft_session_replays_exact_events_after_stop
 
-      - name: Check Python DSP resource resolution in the shared candidate
+      - name: Check Python DSP resources and prepared sessions in the shared candidate
         run: |
           PYTHONPATH=sdk/python/src python3 - "$RUNNER_TEMP/ostf-candidate.ostfp" <<'PY'
           import sys
@@ -126,6 +126,20 @@ jobs:
               assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", error
           else:
               raise AssertionError("Unbound DSP resource was resolved")
+          for suffix, diagnostic in (
+              (".stale-session-score-length.ostfp", "SDK.STALE_ARTIFACT"),
+              (".missing-session-visit.ostfp", "SDK.INVALID_STRUCTURE"),
+              (".invalid-session-assignment.ostfp", "SDK.INVALID_ARGUMENT"),
+              (".extra-session-field.ostfp", "SDK.STALE_ARTIFACT"),
+              (".extra-session-pin-field.ostfp", "SDK.STALE_ARTIFACT"),
+          ):
+              invalid_session = Path(str(original) + suffix)
+              try:
+                  inspect_native_ostfp_candidate(invalid_session.read_bytes(), limits)
+              except SdkError as error:
+                  assert error.diagnostic.code == diagnostic, (suffix, error)
+              else:
+                  raise AssertionError(f"Invalid prepared session was accepted: {suffix}")
           PY
 
       - name: Test the Rust preview and cross-SDK candidate reader

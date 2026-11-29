@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Pythonで共有の準備済み分散セッションを検証
+
+Windowsで正常候補の読込と5ケースの拒否を確認した。対象はScore長、Visit、担当Track、スナップショットとScore識別情報への追加フィールド。Ubuntu・macOSの同じ試験をCIに追加した。直前変更のCI 46263894337は確認時点で実行中。
+
 ## C++・Rustの準備済みセッション検証を候補スキーマの閉じた形に合わせた
 
 候補のsession-snapshotとScore identityに追加フィールドを許さない検査を加えた。WindowsでC++とTypeScriptが正常候補を受理し、両階層それぞれに未知のフィールドを加えた対照を拒否した。RustとOS別CIは未確認。

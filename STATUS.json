@@ -1,4 +1,5 @@
 {
+  "pythonPreparedSessionSharedControls": "Windows Python opened the TypeScript-generated candidate and rejected five controls covering Score byte length, missing Visit, invalid Track assignment and extra fields in both closed snapshot objects. Added the same checks to Ubuntu and macOS CI.",
   "preparedSessionClosedShape": "C++ and Rust enforce the closed candidate snapshot and Score identity shapes. Windows C++ and TypeScript rejected extra fields at either level after Manifest rehash. Rust execution and cross-platform CI are pending.",
   "cppPreparedSessionRoster": "Windows C++ accepted the shared roster and rejected an assignment to a nonexistent Score Track. TypeScript rejected the same archive. Rust and cross-platform CI results are pending. Event replay is outside this C++ check.",
   "cppPreparedSessionVisitAnchor": "Windows C++ validated the prepared snapshot against the finite Score overview and rejected an unknown Visit ID. TypeScript rejected the same fixture as SDK.INVALID_STRUCTURE. Rust and cross-platform CI results are pending.",
