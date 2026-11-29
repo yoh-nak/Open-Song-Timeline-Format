@@ -75,7 +75,8 @@
       "treatment": "draft-structure-with-inheritance",
       "draftReferences": [
         "spec/6.0/NATIVE_MIGRATION_DRAFT.md §CoreとManifestのスキーマ継承",
-        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §Manifestの履歴領域"
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §Manifestの履歴領域",
+        "spec/6.0/NATIVE_MIGRATION_DRAFT.md §任意補足文書"
       ]
     },
     "plugin-context": {
