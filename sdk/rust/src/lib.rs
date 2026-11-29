@@ -10,7 +10,7 @@ pub use manifest::{inspect_ostfp_manifest_bindings, verify_ostfp_manifest_member
 mod manifest_json;
 pub use manifest_json::decode_ostfp_manifest_json;
 mod score;
-pub use score::{inspect_score_overview, ScoreClipOverview, ScoreMeterOverview, ScoreOverview,
+pub use score::{inspect_score_overview, ScoreClipOverview, ScoreMeterOverview, ScoreNoteOverview, ScoreNoteTarget, ScoreOverview,
     ScoreSectionOverview, ScoreTempoOverview, ScoreTrackOverview};
 mod sha256;
 pub use sha256::sha256;
@@ -29,6 +29,7 @@ pub enum ByteError {
     UnsupportedFormat,
     InvalidManifest,
     InvalidStructure,
+    UnresolvedResource,
     CryptoUnavailable,
 }
 
@@ -42,6 +43,7 @@ impl ByteError {
             Self::UnsupportedFormat => "SDK.UNSUPPORTED_FORMAT",
             Self::InvalidManifest => "SDK.INVALID_MANIFEST",
             Self::InvalidStructure => "SDK.INVALID_STRUCTURE",
+            Self::UnresolvedResource => "SDK.UNRESOLVED_RESOURCE",
             Self::CryptoUnavailable => "SDK.CRYPTO_UNAVAILABLE",
         }
     }

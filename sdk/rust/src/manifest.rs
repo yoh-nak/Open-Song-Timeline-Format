@@ -465,6 +465,9 @@ mod tests {
         assert_eq!(score.meters[0].numerator, 4);
         assert_eq!(score.sections[0].id, "lite.section.1");
         assert_eq!(score.tracks[0].clips[0].note_count, 1);
+        let note = &score.tracks[0].clips[0].notes[0];
+        assert_eq!(note.start_tick, 320);
+        assert_eq!(note.target, crate::ScoreNoteTarget::Pitch(60));
         assert_eq!(route.anchor_index, 1);
         assert_eq!(route.visits, [
             OstfpPreparedVisit { visit_id: "intro".into(), source_tick: 480, performance_tick: 0, duration_ticks: 480 },

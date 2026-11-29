@@ -506,14 +506,18 @@ pub(crate) fn check_candidate_score_pins<'a>(
 }
 
 pub(crate) fn visit_count(value: Option<&Json<'_>>) -> Result<u64, ByteError> {
+    u64::try_from(score_integer(value)?).map_err(|_| INVALID)
+}
+
+pub(crate) fn score_integer(value: Option<&Json<'_>>) -> Result<i64, ByteError> {
     let Some(Json::Number(token)) = value else { return Err(INVALID) };
     let (negative, digits, scale) = decimal_parts(token).ok_or(INVALID)?;
     if digits.is_empty() { return Ok(0); }
-    if negative { return Err(INVALID); }
     let exponent = u32::try_from(scale).map_err(|_| INVALID)?;
-    digits.parse::<u64>().ok()
+    let magnitude = digits.parse::<u64>().ok()
         .and_then(|value| value.checked_mul(10u64.checked_pow(exponent)?))
-        .filter(|&value| value <= MAX_SAFE_COUNT).ok_or(INVALID)
+        .filter(|&value| value <= MAX_SAFE_COUNT).ok_or(INVALID)? as i64;
+    Ok(if negative { -magnitude } else { magnitude })
 }
 
 pub(crate) fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64), ByteError> {

@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::{ByteError, ByteSequence};
-use crate::manifest_json::{object, parse, string, visit_count, visit_range, Json};
+use crate::{ByteError, ByteSequence, MAX_SAFE_COUNT};
+use crate::manifest_json::{object, parse, score_integer, string, visit_count, visit_range, Json};
 
 #[derive(Debug, PartialEq)]
 pub struct ScoreOverview {
@@ -52,6 +52,24 @@ pub struct ScoreClipOverview {
     pub start_tick: u64,
     pub duration_ticks: u64,
     pub note_count: usize,
+    pub notes: Vec<ScoreNoteOverview>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum ScoreNoteTarget {
+    Pitch(u8),
+    SoundSlot(String),
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct ScoreNoteOverview {
+    pub id: String,
+    pub relative_start_tick: i64,
+    pub start_tick: u64,
+    pub duration_ticks: u64,
+    pub target: ScoreNoteTarget,
+    pub velocity: Option<u8>,
+    pub enabled: bool,
 }
 
 const INVALID: ByteError = ByteError::InvalidStructure;
@@ -77,7 +95,10 @@ mod tests {
         let data = r#"{"format":"OSTF","version":"5.4.0","ppq":960,"song":{"title":"春"},
             "timeline":{"tempoChanges":[{"at":0,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],
             "sections":[{"id":"s","name":"Intro","start":0,"duration":480}],"duration":480,"barOrigin":0},
-            "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","start":40,"duration":120,"notes":[]}]}]}"#;
+            "soundSlots":[{"id":"kick"}],
+            "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","start":40,"duration":120,"notes":[
+              {"id":"n","start":-10,"duration":20,"soundSlotId":"kick","velocity":100,"enabled":false}
+            ]}]}]}"#;
         let original = ByteSequence::capture(data.as_bytes(), 4096).unwrap();
         let overview = inspect_score_overview(&original).unwrap();
         assert_eq!(overview.title, "春");
@@ -86,6 +107,13 @@ mod tests {
         assert_eq!(overview.duration_ticks, Some(480));
         assert_eq!(overview.bar_origin_tick, Some(0));
         assert_eq!(overview.tracks[0].clips[0].start_tick, 40);
+        let note = &overview.tracks[0].clips[0].notes[0];
+        assert_eq!(note.start_tick, 30);
+        assert_eq!(note.target, ScoreNoteTarget::SoundSlot("kick".into()));
+        assert_eq!(note.velocity, Some(100));
+        assert!(!note.enabled);
+        assert_eq!(inspect_score_bytes(data.replace("\"soundSlotId\":\"kick\"", "\"soundSlotId\":\"missing\"").as_bytes()),
+            Err(ByteError::UnresolvedResource));
         assert_eq!(original.as_bytes(), data.as_bytes());
         for (from, to) in [("\"at\":0", "\"at\":1"), ("\"duration\":120", "\"duration\":0"),
             ("\"denominator\":8", "\"denominator\":3"), ("[2,2,3]", "[2,3]"),
@@ -122,6 +150,12 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     }
     if tempos.is_empty() { return Err(INVALID); }
     let Some(Json::Array(rows)) = root.get("tracks") else { return Err(INVALID) };
+    let Some(Json::Array(slots)) = root.get("soundSlots") else { return Err(INVALID) };
+    let mut slot_ids = HashSet::new();
+    for slot in slots {
+        let id = string(object(slot)?, "id")?;
+        if id.is_empty() || !slot_ids.insert(id) { return Err(INVALID); }
+    }
     let mut track_ids = HashSet::new();
     let mut tracks = Vec::with_capacity(rows.len());
     for row in rows {
@@ -138,7 +172,9 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
             if id.is_empty() || !clip_ids.insert(id.clone()) { return Err(INVALID); }
             let (start_tick, end) = visit_range(clip)?;
             let Some(Json::Array(notes)) = clip.get("notes") else { return Err(INVALID) };
-            clips.push(ScoreClipOverview { id, start_tick, duration_ticks: end - start_tick, note_count: notes.len() });
+            let notes = notes.iter().map(|note| note_overview(object(note)?, start_tick, &slot_ids))
+                .collect::<Result<Vec<_>, _>>()?;
+            clips.push(ScoreClipOverview { id, start_tick, duration_ticks: end - start_tick, note_count: notes.len(), notes });
         }
         tracks.push(ScoreTrackOverview { id, name, clips });
     }
@@ -147,6 +183,35 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     let optional_tick = |key| timeline.get(key).map(|value| visit_count(Some(value))).transpose();
     Ok(ScoreOverview { version, title, ppq: ppq as u32, tempos, meters, sections,
         duration_ticks: optional_tick("duration")?, bar_origin_tick: optional_tick("barOrigin")?, tracks })
+}
+
+fn note_overview(
+    note: &HashMap<String, Json<'_>>, clip_start: u64, slots: &HashSet<String>,
+) -> Result<ScoreNoteOverview, ByteError> {
+    let id = string(note, "id")?;
+    let relative_start_tick = score_integer(note.get("start"))?;
+    let start_tick = clip_start.checked_add_signed(relative_start_tick).filter(|&tick| tick <= MAX_SAFE_COUNT).ok_or(INVALID)?;
+    let duration_ticks = visit_count(note.get("duration"))?;
+    if id.is_empty() || duration_ticks == 0 { return Err(INVALID); }
+    let target = match (note.get("pitch"), note.get("soundSlotId")) {
+        (Some(pitch), None) => ScoreNoteTarget::Pitch(midi_value(pitch, 0)?),
+        (None, Some(Json::String(id))) if slots.contains(id) => ScoreNoteTarget::SoundSlot(id.clone()),
+        (None, Some(Json::String(_))) => return Err(ByteError::UnresolvedResource),
+        _ => return Err(INVALID),
+    };
+    let velocity = note.get("velocity").map(|value| midi_value(value, 1)).transpose()?;
+    let enabled = match note.get("enabled") {
+        None => true,
+        Some(Json::Bool(value)) => *value,
+        _ => return Err(INVALID),
+    };
+    Ok(ScoreNoteOverview { id, relative_start_tick, start_tick, duration_ticks, target, velocity, enabled })
+}
+
+fn midi_value(value: &Json<'_>, minimum: u64) -> Result<u8, ByteError> {
+    let count = visit_count(Some(value))?;
+    if !(minimum..=127).contains(&count) { return Err(INVALID); }
+    Ok(count as u8)
 }
 
 fn meters(timeline: &HashMap<String, Json<'_>>) -> Result<Vec<ScoreMeterOverview>, ByteError> {
