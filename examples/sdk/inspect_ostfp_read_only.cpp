@@ -25,6 +25,42 @@ ostf::ByteSequence::Bytes readArchive(const char* path) {
     return bytes;
 }
 
+jsoncons::json planJson(const ostf::OstfPerformancePlanOverview& plan) {
+    using Json = jsoncons::json;
+    Json row(jsoncons::json_object_arg), visits(jsoncons::json_array_arg);
+    row["id"] = plan.id;
+    row["defaultRealization"] = plan.defaultRealization;
+    for (const auto& visit : plan.visits) {
+        Json visitRow(jsoncons::json_object_arg), segments(jsoncons::json_array_arg);
+        visitRow["id"] = visit.id;
+        for (const auto& segment : visit.segments) {
+            Json item(jsoncons::json_object_arg);
+            item["sourceStartTick"] = segment.sourceStartTick;
+            item["performanceStartTick"] = segment.performanceStartTick;
+            item["durationTicks"] = segment.durationTicks;
+            segments.push_back(std::move(item));
+        }
+        visitRow["segments"] = std::move(segments);
+        Json parts(jsoncons::json_array_arg);
+        for (const auto& part : visit.parts) {
+            Json item(jsoncons::json_object_arg);
+            item["trackId"] = part.trackId;
+            item["realization"] = part.realization;
+            if (part.role) item["role"] = *part.role;
+            if (part.replacesDirectionIds) {
+                Json ids(jsoncons::json_array_arg);
+                for (const auto& id : *part.replacesDirectionIds) ids.push_back(id);
+                item["replacesDirectionIds"] = std::move(ids);
+            }
+            parts.push_back(std::move(item));
+        }
+        visitRow["parts"] = std::move(parts);
+        visits.push_back(std::move(visitRow));
+    }
+    row["visits"] = std::move(visits);
+    return row;
+}
+
 jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
     using Json = jsoncons::json;
     const auto inspection = ostf::inspectOstfpReadOnly(readArchive(path),
@@ -218,38 +254,7 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
     if (!overview.performancePlans.empty()) {
         Json plans(jsoncons::json_array_arg);
         for (const auto& plan : overview.performancePlans) {
-            Json row(jsoncons::json_object_arg), visits(jsoncons::json_array_arg);
-            row["id"] = plan.id;
-            row["defaultRealization"] = plan.defaultRealization;
-            for (const auto& visit : plan.visits) {
-                Json visitRow(jsoncons::json_object_arg), segments(jsoncons::json_array_arg);
-                visitRow["id"] = visit.id;
-                for (const auto& segment : visit.segments) {
-                    Json item(jsoncons::json_object_arg);
-                    item["sourceStartTick"] = segment.sourceStartTick;
-                    item["performanceStartTick"] = segment.performanceStartTick;
-                    item["durationTicks"] = segment.durationTicks;
-                    segments.push_back(std::move(item));
-                }
-                visitRow["segments"] = std::move(segments);
-                Json parts(jsoncons::json_array_arg);
-                for (const auto& part : visit.parts) {
-                    Json item(jsoncons::json_object_arg);
-                    item["trackId"] = part.trackId;
-                    item["realization"] = part.realization;
-                    if (part.role) item["role"] = *part.role;
-                    if (part.replacesDirectionIds) {
-                        Json ids(jsoncons::json_array_arg);
-                        for (const auto& id : *part.replacesDirectionIds) ids.push_back(id);
-                        item["replacesDirectionIds"] = std::move(ids);
-                    }
-                    parts.push_back(std::move(item));
-                }
-                visitRow["parts"] = std::move(parts);
-                visits.push_back(std::move(visitRow));
-            }
-            row["visits"] = std::move(visits);
-            plans.push_back(std::move(row));
+            plans.push_back(planJson(plan));
         }
         result["performancePlans"] = std::move(plans);
     }
@@ -320,7 +325,7 @@ int main(int argc, char** argv) {
                     const auto route = ostf::inspectCandidatePreparedSessionRoute(archive, manifestLimit, memberLimit);
                     if (route) {
                         jsoncons::json result(jsoncons::json_object_arg);
-                        result["planId"] = route->plan.id;
+                        result["plan"] = planJson(route->plan);
                         result["anchorIndex"] = route->anchorIndex;
                         result["visitId"] = route->plan.visits.at(route->anchorIndex).id;
                         std::cout << result << '\n';

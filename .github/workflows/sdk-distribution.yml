@@ -344,7 +344,7 @@ jobs:
           for package in (original, compressed, str(original) + ".session-without-roster.ostfp"):
               prepared_anchor = json.loads(subprocess.check_output(
                   [executable, package, "--prepared-session-route"], text=True))
-              assert prepared_anchor == {"planId": "plan", "anchorIndex": 1, "visitId": "visit"}
+              assert prepared_anchor == {"plan": actual["performancePlans"][0], "anchorIndex": 1, "visitId": "visit"}
           cpp_segments = [{"visitId": visit["id"], "segments": visit["segments"]}
                           for visit in actual["performancePlans"][0]["visits"]]
           expected_segments = [

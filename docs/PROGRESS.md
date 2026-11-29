@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++の準備済みセッション経路で全Visit区間とパート設定を照合
+
+CLIの経路出力に有限Performance Planの全区間とパート設定を含めた。Windowsで、無圧縮・Deflate再格納・名簿なしの候補すべてでScore概要と一致し、再格納前後の経路JSONも完全一致した。OS別CIで同じ比較を実行する。
+
 ## C++で検証済み分散セッションのVisit経路を取得
 
 候補OSTFPの検証済みセッションから、有限Performance Planと開始Visitの添字を返すAPIを追加した。区間は既存のScore概要と共通。Windowsで名簿の有無によらず、逆順に記載したVisitがordinal順になり開始添字1となることを確認した。OS別CIは準備済み経路のCLIを再格納版でも検査する。
