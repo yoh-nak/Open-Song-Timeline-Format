@@ -175,10 +175,12 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     const expected = path.startsWith("#") ? path : new URL(path, namespace).href;
     assert.equal(reference?.$ref, expected, `Candidate ${label} reference`);
   }
-  for (const folder of ["baseline", schemaDirectory]) {
-    const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();
-    const actual = (await readdir(join(directory, folder))).map(name => `${folder}/${name}`).sort();
-    assert.deepEqual(actual, listed, `Catalog membership: ${folder}`);
+  if (catalog.catalogVersion !== 2) {
+    for (const folder of ["baseline", schemaDirectory]) {
+      const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();
+      const actual = (await readdir(join(directory, folder))).map(name => `${folder}/${name}`).sort();
+      assert.deepEqual(actual, listed, `Catalog membership: ${folder}`);
+    }
   }
   for (const [id, { schema, inherited }] of schemas) {
     for (const reference of schemaReferences(schema)) {

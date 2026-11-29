@@ -92,10 +92,18 @@ if (stagedSchemas) {
       await writeFile(sourcePath, changed);
       await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative source SHA-256/u);
       await writeFile(sourcePath, source);
-      const extra = join(fixture, "normative", "spec", "6.0", "extra.md");
-      await writeFile(extra, "Undeclared normative document", { flag: "wx" });
-      await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative catalog membership/u);
-      await unlink(extra);
+      for (const [directory, filename] of [
+        ["", "extra.json"],
+        [`schema/${registry.releaseCandidateWireVersions.score.version}`, "extra.schema.json"],
+        ["baseline", "extra.schema.json"],
+        ["normative/spec/6.0", "extra.md"],
+      ]) {
+        const extra = join(fixture, directory, filename);
+        await writeFile(extra, "Unlisted public layout member", { flag: "wx" });
+        await assert.rejects(verifyPublicSchemaLayout(fixture), error =>
+          error.message.startsWith(`Public layout membership: ${directory || "."}`));
+        await unlink(extra);
+      }
       const registryPath = "registry/native-migration-draft-1.json";
       const registryFile = join(fixture, "normative", registryPath);
       const originalRegistry = await readFile(registryFile);
