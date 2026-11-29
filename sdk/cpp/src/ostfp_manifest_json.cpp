@@ -534,6 +534,12 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             const auto& performances = required(clip, "vocalPerformances");
             if (!performances.is_array()) invalid();
             std::unordered_set<std::string> noteIds;
+            const auto clipStart = integerField(clip, "start", 0, maxScoreTick);
+            const auto clipDuration = integerField(clip, "duration", 1, maxScoreTick);
+            const auto checkTiming = [clipStart, clipDuration](const Json& event) {
+                const auto start = integerField(event, "start", -clipStart, clipDuration);
+                integerField(event, "duration", 1, clipDuration - start);
+            };
             std::unordered_set<std::string> pitchedNotes;
             for (const auto& note : required(clip, "notes").array_range()) {
                 const auto noteId = text(note, "id");
@@ -574,6 +580,7 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                         if (unit->second != voice->second.first) invalid();
                         if (event.contains("noteId") && !ownedNotes.count(text(event, "noteId")))
                             throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        checkTiming(event);
                     }
                 }
                 std::unordered_set<std::string> pitchTargets;
@@ -585,6 +592,7 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                     for (const auto& event : events.array_range()) {
                         const auto eventId = text(event, "id");
                         if (eventId.empty() || !entityIds.insert(eventId).second) invalid();
+                        if (kind == "techniques" || kind == "breathEvents") checkTiming(event);
                         const bool pitch = kind == "pitchCurves";
                         if (!pitch && (kind == "breathEvents" || !event.contains("targetNoteId"))) continue;
                         const auto target = text(event, "targetNoteId");
