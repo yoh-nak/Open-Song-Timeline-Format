@@ -314,6 +314,7 @@ pub(crate) fn check_source_declaration<'a>(
     profile: Option<&CompanionMetadata>,
     score_version: &str,
     binding: &OstfpResourceBinding,
+    resource_ids: Vec<&str>,
     include_dependencies: bool,
     mut resolve: impl FnMut(&str) -> Result<(&'a AssetMetadata, &'a OstfpMemberDeclaration), ByteError>,
 ) -> Result<(), ByteError> {
@@ -367,12 +368,13 @@ pub(crate) fn check_source_declaration<'a>(
     if kind == "reproducibilityResource" {
         check_resource_dependencies(rows)?;
     }
-    let mut pending = vec![binding.resource_id.clone()];
+    let mut pending = Vec::new();
+    pending.extend(resource_ids);
     let mut seen = std::collections::HashSet::new();
     while let Some(id) = pending.pop() {
-        if !seen.insert(id.clone()) { continue; }
-        let row = *index.get(&id).ok_or(INVALID)?;
-        let (asset, declaration) = resolve(&id)?;
+        if !seen.insert(id) { continue; }
+        let row = *index.get(id).ok_or(INVALID)?;
+        let (asset, declaration) = resolve(id)?;
         if string(row, "uri")?.is_empty() || !allowed.contains(&string(row, type_field)?.as_str())
             || (!matches!(kind, "coreResource") && !row.contains_key("sha256"))
             || (profile.is_some() && kind != "productionAsset"
@@ -388,7 +390,7 @@ pub(crate) fn check_source_declaration<'a>(
             if let Some(Json::Array(dependencies)) = row.get("dependencies") {
                 for dependency in dependencies.iter().rev() {
                     let Json::String(target) = dependency else { return Err(INVALID) };
-                    pending.push(target.clone());
+                    pending.push(target.as_str());
                 }
             }
         }

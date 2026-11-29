@@ -31,6 +31,9 @@ pub(crate) struct OstfpResourceBinding {
     pub asset_id: String,
 }
 
+type ResourceBindings = HashMap<String, OstfpResourceBinding>;
+type DocumentBindings = HashMap<String, ResourceBindings>;
+
 /// Local Manifest bindings backed by byte-verified archive members.
 pub struct OstfpVerifiedBindings<'a> {
     archive: &'a OstfpStoredZipInspection,
@@ -40,7 +43,7 @@ pub struct OstfpVerifiedBindings<'a> {
     score_path: String,
     assets: HashMap<String, VerifiedAsset<'a>>,
     documents: Vec<CompanionMetadata>,
-    bindings: Vec<OstfpResourceBinding>,
+    bindings: HashMap<String, DocumentBindings>,
 }
 
 struct VerifiedAsset<'a> {
@@ -59,10 +62,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
     }
 
     fn find_binding(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&OstfpResourceBinding> {
-        self.bindings.iter().find(|binding| {
-            binding.document_path == document_path && binding.resource_kind == resource_kind &&
-                binding.resource_id == resource_id
-        })
+        self.bindings.get(document_path)?.get(resource_kind)?.get(resource_id)
     }
 
     /// Resolve an exact Manifest binding from a document resource identity.
@@ -79,7 +79,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
             return Ok(None);
         };
         let asset = self.assets.get(&binding.asset_id).ok_or(ByteError::InvalidManifest)?;
-        self.check_declarations(binding, false, |_| Ok((&asset.metadata, &asset.declaration)))?;
+        self.check_declarations(binding, vec![resource_id], false, |_| Ok((&asset.metadata, &asset.declaration)))?;
         Ok(Some(asset.bytes))
     }
 
@@ -96,7 +96,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
             return Ok(None);
         };
         let mut resources = Vec::new();
-        self.check_declarations(binding, true, |id| {
+        self.check_declarations(binding, vec![resource_id], true, |id| {
             let dependency = self.find_binding(document_path, kind, id).ok_or(ByteError::InvalidManifest)?;
             let asset = self.assets.get(&dependency.asset_id).ok_or(ByteError::InvalidManifest)?;
             resources.push((id.to_owned(), asset.bytes));
@@ -105,9 +105,28 @@ impl<'a> OstfpVerifiedBindings<'a> {
         Ok(Some(resources))
     }
 
+    /// Check every explicit binding against its owning document.
+    ///
+    /// Unsupported source profiles produce an error. Unbound declarations and
+    /// whole-document semantics are outside this check.
+    pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError> {
+        for document in self.bindings.values() {
+            for resources in document.values() {
+                if let Some(binding) = resources.values().next() {
+                    self.check_declarations(binding, resources.keys().map(String::as_str).collect(), false, |id| {
+                        let asset = self.assets.get(&resources[id].asset_id).ok_or(ByteError::InvalidManifest)?;
+                        Ok((&asset.metadata, &asset.declaration))
+                    })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn check_declarations<'s>(
         &'s self,
         binding: &OstfpResourceBinding,
+        resource_ids: Vec<&str>,
         include_dependencies: bool,
         resolve: impl FnMut(&str) -> Result<(&'s AssetMetadata, &'s OstfpMemberDeclaration), ByteError>,
     ) -> Result<(), ByteError> {
@@ -119,7 +138,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
         };
         let bytes = self.archive.read_member(document_path, self.max_member_bytes)?.ok_or(ByteError::InvalidManifest)?;
         crate::manifest_json::check_source_declaration(bytes, profile, &self.score_version, binding,
-            include_dependencies, resolve)
+            resource_ids, include_dependencies, resolve)
     }
 }
 
@@ -206,16 +225,20 @@ pub fn inspect_ostfp_manifest_bindings(
         crate::manifest_json::decode_bindings(bytes)?;
     let scope: HashSet<_> = std::iter::once(manifest.score.path.as_str())
         .chain(manifest.documents.iter().map(|item| item.path.as_str())).collect();
-    let mut keys = HashSet::new();
+    let mut indexed = HashMap::<String, DocumentBindings>::new();
     let ids: HashSet<_> = metadata.iter().map(|asset| asset.id.as_str()).collect();
     if ids.len() != metadata.len() || ids.contains("") {
         return Err(INVALID);
     }
-    for binding in &bindings {
-        let key = (binding.document_path.as_str(), binding.resource_kind.as_str(), binding.resource_id.as_str());
-        if !scope.contains(key.0) || key.1.is_empty() || key.2.is_empty() ||
-            !ids.contains(binding.asset_id.as_str()) || !keys.insert(key)
+    for binding in bindings {
+        if !scope.contains(binding.document_path.as_str()) || binding.resource_kind.is_empty() ||
+            binding.resource_id.is_empty() || !ids.contains(binding.asset_id.as_str())
         {
+            return Err(INVALID);
+        }
+        let resources = indexed.entry(binding.document_path.clone()).or_default()
+            .entry(binding.resource_kind.clone()).or_default();
+        if resources.insert(binding.resource_id.clone(), binding).is_some() {
             return Err(INVALID);
         }
     }
@@ -226,7 +249,7 @@ pub fn inspect_ostfp_manifest_bindings(
         assets.insert(metadata.id.clone(), VerifiedAsset { bytes, metadata, declaration });
     }
     Ok(OstfpVerifiedBindings { archive, max_member_bytes, score, score_version: manifest.score_version,
-        score_path: manifest.score.path, assets, documents, bindings })
+        score_path: manifest.score.path, assets, documents, bindings: indexed })
 }
 
 #[cfg(test)]
@@ -311,6 +334,7 @@ mod tests {
             let result = bindings.declared_resource(&format!("{role}.json"), kind, "sample");
             let expected = if valid { Ok(Some(&b"score resource"[..])) } else { Err(ByteError::InvalidManifest) };
             assert_eq!(result, expected, "{fixture}");
+            assert_eq!(bindings.verify_all_resource_declarations(), expected.map(|_| ()), "{fixture}");
         }
     }
 
@@ -329,6 +353,12 @@ mod tests {
             let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
             let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
             let actual = bindings.reproducibility_resources("reproducibility.json", "sample");
+            let bulk = if matches!(variant, "cycle" | "wrong-dependency-digest") {
+                Err(ByteError::InvalidManifest)
+            } else {
+                Ok(())
+            };
+            assert_eq!(bindings.verify_all_resource_declarations(), bulk, "{variant}");
             if let Some(ids) = expected {
                 let expected: Vec<_> = ids.iter().map(|id| (id.to_string(), &b"score resource"[..])).collect();
                 assert_eq!(actual.unwrap().unwrap(), expected, "{variant}");
