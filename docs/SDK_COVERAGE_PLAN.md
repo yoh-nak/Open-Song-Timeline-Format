@@ -253,7 +253,7 @@ ModelとNotationの主要参照を両SDKで推移照合する。残りの入れ�
 
 Audio Objectの型付き参照とModel・Notationを起点とする後続依存を両SDKで照合する。Scoreから再びAudioへ至る推移経路とダイジェスト証拠は残る。
 
-Audio Modelの素材・設定・Render入力・Scoreピンを両SDKで照合する。プロファイル横断の閉包と再構成の実測は残る。
+Audio Modelの素材・設定・Render入力・Scoreピンを両SDKで照合する。プロファイル横断の閉包と再構成の実測は残る。 Windowsでは、草案・候補両方のOSTFPで、組み込みSTFT窓と素材IDの併記、およびready編集プランと未解決IDの併記を `SDK.INVALID_MANIFEST` とすることを両SDKで確認した。正常な候補の組み込み窓はTypeScriptで読み込めることを確認した。
 
 ネイティブ試作の読取経路では解析区間、仮説選択、推定Object、操作なしのready計画、pre-channel replacement Renderの参照を両SDKで検査する。TypeScriptで解析・計画の受理と古いScoreピンの拒否を確認済み。完全なRender受理とPythonでの動作は未検証。
 
