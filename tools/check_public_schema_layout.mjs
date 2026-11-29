@@ -134,15 +134,19 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   return schemas;
 }
 
-if (import.meta.main) {
-  const [directory, ajvPath] = process.argv.slice(2);
-  if (!directory || !ajvPath || process.argv.length !== 4) {
-    throw new Error("Usage: node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH");
-  }
+async function compilePublicSchemaLayout(directory, ajvPath) {
   const schemas = await verifyPublicSchemaLayout(directory);
   const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
   const validator = new Ajv2020({ strict: false, validateFormats: false });
   for (const { schema } of schemas.values()) validator.addSchema(schema);
   for (const id of schemas.keys()) assert.ok(validator.getSchema(id), `Compile ${id}`);
-  console.log(`Verified and compiled ${schemas.size} staged public layout schemas.`);
+  return schemas.size;
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const [directory, ajvPath] = process.argv.slice(2);
+  if (!directory || !ajvPath || process.argv.length !== 4) {
+    throw new Error("Usage: node tools/check_public_schema_layout.mjs PUBLIC_LAYOUT_DIRECTORY AJV_2020_MODULE_PATH");
+  }
+  console.log(`Verified and compiled ${await compilePublicSchemaLayout(directory, ajvPath)} staged public layout schemas.`);
 }

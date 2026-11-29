@@ -169,7 +169,10 @@ if (validatedSchemas) {
   await writeFile(logPath, candidateOutput + "\n", { flag: "wx" });
   candidateConformanceLog = { filename: logName, ...await identify(logPath) };
   assert.deepEqual(await identifySchemaFiles(candidateSchemas), candidateSchemaFiles, "Candidate schema snapshot changed during the checks");
-  console.log(run(process.execPath, [join(root, "tools", "check_public_schema_layout.mjs"), publicLayout, resolve(ajv)]));
+  const publicLayoutCheck = run(process.execPath, [join(root, "tools", "check_public_schema_layout.mjs"), publicLayout, resolve(ajv)]);
+  assert.match(publicLayoutCheck, /^Verified and compiled [1-9]\d* staged public layout schemas\.$/u,
+    "The public schema layout compiler must report its result");
+  console.log(publicLayoutCheck);
   candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
   const acceptance = join(work, "studio-candidate-fixture");
   console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_studio_candidate_fixture.mjs"),
