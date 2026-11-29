@@ -99,6 +99,17 @@ struct OstfTimelineOverview final {
     std::vector<OstfKeyChangeOverview> keyChanges;
 };
 
+struct OstfSpecialTrackOverview final {
+    std::string id;
+    std::string name;
+    std::string kind;
+    std::optional<std::string> documentId{};
+    std::optional<std::string> voiceId{};
+    std::optional<std::string> trackId{};
+    std::vector<std::string> voiceIds{};
+    std::vector<std::string> memberTrackIds{};
+};
+
 struct OstfScoreOverview final {
     std::string version;
     std::string title;
@@ -107,6 +118,7 @@ struct OstfScoreOverview final {
     OstfTimelineOverview timeline{};
     std::optional<std::string> primaryMelodyTrackId{};
     std::optional<std::string> primaryLyricDocumentId{};
+    std::vector<OstfSpecialTrackOverview> specialTracks{};
 };
 
 /// Validate the fields needed for a read-only Score overview.

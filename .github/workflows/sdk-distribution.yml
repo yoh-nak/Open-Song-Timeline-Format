@@ -152,6 +152,13 @@ jobs:
           for key in ("primaryMelodyTrackId", "primaryLyricDocumentId"):
               if key in score["song"]:
                   expected[key] = score["song"][key]
+          voices = {voice["id"]: voice for voice in score["lyrics"]["voices"]}
+          expected["specialTracks"] = []
+          for row in score["specialTracks"]["tracks"]:
+              if row["kind"] == "vocal":
+                  voice = voices[row["voiceId"]]
+                  row = {**row, "trackId": voice["trackId"], "documentId": voice["documentId"]}
+              expected["specialTracks"].append(row)
           for path in (original, compressed):
               actual = json.loads(subprocess.check_output([executable, path]))
               assert actual == expected, actual

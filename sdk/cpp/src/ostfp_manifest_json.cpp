@@ -389,6 +389,75 @@ OstfNoteOverview noteOverview(const Json& note, std::int64_t clipStart,
 }
 }
 
+namespace {
+std::vector<std::string> orderedIds(const Json& row, const char* field) {
+    const auto& values = required(row, field);
+    if (!values.is_array() || values.empty()) invalid();
+    std::vector<std::string> ids;
+    std::unordered_set<std::string> seen;
+    for (const auto& value : values.array_range()) {
+        if (!value.is_string()) invalid();
+        auto id = value.as<std::string>();
+        if (id.empty() || !seen.insert(id).second) invalid();
+        ids.push_back(std::move(id));
+    }
+    return ids;
+}
+
+std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& profile, const Json& lyrics,
+    const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks) {
+    const auto profileId = text(profile, "id");
+    if (profileId.empty() || text(profile, "profileVersion") != "1.0.0") invalid();
+    std::unordered_map<std::string, std::pair<std::string, std::string>> voices;
+    if (lyrics.contains("voices")) {
+        const auto& voiceRows = required(lyrics, "voices");
+        if (!voiceRows.is_array()) invalid();
+        for (const auto& row : voiceRows.array_range()) {
+            const auto id = text(row, "id");
+            const auto document = text(row, "documentId");
+            const auto track = text(row, "trackId");
+            if (id.empty() || !voices.emplace(id, std::make_pair(document, track)).second) invalid();
+            if (!documents.count(document) || !tracks.count(track)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+        }
+    }
+    const auto& rows = required(profile, "tracks");
+    if (!rows.is_array()) invalid();
+    std::unordered_set<std::string> ids{profileId};
+    std::unordered_set<std::string> vocalIds;
+    std::unordered_set<std::string> declaredVoices;
+    std::vector<OstfSpecialTrackOverview> result;
+    for (const auto& row : rows.array_range()) {
+        OstfSpecialTrackOverview entry{text(row, "id"), text(row, "name"), text(row, "kind")};
+        if (entry.id.empty() || !ids.insert(entry.id).second) invalid();
+        if (entry.kind == "lyrics") {
+            entry.documentId = text(row, "documentId");
+            if (!documents.count(*entry.documentId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            if (row.contains("voiceIds")) entry.voiceIds = orderedIds(row, "voiceIds");
+            for (const auto& id : entry.voiceIds) {
+                const auto voice = voices.find(id);
+                if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                if (voice->second.first != *entry.documentId) invalid();
+            }
+        } else if (entry.kind == "vocal") {
+            entry.voiceId = text(row, "voiceId");
+            const auto voice = voices.find(*entry.voiceId);
+            if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            if (!declaredVoices.insert(*entry.voiceId).second) invalid();
+            entry.documentId = voice->second.first;
+            entry.trackId = voice->second.second;
+            vocalIds.insert(entry.id);
+        } else if (entry.kind == "chorus") {
+            entry.memberTrackIds = orderedIds(row, "memberTrackIds");
+        } else invalid();
+        result.push_back(std::move(entry));
+    }
+    for (const auto& entry : result)
+        for (const auto& id : entry.memberTrackIds)
+            if (!vocalIds.count(id)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+    return result;
+}
+}
+
 OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
     try {
         return readManifestJson(score, [](const Json& root) {
@@ -438,16 +507,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             if (overview.primaryMelodyTrackId && ids.count(*overview.primaryMelodyTrackId) == 0)
                 throw ByteError("SDK.UNRESOLVED_RESOURCE");
             overview.primaryLyricDocumentId = optionalString(song, "primaryLyricDocumentId");
-            if (overview.primaryLyricDocumentId) {
-                const auto& documents = required(required(root, "lyrics"), "documents");
+            if (overview.primaryLyricDocumentId || root.contains("specialTracks")) {
+                const auto& lyrics = required(root, "lyrics");
+                const auto& documents = required(lyrics, "documents");
                 if (!documents.is_array()) invalid();
                 std::unordered_set<std::string> documentIds;
                 for (const auto& document : documents.array_range()) {
                     auto id = text(document, "id");
                     if (id.empty() || !documentIds.insert(std::move(id)).second) invalid();
                 }
-                if (documentIds.count(*overview.primaryLyricDocumentId) == 0)
+                if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                if (root.contains("specialTracks"))
+                    overview.specialTracks = specialTrackOverview(root.at("specialTracks"), lyrics, documentIds, ids);
             }
             return overview;
         });

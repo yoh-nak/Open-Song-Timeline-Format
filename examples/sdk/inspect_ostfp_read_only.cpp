@@ -48,6 +48,30 @@ jsoncons::json inspect(const char* path) {
         tracks.push_back(std::move(row));
     }
     result["tracks"] = std::move(tracks);
+    if (!overview.specialTracks.empty()) {
+        Json specialTracks(jsoncons::json_array_arg);
+        for (const auto& track : overview.specialTracks) {
+            Json row(jsoncons::json_object_arg);
+            row["id"] = track.id;
+            row["name"] = track.name;
+            row["kind"] = track.kind;
+            if (track.documentId) row["documentId"] = *track.documentId;
+            if (track.voiceId) row["voiceId"] = *track.voiceId;
+            if (track.trackId) row["trackId"] = *track.trackId;
+            if (!track.voiceIds.empty()) {
+                Json ids(jsoncons::json_array_arg);
+                for (const auto& id : track.voiceIds) ids.push_back(id);
+                row["voiceIds"] = std::move(ids);
+            }
+            if (!track.memberTrackIds.empty()) {
+                Json ids(jsoncons::json_array_arg);
+                for (const auto& id : track.memberTrackIds) ids.push_back(id);
+                row["memberTrackIds"] = std::move(ids);
+            }
+            specialTracks.push_back(std::move(row));
+        }
+        result["specialTracks"] = std::move(specialTracks);
+    }
     return result;
 }
 }
