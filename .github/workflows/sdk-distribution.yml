@@ -188,6 +188,11 @@ jobs:
                   for row in profile["tracks"]
               ]}
           }
+          invalid_scores["special-id-collision"] = {
+              **score, "song": {**score["song"], "alternateTitles": [
+                  {"id": profile["id"], "title": "Colliding declaration"}
+              ]}
+          }
           for key, invalid_score in invalid_scores.items():
               invalid_path = directory / f"ostf-candidate-invalid-{key}.ostfp"
               score_bytes = json.dumps(invalid_score, ensure_ascii=False).encode()
@@ -202,6 +207,7 @@ jobs:
                           data = json.dumps(invalid_manifest).encode()
                       output.writestr(member.filename, data, compress_type=member.compress_type)
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              assert rejected.returncode == 1 and rejected.stderr.strip() == "SDK.UNRESOLVED_RESOURCE", rejected
+              expected_error = "SDK.INVALID_STRUCTURE" if key == "special-id-collision" else "SDK.UNRESOLVED_RESOURCE"
+              assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, rejected
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY

@@ -404,7 +404,48 @@ std::vector<std::string> orderedIds(const Json& row, const char* field) {
     return ids;
 }
 
-std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& profile, const Json& lyrics,
+void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<std::string>& ids) {
+    const auto check = [&ids](const Json& row) {
+        if (row.is_object() && row.contains("id") && row.at("id").is_string() &&
+            ids.count(row.at("id").as<std::string>())) invalid();
+    };
+    const auto checkArray = [&check](const Json& owner, const char* field) {
+        if (!owner.contains(field)) return;
+        const auto& rows = required(owner, field);
+        if (!rows.is_array()) invalid();
+        for (const auto& row : rows.array_range()) check(row);
+    };
+    for (const auto* field : {"soundSlots", "drumKits", "resources", "contributors", "takeGroups",
+                             "ensembleInteractions", "performancePlans", "tracks"}) checkArray(root, field);
+    const auto& song = required(root, "song");
+    for (const auto* field : {"alternateTitles", "credits", "genres", "moods"}) checkArray(song, field);
+    if (song.contains("scale")) check(song.at("scale"));
+    const auto& lyrics = required(root, "lyrics");
+    for (const auto* field : {"documents", "phrases", "units", "alignments", "voices"}) checkArray(lyrics, field);
+    const auto& timeline = required(root, "timeline");
+    for (const auto* field : {"tempoChanges", "meterChanges", "keyChanges", "sections"}) checkArray(timeline, field);
+    if (root.contains("harmony")) {
+        const auto& harmony = root.at("harmony");
+        checkArray(harmony, "chords");
+        checkArray(harmony, "scales");
+    }
+    if (root.contains("midi")) checkArray(root.at("midi"), "buses");
+    if (root.contains("performancePlans"))
+        for (const auto& plan : root.at("performancePlans").array_range()) checkArray(plan, "visits");
+    for (const auto& track : required(root, "tracks").array_range()) {
+        checkArray(track, "directions");
+        checkArray(track, "clips");
+        for (const auto& clip : required(track, "clips").array_range()) {
+            for (const auto* field : {"notes", "midiEvents", "vocalPerformances"}) checkArray(clip, field);
+            if (!clip.contains("vocalPerformances")) continue;
+            for (const auto& performance : clip.at("vocalPerformances").array_range())
+                for (const auto* field : {"phonemeEvents", "pitchCurves", "expressionCurves", "techniques", "breathEvents"})
+                    checkArray(performance, field);
+        }
+    }
+}
+
+std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& root, const Json& profile, const Json& lyrics,
     const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks) {
     const auto profileId = text(profile, "id");
     if (profileId.empty() || text(profile, "profileVersion") != "1.0.0") invalid();
@@ -454,6 +495,7 @@ std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& profile, 
     for (const auto& entry : result)
         for (const auto& id : entry.memberTrackIds)
             if (!vocalIds.count(id)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+    checkSpecialTrackIdCollisions(root, ids);
     return result;
 }
 }
@@ -519,7 +561,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
                 if (root.contains("specialTracks"))
-                    overview.specialTracks = specialTrackOverview(root.at("specialTracks"), lyrics, documentIds, ids);
+                    overview.specialTracks = specialTrackOverview(root, root.at("specialTracks"), lyrics, documentIds, ids);
             }
             return overview;
         });
