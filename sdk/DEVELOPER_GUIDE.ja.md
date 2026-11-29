@@ -1,5 +1,21 @@
 # OSTF SDK 開発者マニュアル
 
+## 生成入力を選び、同じファイルで再開する
+
+候補OSTFPを受け取ったら、Manifestで選んだ生成コンテキストのIDを渡します。初回に得た完全ZIPの識別子を作業記録に保存しておくと、再開時にファイルの差し替えを検出できます。
+
+```js
+const input = await inspectCandidateGenerationInput(packageBytes, limits, contextId);
+const resumed = await inspectCandidateGenerationInput(reopenedBytes, limits, contextId, input.archiveIdentity);
+```
+
+```python
+input_view = inspect_candidate_generation_input(package_bytes, limits, context_id)
+resumed = inspect_candidate_generation_input(reopened_bytes, limits, context_id, input_view.archive_identity)
+```
+
+成功時は `resumed.context` から照合済みの文書バイトを取得できます。元のOSTFPには履歴も含まれる場合があります。外部サービスへ渡す範囲はアプリケーションが別途選びます。
+
 ## 保存された代替音源の申告を表示する
 
 5.4の代替音源について作者がどのように申告したかを表示するには、`inspectOstfp` が返す `storedRenderers.alternatives` を使います。Pythonの `stored_renderers.alternatives` でも、各要素の `relationship` と `basis` に同じ値が入ります。たとえば `approximation` と `author-declaration` を「作者が近似と申告」と表示できます。実際に再生対象になっているリージョンは `savedRegionIds`（Pythonでは `saved_region_ids`）で確認します。

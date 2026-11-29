@@ -7,6 +7,16 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "candidateGenerationInput": {
+    "typescript": "inspectCandidateGenerationInput",
+    "python": "inspect_candidate_generation_input",
+    "scope": "candidate-generation-input",
+    "evidenceFamily": "OSTF-Package-Evidence",
+    "evidenceVersion": "0.1.0",
+    "kind": "generation-context",
+    "manifestVersion": "2.0.0",
+    "scoreVersion": "6.0.0"
+  },
   "declaredDocumentBytes": {
     "typescript": "readOstfpDocumentBytes",
     "python": "read_ostfp_document_bytes",

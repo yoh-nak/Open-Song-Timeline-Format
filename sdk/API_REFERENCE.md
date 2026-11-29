@@ -2,6 +2,10 @@
 
 **Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Inspect an active Generation input
+
+`inspectCandidateGenerationInput(source, limits, contextId, expectedArchive?)` and `inspect_candidate_generation_input(source, limits, context_id, expected_archive=None)` open a candidate OSTFP, verify its active Generation Package Evidence 0.1.0 and check the known package resource dependencies. They return the project, the context's exact bytes, ID and path, both complete byte identities, and scope `candidate-generation-input`. A missing active context, unbound resource or unresolved external asset gives `SDK.UNRESOLVED_RESOURCE`. Supply the returned archive identity on a later inspection to detect a changed input (`SDK.STALE_ARTIFACT`). The inspection runs locally.
+
 ### Read a retained DSP alternative
 
 For a fixed 5.4 package with Production, `inspectOstfp` / `inspect_ostfp` also exposes the saved `relationship` and `basis` on each inspected Portable DSP render alternative. For example, `approximation` with `author-declaration` describes the author's association between the graph and retained audio. The same row's `savedRegionIds` / `saved_region_ids` comes from the saved playback selection. An unknown relationship or basis yields `SDK.INVALID_MANIFEST`.

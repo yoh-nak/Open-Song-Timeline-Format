@@ -1,7 +1,7 @@
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 import { equalJson, parseJson, removeValidatedObjectField, replaceValidatedNestedString } from "./json.js";
-import { draftCompanionVersions, inspectNativeOstfpDraft, inspectOstfp, type OstfpInspection } from "./package.js";
+import { draftCompanionVersions, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, packageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
 import { rebindPreparedCandidateSession } from "./native-session.js";
 import { authorDraftEvidence, verifyDraftEvidence } from "./native-evidence.js";
@@ -16,11 +16,39 @@ export interface DraftGenerationInput {
   readonly instruction: string;
 }
 
-function requireDraftGenerationClosure(project: OstfpInspection<"6.0.0-draft.1">): void {
+function requireGenerationClosure(project: OstfpInspection<"6.0.0-draft.1" | "6.0.0">): void {
   if (project.unresolvedExternalAssetIds.length || project.unboundResources.length ||
       project.requiredOpaqueDocumentPaths.length || project.resourceUses.some(use => use.status !== "bound")) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft generation requires a package with resolved internal dependencies.");
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Generation input requires resolved internal dependencies.");
   }
+}
+
+/** Inspect the active candidate Generation context and pin the exact package examined. */
+export async function inspectCandidateGenerationInput(
+  source: Uint8Array, limits: OstfpLimits, contextId: string, expectedArchive?: ArtifactIdentity,
+) {
+  if (typeof contextId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\s\S])/u.test(contextId)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid Generation context ID.");
+  }
+  const pin = expectedArchive === undefined ? undefined : { ...expectedArchive };
+  if (pin && (!Number.isSafeInteger(pin.byteLength) || pin.byteLength < 0 ||
+      typeof pin.sha256 !== "string" || !/^[0-9a-f]{64}$(?![\s\S])/u.test(pin.sha256))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid Generation archive identity.");
+  }
+  const project = await inspectNativeOstfpCandidate(source, limits);
+  const archiveIdentity = await project.original.identify();
+  if (pin && (pin.byteLength !== archiveIdentity.byteLength || pin.sha256 !== archiveIdentity.sha256)) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "The candidate Generation input archive has changed.");
+  }
+  const manifest = parseJson(project.readMember("manifest.json").copyBytes()) as {
+    documents: { role: string; id: string; path: string }[];
+  };
+  const declaration = manifest.documents.find(row => row.role === "generation" && row.id === contextId);
+  if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The requested active Generation context is absent.");
+  requireGenerationClosure(project);
+  const context = project.readMember(declaration.path);
+  return Object.freeze({ scope: "candidate-generation-input" as const, project, contextId,
+    contextPath: declaration.path, context, archiveIdentity, contextIdentity: await context.identify() });
 }
 
 export async function authorDraftGenerationRequest(
@@ -44,7 +72,7 @@ async function buildDraftGenerationRequest(
   if (verified.binding.kind !== "generation-context") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft request requires a generation context.");
   }
-  requireDraftGenerationClosure(verified.project);
+  requireGenerationClosure(verified.project);
   const root = parseJson(verified.project.score.original.copyBytes()) as { tracks: { id?: string }[] };
   if (root.tracks.filter(track => track?.id === trackId).length !== 1) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft writable scope requires one declared Core Track.");
@@ -106,7 +134,7 @@ async function buildDraftGenerationOutcome(
       equalJson(verifiedOutput.binding.subject.artifact, baseIdentity)) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a distinct output generation context and package.");
   }
-  requireDraftGenerationClosure(verifiedOutput.project);
+  requireGenerationClosure(verifiedOutput.project);
   const binding = Object.freeze({
     profile: "OSTF-Draft-Generation-Outcome", profileVersion: "0.1.0-draft.1", id,
     request: Object.freeze({ id: verifiedRequest.binding.id, artifact: await verifiedRequest.original.identify() }),

@@ -19,7 +19,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
-  LiteCollapseError, describeCapabilities,
+  LiteCollapseError, describeCapabilities, inspectCandidateGenerationInput,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
   inspectOstfp, inspectOstfpMigrationSource, readOstfpDocumentBytes, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
@@ -1459,6 +1459,75 @@ const evidenceHistory = migratedEvidence.inspection.history.entries.find(row => 
 assert.deepEqual(migratedEvidence.inspection.readMember(evidenceHistory.path).copyBytes(), evidenceDraft.copyBytes());
 const generation = JSON.parse(Buffer.from(migratedEvidence.inspection.readMember("generation.json").copyBytes()));
 const claim = JSON.parse(Buffer.from(migratedEvidence.inspection.readMember("claim.json").copyBytes()));
+async function checkGenerationInput(bytes, id, expected, pin = null) {
+  const inspect = () => inspectCandidateGenerationInput(bytes, migrationLimits, id, pin ?? undefined);
+  if (typeof expected === "string") {
+    await assert.rejects(inspect(), error => error.diagnostic?.code === expected);
+  } else {
+    const result = await inspect();
+    assert.equal(result.scope, "candidate-generation-input");
+    assert.equal(result.contextId, id);
+    assert.equal(result.contextPath, "generation.json");
+    assert.deepEqual(result.archiveIdentity, { byteLength: bytes.length, sha256: hash(bytes) });
+    assert.deepEqual(result.contextIdentity, { byteLength: expected.length, sha256: hash(expected) });
+    assert.deepEqual(Buffer.from(result.project.original.copyBytes()), Buffer.from(bytes));
+    assert.deepEqual(Buffer.from(result.context.copyBytes()), Buffer.from(expected));
+  }
+  if (python) {
+    const result = spawnSync(resolve(python), ["-I", "-c", `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import ArtifactIdentity, OstfpLimits, SdkError, inspect_candidate_generation_input
+source = sys.stdin.buffer.read()
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+pin = json.loads(sys.argv[3])
+try:
+    view = inspect_candidate_generation_input(source, limits, sys.argv[2], ArtifactIdentity(pin["sha256"], pin["byteLength"]) if pin else None)
+except SdkError as error:
+    print(error.diagnostic.code)
+else:
+    assert view.scope == "candidate-generation-input" and view.context_id == sys.argv[2]
+    assert view.context_path == "generation.json" and view.project.original.copy_bytes() == source
+    assert view.archive_identity == view.project.original.identify() and view.context_identity == view.context.identify()
+    print(view.context_identity.sha256)
+`, pythonSource, id, JSON.stringify(pin)], { input: bytes, encoding: "utf8" });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.equal(result.stdout.trim(), typeof expected === "string" ? expected : hash(expected));
+  }
+}
+const submitted = migratedEvidence.output.copyBytes();
+const generationBytes = migratedEvidence.inspection.readMember("generation.json").copyBytes();
+const submittedPin = await migratedEvidence.output.identify();
+await checkGenerationInput(submitted, generation.id, generationBytes, submittedPin);
+await checkGenerationInput(submitted, claim.id, "SDK.UNRESOLVED_RESOURCE");
+await checkGenerationInput(submitted, "", "SDK.INVALID_ARGUMENT");
+await checkGenerationInput(submitted, generation.id, "SDK.INVALID_ARGUMENT", { sha256: "short", byteLength: 1 });
+await checkGenerationInput(evidenceDraft.copyBytes(), generation.id, "SDK.UNSUPPORTED_FORMAT");
+{
+  const view = migratedEvidence.inspection;
+  const declaration = JSON.parse(Buffer.from(view.readMember("manifest.json").copyBytes()));
+  const reserved = new Set(["mimetype", "manifest.json", view.scorePath]);
+  const members = new Map(view.memberPaths.filter(path => !reserved.has(path)).map(path => [path, view.readMember(path)]));
+  const pack = () => writeStoredOstfp(view.scorePath, mime, capture(Buffer.from(JSON.stringify(declaration) + "\n")),
+    view.score.original, [...members], migrationLimits).copyBytes();
+  const repacked = pack();
+  assert.notEqual(hash(repacked), submittedPin.sha256);
+  await checkGenerationInput(repacked, generation.id, generationBytes);
+  await checkGenerationInput(repacked, generation.id, "SDK.STALE_ARTIFACT", submittedPin);
+  declaration.externalAssets = externalAssets;
+  for (const row of declaration.documents.filter(item => item.family === generation.profile)) {
+    const body = JSON.parse(Buffer.from(members.get(row.path).copyBytes()));
+    body.subject.externalAssets = externalAssets;
+    const data = encode(body);
+    members.set(row.path, data);
+    row.sha256 = hash(data.copyBytes());
+  }
+  const openInput = pack();
+  const external = await inspectNativeOstfpCandidate(openInput, migrationLimits);
+  assert.deepEqual(external.unresolvedExternalAssetIds, externalAssets.map(asset => asset.id));
+  await checkGenerationInput(openInput, generation.id, "SDK.UNRESOLVED_RESOURCE");
+}
+console.log("Verified candidate Generation input and exact archive freshness in enabled SDKs.");
 check("package-evidence", generation, true, "Candidate Generation evidence");
 check("package-evidence", claim, true, "Candidate Reproducibility evidence");
 assert.deepEqual(generation.subject, claim.subject);

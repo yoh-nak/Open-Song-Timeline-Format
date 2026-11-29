@@ -39,6 +39,7 @@ __all__ = [
     "verify_draft_generation_note_scope", "verify_draft_generation_package_scope",
     "DraftGenerationArtifacts", "DraftGenerationOutcomeVerification", "author_draft_generation_outcome", "DraftGenerationCandidate", "author_draft_generation_candidate", "DraftCandidateReportReissueError", "DraftCandidateRenderDependencies", "CandidateRenderDependency", "inspect_draft_candidate_render_dependencies", "DraftCandidateRenderReplacementVerification", "verify_draft_candidate_render_replacement", "verify_draft_render_replacement_package_scope", "verify_draft_generation_outcome",
     "DraftGenerationRequestVerification", "author_draft_generation_request", "verify_draft_generation_request",
+    "CandidateGenerationInput", "inspect_candidate_generation_input",
     "author_draft_evidence", "verify_draft_evidence", "DraftEvidenceVerification",
     "DraftHistoryProjectInspection", "inspect_draft_history_project",
     "DraftHistorySnapshotInspection", "inspect_draft_history_snapshot",
@@ -202,6 +203,7 @@ from ._implementation_profile import PCM_WAVE_S16LE_DECODER, PcmComparisonUnavai
 from ._implementation_profile import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
 from ._native_time_map import DraftTimeMapEvaluation, evaluate_draft_core_time_map, evaluate_draft_ostfp_time_map
 from ._native_generation import DraftGenerationRequestVerification, author_draft_generation_request, verify_draft_generation_request
+from ._native_generation import CandidateGenerationInput, inspect_candidate_generation_input
 from ._native_generation import (
     DraftGenerationArtifacts, DraftGenerationOutcomeVerification, author_draft_generation_outcome,
     DraftGenerationCandidate, author_draft_generation_candidate,

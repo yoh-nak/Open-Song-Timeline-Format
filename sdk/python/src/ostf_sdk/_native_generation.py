@@ -8,7 +8,7 @@ from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import _equal_json, _remove_validated_object_field, _replace_validated_nested_string, parse_json
 from ._native_evidence import author_draft_evidence, verify_draft_evidence
 from ._native_session import _rebind_prepared_candidate_session
-from ._package import _DRAFT_COMPANION_VERSIONS, OstfpInspection, inspect_native_ostfp_draft, inspect_ostfp
+from ._package import _DRAFT_COMPANION_VERSIONS, OstfpInspection, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, inspect_ostfp
 from ._validation import inspect_native_core_draft
 from ._package_evidence import PACKAGE_EVIDENCE_FAMILY, build_package_evidence
 from ._zip import OstfpLimits, _write_stored_ostfp
@@ -22,10 +22,46 @@ def author_draft_generation_request(
     return _build_request(source, limits, context, max_document_bytes, identifier, track_id, start_tick, duration_ticks, instruction)[0]
 
 
-def _require_draft_generation_closure(project):
+def _require_generation_closure(project):
     if (project.unresolved_external_asset_ids or project.unbound_resources or project.required_opaque_document_paths
             or any(use.status != "bound" for use in project.resource_uses)):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Draft generation requires a package with resolved internal dependencies.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Generation input requires resolved internal dependencies.")
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateGenerationInput:
+    project: OstfpInspection
+    context_id: str
+    context_path: str
+    context: ByteSequence
+    archive_identity: ArtifactIdentity
+    context_identity: ArtifactIdentity
+    scope: str = "candidate-generation-input"
+
+
+def inspect_candidate_generation_input(
+    source: bytes | bytearray, limits: OstfpLimits, context_id: str, expected_archive: ArtifactIdentity | None = None,
+) -> CandidateGenerationInput:
+    """Inspect the active candidate Generation context and pin the exact package examined."""
+    if not isinstance(context_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", context_id):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid Generation context ID.")
+    if expected_archive is not None and (
+        not isinstance(expected_archive, ArtifactIdentity) or type(expected_archive.byte_length) is not int
+        or not 0 <= expected_archive.byte_length <= MAX_SAFE_INTEGER or not isinstance(expected_archive.sha256, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", expected_archive.sha256)
+    ):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid Generation archive identity.")
+    project = inspect_native_ostfp_candidate(source, limits)
+    archive_identity = project.original.identify()
+    if expected_archive is not None and archive_identity != expected_archive:
+        raise SdkError("SDK.STALE_ARTIFACT", "The candidate Generation input archive has changed.")
+    manifest = parse_json(project.read_member("manifest.json").copy_bytes())
+    declaration = next((row for row in manifest["documents"] if row["role"] == "generation" and row["id"] == context_id), None)
+    if declaration is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The requested active Generation context is absent.")
+    _require_generation_closure(project)
+    context = project.read_member(declaration["path"])
+    return CandidateGenerationInput(project, context_id, declaration["path"], context, archive_identity, context.identify())
 
 
 def _build_request(source, limits, context, max_document_bytes, identifier, track_id, start_tick, duration_ticks, instruction):
@@ -38,7 +74,7 @@ def _build_request(source, limits, context, max_document_bytes, identifier, trac
     verified = verify_draft_evidence(source, limits, context, max_document_bytes)
     if verified.binding["kind"] != "generation-context":
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft request requires a generation context.")
-    _require_draft_generation_closure(verified.project)
+    _require_generation_closure(verified.project)
     score = verified.project.score
     root = parse_json(score.original.copy_bytes())
     if sum(isinstance(track, dict) and track.get("id") == track_id for track in root["tracks"]) != 1:
@@ -110,7 +146,7 @@ def _build_outcome(base, output, limits, request, max_document_bytes, identifier
     if (verified_output.binding["kind"] != "generation-context" or verified_output.binding["id"] == base_context["id"]
             or verified_output.project.original.identify() == verified_request.project.original.identify()):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a distinct output generation context and package.")
-    _require_draft_generation_closure(verified_output.project)
+    _require_generation_closure(verified_output.project)
     binding = {
         "profile": "OSTF-Draft-Generation-Outcome", "profileVersion": "0.1.0-draft.1", "id": identifier,
         "request": {"id": verified_request.binding["id"], "artifact": verified_request.original.identify().as_dict()},

@@ -152,7 +152,7 @@ export type { DraftAudioModelDeferredRender, DraftAudioModelDiagnostic } from ".
 export type { DraftScoreMetadataEditOptions } from "./package.js";
 export type { PackageEvidenceRole } from "./package-evidence.js";
 export { authorDraftEvidence, verifyDraftEvidence, type DraftEvidenceInput } from "./native-evidence.js";
-export { authorDraftGenerationRequest, verifyDraftGenerationRequest, type DraftGenerationInput } from "./native-generation.js";
+export { authorDraftGenerationRequest, verifyDraftGenerationRequest, inspectCandidateGenerationInput, type DraftGenerationInput } from "./native-generation.js";
 export { inspectDraftCandidateRenderDependencies, authorDraftGenerationCandidate, authorDraftGenerationOutcome, verifyDraftGenerationOutcome, type DraftGenerationArtifacts } from "./native-generation.js";
 export { DraftCandidateReportReissueError } from "./native-generation.js";
 export { verifyDraftCandidateRenderReplacement, verifyDraftRenderReplacementPackageScope, verifyDraftGenerationNoteScope, verifyDraftGenerationPackageScope } from "./native-generation.js";
