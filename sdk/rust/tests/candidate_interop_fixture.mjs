@@ -119,6 +119,7 @@ const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "genera
 for (const [suffix, path, change] of [
   [".stale-expression.ostfp", "expression.json", document => { document.score.revisionId = "stale-revision"; }],
   [".stale-production-dependency.ostfp", "expression.json", document => { document.productionSha256 = scoreHash; }],
+  [".stale-dsp-resource-length.ostfp", "dsp.json", document => { document.resources[0].byteLength += 1; }],
   [".stale-dsp-version.ostfp", "dsp.json", document => { document.profileVersion = "1.0.0"; }],
 ]) {
   const manifest = JSON.parse(Buffer.from(opened.readMember("manifest.json").copyBytes()));

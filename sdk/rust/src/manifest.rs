@@ -500,6 +500,14 @@ mod tests {
             let stale_bindings = inspect_ostfp_manifest_bindings(&stale_archive, 65536, 65536).unwrap();
             assert_eq!(stale_bindings.verify_candidate_companion_score_pins(), Err(ByteError::InvalidManifest));
         }
+        let mut resource_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
+        resource_path.push(".stale-dsp-resource-length.ostfp");
+        let resource_bytes = std::fs::read(resource_path).unwrap();
+        let resource_archive = inspect_ostfp_stored_zip(&resource_bytes, 65536, 16, 65536).unwrap();
+        let resource_bindings = inspect_ostfp_manifest_bindings(&resource_archive, 65536, 65536).unwrap();
+        resource_bindings.verify_candidate_companion_score_pins().unwrap();
+        assert_eq!(resource_bindings.declared_resource("dsp.json", "dspResource", "coefficients"),
+            Err(ByteError::InvalidManifest));
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         let details = bindings.candidate_prepared_route_details().unwrap().unwrap();
         assert_eq!(details.route, route);

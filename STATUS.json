@@ -1,4 +1,5 @@
 {
+  "candidateDspResourceLengthControl": "Windows TypeScript rejected an incorrect DSP coefficient declaration length. C++ accepted the companion Score pins and rejected declared resource lookup. The archive asset bytes and Manifest asset identity were preserved. Rust and cross-platform CI results are pending.",
   "candidateDspDeclaredResourceEvidence": "Windows TypeScript preserved the authored eight DSP coefficient bytes through candidate migration. The Windows C++ example verified the document declaration and explicit binding and returned their expected SHA-256. Rust and cross-platform resource assertions are pending.",
   "candidateDspVersionControl": "Windows TypeScript and C++ accepted the shared Portable DSP companion and rejected a stale body profile version after recomputing the Manifest member hash. Rust and cross-platform CI results are pending.",
   "candidateProductionDependencyControl": "Windows TypeScript and C++ rejected a mismatched Expression Production pin after Manifest member hashes were updated. The shared archive excludes Package Evidence to isolate companion validation. Rust and cross-platform CI results are pending.",

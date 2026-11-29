@@ -179,6 +179,12 @@ jobs:
               stale = subprocess.run([executable, str(original) + suffix, pin_option],
                                      capture_output=True, text=True)
               assert stale.returncode == 1 and stale.stderr.strip() == "SDK.INVALID_MANIFEST", stale
+          wrong_length = str(original) + ".stale-dsp-resource-length.ostfp"
+          subprocess.run([executable, wrong_length, pin_option], check=True)
+          resource_error = subprocess.run(
+              [executable, wrong_length, "dsp.json", "dspResource", "coefficients"],
+              capture_output=True, text=True)
+          assert resource_error.returncode == 1 and resource_error.stderr.strip() == "SDK.INVALID_MANIFEST"
           expected = {
               "status": "read-only-overview",
               "packageVersion": manifest["packageVersion"],
