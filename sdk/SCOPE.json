@@ -30,18 +30,18 @@
   "cppPreview": {
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
-    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "primary melody Track and lyric document reference resolution", "Special Tracks 1.0 declaration overview and scoped Lyrics, Vocal and Chorus reference checks"],
+    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "verified prepared session Visit route, anchor and part settings", "primary melody Track and lyric document reference resolution", "Special Tracks 1.0 declaration overview and scoped Lyrics, Vocal and Chorus reference checks"],
     "macosInterop": {
       "platform": "macOS 15 arm64",
       "compilerLanguageMode": "C++17",
-      "sourceCommit": "b30cd831ff5bf8edbca5c28f615713de0f4a28bf",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46260206599/job/141337899456"
+      "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46264950631/job/141352754939"
     },
     "testedInterop": {
       "platform": "Ubuntu 24.04",
       "compilerLanguageMode": "C++17",
-      "sourceCommit": "b30cd831ff5bf8edbca5c28f615713de0f4a28bf",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46260206599/job/141337899379"
+      "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46264950631/job/141352754839"
     }
   },
   "rustPreview": {
@@ -52,19 +52,19 @@
     "macosInterop": {
       "platform": "macOS 15 arm64",
       "rust": "1.85.1",
-      "sourceCommit": "b30cd831ff5bf8edbca5c28f615713de0f4a28bf",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46260206599/job/141337899456"
+      "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46264950631/job/141352754939"
     },
     "testedInterop": {
       "platform": "Ubuntu 24.04",
       "rust": "1.85.1",
-      "sourceCommit": "b30cd831ff5bf8edbca5c28f615713de0f4a28bf",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46260206599/job/141337899379"
+      "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46264950631/job/141352754839"
     }
   },
   "candidateDistributionEvidence": {
-    "sourceCommit": "b30cd831ff5bf8edbca5c28f615713de0f4a28bf",
-    "report": "../artifacts/sdk-distribution-DeQL93/verification.json",
+    "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+    "report": "../artifacts/sdk-distribution-hJZsOw/verification.json",
     "platform": "Windows x64",
     "runtimes": { "node": "24.19.0", "python": "3.13.9" },
     "wireVersions": {
@@ -84,10 +84,27 @@
       "packaged normative source comparison with the generating checkout",
       "fixed-to-candidate STFT window and EditPlan validation and candidate mask preservation",
       "saved Render Production review extraction and blocked migration output protection",
-      "candidate optional DSP supplement digest verification and source history restoration"
+      "candidate optional DSP supplement digest verification and source history restoration",
+      "prepared session route agreement and fixed 0.7 projection"
     ]
   },
   "additionalRuntimeEvidence": [
+    {
+      "platform": "Ubuntu 24.04",
+      "runtimes": { "node": "22.13.1", "python": "3.13.9" },
+      "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46264950631/job/141352754719",
+      "test": "../tools/check_sdk_distribution.mjs",
+      "verified": ["rebuilt npm and wheel", "prepared session route agreement and fixed 0.7 projection", "candidate round trips and schema audit", "generated distribution evidence reverified"]
+    },
+    {
+      "platform": "macOS 15 arm64",
+      "runtimes": { "node": "22.13.1", "python": "3.13.9" },
+      "sourceCommit": "8981e2c602936ec222909d4fe08bd0ca3d4ecc8e",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46264950631/job/141352754727",
+      "test": "../tools/check_sdk_distribution.mjs",
+      "verified": ["rebuilt npm and wheel", "prepared session route agreement and fixed 0.7 projection", "candidate round trips and schema audit", "generated distribution evidence reverified"]
+    },
     {
       "platform": "Ubuntu 24.04",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
