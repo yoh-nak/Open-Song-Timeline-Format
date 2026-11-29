@@ -27,6 +27,17 @@
       "buildBackendPin": "setuptools==77.0.3"
     }
   ],
+  "cppPreview": {
+    "path": "cpp",
+    "status": "partial-source-and-interop-verification",
+    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection"],
+    "testedInterop": {
+      "platform": "Ubuntu 24.04",
+      "compilerLanguageMode": "C++17",
+      "sourceCommit": "365a45f56689a9e9f96290f1309b26daa5e460d6",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46237391416/job/141266336543"
+    }
+  },
   "rustPreview": {
     "path": "rust",
     "status": "partial-source-and-interop-verification",

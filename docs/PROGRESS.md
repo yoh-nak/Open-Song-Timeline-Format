@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## LinuxでC++17とTypeScript候補OSTFPのZIP読取を照合
+
+Ubuntu CI 46237391416でC++17のByteSequenceとstored ZIPテストを実行し、TypeScript生成の候補OSTFPについて原本バイト保持、ローカルと中央ディレクトリ、CRC異常、入力上限の試験が通過した。Linuxで確認した範囲はポータブルZIP層で、Windows CNGと外部JSON依存を使うManifest検証はこのジョブの対象外。対応表に実測を記録した。
+
 ## LinuxでRustプレビューとTypeScriptの候補OSTFPを照合
 
 Rust 1.85.1で通常の試験18件と、TypeScript生成の候補OSTFPを読む個別相互運用試験1件が成功した。候補のZIP保持、Scoreの概要、準備済みセッションのVisit経路、パッケージ証拠を確認した。GitHub ActionsのRustジョブ141265607202を対応表へ記録した。先行コミット9ce59b3の隔離配布監査もUbuntu・macOSで通過し、レビュー用Score抽出と未記載パスの拒否を確認した。
