@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのPrepared Distributed Session参照検査
+
+`spec/6.0/native-session-snapshot.draft-1.schema.json` の候補系列とPython候補Readerを参照し、Prepared Distributed Session 0.1.0のScore完全バイト識別、文書ID・リビジョンID、有限の演奏プランとVisitの一意な参照を検査する。Windows Rust 1.85.1で単体12件と統合2件が通過。スナップショット試験は単体で、候補ZIPでのスナップショット照合、参加者表・演奏経路の意味検証は未実施。次はPackage Evidenceのアクティブ主体照合。
+
 ## 2026-11-29 — Rust SDKの候補Production Sessionピン検証
 
 `spec/6.0/NATIVE_MIGRATION_DRAFT.md` の完全バイト束縛に従い、候補のScore照合APIで `productionSha256` も検査する。文書順に依存せず、参照先の欠落やJSONとして等価でもバイトが変わった文書を拒否する。Windows Rust 1.85.1で単体11件と統合2件が通過した。既存のStudio向け `portable-dsp.candidate.ostfp` でScoreとProductionのピンを照合した。次はPrepared Distributed SessionとPackage Evidenceの参照検証。

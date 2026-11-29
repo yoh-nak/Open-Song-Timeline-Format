@@ -124,14 +124,15 @@ impl<'a> OstfpVerifiedBindings<'a> {
     }
 
     /// Check Score pins and any Production Session pins in the candidate
-    /// Production Session, Expression and DSP documents.
+    /// Production Session, Expression and DSP documents. For Prepared
+    /// Distributed Session, check the Score identity and the plan/Visit reference.
     pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError> {
         if self.score_version != "6.0.0" {
             return Err(ByteError::UnsupportedFormat);
         }
         let mut companions = Vec::new();
         for metadata in &self.documents {
-            if matches!(metadata.role.as_str(), "productionSession" | "expression" | "dsp") {
+            if matches!(metadata.role.as_str(), "productionSession" | "expression" | "dsp" | "distributedSession") {
                 let bytes = self.archive.read_member(&metadata.path, self.max_member_bytes)?
                     .ok_or(ByteError::InvalidManifest)?;
                 companions.push((metadata, bytes));

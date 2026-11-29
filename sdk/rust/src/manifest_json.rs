@@ -377,12 +377,33 @@ pub(crate) fn check_candidate_score_pins<'a>(
     for &(metadata, bytes) in companions {
         let companion = parse(bytes)?;
         let companion = object(&companion)?;
-        let pin = object(companion.get("score").ok_or(INVALID)?)?;
         if string(companion, "profile")? != metadata.family ||
-            string(companion, "profileVersion")? != metadata.version ||
-            string(pin, "formatVersion")? != "6.0.0" ||
-            digest(&string(pin, "sha256")?)? != sha256
+            string(companion, "profileVersion")? != metadata.version
         {
+            return Err(INVALID);
+        }
+        let pin = object(companion.get("score").ok_or(INVALID)?)?;
+        if digest(&string(pin, "sha256")?)? != sha256 {
+            return Err(INVALID);
+        }
+        if metadata.role == "distributedSession" {
+            if byte_length(pin, "byteLength")? != score_bytes.len() as u64 ||
+                string(companion, "recordType")? != "snapshot" ||
+                string(companion, "sessionStatus")? != "prepared" ||
+                byte_length(companion, "stateRevision")? != 0 ||
+                string(companion, "documentId")? != string(identity, "id")? ||
+                string(companion, "revisionId")? != string(identity, "revisionId")?
+            {
+                return Err(INVALID);
+            }
+            let plan = unique_record(score.get("performancePlans"), &string(companion, "performancePlanId")?)?;
+            if string(plan, "mode")? != "orderedFinite" {
+                return Err(INVALID);
+            }
+            unique_record(plan.get("visits"), &string(companion, "visitId")?)?;
+            continue;
+        }
+        if string(pin, "formatVersion")? != "6.0.0" {
             return Err(INVALID);
         }
         for (pin_key, score_key) in [("documentId", "id"), ("revisionId", "revisionId")] {
@@ -397,6 +418,20 @@ pub(crate) fn check_candidate_score_pins<'a>(
         }
     }
     Ok(())
+}
+
+fn unique_record<'a, 'b>(
+    values: Option<&'a Json<'b>>, id: &str,
+) -> Result<&'a HashMap<String, Json<'b>>, ByteError> {
+    let Some(Json::Array(values)) = values else { return Err(INVALID) };
+    let mut found = None;
+    for value in values {
+        let row = object(value)?;
+        if string(row, "id")? == id && found.replace(row).is_some() {
+            return Err(INVALID);
+        }
+    }
+    found.ok_or(INVALID)
 }
 
 pub(crate) fn check_source_declaration<'a>(
@@ -527,6 +562,31 @@ fn check_resource_dependencies(rows: &[Json]) -> Result<(), ByteError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_prepared_snapshot_score_and_visit_reference() {
+        let metadata = CompanionMetadata {
+            path: "session.json".into(), role: "distributedSession".into(),
+            family: "OSTF-Prepared-Distributed-Session".into(), version: "0.1.0".into(),
+        };
+        for (visits, reference, revision, length_delta, expected) in [
+            (r#"{"id":"v"}"#, "v", "rev", 0, Ok(())),
+            (r#"{"id":"v"}"#, "missing", "rev", 0, Err(INVALID)),
+            (r#"{"id":"v"},{"id":"v"}"#, "v", "rev", 0, Err(INVALID)),
+            (r#"{"id":"v"}"#, "v", "stale", 0, Err(INVALID)),
+            (r#"{"id":"v"}"#, "v", "rev", 1, Err(INVALID)),
+        ] {
+            let score = format!(r#"{{"format":"OSTF","version":"6.0.0","document":{{"id":"s","revisionId":"rev"}},
+                "performancePlans":[{{"id":"p","mode":"orderedFinite","visits":[{visits}]}}]}}"#);
+            let digest: String = crate::sha256(score.as_bytes()).unwrap().iter()
+                .map(|byte| format!("{byte:02x}")).collect();
+            let length = score.len() + length_delta;
+            let session = format!(r#"{{"profile":"OSTF-Prepared-Distributed-Session","profileVersion":"0.1.0",
+                "score":{{"byteLength":{length},"sha256":"{digest}"}},"recordType":"snapshot","sessionStatus":"prepared",
+                "stateRevision":0,"documentId":"s","revisionId":"{revision}","performancePlanId":"p","visitId":"{reference}"}}"#);
+            assert_eq!(check_candidate_score_pins(score.as_bytes(), &[(&metadata, session.as_bytes())]), expected);
+        }
+    }
 
     #[test]
     fn checks_production_pin_against_complete_bytes_independent_of_order() {
