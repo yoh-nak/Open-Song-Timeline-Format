@@ -478,6 +478,15 @@ jobs:
               "type": "explicitScale", "scale": explicit_collection}}}
           explicit_track = {**track, "directions": [*track.get("directions", []), explicit_direction]}
           explicit_score = {**score, "tracks": [explicit_track, *score["tracks"][1:]]}
+          effective_direction = {**improvisation, "start": 23, "duration": 25, "parameters": {
+              "adherence": "strict", "pitchSource": {"type": "effectiveKeyScale"}}}
+          effective_track = {**track, "directions": [*track.get("directions", []), effective_direction]}
+          effective_direction_score = {**key_score, "tracks": [effective_track, *score["tracks"][1:]]}
+          long_effective_track = {**effective_track, "directions": [
+              *track.get("directions", []), {**effective_direction, "duration": 26}]}
+          invalid_scores["unresolved-improvisation-effective-key"] = {
+              **effective_direction_score, "tracks": [long_effective_track, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -532,6 +541,7 @@ jobs:
                           "adjacent-improvisation-scales": improvisation_score,
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
+                          "valid-effective-key-direction": effective_direction_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,

@@ -361,6 +361,19 @@ OstfKeyOverview keyOverview(const Json& key) {
     return result;
 }
 
+std::optional<OstfEffectiveKeyScale> canonicalKeyScale(const OstfKeyOverview* key) {
+    if (!key || key->state != "tonal" || !key->tonic || !key->mode) return std::nullopt;
+    const auto& mode = *key->mode;
+    if (mode == "major") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 5, 7, 9, 11}};
+    if (mode == "minor") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 3, 5, 7, 8, 10}};
+    if (mode == "dorian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 3, 5, 7, 9, 10}};
+    if (mode == "phrygian") return OstfEffectiveKeyScale{*key->tonic, {0, 1, 3, 5, 7, 8, 10}};
+    if (mode == "lydian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 6, 7, 9, 11}};
+    if (mode == "mixolydian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 5, 7, 9, 10}};
+    if (mode == "locrian") return OstfEffectiveKeyScale{*key->tonic, {0, 1, 3, 5, 6, 8, 10}};
+    return std::nullopt;
+}
+
 OstfTimelineOverview timelineOverview(const Json& timeline, const Json& song) {
     OstfTimelineOverview result;
     const auto& tempos = required(timeline, "tempoChanges");
@@ -980,7 +993,16 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
                     const auto& source = required(parameters, "pitchSource");
                     const auto type = text(source, "type");
-                    if (type == "effectiveKeyScale") continue;
+                    if (type == "effectiveKeyScale") {
+                        if (!ostfEffectiveKeyScale(overview, start)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        std::unordered_set<std::uint64_t> changes;
+                        for (const auto& change : overview.timeline.keyChanges) {
+                            if (change.atTick <= start || change.atTick >= end) continue;
+                            if (!changes.insert(change.atTick).second || !canonicalKeyScale(&change.key))
+                                throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        }
+                        continue;
+                    }
                     if (type == "songScale") {
                         if (!overview.songScale) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                         continue;
@@ -1127,16 +1149,7 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
             ambiguous = false;
         } else if (change.atTick == *latest) ambiguous = true;
     }
-    if (ambiguous || !key || key->state != "tonal" || !key->tonic || !key->mode) return std::nullopt;
-    const auto& mode = *key->mode;
-    if (mode == "major") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 5, 7, 9, 11}};
-    if (mode == "minor") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 3, 5, 7, 8, 10}};
-    if (mode == "dorian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 3, 5, 7, 9, 10}};
-    if (mode == "phrygian") return OstfEffectiveKeyScale{*key->tonic, {0, 1, 3, 5, 7, 8, 10}};
-    if (mode == "lydian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 6, 7, 9, 11}};
-    if (mode == "mixolydian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 5, 7, 9, 10}};
-    if (mode == "locrian") return OstfEffectiveKeyScale{*key->tonic, {0, 1, 3, 5, 6, 8, 10}};
-    return std::nullopt;
+    return ambiguous ? std::nullopt : canonicalKeyScale(key);
 }
 
 double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick) {

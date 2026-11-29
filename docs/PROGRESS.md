@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でImprovisationの全区間にわたり実効Keyを検査
+
+Directionの開始と範囲内の調変更を照合する。範囲外の終了Tickで無調になる場合は受理し、同じDirectionを1 Tick延ばして無調を含む場合は拒否する対照試験を追加した。差分検査済み。CI結果は未確認。
+
 ## C++でImprovisationの曲全体Scaleと明示Scaleを検査
 
 Core 5.4継承のDirection開始・期間とadherenceを検査し、songScaleが選ばれたときは既存の曲全体Scaleを要求する。explicitScaleでは主音と音程を検査する。曲全体Scaleあり・なしと明示Scaleの試験を追加した。effectiveKeyScaleの区間全体での解決可能性は今後の対象。差分検査済み、実行結果はCI待ち。
