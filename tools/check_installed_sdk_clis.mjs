@@ -16,7 +16,7 @@ const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
-  inspectCore, negotiateDraftTool, parseDraftNoteSplits, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
+  encodeDraftToolProposalRequest, inspectCore, negotiateDraftTool, parseDraftNoteSplits, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
   inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, setCandidateScoreSubtitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
@@ -265,21 +265,44 @@ try {
     const extensionAgreement = negotiateDraftTool({ revisions: [1], operations: [extension] }, capability,
       extension.target, new Set(extension.requiredHostFeatures));
     assert.deepEqual(extensionAgreement, { revision: 1, operations: [extension.operation] });
-    const request = async (name, operation, target, input) => {
-      const path = await store(name, JSON.stringify({ revision: extensionAgreement.revision, operation, target, input }));
+    const request = async (name, payload) => {
+      const path = await store(name, payload);
       return spawnSync(resolve(probe), [resolve(module), "--class-id", toolClassId, "--proposal-request", path],
         { encoding: "utf8", timeout: 30000 });
     };
-    const velocityReply = await request("shared-velocity.json", operation.operation, operation.target,
-      [{ noteId: "n1", before: 60 }, { noteId: "n2", before: null }]);
+    const encodeRequest = (entry, input) => encodeDraftToolProposalRequest(
+      { revisions: [1], operations: [entry] }, capability, entry.target,
+      new Set(entry.requiredHostFeatures), entry.operation, Buffer.from(input));
+    const velocityReply = await request("shared-velocity.json",
+      encodeRequest(operation, '[{"noteId":"n1","before":60},{"noteId":"n2","before":null}]'));
     const prefix = /^OSTF Tools shared proposal: (.+)$/mu;
     assert.equal(velocityReply.status, 0, velocityReply.error?.message ?? velocityReply.stderr);
     assert.equal(prefix.exec(velocityReply.stdout)?.[1], nativeProposal);
-    const extensionReply = await request("shared-extension.json", extension.operation, extension.target,
-      { clipId: "clip1", startTick: 121 });
+    const extensionInput = '{"clipId":"clip1","startTick":121}';
+    const encodedExtension = encodeRequest(extension, extensionInput);
+    if (python) {
+      const encoded = spawnSync(resolve(python), ["-I", "-c", `
+import json, sys
+site, descriptor, operation_json, input_json = sys.argv[1:]
+if site:
+    sys.path.insert(0, site)
+from ostf_sdk import encode_draft_tool_proposal_request, parse_draft_tool_description, parse_draft_tool_proposal_request
+operation = json.loads(operation_json)
+request = encode_draft_tool_proposal_request({"revisions": [1], "operations": [operation]},
+    parse_draft_tool_description(descriptor.encode()), operation["target"], operation["requiredHostFeatures"],
+    operation["operation"], input_json.encode())
+assert parse_draft_tool_proposal_request(request)["input"] == json.loads(input_json)
+sys.stdout.buffer.write(request)
+`, pythonSite ? resolve(pythonSite) : "", descriptor, JSON.stringify(extension), extensionInput], { timeout: 30000 });
+      assert.equal(encoded.status, 0, encoded.error?.message ?? encoded.stderr?.toString());
+      assert.deepEqual(encoded.stdout, Buffer.from(encodedExtension));
+    }
+    const extensionReply = await request("shared-extension.json", encodedExtension);
     assert.equal(extensionReply.status, 0, extensionReply.error?.message ?? extensionReply.stderr);
     assert.deepEqual(JSON.parse(prefix.exec(extensionReply.stdout)?.[1]), { clipId: "clip1", startTick: 120 });
-    const rejected = await request("shared-unavailable.json", "example.org/unavailable-v1", extension.target, {});
+    const rejected = await request("shared-unavailable.json", JSON.stringify({
+      revision: extensionAgreement.revision, operation: "example.org/unavailable-v1", target: extension.target, input: {},
+    }));
     assert.equal(rejected.status, 4, rejected.error?.message ?? rejected.stderr);
     assert.doesNotMatch(rejected.stdout, prefix);
     console.log("Native shared OSTF proposal transport matched legacy velocity and carried an extension operation");
