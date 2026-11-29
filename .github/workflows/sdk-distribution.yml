@@ -335,7 +335,14 @@ jobs:
           edge_score = {
               **score, "tracks": [{**track, "clips": [*track["clips"], edge_clip]}, *score["tracks"][1:]]
           }
+          distinct_key_score = {
+              **score, "timeline": {**score["timeline"], "keyChanges": [{**colliding_key_change, "id": "test-distinct-key"}]}
+          }
+          distinct_resource_score = {
+              **score, "resources": [*score.get("resources", []), {**resource, "id": "test-distinct-resource"}]
+          }
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
+                          "distinct-key-id": distinct_key_score, "distinct-resource-id": distinct_resource_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
           for key, modified_score in {**invalid_scores, **valid_scores}.items():
               invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"
