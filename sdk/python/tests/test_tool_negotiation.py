@@ -966,7 +966,8 @@ class ToolNegotiationTest(unittest.TestCase):
                         invalid_selection["audioRegions"][output_index]["mute"] = True
                         consistent = package_with_production(invalid_selection)
                         self.assertEqual(validate_candidate_audio_take_groups(consistent.copy_bytes(), limits).diagnostics, ())
-                        from ostf_sdk import write_candidate_audio_comp_selection
+                        from ostf_sdk import (CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection,
+                                              inspect_candidate_audio_comp_selection, write_candidate_audio_comp_selection)
                         pin = candidate_split.identify()
                         cleared = write_candidate_audio_comp_selection(candidate_split.copy_bytes(), pin, limits, "group", None)
                         cleared_project = inspect_native_ostfp_candidate(cleared.copy_bytes(), limits)
@@ -1046,6 +1047,10 @@ class ToolNegotiationTest(unittest.TestCase):
                         render_entry["coveredAudioRegionIds"] = [render_region["id"]]
                         alternate["audioRegions"][-1]["sourceAssetId"] = "memo"
                         affected_input = package_with_production(alternate)
+                        self.assertEqual(inspect_candidate_audio_comp_selection(affected_input.copy_bytes(), limits, "group", "comp"),
+                            CandidateAudioCompSelectionInspection(affected_input.identify(), "production.json", "alternate-comp", False,
+                                (CandidateAudioCompRenderReference("saved-render", render_region["id"],
+                                                                  "/audioModel/renders/0/coveredAudioRegionIds/0"),)))
                         with self.assertRaisesRegex(SdkError, "saved Audio Model render participant") as failure:
                             write_candidate_audio_comp_selection(
                                 affected_input.copy_bytes(), affected_input.identify(), limits, "group", "comp")

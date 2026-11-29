@@ -5165,6 +5165,46 @@ export async function writeCandidateAudioCompSelection(
   if (identity.sha256 !== pin.sha256 || identity.byteLength !== pin.byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.");
   }
+  const edit = prepareCandidateAudioCompSelection(project, groupId, compId);
+  if (edit.existingCompId === compId) return project.original;
+  if (edit.requiresReview) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
+  }
+  const conflict = edit.renderReferences[0];
+  if (conflict) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.", conflict.pointer);
+  }
+  const { manifest, index, path, production, groupIndex, muteChanges } = edit;
+  const limit = limits.maxExpandedBytes;
+  let updated = replaceValidatedArrayScalars(production.copyBytes(), "audioTakeGroups", "activeCompId",
+    new Map([[groupIndex, compId]]), limit);
+  if (muteChanges.size) updated = replaceValidatedArrayScalars(updated.copyBytes(), "audioRegions", "mute", muteChanges, limit);
+  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
+    (await updated.identify()).sha256, limit, index);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === path ? updated : project.readMember(member)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
+    project.score.original, trailing, limits);
+  const verified = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  if (inspectAudioTakeGroupDiagnostics(verified, 100000).diagnostics.length) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.");
+  }
+  return verified.original;
+}
+
+/** Inspect saved Render references before changing the default Audio Comp selection. */
+export async function inspectCandidateAudioCompSelection(
+  source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null,
+) {
+  const project = await inspectNativeOstfpCandidate(source, limits);
+  const edit = prepareCandidateAudioCompSelection(project, groupId, compId);
+  return Object.freeze({ archiveIdentity: await project.original.identify(), documentPath: edit.path,
+    existingCompId: edit.existingCompId, requiresReview: edit.requiresReview,
+    renderReferences: Object.freeze(edit.renderReferences) });
+}
+
+function prepareCandidateAudioCompSelection(project: OstfpInspection<CoreReadVersion>, groupId: string, compId: string | null) {
   const manifest = project.readMember("manifest.json");
   const manifestValue = record(parseJson(manifest.copyBytes()));
   const documents = records(manifestValue.documents);
@@ -5184,12 +5224,11 @@ export async function writeCandidateAudioCompSelection(
   if (inspectAudioTakeGroupDiagnostics(project, 100000).diagnostics.length) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.");
   }
-  if (group.activeCompId === compId) return project.original;
+  const existingCompId = group.activeCompId === null ? null : requiredString(group.activeCompId);
   const audioModel = record(value.audioModel ?? {});
-  if (manifestNeedsScoreReview(manifestValue) || audioModel.extensions !== undefined ||
-      records(value.hostExtensions ?? []).length || documents.some(doc => doc.role !== "productionSession")) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
-  }
+  const requiresReview = existingCompId !== compId && (manifestNeedsScoreReview(manifestValue) ||
+    audioModel.extensions !== undefined || records(value.hostExtensions ?? []).length > 0 ||
+    documents.some(doc => doc.role !== "productionSession"));
   const mutes = new Map<unknown, boolean>();
   for (const comp of comps) {
     for (const regionId of comp.outputAudioRegionIds as string[]) mutes.set(regionId, comp.id !== compId);
@@ -5203,31 +5242,17 @@ export async function writeCandidateAudioCompSelection(
       changedRegionIds.add(region.id);
     }
   }
+  const renderReferences: { readonly renderId: string; readonly regionId: string; readonly pointer: string }[] = [];
   for (const [renderIndex, render] of records(audioModel.renders ?? []).entries()) {
     for (const field of ["coveredAudioRegionIds", "outputAudioRegionIds"] as const) {
-      const referenceIndex = (render[field] as string[]).findIndex(id => changedRegionIds.has(id));
-      if (referenceIndex >= 0) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.",
-          `/audioModel/renders/${renderIndex}/${field}/${referenceIndex}`);
+      for (const [referenceIndex, regionId] of (render[field] as string[]).entries()) {
+        if (changedRegionIds.has(regionId)) renderReferences.push(Object.freeze({
+          renderId: requiredString(render.id), regionId, pointer: `/audioModel/renders/${renderIndex}/${field}/${referenceIndex}`,
+        }));
       }
     }
   }
-  const limit = limits.maxExpandedBytes;
-  let updated = replaceValidatedArrayScalars(production.copyBytes(), "audioTakeGroups", "activeCompId",
-    new Map([[groupIndex, compId]]), limit);
-  if (muteChanges.size) updated = replaceValidatedArrayScalars(updated.copyBytes(), "audioRegions", "mute", muteChanges, limit);
-  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
-    (await updated.identify()).sha256, limit, index);
-  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
-  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
-    [member, member === path ? updated : project.readMember(member)] as const);
-  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
-    project.score.original, trailing, limits);
-  const verified = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
-  if (inspectAudioTakeGroupDiagnostics(verified, 100000).diagnostics.length) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.");
-  }
-  return verified.original;
+  return { manifest, index, path, production, groupIndex, muteChanges, existingCompId, requiresReview, renderReferences };
 }
 
 /** Replace one existing opaque payload in a candidate OSTFP without rebinding Score. */

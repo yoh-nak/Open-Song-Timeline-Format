@@ -890,3 +890,6 @@ const updated = await writeCandidateAudioCompSelection(
   project.original.copyBytes(), await project.original.identify(), limits, "group", null,
 );
 ```
+
+保存前に `inspectCandidateAudioCompSelection(source, limits, groupId, compId)` または
+`inspect_candidate_audio_comp_selection(source, limits, group_id, comp_id)` を呼ぶと、元のZIPの識別子、Productionパス、現在のComp ID、影響を受けるRender参照を取得できる。各参照にはRender ID、Region IDとJSON Pointerが含まれる。書込には、Render参照の一覧が空であり、かつManifestや付随文書に対する個別レビューのフラグが偽であることが必要。取得したZIP識別子は書込の `expected` に渡せる。

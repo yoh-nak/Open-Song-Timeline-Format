@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Comp選択の影響を保存前に取得
+
+両SDKに読み取り専用の検査APIを追加した。対象のZIP識別子と、変更に関係するRender・Region・参照位置を返す。保存処理は同じ判定を使う。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。次は影響を受けたRenderを明示的に失効させ、素材を保持する編集契約を策定する。
+
 ## Comp選択の変更が影響するRender参照を特定
 
 保存Renderの出力を固定したまま入力Regionのミュートだけが変わる対照を追加した。TypeScript・Pythonともに保存を拒否し、対象のcoveredAudioRegionIdsの要素をJSON Pointerで返す。出力だけが変わる対照ではoutputAudioRegionIdsを示す。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。次は保存済みRenderの失効と素材を保持した編集の契約を検討する。

@@ -197,6 +197,6 @@ export { inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset } from "./
 export { parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "./tool-note-split.js";
 export type { DraftNoteSplit, DraftSplitNote } from "./tool-note-split.js";
 export type { DraftScaleAddition, DraftScalePlacement } from "./tool-scale.js";
-export { writeCandidateAudioCompSelection, transferReviewedProductionHostExtension, addCandidateProductionHostExtension, removeCandidateProductionHostExtension, replaceCandidateProductionHostExtension, inspectOstfpProductionHostExtension, inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpCompOutputVelocities, writeOstfpNoteSplits, writeOstfpNoteVelocities, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "./package.js";
+export { inspectCandidateAudioCompSelection, writeCandidateAudioCompSelection, transferReviewedProductionHostExtension, addCandidateProductionHostExtension, removeCandidateProductionHostExtension, replaceCandidateProductionHostExtension, inspectOstfpProductionHostExtension, inspectOstfpVelocityEditScope, OstfpVelocityEditReviewError, writeOstfpCompOutputVelocities, writeOstfpNoteSplits, writeOstfpNoteVelocities, writeOstfpScaleAdditions, writeOstfpVelocityBatch } from "./package.js";
 export type { OstfpProductionDeviceSlot } from "./package.js";
 export type { OstfpVelocityEditReview } from "./package.js";

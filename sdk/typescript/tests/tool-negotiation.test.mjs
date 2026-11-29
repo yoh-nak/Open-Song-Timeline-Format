@@ -975,6 +975,11 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           model.renders[0].coveredAudioRegionIds = [renderOutput.id];
           alternate.audioRegions.at(-1).sourceAssetId = "memo";
           const affectedInput = await packageWithProduction(alternate);
+          const review = await sdk.inspectCandidateAudioCompSelection(affectedInput.copyBytes(), limits, "group", "alternate-comp");
+          assert.deepEqual(review, { archiveIdentity: await affectedInput.identify(), documentPath: "production.json",
+            existingCompId: "comp", requiresReview: false, renderReferences: [{
+              renderId: "saved-render", regionId: renderOutput.id, pointer: "/audioModel/renders/0/coveredAudioRegionIds/0",
+            }] });
           await assert.rejects(sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
             limits, "group", "alternate-comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" &&
               error.pointer === "/audioModel/renders/0/coveredAudioRegionIds/0");

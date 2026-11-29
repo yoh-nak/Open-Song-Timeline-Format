@@ -5696,6 +5696,60 @@ def write_candidate_audio_comp_selection(
     project = inspect_native_ostfp_candidate(source, limits)
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.")
+    review, manifest, production, index, group_index, mute_changes = _prepare_candidate_audio_comp_selection(
+        project, expected, group_id, comp_id)
+    if review.existing_comp_id == comp_id:
+        return project.original
+    if review.requires_review:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.")
+    if review.render_references:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.",
+                       pointer=review.render_references[0].pointer)
+    path = review.document_path
+    limit = limits.max_expanded_bytes
+    updated = _replace_validated_array_scalars(production.copy_bytes(), "audioTakeGroups", "activeCompId",
+                                               {group_index: comp_id}, limit)
+    if mute_changes:
+        updated = _replace_validated_array_scalars(updated.copy_bytes(), "audioRegions", "mute", mute_changes, limit)
+    updated_manifest = _replace_validated_nested_string(
+        manifest.copy_bytes(), "documents", "sha256", updated.identify().sha256, limit, index=index)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                                project.score.original, trailing, limits)
+    verified = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+    if _audio_take_group_diagnostics(verified, 100000).diagnostics:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.")
+    return verified.original
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateAudioCompRenderReference:
+    render_id: str
+    region_id: str
+    pointer: str
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateAudioCompSelectionInspection:
+    archive_identity: ArtifactIdentity
+    document_path: str
+    existing_comp_id: str | None
+    requires_review: bool
+    render_references: tuple[CandidateAudioCompRenderReference, ...]
+
+
+def inspect_candidate_audio_comp_selection(
+    source: bytes | bytearray, limits: OstfpLimits, group_id: str, comp_id: str | None,
+) -> CandidateAudioCompSelectionInspection:
+    """Inspect saved Render references before changing the default Audio Comp selection."""
+    project = inspect_native_ostfp_candidate(source, limits)
+    review, *_ = _prepare_candidate_audio_comp_selection(project, project.original.identify(), group_id, comp_id)
+    return review
+
+
+def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity, group_id: str, comp_id: str | None):
     manifest = project.read_member("manifest.json")
     manifest_value = _record(parse_json(manifest.copy_bytes()))
     documents = _records(manifest_value["documents"])
@@ -5715,39 +5769,26 @@ def write_candidate_audio_comp_selection(
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Comp within the selected group.")
     if _audio_take_group_diagnostics(project, 100000).diagnostics:
         raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.")
-    if group["activeCompId"] == comp_id:
-        return project.original
+    existing_comp_id = group["activeCompId"]
     audio_model = _record(value.get("audioModel", {}))
-    if (_manifest_needs_score_review(manifest_value) or "extensions" in audio_model or value.get("hostExtensions")
-            or any(doc.get("role") != "productionSession" for doc in documents)):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.")
+    requires_review = existing_comp_id != comp_id and (
+        _manifest_needs_score_review(manifest_value) or "extensions" in audio_model or bool(value.get("hostExtensions"))
+        or any(doc.get("role") != "productionSession" for doc in documents))
     mutes = {region_id: comp["id"] != comp_id for comp in comps for region_id in comp["outputAudioRegionIds"]}
     regions = _records(value.get("audioRegions", []))
     mute_changes = {i: mutes[region["id"]] for i, region in enumerate(regions)
                     if region["id"] in mutes and region["mute"] != mutes[region["id"]]}
     changed_region_ids = {regions[i]["id"] for i in mute_changes}
-    for render_index, render in enumerate(_records(audio_model.get("renders", []))):
-        for field in ("coveredAudioRegionIds", "outputAudioRegionIds"):
-            for reference_index, region_id in enumerate(render[field]):
-                if region_id in changed_region_ids:
-                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.",
-                                   pointer=f"/audioModel/renders/{render_index}/{field}/{reference_index}")
-    limit = limits.max_expanded_bytes
-    updated = _replace_validated_array_scalars(production.copy_bytes(), "audioTakeGroups", "activeCompId",
-                                               {group_index: comp_id}, limit)
-    if mute_changes:
-        updated = _replace_validated_array_scalars(updated.copy_bytes(), "audioRegions", "mute", mute_changes, limit)
-    updated_manifest = _replace_validated_nested_string(
-        manifest.copy_bytes(), "documents", "sha256", updated.identify().sha256, limit, index=index)
-    reserved = {"mimetype", "manifest.json", project.score_path}
-    trailing = [(member, updated if member == path else project.read_member(member))
-                for member in project.member_paths if member not in reserved]
-    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
-                                project.score.original, trailing, limits)
-    verified = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
-    if _audio_take_group_diagnostics(verified, 100000).diagnostics:
-        raise SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.")
-    return verified.original
+    references = tuple(
+        CandidateAudioCompRenderReference(render["id"], region_id, f"/audioModel/renders/{render_index}/{field}/{ref_index}")
+        for render_index, render in enumerate(_records(audio_model.get("renders", [])))
+        for field in ("coveredAudioRegionIds", "outputAudioRegionIds")
+        for ref_index, region_id in enumerate(render[field])
+        if region_id in changed_region_ids
+    )
+    review = CandidateAudioCompSelectionInspection(identity, path, existing_comp_id, requires_review, references)
+    return review, manifest, production, index, group_index, mute_changes
+
 
 
 def replace_candidate_production_host_extension(

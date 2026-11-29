@@ -498,3 +498,5 @@ Efficient Exchange §10 の提案事前検査では、供給された基準・�
 ## 候補OSTFPの保存済みAudio Compを選択する
 
 対応SDKは元のZIPのSHA-256とバイト長を照合し、指定したAudio Take Group内の既存Compを選択する。null（PythonではNone）は選択解除を表す。activeCompIdと各Comp出力Regionのmuteを一度の保存で更新する。録音候補、明示的なVisit別指定、Score、素材は保持する。同一選択の入力は元のZIPを返す。更新時はProductionのManifestハッシュを更新し、再読込で保存選択を検査する。Audio Modelは、保存Renderが対象とする入力・出力Regionのいずれにもミュート変更が及ばない場合、束縛とハッシュを検査して元の記述を保持する。変更されるRegionを参照する保存Render、Audio Model拡張、ホスト拡張、付随文書、要レビューのManifestメタデータは別の書込経路を要する。Renderの参加Regionが変更される場合、SDKはProduction内の該当する入力または出力の参照をJSON Pointerで返す。
+
+保存前の検査では、同じ入力ZIPと選択値に対して書込と同じ参照解決を使い、ミュートが変わるRegionを参照する保存Renderの全参照位置を返す。ZIP識別子、Productionメンバーパス、既存のComp ID、および他の文書・拡張の要レビューフラグも返す。検査はパッケージやRender素材を書き換えない。
