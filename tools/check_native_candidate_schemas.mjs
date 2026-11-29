@@ -259,6 +259,7 @@ const unusedWindowAsset = { ...stft, windowAssetId: "window-coefficients" };
 assert.ok(fixedStft(unusedWindowAsset), "Fixed 5.4 schema permits an extra window asset reference");
 for (const validate of [candidateStft, publicStft]) {
   assert.ok(validate(stft), "Candidate accepts a built-in window without an asset reference");
+  assert.equal(validate({ ...stft, window: "asset" }), false, "Candidate requires a window ID for an asset-backed window");
   assert.ok(validate({ ...unusedWindowAsset, window: "asset" }), "Candidate accepts an explicitly asset-backed window");
   assert.equal(validate(unusedWindowAsset), false, "Candidate refuses an asset reference with a built-in window");
 }

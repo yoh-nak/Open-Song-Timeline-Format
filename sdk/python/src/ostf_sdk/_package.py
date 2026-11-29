@@ -4855,10 +4855,13 @@ def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha
                     raise _invalid("Audio Model STFT dimensions disagree with transform.")
                 width = 4 if stft["dtype"] == "float32le" else 8
                 inspect_payload(_identifier(entry["assetId"]), channels * frames * bins * width, width, True, pointer + "/assetId")
+                window_pointer = pointer + "/stft/windowAssetId"
                 if stft["window"] == "asset":
-                    inspect_payload(_identifier(stft.get("windowAssetId")), fft * 8, 8, False, pointer + "/stft/windowAssetId")
+                    if "windowAssetId" not in stft:
+                        fail(window_pointer, "Audio Model STFT asset window requires a windowAssetId.")
+                    inspect_payload(_identifier(stft["windowAssetId"]), fft * 8, 8, False, window_pointer)
                 elif "windowAssetId" in stft:
-                    raise _invalid("Audio Model STFT window asset has no role.")
+                    fail(window_pointer, "Audio Model STFT window asset has no role.")
             representations[identifier] = entry
     def channel_count(span):
         return len(span["channels"]) if "channels" in span else sources[span["sourceId"]][1]

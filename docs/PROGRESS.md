@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## STFT窓IDの宣言欠落と素材未束縛の診断を区別
+
+windowがassetならwindowAssetId必須、組み込み窓なら省略する既存契約を明記した。Windowsで候補スキーマと両SDKがID欠落を拒否し、SDKはstft/windowAssetIdにSDK.INVALID_MANIFESTを返した。IDがあって素材の束縛がなければSDK.UNRESOLVED_RESOURCEを返す対照も維持した。隔離配布CIは未確認。
+
 ## 配布Audio Model Validatorの形式判別を検査
 
 隔離npm・wheelのCLI試験で固定5.4と候補はそれぞれのscopeを返し、草案Manifestはformat-detectionで拒否することを検査する。WindowsのソースCLIで両言語のJSONと終了コードが3ケースとも一致した。隔離配布実行は未確認。

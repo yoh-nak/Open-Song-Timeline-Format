@@ -4346,8 +4346,13 @@ function inspectDraftAudioModel(production: RecordValue, assets: Map<string, Rec
         }
         const width = stft.dtype === "float32le" ? 4 : 8;
         inspectPayload(identifier(representation.assetId), BigInt(channels) * frames * BigInt(bins * width), width, true, pointer + "/assetId");
-        if (stft.window === "asset") inspectPayload(identifier(stft.windowAssetId), BigInt(fft * 8), 8, false, pointer + "/stft/windowAssetId");
-        else if (stft.windowAssetId !== undefined) invalid("Audio Model STFT window asset has no role.");
+        const windowPointer = pointer + "/stft/windowAssetId";
+        if (stft.window === "asset") {
+          if (stft.windowAssetId === undefined) fail(windowPointer, "Audio Model STFT asset window requires a windowAssetId.");
+          inspectPayload(identifier(stft.windowAssetId), BigInt(fft * 8), 8, false, windowPointer);
+        } else if (stft.windowAssetId !== undefined) {
+          fail(windowPointer, "Audio Model STFT window asset has no role.");
+        }
       }
       representations.set(id, representation);
     }, remember(invalidRepresentations, id));
