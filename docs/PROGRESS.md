@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 固定5.4のAudio Modelを検証してComp選択を保存
+
+固定版Validatorを保存前と再読込後に実行する。両SDKで素材のみのAudio Modelを保持した選択解除と、不一致の素材SHA-256を正確なJSON Pointer付きで拒否することを確認した。WindowsでTypeScriptのビルドと14試験、Python 12試験が通過した。次は固定版の保存Renderを含む対照入力を用意する。
+
 ## 固定5.4のComp選択を同じ版で保存
 
 TypeScriptとPythonの公開APIからOSTFP 1.4.0／Core 5.4.0の既存Comp選択を保存できるようにした。候補版の書込と事前検査を共用する。選択解除後もScore・音声素材・Visit指定が保持され、元のCompを再選択すると試験用ZIPが完全一致した。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。次は固定版Audio Model付きの保存条件を検討する。

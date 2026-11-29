@@ -887,6 +887,24 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
       assert.deepEqual(reopened.readMember("render.wav").copyBytes(), rendered.copyBytes());
       assert.deepEqual((await sdk.writeOstfpAudioCompSelection(cleared.copyBytes(), await cleared.identify(), limits, "group", "comp")).copyBytes(),
         audio.copyBytes());
+      const model = { id: "audio-model", profileVersion: "1.0.0", sources: [{
+        id: "recording", assetId: "memo", assetSha256: waveHash, role: "original", decoding: "pcm-container",
+      }] };
+      const baselineWithModel = async () => {
+        const production = wrap(JSON.stringify({ ...document, audioModel: model }));
+        const manifest = structuredClone(audioManifest);
+        manifest.documents[0].sha256 = (await production.identify()).sha256;
+        return writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(manifest)),
+          savedScore, [["production.json", production], ["source.wav", wave], ["render.wav", rendered]], limits);
+      };
+      const modeled = await baselineWithModel();
+      const editedModel = await sdk.writeOstfpAudioCompSelection(modeled.copyBytes(), await modeled.identify(), limits, "group", null);
+      const modeledOutput = await inspectOstfp(editedModel.copyBytes(), limits);
+      assert.deepEqual(JSON.parse(Buffer.from(modeledOutput.readMember("production.json").copyBytes())).audioModel, model);
+      model.sources[0].assetSha256 = renderedHash;
+      const staleModel = await baselineWithModel();
+      await assert.rejects(sdk.writeOstfpAudioCompSelection(staleModel.copyBytes(), await staleModel.identify(), limits, "group", null),
+        error => error.diagnostic.code === "SDK.STALE_ARTIFACT" && error.pointer === "/audioModel/sources/0/assetSha256");
     }
     if (outputGain >= 10) {
       const save = writeOstfpNoteVelocities(audio.copyBytes(), await audio.identify(), limits, target, selection, changes);

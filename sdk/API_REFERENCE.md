@@ -896,4 +896,4 @@ const updated = await writeCandidateAudioCompSelection(
 
 影響を受ける保存Renderを退役させる場合、TypeScriptでは第6引数に `{ renderIds: ["saved-render"], historyId: "comp-review" }`、Pythonでは `retire_render_ids=("saved-render",), retirement_history_id="comp-review"` を指定する。対象には検査で報告された全Render IDを一度ずつ指定する。元ZIPと音声素材を保持する。出力の制約は[退役手順](../spec/6.0/PACKAGE_READER_BOUNDARIES.md#影響を受ける保存renderの明示的な退役)を参照。
 
-固定OSTFP 1.4.0／Core 5.4.0には `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` または `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` を使用する。戻り値は同じ版のOSTFPの `ByteSequence`。Audio Modelを含むアーカイブの選択変更とRender退役はこのAPIの対応範囲外。
+固定OSTFP 1.4.0／Core 5.4.0には `writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)` または `write_ostfp_audio_comp_selection(source, expected, limits, group_id, comp_id)` を使用する。戻り値は同じ版のOSTFPの `ByteSequence`。Audio Modelを含む場合は固定版Validatorで入出力を照合する。保存Renderに影響する変更とRender退役はこのAPIの対応範囲外。

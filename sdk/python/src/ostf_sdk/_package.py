@@ -5720,8 +5720,8 @@ def _write_audio_comp_selection(
     project = inspect(source, limits)
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.")
-    review, manifest, production, index, group_index, mute_changes = _prepare_candidate_audio_comp_selection(
-        project, expected, group_id, comp_id, candidate)
+    review, manifest, production, index, group_index, mute_changes, audit_baseline_model = _prepare_candidate_audio_comp_selection(
+        project, expected, group_id, comp_id, None if candidate else limits)
     retire = retirement_history_id is not None or bool(retire_render_ids)
     if review.existing_comp_id == comp_id and not retire:
         return project.original
@@ -5806,6 +5806,8 @@ def _write_audio_comp_selection(
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
                                 project.score.original, trailing, limits)
     verified = inspect(output.copy_bytes(), limits)
+    if audit_baseline_model:
+        _require_valid_baseline_comp_audio_model(verified.original, limits)
     if _audio_take_group_diagnostics(verified, 100000).diagnostics:
         raise SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.")
     return verified.original
@@ -5832,11 +5834,20 @@ def inspect_candidate_audio_comp_selection(
 ) -> CandidateAudioCompSelectionInspection:
     """Inspect saved Render references before changing the default Audio Comp selection."""
     project = inspect_native_ostfp_candidate(source, limits)
-    review, *_ = _prepare_candidate_audio_comp_selection(project, project.original.identify(), group_id, comp_id, True)
+    review, *_ = _prepare_candidate_audio_comp_selection(project, project.original.identify(), group_id, comp_id)
     return review
 
 
-def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity, group_id: str, comp_id: str | None, candidate: bool):
+def _require_valid_baseline_comp_audio_model(source: ByteSequence, limits: OstfpLimits) -> None:
+    report = validate_ostfp_audio_model(source.copy_bytes(), limits)
+    if report.diagnostics or report.deferred_renders:
+        finding = report.diagnostics[0] if report.diagnostics else report.deferred_renders[0].blocked_by
+        raise SdkError(finding.code, finding.message, pointer=finding.pointer)
+
+
+def _prepare_candidate_audio_comp_selection(
+    project, identity: ArtifactIdentity, group_id: str, comp_id: str | None, baseline_limits: OstfpLimits | None = None,
+):
     manifest = project.read_member("manifest.json")
     manifest_value = _record(parse_json(manifest.copy_bytes()))
     documents = _records(manifest_value["documents"])
@@ -5858,9 +5869,12 @@ def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity,
     if diagnostics:
         raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.", pointer=diagnostics[0].pointer)
     existing_comp_id = group["activeCompId"]
-    if not candidate and "audioModel" in value:
-        review = CandidateAudioCompSelectionInspection(identity, path, existing_comp_id, existing_comp_id != comp_id, ())
-        return review, manifest, production, index, group_index, {}
+    audit_baseline_model = baseline_limits is not None and "audioModel" in value and existing_comp_id != comp_id
+    if baseline_limits is not None and audit_baseline_model:
+        _require_valid_baseline_comp_audio_model(project.original, baseline_limits)
+    if existing_comp_id == comp_id:
+        review = CandidateAudioCompSelectionInspection(identity, path, existing_comp_id, False, ())
+        return review, manifest, production, index, group_index, {}, audit_baseline_model
     audio_model = _record(value.get("audioModel", {}))
     requires_review = existing_comp_id != comp_id and (
         _manifest_needs_score_review(manifest_value) or "extensions" in audio_model or bool(value.get("hostExtensions"))
@@ -5878,7 +5892,7 @@ def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity,
         if region_id in changed_region_ids
     )
     review = CandidateAudioCompSelectionInspection(identity, path, existing_comp_id, requires_review, references)
-    return review, manifest, production, index, group_index, mute_changes
+    return review, manifest, production, index, group_index, mute_changes, audit_baseline_model
 
 
 

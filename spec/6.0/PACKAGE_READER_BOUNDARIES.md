@@ -509,4 +509,4 @@ Efficient Exchange §10 の提案事前検査では、供給された基準・�
 
 保存前のAudio Take Group検査は、Take候補またはComp出力として管理されるRegionを直接対象とする自動化に `managed-region-automation` を返す。例えば最初のレーンが管理対象Regionを指す場合はProductionの `/automation/0/target/audioRegionId` を示す。入力ZIPの読み取りと保持は可能であり、Comp選択の事前検査・書込は診断を解消するまで拒否する。チャンネルを対象とする自動化はこの規則の対象外とする。
 
-固定OSTFP 1.4.0／Core 5.4.0のComp選択も、入力と同じ版のReaderで検査して保存できる。選択と関連ミュートを更新し、ProductionのManifestハッシュを再計算する。Scoreのバイト、音声素材、明示Visitの指定は維持する。この経路でAudio Modelを伴う変更や保存Renderの退役を行うには個別の互換性検討が必要となる。
+固定OSTFP 1.4.0／Core 5.4.0のComp選択も、入力と同じ版のReaderで検査して保存できる。選択と関連ミュートを更新し、ProductionのManifestハッシュを再計算する。Scoreのバイト、音声素材、明示Visitの指定は維持する。Audio Modelがある場合は固定版Validatorで編集の前後を照合し、診断があれば保存を拒否する。保存Renderの入力・出力にミュート変更が及ぶ場合は既存の参照診断を返す。Render退役には別経路が必要となる。

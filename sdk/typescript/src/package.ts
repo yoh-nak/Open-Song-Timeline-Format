@@ -5193,7 +5193,7 @@ async function writeAudioCompSelection(
   if (identity.sha256 !== pin.sha256 || identity.byteLength !== pin.byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.");
   }
-  const edit = prepareAudioCompSelection(project, groupId, compId, candidate);
+  const edit = await prepareAudioCompSelection(project, groupId, compId, candidate ? undefined : limits);
   if (edit.existingCompId === compId && !reviewed) return project.original;
   if (edit.requiresReview) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
@@ -5287,6 +5287,7 @@ async function writeAudioCompSelection(
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
     project.score.original, trailing, limits);
   const verified = await inspect(output.copyBytes(), limits);
+  if (edit.auditBaselineAudioModel) await requireValidBaselineCompAudioModel(verified.original, limits);
   if (inspectAudioTakeGroupDiagnostics(verified, 100000).diagnostics.length) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.");
   }
@@ -5298,13 +5299,21 @@ export async function inspectCandidateAudioCompSelection(
   source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null,
 ) {
   const project = await inspectNativeOstfpCandidate(source, limits);
-  const edit = prepareAudioCompSelection(project, groupId, compId, true);
+  const edit = await prepareAudioCompSelection(project, groupId, compId);
   return Object.freeze({ archiveIdentity: await project.original.identify(), documentPath: edit.path,
     existingCompId: edit.existingCompId, requiresReview: edit.requiresReview,
     renderReferences: Object.freeze(edit.renderReferences) });
 }
 
-function prepareAudioCompSelection(project: OstfpInspection<CoreReadVersion>, groupId: string, compId: string | null, candidate: boolean) {
+async function requireValidBaselineCompAudioModel(source: ByteSequence, limits: OstfpLimits): Promise<void> {
+  const report = await validateOstfpAudioModel(source.copyBytes(), limits);
+  const finding = report.diagnostics[0] ?? report.deferredRenders[0]?.blockedBy;
+  if (finding) throw new SdkError(finding.code, finding.message, finding.pointer);
+}
+
+async function prepareAudioCompSelection(
+  project: OstfpInspection<CoreReadVersion>, groupId: string, compId: string | null, baselineLimits?: OstfpLimits,
+) {
   const manifest = project.readMember("manifest.json");
   const manifestValue = record(parseJson(manifest.copyBytes()));
   const documents = records(manifestValue.documents);
@@ -5326,9 +5335,11 @@ function prepareAudioCompSelection(project: OstfpInspection<CoreReadVersion>, gr
     throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.", diagnostic.pointer);
   }
   const existingCompId = group.activeCompId === null ? null : requiredString(group.activeCompId);
-  if (!candidate && value.audioModel !== undefined) {
+  const auditBaselineAudioModel = baselineLimits !== undefined && value.audioModel !== undefined && existingCompId !== compId;
+  if (baselineLimits && auditBaselineAudioModel) await requireValidBaselineCompAudioModel(project.original, baselineLimits);
+  if (existingCompId === compId) {
     return { manifest, index, path, production, groupIndex, muteChanges: new Map<number, boolean>(),
-      existingCompId, requiresReview: existingCompId !== compId, renderReferences: [] };
+      existingCompId, requiresReview: false, renderReferences: [], auditBaselineAudioModel };
   }
   const audioModel = record(value.audioModel ?? {});
   const requiresReview = existingCompId !== compId && (manifestNeedsScoreReview(manifestValue) ||
@@ -5357,7 +5368,8 @@ function prepareAudioCompSelection(project: OstfpInspection<CoreReadVersion>, gr
       }
     }
   }
-  return { manifest, index, path, production, groupIndex, muteChanges, existingCompId, requiresReview, renderReferences };
+  return { manifest, index, path, production, groupIndex, muteChanges, existingCompId, requiresReview, renderReferences,
+    auditBaselineAudioModel };
 }
 
 /** Replace one existing opaque payload in a candidate OSTFP without rebinding Score. */

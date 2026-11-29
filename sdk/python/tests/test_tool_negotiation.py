@@ -930,6 +930,27 @@ class ToolNegotiationTest(unittest.TestCase):
                 self.assertEqual(reopened.read_member("render.wav").copy_bytes(), rendered.copy_bytes())
                 self.assertEqual(write_ostfp_audio_comp_selection(cleared.copy_bytes(), cleared.identify(), limits, "group", "comp").copy_bytes(),
                                  audio.copy_bytes())
+                model = {"id": "audio-model", "profileVersion": "1.0.0", "sources": [{
+                    "id": "recording", "assetId": "memo", "assetSha256": wave_hash, "role": "original", "decoding": "pcm-container"}]}
+
+                def baseline_with_model():
+                    production = ByteSequence.capture(json.dumps(dict(document, audioModel=model)).encode(), 100000)
+                    manifest = dict(audio_manifest, documents=[
+                        dict(audio_manifest["documents"][0], sha256=production.identify().sha256)])
+                    return _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                        ByteSequence.capture(json.dumps(manifest).encode(), 100000), saved_score,
+                        [("production.json", production), *members[1:]], limits)
+
+                modeled = baseline_with_model()
+                edited_model = write_ostfp_audio_comp_selection(modeled.copy_bytes(), modeled.identify(), limits, "group", None)
+                modeled_output = inspect_ostfp(edited_model.copy_bytes(), limits)
+                self.assertEqual(json.loads(modeled_output.read_member("production.json").copy_bytes())["audioModel"], model)
+                model["sources"][0]["assetSha256"] = rendered_hash
+                stale_model = baseline_with_model()
+                with self.assertRaises(SdkError) as failure:
+                    write_ostfp_audio_comp_selection(stale_model.copy_bytes(), stale_model.identify(), limits, "group", None)
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+                self.assertEqual(failure.exception.pointer, "/audioModel/sources/0/assetSha256")
             if output_gain is not None and output_gain >= 10:
                 if output_gain == 11:
                     with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):
