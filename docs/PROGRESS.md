@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Score概要にSpecial Tracksの読取と参照解決を追加
+
+歌詞・ボーカル・コーラスの宣言を順序付きで取得し、歌詞文書とVoiceの対応、Voiceのトラック、コーラスのVocal宣言を照合する。TypeScript生成候補を共通入力に、Ubuntu・macOSのCI 46239154777で無圧縮・Deflateの読取と未解決コーラス参照の拒否が通過した。Score全体のID衝突や歌唱イベントの意味検査はこのC++概要の検証範囲外。
+
 ## C++で主旋律トラックと主要歌詞文書を解決
 
 候補Scoreの概要に primaryMelodyTrackId と primaryLyricDocumentId を追加し、宣言されたIDを照合する。Manifestハッシュを更新した入力でも参照先が存在しない場合にSDK.UNRESOLVED_RESOURCEを返す。試験のhashlibインポート不足を修正し、編集時に一時的に空になったCIファイルを直前の内容から復元した。修正後のCI 46238810857でUbuntu・macOSのネイティブ試験が通過した。Special TracksのC++概要は今後の対象。

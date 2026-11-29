@@ -30,18 +30,18 @@
   "cppPreview": {
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
-    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "primary melody Track and lyric document reference resolution"],
+    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package", "primary melody Track and lyric document reference resolution", "Special Tracks 1.0 declaration overview and scoped Lyrics, Vocal and Chorus reference checks"],
     "macosInterop": {
       "platform": "macOS 15 arm64",
       "compilerLanguageMode": "C++17",
-      "sourceCommit": "cdd533b7411e0d1fe515d6eefc2aa573d3aaafae",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46238810857/job/141270728554"
+      "sourceCommit": "7bffe1d7ad3220df0e84088cfb12f5a1a58ef7c4",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46239154777/job/141271799857"
     },
     "testedInterop": {
       "platform": "Ubuntu 24.04",
       "compilerLanguageMode": "C++17",
-      "sourceCommit": "cdd533b7411e0d1fe515d6eefc2aa573d3aaafae",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46238810857/job/141270728486"
+      "sourceCommit": "7bffe1d7ad3220df0e84088cfb12f5a1a58ef7c4",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46239154777/job/141271799872"
     }
   },
   "rustPreview": {
