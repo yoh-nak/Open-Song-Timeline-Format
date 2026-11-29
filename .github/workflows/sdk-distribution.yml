@@ -126,6 +126,9 @@ jobs:
               assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", error
           else:
               raise AssertionError("Unbound DSP resource was resolved")
+          without_session = Path(str(original) + ".without-session.ostfp")
+          score_only = inspect_native_ostfp_candidate(without_session.read_bytes(), limits)
+          assert score_only.inspect_performance_plan_route("plan") == project.inspect_performance_plan_route("plan")
           no_roster = Path(str(original) + ".session-without-roster.ostfp")
           inspect_native_ostfp_candidate(no_roster.read_bytes(), limits)
           for suffix, diagnostic in (
@@ -345,6 +348,10 @@ jobs:
               prepared_anchor = json.loads(subprocess.check_output(
                   [executable, package, "--prepared-session-route"], text=True))
               assert prepared_anchor == {"plan": actual["performancePlans"][0], "anchorIndex": 1, "visitId": "visit"}
+          without_session = str(original) + ".without-session.ostfp"
+          assert json.loads(subprocess.check_output(
+              [executable, without_session, "--prepared-session-route"], text=True)) is None
+          assert json.loads(subprocess.check_output([executable, without_session], text=True)) == actual
           cpp_segments = [{"visitId": visit["id"], "segments": visit["segments"]}
                           for visit in actual["performancePlans"][0]["visits"]]
           expected_segments = [

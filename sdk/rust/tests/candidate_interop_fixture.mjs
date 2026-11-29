@@ -121,6 +121,11 @@ const candidate = await migrateDraftOstfpToCandidate(bothRoles.copyBytes(), limi
 const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
 assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
 await writeFile(output, candidate.output.copyBytes());
+const noSession = await migrateDraftOstfpToCandidate(base.copyBytes(), limits);
+const noSessionBytes = noSession.output.copyBytes();
+const noSessionProject = await inspectNativeOstfpCandidate(noSessionBytes, limits);
+assert.deepEqual(noSessionProject.inspectPerformancePlanRoute("plan"), opened.inspectPerformancePlanRoute("plan"));
+await writeFile(output + ".without-session.ostfp", noSessionBytes);
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
 for (const [suffix, path, change, check = "SDK.INVALID_MANIFEST"] of [
   [".session-without-roster.ostfp", "session.json", document => { delete document.participants; }, "accept"],

@@ -527,6 +527,13 @@ mod tests {
         let no_roster = inspect_ostfp_manifest_bindings(&no_roster_archive, 65536, 65536).unwrap();
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         assert_eq!(no_roster.candidate_prepared_route().unwrap().unwrap(), route);
+        let mut no_session_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
+        no_session_path.push(".without-session.ostfp");
+        let no_session_bytes = std::fs::read(no_session_path).unwrap();
+        let no_session_archive = inspect_ostfp_stored_zip(&no_session_bytes, 65536, 16, 65536).unwrap();
+        let no_session = inspect_ostfp_manifest_bindings(&no_session_archive, 65536, 65536).unwrap();
+        assert_eq!(no_session.score(), bindings.score());
+        assert_eq!(no_session.candidate_prepared_route().unwrap(), None);
         let details = bindings.candidate_prepared_route_details().unwrap().unwrap();
         assert_eq!(details.route, route);
         assert_eq!(details.visit_segments, vec![
