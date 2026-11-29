@@ -1572,6 +1572,7 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   const packagePreflight = await inspectOstfpMigrationSource(legacyArchive.copyBytes(), limits);
   const vocalBlocker = planNativeOstfpMigration(packagePreflight).blockers.find(item => item.code === "vocal-references-unverified");
   assert.equal(vocalBlocker.path, "score.ostf");
+  assert.equal(vocalBlocker.pointer, "/tracks/0/clips/0/vocalPerformances/0/voiceId");
   assert.equal(vocalBlocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE");
   await assert.rejects(migrateOstfpToNativeDraft(legacyArchive.copyBytes(), limits), errorCode("SDK.UNSUPPORTED_FORMAT"));
   const unrelated = wrap(Buffer.from("Independent attachment"));

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 歌唱参照の移行診断に実フィールドのJSON Pointerを追加
+
+歌詞アラインメントとVocalPerformanceの未解決Voice参照では、両SDKの移行前診断が対象フィールドを指す。WindowsでTypeScriptビルドと両SDKの対象試験が通過し、両Converter CLIが /tracks/0/clips/0/vocalPerformances/0/voiceId を返すことを確認した。この期待値を隔離配布監査にも追加した。
+
 ## 隔離Converterで歌唱参照の移行拒否を検証
 
 5.4.0 OSTFPの未解決Voiceを使い、両Converterのplan-migrationとmigrate-draftが同じ素材識別・Scoreパス・診断コードを返し、出力を作らず入力を維持するケースを配布監査に追加した。WindowsのCLI確認と、隔離SDKを使うUbuntu・macOSのCI 46236144103が通過した。

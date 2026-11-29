@@ -1107,6 +1107,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       assert.deepEqual(report.sourceIdentity, await bytes(originalVocalPackage).identify());
       const blocker = report.blockers.find(item => item.code === "vocal-references-unverified");
       assert.equal(blocker?.path, "score.ostf");
+      assert.equal(blocker.pointer, "/tracks/0/clips/0/vocalPerformances/0/voiceId");
       assert.equal(blocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE");
     }
     await assert.rejects(readFile(blockedVocalOutput), { code: "ENOENT" });

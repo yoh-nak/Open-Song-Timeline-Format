@@ -2417,6 +2417,7 @@ class ByteContractTests(unittest.TestCase):
         vocal_blocker = next(item for item in plan_native_ostfp_migration(package_preflight).blockers
                              if item.code == "vocal-references-unverified")
         self.assertEqual(vocal_blocker.path, "score.ostf")
+        self.assertEqual(vocal_blocker.pointer, "/tracks/0/clips/0/vocalPerformances/0/voiceId")
         self.assertEqual(vocal_blocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         with self.assertRaises(SdkError) as blocked_vocal:
             migrate_ostfp_to_native_draft(legacy_archive.copy_bytes(), limits)

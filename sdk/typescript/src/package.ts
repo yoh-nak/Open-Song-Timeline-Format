@@ -3814,7 +3814,7 @@ export async function inspectOstfpMigrationSource(source: Uint8Array, limits: Os
     packageDiagnostic = Object.freeze({ code: "SDK.UNSUPPORTED_FORMAT", message: "Only the Manifest 1.4.0 and Score 5.4.0 combination is verified." });
   }
   let specialTrackDiagnostic = null;
-  let vocalDiagnostic = null;
+  let vocalFailure: SdkError | null = null;
   if (inspection) {
     const score = record(parseJson(inspection.score.original.copyBytes()));
     try {
@@ -3822,13 +3822,13 @@ export async function inspectOstfpMigrationSource(source: Uint8Array, limits: Os
       else inspectCoreSpecialTrackReferences(score);
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;
-      if (score.specialTracks === undefined) vocalDiagnostic = error.diagnostic;
+      if (score.specialTracks === undefined) vocalFailure = error;
       else specialTrackDiagnostic = error.diagnostic;
     }
   }
   const blockers = [
-    ...(inspection && vocalDiagnostic ? [{ code: "vocal-references-unverified", path: inspection.scorePath,
-      diagnostic: vocalDiagnostic }] : []),
+    ...(inspection && vocalFailure ? [{ code: "vocal-references-unverified", path: inspection.scorePath,
+      ...(vocalFailure.pointer === undefined ? {} : { pointer: vocalFailure.pointer }), diagnostic: vocalFailure.diagnostic }] : []),
     ...(packageDiagnostic ? [{ code: "package-inspection-incomplete" }] : []),
     ...(inspection && specialTrackDiagnostic ? [{ code: "special-track-references-unverified", path: inspection.scorePath,
       pointer: "/specialTracks", diagnostic: specialTrackDiagnostic }] : []),

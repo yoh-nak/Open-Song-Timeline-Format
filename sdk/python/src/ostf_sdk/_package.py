@@ -4204,7 +4204,7 @@ def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimit
                                                  pointer="/specialTracks", diagnostic=special_track_diagnostic))
             else:
                 blockers.append(MigrationBlocker("vocal-references-unverified", path=inspection.score_path,
-                                                 diagnostic=error.diagnostic))
+                                                 pointer=error.pointer, diagnostic=error.diagnostic))
         blockers.extend(MigrationBlocker("required-opaque-document", path=path) for path in inspection.required_opaque_document_paths)
         blockers.extend(MigrationBlocker("unresolved-external-asset", id=key) for key in inspection.unresolved_external_asset_ids)
         blockers.extend(MigrationBlocker("unresolved-resource-use", use.document_path, use.resource_id, use.source_pointer)

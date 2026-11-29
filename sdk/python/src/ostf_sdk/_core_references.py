@@ -31,9 +31,9 @@ def _keyed(items, path):
     return result
 
 
-def _resolve(index, key, path):
+def _resolve(index, key, path, *, exact_path=False):
     if not isinstance(key, str) or key not in index:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Missing or ambiguous Core reference at {path}.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Missing or ambiguous Core reference at {path}.", pointer=path if exact_path else None)
     return index[key]
 
 
@@ -101,7 +101,7 @@ def inspect_core_vocal_references(score: dict[str, object], *, check_midi: bool 
     aligned = {}
     for index, row in enumerate(_rows(lyrics.get("alignments"), "/lyrics/alignments")):
         path = f"/lyrics/alignments/{index}"
-        voice = _resolve(voices, row["voiceId"], f"{path}/voiceId") if "voiceId" in row else None
+        voice = _resolve(voices, row["voiceId"], f"{path}/voiceId", exact_path=True) if "voiceId" in row else None
         for key in _ids(row.get("unitIds"), f"{path}/unitIds"):
             document = _resolve(document_of_unit, key, f"{path}/unitIds")
             if voice is not None and voice["documentId"] != document:
@@ -117,7 +117,7 @@ def inspect_core_vocal_references(score: dict[str, object], *, check_midi: bool 
         for index, performance in enumerate(_rows(clip.get("vocalPerformances", []), f"{path}/vocalPerformances")):
             owner = f"{path}/vocalPerformances/{index}"
             voice_id = performance.get("voiceId")
-            voice = _resolve(voices, voice_id, f"{owner}/voiceId")
+            voice = _resolve(voices, voice_id, f"{owner}/voiceId", exact_path=True)
             if track["id"] != voice["trackId"] or voice_id in used:
                 raise _malformed(f"{owner}/voiceId")
             used.add(voice_id)

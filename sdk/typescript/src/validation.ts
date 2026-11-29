@@ -599,7 +599,7 @@ export async function inspectCoreMigrationSource(source: Uint8Array, maxByteLeng
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;
       if (root.specialTracks === undefined) {
-        blockers.push(Object.freeze({ code: "vocal-references-unverified", pointer: "" }));
+        blockers.push(Object.freeze({ code: "vocal-references-unverified", pointer: error.pointer ?? "" }));
       } else {
         specialTrackDiagnostic = error.diagnostic;
         blockers.push(Object.freeze({ code: "special-track-references-unverified", pointer: "/specialTracks" }));

@@ -155,7 +155,7 @@ Expressionの `resources[]` は、固定1.0.0の `#/$defs/Resource` から `medi
 
 ## 変換手順と失敗
 
-5.4.0のScoreにSpecial Tracksがなく、Coreの歌詞・歌唱参照に不整合がある場合、移行前検査は "vocal-references-unverified" を報告する。パッケージでは対象のScoreパスと参照診断を返す。適格性が確認できるまで変換を保留し、入力の完全バイトを保持する。例えば、Voice台帳にないIDをVocalPerformanceが指す入力は、版文字列を書き換えて移行しない。
+5.4.0のScoreにSpecial Tracksがなく、Coreの歌詞・歌唱参照に不整合がある場合、移行前検査は "vocal-references-unverified" を報告する。パッケージでは対象のScoreパスと参照診断を返す。参照フィールドを特定できる場合は実際のJSON Pointerを返す。適格性が確認できるまで変換を保留し、入力の完全バイトを保持する。例えば、Voice台帳にないIDをVocalPerformanceが指す入力は、版文字列を書き換えて移行しない。
 
 
 パッケージの初期移行判定では、Manifestの `documents` にある全宣言を対象外として報告する。任意の未知文書も含め、6.0での扱いが未定の宣言を移行時に脱落させないためである。履歴メンバーのバイト照合は、呼び出し側が上限付きで取り出したメンバーに対して行い、履歴全体の構造および参照の検査と併用する。

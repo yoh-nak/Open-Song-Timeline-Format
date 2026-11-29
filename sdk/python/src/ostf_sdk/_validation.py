@@ -753,7 +753,7 @@ def inspect_core_migration_source(source: bytes | bytearray, max_byte_length: in
                 special_track_diagnostic = error.diagnostic
                 blockers.append(CoreMigrationBlocker("special-track-references-unverified", "/specialTracks"))
             else:
-                blockers.append(CoreMigrationBlocker("vocal-references-unverified", ""))
+                blockers.append(CoreMigrationBlocker("vocal-references-unverified", error.pointer or ""))
     else:
         blockers.append(CoreMigrationBlocker("source-version-unsupported", "/version"))
     blockers.append(CoreMigrationBlocker("target-format-not-finalized"))
