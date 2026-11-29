@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの固定5.4配布例での素材参照検証
+
+固定5.4 ZIPの `examples/` に含まれる6つのOSTFP原本で、原本バイト保持とManifestのメンバー照合を検証した。`09-reproducibility.ostfp` の2件、`10-generative-portable-project.ostfp` のGeneration・Production Session・Portable DSPの4件は、対応するメンバーと同一のバイトを取得できた。`03-musical-expression.ostfp` で束縛がない照会は空の結果を返した。この配布例にはExpression素材の束縛がないため、5.4 Expressionの束縛付きケースは別途必要。Windows Rust 1.85.1の単体9件と、NodeをDeflateバックエンドにした配布例試験1件が通過した。次は依存素材を含む一括参照。
+
 ## 2026-11-29 — Rust SDKのExpression・Generation・Reproducibility素材参照
 
 6.0候補Expression 1.1.0と、固定5.4のExpression 1.0.0、Generation 1.1.0、Reproducibility 1.0.0の素材宣言を照合する。Reproducibilityは欠落ID、重複辺、循環を検査する。6.0候補でのGeneration・Reproducibilityは既存の証拠文書の方針に従う。参照根拠は固定5.4の対応スキーマと `spec/6.0/DRAFT_SCHEMA_BUNDLE.md` の役割・束縛規則。Windows Rust 1.85.1で単体9件と共通フィクスチャ試験1件（7ケース）が通過した。5.4 Expressionの実パッケージ試験、依存素材自体の一括解決、文書全体の意味検証は残る。

@@ -406,6 +406,27 @@ mod tests {
             let inspected = inspect_ostfp_zip32(&bytes, LIMIT, 100, LIMIT, inflate_with_node).unwrap();
             assert_eq!(inspected.original().as_bytes(), bytes);
             assert_eq!(inspected.read_member("manifest.json", LIMIT).unwrap().unwrap().first(), Some(&b'{'));
+            let bindings = crate::inspect_ostfp_manifest_bindings(&inspected, LIMIT, LIMIT).unwrap();
+            if name == "03-musical-expression" {
+                assert_eq!(bindings.declared_resource("expression.json", "expressionResource", "missing"), Ok(None));
+            }
+            let expected: &[(&str, &str, &str, &str)] = match name {
+                "09-reproducibility" => &[
+                    ("reproducibility.json", "reproducibilityResource", "reference-a", "resources/reference-a.json"),
+                    ("reproducibility.json", "reproducibilityResource", "reference-b", "resources/reference-b.json"),
+                ],
+                "10-generative-portable-project" => &[
+                    ("production.json", "productionAsset", "source-audio", "assets/source.wav"),
+                    ("dsp.json", "dspResource", "two-tap-coefficients", "resources/two-tap.f64le"),
+                    ("generation.json", "generationResource", "snapshot-current", "contexts/base.ostfp"),
+                    ("generation.json", "generationResource", "request-original-bytes", "resources/request.json"),
+                ],
+                _ => &[],
+            };
+            for &(document, kind, id, member) in expected {
+                let asset = bindings.declared_resource(document, kind, id).unwrap().unwrap();
+                assert_eq!(asset, inspected.read_member(member, LIMIT).unwrap().unwrap(), "{name}: {id}");
+            }
         }
     }
 
