@@ -996,6 +996,15 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     }
                     const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
                     const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
+                    if (directionType == "pitchRange") {
+                        const auto& range = required(direction, "parameters");
+                        const auto low = integerField(range, "lowPitch", 0, 127);
+                        const auto high = integerField(range, "highPitch", 0, 127);
+                        const auto constraint = text(range, "constraint");
+                        if (low > high || (constraint != "strict" && constraint != "preferred")) invalid();
+                    } else if (directionType == "playingRole") {
+                        if (text(required(direction, "parameters"), "role").empty()) invalid();
+                    }
                     if (directionType != "improvisation") continue;
                     const auto& parameters = required(direction, "parameters");
                     const auto adherence = text(parameters, "adherence");
