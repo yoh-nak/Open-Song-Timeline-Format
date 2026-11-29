@@ -122,7 +122,8 @@ const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), l
 assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
-for (const [suffix, path, change, checkLookup = false] of [
+for (const [suffix, path, change, check = "reject"] of [
+  [".session-without-roster.ostfp", "session.json", document => { delete document.participants; }, "accept"],
   [".extra-session-field.ostfp", "session.json", document => { document.unrecognized = true; }],
   [".extra-session-pin-field.ostfp", "session.json", document => { document.score.unrecognized = true; }],
   [".invalid-session-assignment.ostfp", "session.json", document => {
@@ -137,7 +138,7 @@ for (const [suffix, path, change, checkLookup = false] of [
     manifest.bindings[0].assetId = "alternate-coefficients";
   }],
   [".missing-dsp-binding.ostfp", "dsp.json", (_document, manifest) => { manifest.bindings = []; },
-    true],
+    "lookup"],
   [".stale-dsp-version.ostfp", "dsp.json", document => { document.profileVersion = "1.0.0"; }],
 ]) {
   const manifest = JSON.parse(Buffer.from(opened.readMember("manifest.json").copyBytes()));
@@ -153,7 +154,9 @@ for (const [suffix, path, change, checkLookup = false] of [
     opened.score.original, opened.memberPaths.filter(path => !reserved.has(path))
       .map(member => [member, member === path ? companionBytes : opened.readMember(member)]), limits);
   const inspection = inspectNativeOstfpCandidate(archive.copyBytes(), limits);
-  if (checkLookup) {
+  if (check === "accept") {
+    await inspection;
+  } else if (check === "lookup") {
     const project = await inspection;
     assert.deepEqual(project.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
     assert.throws(() => project.resolveResource("dsp.json", "dspResource", "coefficients"),

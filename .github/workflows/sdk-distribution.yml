@@ -126,6 +126,8 @@ jobs:
               assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", error
           else:
               raise AssertionError("Unbound DSP resource was resolved")
+          no_roster = Path(str(original) + ".session-without-roster.ostfp")
+          inspect_native_ostfp_candidate(no_roster.read_bytes(), limits)
           for suffix, diagnostic in (
               (".stale-session-score-length.ostfp", "SDK.STALE_ARTIFACT"),
               (".missing-session-visit.ostfp", "SDK.INVALID_STRUCTURE"),
@@ -221,6 +223,7 @@ jobs:
               assert resource_hash == expected_resource_hash
           pin_option = "--verify-candidate-companion-pins"
           subprocess.run([executable, original, pin_option], check=True)
+          subprocess.run([executable, str(original) + ".session-without-roster.ostfp", pin_option], check=True)
           for suffix in (".stale-expression.ostfp", ".stale-production-dependency.ostfp",
                          ".stale-dsp-version.ostfp", ".stale-session-score-length.ostfp",
                          ".missing-session-visit.ostfp", ".invalid-session-assignment.ostfp",

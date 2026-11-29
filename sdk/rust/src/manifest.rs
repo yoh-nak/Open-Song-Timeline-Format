@@ -519,7 +519,13 @@ mod tests {
         let missing_bindings = inspect_ostfp_manifest_bindings(&missing_archive, 65536, 65536).unwrap();
         assert!(missing_bindings.embedded_asset("dsp-coefficients").is_some());
         assert_eq!(missing_bindings.declared_resource("dsp.json", "dspResource", "coefficients"), Ok(None));
+        let mut no_roster_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
+        no_roster_path.push(".session-without-roster.ostfp");
+        let no_roster_bytes = std::fs::read(no_roster_path).unwrap();
+        let no_roster_archive = inspect_ostfp_stored_zip(&no_roster_bytes, 65536, 16, 65536).unwrap();
+        let no_roster = inspect_ostfp_manifest_bindings(&no_roster_archive, 65536, 65536).unwrap();
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
+        assert_eq!(no_roster.candidate_prepared_route().unwrap().unwrap(), route);
         let details = bindings.candidate_prepared_route_details().unwrap().unwrap();
         assert_eq!(details.route, route);
         assert_eq!(details.visit_segments, vec![
