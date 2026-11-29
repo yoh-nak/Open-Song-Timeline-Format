@@ -1,5 +1,9 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## 候補OSTFPのC++同梱文書照合
+
+C++の明示検証APIで、候補OSTFPのProduction Session、Musical Expression、Portable DSPの版とScore参照を照合し、宣言のあるProduction依存も検査する。WindowsでTypeScript生成の正常例を受理し、Manifestのハッシュを更新してもExpressionの参照改訂が古い例を拒否した。Ubuntu・macOSのCIとPortable DSP固有の対照は未確認。次はProduction依存不一致とPortable DSPの対照を共有試験に追加する。
+
 ## C++の和声読み取り検査
 
 Ubuntu・macOSの候補OSTFP試験で、Chord IDの重複拒否（46243278644）、同じIDをChordとして指定したScale対象の受理とNoteとして指定した場合の拒否（46243354963）、和声Scaleで音程0が欠落した場合の拒否（46243414264）、曲全体のScaleの正常例・ID衝突・音程重複の判定（46243474208）を確認した。和声概要はChord・ScaleのIDとTick区間、記載された音程・綴り付き音名・明示参照を返す。両OSで対象の出力（46243741183）、主音・根音と音程（46243805162）、重複音とnull速度を含むChordボイシング（46243873243）、曲全体のScaleの出力（46243959419）を元の候補Scoreと照合した。複数対象の順序と速度配列省略は両OSで確認済み（46244373067）。同CIで実効Key由来のScaleは調変更時の切替、無調・未知モード・同時刻競合の未解決、後続の調変更による回復を確認した。7モードすべての音程出力を両OSで照合済み（46244442985）。Improvisation Directionの和声Scale参照、範囲内の重複拒否と範囲外の重複受理（46244669035）、曲全体・明示Scale参照（46244741717）を両OSで確認済み。実効Keyの全区間試験（46244803566）も両OSで通過し、終端ちょうどの無調への変更は受理し、区間内へ入る場合は拒否した。一般の和声Scaleの自動選択は未実装。

@@ -261,6 +261,10 @@ struct OstfSampleFrameFraction final {
 OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score,
     std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz);
 
+/// Verify candidate Production Session, Musical Expression and Portable DSP Score pins.
+void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
 /// Verify the package members and Score header before handing exact Score bytes to a read-only host view.
 OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);

@@ -1,4 +1,6 @@
 #include "ostf/ostfp_read_only.hpp"
+#include "ostf/ostfp_deflate_zlib.hpp"
+#include "ostf/ostfp_unicode15.hpp"
 
 #include <jsoncons/json.hpp>
 #include <charconv>
@@ -294,13 +296,19 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
 
 int main(int argc, char** argv) {
     if (argc != 2 && argc != 3) {
-        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK]\n";
+        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins]\n";
         return 2;
     }
     try {
         std::optional<std::uint64_t> keyTick;
         if (argc == 3) {
             std::string_view input(argv[2]);
+            if (input == "--verify-candidate-companion-pins") {
+                const auto archive = ostf::inspectOstfpZip(readArchive(argv[1]), archiveLimit, 1024, expandedLimit,
+                    ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
+                ostf::verifyCandidateCompanionScorePins(archive, manifestLimit, memberLimit);
+                return 0;
+            }
             std::uint64_t value = 0;
             const auto parsed = std::from_chars(input.data(), input.data() + input.size(), value);
             if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size())

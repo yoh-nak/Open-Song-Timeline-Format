@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFPのC++同梱文書照合
+
+C++の明示検証APIで、候補OSTFPのProduction Session、Musical Expression、Portable DSPの版とScore参照を照合し、宣言のあるProduction依存も検査する。WindowsでTypeScript生成の正常例を受理し、Manifestのハッシュを更新してもExpressionの参照改訂が古い例を拒否した。Ubuntu・macOSのCIとPortable DSP固有の対照は未確認。次はProduction依存不一致とPortable DSPの対照を共有試験に追加する。
+
 ## 製品非依存の方針を開始手順と適合試験に反映
 
 現行SDK・規格・サンプル・CIにStudio固有の公開口や統合経路がないことを確認した。開始手順と開発計画を共通API方針に合わせ、不透明な拡張データの試験名を汎用化した。次は候補OSTFPのC++同梱文書参照検証を進める。

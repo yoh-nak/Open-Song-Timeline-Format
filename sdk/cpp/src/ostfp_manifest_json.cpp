@@ -1431,6 +1431,48 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
     return {classifyOstfpVersions(versions.packageVersion, versions.scoreVersion), std::move(score)};
 }
 
+void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    OstfpManifestProjection manifest;
+    const auto score = verifyOstfpManifestMembers(archive, [&](const ByteSequence& bytes) {
+        manifest = decodeOstfpManifestJson(bytes);
+        if (classifyOstfpVersions(manifest.packageVersion, manifest.scoreVersion) != OstfpVersionFamily::candidate60)
+            throw ByteError("SDK.UNSUPPORTED_FORMAT");
+        return manifest;
+    }, maxManifestBytes, maxMemberBytes);
+
+    const auto identity = readManifestJson(score, [&](const Json& root) {
+        if (text(root, "format") != manifest.scoreFormat || text(root, "version") != manifest.scoreVersion)
+            invalid();
+        const auto& document = required(root, "document");
+        if (!document.is_object()) invalid();
+        return document;
+    });
+    const auto production = std::find_if(manifest.documents.begin(), manifest.documents.end(),
+        [](const auto& document) { return document.role == "productionSession"; });
+    std::unordered_set<std::string_view> roles;
+    for (const auto& document : manifest.documents) {
+        const auto profile = std::find_if(std::begin(profiles), std::end(profiles),
+            [&](const auto& entry) { return entry.role == document.role && !entry.candidate.empty(); });
+        if (profile == std::end(profiles)) continue;
+        if (!roles.insert(document.role).second || document.family != profile->family ||
+            document.version != profile->candidate) invalid();
+        readManifestJson(archive.readMember(document.path, maxMemberBytes), [&](const Json& companion) {
+            if (text(companion, "profile") != document.family ||
+                text(companion, "profileVersion") != document.version) invalid();
+            const auto& pin = required(companion, "score");
+            if (text(pin, "formatVersion") != manifest.scoreVersion ||
+                text(pin, "sha256") != manifest.score.sha256) invalid();
+            if ((pin.contains("documentId") && text(pin, "documentId") != text(identity, "id")) ||
+                (pin.contains("revisionId") && text(pin, "revisionId") != text(identity, "revisionId"))) invalid();
+            if (companion.contains("productionSha256") &&
+                (production == manifest.documents.end() ||
+                    text(companion, "productionSha256") != production->sha256)) invalid();
+            return true;
+        });
+    }
+}
+
 ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
     return readAsset(archive, [assetId](const auto&) { return assetId; }, maxManifestBytes, maxMemberBytes);
