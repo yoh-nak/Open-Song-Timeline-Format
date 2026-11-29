@@ -10,6 +10,8 @@
 
 ## 現在検証できるOSTFPの経路
 
+固定版の編集開始時、ホストは準備済みの音楽スナップショットの全メンバーを識別できる。参照SDKはGenerationのコンテキスト作成と同じ規則で、対応する音楽文書と素材の所属を確認する。受信した目録に生成・再現性の文書または交換メッセージが含まれている場合、目録を再ハッシュして `musical-snapshot` と宣言しても検査は失敗する。[固定版の音楽スナップショット](../../reference/ostf-5.4.0/docs/PACKAGE_AND_MIGRATION.md#42-musical-snapshot)
+
 固定版のプロジェクトを転送するホストは、Efficient Exchange 1.0.0の `full-project` でManifest 1.4.0と全メンバーを引き渡せる。Score、Expression、DSP、素材、生成履歴、再現性記録、任意の未知文書の各バイト列を保持し、実際のManifestと目録内の表示値を照合する。外部素材の宣言が残る場合は閉じた目録を作成できない。参照SDKは必須の未知文書に対して依存の解釈を保留する。編集トランザクションには履歴を除いて音楽的依存を確定した `musical-snapshot` が必要になる。元のZIPを参照する生成記録には引き続きZIP全体の識別子を使う。[固定規格の第3・4節](../../reference/ostf-5.4.0/docs/EFFICIENT_EXCHANGE.md)
 
 | 目的 | 入力 → 出力 | 対応条件と結果 |

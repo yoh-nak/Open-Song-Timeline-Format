@@ -2,7 +2,7 @@ import { ByteSequence } from "./index.js";
 import type { ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 import { appendValidatedRootArrayMember, equalJson, parseJson, resolvePointer, scopedDecimalRatio, scopedDecimalReader } from "./json.js";
-import { bpmFraction, frameFraction, inspectOstfp, sourceTempos } from "./package.js";
+import { bpmFraction, closedMusicalSnapshotDocuments, frameFraction, inspectOstfp, sourceTempos } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -260,17 +260,7 @@ async function authorBoundBaselineGenerationContext(snapshot: OstfpInspection, i
       typeof snapshotUri !== "string" || !snapshotUri.trim()) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected document and context IDs and a snapshot locator.");
   }
-  const manifest = object(parseJson(snapshot.readMember("manifest.json").copyBytes()));
-  const documents = (manifest.documents as unknown[]).map(object);
-  if (documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role as string))) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected only closed musical owners in the context snapshot.");
-  }
-  const projection = musicalProjection(snapshot);
-  const boundAssets = new Set((manifest.bindings as unknown[]).map(value => object(value).assetId));
-  if (!projection.supported || snapshot.unboundResources.length ||
-      (manifest.assets as unknown[]).some(value => !boundAssets.has(object(value).id))) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Context snapshot contains unresolved resources or unowned assets.");
-  }
+  const documents = closedMusicalSnapshotDocuments(snapshot);
   const snapshotIdentity = await snapshot.original.identify();
   const scoreIdentity = await snapshot.score.original.identify();
   const production = documents.find(document => document.role === "productionSession");

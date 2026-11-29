@@ -1,6 +1,7 @@
 import { ByteSequence, SdkError } from "./index.js";
 import { equalJson, jsonMemberByteLength, parseJson, resolvePointer } from "./json.js";
-import { inspectDeclaredResourceRegistry, inspectOstfp, matchesAssetDeclaration } from "./package.js";
+import { closedMusicalSnapshotDocuments, inspectDeclaredResourceRegistry, inspectOstfp, matchesAssetDeclaration } from "./package.js";
+import type { OstfpInspection } from "./package.js";
 import { decodeZipPath, zipPathKey } from "./zip-path.js";
 import { writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
@@ -110,6 +111,22 @@ export type InventoryMemberAvailability = "missing" | "verified" | "identity-mis
 export async function makeFullProjectInventory(
   source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number,
 ) {
+  const project = await inspectClosedInventoryProject(source, limits, maxInventoryBytes, maxRecordBytes);
+  const inventory = await authorInventory(project, "full-project", maxInventoryBytes, maxRecordBytes);
+  return Object.freeze({ project, inventory });
+}
+
+/** Bind an already history-free 5.4 snapshot for an Efficient Exchange transaction. */
+export async function makeMusicalSnapshotInventory(
+  source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number,
+) {
+  const project = await inspectClosedInventoryProject(source, limits, maxInventoryBytes, maxRecordBytes);
+  closedMusicalSnapshotDocuments(project);
+  const inventory = await authorInventory(project, "musical-snapshot", maxInventoryBytes, maxRecordBytes);
+  return Object.freeze({ project, inventory });
+}
+
+async function inspectClosedInventoryProject(source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number) {
   if (![maxInventoryBytes, maxRecordBytes].every(n => Number.isSafeInteger(n) && n >= 0)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative inventory and record byte limits.");
   }
@@ -119,8 +136,13 @@ export async function makeFullProjectInventory(
   }
   if (project.unresolvedExternalAssetIds.length || project.unboundResources.length ||
       project.resourceUses.some(use => use.status !== "bound")) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Full-project inventory requires closed local dependencies.");
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Transfer inventory requires closed local dependencies.");
   }
+  return project;
+}
+
+async function authorInventory(project: OstfpInspection, kind: "full-project" | "musical-snapshot",
+  maxInventoryBytes: number, maxRecordBytes: number) {
   const manifestBytes = project.readMember("manifest.json");
   if (manifestBytes.byteLength > maxInventoryBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Manifest exceeds the inventory limit.");
   const raw = manifestBytes.copyBytes();
@@ -131,7 +153,7 @@ export async function makeFullProjectInventory(
   media.set("mimetype", "text/plain");
   for (const path of project.opaqueDocumentPaths) media.set(path, "application/octet-stream");
   const prefix = JSON.stringify({ format: "OSTF-Transfer-Inventory", version: "1.0.0", projectId: manifest.projectId,
-    kind: "full-project", closure: "closed", manifestPath: "manifest.json" }).slice(0, -1) + ',"manifest":';
+    kind, closure: "closed", manifestPath: "manifest.json" }).slice(0, -1) + ',"manifest":';
   const memberPrefix = ',"members":[';
   const encoder = new TextEncoder();
   let size = encoder.encode(prefix).length + raw.length + memberPrefix.length + 2;
@@ -158,7 +180,7 @@ export async function makeFullProjectInventory(
   const inspected = await inspectBoundInventory(record, maxRecordBytes, maxInventoryBytes, members);
   if (inspected.availability.some(row => row.status !== "verified")) invalid("/value/members");
   if (inspected.bindingEvidence.some(row => row.status !== "matched-declaration")) invalid("/value/manifest/bindings");
-  return Object.freeze({ project, inventory: inspected });
+  return inspected;
 }
 
 export async function inspectBoundInventory(
@@ -247,7 +269,14 @@ async function inspectInventoryRecord(
     declared.add(path);
   }
   requireMember(manifest.score, "/value/manifest/score");
-  for (const entry of array(manifest.documents, "/value/manifest/documents")) requireMember(entry, "/value/manifest/documents");
+  for (const input of array(manifest.documents, "/value/manifest/documents")) {
+    const entry = object(input, "/value/manifest/documents");
+    requireMember(entry, "/value/manifest/documents");
+    if (kind === "musical-snapshot" && (entry.role === "generation" || entry.role === "reproducibility" ||
+        entry.family === "OSTF-Generation-Exchange" || entry.family === "OSTF-Efficient-Exchange")) {
+      invalid("/value/manifest/documents");
+    }
+  }
   const documentPaths = new Set(declared);
   documentPaths.delete("manifest.json");
   documentPaths.delete("mimetype");

@@ -3122,6 +3122,46 @@ class EfficientInventoryResponseTests(unittest.TestCase):
 
 
 class EfficientBlobTests(unittest.TestCase):
+    def test_musical_snapshot_inventory(self):
+        from ostf_sdk import EfficientCommitHost, inspect_bound_inventory, make_full_project_inventory, make_musical_snapshot_inventory
+        limits = OstfpLimits(max_archive_bytes=2000000, max_members=100, max_expanded_bytes=2000000)
+        source = (Path(__file__).resolve().parents[3] / "reference/ostf-5.4.0/examples/10-generative-portable-project.ostfp").read_bytes()
+        full = make_full_project_inventory(source, limits, 100000, 300000)
+        with self.assertRaises(SdkError) as failure:
+            make_musical_snapshot_inventory(source, limits, 100000, 300000)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        with self.assertRaises(SdkError) as failure:
+            EfficientCommitHost(full.inventory, 1)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        relabeled = json.loads(full.inventory.inventory_bytes.copy_bytes())
+        relabeled["kind"] = "musical-snapshot"
+        value = json.dumps(relabeled).encode()
+        identity = identify_bytes(value, len(value)).as_dict()
+        record = json.dumps(dict(identity, dataBase64=b64encode(value).decode(), value=relabeled)).encode()
+        with self.assertRaises(SdkError) as failure:
+            inspect_bound_inventory(record, 300000, 100000)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        original = full.project.read_member("contexts/base.ostfp").copy_bytes()
+        result = make_musical_snapshot_inventory(original, limits, 100000, 300000)
+        project, inventory = result.project, result.inventory
+        self.assertEqual(project.original.copy_bytes(), original)
+        self.assertEqual(inventory.kind, "musical-snapshot")
+        self.assertEqual(inventory.inventory_identity.sha256, "ae80ab651c94894799b2bcaaea0c03da45dc8655262d2b5548bd15cb3d409b3e")
+        self.assertIs(EfficientCommitHost(inventory, 1).current(), inventory)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        self.assertCountEqual([doc["role"] for doc in manifest["documents"]], ["dsp", "expression", "productionSession"])
+        data = project.read_member(manifest["assets"][0]["path"])
+        extra = dict(manifest["assets"][0], id="unowned", path="assets/unowned.bin")
+        manifest["assets"].append(extra)
+        members = [(row["path"], data if row["id"] == "unowned" else project.read_member(row["path"]))
+                   for row in manifest["documents"] + manifest["assets"]]
+        archive = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                                      ByteSequence.capture(json.dumps(manifest).encode(), 100000),
+                                      project.score.original, members, limits)
+        with self.assertRaises(SdkError) as failure:
+            make_musical_snapshot_inventory(archive.copy_bytes(), limits, 100000, 300000)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+
     def test_full_project_inventory(self):
         from ostf_sdk import make_full_project_inventory
         limits = OstfpLimits(max_archive_bytes=2000000, max_members=100, max_expanded_bytes=2000000)

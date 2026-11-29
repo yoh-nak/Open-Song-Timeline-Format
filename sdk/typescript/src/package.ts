@@ -2750,6 +2750,22 @@ export async function inspectOstfp(source: Uint8Array, limits: OstfpLimits): Pro
   return inspectOstfpMembers(original, members, "5.4.0");
 }
 
+/** Check the supported musical owners and their complete local resource closure. */
+export function closedMusicalSnapshotDocuments(project: OstfpInspection) {
+  const manifest = record(parseJson(project.readMember("manifest.json").copyBytes()));
+  const documents = records(manifest.documents);
+  if (documents.some(doc => !["productionSession", "expression", "dsp"].includes(doc.role as string))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected only supported musical owners in the snapshot.");
+  }
+  const boundAssets = new Set(records(manifest.bindings).map(binding => binding.assetId));
+  if (project.unresolvedExternalAssetIds.length || project.unboundResources.length ||
+      project.resourceUses.some(use => use.status !== "bound") ||
+      records(manifest.assets).some(asset => !boundAssets.has(asset.id))) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Snapshot contains unresolved resources or unowned assets.");
+  }
+  return documents;
+}
+
 /** Extract one explicitly retained Interchange original without transforming its bytes. */
 export async function extractOstfpInterchangeOriginal(source: Uint8Array, limits: OstfpLimits, sourceId: string) {
   const project = await inspectOstfp(source, limits);

@@ -16,7 +16,7 @@ from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _requi
 from ._json import (
     _append_validated_root_array_member, _equal_json, _resolve_pointer, _scoped_decimal_ratio, _scoped_decimal_reader, parse_json,
 )
-from ._package import OstfpInspection, _source_tempos, inspect_ostfp
+from ._package import OstfpInspection, _closed_musical_snapshot_documents, _source_tempos, inspect_ostfp
 from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -397,14 +397,7 @@ def _author_bound_baseline_generation_context(snapshot, identifier, context_id, 
     if (any(not isinstance(value, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", value) is None
             for value in (identifier, context_id)) or not isinstance(snapshot_uri, str) or not snapshot_uri.strip()):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected document and context IDs and a snapshot locator.")
-    manifest = _object(parse_json(snapshot.read_member("manifest.json").copy_bytes()))
-    documents = [_object(document) for document in manifest["documents"]]
-    if any(document["role"] not in ("productionSession", "expression", "dsp") for document in documents):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected only closed musical owners in the context snapshot.")
-    _, _, supported = _musical_projection(snapshot)
-    bound_assets = {binding["assetId"] for binding in manifest["bindings"]}
-    if not supported or snapshot.unbound_resources or any(asset["id"] not in bound_assets for asset in manifest["assets"]):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Context snapshot contains unresolved resources or unowned assets.")
+    documents = _closed_musical_snapshot_documents(snapshot)
     snapshot_identity = snapshot.original.identify()
     score_identity = snapshot.score.original.identify()
     production = next((document for document in documents if document["role"] == "productionSession"), None)

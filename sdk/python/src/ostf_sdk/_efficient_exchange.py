@@ -10,7 +10,9 @@ from typing import Callable, Literal, Mapping, NoReturn
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
 from ._json import _equal_json, _resolve_pointer, json_member_byte_length, parse_json
-from ._package import OstfpInspection, _inspect_declared_resource_registry, _matches_asset_declaration, inspect_ostfp
+from ._package import (
+    OstfpInspection, _closed_musical_snapshot_documents, _inspect_declared_resource_registry, _matches_asset_declaration, inspect_ostfp,
+)
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import decode_zip_path, zip_path_key
 
@@ -156,15 +158,36 @@ def _array(value: object, pointer: str) -> list:
 
 
 @dataclass(frozen=True, slots=True)
-class FullProjectInventory:
+class ProjectTransferInventory:
     project: OstfpInspection
     inventory: BoundInventoryInspection
+
+
+@dataclass(frozen=True, slots=True)
+class FullProjectInventory(ProjectTransferInventory):
+    """A full-project transfer with its original package."""
 
 
 def make_full_project_inventory(
     source: bytes | bytearray, limits: OstfpLimits, max_inventory_bytes: int, max_record_bytes: int,
 ) -> FullProjectInventory:
     """Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP."""
+    project = _inspect_closed_inventory_project(source, limits, max_inventory_bytes, max_record_bytes)
+    inventory = _author_inventory(project, "full-project", max_inventory_bytes, max_record_bytes)
+    return FullProjectInventory(project, inventory)
+
+
+def make_musical_snapshot_inventory(
+    source: bytes | bytearray, limits: OstfpLimits, max_inventory_bytes: int, max_record_bytes: int,
+) -> ProjectTransferInventory:
+    """Bind an already history-free 5.4 snapshot for an Efficient Exchange transaction."""
+    project = _inspect_closed_inventory_project(source, limits, max_inventory_bytes, max_record_bytes)
+    _closed_musical_snapshot_documents(project)
+    inventory = _author_inventory(project, "musical-snapshot", max_inventory_bytes, max_record_bytes)
+    return ProjectTransferInventory(project, inventory)
+
+
+def _inspect_closed_inventory_project(source, limits, max_inventory_bytes, max_record_bytes):
     _require_count(max_inventory_bytes, "max_inventory_bytes")
     _require_count(max_record_bytes, "max_record_bytes")
     project = inspect_ostfp(source, limits)
@@ -172,7 +195,11 @@ def make_full_project_inventory(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Required opaque documents need dependency review.")
     if (project.unresolved_external_asset_ids or project.unbound_resources or
             any(use.status != "bound" for use in project.resource_uses)):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Full-project inventory requires closed local dependencies.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Transfer inventory requires closed local dependencies.")
+    return project
+
+
+def _author_inventory(project, kind, max_inventory_bytes, max_record_bytes):
     manifest_bytes = project.read_member("manifest.json")
     if manifest_bytes.byte_length > max_inventory_bytes:
         raise SdkError("SDK.RESOURCE_LIMIT", "Manifest exceeds the inventory limit.")
@@ -186,7 +213,7 @@ def make_full_project_inventory(
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
     prefix = compact({"format": "OSTF-Transfer-Inventory", "version": "1.0.0", "projectId": manifest["projectId"],
-                      "kind": "full-project", "closure": "closed", "manifestPath": "manifest.json"})[:-1] + b',"manifest":'
+                      "kind": kind, "closure": "closed", "manifestPath": "manifest.json"})[:-1] + b',"manifest":'
     member_prefix = b',"members":['
     size = len(prefix) + len(raw) + len(member_prefix) + 2
     rows = []
@@ -211,7 +238,7 @@ def make_full_project_inventory(
         _invalid("/value/members")
     if any(row.status != "matched-declaration" for row in inspected.binding_evidence):
         _invalid("/value/manifest/bindings")
-    return FullProjectInventory(project, inspected)
+    return inspected
 
 
 def inspect_bound_inventory(
@@ -314,6 +341,9 @@ def _inspect_inventory_record(
     require_member(manifest.get("score"), "/value/manifest/score")
     for entry in _array(manifest.get("documents"), "/value/manifest/documents"):
         require_member(entry, "/value/manifest/documents")
+        if kind == "musical-snapshot" and (entry.get("role") in ("generation", "reproducibility") or
+                entry.get("family") in ("OSTF-Generation-Exchange", "OSTF-Efficient-Exchange")):
+            _invalid("/value/manifest/documents")
     document_paths = declared - {"manifest.json", "mimetype"}
     asset_ids: dict[str, dict] = {}
     for entry in _array(manifest.get("assets"), "/value/manifest/assets"):

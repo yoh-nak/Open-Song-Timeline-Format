@@ -3038,6 +3038,19 @@ def inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspec
     return _inspect_ostfp_members(original, members)
 
 
+def _closed_musical_snapshot_documents(project: OstfpInspection) -> list:
+    manifest = parse_json(project.read_member("manifest.json").copy_bytes())
+    documents = manifest["documents"]
+    if any(doc["role"] not in ("productionSession", "expression", "dsp") for doc in documents):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected only supported musical owners in the snapshot.")
+    bound_assets = {binding["assetId"] for binding in manifest["bindings"]}
+    if (project.unresolved_external_asset_ids or project.unbound_resources or
+            any(use.status != "bound" for use in project.resource_uses) or
+            any(asset["id"] not in bound_assets for asset in manifest["assets"])):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Snapshot contains unresolved resources or unowned assets.")
+    return documents
+
+
 @dataclass(frozen=True, slots=True)
 class OstfpInterchangeOriginal:
     source_id: str

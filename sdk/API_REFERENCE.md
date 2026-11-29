@@ -205,7 +205,7 @@ The 17 conceptual operations remain incomplete. The inspection APIs above cover 
 | `openProject` | Extend Core metadata and OSTFP prefix inspection with native package rules, full structure checks and dependency resolution. |
 | `describeCapabilities` | Extend the bounded standalone Lite offer as other module/action/version combinations are specified and verified. |
 | `selectOffer` | Checks exact declared requirements within one offer. Runtime dependencies, private vocabularies and generation-offer resolution remain host responsibilities. |
-| `makeInventory` | Authors a closed `full-project` inventory from fixed 5.4 OSTFP. Musical snapshot projection is a separate scope. |
+| `makeInventory` | Authors a closed `full-project` or `musical-snapshot` inventory from the corresponding fixed 5.4 OSTFP. |
 | `readBlobRange` | Implements the Efficient Exchange 1.0.0 request/reply path with host-authorized immutable full blobs. The host supplies its access policy and storage adapter. |
 | `readFragment` | Bound document selection, omissions, dependency coverage and limits. |
 | `makeProposal` | Exact base/result states, edit scope, protected data and complete proposed content. |
@@ -257,6 +257,8 @@ If a fixed OSTFP stores a Manifest title that differs from its Score title, the 
 `projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` and `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` accept an explicit nonempty selection of existing Song metadata fields: subtitle, description, or languages. The song-level languages array is separate from any lyric document language. Each omitted field is recorded in a required allow-loss report. The remaining Core value must pass strict round-trip comparison. The result preserves the original source bytes.
 
 ## Efficient Exchange request inspection
+
+`makeMusicalSnapshotInventory(source, limits, maxInventoryBytes, maxRecordBytes)` and `make_musical_snapshot_inventory(source, limits, max_inventory_bytes, max_record_bytes)` bind an existing history-free fixed OSTFP for use with the local transaction host. The result contains the inspected `project` and the verified `inventory`. Every asset must have a binding to the Score or a supported Production, Expression or DSP owner. A historical parent, additional companions or an unowned asset require a separate projection. A received snapshot inventory that declares native generation, reproducibility or exchange history is rejected during inspection.
 
 `makeFullProjectInventory(source, limits, maxInventoryBytes, maxRecordBytes)` and `make_full_project_inventory(source, limits, max_inventory_bytes, max_record_bytes)` return `project` and `inventory` for a closed Manifest 1.4.0 / Score 5.4.0 package. The original OSTFP is available through `project.original`. The emitted BoundInventory bytes are in `inventory.original` and the embedded inventory bytes have their own identity. The two limits apply to the inner inventory and the entire bound record, respectively. Every path is backed by its original member. Optional opaque documents use `application/octet-stream`. Required opaque documents, external asset declarations and unresolved bindings prevent this operation.
 

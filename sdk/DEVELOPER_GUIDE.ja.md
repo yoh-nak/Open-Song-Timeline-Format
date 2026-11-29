@@ -18,6 +18,24 @@ score = result.project.read_member(result.project.score_path)
 
 最後の2引数は順に、目録本体とBase64を含む送信用レコードの最大バイト数です。目録を後で指定する際は `inventory.inventoryIdentity`／`inventory.inventory_identity` を使います。元のZIPの識別子は `project.original.identify()` で取得できます。参照が未解決の場合や未知の必須文書がある場合は、その原因を解決してから再度作成します。
 
+## 音楽スナップショットを編集の起点にする
+
+固定例10の `contexts/base.ostfp` は、Score、Production、Expression、DSPと2件の素材を含む独立したOSTFPです。次の例では同梱された元のZIPを読み、その全メンバーを編集の起点として登録します。
+
+```js
+const source = project.readMember("contexts/base.ostfp").copyBytes();
+const snapshot = await makeMusicalSnapshotInventory(source, limits, 100000, 300000);
+const host = new EfficientCommitHost(snapshot.inventory, 32);
+```
+
+```python
+source = project.read_member("contexts/base.ostfp").copy_bytes()
+snapshot = make_musical_snapshot_inventory(source, limits, 100000, 300000)
+host = EfficientCommitHost(snapshot.inventory, 32)
+```
+
+例10の親プロジェクトには生成履歴があるため、親のZIPをこの関数に渡すと `SDK.UNSUPPORTED_FORMAT` になります。
+
 ## 許可した素材の一部を返す
 
 素材を要求した利用者が読める範囲を、ホスト側で先に決めます。以下の `allowedBlobs` と `allowed_blobs` は、この依頼者に共有を許可した素材だけを含む辞書です。値には完全な素材を保持するSDKの `ByteSequence` を格納します。

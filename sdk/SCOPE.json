@@ -7,6 +7,12 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "musicalSnapshotInventory": {
+    "typescript": "makeMusicalSnapshotInventory",
+    "python": "make_musical_snapshot_inventory",
+    "kind": "musical-snapshot",
+    "scope": "History-free fixed 5.4 OSTFP, with all assets bound to Score, Production, Expression or DSP."
+  },
   "fullProjectInventory": {
     "typescript": "makeFullProjectInventory",
     "python": "make_full_project_inventory",

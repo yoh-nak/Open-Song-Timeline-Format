@@ -34,6 +34,36 @@ const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollap
 
 const { writeStoredOstfp } = await importSdk("zip.js");
 
+test("history-free snapshot inventories bind every active musical owner", async () => {
+  const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
+  const parent = await readFile(new URL("../../../reference/ostf-5.4.0/examples/10-generative-portable-project.ostfp", import.meta.url));
+  const make = source => sdk.makeMusicalSnapshotInventory(source, limits, 100000, 300000);
+  const full = await sdk.makeFullProjectInventory(parent, limits, 100000, 300000);
+  await assert.rejects(make(parent), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  assert.throws(() => new EfficientCommitHost(full.inventory, 1), errorCode("SDK.INVALID_ARGUMENT"));
+  const relabeled = JSON.parse(Buffer.from(full.inventory.inventoryBytes.copyBytes()));
+  relabeled.kind = "musical-snapshot";
+  const value = Buffer.from(JSON.stringify(relabeled));
+  const identity = await sdk.identifyBytes(value, value.length);
+  const record = Buffer.from(JSON.stringify({ ...identity, dataBase64: value.toString("base64"), value: relabeled }));
+  await assert.rejects(sdk.inspectBoundInventory(record, 300000, 100000), errorCode("SDK.INVALID_STRUCTURE"));
+  const original = full.project.readMember("contexts/base.ostfp");
+  const { project, inventory } = await make(original.copyBytes());
+  assert.deepEqual(project.original.copyBytes(), original.copyBytes());
+  assert.equal(inventory.kind, "musical-snapshot");
+  assert.equal(inventory.inventoryIdentity.sha256, "ae80ab651c94894799b2bcaaea0c03da45dc8655262d2b5548bd15cb3d409b3e");
+  assert.equal(new EfficientCommitHost(inventory, 1).current(), inventory);
+  const manifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  assert.deepEqual(manifest.documents.map(doc => doc.role).sort(), ["dsp", "expression", "productionSession"]);
+  const extra = { ...manifest.assets[0], id: "unowned", path: "assets/unowned.bin" };
+  const data = project.readMember(manifest.assets[0].path);
+  manifest.assets.push(extra);
+  const archive = writeStoredOstfp(project.scorePath, project.readMember("mimetype"),
+    ByteSequence.capture(Buffer.from(JSON.stringify(manifest)), 100000), project.score.original,
+    [...manifest.documents, ...manifest.assets].map(row => [row.path, row.id === extra.id ? data : project.readMember(row.path)]), limits);
+  await assert.rejects(make(archive.copyBytes()), errorCode("SDK.UNRESOLVED_RESOURCE"));
+});
+
 test("closed full-project inventories retain every member and its original identity", async () => {
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
   const example = name => readFile(new URL("../../../reference/ostf-5.4.0/examples/" + name + ".ostfp", import.meta.url));
