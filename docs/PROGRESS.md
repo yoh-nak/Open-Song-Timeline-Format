@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Direction概要の利用例と実測範囲を記録
+
+READMEに読取CLIとC++からのアクセス方法、点・区間と型付き設定の扱いを記載した。演奏ロール・音域とImprovisationの出力はCI 46245508808、46245577466でUbuntu・macOSとも通過した。phrasing出力は46245654255のUbuntuで合格。macOSとvocalFreedom出力は確認中。
+
 ## C++ Direction概要でvocalFreedomの設定と候補を取得
 
 Voice、歌詞・メロディ方針、遵守方針、任意発声種別、代替Phraseの候補列を型付きで返す。候補とPhraseの記載順を維持し、CLI出力を候補Scoreと照合する。公開構造体変更により利用側は再ビルドする。差分検査済み、実行結果はCI待ち。

@@ -6,7 +6,7 @@ Ubuntu・macOSの候補OSTFP試験で、Chord IDの重複拒否（46243278644）
 
 ## C++のTrack Direction読み取り検査
 
-候補OSTFPのUbuntu・macOSネイティブ試験で、phrasingの長さ範囲（46245115825）、vocalFreedomのVoice参照（46245173810）、代替歌詞Phraseの文書所属（46245224766）を確認した。phrasingの列挙値の追加試験は確認中。Directionからのフレーズ生成、歌詞の選択、レンダリングはこの読取の対象外。
+候補OSTFPのUbuntu・macOSネイティブ試験で、phrasingの長さ範囲（46245115825）、vocalFreedomのVoice参照（46245173810）、代替歌詞Phraseの文書所属（46245224766）を確認した。phrasingの列挙値も両OSで確認済み（46245289218）。公開概要の点・区間、演奏ロール・音域とImprovisationパラメーターは両OSで出力照合済み（46245508808、46245577466）。小数オンセット密度を含むphrasingの出力はUbuntuで確認済み（46245654255）。macOS側とvocalFreedomの出力試験は確認中。Directionからのフレーズ生成、歌詞の選択、レンダリングはこの読取の対象外。
 
 ## C++のMIDI読み取り検査
 
