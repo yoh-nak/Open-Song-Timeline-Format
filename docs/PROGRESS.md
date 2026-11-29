@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補Audio Comp出力の1フレーム超過を検出
+
+候補のNote分割後、保存済みAudio Compの出力RegionでsourceFrameCountを1だけ増やし、ProductionのManifestハッシュを更新した。Windowsの両SDKがsourceFrameCountを指すregion-frame-window-outside-assetを報告し、元素材とRender素材を完全バイトで取得できた。TypeScript焦点試験とPythonツール試験12件が通過した。音声編集の書込とRenderの再生成は今回の対象外。
+
 ## 候補OSTFPのAudio Takes/Comps検査API
 
 固定5.4と同じ選択・クロップ診断を候補Readerでも利用できるようにした。WindowsのTypeScript焦点試験とPythonツール試験12件が成功した。候補でNote分割後もAudio Takes/Comps診断と元素材・保存Renderの完全バイトが維持された。音声Takeの編集とフレーム精度での編集証拠は後続。

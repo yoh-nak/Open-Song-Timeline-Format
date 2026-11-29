@@ -889,6 +889,26 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
             assert.deepEqual(candidateAfter.resolveResource("production.json", "productionAsset", id).copyBytes(),
               candidateBefore.resolveResource("production.json", "productionAsset", id).copyBytes());
           }
+          const invalidRegionDocument = JSON.parse(Buffer.from(candidateAfter.readMember("production.json").copyBytes()));
+          const outputIndex = invalidRegionDocument.audioRegions.findIndex(region => region.id === "output");
+          invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;
+          const invalidProduction = wrap(JSON.stringify(invalidRegionDocument));
+          const invalidManifest = JSON.parse(Buffer.from(candidateAfter.readMember("manifest.json").copyBytes()));
+          invalidManifest.documents.find(entry => entry.role === "productionSession").sha256 =
+            (await invalidProduction.identify()).sha256;
+          const reserved = new Set(["mimetype", "manifest.json", candidateAfter.scorePath]);
+          const invalidArchive = writeStoredOstfp(candidateAfter.scorePath, candidateAfter.readMember("mimetype"),
+            wrap(JSON.stringify(invalidManifest)), candidateAfter.score.original, candidateAfter.memberPaths
+              .filter(path => !reserved.has(path))
+              .map(path => [path, path === "production.json" ? invalidProduction : candidateAfter.readMember(path)]), limits);
+          const invalidAudit = await sdk.validateCandidateAudioTakeGroups(invalidArchive.copyBytes(), limits);
+          assert.ok(invalidAudit.diagnostics.some(row => row.code === "region-frame-window-outside-asset" &&
+            row.documentPath === "production.json" && row.pointer === `/audioRegions/${outputIndex}/sourceFrameCount`));
+          const invalidView = await sdk.inspectNativeOstfpCandidate(invalidArchive.copyBytes(), limits);
+          for (const id of ["memo", "render"]) {
+            assert.deepEqual(invalidView.resolveResource("production.json", "productionAsset", id).copyBytes(),
+              candidateAfter.resolveResource("production.json", "productionAsset", id).copyBytes());
+          }
           const candidateScoreBefore = JSON.parse(Buffer.from(candidateBefore.score.original.copyBytes()));
           const candidateScoreAfter = JSON.parse(Buffer.from(candidateAfter.score.original.copyBytes()));
           assert.deepEqual(candidateScoreAfter.performancePlans, candidateScoreBefore.performancePlans);

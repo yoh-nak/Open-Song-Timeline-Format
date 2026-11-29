@@ -941,6 +941,28 @@ class ToolNegotiationTest(unittest.TestCase):
                                              candidate_before.inspect_visit_playback("linear", visit, 120, 1000).visit)
                         self.assertEqual(candidate_after.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
                                          rendered.copy_bytes())
+                        invalid_region_document = json.loads(candidate_after.read_member("production.json").copy_bytes())
+                        output_index = next(index for index, row in enumerate(invalid_region_document["audioRegions"])
+                                            if row["id"] == "output")
+                        invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
+                        invalid_production = ByteSequence.capture(json.dumps(invalid_region_document).encode(), limits.max_expanded_bytes)
+                        invalid_manifest = json.loads(candidate_after.read_member("manifest.json").copy_bytes())
+                        next(entry for entry in invalid_manifest["documents"] if entry["role"] == "productionSession")["sha256"] = (
+                            invalid_production.identify().sha256)
+                        reserved = {"mimetype", "manifest.json", candidate_after.score_path}
+                        invalid_archive = _write_stored_ostfp(candidate_after.score_path, candidate_after.read_member("mimetype"),
+                            ByteSequence.capture(json.dumps(invalid_manifest).encode(), limits.max_expanded_bytes),
+                            candidate_after.score.original,
+                            [(path, invalid_production if path == "production.json" else candidate_after.read_member(path))
+                             for path in candidate_after.member_paths if path not in reserved], limits)
+                        invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)
+                        self.assertTrue(any(row.code == "region-frame-window-outside-asset" and row.document_path == "production.json"
+                                            and row.pointer == f"/audioRegions/{output_index}/sourceFrameCount"
+                                            for row in invalid_audit.diagnostics))
+                        invalid_view = inspect_native_ostfp_candidate(invalid_archive.copy_bytes(), limits)
+                        for asset_id in ("memo", "render"):
+                            self.assertEqual(invalid_view.resolve_resource("production.json", "productionAsset", asset_id).copy_bytes(),
+                                             candidate_after.resolve_resource("production.json", "productionAsset", asset_id).copy_bytes())
                         candidate_score_before = json.loads(candidate_before.score.original.copy_bytes())
                         candidate_score_after = json.loads(candidate_after.score.original.copy_bytes())
                         self.assertEqual(candidate_score_after["performancePlans"], candidate_score_before["performancePlans"])

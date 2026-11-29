@@ -1,4 +1,5 @@
 {
+  "candidateAudioCompFrameBoundary": "Windows TypeScript and Python candidate audits detected a rendered Audio Comp output that exceeded its source by one frame after a scoped Note edit. The Production Manifest digest was recomputed and both original and rendered audio assets remained byte-identical.",
   "candidateAudioTakeGroupAudit": "Windows TypeScript and Python validated candidate Audio Take Groups before and after a scoped Note split. The audit agreed before and after, and source audio and saved Render assets retained exact bytes. The candidate audit does not edit Audio Take Groups.",
   "candidateAudioModelConformanceInventoryLink": "The Audio Model family links the source fixture, installed CLI suite, artifact verifier and examples. Windows inventory verification passed. Both native jobs in CI 46268141732 passed; its distribution jobs were still running at observation.",
   "candidateAudioModelExample": "Candidate Audio Model CLI and TypeScript/Python API examples now document missing STFT bindings and deferred Render reporting. Both extracted API snippets ran on a valid candidate in Windows.",
