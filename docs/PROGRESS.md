@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの候補Production Sessionピン検証
+
+`spec/6.0/NATIVE_MIGRATION_DRAFT.md` の完全バイト束縛に従い、候補のScore照合APIで `productionSha256` も検査する。文書順に依存せず、参照先の欠落やJSONとして等価でもバイトが変わった文書を拒否する。Windows Rust 1.85.1で単体11件と統合2件が通過した。既存のStudio向け `portable-dsp.candidate.ostfp` でScoreとProductionのピンを照合した。次はPrepared Distributed SessionとPackage Evidenceの参照検証。
+
 ## 2026-11-29 — Rust SDKの候補Manifest文書IDとScoreピン
 
 Python候補Readerの文書記述子とScoreピンの制約に合わせ、候補Manifestで文書IDの書式・重複と `required` の型を検査する。Production Session、Expression、Portable DSPの本文からScoreの版、SHA-256、指定された文書ID・リビジョンIDを照合するAPIも追加した。Windows Rust 1.85.1で単体10件と共有試験2件が通過。Expressionの試験で素材束縛が有効でもScoreピンが不一致なら拒否することを確認した。次はProductionへの追加ピン、他の付属文書のScoreとの関連、実サンプルでの照合。

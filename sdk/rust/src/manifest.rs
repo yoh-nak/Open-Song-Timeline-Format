@@ -123,7 +123,8 @@ impl<'a> OstfpVerifiedBindings<'a> {
         Ok(())
     }
 
-    /// Check the Score pins in candidate Production Session, Expression and DSP documents.
+    /// Check Score pins and any Production Session pins in the candidate
+    /// Production Session, Expression and DSP documents.
     pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError> {
         if self.score_version != "6.0.0" {
             return Err(ByteError::UnsupportedFormat);
@@ -136,7 +137,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
                 companions.push((metadata, bytes));
             }
         }
-        crate::manifest_json::check_candidate_score_pins(self.score, companions)
+        crate::manifest_json::check_candidate_score_pins(self.score, &companions)
     }
 
     fn check_declarations<'s>(
@@ -286,6 +287,7 @@ mod tests {
         let score = verify_ostfp_manifest_members(&archive, decode, crate::sha256, 65536, LIMIT).unwrap();
         assert_eq!(score, archive.read_member(&crate::decode_ostfp_manifest_json(manifest_bytes).unwrap().score.path, LIMIT).unwrap().unwrap());
         let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, LIMIT).unwrap();
+        assert_eq!(bindings.verify_candidate_companion_score_pins(), Ok(()));
         assert_eq!(bindings.score(), score);
         assert_eq!(bindings.bound_resource("production.json", "productionAsset", "source-audio"),
             archive.read_member("assets/source.wav", LIMIT).unwrap());

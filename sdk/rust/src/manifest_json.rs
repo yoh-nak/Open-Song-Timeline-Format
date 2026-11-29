@@ -362,7 +362,7 @@ fn candidate_companion(role: &str) -> Result<(&'static str, &'static str, Option
 
 pub(crate) fn check_candidate_score_pins<'a>(
     score_bytes: &[u8],
-    companions: impl IntoIterator<Item = (&'a CompanionMetadata, &'a [u8])>,
+    companions: &[(&'a CompanionMetadata, &'a [u8])],
 ) -> Result<(), ByteError> {
     let score = parse(score_bytes)?;
     let score = object(&score)?;
@@ -371,7 +371,10 @@ pub(crate) fn check_candidate_score_pins<'a>(
     }
     let identity = object(score.get("document").ok_or(INVALID)?)?;
     let sha256 = crate::sha256(score_bytes)?;
-    for (metadata, bytes) in companions {
+    let production_digest = companions.iter()
+        .find(|(metadata, _)| metadata.role == "productionSession")
+        .map(|(_, bytes)| crate::sha256(bytes)).transpose()?;
+    for &(metadata, bytes) in companions {
         let companion = parse(bytes)?;
         let companion = object(&companion)?;
         let pin = object(companion.get("score").ok_or(INVALID)?)?;
@@ -386,6 +389,11 @@ pub(crate) fn check_candidate_score_pins<'a>(
             if pin.contains_key(pin_key) && string(pin, pin_key)? != string(identity, score_key)? {
                 return Err(INVALID);
             }
+        }
+        if companion.contains_key("productionSha256") &&
+            Some(digest(&string(companion, "productionSha256")?)?) != production_digest
+        {
+            return Err(INVALID);
         }
     }
     Ok(())
@@ -519,6 +527,27 @@ fn check_resource_dependencies(rows: &[Json]) -> Result<(), ByteError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_production_pin_against_complete_bytes_independent_of_order() {
+        let score = br#"{"format":"OSTF","version":"6.0.0","document":{"id":"s"}}"#;
+        let hex_digest = |bytes: &[u8]| crate::sha256(bytes).unwrap().iter()
+            .map(|byte| format!("{byte:02x}")).collect::<String>();
+        let score_hash = hex_digest(score);
+        let production = format!(r#"{{"profile":"OSTF-Production-Session","profileVersion":"0.8.0","score":{{"formatVersion":"6.0.0","sha256":"{score_hash}"}}}}"#);
+        let production_hash = hex_digest(production.as_bytes());
+        let expression = format!(r#"{{"profile":"OSTF-Musical-Expression","profileVersion":"1.1.0","score":{{"formatVersion":"6.0.0","sha256":"{score_hash}"}},"productionSha256":"{production_hash}"}}"#);
+        let metadata = |role: &str, family: &str, version: &str| CompanionMetadata {
+            path: format!("{role}.json"), role: role.into(), family: family.into(), version: version.into(),
+        };
+        let expression_metadata = metadata("expression", "OSTF-Musical-Expression", "1.1.0");
+        let production_metadata = metadata("productionSession", "OSTF-Production-Session", "0.8.0");
+        let expression = (&expression_metadata, expression.as_bytes());
+        assert_eq!(check_candidate_score_pins(score, &[expression, (&production_metadata, production.as_bytes())]), Ok(()));
+        assert_eq!(check_candidate_score_pins(score, &[expression]), Err(INVALID));
+        let changed = production + "\n";
+        assert_eq!(check_candidate_score_pins(score, &[expression, (&production_metadata, changed.as_bytes())]), Err(INVALID));
+    }
 
     #[test]
     fn checks_candidate_companion_and_binding_matrix() {
