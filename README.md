@@ -4,7 +4,7 @@
 
 [![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact, propose changes, or report a bug on GitHub](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
-**OSTF 6.0 and the TypeScript and Python SDKs 0.1.0 are ready for release. Formal publication is pending.** [Verification results](docs/RELEASE_POLICY.ja.md#発行対象と検証結果)
+**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.1.0 are available on GitHub Releases.** [Download the release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [Release notes](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
@@ -14,7 +14,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 
 | Area | Current status |
 |---|---|
-| OSTF 6.0 specification | Core 6.0.0, Manifest 2.0.0, inheritance across 19 format families and the offline schema catalog are defined in the prepublication edition. |
+| OSTF 6.0 specification | Core 6.0.0, Manifest 2.0.0, inheritance across 19 format families and the offline schema catalog are defined in the published edition. |
 | TypeScript and Python SDKs | SDK 0.1.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
@@ -23,9 +23,9 @@ The specification and SDK versions are managed independently. Check the supporte
 
 ## Specification and developer resources
 
-To browse fields, constraints and cross-schema references locally, [build the offline field reference](docs/SCHEMA_AND_DOCUMENTATION.md#offline-field-reference).
+Download `OSTF-6.0.0-specification.zip` and open `reference/index.html` to browse all schema fields, constraints and references offline. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 
-Start with the [OSTF 6.0 prepublication specification](spec/6.0/SPECIFICATION.md) for document versions, inherited requirements and the offline reading order.
+Start with the [OSTF 6.0.0 specification](spec/6.0/SPECIFICATION.md) for document versions, inherited requirements and the offline reading order.
 
 - [OSTF 6.0 architecture and draft specification](spec/6.0/ARCHITECTURE.md) · [Draft format and migration from 5.4](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [Compatibility and conversion routes (Japanese)](spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [Design decisions](spec/6.0/DECISIONS.md)
 - [SDK overview](sdk/README.md) · [API reference](sdk/API_REFERENCE.md) · [Developer guide (Japanese)](sdk/DEVELOPER_GUIDE.ja.md) · [SDK examples](examples/sdk/)

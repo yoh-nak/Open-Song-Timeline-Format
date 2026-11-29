@@ -5,7 +5,7 @@
   "sdkVersion": "0.1.0",
   "pythonPackageVersion": "0.1.0",
   "specificationTarget": "6.0.0",
-  "specificationTargetStatus": "native-release-candidate-unissued",
+  "specificationTargetStatus": "published",
   "implementationBasis": "bounded-source-and-distribution-checks",
   "editionCompanionRead": {
     "operation": "openProject",
@@ -349,7 +349,7 @@
   "installPerformed": true,
   "buildPerformed": true,
   "testPerformed": true,
-  "publicationPerformed": false,
+  "publicationPerformed": true,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
     "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",

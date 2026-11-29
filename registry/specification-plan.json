@@ -17,7 +17,7 @@
   "starterVersion": "0.1.0",
   "specificationName": "Open Song Timeline Format",
   "targetSpecificationVersion": "6.0.0",
-  "targetStatus": "prepublication",
+  "targetStatus": "published",
   "sdkDevelopmentVersion": "0.1.0",
   "baseline": {
     "version": "5.4.0",
@@ -28,7 +28,7 @@
     "officialWrittenSpecification": true,
     "verificationPerformedFor54Release": false
   },
-  "native6SchemaIssued": false,
+  "native6SchemaIssued": true,
   "native6FamilyCombinationDefined": true,
   "implementationPolicy": {
     "firstNativeReadWriteTarget": "5.4.0",
@@ -60,7 +60,7 @@
       "preservedMeaning": "Source timeline, harmony, MIDI/notes, lyrics/Voices, stable entities and existing extension ownership.",
       "developmentTreatment": "Keep existing owners and clocks when binding the Score to a 2.0.0 Manifest.",
       "proposedNativeVersion": "6.0.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-101",
@@ -81,7 +81,7 @@
       "preservedMeaning": "Audio-source assets, regions, routing, devices, automation, Takes/Comps and explicit native/portable renderer selection.",
       "developmentTreatment": "Preserve device order and one selected renderer. No automatic engine or audio-interface implementation.",
       "proposedNativeVersion": "0.8.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-101",
@@ -102,7 +102,7 @@
       "preservedMeaning": "Session authority, revisions, performance commitments and established message/state semantics.",
       "developmentTreatment": "Keep fixed 0.7 session semantics. The separately identified Prepared Distributed Session 0.1.0 binds a new prepared state to the active Score.",
       "proposedNativeVersion": "0.8",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-101",
@@ -122,7 +122,7 @@
       "preservedMeaning": "Exact family combinations, native document roles, member bytes and resource bindings.",
       "developmentTreatment": "Use 1.4.0 with Core 5.4.0. Use 2.0.0 with Core 6.0.0 and its adopted active role bindings.",
       "proposedNativeVersion": "2.0.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-101",
@@ -285,7 +285,7 @@
       "preservedMeaning": "Frozen requests, capabilities/offers, complete contexts, candidates, assessments and adoption history.",
       "developmentTreatment": "Include Expression/DSP in active music closure; preserve original request and history identities.",
       "proposedNativeVersion": "1.2.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-101",
@@ -327,7 +327,7 @@
       "preservedMeaning": "Declared vocabularies, scales/units, scoped curves, interpretation proposals and conflict handling.",
       "developmentTreatment": "Preserve proposal/adoption distinction and exact vocabulary meaning; no universal emotional measure.",
       "proposedNativeVersion": "1.1.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-102",
@@ -347,7 +347,7 @@
       "preservedMeaning": "Fifteen primitives, typed processing graphs, parameters, clock/state/reset, resources and numeric semantics.",
       "developmentTreatment": "Declare graph reading and graph rendering separately. The reference engine renders bounded gain/delay chains.",
       "proposedNativeVersion": "1.1.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-102",
@@ -368,7 +368,7 @@
       "preservedMeaning": "Artifact/environment/process descriptions, seven independent claim types and actual or not-run observations.",
       "developmentTreatment": "Keep declarations, expected fixtures and measurements distinct; avoid history/self-hash cycles.",
       "proposedNativeVersion": "1.1.0",
-      "native6SchemaIssued": false,
+      "native6SchemaIssued": true,
       "sdkSupportClaim": false,
       "decisionIds": [
         "D6-102",

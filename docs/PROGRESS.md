@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　OSTF 6.0.0 と汎用SDK 0.1.0を正式発行
+
+規格・SDKに独立したタグ `ostf-v6.0.0`、`sdk-v0.1.0` を付け、どちらも検証済みコミット `d64393976ac76e5874f2ac4789f5e077de8994b3` に結び付けた。前回の検証済みnpm、wheel、ソースZIPをそのまま配布した。規格ZIPは同じ監査記録の目録と全52ファイルを照合して梱包し、再展開して検査した。
+
+GitHub Releasesの公開URLから5ファイルすべてを認証なしで取得し、全バイト・長さ・SHA-256を照合した。各ファイルの識別情報は `STATUS.json` の `publication.githubRelease` に保存した。SDKコードの変更や再ビルドは行っていない。次の開発対象はC++・Rustのプレビュー拡充、追加DSP、高度なオーディオ編集、外部エンジン連携。npm・PyPIへの登録は別工程。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
+
 ## 2026-11-30　OSTF 6.0とSDK 0.1.0の発行準備完了
 
 発行対象コミット `d64393976ac76e5874f2ac4789f5e077de8994b3` で、Windows Server 2022、Ubuntu 24.04、macOS 15にnpmとwheelを隔離導入し、SDKの能力宣言、CLI、適合試験、配布ファイルの照合に成功した。C++・RustのプレビューもUbuntu・macOSで試験した。 [3環境の配布試験と2環境のネイティブ試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46314573220)

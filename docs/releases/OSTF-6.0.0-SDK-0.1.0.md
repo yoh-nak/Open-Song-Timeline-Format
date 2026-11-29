@@ -1,0 +1,28 @@
+# OSTF 6.0.0 · OSTF SDK 0.1.0
+
+Open Song Timeline Format 6.0.0 pairs Core 6.0.0 with OSTFP Manifest 2.0.0. It incorporates the 19 format families of the pinned 5.4.0 written specification. The product-independent TypeScript/JavaScript and Python SDKs are versioned separately. Both provide scoped reading, byte preservation, asset resolution, editing, validation and conversion for supported documents.
+
+OSTF 6.0.0の規格と汎用SDK 0.1.0を発行します。原本の保持・素材解決・編集・変換の対応範囲は操作ごとに確認できます。C++・Rustはソースによるプレビューです。追加のDSP処理、高度なオーディオ編集、外部エンジン連携、実製品間の任意のOSTF Tools相互運用は継続開発の対象です。
+
+## Download and use · 配布物の使い方
+
+| Asset | Contents and entry point |
+|---|---|
+| `OSTF-6.0.0-specification.zip` | Offline specification, 18 schemas, field references and pinned baseline. Extract the ZIP and open `reference/index.html`. The catalog identifies each schema by URI and SHA-256. |
+| `Open-Song-Timeline-Format-6.0.0-source-d64393976ac7.zip` | Manuals, examples, full source, tests, and C++/Rust previews in `sdk/cpp/` and `sdk/rust/`. Open `FILE_INDEX.md`. Run `python tools/bootstrap_baseline.py` to expand the incorporated 5.4 references. |
+| `ostf-sdk-development-0.1.0.tgz` | TypeScript/JavaScript SDK for Node.js 22 or later. Install from the downloaded file in your application directory. |
+| `ostf_sdk_development-0.1.0-py3-none-any.whl` | Python SDK for Python 3.11 or later. Install from the downloaded file in a virtual environment. |
+| `SHA256SUMS.txt` | SHA-256 hashes for the four named archives above. With the files in one directory, run `sha256sum -c SHA256SUMS.txt`. On PowerShell, use `Get-FileHash -Algorithm SHA256 <file>` and compare the hash for that filename. |
+
+```sh
+npm install --offline ./ostf-sdk-development-0.1.0.tgz
+python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
+```
+
+The GitHub release assets are the distribution channel for this edition. npm and PyPI registry publication is a separate step. GitHub also generates a source archive from the tag. The checksum manifest covers the four named release archives.
+
+## Provenance · 検証範囲
+
+The version tags `ostf-v6.0.0` and `sdk-v0.1.0` identify the verified source commit `d64393976ac76e5874f2ac4789f5e077de8994b3`. This release issues the specification and schema bindings from that commit. Preparation labels inside the archived sources record their state at verification. The published SDK packages and source ZIP retain the exact bytes from the readiness record. The specification ZIP packages the verified offline catalog and its files.
+
+The source suites passed 76 TypeScript tests and 66 Python tests. Isolated npm and wheel installations passed on Windows Server 2022, Ubuntu 24.04 and macOS 15. C++ and Rust previews passed their checks on Ubuntu and macOS. The SDK scope records the supported operations and limits. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46314573220) · [Verified source](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/d64393976ac76e5874f2ac4789f5e077de8994b3) · [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/d64393976ac76e5874f2ac4789f5e077de8994b3/sdk/API_REFERENCE.md) · [SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/d64393976ac76e5874f2ac4789f5e077de8994b3/sdk/SCOPE.json)

@@ -6,7 +6,7 @@
 
 ## 1. 現在の状態
 
-発行準備対象はOSTF Core 6.0.0、OSTFP Manifest 2.0.0、TypeScript・Python SDK 0.1.0。規格は19系列の継承と差分を固定し、配布目録版7で18スキーマと全フィールドの参照先を提供する。SDKの対象は両言語のAPI、Validator、Converter、ローカル導入用npmアーカイブとwheel。以下の操作・制限は公開時にも引き継ぐ。[変更履歴](../CHANGELOG.md)・[対応範囲](../sdk/SCOPE.json)
+GitHub Releasesで正式発行した対象はOSTF Core 6.0.0、OSTFP Manifest 2.0.0、TypeScript・Python SDK 0.1.0。規格は19系列の継承と差分を固定し、配布目録版7で18スキーマと全フィールドの参照先を提供する。SDKの対象は両言語のAPI、Validator、Converter、ローカル導入用npmアーカイブとwheel。対応する操作・制限は、公開したSDKの能力宣言と対応表に記録している。[変更履歴](../CHANGELOG.md)・[対応範囲](../sdk/SCOPE.json)
 
 | 確認対象 | 照合方法 |
 |---|---|
@@ -27,7 +27,7 @@
 | `ostf-sdk-development-0.1.0.tgz` | 516508 | `e3498798dc21497c3521103bbb6150e3b2b9fd479519e2d1792fad598c76aeba` |
 | `ostf_sdk_development-0.1.0-py3-none-any.whl` | 315747 | `dfcbd90b412527a83bbd754758f977fe16068b50374d7ee9bf2f2594e6207c38` |
 
-ソースZIPには規格・固定原典・両SDK・テスト・マニュアル・サンプルを収録する。正式発行、タグ作成、パッケージレジストリ公開は別途の指示を待つ。
+ソースZIPには規格・固定原典・両SDK・テスト・マニュアル・サンプルを収録する。規格とSDKの注釈付きタグは `ostf-v6.0.0` と `sdk-v0.1.0`。公開ファイル5件をダウンロードし、各ファイルの全バイトとSHA-256が一致した。npm・PyPIへの登録は別工程で扱う。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [リリースノート](releases/OSTF-6.0.0-SDK-0.1.0.md)
 
 ### 過去の配布候補と開発時点の記録
 

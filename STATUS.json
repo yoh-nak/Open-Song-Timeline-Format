@@ -176,14 +176,14 @@
   "formatVersion": 1,
   "starterVersion": "0.1.0",
   "date": "2026-11-30",
-  "status": "ready-for-authorized-release",
+  "status": "released",
   "isNativeOstfDocument": false,
   "specification": {
     "name": "Open Song Timeline Format",
     "targetVersion": "6.0.0",
-    "state": "prepublication",
+    "state": "published",
     "nativeFormatDefined": true,
-    "nativeSchemaIssued": false,
+    "nativeSchemaIssued": true,
     "candidateIdentifierDecision": "D6-101 accepted for development: Core 6.0.0, Manifest 2.0.0 and the versioned public-layout candidate namespace. Formal specification issuance remains pending.",
     "publicLayoutCatalogVersionEvidence": "Catalog version 1 records candidate wire versions and the inherited 5.4 archive identity. The staged offline check compiled 15 schemas, matched all member identities to JVPL03, and rejected altered version and baseline metadata.",
     "publicLayoutNormativeEvidence": "Catalog version 2 stages four candidate normative documents, the migration registry and the CC0 license, and verifies their recorded paths, lengths and hashes. The clean 6a2a6ab distribution audit with both Studio products passed (sdk-distribution-TeARVU). LF-normalized staging matches the Git blobs; focused compilation passed.",
@@ -334,7 +334,7 @@
   "sdk": {
     "version": "0.1.0",
     "pythonPackageVersion": "0.1.0",
-    "state": "verified-release-distributions",
+    "state": "published-github-releases",
     "authoredPrimitives": [
       "bounded-byte-capture",
       "original-byte-sha256-and-length",
@@ -599,10 +599,48 @@
     "gitInitializedByThisTask": false,
     "remoteConfigured": true,
     "githubPublished": true,
-    "githubPublicationScope": "development-branch",
+    "githubPublicationScope": "development-and-official-release",
     "developmentBranch": "develop",
     "repository": "https://github.com/yoh-nak/Open-Song-Timeline-Format",
-    "formalOstf6ReleaseIssued": false,
+    "formalOstf6ReleaseIssued": true,
+    "formalSdkReleaseIssued": true,
+    "officialBranch": "main",
+    "githubRelease": {
+      "id": 462708391,
+      "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0",
+      "publishedAt": "2026-11-29T22:17:06Z",
+      "verifiedAt": "2026-11-29T22:17:24+00:00",
+      "specificationTag": "ostf-v6.0.0",
+      "sdkTag": "sdk-v0.1.0",
+      "sourceCommit": "d64393976ac76e5874f2ac4789f5e077de8994b3",
+      "assets": {
+        "Open-Song-Timeline-Format-6.0.0-source-d64393976ac7.zip": {
+          "byteLength": 8057969,
+          "sha256": "512b7ef0747288b8e985822e00592309fc64fee5df41f1a973747bcf89457a17",
+          "assetId": 810092779
+        },
+        "OSTF-6.0.0-specification.zip": {
+          "byteLength": 6604949,
+          "sha256": "0e30431efa2cbbb1e53c256480edfe028d1983b94bede6c2351d0ae08c663e60",
+          "assetId": 810092693
+        },
+        "ostf-sdk-development-0.1.0.tgz": {
+          "byteLength": 516508,
+          "sha256": "e3498798dc21497c3521103bbb6150e3b2b9fd479519e2d1792fad598c76aeba",
+          "assetId": 810092862
+        },
+        "ostf_sdk_development-0.1.0-py3-none-any.whl": {
+          "byteLength": 315747,
+          "sha256": "dfcbd90b412527a83bbd754758f977fe16068b50374d7ee9bf2f2594e6207c38",
+          "assetId": 810092927
+        },
+        "SHA256SUMS.txt": {
+          "byteLength": 424,
+          "sha256": "ba217a3d9a32223ecf0af124b5a1b8b69ca01c86990e5e8f137a2d3b7e20dbe9",
+          "assetId": 810092994
+        }
+      }
+    },
     "npmPublished": false,
     "pypiPublished": false
   },
@@ -748,6 +786,6 @@
     "draftToolNoteSplitStaging": "Both SDKs stage note split proposals with host revision checks, source ID retention and validated fresh IDs for additional strokes.",
     "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
     "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0 (device-free Track, Bus and Master with validated output and send routes), preserving local asset bytes and refreshing Score and Production digest links. Every stroke inherits explicit release velocity, probability 0 or 1, and a valid relative velocity deviation. Fractional probability requires a separate contract.",
-    "nextAction": "The verified 6.0 edition and SDK 0.1.0 archives are ready for the owner’s separate issuance instruction. Future capability and preview work remains tracked in sdk/SCOPE.json and docs/SDK_COVERAGE_PLAN.md."
+    "nextAction": "OSTF 6.0.0 and SDK 0.1.0 are published on GitHub Releases. Continue product-independent SDK and preview work under the coverage plan. Package registry publication is a separate step."
   }
 }

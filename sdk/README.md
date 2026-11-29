@@ -1,10 +1,10 @@
 # OSTF SDK
 
-**SDK 0.1.0 発行準備版**　TypeScriptとPythonの配布物は同じSDK版を使います。規格の文書版とSDKの版は独立して管理します。
+**OSTF SDK 0.1.0 正式版**　TypeScriptとPythonの配布物は同じSDK版を使います。規格の文書版とSDKの版は独立して管理します。
 
 ## 利用を始める
 
-開発用のnpmアーカイブとwheelはローカルでビルド・インストールできます。ライブラリ名とCLI名は初期開発版と共通です。[TypeScriptのインストールと最初の照会](typescript/README.md)・[Pythonのインストールと最初の照会](python/README.md)
+GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScriptとPythonの両方で `.ostf` と `.ostfp` の読込、原本保持、素材参照の検査、範囲を限定した編集・保存・移行を提供します。アプリは `describeCapabilities` または `describe_capabilities` から具体的なofferと制限を取得できます。Validatorは実際に検査した範囲を、Converterは変換した対象と拒否理由を返します。[APIリファレンス](API_REFERENCE.md)・[開発者ガイド](DEVELOPER_GUIDE.ja.md)・[試験した範囲](SCOPE.json)
 

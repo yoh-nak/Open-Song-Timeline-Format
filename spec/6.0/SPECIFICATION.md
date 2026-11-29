@@ -1,6 +1,8 @@
 # Open Song Timeline Format 6.0
 
-**Prepublication specification · 発行準備版**
+**Published specification · OSTF 6.0.0 正式規格**
+
+Issued from `d64393976ac76e5874f2ac4789f5e077de8994b3`. The release records the exact catalog and source bytes. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 
 Core 6.0.0 · OSTFP Manifest 2.0.0
 

@@ -1,10 +1,10 @@
 # Open Song Timeline Format SDK for Python
 
-The Python SDK **0.1.0** is staged for local wheel installation. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library. [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop)
+The Python SDK **0.1.0** is available as a wheel on GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library. [Download SDK 0.1.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.1.0)
 
 ## Install and inspect the local wheel
 
-Use a project virtual environment with Python 3.11 or later. Install the wheel built by the distribution audit.
+Use a project virtual environment with Python 3.11 or later. Install the downloaded wheel.
 
 ```sh
 python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
