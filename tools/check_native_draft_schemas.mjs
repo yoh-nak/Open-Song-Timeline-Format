@@ -20,7 +20,8 @@ const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDr
   extractOstfpMigrationReviewCompanions, inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
   projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreDraftHistorySnapshot, restoreDraftMigrationSource,
-  projectDraftSessionLifecycleToBaseline, inspectOstfpHostInventory, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
+  projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory,
+  inspectOstfpHostInventory, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
 const { readZip, writeStoredOstfp } = await import(npmEntry("dist/zip.js"));
 const { scopedDecimalRatio } = await import(npmEntry("dist/json.js"));
 const { compareDraftDecimalIntervals } = await import(npmEntry("dist/generation_exchange.js"));
@@ -1650,14 +1651,28 @@ for (const row of fixedOutput.events) {
   fixedEvents.push({ archive: Buffer.from(archive).toString("base64"),
     event: Buffer.from(row.output.copyBytes()).toString("base64") });
 }
+const fixedEventBytes = fixedOutput.events.map(row => row.output.copyBytes());
+const fixedSnapshotBytes = fixedOutput.output.copyBytes();
+const verifyFixedHistory = events => verifyBaselineSessionStateHistory(
+  baselineSessionScore, fixedSnapshotBytes, events, limits, 4096, "host");
+const fixedHistory = await verifyFixedHistory([...fixedEventBytes, fixedEventBytes[0]]);
+assert.equal(fixedHistory.sessionStatus, "stopped");
+assert.equal(fixedHistory.stateRevision, 4);
+assert.equal(fixedHistory.position.visitId, "next");
+assert.deepEqual(fixedHistory.originalSnapshot.copyBytes(), fixedSnapshotBytes);
+assert.deepEqual(fixedHistory.events.map(event => event.copyBytes()), fixedEventBytes);
+await assert.rejects(verifyFixedHistory([fixedEventBytes[1], fixedEventBytes[0], ...fixedEventBytes.slice(2)]),
+  error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
 if (python) {
   const verification = spawnSync(resolve(python), ["-I", "-c", `
 import base64, json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import (OstfpLimits, extract_ostfp_migration_review_companions,
-    inspect_ostfp_migration_source, plan_native_ostfp_migration)
+    inspect_ostfp_migration_source, plan_native_ostfp_migration, SdkError, verify_baseline_session_state_history)
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-for item in json.load(sys.stdin):
+fixture = json.load(sys.stdin)
+events = []
+for item in fixture["events"]:
     archive = base64.b64decode(item["archive"])
     event = base64.b64decode(item["event"])
     plan = plan_native_ostfp_migration(inspect_ostfp_migration_source(archive, limits))
@@ -1665,11 +1680,27 @@ for item in json.load(sys.stdin):
     result = extract_ostfp_migration_review_companions(archive, limits, len(event))
     assert result.original.copy_bytes() == archive
     assert len(result.entries) == 1 and result.entries[0].bytes.copy_bytes() == event
-`, pythonSdkPath], { input: JSON.stringify(fixedEvents), encoding: "utf8" });
+    events.append(event)
+score = base64.b64decode(fixture["score"])
+snapshot = base64.b64decode(fixture["snapshot"])
+result = verify_baseline_session_state_history(score, snapshot, [*events, events[0]], limits, 4096, "host")
+assert (result["sessionStatus"], result["stateRevision"], result["position"]["visitId"]) == ("stopped", 4, "next")
+assert result["originalSnapshot"].copy_bytes() == snapshot
+assert [event.copy_bytes() for event in result["events"]] == events
+try:
+    verify_baseline_session_state_history(score, snapshot, [events[1], events[0], *events[2:]], limits, 4096, "host")
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+else:
+    raise AssertionError("Out-of-order fixed event history was accepted")
+`, pythonSdkPath], { input: JSON.stringify({ events: fixedEvents,
+    score: Buffer.from(baselineSessionScore).toString("base64"),
+    snapshot: Buffer.from(fixedSnapshotBytes).toString("base64") }), encoding: "utf8" });
   if (verification.error) throw verification.error;
   assert.equal(verification.status, 0, verification.stderr);
 }
 console.log(`PASS all four fixed 0.7 event types retained for migration review (${python ? "TypeScript and Python" : "TypeScript"})`);
+console.log(`PASS fixed 0.7 lifecycle history, exact retransmission and stale order (${python ? "TypeScript and Python" : "TypeScript"})`);
 const evidenced = await attachDraftPackageEvidence(inspection.original.copyBytes(), limits,
   "generation", "schema-evidence", "evidence.json", limits.maxExpandedBytes);
 const evidenceProject = await inspectNativeOstfpDraft(evidenced.copyBytes(), limits);

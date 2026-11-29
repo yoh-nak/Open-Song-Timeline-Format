@@ -182,7 +182,8 @@
       ],
       "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "tools/check_native_draft_schemas.mjs",
         "sdk/fixtures/baseline-session-checkpoint.json"],
-      "nextWitness": "Run the shared fixed 0.7 checkpoint witnesses under Python and verify interoperable reopen"
+      "verifiedWitness": "Installed TypeScript and Python re-opened the same ordered fixed 0.7 history, preserved accepted event bytes through retransmission and rejected stale order. Both source test suites passed the shared checkpoint byte vector and corruption cases.",
+      "nextWitness": "Verify direct exchange of saved checkpoint records between isolated SDK distributions and establish the declared host-clock and transport boundaries"
     },
     "manifest": {
       "normativeMembers": [
