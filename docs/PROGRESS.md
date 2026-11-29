@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でImprovisationの曲全体Scaleと明示Scaleを検査
+
+Core 5.4継承のDirection開始・期間とadherenceを検査し、songScaleが選ばれたときは既存の曲全体Scaleを要求する。explicitScaleでは主音と音程を検査する。曲全体Scaleあり・なしと明示Scaleの試験を追加した。effectiveKeyScaleの区間全体での解決可能性は今後の対象。差分検査済み、実行結果はCI待ち。
+
 ## 和声Scale参照の欠落とDirection範囲外の重複を試験
 
 Directionが参照するScaleの一方を除いた拒否例と、同じ重複がDirectionの半開区間外にある受理例を追加した。追加試験はCI待ち。CI 46244442985で実効Keyの7モードはUbuntu・macOS両方が通過した。差分検査済み。

@@ -467,6 +467,17 @@ jobs:
           overlap_outside_score = {
               **invalid_scores["overlapping-improvisation-scales"], "tracks": [later_track, *score["tracks"][1:]]
           }
+          song_direction = {**improvisation, "parameters": {"adherence": "preferred", "pitchSource": {"type": "songScale"}}}
+          song_direction_track = {**track, "directions": [*track.get("directions", []), song_direction]}
+          song_direction_score = {**valid_song_scale_score, "tracks": [song_direction_track, *score["tracks"][1:]]}
+          song_without_scale = dict(score["song"])
+          song_without_scale.pop("scale", None)
+          invalid_scores["unresolved-improvisation-song-scale"] = {**song_direction_score, "song": song_without_scale}
+          explicit_collection = {"tonic": scale["tonic"], "intervals": scale["intervals"]}
+          explicit_direction = {**improvisation, "parameters": {"adherence": "strict", "pitchSource": {
+              "type": "explicitScale", "scale": explicit_collection}}}
+          explicit_track = {**track, "directions": [*track.get("directions", []), explicit_direction]}
+          explicit_score = {**score, "tracks": [explicit_track, *score["tracks"][1:]]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -520,6 +531,7 @@ jobs:
                           "valid-song-scale": valid_song_scale_score, "valid-voiced-chord": valid_voiced_chord_score, "effective-key-scale": key_score,
                           "adjacent-improvisation-scales": improvisation_score,
                           "overlap-outside-improvisation-range": overlap_outside_score,
+                          "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,

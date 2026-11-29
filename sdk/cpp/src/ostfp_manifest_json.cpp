@@ -973,10 +973,23 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (!directions.is_array()) invalid();
                 for (const auto& direction : directions.array_range()) {
                     if (text(direction, "type") != "improvisation") continue;
-                    const auto& source = required(required(direction, "parameters"), "pitchSource");
-                    if (text(source, "type") != "harmonyScales") continue;
+                    const auto& parameters = required(direction, "parameters");
+                    const auto adherence = text(parameters, "adherence");
+                    if (adherence != "strict" && adherence != "preferred") invalid();
                     const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
                     const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
+                    const auto& source = required(parameters, "pitchSource");
+                    const auto type = text(source, "type");
+                    if (type == "effectiveKeyScale") continue;
+                    if (type == "songScale") {
+                        if (!overview.songScale) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        continue;
+                    }
+                    if (type == "explicitScale") {
+                        checkScalePitch(required(source, "scale"));
+                        continue;
+                    }
+                    if (type != "harmonyScales") invalid();
                     std::vector<std::pair<std::uint64_t, std::uint64_t>> ranges;
                     for (const auto& id : orderedIds(source, "scaleIds")) {
                         const auto found = scalesById.find(id);
