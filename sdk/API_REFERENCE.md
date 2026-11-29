@@ -354,7 +354,7 @@ Supported Score and Audio dependency links are traversed in both directions. Vis
 
 `inspectGenerationCapabilities` / `inspect_generation_capabilities` retains and correlates discovery envelopes. `correlateGenerationOffer` / `correlate_generation_offer` compares the advertised capability with the frozen Submit and checks the selected offer's operation, mode and count. Filtered omissions are unconfirmed. Advertising is separate from job acceptance.
 
-`compareDraftVisitDurationLimit` / `compare_draft_visit_duration_limit` explicitly selects the draft decimal comparison. Supply the original OSTF 5.4.0 or 6.0.0-draft.1 Score JSON bytes and the original JSON bytes of a selected Offer object containing `maxDurationSeconds`. The byte ceiling applies separately to both documents. The selected half-open range must lie inside a single finite Visit. The result is `within-limit` or `incompatible`. This API evaluates duration only. Discovery, capability identity and Submit corroboration use the Generation Exchange inspection APIs above.
+`compareDraftVisitDurationLimit` / `compare_draft_visit_duration_limit` explicitly selects the draft decimal comparison. Supply the original OSTF 5.4.0, 6.0.0-draft.1 or candidate 6.0.0 Score JSON bytes and the original JSON bytes of a selected Offer object containing `maxDurationSeconds`. The byte ceiling applies separately to both documents. The selected half-open range must lie inside a single finite Visit. The result is `within-limit` or `incompatible`. This API evaluates duration only. Discovery, capability identity and Submit corroboration use the Generation Exchange inspection APIs above.
 
 ```ts
 const status = compareDraftVisitDurationLimit(scoreBytes, offerBytes, 100_000, {

@@ -1381,8 +1381,8 @@ function compareDraftDecimalVisitDuration(
   }
   const reader = scopedDecimalReader(source);
   const score = object(reader.value);
-  if (score.format !== "OSTF" || (score.version !== "5.4.0" && score.version !== "6.0.0-draft.1")) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF 5.4.0 or 6.0.0-draft.1 Score.");
+  if (score.format !== "OSTF" || (score.version !== "5.4.0" && score.version !== "6.0.0-draft.1" && score.version !== "6.0.0")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF 5.4.0, 6.0.0-draft.1 or 6.0.0 candidate Score.");
   }
   const duration = object(score.timeline).duration;
   const window = count(duration) ? finiteVisitWindow(score, duration, planId, visitId) : null;
