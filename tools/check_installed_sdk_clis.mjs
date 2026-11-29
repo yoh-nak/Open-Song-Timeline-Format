@@ -1007,6 +1007,19 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     });
     assert.deepEqual(new Uint8Array(await readFile(invalidSessionPath)), invalidSession.copyBytes());
     console.log(label + ": prepared session route, absence and invalid snapshot verified");
+    for (const [path, scope] of [[source, "ostfp-5.4-audio-model"], [unboundPath, "candidate-audio-model"]]) {
+      const result = run("ostf-validate", "--audio-model", "--auto", path);
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+      assert.deepEqual(JSON.parse(result.stdout), {
+        reportVersion: 1, stage: "audio-model", scope, diagnostics: [], deferredRenders: [], error: null,
+      });
+    }
+    const draftAudioAudit = run("ostf-validate", "--audio-model", "--auto", candidateDraftPath);
+    assert.equal(draftAudioAudit.status, 1, draftAudioAudit.error?.message ?? draftAudioAudit.stderr);
+    const draftAudioReport = JSON.parse(draftAudioAudit.stdout);
+    assert.equal(draftAudioReport.stage, "format-detection");
+    assert.equal(draftAudioReport.error.code, "SDK.UNSUPPORTED_FORMAT");
+    console.log(label + ": Audio Model audit format detection verified");
     for (const { path, expectedStage, expectedCode } of autoCases) {
       const automatic = run("ostf-validate", "--auto", path);
       assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);

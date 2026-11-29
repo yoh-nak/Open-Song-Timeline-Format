@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 配布Audio Model Validatorの形式判別を検査
+
+隔離npm・wheelのCLI試験で固定5.4と候補はそれぞれのscopeを返し、草案Manifestはformat-detectionで拒否することを検査する。WindowsのソースCLIで両言語のJSONと終了コードが3ケースとも一致した。隔離配布実行は未確認。
+
 ## Validator CLIでAudio Modelの診断と保留Renderを取得
 
 TypeScript・Python CLIに--audio-model --autoを追加した。Windowsで固定5.4と候補の正常例、および窓素材の長さが不正な候補を検査した。異常例では診断・保留Render・終了コード1が一致し、入力ZIPを保持した。隔離配布CIで使われる焦点試験に追加した。
