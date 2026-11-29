@@ -447,6 +447,18 @@ jobs:
                                                 {"id": "test-recovered-key", "at": 96, "key": major_key},
                                                 *({"id": f"test-{mode}", "at": tick, "key": {**major_key, "mode": mode}}
                                                   for tick, (mode, _) in extra_key_modes.items())]}}
+          second_scale = {**scale, "id": "test-adjacent-scale", "start": 1}
+          improvisation = {"id": "test-improvisation", "type": "improvisation", "start": 0, "duration": 2,
+                           "parameters": {"adherence": "strict", "pitchSource": {
+                               "type": "harmonyScales", "scaleIds": [second_scale["id"], scale["id"]]}}}
+          improvisation_track = {**track, "directions": [*track.get("directions", []), improvisation]}
+          improvisation_score = {
+              **valid_scale_score, "harmony": {"chords": [chord], "scales": [scale, second_scale]},
+              "tracks": [improvisation_track, *score["tracks"][1:]]
+          }
+          invalid_scores["overlapping-improvisation-scales"] = {
+              **improvisation_score, "harmony": {"chords": [chord], "scales": [scale, {**second_scale, "start": 0}]}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -498,6 +510,7 @@ jobs:
                           "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
                           "valid-harmony-chord": valid_chord_score, "valid-harmony-scale-target": valid_scale_score,
                           "valid-song-scale": valid_song_scale_score, "valid-voiced-chord": valid_voiced_chord_score, "effective-key-scale": key_score,
+                          "adjacent-improvisation-scales": improvisation_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
@@ -545,7 +558,7 @@ jobs:
                           assert result["effectiveKeyScale"] == expected_scale, (tick, result)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY

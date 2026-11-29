@@ -965,6 +965,32 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     }
                 }
             }
+            std::unordered_map<std::string_view, const OstfHarmonySpan*> scalesById;
+            for (const auto& scale : overview.scales) scalesById.emplace(scale.id, &scale);
+            for (const auto& track : tracks.array_range()) {
+                if (!track.contains("directions")) continue;
+                const auto& directions = required(track, "directions");
+                if (!directions.is_array()) invalid();
+                for (const auto& direction : directions.array_range()) {
+                    if (text(direction, "type") != "improvisation") continue;
+                    const auto& source = required(required(direction, "parameters"), "pitchSource");
+                    if (text(source, "type") != "harmonyScales") continue;
+                    const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
+                    const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
+                    std::vector<std::pair<std::uint64_t, std::uint64_t>> ranges;
+                    for (const auto& id : orderedIds(source, "scaleIds")) {
+                        const auto found = scalesById.find(id);
+                        if (found == scalesById.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        const auto& scale = *found->second;
+                        const auto lo = std::max(start, scale.startTick);
+                        const auto hi = std::min(end, scale.startTick + scale.durationTicks);
+                        if (lo < hi) ranges.emplace_back(lo, hi);
+                    }
+                    std::sort(ranges.begin(), ranges.end());
+                    for (std::size_t i = 1; i < ranges.size(); ++i)
+                        if (ranges[i].first < ranges[i - 1].second) invalid();
+                }
+            }
             if (root.contains("resources")) {
                 const auto& resources = required(root, "resources");
                 if (!resources.is_array()) invalid();
