@@ -920,12 +920,20 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
         mode: "replacement", stage: "pre-channel-processing", determinism: "stored-output-only" }] };
       const related = await baselineWithModel(renderModel);
       assert.deepEqual((await sdk.validateOstfpAudioModel(related.copyBytes(), limits)).diagnostics, []);
-      await assert.rejects(sdk.writeOstfpAudioCompSelection(related.copyBytes(), await related.identify(), limits, "group", null),
-        error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/audioModel/renders/0/outputAudioRegionIds/0");
+      const review = await sdk.inspectOstfpAudioCompSelection(related.copyBytes(), limits, "group", null);
+      const pointer = "/audioModel/renders/0/outputAudioRegionIds/0";
+      assert.deepEqual(review, { archiveIdentity: await related.identify(), documentPath: "production.json",
+        existingCompId: "comp", requiresReview: false, renderReferences: [{ renderId: "render", regionId: "output", pointer }] });
+      await assert.rejects(sdk.writeOstfpAudioCompSelection(related.copyBytes(), review.archiveIdentity, limits, "group", null),
+        error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === pointer);
       renderModel.renders[0].outputAudioRegionIds = ["independent-output"];
       const unrelated = await baselineWithModel(renderModel,
         [...document.audioRegions, { ...output, id: "independent-output", startTick: 3000, mute: true }]);
-      const updated = await sdk.writeOstfpAudioCompSelection(unrelated.copyBytes(), await unrelated.identify(), limits, "group", null);
+      await assert.rejects(sdk.writeOstfpAudioCompSelection(unrelated.copyBytes(), review.archiveIdentity, limits, "group", null),
+        error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+      const independentReview = await sdk.inspectOstfpAudioCompSelection(unrelated.copyBytes(), limits, "group", null);
+      assert.deepEqual(independentReview.renderReferences, []);
+      const updated = await sdk.writeOstfpAudioCompSelection(unrelated.copyBytes(), independentReview.archiveIdentity, limits, "group", null);
       const inspected = await inspectOstfp(updated.copyBytes(), limits);
       assert.deepEqual(JSON.parse(Buffer.from(inspected.readMember("production.json").copyBytes())).audioModel, renderModel);
       assert.deepEqual(inspected.readMember("render.wav").copyBytes(), rendered.copyBytes());

@@ -5295,11 +5295,25 @@ async function writeAudioCompSelection(
 }
 
 /** Inspect saved Render references before changing the default Audio Comp selection. */
-export async function inspectCandidateAudioCompSelection(
+export function inspectCandidateAudioCompSelection(
   source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null,
 ) {
-  const project = await inspectNativeOstfpCandidate(source, limits);
-  const edit = await prepareAudioCompSelection(project, groupId, compId);
+  return inspectAudioCompSelection(source, limits, groupId, compId, true);
+}
+
+/** Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it. */
+export function inspectOstfpAudioCompSelection(
+  source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null,
+) {
+  return inspectAudioCompSelection(source, limits, groupId, compId, false);
+}
+
+async function inspectAudioCompSelection(
+  source: Uint8Array, limits: OstfpLimits, groupId: string, compId: string | null, candidate: boolean,
+) {
+  const inspect = candidate ? inspectNativeOstfpCandidate : inspectOstfp;
+  const project = await inspect(source, limits);
+  const edit = await prepareAudioCompSelection(project, groupId, compId, candidate ? undefined : limits);
   return Object.freeze({ archiveIdentity: await project.original.identify(), documentPath: edit.path,
     existingCompId: edit.existingCompId, requiresReview: edit.requiresReview,
     renderReferences: Object.freeze(edit.renderReferences) });

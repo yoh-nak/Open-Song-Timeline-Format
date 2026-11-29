@@ -5838,6 +5838,15 @@ def inspect_candidate_audio_comp_selection(
     return review
 
 
+def inspect_ostfp_audio_comp_selection(
+    source: bytes | bytearray, limits: OstfpLimits, group_id: str, comp_id: str | None,
+) -> CandidateAudioCompSelectionInspection:
+    """Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it."""
+    project = inspect_ostfp(source, limits)
+    review, *_ = _prepare_candidate_audio_comp_selection(project, project.original.identify(), group_id, comp_id, limits)
+    return review
+
+
 def _require_valid_baseline_comp_audio_model(source: ByteSequence, limits: OstfpLimits) -> None:
     report = validate_ostfp_audio_model(source.copy_bytes(), limits)
     if report.diagnostics or report.deferred_renders:

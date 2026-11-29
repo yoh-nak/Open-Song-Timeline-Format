@@ -919,7 +919,8 @@ class ToolNegotiationTest(unittest.TestCase):
                                  [("managed-region-automation", "production.json", f"/automation/{i}/target/audioRegionId", region_id)
                                   for i, region_id in enumerate(("region", "output"))])
                 self.assertEqual(validate_ostfp_audio_take_groups(audio.copy_bytes(), limits).diagnostics, ())
-                from ostf_sdk import write_ostfp_audio_comp_selection
+                from ostf_sdk import (CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection,
+                                      inspect_ostfp_audio_comp_selection, write_ostfp_audio_comp_selection)
                 cleared = write_ostfp_audio_comp_selection(audio.copy_bytes(), audio.identify(), limits, "group", None)
                 reopened = inspect_ostfp(cleared.copy_bytes(), limits)
                 saved = json.loads(reopened.read_member("production.json").copy_bytes())
@@ -972,14 +973,24 @@ class ToolNegotiationTest(unittest.TestCase):
                 related = baseline_with_model(render_model, document["audioRegions"])
                 from ostf_sdk import validate_ostfp_audio_model
                 self.assertEqual(validate_ostfp_audio_model(related.copy_bytes(), limits).diagnostics, ())
+                review = inspect_ostfp_audio_comp_selection(related.copy_bytes(), limits, "group", None)
+                pointer = "/audioModel/renders/0/outputAudioRegionIds/0"
+                self.assertEqual(review, CandidateAudioCompSelectionInspection(
+                    related.identify(), "production.json", "comp", False,
+                    (CandidateAudioCompRenderReference("render", "output", pointer),)))
                 with self.assertRaises(SdkError) as failure:
-                    write_ostfp_audio_comp_selection(related.copy_bytes(), related.identify(), limits, "group", None)
+                    write_ostfp_audio_comp_selection(related.copy_bytes(), review.archive_identity, limits, "group", None)
                 self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
                 self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/outputAudioRegionIds/0")
                 render_model["renders"][0]["outputAudioRegionIds"] = ["independent-output"]
                 unrelated = baseline_with_model(render_model, [
                     *document["audioRegions"], dict(output, id="independent-output", startTick=3000, mute=True)])
-                updated = write_ostfp_audio_comp_selection(unrelated.copy_bytes(), unrelated.identify(), limits, "group", None)
+                with self.assertRaises(SdkError) as failure:
+                    write_ostfp_audio_comp_selection(unrelated.copy_bytes(), review.archive_identity, limits, "group", None)
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+                independent_review = inspect_ostfp_audio_comp_selection(unrelated.copy_bytes(), limits, "group", None)
+                self.assertEqual(independent_review.render_references, ())
+                updated = write_ostfp_audio_comp_selection(unrelated.copy_bytes(), independent_review.archive_identity, limits, "group", None)
                 inspected = inspect_ostfp(updated.copy_bytes(), limits)
                 self.assertEqual(json.loads(inspected.read_member("production.json").copy_bytes())["audioModel"], render_model)
                 self.assertEqual(inspected.read_member("render.wav").copy_bytes(), rendered.copy_bytes())
