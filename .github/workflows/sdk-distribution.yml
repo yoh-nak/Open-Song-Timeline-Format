@@ -69,6 +69,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ostf-tools" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3
           node "$RUNNER_TEMP/ostf-tools/node_modules/typescript/bin/tsc" -p sdk/typescript/tsconfig.json
           node sdk/rust/tests/candidate_interop_fixture.mjs "$RUNNER_TEMP/ostf-candidate.ostfp" "$RUNNER_TEMP/ostf-session-draft.ostfp"
+      - name: Test finite Visit boundaries in TypeScript and Python
+        run: |
+          node --test --test-name-pattern '^draft history binds exact archive bytes and rejects conflicting claims$'             sdk/typescript/tests/bytes.test.mjs
+          python3 sdk/python/tests/test_bytes.py ByteContractTests.test_draft_session_replays_exact_events_after_stop
+
       - name: Test the Rust preview and cross-SDK candidate reader
         run: |
           cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml

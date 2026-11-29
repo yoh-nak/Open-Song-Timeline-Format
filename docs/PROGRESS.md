@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Timeline終端の公開API試験を候補CIで実行する設定を追加
+
+CI 46247008673のUbuntu・macOS候補ジョブで逆順Visit・Sectionの共通入力が成功した。終端対照を追加したTypeScript・Pythonのテストは通常の配布監査が選ぶテスト名に含まれていなかったため、候補CIに実行手順を追加した。手順は各言語の公開セッションAPIの該当テストを選ぶ。差分とステータスJSONを確認。新手順の実行結果はCI待ち。
+
 ## 有限VisitのTimeline終端対照を追加
 
 TypeScriptとPythonの公開セッション作成APIで、終端3840に一致する場合の受理と1 Tick超過の場合のSDK.INVALID_STRUCTUREを試験する。Rustの候補セッション照合でも終端30に一致する既存のSection経路と1 Tick超過の直接範囲を照合。C++には同等の既存候補CIケースがある。JS構文と差分を確認。実行はCI待ち。
