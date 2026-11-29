@@ -254,6 +254,28 @@ export function replaceValidatedNestedString(
   return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
 }
 
+/** Replace existing scalar fields of validated root array rows in one pass. */
+export function replaceValidatedArrayScalars(
+  source: Uint8Array, arrayKey: string, field: string,
+  replacements: ReadonlyMap<number, string | boolean | null>, maxByteLength: number,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const array = objectFieldToken(decoded, 0, arrayKey);
+  const fragments: string[] = [];
+  let cursor = 0, index = 0, replaced = 0;
+  for (const row of arrayValueTokens(decoded, array)) {
+    const value = replacements.get(index++);
+    if (value === undefined) continue;
+    const old = objectFieldToken(decoded, row.index, field);
+    fragments.push(decoded.slice(cursor, old.index), JSON.stringify(value));
+    cursor = jsonValueEnd(decoded, old);
+    replaced++;
+  }
+  if (replaced !== replacements.size) throw new SdkError("SDK.INVALID_STRUCTURE", "Missing array row for scoped edit.");
+  fragments.push(decoded.slice(cursor));
+  return ByteSequence.capture(new TextEncoder().encode(fragments.join("")), maxByteLength);
+}
+
 /** Replace selected Note rows while retaining unrelated Score tokens. */
 export function replaceValidatedClipNoteRows(
   source: Uint8Array, trackIndex: number, clipIndex: number,

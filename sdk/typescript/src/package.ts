@@ -10,7 +10,7 @@ import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageE
 import { appendValidatedRootArrayMember } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
-import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
+import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
 import { finiteVisit, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
 import { inspectCoreResourceStructure, inspectCoreSpecialTrackReferences, inspectCoreTakeGroups, inspectManifestAssetStructure, inspectManifestStructure, inspectProductionAssetRows, inspectResourceRows } from "./validation.js";
 import { auditClipChoiceDependencies, auditTakeIntervals, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
@@ -5152,6 +5152,68 @@ export async function inspectOstfpProductionHostExtension(
   if (!matches.length) return null;
   return Object.freeze({ documentPath, production, original, data: matches[0]!.data,
     inspectionScope: legacy ? "legacy-production" as const : "package" as const });
+}
+
+/** Change the saved selection among existing Audio Comps in a candidate OSTFP. */
+export async function writeCandidateAudioCompSelection(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  groupId: string, compId: string | null,
+): Promise<ByteSequence> {
+  const pin = { ...expected };
+  const project = await inspectNativeOstfpCandidate(source, limits);
+  const identity = await project.original.identify();
+  if (identity.sha256 !== pin.sha256 || identity.byteLength !== pin.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.");
+  }
+  const manifest = project.readMember("manifest.json");
+  const manifestValue = record(parseJson(manifest.copyBytes()));
+  const documents = records(manifestValue.documents);
+  const index = documents.findIndex(doc => doc.role === "productionSession");
+  if (index < 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production document.");
+  const path = requiredString(documents[index]!.path);
+  const production = project.readMember(path);
+  const value = record(parseJson(production.copyBytes()));
+  const groups = records(value.audioTakeGroups ?? []);
+  const groupIndex = groups.findIndex(group => group.id === groupId);
+  const group = groups[groupIndex];
+  if (!group) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Take Group.");
+  const comps = records(group.comps);
+  if (compId !== null && !comps.some(comp => comp.id === compId)) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Comp within the selected group.");
+  }
+  if (inspectAudioTakeGroupDiagnostics(project, 100000).diagnostics.length) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.");
+  }
+  if (group.activeCompId === compId) return project.original;
+  if (manifestNeedsScoreReview(manifestValue) || value.audioModel !== undefined ||
+      records(value.hostExtensions ?? []).length || documents.some(doc => doc.role !== "productionSession")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
+  }
+  const mutes = new Map<unknown, boolean>();
+  for (const comp of comps) {
+    for (const regionId of comp.outputAudioRegionIds as string[]) mutes.set(regionId, comp.id !== compId);
+  }
+  const muteChanges = new Map<number, boolean>();
+  for (const [regionIndex, region] of records(value.audioRegions ?? []).entries()) {
+    const mute = mutes.get(region.id);
+    if (mute !== undefined && region.mute !== mute) muteChanges.set(regionIndex, mute);
+  }
+  const limit = limits.maxExpandedBytes;
+  let updated = replaceValidatedArrayScalars(production.copyBytes(), "audioTakeGroups", "activeCompId",
+    new Map([[groupIndex, compId]]), limit);
+  if (muteChanges.size) updated = replaceValidatedArrayScalars(updated.copyBytes(), "audioRegions", "mute", muteChanges, limit);
+  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
+    (await updated.identify()).sha256, limit, index);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === path ? updated : project.readMember(member)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
+    project.score.original, trailing, limits);
+  const verified = await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  if (inspectAudioTakeGroupDiagnostics(verified, 100000).diagnostics.length) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.");
+  }
+  return verified.original;
 }
 
 /** Replace one existing opaque payload in a candidate OSTFP without rebinding Score. */

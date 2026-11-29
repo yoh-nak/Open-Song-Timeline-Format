@@ -911,6 +911,11 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           invalidSelection.audioRegions[outputIndex].mute = true;
           const consistent = await packageWithProduction(invalidSelection);
           assert.deepEqual((await sdk.validateCandidateAudioTakeGroups(consistent.copyBytes(), limits)).diagnostics, []);
+          const pin = await candidateSplit.identify();
+          const cleared = await sdk.writeCandidateAudioCompSelection(candidateSplit.copyBytes(), pin, limits, "group", null);
+          assert.deepEqual(cleared.copyBytes(), consistent.copyBytes());
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(cleared.copyBytes(), pin, limits, "group", null),
+            error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;
           const invalidArchive = await packageWithProduction(invalidRegionDocument);
           const invalidAudit = await sdk.validateCandidateAudioTakeGroups(invalidArchive.copyBytes(), limits);

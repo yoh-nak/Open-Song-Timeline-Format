@@ -15,7 +15,7 @@ from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, Type
 
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
-from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
+from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_array_scalars, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
@@ -5686,6 +5686,59 @@ def inspect_ostfp_production_host_extension(
         raise SdkError("SDK.INVALID_STRUCTURE", "Ambiguous Production host extension.")
     return OstfpProductionHostExtension(path, production, original, matches[0].get("data"),
                                         "legacy-production" if legacy else "package") if matches else None
+
+
+def write_candidate_audio_comp_selection(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    group_id: str, comp_id: str | None,
+) -> ByteSequence:
+    """Change the saved selection among existing Audio Comps in a candidate OSTFP."""
+    project = inspect_native_ostfp_candidate(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.")
+    manifest = project.read_member("manifest.json")
+    manifest_value = _record(parse_json(manifest.copy_bytes()))
+    documents = _records(manifest_value["documents"])
+    index = next((i for i, doc in enumerate(documents) if doc.get("role") == "productionSession"), None)
+    if index is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Production document.")
+    path = _string(documents[index]["path"])
+    production = project.read_member(path)
+    value = _record(parse_json(production.copy_bytes()))
+    groups = _records(value.get("audioTakeGroups", []))
+    group_index = next((i for i, row in enumerate(groups) if row.get("id") == group_id), None)
+    if group_index is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Take Group.")
+    group = groups[group_index]
+    comps = _records(group["comps"])
+    if comp_id is not None and not any(comp["id"] == comp_id for comp in comps):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Comp within the selected group.")
+    if _audio_take_group_diagnostics(project, 100000).diagnostics:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.")
+    if group["activeCompId"] == comp_id:
+        return project.original
+    if (_manifest_needs_score_review(manifest_value) or "audioModel" in value or value.get("hostExtensions")
+            or any(doc.get("role") != "productionSession" for doc in documents)):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.")
+    mutes = {region_id: comp["id"] != comp_id for comp in comps for region_id in comp["outputAudioRegionIds"]}
+    mute_changes = {i: mutes[region["id"]] for i, region in enumerate(_records(value.get("audioRegions", [])))
+                    if region["id"] in mutes and region["mute"] != mutes[region["id"]]}
+    limit = limits.max_expanded_bytes
+    updated = _replace_validated_array_scalars(production.copy_bytes(), "audioTakeGroups", "activeCompId",
+                                               {group_index: comp_id}, limit)
+    if mute_changes:
+        updated = _replace_validated_array_scalars(updated.copy_bytes(), "audioRegions", "mute", mute_changes, limit)
+    updated_manifest = _replace_validated_nested_string(
+        manifest.copy_bytes(), "documents", "sha256", updated.identify().sha256, limit, index=index)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                                project.score.original, trailing, limits)
+    verified = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+    if _audio_take_group_diagnostics(verified, 100000).diagnostics:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Updated Audio Take Group selection has diagnostics.")
+    return verified.original
 
 
 def replace_candidate_production_host_extension(

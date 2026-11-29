@@ -877,3 +877,16 @@ Use `extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)` o
 候補OSTFP全体の5.4投影は `projectCandidateOstfpToBaseline(source, limits)` / `project_candidate_ostfp_to_baseline(source, limits)`。現行Scoreと対応するProduction・Expression・DSPを固定5.4の版と束縛に変換し、素材を完全バイトで保持する。Scoreに素材参照がある場合は候補OSTFP内のローカル束縛を解決し、Scoreが宣言するSHA-256も照合する。出力から省略した履歴IDと、履歴を含む候補原本を返す。埋込証拠は `maxArchivedEvidenceBytes` / `max_archived_evidence_bytes` を指定した場合に、上限内で5.4出力とは別に原本バイトと識別情報を返す。準備済みセッションは `preparedSession` / `prepared_session` に参加者一覧と文書上限を指定した場合に0.7へ投影する。保存Renderは共有の草案履歴から候補ZIPを完全再現できる場合に投影する。5.4側のRender識別子とScore pinを更新し、保存音声は完全バイトで保持する。
 
 Draft OSTFP migration to the 6.0 candidate resolves Core resources through the inspected package's explicit Manifest bindings when verifying the Score. Standalone Core migration continues to require a self-contained Score for this conversion.
+
+
+### 保存済みAudio Compの選択
+
+候補OSTFP向けの `writeCandidateAudioCompSelection(source, expected, limits, groupId, compId)` と `write_candidate_audio_comp_selection(source, expected, limits, group_id, comp_id)` は、更新済みアーカイブを `ByteSequence` で返す。対象と版、依存関係の制限は [保存規則](../spec/6.0/PACKAGE_READER_BOUNDARIES.md#候補ostfpの保存済みaudio-compを選択する) を参照。
+
+例えば、確認済みの候補OSTFPを保持する `project` から、グループ `group` の選択を解除する。結果を保存するまで、元のファイルは変更されない。
+
+```ts
+const updated = await writeCandidateAudioCompSelection(
+  project.original.copyBytes(), await project.original.identify(), limits, "group", null,
+);
+```

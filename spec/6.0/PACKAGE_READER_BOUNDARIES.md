@@ -493,3 +493,8 @@ Efficient Exchange §10 の提案事前検査では、供給された基準・�
 ## ホストに渡す外部素材の状態
 
 固定Manifest 1.4.0の `assets` と `externalAssets` は別の宣言一覧として扱う。現行のローカル素材束縛はZIP内の素材へ解決する。ホスト向け一覧は外部素材のURIと照合用の任意のSHA-256を宣言として返し、URIを取得しない。読込時に取得できていない外部素材の `onMissing: warn` は未解決のまま報告し、`onMissing: fail` はパッケージ検査を拒否する。文書内の未束縛リソースは別の状態として文書パスと種別を添えて報告する。これは読み手側の境界の草案で、Manifestの構造や移行規則は変更しない。
+
+
+## 候補OSTFPの保存済みAudio Compを選択する
+
+対応SDKは元のZIPのSHA-256とバイト長を照合し、指定したAudio Take Group内の既存Compを選択する。null（PythonではNone）は選択解除を表す。activeCompIdと各Comp出力Regionのmuteを一度の保存で更新する。録音候補、明示的なVisit別指定、Score、素材は保持する。同一選択の入力は元のZIPを返す。更新時はProductionのManifestハッシュを更新し、再読込で保存選択を検査する。Audio Model、ホスト拡張、付随文書、要レビューのManifestメタデータを持つパッケージへの変更は別の書込経路を要する。

@@ -966,6 +966,20 @@ class ToolNegotiationTest(unittest.TestCase):
                         invalid_selection["audioRegions"][output_index]["mute"] = True
                         consistent = package_with_production(invalid_selection)
                         self.assertEqual(validate_candidate_audio_take_groups(consistent.copy_bytes(), limits).diagnostics, ())
+                        from ostf_sdk import write_candidate_audio_comp_selection
+                        pin = candidate_split.identify()
+                        cleared = write_candidate_audio_comp_selection(candidate_split.copy_bytes(), pin, limits, "group", None)
+                        cleared_project = inspect_native_ostfp_candidate(cleared.copy_bytes(), limits)
+                        self.assertEqual(json.loads(cleared_project.read_member("production.json").copy_bytes()), invalid_selection)
+                        for member in candidate_after.member_paths:
+                            if member not in {"production.json", "manifest.json"}:
+                                self.assertEqual(cleared_project.read_member(member).copy_bytes(),
+                                                 candidate_after.read_member(member).copy_bytes())
+                        self.assertEqual(write_candidate_audio_comp_selection(
+                            cleared.copy_bytes(), cleared.identify(), limits, "group", None).copy_bytes(), cleared.copy_bytes())
+                        self.assertEqual(write_candidate_audio_comp_selection(
+                            cleared.copy_bytes(), cleared.identify(), limits, "group", "comp").copy_bytes(),
+                            candidate_split.copy_bytes())
                         invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
                         invalid_archive = package_with_production(invalid_region_document)
                         invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)

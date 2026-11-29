@@ -278,6 +278,27 @@ def _replace_validated_nested_string(
     return ByteSequence.capture(next_text.encode("utf-8"), max_byte_length)
 
 
+def _replace_validated_array_scalars(
+    source: bytes, array_key: str, field: str, replacements: dict[int, str | bool | None], max_byte_length: int,
+) -> ByteSequence:
+    """Replace existing scalar fields in validated root array rows in one pass."""
+    decoded = source.decode("utf-8")
+    array = _object_field_token(decoded, 0, array_key)
+    fragments = []
+    cursor = replaced = 0
+    for index, row in enumerate(_array_value_tokens(decoded, array)):
+        if index not in replacements:
+            continue
+        old = _object_field_token(decoded, row.start(), field)
+        fragments.extend((decoded[cursor:old.start()], json.dumps(replacements[index], ensure_ascii=False)))
+        cursor = _json_value_end(decoded, old)
+        replaced += 1
+    if replaced != len(replacements):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Missing array row for scoped edit.")
+    fragments.append(decoded[cursor:])
+    return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
+
+
 def _insert_validated_nested_string(
     source: bytes, owner_key: str | None, after_key: str, key: str, value: object, max_byte_length: int,
 ) -> ByteSequence:
