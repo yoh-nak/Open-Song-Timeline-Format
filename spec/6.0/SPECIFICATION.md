@@ -26,6 +26,8 @@ This edition incorporates the written OSTF 5.4.0 release and the changes identif
 
 ## オフライン資料
 
+目録版5の `referenceEntryPoint` は `reference/index.html` を指す。配布する15スキーマについて、フィールド・定義・条件分岐をJSON Pointerで検索し、参照先をオフラインで開ける。`referenceFiles` に各ページの長さとSHA-256を記録する。
+
 版4の配布目録では `specificationEntryPoint` がこの本文を指す。ルートの `public-schema-catalog.json` にはスキーマの配置、識別子、バイト長、SHA-256がある。固定5.4の資料は[原典ZIP](../../baseline/OSTF_5.4.0_GitHub_Release.zip)と[個別ファイルの台帳](../../baseline.lock.json)で照合する。展開したZIPでは以下のパスを開く。
 
 | 原典ZIP内のパス | 用途 |

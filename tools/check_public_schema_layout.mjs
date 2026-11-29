@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildSchemaReference, referenceEntryPoint, referencePathForSchema } from "./edition_schema_reference.mjs";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -31,7 +32,7 @@ async function verifyFileMembership(directory, paths) {
 export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchCheckout = false } = {}) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
-  if (matchCheckout) assert.ok([2, 3, 4].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
+  if (matchCheckout) assert.ok([2, 3, 4, 5].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
   const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire,
     companionVersionTransitions: transitions, target } = registry;
@@ -47,14 +48,19 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     assert.equal(catalog.wireVersions, undefined, "Unversioned public catalog wire metadata");
     assert.equal(catalog.inheritedBaseline, undefined, "Unversioned public catalog baseline metadata");
   } else {
-    assert.ok([1, 2, 3, 4].includes(catalog.catalogVersion), "Public catalog version");
+    assert.ok([1, 2, 3, 4, 5].includes(catalog.catalogVersion), "Public catalog version");
     assert.deepEqual(catalog.wireVersions, wire, "Public catalog wire versions");
     assert.deepEqual(catalog.inheritedBaseline,
       { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
   }
   const archivePath = "normative/" + lock.archive;
-  assert.equal(catalog.specificationEntryPoint, catalog.catalogVersion === 4 ? "normative/" + specificationSourcePath : undefined,
+  assert.equal(catalog.specificationEntryPoint, catalog.catalogVersion >= 4 ? "normative/" + specificationSourcePath : undefined,
     "Specification entry point for this catalog version");
+  const referencePaths = catalog.catalogVersion === 5
+    ? [referenceEntryPoint, ...catalog.files.filter(entry => entry.id).map(entry => referencePathForSchema(entry.path))].sort()
+    : undefined;
+  assert.equal(catalog.referenceEntryPoint, referencePaths ? referenceEntryPoint : undefined, "Reference entry point");
+  assert.deepEqual(catalog.referenceFiles?.map(entry => entry.path).sort(), referencePaths, "Schema reference membership");
   if (catalog.catalogVersion >= 3) {
     assert.equal(catalog.baselineArchive, archivePath, "Fixed archive location");
   } else {
@@ -72,6 +78,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     await verifyFileMembership(directory, [
       "public-schema-catalog.json",
       ...catalog.files.map(entry => entry.path),
+      ...(referencePaths ?? []),
       ...sourcePaths.map(path => `normative/${path}`),
       ...(catalog.catalogVersion >= 3 ? [archivePath] : []),
     ]);
@@ -283,6 +290,16 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
       const member = schemas.get(target.href);
       assert.ok(member, `Unbundled reference: ${id} → ${reference}`);
       requireBundlePointer(member.schema, pointer, id, reference);
+    }
+  }
+  if (referencePaths) {
+    // Historical pages retain their hashes even when the working reference generator changes.
+    const generated = matchCheckout ? buildSchemaReference(catalog.files, id => schemas.get(id).schema) : null;
+    for (const { path, byteLength, sha256 } of catalog.referenceFiles) {
+      const bytes = await readFile(join(directory, path));
+      assert.equal(bytes.length, byteLength, `Reference byte length: ${path}`);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, `Reference SHA-256: ${path}`);
+      if (generated) assert.deepEqual(bytes, generated.get(path), `Reference differs from the edition schemas: ${path}`);
     }
   }
   return schemas;

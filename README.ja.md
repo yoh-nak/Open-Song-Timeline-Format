@@ -23,6 +23,8 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 ## 仕様・開発者資料
 
+6.0の各項目、制約、スキーマ間の参照は[オフライン項目リファレンス](docs/SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)で調べられます。
+
 [OSTF 6.0規格本文（発行準備版）](spec/6.0/SPECIFICATION.md)から、対応する文書版、5.4からの継承条項、オフライン資料を確認できます。
 
 - [OSTF 6.0の設計と規格草案](spec/6.0/ARCHITECTURE.md) · [試作形式と5.4からの移行](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [互換性と変換経路](spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [設計判断](spec/6.0/DECISIONS.md)

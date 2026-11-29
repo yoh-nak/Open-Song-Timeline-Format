@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 6.0のオフライン項目リファレンス
+
+配布目録版5に、同梱する15スキーマから生成するHTML索引と系列別ページを追加した。各項目のJSON Pointer、制約、子スキーマ、条件分岐と参照先を読める。原典5.4の別版文書も同梱ZIPから参照できる。日英READMEにある[生成手順](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)で同じ資料を作成できる。
+
+WindowsでHTMLを独立して解析し、16ページ、4,222か所の定義・項目等と5,394件のリンク先を照合した。15スキーマのコンパイル、過去の目録版4の読込、TypeScript・Pythonの候補版適合試験が成功した。ページ欠落、バイト変更、ハッシュを再計算した変更の各試験で不整合を検出した。Windowsで隔離導入済みRC1のCLI一括試験も両言語で完走した。次に実際の配布環境の結果と、実装者向けの使用例・対応範囲を照合する。
+
 ## Windowsの配布CLIが報告するファイルの照合
 
 配布候補の[CI 46305443007](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46305443007)でUbuntu・macOSの配布試験とC++・Rustの試験が成功した。Windowsではnpmとwheelが導入され、Liteの出力内容・SHA-256・長さ・メディア型が一致した。PythonとNodeが一時ディレクトリ名のチルダを `~` と `%7E` で表したため、URIの文字列比較が失敗した。

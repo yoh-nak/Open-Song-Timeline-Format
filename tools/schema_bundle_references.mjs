@@ -66,7 +66,7 @@ export const candidateNormativeSourcePaths = Object.freeze([
 export function normativeSourcePathsForCatalog(version) {
   if (version === 2) return catalogV2SourcePaths;
   if (version === 3) return catalogV3SourcePaths;
-  if (version === 4) return candidateNormativeSourcePaths;
+  if (version === 4 || version === 5) return candidateNormativeSourcePaths;
   throw new Error(`Unknown normative source catalog version: ${version}`);
 }
 

@@ -86,6 +86,21 @@ if (stagedSchemas) {
     await cp(publicLayout, fixture, { recursive: true });
     const catalogPath = join(fixture, "public-schema-catalog.json");
     const catalog = JSON.parse(await readFile(catalogPath));
+    if (catalog.catalogVersion === 5) {
+      const page = catalog.referenceFiles.find(entry => entry.path === catalog.referenceEntryPoint);
+      const incomplete = { ...catalog, referenceFiles: catalog.referenceFiles.filter(entry => entry !== page) };
+      await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(incomplete)), /Schema reference membership/u);
+      const original = await readFile(join(fixture, page.path));
+      const changed = Buffer.from(original);
+      changed[0] ^= 1;
+      await writeFile(join(fixture, page.path), changed);
+      await assert.rejects(verifyPublicSchemaLayout(fixture), /Reference SHA-256/u);
+      const recataloged = structuredClone(catalog);
+      recataloged.referenceFiles.find(entry => entry.path === page.path).sha256 = createHash("sha256").update(changed).digest("hex");
+      await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(recataloged), { matchCheckout: true }),
+        /Reference differs from the edition schemas/u);
+      await writeFile(join(fixture, page.path), original);
+    }
     if (catalog.catalogVersion >= 4) {
       const redirected = { ...catalog, specificationEntryPoint: catalog.baselineArchive };
       await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(redirected)), /Specification entry point/u);

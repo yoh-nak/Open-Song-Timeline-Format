@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { buildSchemaReference, referenceEntryPoint } from "./edition_schema_reference.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer, specificationSourcePath,
@@ -237,6 +238,13 @@ if (mode === "--candidate-public-layout") {
   await mkdir(join(directory, "baseline"));
   for (const [path, bytes] of staged) await writeFile(join(directory, path), bytes, { flag: "wx" });
   const normativeSources = [];
+  const publicSchemas = new Map([...schemas.values()].map(schema => [schema.$id, schema]));
+  const referenceFiles = [];
+  await mkdir(join(directory, "reference"));
+  for (const [path, bytes] of buildSchemaReference(files, id => publicSchemas.get(id))) {
+    await writeFile(join(directory, path), bytes, { flag: "wx" });
+    referenceFiles.push({ path, byteLength: bytes.length, sha256: digest(bytes) });
+  }
   for (const path of candidateNormativeSourcePaths) {
     const bytes = Buffer.from((await read(path)).toString("utf8").replace(/\r\n?/gu, "\n"));
     const targetPath = join(directory, "normative", path);
@@ -248,8 +256,9 @@ if (mode === "--candidate-public-layout") {
   await mkdir(dirname(join(directory, archivePath)), { recursive: true });
   await writeFile(join(directory, archivePath), baselineArchive, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 4, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 5, namespace: proposal.base,
     specificationEntryPoint: "normative/" + specificationSourcePath,
+    referenceEntryPoint, referenceFiles,
     wireVersions: registry.releaseCandidateWireVersions,
     baselineArchive: archivePath,
     inheritedBaseline: { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 },

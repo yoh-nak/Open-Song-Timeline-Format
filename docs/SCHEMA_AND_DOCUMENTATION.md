@@ -2,7 +2,20 @@
 
 ## Preserve the exact baseline
 
-The 5.4 archive contains 44 schemas, 19 of which form the current reference set. `baseline.lock.json` pins the actual files. Their identifiers and declared combinations remain the authority for implementing 5.4. No 6.0 schema is finalized or included under a misleading final identifier in this starter.
+The 5.4 archive contains 44 schemas, 19 of which form the current reference set. `baseline.lock.json` pins the actual files. Their identifiers and declared combinations remain the authority for implementing 5.4. Decision D6-101 adopts the identifiers for the 6.0 edition.
+
+## Offline field reference
+
+From the repository root, run the following commands with Python 3.11+ and Node.js 22+. Use a new output directory.
+
+```sh
+python tools/bootstrap_baseline.py
+node tools/build_native_draft_schemas.mjs ostf-edition --candidate-public-layout
+```
+
+Open `ostf-edition/reference/index.html` in a browser. Select a schema, then search for a field name or a JSON Pointer. For example, open the OSTFP Manifest and find `/$defs/score/properties/version` to see the Score version constraint. Follow a `$ref` link to read the referenced definition offline. Parent objects list their required fields. Conditional branches have their own entries. The catalog identifies each page by byte length and SHA-256. The edition includes the 5.4 release archive for families inherited in their original format.
+
+日本語で利用する場合も同じ索引を開きます。対象のスキーマを選び、項目の制約、親の `required`、条件分岐、参照先を確認してください。時計・単位・参照の所有者や移行の意味は[規格本文](../spec/6.0/SPECIFICATION.md)で確認できます。
 
 The adopted master specification is `reference/ostf-5.4.0/docs/SPECIFICATION.md`; its complete manual contains earlier adopted normative bodies. The Japanese manual is an implementation guide. Examples illustrate a contract; they cannot override its normative timing, ownership, scope or state rules.
 
