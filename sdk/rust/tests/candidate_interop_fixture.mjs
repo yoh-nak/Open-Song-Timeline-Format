@@ -123,6 +123,8 @@ assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coeff
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
 for (const [suffix, path, change, checkLookup = false] of [
+  [".extra-session-field.ostfp", "session.json", document => { document.unrecognized = true; }],
+  [".extra-session-pin-field.ostfp", "session.json", document => { document.score.unrecognized = true; }],
   [".invalid-session-assignment.ostfp", "session.json", document => {
     document.participants[0].assignedTrackIds = ["missing-track"];
   }],

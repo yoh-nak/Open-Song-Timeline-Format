@@ -1461,7 +1461,8 @@ void verifyPreparedSessionRoster(const Json& session, const OstfScoreOverview& o
         for (const auto& track : assigned.array_range()) {
             if (!track.is_string()) invalid();
             auto trackId = track.as<std::string>();
-            if (!tracks.count(trackId) || !assignedSeen.insert(std::move(trackId)).second) invalid();
+            if (!validPreparedSessionId(trackId) || !tracks.count(trackId) ||
+                !assignedSeen.insert(std::move(trackId)).second) invalid();
         }
     }
     if (!participantsSeen.count(authority)) invalid();
@@ -1503,8 +1504,12 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
                     text(session, "revisionId") != text(identity, "revisionId") ||
                     text(pin, "sha256") != manifest.score.sha256 ||
                     !length.is_uint64() || length.as<std::uint64_t>() != score.byteLength()) invalid();
+                if (session.size() != (session.contains("participants") ? 13 : 12) || pin.size() != 2 ||
+                    !validPreparedSessionId(text(session, "documentId")) ||
+                    !validPreparedSessionId(text(session, "revisionId"))) invalid();
                 const auto planId = text(session, "performancePlanId");
                 const auto visitId = text(session, "visitId");
+                if (!validPreparedSessionId(planId) || !validPreparedSessionId(visitId)) invalid();
                 const auto overview = inspectOstfScoreOverview(score);
                 const auto plan = std::find_if(overview.performancePlans.begin(), overview.performancePlans.end(),
                     [&](const auto& entry) { return entry.id == planId; });

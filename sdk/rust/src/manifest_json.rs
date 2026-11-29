@@ -474,7 +474,12 @@ pub(crate) fn check_candidate_score_pins<'a>(
             return Err(INVALID);
         }
         if metadata.role == "distributedSession" {
-            if byte_length(pin, "byteLength")? != score_bytes.len() as u64 ||
+            let expected_fields = if companion.contains_key("participants") { 13 } else { 12 };
+            if companion.len() != expected_fields || pin.len() != 2 ||
+                !valid_identifier(&string(companion, "documentId")?) ||
+                !valid_identifier(&string(companion, "revisionId")?) ||
+                !valid_identifier(&string(companion, "performancePlanId")?) ||
+                byte_length(pin, "byteLength")? != score_bytes.len() as u64 ||
                 string(companion, "recordType")? != "snapshot" ||
                 string(companion, "sessionStatus")? != "prepared" ||
                 byte_length(companion, "stateRevision")? != 0 ||
@@ -641,7 +646,7 @@ fn check_prepared_roster(
         let mut assigned_ids = std::collections::HashSet::new();
         for track in assigned {
             let Json::String(id) = track else { return Err(INVALID) };
-            if !track_ids.contains(id) || !assigned_ids.insert(id) {
+            if !valid_identifier(id) || !track_ids.contains(id) || !assigned_ids.insert(id) {
                 return Err(INVALID);
             }
         }
