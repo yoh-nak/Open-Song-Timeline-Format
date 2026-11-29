@@ -105,7 +105,8 @@ mod tests {
               "units":[{"id":"u","phraseId":"ph"}],"alignments":[{"id":"al","unitIds":["u"],"noteIds":["n"],"voiceId":"v"}],
               "voices":[{"id":"v","trackId":"t","documentId":"ly"}]},
             "resources":[{"id":"res"}],
-            "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","name":"Pickup","enabled":false,"start":40,"duration":120,"notes":[
+            "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","name":"Pickup","enabled":false,"start":40,"duration":120,
+              "vocalPerformances":[{"id":"vp","voiceId":"v","noteIds":["n"]}],"notes":[
               {"id":"n","start":-10,"duration":20,"soundSlotId":"kick","velocity":100,"enabled":false}
             ]}]}]}"#;
         let original = ByteSequence::capture(data.as_bytes(), 4096).unwrap();
@@ -131,13 +132,15 @@ mod tests {
         let duplicate = data.replace("]}]}]}", r#"]},{"id":"c2","start":0,"duration":80,
             "notes":[{"id":"n","start":0,"duration":20,"pitch":64}]}]}]}"#);
         assert_ne!(duplicate, data);
-        assert!(inspect_score_bytes(duplicate.replacen("\"id\":\"n\"", "\"id\":\"n2\"", 1).as_bytes()).is_ok());
+        let distinct = duplicate.replace(r#""id":"n","start":0"#, r#""id":"n2","start":0"#);
+        assert!(inspect_score_bytes(distinct.as_bytes()).is_ok());
         assert_eq!(inspect_score_bytes(duplicate.as_bytes()), Err(INVALID));
         assert_eq!(inspect_score_bytes(data.replace("\"primaryMelodyTrackId\":\"t\"", "\"primaryMelodyTrackId\":\"n\"").as_bytes()),
             Err(ByteError::UnresolvedResource));
         assert_eq!(inspect_score_bytes(data.replace("\"primaryLyricDocumentId\":\"ly\"", "\"primaryLyricDocumentId\":\"ph\"").as_bytes()),
             Err(ByteError::UnresolvedResource));
         for (from, to) in [("\"phraseId\":\"ph\"", "\"phraseId\":\"ly\""),
+            ("\"id\":\"vp\",\"voiceId\":\"v\"", "\"id\":\"vp\",\"voiceId\":\"t\""),
             ("\"noteIds\":[\"n\"]", "\"noteIds\":[\"t\"]"), ("\"trackId\":\"t\"", "\"trackId\":\"n\"")] {
             assert_eq!(inspect_score_bytes(data.replace(from, to).as_bytes()), Err(ByteError::UnresolvedResource));
         }
@@ -264,10 +267,8 @@ fn check_lyrics(
 ) -> Result<Option<String>, ByteError> {
     let primary = song.contains_key("primaryLyricDocumentId")
         .then(|| string(song, "primaryLyricDocumentId")).transpose()?;
-    let Some(lyrics) = root.get("lyrics") else {
-        return if primary.is_none() { Ok(None) } else { Err(ByteError::UnresolvedResource) };
-    };
-    let lyrics = object(lyrics)?;
+    let empty_lyrics = HashMap::new();
+    let lyrics = root.get("lyrics").map(object).transpose()?.unwrap_or(&empty_lyrics);
     let documents: HashSet<_> = collection_ids(lyrics.get("documents"))?.into_iter().collect();
     if primary.as_ref().is_some_and(|id| !documents.contains(id)) {
         return Err(ByteError::UnresolvedResource);
@@ -299,20 +300,47 @@ fn check_lyrics(
         let track = *track_indices.get(string(voice, "trackId")?.as_str()).ok_or(ByteError::UnresolvedResource)?;
         voices.insert(string(voice, "id")?, (document_id, track));
     }
+    let mut aligned_notes = HashMap::<String, HashSet<&str>>::new();
     for alignment in collection(lyrics.get("alignments"))? {
         let alignment = object(alignment)?;
-        let owner = if alignment.contains_key("voiceId") {
-            Some(voices.get(&string(alignment, "voiceId")?).ok_or(ByteError::UnresolvedResource)?)
-        } else {
-            None
-        };
+        let voice_id = alignment.contains_key("voiceId").then(|| string(alignment, "voiceId")).transpose()?;
+        let owner = voice_id.as_ref().map(|id| voices.get(id).ok_or(ByteError::UnresolvedResource)).transpose()?;
         for id in reference_list(alignment, "unitIds")? {
             let document_id = *units.get(id).ok_or(ByteError::UnresolvedResource)?;
             if owner.is_some_and(|(expected, _)| expected != document_id) { return Err(INVALID); }
         }
-        for id in reference_list(alignment, "noteIds")? {
-            let track = *note_tracks.get(id).ok_or(ByteError::UnresolvedResource)?;
+        let notes = reference_list(alignment, "noteIds")?;
+        for id in &notes {
+            let track = *note_tracks.get(*id).ok_or(ByteError::UnresolvedResource)?;
             if owner.is_some_and(|(_, expected)| *expected != track) { return Err(INVALID); }
+        }
+        if let Some(voice_id) = voice_id {
+            aligned_notes.entry(voice_id).or_default().extend(notes);
+        }
+    }
+    for (track_index, track) in collection(root.get("tracks"))?.iter().enumerate() {
+        for (clip_index, clip) in collection(object(track)?.get("clips"))?.iter().enumerate() {
+            let performances = collection(object(clip)?.get("vocalPerformances"))?;
+            if performances.is_empty() { continue; }
+            let local_notes: HashSet<_> = tracks[track_index].clips[clip_index].notes.iter()
+                .map(|note| note.id.as_str()).collect();
+            for performance in performances {
+                let performance = object(performance)?;
+                let id = string(performance, "id")?;
+                if id.is_empty() || !entity_ids.insert(id) { return Err(INVALID); }
+                let voice_id = string(performance, "voiceId")?;
+                let (_, voice_track) = voices.get(&voice_id).ok_or(ByteError::UnresolvedResource)?;
+                if *voice_track != track_index { return Err(INVALID); }
+                if performance.contains_key("noteIds") {
+                    let explicit = reference_list(performance, "noteIds")?;
+                    if !explicit.is_subset(&local_notes) { return Err(ByteError::UnresolvedResource); }
+                    if aligned_notes.get(&voice_id).is_some_and(|aligned| {
+                        local_notes.intersection(aligned).any(|id| !explicit.contains(id))
+                    }) {
+                        return Err(INVALID);
+                    }
+                }
+            }
         }
     }
     Ok(primary)

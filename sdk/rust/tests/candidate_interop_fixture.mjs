@@ -12,8 +12,22 @@ const bytes = (value) => ByteSequence.capture(Buffer.from(value), limits.maxExpa
 const json = (value) => bytes(JSON.stringify(value));
 const { core } = JSON.parse(await readFile(new URL("../../fixtures/lite-collapse-cases.json", import.meta.url)));
 const version = "6.0.0-draft.1";
+const [melody] = core.tracks;
+const [clip] = melody.clips;
+const [note] = clip.notes;
 const score = json({
   ...core, version, document: { id: "session-score", revisionId: "r1" },
+  song: { ...core.song, primaryLyricDocumentId: "lyric-doc" },
+  lyrics: {
+    documents: [{ id: "lyric-doc" }],
+    phrases: [{ id: "lyric-phrase", documentId: "lyric-doc", text: "春" }],
+    units: [{ id: "lyric-unit", phraseId: "lyric-phrase", text: "春" }],
+    alignments: [{ id: "lyric-alignment", unitIds: ["lyric-unit"], noteIds: [note.id], voiceId: "voice" }],
+    voices: [{ id: "voice", trackId: melody.id, documentId: "lyric-doc" }],
+  },
+  tracks: [{ ...melody, clips: [{ ...clip,
+    vocalPerformances: [{ id: "vocal-performance", voiceId: "voice", noteIds: [note.id] }],
+  }] }],
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
     visits: [
       { id: "intro", ordinal: 0, parts: [], sourceRange: { start: 480, duration: 480 } },

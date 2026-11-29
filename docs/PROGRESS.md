@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのVocal Performance所有参照と歌詞付き候補ZIP
+
+固定5.4の `vocalPerformance` 定義に沿い、PerformanceのVoiceがクリップのTrackに属し、明示Note一覧が同一ClipのNoteだけを含み、同じVoiceの局所Alignmentをすべて含むことを検査する。歌詞、Voice、Alignment、Vocal Performanceを含む候補ZIPをTypeScript SDKで生成・読取し、Rustでも照合した。Windows Rust 1.85.1で単体15件と統合1件が通過した。次はボーカルカーブ・イベントの参照とChorusのメンバー構成。
+
 ## 2026-11-29 — Rust SDKの歌詞内部とVoiceの参照検査
 
 固定5.4の `lyricPhrase`、`lyricUnit`、`lyricAlignment`、`lyricVoice` 定義に従い、歌詞内の参照先、Note・Trackへのリンク、Voiceを指定したAlignmentでの歌詞文書とTrackの所属を照合する。Voice指定のないAlignmentは存在確認を行う。Windows Rust 1.85.1で単体15件と候補ZIP回帰試験1件が通過した。歌詞リンクの正負例は単体試験で確認した。次は歌詞付き候補ZIP、Vocal Performanceへの参照と、未対応のCore領域の検査。
