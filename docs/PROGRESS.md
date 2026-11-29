@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの主歌詞文書参照と歌詞・素材ID
+
+固定5.4の `schema/ostf-5.4.0.schema.json` とPython SDKのSong参照に合わせ、`primaryLyricDocumentId` が歌詞文書を指すことを検査して概要に返す。歌詞文書・Phrase・Unit・Alignment・Voiceと素材宣言のIDを既存のCore概要のID索引に加える。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合1件が通過した。次は歌詞内部のリンクとNote・Trackへの参照を解決する。
+
 ## 2026-11-29 — Rust SDKのScore主要IDとメロディートラック参照
 
 固定5.4のCore ID規則とPython SDKのSong参照検査に合わせ、Track・Clip・Note・Sound Slot・Section間のID衝突を拒否する。主メロディーとメロディー一覧のTrack照合、一覧内重複、主メロディーの一覧所属も検査し、概要として返す。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合1件が通過。次は歌詞文書参照と、概要に含まれない他のCore ID領域を検査する。

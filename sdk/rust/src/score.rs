@@ -9,6 +9,7 @@ pub struct ScoreOverview {
     pub title: String,
     pub primary_melody_track_id: Option<String>,
     pub melody_track_ids: Option<Vec<String>>,
+    pub primary_lyric_document_id: Option<String>,
     pub ppq: u32,
     pub tempos: Vec<ScoreTempoOverview>,
     pub meters: Vec<ScoreMeterOverview>,
@@ -96,16 +97,19 @@ mod tests {
 
     #[test]
     fn reads_bounded_score_overview() {
-        let data = r#"{"format":"OSTF","version":"5.4.0","ppq":960,"song":{"title":"春","primaryMelodyTrackId":"t","melodyTrackIds":["t"]},
+        let data = r#"{"format":"OSTF","version":"5.4.0","ppq":960,"song":{"title":"春","primaryMelodyTrackId":"t","melodyTrackIds":["t"],"primaryLyricDocumentId":"ly"},
             "timeline":{"tempoChanges":[{"at":0,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],
             "sections":[{"id":"s","name":"Intro","start":0,"duration":480}],"duration":480,"barOrigin":0},
             "soundSlots":[{"id":"kick"}],
+            "lyrics":{"documents":[{"id":"ly"}],"phrases":[{"id":"ph","documentId":"ly"}]},
+            "resources":[{"id":"res"}],
             "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","name":"Pickup","enabled":false,"start":40,"duration":120,"notes":[
               {"id":"n","start":-10,"duration":20,"soundSlotId":"kick","velocity":100,"enabled":false}
             ]}]}]}"#;
         let original = ByteSequence::capture(data.as_bytes(), 4096).unwrap();
         let overview = inspect_score_overview(&original).unwrap();
         assert_eq!(overview.title, "春");
+        assert_eq!(overview.primary_lyric_document_id.as_deref(), Some("ly"));
         assert_eq!(overview.primary_melody_track_id.as_deref(), Some("t"));
         assert_eq!(overview.melody_track_ids, Some(vec!["t".into()]));
         assert_eq!(overview.meters[0].beat_groups.as_deref(), Some(&[2, 2, 3][..]));
@@ -129,12 +133,16 @@ mod tests {
         assert_eq!(inspect_score_bytes(duplicate.as_bytes()), Err(INVALID));
         assert_eq!(inspect_score_bytes(data.replace("\"primaryMelodyTrackId\":\"t\"", "\"primaryMelodyTrackId\":\"n\"").as_bytes()),
             Err(ByteError::UnresolvedResource));
+        assert_eq!(inspect_score_bytes(data.replace("\"primaryLyricDocumentId\":\"ly\"", "\"primaryLyricDocumentId\":\"ph\"").as_bytes()),
+            Err(ByteError::UnresolvedResource));
         assert_eq!(original.as_bytes(), data.as_bytes());
         for (from, to) in [("\"at\":0", "\"at\":1"), ("\"duration\":120", "\"duration\":0"),
             ("\"denominator\":8", "\"denominator\":3"), ("[2,2,3]", "[2,3]"),
             ("\"melodyTrackIds\":[\"t\"]", "\"melodyTrackIds\":[]"),
             ("\"melodyTrackIds\":[\"t\"]", "\"melodyTrackIds\":[\"t\",\"t\"]"),
             ("\"id\":\"s\"", "\"id\":\"n\""),
+            ("\"id\":\"res\"", "\"id\":\"ly\""),
+            ("\"id\":\"ph\"", "\"id\":\"t\""),
             ("\"id\":\"s\"", "\"id\":\"\"")] {
             assert_eq!(inspect_score_bytes(data.replace(from, to).as_bytes()), Err(INVALID));
         }
@@ -209,6 +217,7 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     for section in &sections {
         if !entity_ids.insert(section.id.clone()) { return Err(INVALID); }
     }
+    let primary_lyric_document_id = check_lyric_and_resource_ids(root, song, &mut entity_ids)?;
     let primary_melody_track_id = song.contains_key("primaryMelodyTrackId")
         .then(|| string(song, "primaryMelodyTrackId")).transpose()?;
     if primary_melody_track_id.as_ref().is_some_and(|id| !track_ids.contains(id)) {
@@ -230,9 +239,41 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
         Ok(ids)
     }).transpose()?;
     let optional_tick = |key| timeline.get(key).map(|value| visit_count(Some(value))).transpose();
-    Ok(ScoreOverview { version, title, primary_melody_track_id, melody_track_ids,
+    Ok(ScoreOverview { version, title, primary_melody_track_id, melody_track_ids, primary_lyric_document_id,
         ppq: ppq as u32, tempos, meters, sections,
         duration_ticks: optional_tick("duration")?, bar_origin_tick: optional_tick("barOrigin")?, tracks })
+}
+
+fn check_lyric_and_resource_ids(
+    root: &HashMap<String, Json<'_>>, song: &HashMap<String, Json<'_>>, entity_ids: &mut HashSet<String>,
+) -> Result<Option<String>, ByteError> {
+    let primary = song.contains_key("primaryLyricDocumentId")
+        .then(|| string(song, "primaryLyricDocumentId")).transpose()?;
+    let mut found = primary.is_none();
+    if let Some(lyrics) = root.get("lyrics") {
+        let lyrics = object(lyrics)?;
+        for field in ["documents", "phrases", "units", "alignments", "voices"] {
+            for id in collection_ids(lyrics.get(field))? {
+                if field == "documents" && primary.as_ref() == Some(&id) { found = true; }
+                if !entity_ids.insert(id) { return Err(INVALID); }
+            }
+        }
+    }
+    for id in collection_ids(root.get("resources"))? {
+        if !entity_ids.insert(id) { return Err(INVALID); }
+    }
+    if !found { return Err(ByteError::UnresolvedResource); }
+    Ok(primary)
+}
+
+fn collection_ids(value: Option<&Json<'_>>) -> Result<Vec<String>, ByteError> {
+    let Some(value) = value else { return Ok(Vec::new()) };
+    let Json::Array(rows) = value else { return Err(INVALID) };
+    rows.iter().map(|row| {
+        let id = string(object(row)?, "id")?;
+        if id.is_empty() { return Err(INVALID); }
+        Ok(id)
+    }).collect()
 }
 
 fn note_overview(
