@@ -58,9 +58,9 @@ const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id 
   proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
 assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");
 const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout, undefined, { matchCheckout: true }) : undefined;
+const publishedCatalog = publicLayout ? JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json"))) : undefined;
 if (stagedSchemas) {
   assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
-  const publishedCatalog = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
   if (publishedCatalog.catalogVersion >= 1) {
     const wrongWire = structuredClone(publishedCatalog);
     wrongWire.wireVersions.manifest.scoreVersion = "5.4.0";
@@ -69,7 +69,7 @@ if (stagedSchemas) {
     wrongBaseline.inheritedBaseline.sha256 = "0".repeat(64);
     await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(wrongBaseline)), /Public catalog baseline identity/u);
   }
-  if (publishedCatalog.catalogVersion === 2) {
+  if (publishedCatalog.catalogVersion >= 2) {
     const missingSource = { ...publishedCatalog, normativeSources: publishedCatalog.normativeSources.slice(1) };
     await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(missingSource)), /Candidate normative source membership/u);
   }
@@ -86,7 +86,30 @@ if (stagedSchemas) {
     await cp(publicLayout, fixture, { recursive: true });
     const catalogPath = join(fixture, "public-schema-catalog.json");
     const catalog = JSON.parse(await readFile(catalogPath));
-    if (catalog.catalogVersion === 2) {
+    if (catalog.catalogVersion === 3) {
+      const archivePath = join(fixture, catalog.baselineArchive);
+      const original = await readFile(archivePath);
+      const changed = Buffer.from(original);
+      changed[0] ^= 1;
+      await writeFile(archivePath, changed);
+      await assert.rejects(verifyPublicSchemaLayout(fixture), /Fixed archive SHA-256/u);
+      await writeFile(archivePath, original);
+      const planPath = "registry/specification-plan.json";
+      const planFile = join(fixture, "normative", planPath);
+      const originalPlan = await readFile(planFile);
+      const alteredPlan = JSON.parse(originalPlan);
+      alteredPlan.fixedExchangeEntryPoints.find(row => row.name === "OSTF-Lite-Conversion-Report").fragment = "";
+      const changedPlan = Buffer.from(JSON.stringify(alteredPlan) + "\n");
+      const recataloged = structuredClone(catalog);
+      const entry = recataloged.normativeSources.find(item => item.path === planPath);
+      entry.byteLength = changedPlan.length;
+      entry.sha256 = createHash("sha256").update(changedPlan).digest("hex");
+      await writeFile(planFile, changedPlan);
+      await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(recataloged)), /Packaged fixed exchange entry points/u);
+      await writeFile(planFile, originalPlan);
+      console.log("Verified the staged baseline ZIP and fixed exchange selectors against independent pins.");
+    }
+    if (catalog.catalogVersion >= 2) {
       const sourcePath = join(fixture, "normative", "spec/6.0/NATIVE_MIGRATION_DRAFT.md");
       const source = await readFile(sourcePath);
       const changed = Buffer.from(source);
@@ -333,7 +356,24 @@ assert.equal(refusal.source.uri, reportLocations.sourceUri);
 assert.equal(Object.hasOwn(refusal, "output"), false);
 assert.deepEqual(refusal.losses.map(({ code, pointer, documentPath }) => [code, pointer, documentPath]),
   [["unsupported-field", "/song/subtitle", reportLocations.sourceUri]]);
-const fixedEntries = await checkFixedExchangeSchemas(Ajv2020, await readRepositoryJson("registry/specification-plan.json"), lock);
+let fixedEntries;
+if (python && publishedCatalog?.catalogVersion === 3) {
+  const plan = JSON.parse(await readFile(join(publicLayout, "normative/registry/specification-plan.json")));
+  const stagedLock = JSON.parse(await readFile(join(publicLayout, "normative/baseline.lock.json")));
+  // Read the schema and example JSON directly from the staged ZIP, without extracting or fetching files.
+  const selected = stagedLock.members.map(entry => entry.path).filter(path =>
+    path.endsWith(".json") && (path.startsWith("schema/") || path.startsWith("examples/")));
+  const packed = spawnSync(python, ["-I", "-c", `
+import base64, json, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    print(json.dumps({path: base64.b64encode(archive.read(path)).decode("ascii") for path in json.load(sys.stdin)}))
+`, join(publicLayout, publishedCatalog.baselineArchive)], { input: JSON.stringify(selected), encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  assert.equal(packed.status, 0, packed.error?.message ?? packed.stderr);
+  const members = JSON.parse(packed.stdout);
+  fixedEntries = await checkFixedExchangeSchemas(Ajv2020, plan, stagedLock, path => Buffer.from(members[path], "base64"));
+} else {
+  fixedEntries = await checkFixedExchangeSchemas(Ajv2020, await readRepositoryJson("registry/specification-plan.json"), lock);
+}
 const { check: validateLiteReport } = fixedEntries.get("OSTF-Lite-Conversion-Report");
 assert.ok(validateLiteReport(refusal), JSON.stringify(validateLiteReport.errors));
 assert.deepEqual(projectedEdit.original.copyBytes(), editedLiteCandidate.copyBytes());

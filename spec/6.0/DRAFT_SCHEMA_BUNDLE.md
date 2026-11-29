@@ -127,7 +127,11 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 
 アクティブなCompanionは、Manifestが許可する各 `role`・`family`・`version` の組み合わせと、対応する本文スキーマの `profile`・`profileVersion` を台帳から照合する。任意補足文書では許可したファミリーと版に加え、記述子の `required: false` を照合する。
 
-新規生成する配置目録の版は `2` とする。版1の情報に加え、`normativeSources` には候補の継承・移行・パッケージ・適合性を規定する文書、移行台帳、CC0ライセンスのパス・バイト長・SHA-256を記録する。各ファイルは `normative/` の下に元の相対パスで収録する。継承される5.4の規範本文は固定ZIPの識別情報で特定する。適合性ツールは候補資料の一覧と完全バイトを照合し、欠落や改変を拒否する。
+新規生成する公開予定配置は目録版 `3` を使う。`normativeSources` は規範本文、移行台帳、ライセンスに加えて `baseline.lock.json` と `registry/specification-plan.json` を収録する。`baselineArchive` は配置ルートからの相対パス `normative/baseline/OSTF_5.4.0_GitHub_Release.zip` を示す。ZIPは5.4.0の配布バイトを保持し、その長さとSHA-256は `inheritedBaseline` で識別する。ZIP内の89メンバーの個別識別子は同梱の固定版台帳にある。
+
+例えばLiteの拒否報告書を検査するには、同梱した規格台帳の `fixedExchangeEntryPoints` から `OSTF-Lite-Conversion-Report` を選ぶ。対応する `families[].baselineSchema.archiveMember` に指定されたスキーマをZIPから取得し、原本の `$id` で登録する。共通定義への参照も同じZIPで解決し、選んだ行の `fragment` にある定義を適用する。規範本文と実例も同じZIPから取得できる。
+
+旧目録版2は `normative/` に候補の規範本文、移行台帳、ライセンスを収録し、5.4の原典ZIPは識別情報で指定する。配置監査は各目録版に合わせてファイルの集合とバイトを検証する。
 
 規範ソースの改行は生成時にLFへ統一し、`normativeLineEndings: "LF"` を記録する。長さとSHA-256は配置後のバイト列で計算する。継承スキーマと固定5.4資料のバイトは改行変換の対象外とする。
 

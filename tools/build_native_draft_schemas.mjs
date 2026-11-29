@@ -227,6 +227,10 @@ if (mode === "--candidate-public-layout") {
     files.push({ path, id, inherited, byteLength: bytes.length, sha256: digest(bytes) });
   }
   assertPublicCandidateCatalogMembership(staged.keys(), proposal, version);
+  const baselineArchive = await read(lock.archive);
+  if (baselineArchive.length !== lock.byteLength || digest(baselineArchive) !== lock.sha256) {
+    throw new Error("Fixed baseline archive identity mismatch.");
+  }
   await mkdir(directory);
   await mkdir(join(directory, "schema", version), { recursive: true });
   await mkdir(join(directory, "baseline"));
@@ -239,13 +243,17 @@ if (mode === "--candidate-public-layout") {
     await writeFile(targetPath, bytes, { flag: "wx" });
     normativeSources.push({ path, byteLength: bytes.length, sha256: digest(bytes) });
   }
+  const archivePath = "normative/" + lock.archive;
+  await mkdir(dirname(join(directory, archivePath)), { recursive: true });
+  await writeFile(join(directory, archivePath), baselineArchive, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 2, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 3, namespace: proposal.base,
     wireVersions: registry.releaseCandidateWireVersions,
+    baselineArchive: archivePath,
     inheritedBaseline: { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 },
     files, normativeLineEndings: "LF", normativeSources,
   }, null, 2) + "\n", { flag: "wx" });
-  console.log(`Staged ${files.length} candidate bundle files and their identities.`);
+  console.log(`Staged ${files.length} schema and license files, ${normativeSources.length} source files, and the pinned ${lock.sourceRelease} archive.`);
 } else {
   await mkdir(directory);
   for (const [name, bytes] of output) await writeFile(join(directory, name), bytes, { flag: "wx" });

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { schemaReferences } from "./schema_bundle_references.mjs";
 
 // Resolve each original schema ID exclusively through the pinned baseline checkout.
-export async function checkFixedExchangeSchemas(Ajv2020, plan, lock) {
+export async function checkFixedExchangeSchemas(Ajv2020, plan, lock, readMember) {
   const baseline = new URL("../" + lock.extractTo + "/", import.meta.url);
   const families = new Map(plan.families.map(row => [row.key, row]));
   const byId = new Map(plan.families.map(({ baselineSchema }) => [baselineSchema.id, baselineSchema]));
@@ -14,7 +14,7 @@ export async function checkFixedExchangeSchemas(Ajv2020, plan, lock) {
   async function pinned(path) {
     const identity = pins.get(path);
     assert.ok(identity, "Missing fixed member: " + path);
-    const bytes = await readFile(new URL(path, baseline));
+    const bytes = readMember ? await readMember(path) : await readFile(new URL(path, baseline));
     assert.equal(bytes.length, identity.byteLength, path);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), identity.sha256, path);
     return bytes;

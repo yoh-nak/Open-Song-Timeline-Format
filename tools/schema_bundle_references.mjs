@@ -44,7 +44,7 @@ export function requireBundlePointer(schema, pointer, source, reference) {
   }
 }
 
-export const candidateNormativeSourcePaths = Object.freeze([
+const catalogV2SourcePaths = Object.freeze([
   "LICENSE",
   "registry/native-migration-draft-1.json",
   "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",
@@ -52,6 +52,14 @@ export const candidateNormativeSourcePaths = Object.freeze([
   "spec/6.0/NATIVE_MIGRATION_DRAFT.md",
   "spec/6.0/PACKAGE_READER_BOUNDARIES.md",
 ]);
+
+export const candidateNormativeSourcePaths = Object.freeze([
+  ...catalogV2SourcePaths, "baseline.lock.json", "registry/specification-plan.json",
+].sort());
+
+export function normativeSourcePathsForCatalog(version) {
+  return version === 2 ? catalogV2SourcePaths : candidateNormativeSourcePaths;
+}
 
 export function assertPublicCandidateCatalogMembership(paths, proposal, version) {
   const expected = [
