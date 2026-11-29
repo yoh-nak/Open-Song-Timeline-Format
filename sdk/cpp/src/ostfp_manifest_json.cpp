@@ -1185,6 +1185,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     const auto& visits = required(plan, "visits");
                     if (!visits.is_array() || visits.empty()) invalid();
                     std::unordered_set<std::int64_t> ordinals;
+                    std::uint64_t performanceDuration = 0;
                     for (const auto& visit : visits.array_range()) {
                         const auto id = text(visit, "id");
                         const auto ordinal = integerField(visit, "ordinal", 0, visits.size() - 1);
@@ -1204,6 +1205,16 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                                 const auto& span = *section->second;
                                 sourceRanges.emplace_back(span.startTick, span.startTick + span.durationTicks);
                             }
+                        }
+                        std::sort(sourceRanges.begin(), sourceRanges.end());
+                        std::uint64_t previousEnd = 0;
+                        for (const auto& range : sourceRanges) {
+                            if (range.first < previousEnd ||
+                                (overview.timeline.durationTicks && range.second > *overview.timeline.durationTicks)) invalid();
+                            const auto duration = range.second - range.first;
+                            if (duration > static_cast<std::uint64_t>(maxScoreTick) - performanceDuration) invalid();
+                            performanceDuration += duration;
+                            previousEnd = range.second;
                         }
                         std::unordered_set<std::string> partTracks;
                         for (const auto& part : parts.array_range()) {

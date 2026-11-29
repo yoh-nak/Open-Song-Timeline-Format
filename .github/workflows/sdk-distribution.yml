@@ -603,6 +603,20 @@ jobs:
           invalid_scores["stale-performance-role-replacement"] = {
               **valid_role_plan_score, "performancePlans": [{**finite_plan, "visits": [visit_b, stale_role_visit]}]
           }
+          first_section = {"id": "test-visit-first-section", "name": "First", "start": 0, "duration": 2}
+          second_section = {"id": "test-visit-second-section", "name": "Second", "start": 2, "duration": 2}
+          section_visit = {"id": "test-section-visit", "ordinal": 0, "parts": [],
+                           "sourceSectionIds": [second_section["id"], first_section["id"]]}
+          section_plan_score = {**score, "timeline": {**score["timeline"], "duration": 4,
+                             "sections": [first_section, second_section]},
+                             "performancePlans": [{**finite_plan, "visits": [section_visit]}]}
+          invalid_scores["overlapping-visit-source-sections"] = {
+              **section_plan_score, "timeline": {**section_plan_score["timeline"],
+                  "sections": [first_section, {**second_section, "start": 1}]}
+          }
+          invalid_scores["visit-source-outside-timeline"] = {
+              **section_plan_score, "timeline": {**section_plan_score["timeline"], "duration": 3}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -658,7 +672,8 @@ jobs:
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
-                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-finite-plan-with-part": finite_part_score, "valid-visit-role-replacement": valid_role_plan_score, "valid-single-pitch-range": pitch_range_score,
+                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-finite-plan-with-part": finite_part_score, "valid-visit-role-replacement": valid_role_plan_score,
+                          "valid-reversed-visit-sections": section_plan_score, "valid-single-pitch-range": pitch_range_score,
                           "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
                           "valid-vocal-freedom-alternatives": alternative_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
