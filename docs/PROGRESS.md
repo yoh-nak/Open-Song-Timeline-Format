@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Validator CLIから準備済み経路を取得
+
+TypeScriptとPythonのValidatorに--prepared-session-route --autoを追加した。Windowsでは正常候補、セッションなし、不正なスナップショットのJSONと終了コードが両CLIで一致した。隔離npm・wheelのCLI試験に受理ケースを追加した。
+
 ## 3環境の準備済み経路の配布証拠をSDK対応表へ反映
 
 8981e2cのCI 46264950631でUbuntu・macOS両方の隔離配布とネイティブ候補ジョブが通過した。準備済み経路の一致・固定0.7投影・C++の開始Visitと全経路の出力を含む。両OSの公開証拠成果物のIDは15311483340と15311334403。Windowsの隔離配布報告と両OSのジョブをSCOPE.jsonへ反映した。

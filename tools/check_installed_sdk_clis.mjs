@@ -977,6 +977,15 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       assert.equal(rejected.performancePlan, undefined);
     }
     console.log(`${label}: finite Performance Plan validation verified for baseline Score and candidate OSTFP`);
+    for (const [path, preparedSessionRoute] of [[sessionCandidatePath, {
+      planId: "plan", visitId: "visit", anchorIndex: 0, route: performancePlan,
+    }], [unboundPath, null], [source, null]]) {
+      const result = run("ostf-validate", "--prepared-session-route", "--auto", path);
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+      assert.deepEqual(JSON.parse(result.stdout), {
+        reportVersion: 1, stage: "prepared-session-route", diagnostics: [], error: null, preparedSessionRoute,
+      });
+    }
     for (const { path, expectedStage, expectedCode } of autoCases) {
       const automatic = run("ostf-validate", "--auto", path);
       assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);

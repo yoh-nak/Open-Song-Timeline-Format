@@ -20,6 +20,7 @@ _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
           "       ostf-validate --candidate FILE.ostfp\n"
           "       ostf-validate --candidate-inventory FILE.ostfp\n"
           "       ostf-validate --candidate-core FILE.ostf\n"
+          "       ostf-validate --prepared-session-route --auto FILE.ostfp\n"
           "       ostf-validate --performance-plan PLAN_ID (--auto-core FILE.ostf | --auto FILE.ostfp)\n"
           "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
           "       SCOPE: direct or a comma-separated selection of dependencies,process,environment")
@@ -113,6 +114,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args and args[0] == "--pcm-audit":
         return _validate_pcm_audit(args[1:])
+    prepared_session = args[:1] == ["--prepared-session-route"]
+    if prepared_session:
+        if len(args) != 3 or args[1] != "--auto":
+            print(_USAGE, file=sys.stderr)
+            return 2
+        args = args[1:]
     plan_id = None
     if args[:1] == ["--performance-plan"]:
         if len(args) != 4 or not args[1] or args[2] not in ("--auto", "--auto-core"):
@@ -158,7 +165,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps({"reportVersion": 1, "stage": "format-detection", "diagnostics": [],
                                   "error": asdict(exc.diagnostic)}))
                 return 1
-        if plan_id is not None:
+        if prepared_session:
+            stage, diagnostics = "prepared-session-route", []
+            try:
+                inspector = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+                availability["preparedSessionRoute"] = inspector(source, _LIMITS).inspect_prepared_session_route()
+                error = None
+            except SdkError as exc:
+                error = asdict(exc.diagnostic)
+        elif plan_id is not None:
             stage, diagnostics = "performance-plan", []
             try:
                 if auto_core:
