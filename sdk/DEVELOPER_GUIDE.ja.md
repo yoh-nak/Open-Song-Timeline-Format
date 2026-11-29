@@ -1,5 +1,21 @@
 # OSTF SDK 開発者マニュアル
 
+## Expressionのカーブを曲の時計で読む
+
+固定例03を `inspectOstfp` または `inspect_ostfp` で開き、曲頭から15,360 Source Tickのエネルギーを求める。読み取り上限はこのレーンに収録された3点とする。
+
+```ts
+const sample = await sampleExpressionSourceLane(project, "energy.main", 15360, 3);
+console.log(sample.value, sample.unit); // 0.5 normalized
+```
+
+```python
+sample = sample_expression_source_lane(project, "energy.main", 15360, 3)
+print(sample["value"], sample["unit"])  # 0.5 normalized
+```
+
+この値はレーンの点から計算する。64分音符などの音価への換算は不要で、Clip内の位置を渡す場合は先にScore上の位置に直す。終端61,440では値がなく、Scoreの先頭ノートには作者が保存したvelocity 80が残る。計算に使った版は戻り値の `archiveIdentity` と `expressionSha256` で照合できる。[サンプルと境界例](fixtures/expression-source-lanes.json)
+
 ## 編集前後のスナップショットから提案を作る
 
 編集前と編集後の固定5.4 OSTFPを用意します。両方に同じプロジェクトIDを使い、必要な文書と素材を同梱します。履歴を含む親プロジェクトから開始する場合は、先に `projectOstfpMusicalSnapshot`／`project_ostfp_musical_snapshot` で音楽スナップショットを作成します。

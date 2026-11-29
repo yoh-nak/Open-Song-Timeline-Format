@@ -1,0 +1,20 @@
+{
+  "project": "03-musical-expression.ostfp",
+  "dimension": "energy",
+  "unit": "normalized",
+  "cases": [
+    { "lane": "energy.main", "tick": 0, "value": 0.25 },
+    { "lane": "energy.main", "tick": 15360, "value": 0.5 },
+    { "lane": "energy.main", "tick": 30720, "value": 0.75 },
+    { "lane": "energy.main", "tick": 46080, "value": 0.825 },
+    { "lane": "energy.main", "tick": 61440, "value": null },
+    { "lane": "energy.alternate", "tick": 61439, "value": 0.5 },
+    { "lane": "energy.alternate", "tick": 61440, "value": null }
+  ],
+  "refusals": [
+    { "path": ["vocabularies", 0, "namespace"], "value": "urn:example:private", "code": "SDK.UNSUPPORTED_FORMAT" },
+    { "path": ["vocabularies", 0, "dimensions", 0, "minimum"], "value": -1, "code": "SDK.INVALID_STRUCTURE" },
+    { "path": ["lanes", 0, "points", 2, "atTick"], "value": 30720, "code": "SDK.INVALID_STRUCTURE" },
+    { "path": ["lanes", 0, "points", 2, "value"], "value": 1.1, "code": "SDK.INVALID_STRUCTURE" }
+  ]
+}

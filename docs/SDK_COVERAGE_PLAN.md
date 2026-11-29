@@ -1,5 +1,9 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## Expressionの数値処理
+
+TypeScript・Pythonに、固定版と6.0候補のExpressionレーンをSource TickでサンプリングするAPIがある。固定例03の線形補間、段階補間、範囲終端、点数上限、誤った基本語彙・点列を両言語の共通入力で検査する。宛先への数値変換、複数レーンの競合、演奏時計、結果の採用は独立して追跡する。[APIと制限](../sdk/API_REFERENCE.md#sample-an-expression-source-lane)
+
 ## 固定版交換形式と6.0候補の境界
 
 固定版SDK Contractの17操作は `sdk/SCOPE.json` と `STATUS.json` で追跡する。部分実装には実際に呼び出せる処理がある。たとえば、分散編集の受信側では原本照合、準備、照会、確定、破棄を利用でき、ホストが認可と永続化を担当する。送信側で完全な編集提案を作る処理は、受信側の検査と独立して追跡する。各操作の対応範囲は [SDK Contract対応表](../sdk/API_REFERENCE.md#sdk-contract-coverage) を参照。

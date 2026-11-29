@@ -76,6 +76,41 @@ const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollap
 
 const { writeStoredOstfp } = await importSdk("zip.js");
 
+test("Expression lane samples retain the declared source clock and bound vocabulary", async () => {
+  const vector = JSON.parse(await readFile(new URL("../../fixtures/expression-source-lanes.json", import.meta.url)));
+  const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + vector.project, import.meta.url));
+  const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
+  const fixed = await sdk.inspectOstfp(source, limits);
+  const draft = await sdk.migrateOstfpToNativeDraft(source, limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  for (const project of [fixed, await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits)]) {
+    for (const row of vector.cases) {
+      const sample = await sdk.sampleExpressionSourceLane(project, row.lane, row.tick, 3);
+      assert.equal(sample.value, row.value);
+      assert.equal(sample.dimensionId, vector.dimension);
+      assert.equal(sample.unit, vector.unit);
+      assert.equal(sample.expressionSha256, (await project.readMember(sample.path).identify()).sha256);
+      assert.deepEqual(sample.target.refs, [{ domain: "core", type: "track", id: "lite.melody" }]);
+    }
+    await assert.rejects(sdk.sampleExpressionSourceLane(project, "energy.main", 0, 2), errorCode("SDK.RESOURCE_LIMIT"));
+    await assert.rejects(sdk.sampleExpressionSourceLane(project, "absent", 0, 3), errorCode("SDK.UNRESOLVED_RESOURCE"));
+    assert.equal(JSON.parse(Buffer.from(project.score.original.copyBytes())).tracks[0].clips[0].notes[0].velocity, 80);
+  }
+  for (const testCase of vector.refusals) {
+    const doc = JSON.parse(Buffer.from(fixed.readMember("expression.json").copyBytes()));
+    const parent = testCase.path.slice(0, -1).reduce((value, key) => value[key], doc);
+    parent[testCase.path.at(-1)] = testCase.value;
+    const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), 100000);
+    const member = capture(doc);
+    const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
+    manifest.documents.find(row => row.role === "expression").sha256 = (await member.identify()).sha256;
+    const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
+      [["expression.json", member]], limits);
+    const project = await sdk.inspectOstfp(zip.copyBytes(), limits);
+    await assert.rejects(sdk.sampleExpressionSourceLane(project, "energy.main", 0, 3), errorCode(testCase.code));
+  }
+});
+
 test("authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit", async () => {
   const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 10,
     maxProposalBytes: 10000, maxInventoryBytes: 10000, maxRecordBytes: 30000, maxMessageBytes: 30000 };

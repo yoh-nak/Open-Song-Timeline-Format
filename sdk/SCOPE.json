@@ -7,6 +7,14 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "expressionSourceSampling": {
+    "versions": ["1.0.0", "1.1.0"],
+    "clock": "source-ticks",
+    "vocabulary": "urn:ostf:expression:basic:1@1.0.0",
+    "interpolation": ["step", "linear"],
+    "evidence": "sdk/fixtures/expression-source-lanes.json",
+    "result": "Bound lane value before target resolution, interpretation or adoption"
+  },
   "proposalAuthoring": {
     "typescript": "makeEfficientProposal",
     "python": "make_efficient_proposal",

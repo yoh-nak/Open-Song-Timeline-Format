@@ -171,7 +171,8 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "musical projections preserve shared bytes and omit only identified history",
   "candidate Source and Performance Tick durations use their own clocks and exact decimal limits",
   "candidate Source Frame duration uses the bound production audio clock",
-  "authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit"];
+  "authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit",
+  "Expression lane samples retain the declared source clock and bound vocabulary"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
 for (const name of installedTests) assert.ok(installedLog.includes(name), "Missing installed SDK test: " + name);
@@ -180,6 +181,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_candidate_decimal_clocks",
   "ByteContractTests.test_candidate_source_frame_clock",
   "ByteContractTests.test_author_efficient_proposal",
+  "ByteContractTests.test_expression_source_lane",
   "EfficientBlobTests.test_authorized_blob_range",
   "EfficientBlobTests.test_full_project_inventory",
   "EfficientBlobTests.test_musical_snapshot_inventory",

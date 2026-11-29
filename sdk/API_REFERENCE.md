@@ -2,6 +2,12 @@
 
 **Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Sample an Expression source lane
+
+`sampleExpressionSourceLane(project, laneId, atTick, maxPoints)` (async) and `sample_expression_source_lane(project, lane_id, at_tick, max_points)` read the active Expression companion of an inspected OSTFP. The result identifies the archive, Expression member and SHA-256, lane, dimension namespace and version, unit, authored target and Source Tick. Its `value` is a binary64 curve sample inside the lane range, or null outside it (Python `None`). The target selector still belongs to the author. Sampling precedes checking whether a particular Note belongs to that selector.
+
+The reader checks the entire selected curve, including points after the requested tick. The point count must fit the caller's budget (`SDK.RESOURCE_LIMIT`). An absent lane gives `SDK.UNRESOLVED_RESOURCE`. Inconsistent basic scales and malformed curves give `SDK.INVALID_STRUCTURE`. Performance clocks, custom or externally calibrated vocabularies, aliased vocabulary identities and nonempty Expression extensions require additional support. [Shared test vectors](fixtures/expression-source-lanes.json)
+
 ### Inspect an active Generation input
 
 `inspectCandidateGenerationInput(source, limits, contextId, expectedArchive?)` and `inspect_candidate_generation_input(source, limits, context_id, expected_archive=None)` open a candidate OSTFP, verify its active Generation Package Evidence 0.1.0 and check the known package resource dependencies. They return the project, the context's exact bytes, ID and path, both complete byte identities, and scope `candidate-generation-input`. A missing active context, unbound resource or unresolved external asset gives `SDK.UNRESOLVED_RESOURCE`. Supply the returned archive identity on a later inspection to detect a changed input (`SDK.STALE_ARTIFACT`). The inspection runs locally.
