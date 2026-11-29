@@ -238,6 +238,13 @@ jobs:
               **score, "lyrics": {**lyrics, "alignments": [*lyrics["alignments"], alignment]},
               "tracks": [{**track, "clips": [incomplete_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          bad_phoneme = {"id": "test-unowned-phoneme", "unitId": lyrics["units"][0]["id"],
+                         "noteId": "absent-note"}
+          phoneme_performance = {**performances[0], "phonemeEvents": [bad_phoneme]}
+          phoneme_clip = {**clip, "vocalPerformances": [phoneme_performance, *performances[1:]]}
+          invalid_scores["vocal-phoneme-note"] = {
+              **score, "tracks": [{**track, "clips": [phoneme_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           duplicate_performance = {**performances[0], "id": "test-duplicate-voice-performance"}
           duplicate_voice_clip = {**clip, "vocalPerformances": [*performances, duplicate_performance]}
           invalid_scores["duplicate-vocal-performance-voice"] = {

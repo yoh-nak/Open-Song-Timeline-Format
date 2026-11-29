@@ -543,15 +543,33 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                 const auto voice = voices.find(voiceId);
                 if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                 if (voice->second.second != text(track, "id") || !clipVoices.insert(voiceId).second) invalid();
+                std::unordered_set<std::string> ownedNotes;
+                const auto aligned = alignedNotes.find(voiceId);
                 if (performance.contains("noteIds")) {
                     const auto explicitIds = orderedIds(performance, "noteIds");
-                    const std::unordered_set<std::string> explicitNotes(explicitIds.begin(), explicitIds.end());
-                    for (const auto& noteId : explicitIds)
+                    for (const auto& noteId : explicitIds) {
                         if (!noteIds.count(noteId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                    const auto aligned = alignedNotes.find(voiceId);
+                        ownedNotes.insert(noteId);
+                    }
                     if (aligned != alignedNotes.end())
                         for (const auto& noteId : noteIds)
-                            if (aligned->second.count(noteId) && !explicitNotes.count(noteId)) invalid();
+                            if (aligned->second.count(noteId) && !ownedNotes.count(noteId)) invalid();
+                } else if (aligned != alignedNotes.end()) {
+                    for (const auto& noteId : noteIds)
+                        if (aligned->second.count(noteId)) ownedNotes.insert(noteId);
+                }
+                if (performance.contains("phonemeEvents")) {
+                    const auto& events = required(performance, "phonemeEvents");
+                    if (!events.is_array()) invalid();
+                    for (const auto& event : events.array_range()) {
+                        const auto eventId = text(event, "id");
+                        if (eventId.empty() || !entityIds.insert(eventId).second) invalid();
+                        const auto unit = unitDocuments.find(text(event, "unitId"));
+                        if (unit == unitDocuments.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        if (unit->second != voice->second.first) invalid();
+                        if (event.contains("noteId") && !ownedNotes.count(text(event, "noteId")))
+                            throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                    }
                 }
             }
         }
