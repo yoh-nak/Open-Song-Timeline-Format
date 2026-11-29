@@ -32,7 +32,7 @@ const { authorMigratedGenerationContext, authorMigratedGenerationRequest, extrac
 const { DraftCandidateReportReissueError } = sdk;
 const { authorMigratedReproducibilitySubject, restoreDraftMigrationSource } = sdk;
 const { inspectCoreMigrationSource, inspectOstfpMigrationSource, matchesMigrationHistoryMember, planNativeOstfpMigration } = sdk;
-const { migrateDraftOstfpToCandidate, validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } = sdk;
+const { migrateDraftOstfpToCandidate, validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } = sdk;
 const { AudioModelPlaybackError, inspectDraftAudioRenderProvenance, validateDraftAudioModel, validateOstfpAudioModel, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits,
   validateBaselineAudioRenderProjections, verifyBaselineAudioRenderProjection, verifyBaselinePreparedSessionProjection, verifyDraftAudioRenderMigration, verifyDraftAudioRenderScoreEdit } = sdk;
 const { authorDraftEvidence, verifyDraftEvidence } = sdk;
@@ -1921,16 +1921,17 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const configBytes = wrap('{"analysisMode":"fixture"}');
   const configAsset = { id: "engine-settings", purpose: "other", uri: "settings.json", mediaType: "application/json",
     byteLength: configBytes.byteLength, sha256: (await configBytes.identify()).sha256 };
-  const make = async (audioModel, bind = true, audioRegions = [], extraMaterials = [], legacy = false, productionExtras = {}, candidateScore = score) => {
-    const scoreVersion = legacy ? "5.4.0" : "6.0.0-draft.1";
-    const profileVersion = legacy ? "0.7.0" : "0.8.0-draft.1";
-    const projectScore = legacy ? wrap(JSON.stringify({ ...core, version: scoreVersion })) : candidateScore;
+  const make = async (audioModel, bind = true, audioRegions = [], extraMaterials = [], legacy = false,
+    productionExtras = {}, scoreBytes = score, candidate = false) => {
+    const scoreVersion = candidate ? "6.0.0" : legacy ? "5.4.0" : "6.0.0-draft.1";
+    const profileVersion = candidate ? "0.8.0" : legacy ? "0.7.0" : "0.8.0-draft.1";
+    const projectScore = legacy || candidate ? wrap(JSON.stringify({ ...core, version: scoreVersion })) : scoreBytes;
     const projectScoreDigest = (await projectScore.identify()).sha256;
     const materials = [{ asset, bytes: wave, path: "retained.wav" }];
     if (audioRegions.length) materials.push({ asset: outputAsset, bytes: outputWave, path: "render.wav" },
       { asset: configAsset, bytes: configBytes, path: "settings.json" }, { asset: proxyAsset, bytes: wave, path: "proxy.wav" });
     materials.push(...extraMaterials);
-    const scopedAudioModel = legacy && audioModel.renders ? { ...audioModel,
+    const scopedAudioModel = (legacy || candidate) && audioModel.renders ? { ...audioModel,
       renders: audioModel.renders.map(render => ({ ...render, scoreSha256: projectScoreDigest })) } : audioModel;
     const production = wrap(JSON.stringify({ profile: "OSTF-Production-Session", profileVersion,
       score: { formatVersion: scoreVersion, sha256: projectScoreDigest }, assets: materials.map(item => item.asset),
@@ -1942,7 +1943,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
         { id: "second-track", kind: "audioTrack", outputChannelId: "master", audioChannels: asset.audioChannels, gainDb: 0, pan: 0,
           mute: false, solo: false, soloSafe: false, deviceIds: [] },
       ] }));
-    const manifest = { packageFormat: "OSTFP", packageVersion: legacy ? "1.4.0" : "2.0.0-draft.1", projectId: "audio-scope", title: "Audio scope",
+    const manifest = { packageFormat: "OSTFP", packageVersion: candidate ? "2.0.0" : legacy ? "1.4.0" : "2.0.0-draft.1", projectId: "audio-scope", title: "Audio scope",
       score: { path: "score.json", format: "OSTF", version: scoreVersion, sha256: projectScoreDigest },
       documents: [{ id: "mix", path: "production.json", role: "productionSession", family: "OSTF-Production-Session",
         version: profileVersion, sha256: (await production.identify()).sha256 }],
@@ -2077,7 +2078,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const maskBytes = wrap(maskData);
   const maskAsset = { id: "mask", purpose: "other", uri: "mask.f32", mediaType: "application/octet-stream",
     byteLength: maskBytes.byteLength, sha256: (await maskBytes.identify()).sha256 };
-  const maskPackage = () => make(analyzed, true, audioRegions, [{ asset: maskAsset, bytes: maskBytes, path: maskAsset.uri }]);
+  const maskPackage = (candidate = false) => make(analyzed, true, audioRegions,
+    [{ asset: maskAsset, bytes: maskBytes, path: maskAsset.uri }], false, {}, score, candidate);
   analyzed.representations.push({ id: "curve", objectId: "object-1", kind: "curve", curve },
     { id: "mask", objectId: "object-1", kind: "stft-mask", assetId: maskAsset.id, stft });
   plan.operations = [{ ...operation, id: "pitch", kind: "pitch-curve", curveRepresentationId: "curve" },
@@ -2086,34 +2088,41 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   await assert.rejects(inspectNativeOstfpDraft(await maskPackage(), limits), /representation data/);
   analyzed.renders[0].dataInputs.push({ assetId: maskAsset.id, assetSha256: maskAsset.sha256 });
   await inspectNativeOstfpDraft(await maskPackage(), limits);
+  await inspectNativeOstfpCandidate(await maskPackage(true), limits);
   stft.windowAssetId = maskAsset.id;
   const redundantWindowAsset = await maskPackage();
+  const candidateRedundantWindowAsset = await maskPackage(true);
   delete stft.windowAssetId;
   plan.unresolvedObjectIds = ["lost-object"];
   const contradictoryReadyPlan = await maskPackage();
+  const candidateContradictoryReadyPlan = await maskPackage(true);
   delete plan.unresolvedObjectIds;
-  for (const [archive, message] of [
-    [redundantWindowAsset, "Audio Model STFT window asset has no role."],
-    [contradictoryReadyPlan, "Invalid Audio Model plan state."],
+  for (const [archive, message, candidate] of [
+    [redundantWindowAsset, "Audio Model STFT window asset has no role.", false],
+    [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
+    [candidateRedundantWindowAsset, "Audio Model STFT window asset has no role.", true],
+    [candidateContradictoryReadyPlan, "Invalid Audio Model plan state.", true],
   ]) {
-    await assert.rejects(inspectNativeOstfpDraft(archive, limits), { message });
+    const inspect = candidate ? inspectNativeOstfpCandidate : inspectNativeOstfpDraft;
+    await assert.rejects(inspect(archive, limits), { message });
     if (process.env.OSTF_TEST_PYTHON) {
       const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
         fileURLToPath(new URL("../../python/src", import.meta.url));
       const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
 import json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_native_ostfp_draft
 max_archive, max_expanded, max_members = json.loads(sys.argv[2])
 try:
-    inspect_native_ostfp_draft(sys.stdin.buffer.read(), OstfpLimits(
+    inspect = inspect_native_ostfp_candidate if sys.argv[4] == "true" else inspect_native_ostfp_draft
+    inspect(sys.stdin.buffer.read(), OstfpLimits(
         max_archive_bytes=max_archive, max_expanded_bytes=max_expanded, max_members=max_members))
 except SdkError as error:
     assert error.diagnostic.code == "SDK.INVALID_MANIFEST"
     assert error.diagnostic.message == sys.argv[3]
 else:
     raise AssertionError("Invalid Audio Model declaration was accepted")
-`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]), message],
+`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]), message, String(candidate)],
       { input: archive, encoding: "utf8", timeout: 30000 });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     }

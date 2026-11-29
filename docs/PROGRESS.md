@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFPのAudio Model読込を草案の診断と照合
+
+候補版のScoreとProductionの版・ハッシュを整合させた対照を作成した。組み込み窓と素材IDの併記、readyと未解決対象の併記を両SDKが草案と同じ診断で拒否した。WindowsのAudio Model対象試験が通過。隔離配布と音響処理は未確認。
+
 ## Audio Modelのスキーマ対照を両SDKの読込で確認
 
 組み込みSTFT窓と素材IDの併記、およびready編集プランと未解決IDの併記を、同じ草案OSTFP入力で両SDKが拒否する回帰試験を追加した。WindowsのAudio Model対象試験は成功。候補版Readerの同じ入力、隔離配布、処理エンジンの実行は今回未確認。
