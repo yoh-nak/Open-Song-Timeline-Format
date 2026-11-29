@@ -101,3 +101,43 @@ jobs:
           subprocess.run([directory / "ostf-member-identity", path, score["path"],
                           str(size), score["sha256"]], check=True)
           PY
+
+      - name: Build and exercise the complete C++ package reader
+        run: |
+          git clone --depth 1 --branch v1.5.0 https://github.com/danielaparker/jsoncons.git "$RUNNER_TEMP/jsoncons"
+          test "$(git -C "$RUNNER_TEMP/jsoncons" rev-parse HEAD)" = "95a220dff2d927f15e1fe0c7dac2821b7134e4c9"
+          cmake -S sdk/cpp -B "$RUNNER_TEMP/ostf-cpp-build" \
+            -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON \
+            -DOSTF_CPP_JSONCONS_INCLUDE_DIR="$RUNNER_TEMP/jsoncons/include"
+          cmake --build "$RUNNER_TEMP/ostf-cpp-build" --parallel 2
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          directory = Path(sys.argv[1])
+          original = directory / "ostf-candidate.ostfp"
+          compressed = directory / "ostf-candidate-deflate.ostfp"
+          with zipfile.ZipFile(original) as source, zipfile.ZipFile(compressed, "x") as output:
+              manifest = json.loads(source.read("manifest.json"))
+              score = json.loads(source.read(manifest["score"]["path"]))
+              for member in source.infolist():
+                  method = zipfile.ZIP_STORED if member.filename == "mimetype" else zipfile.ZIP_DEFLATED
+                  output.writestr(member.filename, source.read(member), compress_type=method)
+          executable = directory / "ostf-cpp-build" / "inspect_ostfp_read_only"
+          expected = {
+              "status": "read-only-overview",
+              "packageVersion": manifest["packageVersion"],
+              "scoreVersion": score["version"],
+              "title": score["song"]["title"],
+              "ppq": score["ppq"],
+              "tracks": [{"id": track["id"], "name": track["name"], "clipCount": len(track["clips"])}
+                         for track in score["tracks"]],
+          }
+          for path in (original, compressed):
+              actual = json.loads(subprocess.check_output([executable, path]))
+              assert actual == expected, actual
+          print("C++ candidate overview matched the source Score for stored and Deflate OSTFP.")
+          PY

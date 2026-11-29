@@ -104,7 +104,7 @@ The [read-only OSTFP host example](../../examples/sdk/inspect_ostfp_read_only.cp
 
 ## CMake targets
 
-Add `sdk/cpp` with `add_subdirectory` and link `ostf::zip` for ZIP inspection and Unicode path keys. On Windows, configure `OSTF_CPP_BUILD_PACKAGE_READER=ON` to link `ostf::package` for JSON, Deflate and CNG identity checks. Supply zlib through CMake's `FindZLIB` and point `OSTF_CPP_JSONCONS_INCLUDE_DIR` to the directory containing `jsoncons/json.hpp`. Set `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` to build `inspect_ostfp_read_only` as well.
+Add `sdk/cpp` with `add_subdirectory` and link `ostf::zip` for ZIP inspection and Unicode path keys. Configure `OSTF_CPP_BUILD_PACKAGE_READER=ON` to link `ostf::package` for JSON, Deflate and SHA-256 checks. Windows uses CNG. Other platforms require OpenSSL 3 Crypto. Supply zlib through CMake's `FindZLIB` and point `OSTF_CPP_JSONCONS_INCLUDE_DIR` to the directory containing `jsoncons/json.hpp`. Set `OSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON` to build `inspect_ostfp_read_only` as well.
 
 ```sh
 cmake -S sdk/cpp -B artifacts/cpp-host -DOSTF_CPP_BUILD_READ_ONLY_EXAMPLE=ON -DOSTF_CPP_JSONCONS_INCLUDE_DIR=PATH_TO_JSONCONS_INCLUDE
