@@ -146,7 +146,7 @@ Rust SDKでは、候補OSTFPの素材束縛・付属文書参照と、Scoreの�
 |---|---|---|
 | 規範本文と版 | Core・Manifestおよびコンパニオン6役割の[原典対応表](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#coreとmanifestの原典対応表)と移行台帳 | 追加系列を含む継承条項と候補差分を確定し、正式な版結合を台帳へ反映する。 |
 | スキーマの識別子と配布目録 | ローカル生成した[候補公開配置と文書版の対応表](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)、継承スキーマの原典ハッシュ、オフライン検証 | 正式識別子を確定し、発行時に承認された配置とローカル成果物を照合する。 |
-| SDK・Validator・Converter | [SDK対応範囲](../sdk/SCOPE.json)に記録した環境と操作。対象例にはCore、OSTFP、素材束縛、逆投影、原本復元を含む。未知Production拡張が残る場合の移行保留と新規出力の防止は、[Ubuntu・macOSの隔離配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46259222972)で確認済み。 | 正式SDKの版、各言語の公開範囲と診断、未対応操作を決め、表明する範囲をクリーンな配布物で検証する。 |
+| SDK・Validator・Converter | [SDK対応範囲](../sdk/SCOPE.json)に記録した環境と操作。対象例にはCore、OSTFP、素材束縛、逆投影、原本復元を含む。Windowsの隔離npm・wheelでは準備済み分散セッション経路の一致と固定0.7への投影を確認した（8981e2c、sdk-distribution-hJZsOw）。未知Production拡張が残る場合の移行保留と新規出力の防止は、[Ubuntu・macOSの隔離配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46259222972)で確認済み。 | 正式SDKの版、各言語の公開範囲と診断、未対応操作を決め、表明する範囲をクリーンな配布物で検証する。 |
 | 音楽プロファイルと互換性 | [適合性台帳](../registry/conformance-inventory.json)と[互換性・移行](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) | 未実装・未検証の経路を残作業として追跡する。保存・検証・変換の証拠と、レンダーや再生の証拠は対応する契約ごとに確認する。 |
 | 読者向け資料 | [SDKリファレンス](../sdk/API_REFERENCE.md)、[開発者ガイド](../sdk/DEVELOPER_GUIDE.ja.md)、[サンプル](../examples/sdk/) | 版と公開操作が確定した時点で、記述・実行手順・出力例を揃える。 |
 
