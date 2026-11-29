@@ -29,22 +29,34 @@ const physical = new Map<string, readonly [string, number, number, number?]>([
 ]);
 function tick(value: unknown): value is number { return typeof value === "number" && Number.isSafeInteger(value) && value >= 0; }
 
-/** Sample one bound lane on its source clock, before destination selection or interpretation. */
-export async function sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: string, atTick: number, maxPoints: number) {
-  if (typeof laneId !== "string" || !laneId || !tick(atTick) || !tick(maxPoints)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and nonnegative point limit.");
-  }
+async function boundExpression(project: OstfpInspection<CoreReadVersion>) {
   const inventory = await inspectOstfpHostInventory(project);
   const descriptor = inventory.documents.find(doc => doc.role === "expression");
   if (!descriptor) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No active Expression document.");
   if (descriptor.family !== "OSTF-Musical-Expression" || !["1.0.0", "1.1.0"].includes(descriptor.version)) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported Expression version.");
   }
-  const document = row(parseJson(project.readMember(descriptor.path).copyBytes()));
+  const document = row(parseJson(project.readMember(descriptor.path).copyBytes(), "round-trip"));
   if (document.extensions !== undefined && Object.keys(row(document.extensions)).length) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expression extensions require interpretation review.");
   }
-  const lane = one(rows(document.lanes), laneId);
+  const score = row(parseJson(project.score.original.copyBytes()));
+  return { document, score, inventory, descriptor };
+}
+
+type Context = Awaited<ReturnType<typeof boundExpression>>;
+
+/** Sample one bound lane on its source clock, before destination selection or interpretation. */
+export async function sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: string, atTick: number, maxPoints: number) {
+  if (typeof laneId !== "string" || !laneId || !tick(atTick) || !tick(maxPoints)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and nonnegative point limit.");
+  }
+  const context = await boundExpression(project);
+  return sampleLane(context, one(rows(context.document.lanes), laneId), atTick, maxPoints);
+}
+
+function sampleLane({document, score, inventory, descriptor}: Context, lane: Row, atTick: number, maxPoints: number) {
+  const laneId = lane.id as string;
   const ref = row(lane.dimension), vocabs = rows(document.vocabularies), vocab = one(vocabs, ref.vocabularyId);
   const dimensionId = ref.dimensionId;
   if (vocab.namespace !== "urn:ostf:expression:basic:1" || vocab.version !== "1.0.0" || typeof dimensionId !== "string") {
@@ -76,7 +88,6 @@ export async function sampleExpressionSourceLane(project: OstfpInspection<CoreRe
   } else if (target.kind !== "song" || "refs" in target) invalid("Invalid Expression target.");
   if (range.kind !== "source-ticks") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a Source Tick lane.");
   const start = range.startTick, length = range.durationTicks;
-  const score = row(parseJson(project.score.original.copyBytes()));
   const duration = row(score.timeline).duration;
   if (!tick(start) || !tick(length) || !length || !tick(start + length) ||
       (duration !== undefined && (!tick(duration) || start + length > duration))) invalid("Invalid Expression Source Tick range.");
@@ -98,4 +109,121 @@ export async function sampleExpressionSourceLane(project: OstfpInspection<CoreRe
   if (atTick < start || atTick >= start + length) value = null;
   return { archiveIdentity: inventory.identity, expressionSha256: descriptor.sha256, path: descriptor.path, laneId,
     namespace: vocab.namespace, vocabularyVersion: vocab.version, dimensionId, unit, atTick, value, target };
+}
+
+type InputLane = { id: string; value: number; required: boolean; priority: number; weight: number };
+function numeric(value: unknown): value is number { return typeof value === "number" && Number.isFinite(value); }
+function unsupported(message: string): never { throw new SdkError("SDK.UNSUPPORTED_FORMAT", message); }
+function stableId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value) && !/[\r\n\u2028\u2029]/u.test(value);
+}
+function mapVelocity(mapping: Row, input: number): number | string {
+  const knots = rows(mapping.knots).map(k => {
+    if (!numeric(k.input) || !numeric(k.output)) invalid("Expected finite Expression knots.");
+    return { x: k.input, y: k.output };
+  });
+  if (knots.length < 2 || knots.some((k, i) => i > 0 && k.x <= knots[i - 1]!.x)) invalid("Invalid Expression knot order.");
+  if (!["step", "linear"].includes(String(mapping.interpolation)) ||
+      !["reject", "clamp"].includes(String(mapping.outsideDomain))) invalid("Unknown Expression mapping rule.");
+  if (mapping.rounding !== "nearest-ties-to-even") return "domain-violation";
+  const first = knots[0]!, last = knots[knots.length - 1]!;
+  if ((input < first.x || input > last.x) && mapping.outsideDomain === "reject") return "outside-mapping-domain";
+  let y = last.y;
+  if (input <= first.x) y = first.y;
+  else if (input < last.x) {
+    const right = knots.findIndex(k => k.x >= input), a = knots[right - 1]!, b = knots[right]!;
+    y = input === b.x ? b.y : mapping.interpolation === "step" ? a.y : a.y + (b.y - a.y) * (input - a.x) / (b.x - a.x);
+  }
+  const lower = Math.floor(y);
+  const velocity = y - lower === 0.5 ? lower + Math.abs(lower % 2) : Math.round(y);
+  return Number.isInteger(velocity) && velocity >= 1 && velocity <= 127 ? velocity : "domain-violation";
+}
+
+export type ExpressionVelocityReview = Readonly<{
+  archiveSha256: string; trackId: string; clipId: string; noteId: string; atTick: number; velocity: number;
+}>;
+
+/** Evaluate a single source-clock velocity mapping with a host review of the bound constraints. */
+export async function interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpretationId: string,
+  reportId: string, maxPoints: number, permits: (review: ExpressionVelocityReview) => boolean) {
+  if (!stableId(interpretationId) || !stableId(reportId) || !tick(maxPoints) || typeof permits !== "function") {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected interpretation and report IDs, a point limit and a host review.");
+  }
+  const context = await boundExpression(project);
+  const { document, score, inventory, descriptor } = context;
+  if (rows(document.reports ?? []).some(r => r.id === reportId)) invalid("Expression report ID already exists.");
+  const plan = one(rows(document.interpretations), interpretationId), mappings = rows(plan.mappings);
+  if (mappings.length !== 1) unsupported("Expected a single velocity mapping.");
+  const mapping = mappings[0]!, destination = row(mapping.destination), entity = row(destination.entity);
+  if (destination.parameter !== "note-velocity" || entity.domain !== "core" || entity.type !== "note") unsupported("Expected a Core note-velocity destination.");
+  const at = mapping.atTick, clipId = entity.ownerId, noteId = entity.id;
+  if (!tick(at) || !stableId(mapping.id) || !stableId(clipId) || !stableId(noteId)) invalid("Invalid note mapping identity or tick.");
+  function result(reason: string | null, lanes: InputLane[], value?: number) {
+    const evaluation = { mappingId: mapping.id as string, status: reason === null ? "proposed" : "unresolved",
+      contributingLaneIds: lanes.map(l => l.id), reasonCodes: reason === null ? [] : [reason], ...(value === undefined ? {} : {value}) };
+    return { archiveIdentity: inventory.identity, expressionSha256: descriptor.sha256,
+      report: {id: reportId, interpretationId, basis: "implementation-report", evaluations: [evaluation]} };
+  }
+  const tracks = rows(score.tracks), trackIds = new Set(tracks.map(t => t.id));
+  if (trackIds.size !== tracks.length || !tracks.every(t => stableId(t.id))) invalid("Invalid or ambiguous Score track IDs.");
+  const owners = tracks.flatMap(track => rows(track.clips ?? []).filter(clip => clip.id === clipId).map(clip => ({track, clip})));
+  if (owners.length !== 1) return result("missing-target", []);
+  const {track, clip} = owners[0]!, notes = rows(clip.notes ?? []).filter(n => n.id === noteId);
+  if (notes.length !== 1) return result("missing-target", []);
+  const note = notes[0]!;
+  if (!tick(clip.start) || !tick(note.start) || !tick(clip.start + note.start)) invalid("Invalid Core Note onset.");
+  if (clip.start + note.start !== at) return result("scope-mismatch", []);
+  const ids = plan.sourceLaneIds;
+  if (!Array.isArray(ids) || !ids.length || !ids.every(stableId) || new Set(ids).size !== ids.length) invalid("Invalid sourceLaneIds.");
+  if (ids.length > 16) throw new SdkError("SDK.RESOURCE_LIMIT", "At most sixteen selected lanes are supported.");
+  const dimension = row(mapping.dimension), active: InputLane[] = [], lanes = rows(document.lanes);
+  // Aliases and cross-dimension plans require separate vocabulary comparison.
+  let remaining = maxPoints;
+  for (const id of ids) {
+    const lane = one(lanes, id), ref = row(lane.dimension);
+    if (ref.vocabularyId !== dimension.vocabularyId || ref.dimensionId !== dimension.dimensionId) unsupported("Expected one dimension for all selected lanes.");
+    const sample = sampleLane(context, lane, at, remaining);
+    remaining -= (lane.points as unknown[]).length;
+    const target = sample.target;
+    let contains = target.kind === "song";
+    if (!contains) for (const ref of rows(target.refs)) {
+      if (ref.domain !== "core" || ref.type !== "track" || "ownerId" in ref) unsupported("Expected a song or Core Track selector.");
+      if (!trackIds.has(ref.id)) return result("missing-target", []);
+      if (ref.id === track.id) contains = true;
+    }
+    if (lane.adherence !== "required" && lane.adherence !== "preferred" || !tick(lane.priority) || lane.priority > 10000 ||
+        lane.weight !== undefined && (!numeric(lane.weight) || lane.weight <= 0)) invalid("Invalid Expression lane precedence.");
+    if (contains && sample.value !== null) active.push({id, value: sample.value, required: lane.adherence === "required",
+      priority: lane.priority, weight: lane.weight ?? 1});
+  }
+  if (!active.length) return result("no-active-lane", []);
+  const required = active.filter(l => l.required);
+  let contributors = required.length ? required : active, conflict = "conflicting-required";
+  if (!["highest-priority", "reject-conflict", "weighted-average"].includes(String(plan.resolutionPolicy))) invalid("Invalid resolution policy.");
+  if (!required.length) {
+    if (plan.resolutionPolicy === "highest-priority") {
+      const top = Math.max(...active.map(l => l.priority));
+      contributors = active.filter(l => l.priority === top);
+    }
+    conflict = plan.resolutionPolicy === "highest-priority" ? "priority-tie" : "conflicting-values";
+  }
+  let input = contributors[0]!.value;
+  if (contributors.some(l => l.value !== input)) {
+    if (required.length || plan.resolutionPolicy !== "weighted-average") return result(conflict, contributors);
+    const scale = Math.max(...contributors.map(l => l.weight));
+    let sum = 0, weights = 0;
+    for (const lane of contributors) {
+      const weight = lane.weight / scale;
+      weights += weight;
+      sum += weight * lane.value;
+    }
+    input = sum / weights;
+  }
+  const velocity = mapVelocity(mapping, input);
+  if (typeof velocity === "string") return result(velocity, contributors);
+  if (!stableId(track.id)) invalid("Invalid Score track ID.");
+  if (permits({archiveSha256: inventory.identity.sha256, trackId: track.id, clipId, noteId, atTick: at, velocity}) !== true) {
+    return result("protected-or-strict-constraint", contributors);
+  }
+  return result(null, contributors, velocity);
 }

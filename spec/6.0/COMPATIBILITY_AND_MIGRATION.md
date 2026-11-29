@@ -6,6 +6,8 @@
 
 候補Expression 1.1.0では固定版1.0.0の同じ次元・単位・点列を移行したとき、同じSource Tickから同じレーン値を得る。対象範囲は開始tickを含み終端tickを除く。終端の点は手前の線形補間に使え、最終点が終端より前にあれば範囲内ではその値を保持する。範囲外には値がない。この操作の入力はScoreに束縛されたレーンとその語彙定義で、作者の保存レポートを参照する必要はない。宛先の所属と競合の解決はInterpretationによる別の手順に従う。既存のスキーマ、保存バイト、Interpretationレポートの意味を継承する。[固定規格の第3～9節](../../reference/ostf-5.4.0/docs/MUSICAL_EXPRESSION.md)
 
+候補Expressionでは、計算した提案と作者が保存した期待値を独立に保持する。ノートへの提案に用いたInterpretation、貢献したレーンと競合理由は固定版のReportで表せる。新たに計算したReportを保存するホストは実行時のScore・Expressionに結び付け、同じIDの保存済みReportを上書きせず、新しいIDを割り当てる。ノートへの適用時には現在の入力、保護範囲と強制条件を再確認する。[解釈レポートと採用の継承元](../../reference/ostf-5.4.0/docs/MUSICAL_EXPRESSION.md)
+
 ## Implementation Profileの版と機能の照合
 
 実装が6.0候補と固定版を併用するときは、Implementation Profile 1.0.0の各claimに実際に操作するfamilyと版を記す。固定LiteをCore 5.4.0に展開してから別の操作で候補版へ移行するホストでは、Lite変換の宣言は固定版の入出力に限られる。受信側は同一offerが参照するclaimの変換方向、制限、根拠を参照する。この扱いは固定版のスキーマと既存ファイルをそのまま使用できる。[継承元の規範](../../reference/ostf-5.4.0/docs/IMPLEMENTATION_PROFILES.md)

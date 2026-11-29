@@ -347,8 +347,8 @@ __all__ += ["DraftOstfpScaleHost", "DraftOstfpScaleSelection", "DraftOstfpScaleS
 from ._dsp_fallback_replacement import DraftDspFallbackReplacement, verify_draft_dsp_fallback_replacement
 __all__ += ["DraftDspFallbackReplacement", "verify_draft_dsp_fallback_replacement"]
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
-from ._expression import sample_expression_source_lane
-__all__.append("sample_expression_source_lane")
+from ._expression import interpret_expression_velocity, sample_expression_source_lane
+__all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]
 from ._package import (OstfpProductionHostExtension, add_candidate_production_host_extension, remove_candidate_production_host_extension,
                        CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection, inspect_candidate_audio_comp_selection, inspect_ostfp_audio_comp_selection, write_candidate_audio_comp_selection, write_ostfp_audio_comp_selection, inspect_ostfp_production_host_extension, replace_candidate_production_host_extension, transfer_reviewed_production_host_extension,

@@ -16,6 +16,20 @@ print(sample["value"], sample["unit"])  # 0.5 normalized
 
 この値はレーンの点から計算する。64分音符などの音価への換算は不要で、Clip内の位置を渡す場合は先にScore上の位置に直す。終端61,440では値がなく、Scoreの先頭ノートには作者が保存したvelocity 80が残る。計算に使った版は戻り値の `archiveIdentity` と `expressionSha256` で照合できる。[サンプルと境界例](fixtures/expression-source-lanes.json)
 
+### Expressionの値をノートのベロシティへ写す
+
+固定例03では `velocity.main` が曲頭のenergy 0.25を40～120に写す。次の例は、ホストがこの入力のこのノートについて制約を確認し、60の提案を許可した後に使う。実際のホストではレビュー時に保持したダイジェストを使う。
+
+```ts
+const permits = request => request.archiveSha256 === reviewedArchiveSha256 &&
+  request.trackId === "lite.melody" && request.clipId === "lite.clip.1" &&
+  request.noteId === "lite.note.1.1" && request.atTick === 0 && request.velocity === 60;
+const { report } = await interpretExpressionVelocity(project, "velocity.main", "measured.1", 3, permits);
+console.log(report.evaluations[0].value); // 60
+```
+
+Pythonでも同じ審査を行う関数を `interpret_expression_velocity(project, "velocity.main", "measured.1", 3, permits)` に渡す。競合例はInterpretation IDに `velocity.conflict`、総点数上限に4を指定する。同順位の2レーンが異なる値を持つため、結果は `priority-tie`。いずれの計算後もScoreの保存値は80であり、ホストは採用前に入力の鮮度を改めて確認する。[実行ケース](fixtures/expression-velocity.json)
+
 ## 編集前後のスナップショットから提案を作る
 
 編集前と編集後の固定5.4 OSTFPを用意します。両方に同じプロジェクトIDを使い、必要な文書と素材を同梱します。履歴を含む親プロジェクトから開始する場合は、先に `projectOstfpMusicalSnapshot`／`project_ostfp_musical_snapshot` で音楽スナップショットを作成します。

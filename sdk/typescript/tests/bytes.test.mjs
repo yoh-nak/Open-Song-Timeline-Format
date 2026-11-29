@@ -100,16 +100,59 @@ test("Expression lane samples retain the declared source clock and bound vocabul
     const doc = JSON.parse(Buffer.from(fixed.readMember("expression.json").copyBytes()));
     const parent = testCase.path.slice(0, -1).reduce((value, key) => value[key], doc);
     parent[testCase.path.at(-1)] = testCase.value;
-    const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), 100000);
-    const member = capture(doc);
-    const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
-    manifest.documents.find(row => row.role === "expression").sha256 = (await member.identify()).sha256;
-    const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
-      [["expression.json", member]], limits);
-    const project = await sdk.inspectOstfp(zip.copyBytes(), limits);
+    const project = await rebindExpression(fixed, doc, limits);
     await assert.rejects(sdk.sampleExpressionSourceLane(project, "energy.main", 0, 3), errorCode(testCase.code));
   }
 });
+
+test("Expression velocity reports compute proposals and preserve unresolved conflicts", async () => {
+  const cases = JSON.parse(await readFile(new URL("../../fixtures/expression-velocity.json", import.meta.url)));
+  const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + cases.basis, import.meta.url));
+  const limits = {maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100};
+  const fixed = await sdk.inspectOstfp(source, limits);
+  const draft = await sdk.migrateOstfpToNativeDraft(source, limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  for (const project of [fixed, await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits)]) {
+    const base = await project.original.identify();
+    const authorize = request => {
+      assert.deepEqual(request, {archiveSha256: base.sha256, trackId: "lite.melody", clipId: "lite.clip.1",
+        noteId: "lite.note.1.1", atTick: 0, velocity: 60});
+      return true;
+    };
+    const measured = await sdk.interpretExpressionVelocity(project, "velocity.main", "measured", 3, authorize);
+    assert.equal(measured.report.basis, "implementation-report");
+    assert.deepEqual(measured.report.evaluations, [{mappingId: "velocity.note1", status: "proposed", contributingLaneIds: ["energy.main"], reasonCodes: [], value: 60}]);
+    const blocked = await sdk.interpretExpressionVelocity(project, "velocity.main", "protected", 3, () => false);
+    assert.deepEqual(blocked.report.evaluations[0].reasonCodes, ["protected-or-strict-constraint"]);
+    const conflict = await sdk.interpretExpressionVelocity(project, cases.interpretation, "tied", 4, () => assert.fail("unresolved"));
+    assert.deepEqual(conflict.report.evaluations, [{mappingId: "velocity.conflict.note1", status: "unresolved",
+      contributingLaneIds: ["energy.main","energy.alternate"], reasonCodes: ["priority-tie"]}]);
+    await assert.rejects(sdk.interpretExpressionVelocity(project, cases.interpretation, "short", 3, authorize), errorCode("SDK.RESOURCE_LIMIT"));
+    assert.equal(JSON.parse(Buffer.from(project.score.original.copyBytes())).tracks[0].clips[0].notes[0].velocity, 80);
+  }
+  for (const fixture of cases.cases) {
+    const doc = JSON.parse(Buffer.from(fixed.readMember("expression.json").copyBytes()));
+    for (const [path, replacement] of fixture.edits) {
+      const keys = path.split(".");
+      keys.slice(0, -1).reduce((v,k) => v[k], doc)[keys.at(-1)] = replacement;
+    }
+    const project = await rebindExpression(fixed, doc, limits);
+    const {report} = await sdk.interpretExpressionVelocity(project, cases.interpretation, "measured", 4, () => true);
+    assert.deepEqual(report.evaluations, [{mappingId:"velocity.conflict.note1", contributingLaneIds: fixture.lanes,
+      status: fixture.reason ? "unresolved" : "proposed", reasonCodes: fixture.reason ? [fixture.reason] : [],
+      ...(fixture.value === undefined ? {} : {value: fixture.value})}], fixture.id);
+  }
+});
+
+async function rebindExpression(fixed, doc, limits) {
+  const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), 100000);
+  const member = capture(doc);
+  const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
+  manifest.documents.find(row => row.role === "expression").sha256 = (await member.identify()).sha256;
+  const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
+    [["expression.json", member]], limits);
+  return sdk.inspectOstfp(zip.copyBytes(), limits);
+}
 
 test("authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit", async () => {
   const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 10,

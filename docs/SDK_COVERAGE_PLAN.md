@@ -2,7 +2,9 @@
 
 ## Expressionの数値処理
 
-TypeScript・Pythonに、固定版と6.0候補のExpressionレーンをSource TickでサンプリングするAPIがある。固定例03の線形補間、段階補間、範囲終端、点数上限、誤った基本語彙・点列を両言語の共通入力で検査する。宛先への数値変換、複数レーンの競合、演奏時計、結果の採用は独立して追跡する。[APIと制限](../sdk/API_REFERENCE.md#sample-an-expression-source-lane)
+固定版と候補版のCoreノートに対して、両SDKは1件の解釈マッピングから実行レポートを作れる。必須レーンの不一致、最高優先順位の競合、重み付き平均、偶数丸めとホストの制約判定を扱う。複数のマッピング、演奏上のVisit、Productionや歌唱への宛先、編集の採用は引き続き個別に追跡する。[対応するAPI](../sdk/API_REFERENCE.md#interpret-a-source-tick-note-velocity)
+
+個々のレーンを読む場合も、固定版と6.0候補のSource Tickを両SDKで扱える。固定例03の線形補間、段階補間、範囲終端、点数上限、誤った基本語彙・点列を共通入力で検査する。[APIと制限](../sdk/API_REFERENCE.md#sample-an-expression-source-lane)
 
 ## 固定版交換形式と6.0候補の境界
 

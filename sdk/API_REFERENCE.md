@@ -8,6 +8,12 @@
 
 The reader checks the entire selected curve, including points after the requested tick. The point count must fit the caller's budget (`SDK.RESOURCE_LIMIT`). An absent lane gives `SDK.UNRESOLVED_RESOURCE`. Inconsistent basic scales and malformed curves give `SDK.INVALID_STRUCTURE`. Performance clocks, custom or externally calibrated vocabularies, aliased vocabulary identities and nonempty Expression extensions require additional support. [Shared test vectors](fixtures/expression-source-lanes.json)
 
+### Interpret a Source Tick note velocity
+
+`interpretExpressionVelocity(project, interpretationId, reportId, maxPoints, permits)` (async) and `interpret_expression_velocity(project, interpretation_id, report_id, max_points, permits)` evaluate one mapping of a bound Musical Expression interpretation. It must target a Core note by Clip and Note ID at its effective onset. Supply a fresh report ID. Select up to 16 inline basic-vocabulary lanes of one dimension, scoped to the song or named Core tracks. The point budget applies to all selected lanes together. All three conflict policies, required-lane precedence, step and linear knots, reject and clamp, and even rounding apply. Extra destinations, clocks and vocabulary meanings require a separate implementation.
+
+The synchronous host callback receives `archiveSha256`, `trackId`, `clipId`, `noteId`, `atTick` and proposed `velocity`. Return true only after checking the protection and hard Core, Production and Generation constraints that apply to this value in the pinned project and session. Denial yields `protected-or-strict-constraint`. Conflicts have no numeric value. The return object identifies the archive and Expression member and contains a detached `report` with basis `implementation-report`. Saving a report or adopting a note edit is a separate host operation. [Cross-binding cases](fixtures/expression-velocity.json)
+
 ### Inspect an active Generation input
 
 `inspectCandidateGenerationInput(source, limits, contextId, expectedArchive?)` and `inspect_candidate_generation_input(source, limits, context_id, expected_archive=None)` open a candidate OSTFP, verify its active Generation Package Evidence 0.1.0 and check the known package resource dependencies. They return the project, the context's exact bytes, ID and path, both complete byte identities, and scope `candidate-generation-input`. A missing active context, unbound resource or unresolved external asset gives `SDK.UNRESOLVED_RESOURCE`. Supply the returned archive identity on a later inspection to detect a changed input (`SDK.STALE_ARTIFACT`). The inspection runs locally.
@@ -221,7 +227,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | `discardProposal` | The host can end an exact retained transaction as discarded. Applied and other terminal outcomes are preserved. Blob lifetime belongs to the host. |
 | `expandLite` | Exact timing/default/ID expansion for the selected Lite/Core versions. |
 | `collapseToLite` | Explicit projection and loss reports for data beyond the Lite subset. |
-| `interpretExpression` | Vocabulary, scale, scope, conflict resolution and concrete proposals. |
+| `interpretExpression` | Evaluates one note-velocity mapping on the Score clock. Returns an implementation report bound to the evaluated project, including contributing lanes and unresolved conflicts. |
 | `renderPortableDsp` | Supported graph execution, state/precision/timing rules and real audio results. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
 | `recordObservation` | Actual measured/executed records with real provenance; never relabel expected fixtures. |

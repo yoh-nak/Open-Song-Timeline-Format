@@ -1,0 +1,20 @@
+{
+  "basis": "03-musical-expression.ostfp",
+  "interpretation": "velocity.conflict",
+  "cases": [
+    {"id":"both required","edits":[["lanes.0.adherence","required"],["lanes.1.adherence","required"]],"lanes":["energy.main","energy.alternate"],"reason":"conflicting-required"},
+    {"id":"required before priority","edits":[["lanes.1.adherence","required"],["lanes.0.priority",20]],"lanes":["energy.alternate"],"value":80},
+    {"id":"maximum priority","edits":[["lanes.0.priority",20]],"lanes":["energy.main"],"value":60},
+    {"id":"reject disagreement","edits":[["interpretations.1.resolutionPolicy","reject-conflict"]],"lanes":["energy.main","energy.alternate"],"reason":"conflicting-values"},
+    {"id":"weighted","edits":[["interpretations.1.resolutionPolicy","weighted-average"],["lanes.1.weight",3]],"lanes":["energy.main","energy.alternate"],"value":75},
+    {"id":"half even down","edits":[["lanes.0.priority",20],["interpretations.1.mappings.0.knots.0.output",40.5],["interpretations.1.mappings.0.knots.1.output",120.5]],"lanes":["energy.main"],"value":60},
+    {"id":"half even up","edits":[["lanes.0.priority",20],["interpretations.1.mappings.0.knots.0.output",41.5],["interpretations.1.mappings.0.knots.1.output",121.5]],"lanes":["energy.main"],"value":62},
+    {"id":"mapping outside","edits":[["lanes.0.priority",20],["interpretations.1.mappings.0.knots.0.input",0.5]],"lanes":["energy.main"],"reason":"outside-mapping-domain"},
+    {"id":"clamp endpoint","edits":[["lanes.0.priority",20],["interpretations.1.mappings.0.knots.0.input",0.5],["interpretations.1.mappings.0.outsideDomain","clamp"]],"lanes":["energy.main"],"value":40},
+    {"id":"illegal output","edits":[["lanes.0.priority",20],["interpretations.1.mappings.0.knots.0.output",200],["interpretations.1.mappings.0.knots.1.output",200]],"lanes":["energy.main"],"reason":"domain-violation"},
+    {"id":"source onset","edits":[["interpretations.1.mappings.0.atTick",1]],"lanes":[],"reason":"scope-mismatch"},
+    {"id":"wrong owner","edits":[["interpretations.1.mappings.0.destination.entity.ownerId","absent.clip"]],"lanes":[],"reason":"missing-target"},
+    {"id":"missing track","edits":[["lanes.0.scope.target.refs.0.id","absent.track"]],"lanes":[],"reason":"missing-target"},
+    {"id":"ignore stored report","edits":[["lanes.0.priority",20],["reports.0.evaluations.0.value",127]],"lanes":["energy.main"],"value":60}
+  ]
+}

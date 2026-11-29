@@ -89,16 +89,63 @@ class ByteContractTests(unittest.TestCase):
             for key in case["path"][:-1]:
                 parent = parent[key]
             parent[case["path"][-1]] = case["value"]
-            member = ByteSequence.capture(json.dumps(doc).encode(), 100000)
-            manifest = json.loads(fixed.read_member("manifest.json").copy_bytes())
-            next(row for row in manifest["documents"] if row["role"] == "expression")["sha256"] = member.identify().sha256
-            output = _write_stored_ostfp(fixed.score_path, fixed.read_member("mimetype"),
-                                         ByteSequence.capture(json.dumps(manifest).encode(), 100000), fixed.score.original,
-                                         [("expression.json", member)], limits)
-            project = inspect_ostfp(output.copy_bytes(), limits)
+            project = self._rebind_expression(fixed, doc, limits)
             with self.subTest(case=case), self.assertRaises(SdkError) as failure:
                 sample_expression_source_lane(project, "energy.main", 0, 3)
             self.assertEqual(failure.exception.diagnostic.code, case["code"])
+
+    def _rebind_expression(self, fixed, doc, limits):
+        member = ByteSequence.capture(json.dumps(doc).encode(), 100000)
+        manifest = json.loads(fixed.read_member("manifest.json").copy_bytes())
+        next(row for row in manifest["documents"] if row["role"] == "expression")["sha256"] = member.identify().sha256
+        output = _write_stored_ostfp(fixed.score_path, fixed.read_member("mimetype"),
+                                     ByteSequence.capture(json.dumps(manifest).encode(), 100000), fixed.score.original,
+                                     [("expression.json", member)], limits)
+        return inspect_ostfp(output.copy_bytes(), limits)
+
+    def test_interpret_expression_velocity(self):
+        root = Path(__file__).resolve().parents[3]
+        cases = json.loads((root / "sdk/fixtures/expression-velocity.json").read_bytes())
+        source = (root / "reference/ostf-5.4.0/examples" / cases["basis"]).read_bytes()
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        fixed = inspect_ostfp(source, limits)
+        draft = migrate_ostfp_to_native_draft(source, limits)
+        candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+        interpret = ostf_sdk.interpret_expression_velocity
+        for project in (fixed, ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)):
+            def authorize(request):
+                self.assertEqual(request, dict(archiveSha256=project.original.identify().sha256, trackId="lite.melody",
+                                 clipId="lite.clip.1", noteId="lite.note.1.1", atTick=0, velocity=60))
+                return True
+            measured = interpret(project, "velocity.main", "measured", 3, authorize)
+            self.assertEqual(measured["report"]["basis"], "implementation-report")
+            self.assertEqual(measured["report"]["evaluations"], [dict(mappingId="velocity.note1", status="proposed",
+                             contributingLaneIds=["energy.main"], reasonCodes=[], value=60)])
+            denied = interpret(project, "velocity.main", "protected", 3, lambda _: False)
+            self.assertEqual(denied["report"]["evaluations"][0]["reasonCodes"], ["protected-or-strict-constraint"])
+            conflict = interpret(project, cases["interpretation"], "tied", 4, lambda _: self.fail("unresolved"))
+            self.assertEqual(conflict["report"]["evaluations"], [dict(mappingId="velocity.conflict.note1", status="unresolved",
+                             contributingLaneIds=["energy.main","energy.alternate"], reasonCodes=["priority-tie"])])
+            with self.assertRaises(SdkError) as failure:
+                interpret(project, cases["interpretation"], "short", 3, authorize)
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+            self.assertEqual(json.loads(project.score.original.copy_bytes())["tracks"][0]["clips"][0]["notes"][0]["velocity"], 80)
+        for case in cases["cases"]:
+            with self.subTest(case=case["id"]):
+                doc = json.loads(fixed.read_member("expression.json").copy_bytes())
+                for path, replacement in case["edits"]:
+                    parent = doc
+                    keys = [int(k) if k.isdigit() else k for k in path.split(".")]
+                    for k in keys[:-1]:
+                        parent = parent[k]
+                    parent[keys[-1]] = replacement
+                project = self._rebind_expression(fixed, doc, limits)
+                report = interpret(project, cases["interpretation"], "measured", 4, lambda _: True)["report"]
+                expected = dict(mappingId="velocity.conflict.note1", contributingLaneIds=case["lanes"],
+                                status="unresolved" if "reason" in case else "proposed", reasonCodes=[case["reason"]] if "reason" in case else [])
+                if "value" in case:
+                    expected["value"] = case["value"]
+                self.assertEqual(report["evaluations"], [expected])
 
     def test_author_efficient_proposal(self):
         from ostf_sdk import check_efficient_proposal_resources, inspect_efficient_proposal, make_efficient_proposal

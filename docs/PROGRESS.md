@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## Expressionのノート提案と競合を実行レポートに記録
+
+固定例03と6.0候補版の両方で、ホストが許可した先頭ノートのvelocity提案は60、保存された値は80となった。同順位で値が異なる2レーンは `priority-tie` として両方のIDを報告し、数値を返さなかった。共通の派生例14件で必須レーンの優先、重み付き平均、偶数丸め、クランプ、所有Clipと発音位置などを確認した。[試験入力](../sdk/fixtures/expression-velocity.json)
+
+WindowsでTypeScriptビルドと全72試験、Python全62試験、固定資料と契約台帳の照合が成功。17契約のうち15操作に部分実装がある。次はReproducibilityの保存結果のバイト一致を実際に測定し、観測記録を作る。Portable DSPの実レンダリング、Expressionの演奏時計と他の宛先も残る。先行するレーン計算の配布CIは成功した。[配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46299582278)
+
 ## 固定版と候補版のMusical Expressionレーンを計算
 
 固定例03と移行した候補版で、Source Tickの7例を両SDKで計算した。線形レーンでは15,360で0.5、46,080で0.825となり、終端61,440では値がない。段階レーンは終端直前まで0.5を保持した。未知の語彙、予約語彙と矛盾する下限、後続点の時刻重複・値域超過も検出した。Scoreのvelocityは80のまま。WindowsでTypeScriptビルド・全71試験、Python全61試験、固定資料19系列・89ファイルの索引検査が成功した。[共通入力](../sdk/fixtures/expression-source-lanes.json)

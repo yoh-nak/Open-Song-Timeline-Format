@@ -7,6 +7,17 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "expressionVelocityInterpretation": {
+    "typescript": "interpretExpressionVelocity",
+    "python": "interpret_expression_velocity",
+    "parameter": "note-velocity",
+    "mappingLimit": 1,
+    "selectedLaneLimit": 16,
+    "clock": "source-ticks",
+    "targets": ["song", "core:track"],
+    "authority": "Host checks protection, hard constraints and scope against the exact archive and proposed velocity.",
+    "evidence": "sdk/fixtures/expression-velocity.json"
+  },
   "expressionSourceSampling": {
     "versions": ["1.0.0", "1.1.0"],
     "clock": "source-ticks",
@@ -297,7 +308,6 @@
   "nativeModuleConformanceClaims": [],
   "implementedContractOperations": [],
   "unimplementedContractOperations": [
-    "interpretExpression",
     "renderPortableDsp",
     "recordObservation"
   ],
@@ -318,7 +328,7 @@
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
     "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
-    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "submitGeneration"
+    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "submitGeneration"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",
