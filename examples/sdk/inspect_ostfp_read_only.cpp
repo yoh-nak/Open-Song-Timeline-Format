@@ -106,6 +106,25 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
                     parameters["pitchSource"] = std::move(source);
                     item["parameters"] = std::move(parameters);
                 }
+                if (direction.phrasing) {
+                    const auto& phrasing = *direction.phrasing;
+                    Json parameters(jsoncons::json_object_arg);
+                    parameters["adherence"] = phrasing.adherence;
+                    const auto addRange = [&parameters](const char* name, const auto& range) {
+                        if (!range) return;
+                        Json value(jsoncons::json_object_arg);
+                        value["min"] = range->first;
+                        value["max"] = range->second;
+                        parameters[name] = std::move(value);
+                    };
+                    addRange("phraseLengthTicks", phrasing.phraseLengthTicks);
+                    addRange("onsetGroupsPerQuarter", phrasing.onsetGroupsPerQuarter);
+                    if (phrasing.development) parameters["development"] = *phrasing.development;
+                    if (phrasing.contour) parameters["contour"] = *phrasing.contour;
+                    if (phrasing.energyShape) parameters["energyShape"] = *phrasing.energyShape;
+                    if (phrasing.motifRef) parameters["motifRef"] = *phrasing.motifRef;
+                    item["parameters"] = std::move(parameters);
+                }
                 directions.push_back(std::move(item));
             }
             row["directions"] = std::move(directions);

@@ -63,6 +63,16 @@ struct OstfImprovisationOverview final {
     std::optional<std::string> explicitLabel{};
 };
 
+struct OstfPhrasingOverview final {
+    std::string adherence;
+    std::optional<std::pair<std::uint64_t, std::uint64_t>> phraseLengthTicks{};
+    std::optional<std::pair<double, double>> onsetGroupsPerQuarter{};
+    std::optional<std::string> development{};
+    std::optional<std::string> contour{};
+    std::optional<std::string> energyShape{};
+    std::optional<std::string> motifRef{};
+};
+
 struct OstfDirectionOverview final {
     std::string id;
     std::string type;
@@ -72,6 +82,7 @@ struct OstfDirectionOverview final {
     std::optional<std::string> playingRole{};
     std::optional<OstfPitchRangeDirectionOverview> pitchRange{};
     std::optional<OstfImprovisationOverview> improvisation{};
+    std::optional<OstfPhrasingOverview> phrasing{};
 };
 
 struct OstfTrackOverview final {

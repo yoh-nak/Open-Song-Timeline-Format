@@ -173,7 +173,7 @@ jobs:
                       row["directions"] = [{key: entry[key] for key in ("id", "type", "at", "start", "duration", "label")
                                             if key in entry} for entry in directions]
                       for entry, projected in zip(directions, row["directions"]):
-                          if entry["type"] in ("playingRole", "pitchRange", "improvisation"):
+                          if entry["type"] in ("playingRole", "pitchRange", "improvisation", "phrasing"):
                               projected["parameters"] = entry["parameters"]
                   else:
                       row.pop("directions", None)
@@ -531,7 +531,8 @@ jobs:
           invalid_scores["direction-reversed-pitch-range"] = {**score, "tracks": [reversed_track, *score["tracks"][1:]]}
           phrasing = {"id": "test-phrasing-range", "type": "phrasing", "start": 0, "duration": 1,
                       "parameters": {"adherence": "strict", "phraseLengthTicks": {"min": 2, "max": 2},
-                                     "development": "sequence", "contour": "ascending", "energyShape": "rising"}}
+                                     "development": "sequence", "contour": "ascending", "energyShape": "rising",
+                                     "onsetGroupsPerQuarter": {"min": 0.5, "max": 2.25}}}
           phrasing_track = {**track, "directions": [*track.get("directions", []), phrasing]}
           phrasing_score = {**score, "tracks": [phrasing_track, *score["tracks"][1:]]}
           reversed_phrase = {**phrasing, "parameters": {"adherence": "strict", "phraseLengthTicks": {"min": 2, "max": 1}}}

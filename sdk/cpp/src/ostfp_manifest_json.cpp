@@ -1058,13 +1058,15 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto& phrase = required(direction, "parameters");
                         const auto adherence = text(phrase, "adherence");
                         if (adherence != "strict" && adherence != "preferred") invalid();
+                        auto& phrasing = projected.back().phrasing.emplace(OstfPhrasingOverview{adherence});
                         if (!phrase.contains("phraseLengthTicks") && !phrase.contains("onsetGroupsPerQuarter") &&
                             !phrase.contains("development") && !phrase.contains("contour") &&
                             !phrase.contains("energyShape") && !phrase.contains("motifRef")) invalid();
                         if (phrase.contains("phraseLengthTicks")) {
                             const auto& length = required(phrase, "phraseLengthTicks");
                             const auto minimum = integerField(length, "min", 1, maxScoreTick);
-                            integerField(length, "max", minimum, maxScoreTick);
+                            const auto maximum = integerField(length, "max", minimum, maxScoreTick);
+                            phrasing.phraseLengthTicks.emplace(minimum, maximum);
                         }
                         if (phrase.contains("onsetGroupsPerQuarter")) {
                             const auto& range = required(phrase, "onsetGroupsPerQuarter");
@@ -1073,16 +1075,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             if (!low.is_number() || !high.is_number()) invalid();
                             const auto minimum = low.as<double>(), maximum = high.as<double>();
                             if (!(minimum >= 0 && maximum <= 128 && minimum <= maximum)) invalid();
+                            phrasing.onsetGroupsPerQuarter.emplace(minimum, maximum);
                         }
                         const auto checkOption = [&phrase](const char* name, std::initializer_list<std::string_view> values) {
                             const auto value = optionalString(phrase, name);
                             if (value && std::find(values.begin(), values.end(), *value) == values.end()) invalid();
+                            return value;
                         };
-                        checkOption("development", {"repetition", "motivicVariation", "sequence", "contrast", "free"});
-                        checkOption("contour", {"ascending", "descending", "arch", "valley", "stable", "free"});
-                        checkOption("energyShape", {"rising", "falling", "arch", "valley", "stable", "free"});
-                        if (const auto motif = optionalString(phrase, "motifRef"))
-                            if (!phraseTemplates.count(*motif)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        phrasing.development = checkOption("development", {"repetition", "motivicVariation", "sequence", "contrast", "free"});
+                        phrasing.contour = checkOption("contour", {"ascending", "descending", "arch", "valley", "stable", "free"});
+                        phrasing.energyShape = checkOption("energyShape", {"rising", "falling", "arch", "valley", "stable", "free"});
+                        phrasing.motifRef = optionalString(phrase, "motifRef");
+                        if (phrasing.motifRef && !phraseTemplates.count(*phrasing.motifRef))
+                            throw ByteError("SDK.UNRESOLVED_RESOURCE");
                     }
                     if (directionType != "improvisation") continue;
                     const auto& parameters = required(direction, "parameters");
