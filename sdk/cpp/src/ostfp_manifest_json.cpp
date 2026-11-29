@@ -497,6 +497,7 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             if (!documents.count(document) || !tracks.count(track)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
         }
     }
+    std::unordered_map<std::string, std::unordered_set<std::string>> alignedNotes;
     if (lyrics.contains("alignments")) {
         const auto& alignments = required(lyrics, "alignments");
         if (!alignments.is_array()) invalid();
@@ -520,7 +521,10 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             for (const auto& noteId : orderedIds(alignment, "noteIds")) {
                 const auto note = noteTracks.find(noteId);
                 if (note == noteTracks.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                if (voice != voices.end() && note->second != voice->second.second) invalid();
+                if (voice != voices.end()) {
+                    if (note->second != voice->second.second) invalid();
+                    alignedNotes[voice->first].insert(noteId);
+                }
             }
         }
     }
@@ -539,9 +543,16 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                 const auto voice = voices.find(voiceId);
                 if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                 if (voice->second.second != text(track, "id") || !clipVoices.insert(voiceId).second) invalid();
-                if (performance.contains("noteIds"))
-                    for (const auto& noteId : orderedIds(performance, "noteIds"))
+                if (performance.contains("noteIds")) {
+                    const auto explicitIds = orderedIds(performance, "noteIds");
+                    const std::unordered_set<std::string> explicitNotes(explicitIds.begin(), explicitIds.end());
+                    for (const auto& noteId : explicitIds)
                         if (!noteIds.count(noteId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                    const auto aligned = alignedNotes.find(voiceId);
+                    if (aligned != alignedNotes.end())
+                        for (const auto& noteId : noteIds)
+                            if (aligned->second.count(noteId) && !explicitNotes.count(noteId)) invalid();
+                }
             }
         }
     }
