@@ -376,6 +376,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 }
 const { check: validateLiteReport } = fixedEntries.get("OSTF-Lite-Conversion-Report");
 const { check: validateProfile } = fixedEntries.get("OSTF-Implementation-Profile");
+assert.ok(validateProfile(await readRepositoryJson("examples/sdk/implementation-offers.json")), JSON.stringify(validateProfile.errors));
 const typescriptProfile = JSON.parse(new TextDecoder().decode(describeCapabilities()));
 assert.ok(validateProfile(typescriptProfile), JSON.stringify(validateProfile.errors));
 assert.ok(validateLiteReport(refusal), JSON.stringify(validateLiteReport.errors));

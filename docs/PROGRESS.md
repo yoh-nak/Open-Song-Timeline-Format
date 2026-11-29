@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## ホストが要求する操作を一つのofferで照合
+
+両SDKに `selectOffer`・`select_offer` を実装した。ホストはモジュール契約版、文書版、操作、機能IDと上限を同時に指定できる。宣言に記録された依存関係も確認し、条件を満たす最初のofferと、それまでに調べた候補の診断を返す。対応が不明な私有機能は未解決になる。固定例では、ローカルで縮約できるofferと閲覧だけのofferを併せて初めて満たせる要求は選択されない。[4つのofferのサンプル](../examples/sdk/implementation-offers.json)・[ホスト側のコード](../sdk/DEVELOPER_GUIDE.ja.md#複数のofferから選ぶ)
+
+WindowsでTypeScriptビルドと40試験、Pythonの36試験、候補スキーマ統合検査が成功。サンプルは固定Implementation Profile 1.0.0のスキーマを通過した。前工程の機能宣言APIはUbuntu・macOSで各2ジョブが成功。次は候補規格の版結合と、SDKが扱う文書・操作の対応範囲を配布物から引けるようにする。[前工程のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46286053902)
+
 ## SDKに対応する変換方向を問い合わせる
 
 両SDKの公開APIが、呼び出した実装を識別するImplementation Profile 1.0.0のバイト列を返す。最初のofferは単体のLite 1.0.0とCore 5.4.0の双方向変換を扱う。claimの変換方向、対象版、制限、自己宣言という根拠を読み取れる。候補Score 6.0.0を直接渡す要求はこのofferの対象外になる。[API](../sdk/API_REFERENCE.md#describe-this-implementation)・[使用例](../sdk/DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)

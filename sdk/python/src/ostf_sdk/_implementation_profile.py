@@ -1171,6 +1171,24 @@ def recompute_implementation_observation_pcm(
             "measurementConsistency": _inspect_measurement(observation, kind, computed, (frames, channels))}
 
 
+def _offer_requirements(request):
+    request = _object(request, "/request")
+    return (_list(request.get("requirements"), "/request/requirements", 1),
+            _inspect_limits(request.get("limits", {}), "/request/limits"))
+
+
+def _offer_work_budget():
+    remaining = 1_000_000
+
+    def spend(count):
+        nonlocal remaining
+        remaining -= count
+        if remaining < 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile matching budget exceeded.")
+
+    return spend
+
+
 def check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offer_id: str,
                                request: dict[str, object]) -> dict[str, object]:
     """Compare declared conditions for one explicitly named offer."""
@@ -1179,23 +1197,43 @@ def check_implementation_offer(source: bytes | bytearray, max_byte_length: int, 
     offer = next((row for row in profile["offers"] if row["id"] == requested_id), None)
     if offer is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Implementation Profile offer does not exist.")
-    request = _object(request, "/request")
-    requirements = _list(request.get("requirements"), "/request/requirements", 1)
-    requested_limits = _inspect_limits(request.get("limits", {}), "/request/limits")
+    return _assess_offer(profile, offer, _offer_requirements(request), _offer_work_budget())
+
+
+def select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str, object]) -> dict[str, object]:
+    """Choose the first fully matched declaration in document order."""
+    profile = inspect_implementation_profile(source, max_byte_length)
+    requirements = _offer_requirements(request)
+    spend = _offer_work_budget()
+    assessments = []
+    selected_id = None
+    for offer in profile["offers"]:
+        result = _assess_offer(profile, offer, requirements, spend)
+        assessments.append({"offerId": offer["id"], "status": result["status"], "findings": result["findings"]})
+        if result["status"] == "declared-match":
+            selected_id = offer["id"]
+            break
+    return {"scope": "implementation-offer-selection", "original": profile["original"],
+            "selectedOfferId": selected_id, "assessments": tuple(assessments)}
+
+
+def _assess_offer(profile, offer, request, spend):
+    requirements, requested_limits = request
+    spend(1 + len(requirements) + len(profile["claims"]) + len(offer["claimIds"]) + len(offer["requiredDependencies"]))
     selected = set(offer["claimIds"])
     declared = {}
-    checks = 0
     for claim in profile["claims"]:
         if claim["id"] not in selected:
             continue
         for family in claim["families"]:
             for version in family["versions"]:
                 for action in claim["actions"]:
-                    checks += 1
-                    if checks > 1_000_000:
-                        raise SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile matching budget exceeded.")
+                    spend(1 + len(claim["featureIds"]))
                     key = claim["module"], family["family"], version, action
-                    declared[key] = declared.get(key, False) or claim["scope"] == "complete"
+                    entry = declared.setdefault(key, {"complete": False, "features": set()})
+                    if claim["scope"] == "complete":
+                        entry["complete"] = True
+                    entry["features"].update(claim["featureIds"])
     findings = []
 
     def report(status, code, path):
@@ -1207,11 +1245,30 @@ def check_implementation_offer(source: bytes | bytearray, max_byte_length: int, 
         action = _one_of(row.get("action"), _ACTIONS, f"{path}/action")
         key = (_one_of(row.get("module"), _MODULES, f"{path}/module"), _string(row.get("family"), f"{path}/family"),
                _exact_version(row.get("version"), f"{path}/version"), action)
-        if key not in declared:
+        feature_path = f"{path}/featureIds"
+        requested_features = _list(row.get("featureIds", []), feature_path)
+        spend(len(requested_features))
+        required = _unique((_string(item, feature_path) for item in requested_features), feature_path)
+        entry = declared.get(key)
+        module_version = _exact_version(row.get("moduleVersion", "1.0.0"), f"{path}/moduleVersion")
+        if module_version != "1.0.0":
+            report("unsupported", "module-version-not-in-offer", f"{path}/moduleVersion")
+            continue
+        if entry is None:
             report("unsupported", "claim-not-in-offer", path)
-        elif not declared[key]:
+            continue
+        if not entry["complete"]:
             report("unknown", "bounded-claim-scope", path)
-        if action == "generate" and key in declared:
+        for j, feature in enumerate(required):
+            direction = (row["module"] == "lite" and action == "convert" and feature in ("lite.expand", "lite.collapse")
+                         and (row["family"], row["version"]) in (("OSTF-Lite", "1.0.0"), ("OSTF", "5.4.0")))
+            if entry["complete"] and direction:
+                continue
+            if feature not in entry["features"]:
+                report("unknown", "feature-not-declared", f"{feature_path}/{j}")
+            elif not direction:
+                report("unknown", "feature-semantics-unchecked", f"{feature_path}/{j}")
+        if action == "generate":
             report("unknown", "generation-offer-unresolved", path)
     empty = offer["emptyLimitIntersections"]
     for key in empty:
@@ -1223,7 +1280,11 @@ def check_implementation_offer(source: bytes | bytearray, max_byte_length: int, 
         if effective is None:
             report("unknown", "limit-undeclared", f"/limits/{key}")
         else:
-            unmet = requested > effective if isinstance(requested, int) else not set(requested).issubset(effective)
+            if isinstance(requested, int):
+                unmet = requested > effective
+            else:
+                spend(len(requested) + len(effective))
+                unmet = not set(requested).issubset(effective)
             if unmet:
                 report("unsupported", "limit-not-met", f"/limits/{key}")
     for dependency in offer["requiredDependencies"]:

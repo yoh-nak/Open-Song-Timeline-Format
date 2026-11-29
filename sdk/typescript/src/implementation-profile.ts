@@ -1127,14 +1127,34 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
 
 export interface ImplementationOfferRequirement {
   readonly module: string;
+  readonly moduleVersion?: string;
   readonly family: string;
   readonly version: string;
   readonly action: string;
+  readonly featureIds?: readonly string[];
 }
 
 export interface ImplementationOfferRequest {
   readonly requirements: readonly ImplementationOfferRequirement[];
   readonly limits?: Limits;
+}
+
+type ProfileDeclarations = ReturnType<typeof inspectImplementationProfile>;
+type ProfileOffer = ProfileDeclarations["offers"][number];
+
+function offerRequirements(request: ImplementationOfferRequest) {
+  return {
+    requirements: list(object(request, "/request").requirements, "/request/requirements", 1),
+    limits: inspectLimits(request.limits, "/request/limits"),
+  };
+}
+
+function offerWorkBudget() {
+  let remaining = 1000000;
+  return (count: number) => {
+    remaining -= count;
+    if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile matching budget exceeded.");
+  };
 }
 
 /** Compare declared conditions for one explicitly named offer. */
@@ -1143,19 +1163,45 @@ export function checkImplementationOffer(source: Uint8Array, maxByteLength: numb
   const requestedOfferId = id(offerId, "/offerId");
   const offer = profile.offers.find(row => row.id === requestedOfferId);
   if (offer === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Implementation Profile offer does not exist.");
-  const requirements = list(object(request, "/request").requirements, "/request/requirements", 1);
-  const requestedLimits = inspectLimits(request.limits, "/request/limits");
+  return assessOffer(profile, offer, offerRequirements(request), offerWorkBudget());
+}
+
+/** Choose the first fully matched declaration in document order. */
+export function selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOfferRequest) {
+  const profile = inspectImplementationProfile(source, maxByteLength);
+  const requirements = offerRequirements(request);
+  const spend = offerWorkBudget();
+  const assessments = [];
+  let selectedOfferId: string | null = null;
+  for (const offer of profile.offers) {
+    const { status, findings } = assessOffer(profile, offer, requirements, spend);
+    assessments.push(Object.freeze({ offerId: offer.id, status, findings }));
+    if (status === "declared-match") {
+      selectedOfferId = offer.id;
+      break;
+    }
+  }
+  return Object.freeze({ scope: "implementation-offer-selection" as const, original: profile.original,
+    selectedOfferId, assessments: Object.freeze(assessments) });
+}
+
+function assessOffer(profile: ProfileDeclarations, offer: ProfileOffer, request: ReturnType<typeof offerRequirements>,
+    spend: (count: number) => void) {
+  const { requirements, limits: requestedLimits } = request;
+  spend(1 + requirements.length + profile.claims.length + offer.claimIds.length + offer.requiredDependencies.length);
   const selected = new Set(offer.claimIds);
-  const declared = new Map<string, boolean>();
+  const declared = new Map<string, { complete: boolean; features: Set<string> }>();
   const keyOf = (module: string, family: string, version: string, action: string) =>
     JSON.stringify([module, family, version, action]);
-  let checks = 0;
   for (const claim of profile.claims) {
     if (!selected.has(claim.id)) continue;
     for (const family of claim.families) for (const version of family.versions) for (const action of claim.actions) {
-      if (++checks > 1000000) throw new SdkError("SDK.RESOURCE_LIMIT", "Implementation Profile matching budget exceeded.");
+      spend(1 + claim.featureIds.length);
       const key = keyOf(claim.module, family.family, version, action);
-      declared.set(key, declared.get(key) === true || claim.scope === "complete");
+      const entry = declared.get(key) ?? { complete: false, features: new Set<string>() };
+      if (claim.scope === "complete") entry.complete = true;
+      for (const feature of claim.featureIds) entry.features.add(feature);
+      declared.set(key, entry);
     }
   }
   type Finding = Readonly<{ status: "unsupported" | "unavailable" | "unknown"; code: string; path: string }>;
@@ -1166,9 +1212,30 @@ export function checkImplementationOffer(source: Uint8Array, maxByteLength: numb
     const action = oneOf(row.action, actions, `${path}/action`);
     const key = keyOf(oneOf(row.module, modules, `${path}/module`), string(row.family, `${path}/family`),
       exactVersion(row.version, `${path}/version`), action);
-    if (!declared.has(key)) report("unsupported", "claim-not-in-offer", path);
-    else if (!declared.get(key)) report("unknown", "bounded-claim-scope", path);
-    if (action === "generate" && declared.has(key)) report("unknown", "generation-offer-unresolved", path);
+    const featurePath = `${path}/featureIds`;
+    const requestedFeatures = row.featureIds === undefined ? [] : list(row.featureIds, featurePath);
+    spend(requestedFeatures.length);
+    const required = unique(requestedFeatures.map(item => string(item, featurePath)), featurePath);
+    const entry = declared.get(key);
+    const moduleVersion = row.moduleVersion === undefined ? "1.0.0" : exactVersion(row.moduleVersion, `${path}/moduleVersion`);
+    if (moduleVersion !== "1.0.0") {
+      report("unsupported", "module-version-not-in-offer", `${path}/moduleVersion`);
+      continue;
+    }
+    if (!entry) {
+      report("unsupported", "claim-not-in-offer", path);
+      continue;
+    }
+    if (!entry.complete) report("unknown", "bounded-claim-scope", path);
+    for (const [i, feature] of required.entries()) {
+      const direction = row.module === "lite" && action === "convert" &&
+        (feature === "lite.expand" || feature === "lite.collapse") &&
+        ((row.family === "OSTF-Lite" && row.version === "1.0.0") || (row.family === "OSTF" && row.version === "5.4.0"));
+      if (entry.complete && direction) continue;
+      if (!entry.features.has(feature)) report("unknown", "feature-not-declared", `${featurePath}/${i}`);
+      else if (!direction) report("unknown", "feature-semantics-unchecked", `${featurePath}/${i}`);
+    }
+    if (action === "generate") report("unknown", "generation-offer-unresolved", path);
   }
   for (const key of offer.emptyLimitIntersections) report("unsupported", "empty-limit-intersection", `/limits/${key}`);
   for (const [key, requested] of Object.entries(requestedLimits)) {
@@ -1178,6 +1245,7 @@ export function checkImplementationOffer(source: Uint8Array, maxByteLength: numb
     else if (typeof requested === "number") {
       if (requested > (effective as number)) report("unsupported", "limit-not-met", `/limits/${key}`);
     } else {
+      spend((effective as readonly number[]).length + requested.length);
       const allowed = new Set(effective as readonly number[]);
       if (requested.some(item => !allowed.has(item))) report("unsupported", "limit-not-met", `/limits/${key}`);
     }

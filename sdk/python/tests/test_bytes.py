@@ -1197,6 +1197,35 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(result["status"], expected)
         self.assertEqual(original, describe_capabilities())
 
+    def test_selects_only_one_coherent_offer(self):
+        from ostf_sdk import select_offer
+
+        source = (Path(__file__).resolve().parents[3] / "examples/sdk/implementation-offers.json").read_bytes()
+        collapse = {"module": "lite", "family": "OSTF-Lite", "version": "1.0.0", "action": "convert",
+                    "featureIds": ["lite.collapse"]}
+
+        def select(*requirements):
+            return select_offer(source, 16384, {"requirements": list(requirements)})
+
+        result = select(collapse)
+        self.assertEqual(result["selectedOfferId"], "local-converter")
+        self.assertEqual([row["status"] for row in result["assessments"]], ["unknown", "unavailable", "declared-match"])
+        self.assertEqual(result["assessments"][0]["findings"][-1], {
+            "status": "unknown", "code": "feature-not-declared", "path": "/request/requirements/0/featureIds/0",
+        })
+        self.assertEqual(result["original"].copy_bytes(), source)
+        read = {"module": "basic", "family": "OSTF", "version": "5.4.0", "action": "read"}
+        self.assertEqual(select(read)["selectedOfferId"], "viewer")
+        self.assertIsNone(select(read, collapse)["selectedOfferId"])
+        different_module = select({**read, "moduleVersion": "2.0.0"})
+        self.assertEqual(different_module["assessments"][-1]["findings"][0]["code"], "module-version-not-in-offer")
+        private = select({**collapse, "featureIds": ["org.example.velocity"]})
+        self.assertIsNone(private["selectedOfferId"])
+        self.assertEqual(private["assessments"][2]["findings"][0]["code"], "feature-semantics-unchecked")
+        with self.assertRaises(SdkError) as error:
+            select({**collapse, "featureIds": ["x", "x"]})
+        self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
     def test_implementation_profile_inspects_local_declarations(self):
         path = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples" / "07-implementation-profile.json"
         original = path.read_bytes()

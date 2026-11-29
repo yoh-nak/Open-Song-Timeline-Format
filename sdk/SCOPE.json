@@ -16,6 +16,12 @@
     "features": ["lite.expand", "lite.collapse"],
     "basis": "self-declared"
   },
+  "implementationOfferSelection": {
+    "typescript": "selectOffer",
+    "python": "select_offer",
+    "scope": "implementation-offer-selection",
+    "fixture": "../examples/sdk/implementation-offers.json"
+  },
   "candidateMidiTakeGroupValidation": {
     "scoreVersion": "6.0.0",
     "typescript": "validateCandidateCoreTakeGroups",
@@ -206,7 +212,6 @@
   ],
   "nativeModuleConformanceClaims": [],
   "unimplementedContractOperations": [
-    "selectOffer",
     "makeInventory",
     "readBlobRange",
     "readFragment",
@@ -236,7 +241,7 @@
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
-    "openProject", "describeCapabilities", "expandLite", "collapseToLite"
+    "openProject", "describeCapabilities", "selectOffer", "expandLite", "collapseToLite"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

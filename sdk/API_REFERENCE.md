@@ -10,6 +10,12 @@ This reference covers byte ownership and the bounded Core and OSTFP inspection A
 
 The offer `standalone-lite` declares bounded `convert` for Lite 1.0.0 and Core 5.4.0. Its feature IDs are `lite.expand` and `lite.collapse`. The limitations describe the supported standalone inputs and caller-supplied budgets. The claim's basis is `self-declared`. Hosts can read `moduleVersion`, `featureIds` and `limitations` on the claim returned by the profile inspector. [Examples in both languages](DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
 
+## Selecting a declared offer
+
+`selectOffer(source, maxByteLength, request)` and `select_offer(source, max_byte_length, request)` read one immutable profile and check its offers in document order. The result includes the captured `original`, the `selectedOfferId` (or `null` / `None`), and the `assessments` for offers examined. Selection stops at the first `declared-match`. Each assessment contains the offer ID, status and location-bearing findings.
+
+Each requirement supplies `module`, `family`, `version` and `action`. Optional `moduleVersion` defaults to the inherited module contract `1.0.0`. Optional `featureIds` is an array of distinct nonempty identifiers. These fields also apply to `checkImplementationOffer` and `check_implementation_offer` for a single named offer. A complete fixed Lite conversion claim covers both standard directions. A bounded claim keeps the scope unresolved. A declared private feature with no interpreter yields `feature-semantics-unchecked`. Hosts can inspect these findings and apply their own domain knowledge before execution. [Four-offer example](../examples/sdk/implementation-offers.json)
+
 ## Candidate MIDI Take Group validation
 
 `validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)` (TypeScript) and `validate_candidate_core_take_groups(source, max_byte_length, max_checks)` (Python) inspect a candidate Core 6.0.0 Score. The result contains the captured Core bytes, scope `core-take-group-identities` and the same Take Group and Clip Choice diagnostics as the fixed 5.4 validator. Each finding carries a code and JSON Pointer. Check-limit exhaustion raises `SDK.RESOURCE_LIMIT`; inputs declaring a different version raise `SDK.UNSUPPORTED_FORMAT`.
@@ -184,7 +190,7 @@ The 17 conceptual operations remain incomplete. The inspection APIs above cover 
 |---|---|
 | `openProject` | Extend Core metadata and OSTFP prefix inspection with native package rules, full structure checks and dependency resolution. |
 | `describeCapabilities` | Extend the bounded standalone Lite offer as other module/action/version combinations are specified and verified. |
-| `selectOffer` | Compatible complete offers, limitations and dependencies without combining incompatible offers. |
+| `selectOffer` | Checks exact declared requirements within one offer. Runtime dependencies, private vocabularies and generation-offer resolution remain host responsibilities. |
 | `makeInventory` | Whole-project or musical-state closure and exact inventory bytes. |
 | `readBlobRange` | Authorized resource resolution, exact resource identity, bounded reads and failure semantics. |
 | `readFragment` | Bound document selection, omissions, dependency coverage and limits. |

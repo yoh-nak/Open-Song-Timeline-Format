@@ -698,6 +698,27 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
   assert.deepEqual(sdk.describeCapabilities(), profile.original.copyBytes());
 });
 
+test("offer selection keeps features, dependencies and actions inside a coherent offer", async () => {
+  const bytes = await readFile(new URL("../../../examples/sdk/implementation-offers.json", import.meta.url));
+  const collapse = { module: "lite", family: "OSTF-Lite", version: "1.0.0", action: "convert", featureIds: ["lite.collapse"] };
+  const select = (...requirements) => sdk.selectOffer(bytes, 16384, { requirements });
+  const result = select(collapse);
+  assert.equal(result.selectedOfferId, "local-converter");
+  assert.deepEqual(result.assessments.map(row => row.status), ["unknown", "unavailable", "declared-match"]);
+  assert.deepEqual(result.assessments[0].findings.at(-1), {
+    status: "unknown", code: "feature-not-declared", path: "/request/requirements/0/featureIds/0",
+  });
+  assert.deepEqual(Buffer.from(result.original.copyBytes()), bytes);
+  const read = { module: "basic", family: "OSTF", version: "5.4.0", action: "read" };
+  assert.equal(select(read).selectedOfferId, "viewer");
+  assert.equal(select(read, collapse).selectedOfferId, null);
+  assert.equal(select({ ...read, moduleVersion: "2.0.0" }).assessments.at(-1).findings[0].code, "module-version-not-in-offer");
+  const privateFeature = select({ ...collapse, featureIds: ["org.example.velocity"] });
+  assert.equal(privateFeature.selectedOfferId, null);
+  assert.equal(privateFeature.assessments[2].findings[0].code, "feature-semantics-unchecked");
+  assert.throws(() => select({ ...collapse, featureIds: ["x", "x"] }), errorCode("SDK.INVALID_STRUCTURE"));
+});
+
 test("Implementation Profile inspection preserves declarations and resolves only local IDs", async () => {
   const bytes = await readFile(new URL("../../../reference/ostf-5.4.0/examples/07-implementation-profile.json", import.meta.url));
   const parsed = inspectImplementationProfile(bytes, 16384);

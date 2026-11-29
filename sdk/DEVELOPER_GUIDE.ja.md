@@ -24,6 +24,25 @@ for claim in profile["claims"]:
 
 厳密な縮約では、再展開して元のScoreの内容を再現できるかを実データで判定します。ホストは変換時に入力バイト・出力バイト・イベント数の上限を渡し、対象外のScoreでは変換報告書の損失項目を利用できます。[SDK API](API_REFERENCE.md)
 
+### 複数のofferから選ぶ
+
+リポジトリのルートで次の例を実行すると、固定Liteの縮約を宣言し、その依存関係が利用可能な `local-converter` を選びます。例のプロファイルは説明用です。実運用では利用先から受け取ったプロファイルのバイト列を渡してください。[使用するサンプル](../examples/sdk/implementation-offers.json)
+
+```python
+from pathlib import Path
+from ostf_sdk import select_offer
+
+profile = Path("examples/sdk/implementation-offers.json").read_bytes()
+request = {"requirements": [{"module": "lite", "family": "OSTF-Lite", "version": "1.0.0",
+                             "action": "convert", "featureIds": ["lite.collapse"]}]}
+result = select_offer(profile, 16384, request)
+print(result["selectedOfferId"])
+for assessment in result["assessments"]:
+    print(assessment["offerId"], assessment["status"], assessment["findings"])
+```
+
+この例では展開だけを宣言したofferの状態が `unknown`、外部エンジンが不在のofferが `unavailable` になります。すべての候補で要求の一部が未解決なら、結果の `selectedOfferId` は `None` です。元の宣言は結果の `original` から取得できます。
+
 ## Core を読み、原本を別ファイルへ保存する
 
 ルートで基準版を展開し、TypeScript の場合は [SDK README](README.md) のビルド手順を使います。リポジトリのルートで、使う言語のコマンドを選びます。
