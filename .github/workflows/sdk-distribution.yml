@@ -57,6 +57,7 @@ jobs:
           name: ostf-candidate-evidence-${{ matrix.os }}
           path: |
             ${{ steps.distribution-evidence.outputs.directory }}/verification.json
+            ${{ steps.distribution-evidence.outputs.directory }}/*-implementation-profile.json
             ${{ steps.distribution-evidence.outputs.directory }}/*.tgz
             ${{ steps.distribution-evidence.outputs.directory }}/*.whl
             ${{ steps.distribution-evidence.outputs.directory }}/installed-cli.log

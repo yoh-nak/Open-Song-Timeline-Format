@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## インストール済みSDKの機能宣言を配布記録に収録
+
+配布検証記録v2はnpmとwheelから取得したImplementation Profileを個別に保存し、バイト長・SHA-256・実装ID・SDK版をオフラインで照合する。WindowsでTypeScriptの816バイトとPythonの804バイト、両アーカイブ、候補スキーマとカタログの再生成を照合した。1バイトの変更と、ハッシュを更新して言語を取り替えた例を拒否した。旧記録v1は履歴として検証でき、現行記録を要求するモードでは拒否された。Windowsの記録は変更を含む作業ツリーで取得した。
+
+前工程のoffer選択はUbuntu・macOSの配布・ネイティブ検査にも合格した。次はExpressionとPortable DSPで継承する拡張の構造と、未解釈の文書を原本のまま取り出す両言語のAPIを整備する。[前工程のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46286976383)
+
 ## ホストが要求する操作を一つのofferで照合
 
 両SDKに `selectOffer`・`select_offer` を実装した。ホストはモジュール契約版、文書版、操作、機能IDと上限を同時に指定できる。宣言に記録された依存関係も確認し、条件を満たす最初のofferと、それまでに調べた候補の診断を返す。対応が不明な私有機能は未解決になる。固定例では、ローカルで縮約できるofferと閲覧だけのofferを併せて初めて満たせる要求は選択されない。[4つのofferのサンプル](../examples/sdk/implementation-offers.json)・[ホスト側のコード](../sdk/DEVELOPER_GUIDE.ja.md#複数のofferから選ぶ)

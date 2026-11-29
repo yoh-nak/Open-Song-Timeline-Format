@@ -23,14 +23,31 @@ async function verify(path, identity) {
 }
 
 const report = JSON.parse(await readFile(join(directory, "verification.json"), "utf8"));
-if (requireCurrentReport || report.distributionReportVersion !== undefined) {
-  assert.equal(report.distributionReportVersion, 1, "Unsupported SDK distribution report version");
+if (requireCurrentReport) assert.equal(report.distributionReportVersion, 2, "Expected the current SDK distribution report");
+if (report.distributionReportVersion !== undefined) {
+  assert.ok([1, 2].includes(report.distributionReportVersion), "Unsupported SDK distribution report version");
   const candidateChecksPassed = report.installedCandidateSchemaAndSdkChecks === "passed";
   for (const field of ["candidateSchemaFiles", "candidateConformanceLog", "candidatePublicLayoutCatalog",
     "candidatePublicLayoutReplay", "candidateRoundTripFixture"]) {
     if (candidateChecksPassed) assert.ok(report[field], `Missing candidate distribution evidence: ${field}`);
     else assert.equal(report[field], null, `Unexpected candidate distribution evidence: ${field}`);
   }
+}
+if (report.distributionReportVersion === 2) {
+  assert.equal(typeof report.sdkVersion, "string");
+  assert.ok(report.sdkVersion.length > 0, "Missing SDK version for the installed profiles");
+  assert.deepEqual(Object.keys(report.implementationProfiles ?? {}).sort(), ["python", "typescript"]);
+  for (const binding of ["typescript", "python"]) {
+    const entry = report.implementationProfiles[binding];
+    const filename = binding + "-implementation-profile.json";
+    assert.equal(entry.filename, filename, "Implementation Profile filename for " + binding);
+    const profile = JSON.parse(await verify(join(directory, filename), entry));
+    assert.equal(profile.profile, "OSTF-Implementation-Profile");
+    assert.equal(profile.profileVersion, "1.0.0");
+    assert.equal(profile.implementation.id, "org.ostf.sdk." + binding);
+    assert.equal(profile.implementation.version, report.sdkVersion);
+  }
+  console.log("Verified the implementation profiles captured from both installed packages.");
 }
 if (report.sourceCheckout !== undefined) {
   const { started, finished } = report.sourceCheckout;

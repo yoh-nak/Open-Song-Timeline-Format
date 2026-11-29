@@ -106,6 +106,22 @@ assert.ok(wheelFile, "Python build did not emit a wheel");
 const wheel = join(work, wheelFile);
 pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
+const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));
+const pythonProfile = run(python, ["-I", "-c", [
+  "import base64,sys", "sys.path.insert(0,sys.argv[1])",
+  "from ostf_sdk import describe_capabilities",
+  "print(base64.b64encode(describe_capabilities()).decode('ascii'))",
+].join("\n"), pythonTarget]);
+const implementationProfiles = {};
+for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python", Buffer.from(pythonProfile, "base64")]]) {
+  const profile = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  assert.equal(profile.implementation.id, "org.ostf.sdk." + binding);
+  assert.equal(profile.implementation.version, metadata.version);
+  const filename = binding + "-implementation-profile.json";
+  const path = join(work, filename);
+  await writeFile(path, bytes, { flag: "wx" });
+  implementationProfiles[binding] = { filename, ...await identify(path) };
+}
 const nativeInputs = Object.entries({
   probe: env.OSTF_VST3_PROBE, fixture: env.OSTF_VST3_FIXTURE,
 }).filter(([, path]) => path);
@@ -145,15 +161,19 @@ console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
-const liteTests = ["strict Lite collapse reports actual output and bounded source-only refusals",
-  "strict OSTFP collapse identifies the archive and reports separate document findings"];
-const liteLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${liteTests.join("|")})$`,
+const installedTests = ["strict Lite collapse reports actual output and bounded source-only refusals",
+  "strict OSTFP collapse identifies the archive and reports separate document findings",
+  "SDK declares its bounded standalone Lite offer in a fresh profile",
+  "offer selection keeps features, dependencies and actions inside a coherent offer"];
+const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
-for (const name of liteTests) assert.ok(liteLog.includes(name), "Missing installed Lite conversion test: " + name);
+for (const name of installedTests) assert.ok(installedLog.includes(name), "Missing installed SDK test: " + name);
 run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
+  "ByteContractTests.test_describe_sdk_capabilities", "ByteContractTests.test_selects_only_one_coherent_offer",
   "LiteCollapseReportTests.test_strict_report_and_bounded_refusals",
   "LiteWrapperAndProjectionTests.test_wrapper_reports_archive_identity_and_separate_document_findings"]);
 console.log("PASS strict Core and OSTFP Lite refusal reports against isolated npm and wheel");
+console.log("PASS capability snapshots and coherent offer selection against isolated npm and wheel");
 console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-negotiation.test.mjs")]));
 run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
@@ -337,7 +357,9 @@ async function identifySchemaFiles(directory) {
   return Promise.all(names.map(async filename => ({ filename, ...await identify(join(directory, filename)) })));
 }
 const verification = {
-  distributionReportVersion: 1,
+  distributionReportVersion: 2,
+  sdkVersion: metadata.version,
+  implementationProfiles,
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",

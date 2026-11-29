@@ -2,6 +2,8 @@
 
 ## 固定版交換形式と6.0候補の境界
 
+配布レポート形式版2では、npmとwheelから取得した宣言を個別のJSONとして保存する。この宣言と対応する監査の見つけ方は[開発版配布物の検証手順](RELEASE_POLICY.ja.md)を参照。
+
 TypeScript・Pythonは実行中のSDK自身のImplementation Profile 1.0.0を返す。初期の宣言は単体Lite 1.0.0とCore 5.4.0の双方向変換を扱い、対応範囲と機能IDを取得できる。[APIと対象範囲](../sdk/API_REFERENCE.md#describe-this-implementation)
 
 候補カタログv3では、ホストが同梱の台帳とロックから各固定版の検証に必要な原典を特定できる。Windowsの適合試験はステージングした5.4.0 ZIPから必要なスキーマを直接読み込む。[配布物の構成](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)

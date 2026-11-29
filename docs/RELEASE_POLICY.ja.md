@@ -6,6 +6,8 @@
 
 ## 1. 現在の状態
 
+配布監査レポートの形式版2は、隔離インストールしたnpmとwheelに問い合わせて取得した実装宣言を `typescript-implementation-profile.json`・`python-implementation-profile.json` に保存する。`verification.json` の `implementationProfiles` は各ファイル名、バイト長、SHA-256を記録する。成果物を受け取ったホストは、そのファイルの `claims` と `offers` から対象文書・操作・制限を読める。規格の候補版結合は同じ配布物内の `candidate-public-layout/public-schema-catalog.json` の `wireVersions` にある。照合ツールの `--require-current-report` は形式版2を要求し、このオプションを省けば過去の形式版1の成果物も当時の記録に従って照合できる。
+
 | 成果物 | 確認済みの範囲 | 正式リリースまでの残条件 |
 |---|---|---|
 | 固定OSTF 5.4.0 | 固定ZIPと展開89ファイルを台帳のSHA-256・長さと照合した。 | 6.0で継承・変更する規則を系列ごとに確定する。 |

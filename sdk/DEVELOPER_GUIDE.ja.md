@@ -2,6 +2,8 @@
 
 ## SDKの対応機能を取得する
 
+配布試験の成果物を入手している場合は、`verification.json` の `implementationProfiles` に記録された各JSONを開くと、SDKを起動する前にそのビルドの宣言を読めます。規格側のScore・Manifestの版は候補カタログの `wireVersions` で確認できます。[配布物の照合方法](../docs/RELEASE_POLICY.ja.md)
+
 インストールしたSDKに問い合わせると、その実装のID、版、対応する変換方向、入力の制限を取得できます。次の例は単体のLiteとCoreを相互変換するホスト向けです。
 
 ```js
