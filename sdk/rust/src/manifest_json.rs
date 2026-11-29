@@ -334,6 +334,15 @@ pub(crate) fn check_source_declaration(
                         "assets", "purpose", &["pluginState", "renderedAudio", "other", "audioSource"]),
                     "dsp" => ("dspResource", "OSTF-Portable-DSP", "1.0.0", "1.1.0",
                         "resources", "kind", &["coefficients", "state", "evidence", "other"]),
+                    "expression" => ("expressionResource", "OSTF-Musical-Expression", "1.0.0", "1.1.0",
+                        "resources", "kind", &["vocabulary", "calibration", "mapping", "evidence", "other"]),
+                    "generation" if score_version == "5.4.0" =>
+                        ("generationResource", "OSTF-Generative-Music", "1.1.0", "",
+                            "resources", "kind", &["snapshot-project", "engine-state", "parameters", "evidence", "other"]),
+                    "reproducibility" if score_version == "5.4.0" =>
+                        ("reproducibilityResource", "OSTF-Reproducibility", "1.0.0", "",
+                            "resources", "kind", &["source", "reference", "output", "recipe", "state",
+                                "environment", "evidence", "document", "other"]),
                     _ => return Err(ByteError::UnsupportedFormat),
                 };
             let version = if score_version == "5.4.0" { current } else { candidate };
@@ -361,7 +370,8 @@ pub(crate) fn check_source_declaration(
         found = true;
         if string(row, "uri")?.is_empty() || !allowed.contains(&string(row, type_field)?.as_str())
             || (!matches!(kind, "coreResource") && !row.contains_key("sha256"))
-            || (kind == "dspResource" && (!row.contains_key("mediaType") || !row.contains_key("byteLength")))
+            || (profile.is_some() && kind != "productionAsset"
+                && (!row.contains_key("mediaType") || !row.contains_key("byteLength")))
             || (row.contains_key("sha256") && digest(&string(row, "sha256")?)? != declaration.sha256)
             || (row.contains_key("mediaType") && string(row, "mediaType")? != asset.media_type)
             || (row.contains_key("purpose") && string(row, "purpose")? != asset.purpose)
@@ -371,6 +381,45 @@ pub(crate) fn check_source_declaration(
         }
     }
     if !found { return Err(INVALID); }
+    if kind == "reproducibilityResource" {
+        check_resource_dependencies(rows)?;
+    }
+    Ok(())
+}
+
+fn check_resource_dependencies(rows: &[Json]) -> Result<(), ByteError> {
+    let mut indices = std::collections::HashMap::new();
+    for (index, row) in rows.iter().enumerate() {
+        indices.insert(string(object(row)?, "id")?, index);
+    }
+    let mut dependents = vec![Vec::new(); rows.len()];
+    let mut remaining = vec![0; rows.len()];
+    for (index, row) in rows.iter().enumerate() {
+        let Some(dependencies) = object(row)?.get("dependencies") else { continue };
+        let Json::Array(dependencies) = dependencies else { return Err(INVALID) };
+        let mut seen = std::collections::HashSet::new();
+        for dependency in dependencies {
+            let Json::String(id) = dependency else { return Err(INVALID) };
+            let &target = indices.get(id).ok_or(INVALID)?;
+            if !seen.insert(target) {
+                return Err(INVALID);
+            }
+            dependents[target].push(index);
+            remaining[index] += 1;
+        }
+    }
+    let mut ready: Vec<_> = (0..rows.len()).filter(|&index| remaining[index] == 0).collect();
+    let mut visited = 0;
+    while let Some(index) = ready.pop() {
+        visited += 1;
+        for &dependent in &dependents[index] {
+            remaining[dependent] -= 1;
+            if remaining[dependent] == 0 {
+                ready.push(dependent);
+            }
+        }
+    }
+    if visited != rows.len() { return Err(INVALID); }
     Ok(())
 }
 

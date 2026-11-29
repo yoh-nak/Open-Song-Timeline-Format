@@ -71,7 +71,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
         self.embedded_asset(&binding.asset_id)
     }
 
-    /// Also verify the resource declaration inside Score, Production Session, or Portable DSP.
+    /// Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph.
     pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str)
         -> Result<Option<&'a [u8]>, ByteError>
     {
@@ -256,6 +256,28 @@ mod tests {
             } else {
                 assert_eq!(result, Err(ByteError::InvalidManifest));
             }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing companion binding fixtures"]
+    fn verifies_companion_resource_declarations() {
+        let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        for (fixture, role, kind, valid) in [
+            ("expression", "expression", "expressionResource", true),
+            ("generation", "generation", "generationResource", true),
+            ("reproducibility", "reproducibility", "reproducibilityResource", true),
+            ("reproducibility-chain", "reproducibility", "reproducibilityResource", true),
+            ("reproducibility-missing", "reproducibility", "reproducibilityResource", false),
+            ("reproducibility-duplicate", "reproducibility", "reproducibilityResource", false),
+            ("reproducibility-cycle", "reproducibility", "reproducibilityResource", false),
+        ] {
+            let bytes = std::fs::read(directory.join(format!("ostfp-binding-{fixture}.ostfp"))).unwrap();
+            let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
+            let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
+            let result = bindings.declared_resource(&format!("{role}.json"), kind, "sample");
+            let expected = if valid { Ok(Some(&b"score resource"[..])) } else { Err(ByteError::InvalidManifest) };
+            assert_eq!(result, expected, "{fixture}");
         }
     }
 }

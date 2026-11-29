@@ -1,5 +1,10 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのExpression・Generation・Reproducibility素材参照
+
+6.0候補Expression 1.1.0と、固定5.4のExpression 1.0.0、Generation 1.1.0、Reproducibility 1.0.0の素材宣言を照合する。Reproducibilityは欠落ID、重複辺、循環を検査する。6.0候補でのGeneration・Reproducibilityは既存の証拠文書の方針に従う。参照根拠は固定5.4の対応スキーマと `spec/6.0/DRAFT_SCHEMA_BUNDLE.md` の役割・束縛規則。Windows Rust 1.85.1で単体9件と共通フィクスチャ試験1件（7ケース）が通過した。5.4 Expressionの実パッケージ試験、依存素材自体の一括解決、文書全体の意味検証は残る。
+
+
 ## 2026-11-29 — Rust SDKの参照元文書の素材宣言検証
 
 Score、Production Session、Portable DSPの本文にあるリソース宣言と、Manifestの素材情報を照合する入口を追加した。Windows Rust 1.85.1で候補の付属文書2種から素材を取得し、共有Score試験でSHA-256不一致、宣言欠落、重複IDを拒否した。単体9件、共有試験6件が通過した。次はExpression、Generation、Reproducibilityの宣言と依存検証。
