@@ -744,6 +744,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (track.contains("midi")) {
                     const auto& routing = required(track, "midi");
                     if (!routing.is_object()) invalid();
+                    const auto mode = text(routing, "mode");
+                    if (mode == "singleChannel") {
+                        if (routing.contains("mpe")) invalid();
+                        integerField(routing, "channel", 1, 16);
+                    } else if (mode == "multiChannel") {
+                        if (routing.contains("channel") || routing.contains("mpe")) invalid();
+                    } else if (mode == "mpe") {
+                        if (routing.contains("channel")) invalid();
+                        const auto& mpe = required(routing, "mpe");
+                        const auto zone = text(mpe, "zone");
+                        if (zone != "lower" && zone != "upper") invalid();
+                        integerField(mpe, "memberChannelCount", 1, 15);
+                    } else invalid();
                     const auto bus = optionalString(routing, "busId");
                     if (bus && !midiBuses.count(*bus)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                 }
