@@ -93,6 +93,18 @@ fn ascii_path(name: &[u8]) -> Result<&str, ByteError> {
     Ok(path)
 }
 
+fn verify_descriptor(bytes: &[u8], crc: u32, packed: u32, size: u32) -> Result<(), ByteError> {
+    let fields = match bytes.len() {
+        12 => bytes,
+        16 if u32_at(bytes, 0) == 0x0807_4b50 => &bytes[4..],
+        _ => return Err(INVALID),
+    };
+    if u32_at(fields, 0) != crc || u32_at(fields, 4) != packed || u32_at(fields, 8) != size {
+        return Err(INVALID);
+    }
+    Ok(())
+}
+
 /// Inspect a single-disk ZIP32 OSTFP with stored, ordinary ASCII file members.
 pub fn inspect_ostfp_stored_zip(
     source: &[u8],
@@ -144,12 +156,13 @@ pub fn inspect_ostfp_stored_zip(
     let mut members = Vec::with_capacity(count);
     let mut local = 0;
     let mut expanded = 0;
-    for (index, (offset, entry)) in entries.into_iter().enumerate() {
+    for (index, &(offset, entry)) in entries.iter().enumerate() {
         let flags = u16_at(bytes, entry + 8);
+        let descriptor = flags & 8 != 0;
         let packed = u32_at(bytes, entry + 20);
         let size = u32_at(bytes, entry + 24);
         let attributes = u32_at(bytes, entry + 38);
-        if flags & !0x0800 != 0 || u16_at(bytes, entry + 10) != 0
+        if flags & !0x0808 != 0 || u16_at(bytes, entry + 10) != 0
             || u16_at(bytes, entry + 30) != 0 || u16_at(bytes, entry + 34) != 0
             || attributes & 0x10 != 0 || !matches!((attributes >> 16) & 0xf000, 0 | 0x8000)
             || size == u32::MAX || offset == u32::MAX
@@ -170,9 +183,13 @@ pub fn inspect_ostfp_stored_zip(
             return Err(ByteError::ResourceLimit);
         }
         let crc = u32_at(bytes, entry + 16);
+        let matches_local = |offset, expected| {
+            let value = u32_at(bytes, offset);
+            value == expected || (descriptor && value == 0)
+        };
         if u32_at(bytes, local) != LOCAL_HEADER || u16_at(bytes, local + 6) != flags
-            || u16_at(bytes, local + 8) != 0 || u32_at(bytes, local + 14) != crc
-            || u32_at(bytes, local + 18) != packed || u32_at(bytes, local + 22) != size
+            || u16_at(bytes, local + 8) != 0 || !matches_local(local + 14, crc)
+            || !matches_local(local + 18, packed) || !matches_local(local + 22, size)
             || usize::from(u16_at(bytes, local + 26)) != name_length
         {
             return Err(INVALID);
@@ -185,11 +202,20 @@ pub fn inspect_ostfp_stored_zip(
             return Err(INVALID);
         }
         let end = data + size as usize;
+        let next = entries.get(index + 1).map_or(central, |&(at, _)| at as usize);
+        if descriptor {
+            if next < end || next > central {
+                return Err(INVALID);
+            }
+            verify_descriptor(&bytes[end..next], crc, packed, size)?;
+        } else if end != next {
+            return Err(INVALID);
+        }
         if crc32(&bytes[data..end]) != crc {
             return Err(INVALID);
         }
         members.push(OstfpStoredMember { path: path.to_owned(), data: data..end });
-        local = end;
+        local = next;
     }
     if local != central {
         return Err(INVALID);
@@ -204,6 +230,27 @@ mod tests {
     #[test]
     fn checks_standard_crc_vector() {
         assert_eq!(crc32(b"123456789"), 0xcbf4_3926);
+    }
+
+    #[test]
+    fn distinguishes_descriptor_signature_from_crc_by_extent() {
+        let fields = [0x50, 0x4b, 0x07, 0x08, 1, 0, 0, 0, 1, 0, 0, 0];
+        assert_eq!(verify_descriptor(&fields, 0x0807_4b50, 1, 1), Ok(()));
+        assert_eq!(verify_descriptor(&fields, 0x0807_4b50, 2, 1), Err(INVALID));
+    }
+
+    #[test]
+    #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing generated descriptor fixtures"]
+    fn verifies_shared_zip32_descriptor_fixtures() {
+        let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        for suffix in ["signed", "unsigned"] {
+            let bytes = std::fs::read(directory.join(format!("ostfp-score-binding-descriptor-{suffix}.ostfp"))).unwrap();
+            let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
+            assert_eq!(archive.original().as_bytes(), bytes);
+            assert_eq!(archive.read_member("assets/sample.txt", 65536).unwrap().unwrap(), b"score resource");
+        }
+        let invalid = std::fs::read(directory.join("ostfp-descriptor-wrong-size.ostfp")).unwrap();
+        assert_eq!(inspect_ostfp_stored_zip(&invalid, 65536, 16, 65536), Err(INVALID));
     }
 
     #[test]
