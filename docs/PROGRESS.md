@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — TypeScript・Pythonの隔離配布監査を再実行
+
+クリーンな `cab2ce2` で、Node 24.19.0、TypeScript 5.9.3、Python 3.13.9、setuptools 77.0.3を使用した。ローカルnpm・wheelの生成と隔離インストール、両SDKのCLI、OSTF ToolsのJSONフィクスチャ、移行・復元、草案18と候補15スキーマ、公開予定配置、Studio受入チェッカーが通過した。監査記録は `artifacts/sdk-distribution-dkUdZW/verification.json`。製品版Studioや第三者DAWとの往復は今回の再実行に含まれない。次は規範本文の採否と、正式に表明する操作別の検証範囲を確定する。
+
 ## 2026-11-29 — 候補スキーマ再監査とRust適合性台帳
 
 候補15スキーマと公開予定配置16ファイルを再生成し、Node 24.19.0とローカルAJV 2020で固定5.4からの差分、公開予定ID・参照、TypeScript候補Readerの検査を実行した。Pythonランチャーが利用できず、今回の候補監査でPython経路は未実施。Rust 1.85.1で単体18件と全統合10件が通過し、対象操作と試験の所在を適合性台帳に追加した。次はPythonを含む配布経路で再検証し、規範採用・対象操作の残条件を更新する。
