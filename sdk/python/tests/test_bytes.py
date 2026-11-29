@@ -2358,6 +2358,10 @@ class ByteContractTests(unittest.TestCase):
                   {"id": "text", "name": "", "kind": "lyrics", "documentId": "words", "voiceIds": ["voice"]},
                   {"id": "vocal", "name": "", "kind": "vocal", "voiceId": "voice"}]
         core["specialTracks"] = {"profileVersion": "1.0.0", "id": "parts", "tracks": tracks}
+        recording = ByteSequence.capture(b"Recording fixture bytes", 262144)
+        identity = recording.identify()
+        core["resources"] = [{"id": "recording", "kind": "audio", "uri": "recording.wav",
+                              "sha256": identity.sha256}]
         original = json.dumps(core).encode()
         report = validate_core_special_track_references(original, 262144)
         self.assertEqual(report.core.original.copy_bytes(), original)
@@ -2366,12 +2370,16 @@ class ByteContractTests(unittest.TestCase):
         unrelated = ByteSequence.capture(b"Independent attachment", limits.max_expanded_bytes)
         manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "special-tracks",
                     "title": "Special Tracks", "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0",
-                    "sha256": score.identify().sha256}, "documents": [], "bindings": [],
+                    "sha256": score.identify().sha256}, "documents": [],
+                    "bindings": [{"documentPath": "score.ostf", "resourceKind": "coreResource",
+                                  "resourceId": "recording", "assetId": "audio"}],
                     "assets": [{"id": "attachment", "path": "voice.txt", "purpose": "other", "mediaType": "text/plain",
-                                "sha256": unrelated.identify().sha256, "sizeBytes": len(unrelated.copy_bytes())}]}
+                                "sha256": unrelated.identify().sha256, "sizeBytes": len(unrelated.copy_bytes())},
+                               {"id": "audio", "path": "recording.wav", "purpose": "audioSource", "mediaType": "audio/wav",
+                                "sha256": identity.sha256, "sizeBytes": identity.byte_length}]}
         mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
-        packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated)], limits)
+        packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated), ("recording.wav", recording)], limits)
         opened = inspect_ostfp(packaged.copy_bytes(), limits)
         self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")
         extracted = validate_core_special_track_references(opened.score.original.copy_bytes(), limits.max_expanded_bytes)
@@ -2389,6 +2397,8 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(updated_core["song"]["title"], "Updated vocal score")
         self.assertEqual(updated_core["lyrics"], core["lyrics"])
         self.assertEqual(reopened.read_member("voice.txt").copy_bytes(), unrelated.copy_bytes())
+        resolved = reopened.resolve_resource("score.ostf", "coreResource", "recording")
+        self.assertEqual(resolved.copy_bytes(), recording.copy_bytes())
         projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)
         projected_core = validate_core_special_track_references(projected.inspection.score.original.copy_bytes(),
                                                                 limits.max_expanded_bytes)
@@ -2414,7 +2424,7 @@ class ByteContractTests(unittest.TestCase):
         collision_score = ByteSequence.capture(json.dumps(core).encode(), limits.max_expanded_bytes)
         manifest["score"]["sha256"] = collision_score.identify().sha256
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
-        collision_archive = _write_stored_ostfp("score.ostf", mime, manifest_bytes, collision_score, [("voice.txt", unrelated)], limits).copy_bytes()
+        collision_archive = _write_stored_ostfp("score.ostf", mime, manifest_bytes, collision_score, [("voice.txt", unrelated), ("recording.wav", recording)], limits).copy_bytes()
         staged = validate_ostfp(collision_archive, limits)
         self.assertEqual(staged.stage, "special-tracks")
         self.assertEqual(staged.error.code, "SDK.INVALID_STRUCTURE")

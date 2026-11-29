@@ -1539,6 +1539,9 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
     { id: "text", name: "", kind: "lyrics", documentId: "words", voiceIds: ["voice"] },
     { id: "vocal", name: "", kind: "vocal", voiceId: "voice" },
   ] };
+  const recording = Buffer.from("Recording fixture bytes");
+  const recordingIdentity = await identifyBytes(recording, recording.byteLength);
+  core.resources = [{ id: "recording", kind: "audio", uri: "recording.wav", sha256: recordingIdentity.sha256 }];
   const bytes = Buffer.from(JSON.stringify(core));
   assert.deepEqual(Buffer.from(validateCoreSpecialTrackReferences(bytes, 262144).core.original.copyBytes()), bytes);
   const limits = { maxArchiveBytes: 262144, maxExpandedBytes: 262144, maxMembers: 10 };
@@ -1549,13 +1552,16 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
     const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "special-tracks",
       title: "Special Tracks", score: { path: "score.ostf", format: "OSTF", version: "5.4.0", sha256: (await scoreBytes.identify()).sha256 },
       documents: [], assets: [{ id: "attachment", path: "voice.txt", purpose: "other", mediaType: "text/plain",
-        sha256: (await unrelated.identify()).sha256, sizeBytes: unrelated.byteLength }], bindings: [] };
+        sha256: (await unrelated.identify()).sha256, sizeBytes: unrelated.byteLength }, { id: "audio", path: "recording.wav", purpose: "audioSource", mediaType: "audio/wav",
+        sha256: recordingIdentity.sha256, sizeBytes: recordingIdentity.byteLength }],
+      bindings: [{ documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "recording", assetId: "audio" }] };
     return writeStoredOstfp("score.ostf", wrap(Buffer.from("application/vnd.ostf-project+zip")),
-      wrap(Buffer.from(JSON.stringify(manifest))), scoreBytes, [["voice.txt", unrelated]], limits).copyBytes();
+      wrap(Buffer.from(JSON.stringify(manifest))), scoreBytes, [["voice.txt", unrelated], ["recording.wav", wrap(recording)]], limits).copyBytes();
   };
   const packaged = await pack(score);
   const opened = await inspectOstfp(packaged, limits);
-  assert.equal((await validateOstfp(packaged, limits)).stage, "interchange");
+  const validation = await validateOstfp(packaged, limits);
+  assert.equal(validation.stage, "interchange", JSON.stringify(validation.diagnostics));
   const extracted = validateCoreSpecialTrackReferences(opened.score.original.copyBytes(), limits.maxExpandedBytes);
   assert.deepEqual(extracted.core.original.copyBytes(), score.copyBytes());
   const migrated = await migrateOstfpToNativeDraft(packaged, limits);
@@ -1566,6 +1572,7 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   assert.deepEqual(vocal.documentIds, ["words", "other"]);
   assert.deepEqual(vocal.voiceIds, ["voice"]);
   assert.deepEqual(reopened.readMember("voice.txt").copyBytes(), unrelated.copyBytes());
+  assert.deepEqual(Buffer.from(reopened.resolveResource("score.ostf", "coreResource", "recording").copyBytes()), recording);
   const updatedCore = JSON.parse(Buffer.from(vocal.core.original.copyBytes()));
   assert.equal(updatedCore.song.title, "Updated vocal score");
   assert.deepEqual(updatedCore.lyrics, core.lyrics);

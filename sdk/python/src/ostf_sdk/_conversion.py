@@ -943,7 +943,11 @@ def _migrate_core_to_draft(source, max_byte_length, resolve_resource=None):
 
 def migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int) -> NativeCoreMigration:
     """Convert a standalone draft Core in the verified baseline-compatible subset."""
-    projection = project_draft_core_to_baseline(source, max_byte_length)
+    return _migrate_draft_core_for_candidate(source, max_byte_length)
+
+
+def _migrate_draft_core_for_candidate(source, max_byte_length, resolve_resource=None) -> NativeCoreMigration:
+    projection = _project_draft_core(source, max_byte_length, resolve_resource)
     edited = _replace_validated_nested_string(projection.original.copy_bytes(), None, "version", "6.0.0",
                                                max_byte_length)
     inspection = inspect_native_core_candidate(edited.copy_bytes(), max_byte_length)
@@ -1133,7 +1137,8 @@ def migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLim
     old_manifest = project.read_member("manifest.json").copy_bytes()
     documents = _record(parse_json(old_manifest))["documents"]
     limit = limits.max_expanded_bytes
-    core = migrate_draft_core_to_candidate(project.score.original.copy_bytes(), limit)
+    core = _migrate_draft_core_for_candidate(project.score.original.copy_bytes(), limit,
+        lambda resource_id: project.resolve_resource(project.score_path, "coreResource", resource_id))
     score_sha = core.output_identity.sha256
     manifest = _replace_validated_nested_string(old_manifest, None, "packageVersion", "2.0.0", limit)
     manifest = _replace_validated_nested_string(manifest.copy_bytes(), "score", "version", "6.0.0", limit)

@@ -451,7 +451,12 @@ async function migrateCoreToDraft(source: Uint8Array, maxByteLength: number, res
 
 /** Convert a standalone draft Core in the verified baseline-compatible subset. */
 export async function migrateDraftCoreToCandidate(source: Uint8Array, maxByteLength: number) {
-  const { original, originalIdentity } = await projectDraftCoreToBaseline(source, maxByteLength);
+  return migrateDraftCoreForCandidate(source, maxByteLength);
+}
+
+async function migrateDraftCoreForCandidate(source: Uint8Array, maxByteLength: number,
+  resolveResource?: (id: string) => ByteSequence) {
+  const { original, originalIdentity } = await projectDraftCore(source, maxByteLength, resolveResource);
   const edited = replaceValidatedNestedString(original.copyBytes(), null, "version", "6.0.0", maxByteLength);
   const inspection = inspectNativeCoreCandidate(edited.copyBytes(), maxByteLength);
   return Object.freeze({ original, originalIdentity, output: inspection.original,
@@ -579,7 +584,8 @@ export async function migrateDraftOstfpToCandidate(source: Uint8Array, limits: O
   const oldManifest = project.readMember("manifest.json").copyBytes();
   const { documents } = parseJson(oldManifest) as { documents: { id: string; role: string; path: string }[] };
   const limit = limits.maxExpandedBytes;
-  const { output: score, outputIdentity: scoreIdentity } = await migrateDraftCoreToCandidate(project.score.original.copyBytes(), limit);
+  const { output: score, outputIdentity: scoreIdentity } = await migrateDraftCoreForCandidate(project.score.original.copyBytes(), limit,
+    id => project.resolveResource(project.scorePath, "coreResource", id));
   let manifest = replaceValidatedNestedString(oldManifest, null, "packageVersion", "2.0.0", limit);
   manifest = replaceValidatedNestedString(manifest.copyBytes(), "score", "version", "6.0.0", limit);
   manifest = replaceValidatedNestedString(manifest.copyBytes(), "score", "sha256", scoreIdentity.sha256, limit);
