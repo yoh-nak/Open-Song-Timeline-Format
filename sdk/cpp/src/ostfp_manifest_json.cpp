@@ -541,11 +541,15 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                 integerField(event, "duration", 1, clipDuration - start);
                 return start;
             };
-            std::unordered_set<std::string> pitchedNotes;
+            std::unordered_map<std::string, std::pair<std::int64_t, std::int64_t>> pitchGates;
             for (const auto& note : required(clip, "notes").array_range()) {
                 const auto noteId = text(note, "id");
                 noteIds.insert(noteId);
-                if (note.contains("pitch")) pitchedNotes.insert(noteId);
+                if (note.contains("pitch")) {
+                    const auto start = integerField(note, "start", -clipStart, maxScoreTick - clipStart);
+                    const auto duration = integerField(note, "duration", 1, maxScoreTick);
+                    pitchGates.emplace(noteId, std::make_pair(start, start + duration));
+                }
             }
             std::unordered_set<std::string> clipVoices;
             for (const auto& performance : performances.array_range()) {
@@ -605,10 +609,38 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                         if (eventId.empty() || !entityIds.insert(eventId).second) invalid();
                         if (kind == "techniques" || kind == "breathEvents") checkTiming(event);
                         const bool pitch = kind == "pitchCurves";
-                        if (!pitch && (kind == "breathEvents" || !event.contains("targetNoteId"))) continue;
-                        const auto target = text(event, "targetNoteId");
-                        if (!ownedNotes.count(target)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                        if (pitch && (!pitchedNotes.count(target) || !pitchTargets.insert(target).second)) invalid();
+                        auto gate = pitchGates.end();
+                        if (pitch || (kind != "breathEvents" && event.contains("targetNoteId"))) {
+                            const auto target = text(event, "targetNoteId");
+                            if (!ownedNotes.count(target)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                            if (pitch) {
+                                gate = pitchGates.find(target);
+                                if (gate == pitchGates.end() || !pitchTargets.insert(target).second) invalid();
+                            }
+                        }
+                        if (!pitch && kind != "expressionCurves") continue;
+                        const auto interpolation = text(event, "interpolation");
+                        if (interpolation != "linear" && interpolation != "step") invalid();
+                        if (pitch) {
+                            if (text(event, "unit") != "cents") invalid();
+                        } else {
+                            const auto parameter = text(event, "parameter");
+                            if (parameter != "dynamics" && parameter != "breathiness" &&
+                                parameter != "tension" && parameter != "brightness" && parameter != "voicing") invalid();
+                        }
+                        const auto& points = required(event, "points");
+                        if (!points.is_array() || points.empty()) invalid();
+                        std::optional<std::int64_t> previous;
+                        for (const auto& point : points.array_range()) {
+                            const auto at = integerField(point, "at", -clipStart, clipDuration);
+                            const auto& valueField = required(point, "value");
+                            if (!valueField.is_number()) invalid();
+                            const auto value = valueField.as<double>();
+                            if (!std::isfinite(value) || (!pitch && (value < 0 || value > 1))) invalid();
+                            if ((previous && at <= *previous) ||
+                                (pitch && (at < gate->second.first || at >= gate->second.second))) invalid();
+                            previous = at;
+                        }
                     }
                 }
             }

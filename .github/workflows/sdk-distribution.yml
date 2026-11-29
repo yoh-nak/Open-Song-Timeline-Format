@@ -265,6 +265,15 @@ jobs:
           invalid_scores["duplicate-phoneme-order"] = {
               **score, "tracks": [{**track, "clips": [order_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          gate_note = clip["notes"][0]
+          gate_curve = {"id": "test-late-pitch-point", "targetNoteId": gate_note["id"],
+                        "unit": "cents", "interpolation": "linear",
+                        "points": [{"at": gate_note["start"] + gate_note["duration"], "value": 0}]}
+          gate_performance = {**performances[0], "pitchCurves": [gate_curve]}
+          gate_clip = {**clip, "vocalPerformances": [gate_performance, *performances[1:]]}
+          invalid_scores["vocal-pitch-point-gate"] = {
+              **score, "tracks": [{**track, "clips": [gate_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           duplicate_performance = {**performances[0], "id": "test-duplicate-voice-performance"}
           duplicate_voice_clip = {**clip, "vocalPerformances": [*performances, duplicate_performance]}
           invalid_scores["duplicate-vocal-performance-voice"] = {
@@ -318,7 +327,7 @@ jobs:
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
