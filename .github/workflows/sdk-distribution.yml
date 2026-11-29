@@ -577,6 +577,14 @@ jobs:
           del range_vendor["at"], range_vendor["parameters"]["version"]
           combined_vendor_track = {**track, "directions": [*track.get("directions", []), point_direction, range_vendor]}
           combined_vendor_score = {**score, "tracks": [combined_vendor_track, *score["tracks"][1:]]}
+          visit_a = {"id": "test-visit-a", "ordinal": 0, "sourceRange": {"start": 0, "duration": 1}, "parts": []}
+          visit_b = {**visit_a, "id": "test-visit-b", "ordinal": 1, "sourceRange": {"start": 1, "duration": 1}}
+          finite_plan = {"id": "test-finite-plan", "mode": "orderedFinite", "defaultRealization": "fixed",
+                         "visits": [visit_b, visit_a]}
+          finite_score = {**score, "performancePlans": [finite_plan]}
+          invalid_scores["duplicate-performance-visit-ordinal"] = {
+              **score, "performancePlans": [{**finite_plan, "visits": [{**visit_b, "ordinal": 0}, visit_a]}]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -632,7 +640,7 @@ jobs:
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
-                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-single-pitch-range": pitch_range_score,
+                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-single-pitch-range": pitch_range_score,
                           "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
                           "valid-vocal-freedom-alternatives": alternative_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,

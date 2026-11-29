@@ -1169,6 +1169,37 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (ranges[i].first < ranges[i - 1].second) invalid();
                 }
             }
+            if (root.contains("performancePlans")) {
+                const auto& plans = required(root, "performancePlans");
+                if (!plans.is_array()) invalid();
+                std::unordered_set<std::string> sections;
+                for (const auto& section : overview.timeline.sections) sections.insert(section.id);
+                for (const auto& plan : plans.array_range()) {
+                    const auto planId = text(plan, "id");
+                    if (planId.empty() || !entityIds.insert(planId).second ||
+                        text(plan, "mode") != "orderedFinite") invalid();
+                    const auto policy = text(plan, "defaultRealization");
+                    if (policy != "fixed" && policy != "silent" && policy != "unspecified") invalid();
+                    const auto& visits = required(plan, "visits");
+                    if (!visits.is_array() || visits.empty()) invalid();
+                    std::unordered_set<std::int64_t> ordinals;
+                    for (const auto& visit : visits.array_range()) {
+                        const auto id = text(visit, "id");
+                        const auto ordinal = integerField(visit, "ordinal", 0, visits.size() - 1);
+                        if (id.empty() || !entityIds.insert(id).second || !ordinals.insert(ordinal).second) invalid();
+                        if (!required(visit, "parts").is_array() ||
+                            visit.contains("sourceRange") == visit.contains("sourceSectionIds")) invalid();
+                        if (visit.contains("sourceRange")) {
+                            const auto& range = required(visit, "sourceRange");
+                            const auto start = integerField(range, "start", 0, maxScoreTick);
+                            integerField(range, "duration", 1, maxScoreTick - start);
+                        } else {
+                            for (const auto& section : orderedIds(visit, "sourceSectionIds"))
+                                if (!sections.count(section)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        }
+                    }
+                }
+            }
             if (root.contains("resources")) {
                 const auto& resources = required(root, "resources");
                 if (!resources.is_array()) invalid();

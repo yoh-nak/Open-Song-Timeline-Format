@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で有限Performance PlanのVisitを検査
+
+固定CoreのorderedFinite PlanとVisitのID、既定方針、連続するordinal、排他的な参照範囲またはSection参照を検査する。逆順で記載した固有ordinalの受理と重複ordinalの拒否を試験に追加。Track Partの意味検査とパフォーマンス経路の公開は残る。差分検査済み。CI待ち。
+
 ## 点・区間のvendor Directionを混在させる出力試験
 
 版ありの点と版なしの区間を同じTrackへ置き、宣言順、別々の時刻表現、版の有無を出力照合に追加した。新規結果はCI待ち。先行CI 46245654255と46245732533ではphrasingの小数密度とvocalFreedomの候補列の出力が両OSで通過した。差分検査済み。
