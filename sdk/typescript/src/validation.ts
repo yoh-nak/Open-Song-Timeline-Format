@@ -166,6 +166,18 @@ export function inspectNativeCoreCandidate(source: Uint8Array, maxByteLength: nu
 function inspectNativeCoreVersion<Version extends CoreReadVersion>(source: Uint8Array, maxByteLength: number, version: Version) {
   const original = ByteSequence.capture(source, maxByteLength);
   const root = object(parseJson(original.copyBytes()));
+  return inspectNativeCoreValue(original, root, version);
+}
+
+export function inspectEditionCore(original: ByteSequence) {
+  const root = object(parseJson(original.copyBytes()));
+  if (root.version === "6.0.0") return inspectNativeCoreValue(original, root, "6.0.0");
+  if (root.version === "5.4.0") return inspectCoreVersion(original, root, "5.4.0");
+  if (typeof root.version !== "string") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a Core version string.");
+  throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0.");
+}
+
+function inspectNativeCoreValue<Version extends CoreReadVersion>(original: ByteSequence, root: Record<string, unknown>, version: Version) {
   const inspection = inspectCoreVersion(original, root, version);
   validateSongReferenceValue(root);
   if (version === "6.0.0") {

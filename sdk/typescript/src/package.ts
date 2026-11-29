@@ -11,7 +11,7 @@ import { appendValidatedRootArrayMember } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
-import { finiteVisit, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
+import { finiteVisit, inspectEditionCore, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
 import { inspectCoreResourceStructure, inspectCoreSpecialTrackReferences, inspectCoreTakeGroups, inspectManifestAssetStructure, inspectManifestStructure, inspectProductionAssetRows, inspectResourceRows } from "./validation.js";
 import { auditClipChoiceDependencies, auditTakeIntervals, coreTakeMigrationBlockers, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
@@ -2750,6 +2750,18 @@ export async function inspectOstfp(source: Uint8Array, limits: OstfpLimits): Pro
   return inspectOstfpMembers(original, members, "5.4.0");
 }
 
+/** Open a standalone Score or an OSTFP by its bytes and declared edition. */
+export async function openProject(source: Uint8Array, limits: OstfpLimits) {
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  const prefix = original.copyRange(0, Math.min(2, original.byteLength), 2);
+  if (prefix[0] !== 0x50 || prefix[1] !== 0x4b) return inspectEditionCore(original);
+  return inspectOstfpMembers(original, await readZip(original, limits), manifest => {
+    if (manifest.packageVersion === "1.4.0") return "5.4.0";
+    if (manifest.packageVersion === "2.0.0") return "6.0.0";
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.");
+  });
+}
+
 /** Identify native generation, reproducibility and exchange history excluded from a fixed musical snapshot. */
 export function isFixedTransferHistory(document: { role?: unknown; family?: unknown }) {
   return document.role === "generation" || document.role === "reproducibility" ||
@@ -3290,11 +3302,12 @@ async function editDraftMetadataAndReissueEvidence(
 }
 
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
-  original: ByteSequence, members: Map<string, ByteSequence>, scoreVersion: Version,
+  original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
   reportAudioAudit?: DraftAudioModelAudit, deferReproducibilityGraph = false,
 ): Promise<OstfpInspection<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
+  const scoreVersion = typeof expectedVersion === "function" ? expectedVersion(manifest) : expectedVersion;
   const candidate = scoreVersion === "6.0.0";
   const native = scoreVersion !== "5.4.0";
   const packageVersion = candidate ? "2.0.0" : native ? "2.0.0-draft.1" : "1.4.0";

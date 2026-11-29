@@ -23,6 +23,7 @@ from ._core import _inspect_core_value, _require_candidate_metadata_extension_re
 from ._core_references import _inspect_notation, _create_draft_entity_resolver, inspect_core_vocal_references, inspect_draft_entity_refs, inspect_interchange, inspect_interchange_targets
 from ._native_history import NativeHistoryValidation, validate_native_ostfp_history
 from ._validation import (
+    _inspect_edition_core,
     CoreResourceStructureDiagnostic, _inspect_core_resource_structure, _inspect_manifest_asset_structure, _inspect_manifest_structure,
     _inspect_production_asset_rows, _inspect_resource_rows, _inspect_core_take_groups, _inspect_core_special_track_references,
     CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode,
@@ -3038,6 +3039,14 @@ def inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspec
     return _inspect_ostfp_members(original, members)
 
 
+def open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection | OstfpInspection:
+    """Open a standalone Score or an OSTFP by its bytes and declared edition."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    if not original.copy_bytes().startswith(b"PK"):
+        return _inspect_edition_core(original)
+    return _inspect_ostfp_members(original, read_zip(original, limits), None)
+
+
 def _is_fixed_transfer_history(document: dict) -> bool:
     return (document.get("role") in ("generation", "reproducibility") or
             document.get("family") in ("OSTF-Generation-Exchange", "OSTF-Efficient-Exchange"))
@@ -3640,13 +3649,20 @@ def inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimit
 
 
 def _inspect_ostfp_members(
-    original: ByteSequence, members: dict[str, ByteSequence], score_version: str = "5.4.0",
+    original: ByteSequence, members: dict[str, ByteSequence], score_version: str | None = "5.4.0",
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
     defer_reproducibility_graph: bool = False,
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
+    if score_version is None:
+        if manifest.get("packageVersion") == "1.4.0":
+            score_version = "5.4.0"
+        elif manifest.get("packageVersion") == "2.0.0":
+            score_version = "6.0.0"
+        else:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.")
     candidate = score_version == "6.0.0"
     native = score_version != "5.4.0"
     package_version = "2.0.0" if candidate else "2.0.0-draft.1" if native else "1.4.0"

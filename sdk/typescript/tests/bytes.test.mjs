@@ -13,6 +13,34 @@ const importSdk = name => installedSdk
   : import(`../dist/${name}`);
 const sdk = await importSdk("index.js");
 
+test("openProject reads both editions and retains the exact Score or archive", async () => {
+  const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
+  const examples = new URL("../../../reference/ostf-5.4.0/examples/", import.meta.url);
+  const score = await readFile(new URL("02-expanded-song.ostf", examples));
+  const fixed = await readFile(new URL("04-portable-dsp.ostfp", examples));
+  const draft = await sdk.migrateOstfpToNativeDraft(fixed, limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  for (const [data, version, packaged] of [
+    [score, "5.4.0", false], [fixed, "5.4.0", true],
+    [candidate.inspection.score.original.copyBytes(), "6.0.0", false],
+    [candidate.output.copyBytes(), "6.0.0", true],
+  ]) {
+    const input = Uint8Array.from(data);
+    const pending = sdk.openProject(input, limits);
+    input.fill(0);
+    const opened = await pending;
+    assert.equal("score" in opened, packaged);
+    assert.equal((packaged ? opened.score : opened).version, version);
+    assert.deepEqual(opened.original.copyBytes(), Uint8Array.from(data));
+  }
+  await assert.rejects(sdk.openProject(fixed, { ...limits, maxMembers: 1 }),
+    error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+  await assert.rejects(sdk.openProject(draft.output.copyBytes(), limits),
+    error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+  await assert.rejects(sdk.openProject(Buffer.from('{"format":"OSTF","version":"7.0.0"}'), limits),
+    error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+});
+
 test("candidate Source and Performance Tick durations use their own clocks and exact decimal limits", async () => {
   const source = await readFile(new URL("../../../examples/sdk/decimal-clocks.candidate.ostf", import.meta.url));
   const score = JSON.parse(source);

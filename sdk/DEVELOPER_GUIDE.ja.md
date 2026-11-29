@@ -1,5 +1,25 @@
 # OSTF SDK 開発者マニュアル
 
+## 単体スコアとプロジェクトを同じ入口で開く
+
+DAW、Webアプリ、変換器が受け取ったバイトを渡す。戻り値から曲名を取得し、`original` から入力と同じバイトを回収できる。素材を解決するときはOSTFPのハンドルを保持する。例では入力2 MB、展開合計2 MB、100メンバーを上限とする。
+
+```typescript
+import { openProject } from "ostf-sdk-development";
+const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
+const opened = await openProject(inputBytes, limits);
+const title = ("score" in opened ? opened.score : opened).title;
+const savedBytes = opened.original.copyBytes();
+```
+
+```python
+from ostf_sdk import OstfpInspection, OstfpLimits, open_project
+limits = OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=100)
+opened = open_project(input_bytes, limits)
+title = (opened.score if isinstance(opened, OstfpInspection) else opened).title
+saved_bytes = opened.original.copy_bytes()
+```
+
 ## Portable DSPでステレオ音声を遅延させる
 
 サンプルOSTFPを `inspectOstfp` または `inspect_ostfp` で開く。ホストが渡す48 kHzのステレオ入力に対して、グラフは振幅を−2倍し、2フレーム遅延させる。次のPython例は1フレームの入力と2フレームのテールを処理する。[入力プロジェクト](../examples/sdk/serial-delay.ostfp)・[グラフの定義](../examples/sdk/serial-delay.dsp.json)

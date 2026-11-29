@@ -198,6 +198,21 @@ def inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: in
 def _inspect_native_core_version(source: bytes | bytearray, max_byte_length: int, version: str) -> CoreInspection:
     original = ByteSequence.capture(source, max_byte_length)
     root = _object(parse_json(original.copy_bytes()))
+    return _inspect_native_core_value(original, root, version)
+
+
+def _inspect_edition_core(original: ByteSequence) -> CoreInspection:
+    root = _object(parse_json(original.copy_bytes()))
+    if root.get("version") == "6.0.0":
+        return _inspect_native_core_value(original, root, "6.0.0")
+    if root.get("version") == "5.4.0":
+        return _inspect_core_value(original, root, "5.4.0")
+    if not isinstance(root.get("version"), str):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a Core version string.")
+    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0 or 6.0.0.")
+
+
+def _inspect_native_core_value(original: ByteSequence, root: dict, version: str) -> CoreInspection:
     inspection = _inspect_core_value(original, root, version)
     _validate_song_reference_value(root)
     if version == "6.0.0":

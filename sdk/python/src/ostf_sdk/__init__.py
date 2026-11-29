@@ -3,11 +3,12 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-__version__ = "0.1.0rc1"
-SDK_VERSION = "0.1.0-rc.1"
+__version__ = "0.1.0rc2"
+SDK_VERSION = "0.1.0-rc.2"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
+    "open_project",
     "describe_capabilities",
     "select_offer",
     "inspect_implementation_profile",
@@ -166,6 +167,7 @@ from ._package import (
     OstfpScoreTitleImpact, OstfpScoreSubtitleEditPreview, OstfpScoreSubtitlePresenceEditPreview, add_ostfp_score_subtitle, preview_ostfp_score_subtitle_addition, preview_ostfp_score_subtitle_edit, preview_ostfp_score_subtitle_removal, preview_ostfp_score_title_edit, remove_ostfp_score_subtitle, replace_minimal_ostfp_score_title, replace_ostfp_score_subtitle, replace_ostfp_score_title, validate_candidate_audio_take_groups, validate_ostfp_audio_take_groups,
 )
 from ._zip import OstfpLimits
+from ._package import open_project
 from ._conversion import (
     DraftHistoryProjectInspection, inspect_draft_history_project,
     DraftHistorySnapshotInspection, inspect_draft_history_snapshot,

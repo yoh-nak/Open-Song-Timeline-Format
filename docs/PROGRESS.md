@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 固定版と6.0を共通の入口から開く
+
+TypeScript `0.1.0-rc.2` とPython `0.1.0rc2` に `openProject` / `open_project` を追加した。単体ScoreとOSTFPをバイトで識別し、入力の宣言に合う読込処理と上限を適用する。原本は完全バイトで取得できる。対象はCore 5.4.0・6.0.0、Manifest 1.4.0・2.0.0。初期草案は専用の入口で開く。[両言語の使用例](../sdk/DEVELOPER_GUIDE.ja.md)
+
+WindowsでTypeScriptをビルドしソース試験75件、Pythonで65件が通った。19系列・原典89ファイルの照合も通った。RC1の[ソース配布版のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46307709069)ではUbuntuのソースZIP再現、Windows・Ubuntuの隔離導入、両ネイティブ試験が成功。macOSでは音声モデルのPython子プロセスが30秒でタイムアウトした。次に同じ試験ベクトルの起動をまとめ、RC2の隔離導入と規範本文の採用範囲を照合する。
+
 ## 正確なコミットから規格・SDK・資料をまとめるソース配布
 
 `python tools/package_source.py --edition` はGitに保存したバイトを読み、規格版・両SDK版・コミットを記録する。索引とチェックサムは配布ZIP内に生成する。規格、SDK、ツール、全サンプル、試験、ライセンス、進捗記録を一緒に受け取れる。[取得後の使い方](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)

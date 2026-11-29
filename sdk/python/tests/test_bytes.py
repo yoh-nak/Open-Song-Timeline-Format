@@ -61,6 +61,35 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_open_project_selects_the_edition_and_preserves_original_bytes(self):
+        limits = ostf_sdk.OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=100)
+        examples = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
+        score = (examples / "02-expanded-song.ostf").read_bytes()
+        fixed = (examples / "04-portable-dsp.ostfp").read_bytes()
+        draft = ostf_sdk.migrate_ostfp_to_native_draft(fixed, limits)
+        candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+        for data, version, packaged in (
+            (score, "5.4.0", False), (fixed, "5.4.0", True),
+            (candidate.inspection.score.original.copy_bytes(), "6.0.0", False),
+            (candidate.output.copy_bytes(), "6.0.0", True),
+        ):
+            with self.subTest(version=version, packaged=packaged):
+                original = bytearray(data)
+                opened = ostf_sdk.open_project(original, limits)
+                original[:] = bytes(len(data))
+                self.assertEqual(isinstance(opened, ostf_sdk.OstfpInspection), packaged)
+                self.assertEqual((opened.score if packaged else opened).version, version)
+                self.assertEqual(opened.original.copy_bytes(), data)
+        with self.assertRaises(ostf_sdk.SdkError) as too_many:
+            ostf_sdk.open_project(fixed, ostf_sdk.OstfpLimits(max_archive_bytes=len(fixed), max_expanded_bytes=2_000_000, max_members=1))
+        self.assertEqual(too_many.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        with self.assertRaises(ostf_sdk.SdkError) as experimental:
+            ostf_sdk.open_project(draft.output.copy_bytes(), limits)
+        self.assertEqual(experimental.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        with self.assertRaises(ostf_sdk.SdkError) as unknown:
+            ostf_sdk.open_project(b'{"format":"OSTF","version":"7.0.0"}', limits)
+        self.assertEqual(unknown.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_expression_source_lane(self):
         from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, sample_expression_source_lane
         root = Path(__file__).resolve().parents[3]

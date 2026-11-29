@@ -1,13 +1,13 @@
 # Open Song Timeline Format SDK for TypeScript and JavaScript
 
-SDK **0.1.0-rc.1** is a release candidate for Node.js. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop)
+SDK **0.1.0-rc.2** is a release candidate for Node.js. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop)
 
 ## Install and inspect the local package
 
 From your application directory, install the candidate archive built by the distribution audit.
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.1.0-rc.1.tgz
+npm install --offline ./ostf-sdk-development-0.1.0-rc.2.tgz
 ```
 
 Run this example as an ES module. It prints the SDK version and the offer IDs declared by the installed binding.

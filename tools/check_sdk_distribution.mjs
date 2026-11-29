@@ -169,6 +169,7 @@ console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
 const installedTests = ["strict Lite collapse reports actual output and bounded source-only refusals",
+  "openProject reads both editions and retains the exact Score or archive",
   "strict OSTFP collapse identifies the archive and reports separate document findings",
   "SDK declares its bounded standalone Lite offer in a fresh profile",
   "offer selection keeps features, dependencies and actions inside a coherent offer",
@@ -187,6 +188,7 @@ const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(
   join(typescript, "tests", "bytes.test.mjs")]);
 for (const name of installedTests) assert.ok(installedLog.includes(name), "Missing installed SDK test: " + name);
 run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
+  "ByteContractTests.test_open_project_selects_the_edition_and_preserves_original_bytes",
   "ByteContractTests.test_describe_sdk_capabilities", "ByteContractTests.test_selects_only_one_coherent_offer",
   "ByteContractTests.test_candidate_decimal_clocks",
   "ByteContractTests.test_candidate_source_frame_clock",
