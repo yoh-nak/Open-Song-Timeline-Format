@@ -21,6 +21,10 @@ flowchart TD
     Candidate --> Report
 ```
 
+## Audio Modelの診断と保留Render
+
+`ostf-validate --audio-model --auto project.ostfp` は、Audio Modelの診断位置と前提の不備で検査を保留したRenderを出力します。両SDKのAPI例も参照できます。[Audio Modelの使用例](ostfp-audio-model.md#candidate-ostfp-200)
+
 ## 診断の例
 
 次の2件は隔離インストールしたnpm版・Python版に同じファイルを渡し、終了コード1と同一のJSONを確認したものです。

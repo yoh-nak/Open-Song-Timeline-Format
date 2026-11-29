@@ -1,4 +1,6 @@
-# OSTFP 5.4 Audio Model validator
+# OSTFP Audio Model validator
+
+## Fixed OSTFP 5.4
 
 Use the same archive bytes and ZIP limits as the package reader.
 
@@ -15,6 +17,40 @@ diagnostics, deferred_renders = audit.diagnostics, audit.deferred_renders
 ```
 
 The audit reports Production member paths and JSON Pointers. A stale Score pin is reported at the Render's scoreSha256 field. A deferred Render carries its blocking diagnostic. ZIP and unrelated package opening errors can raise SDK errors.
+
+## Candidate OSTFP 2.0.0
+
+Run the CLI from an installed SDK environment.
+
+```sh
+ostf-validate --audio-model --auto candidate.ostfp
+```
+
+In a host that already holds the archive bytes, pass them to the candidate SDK API. The TypeScript example uses the built SDK in a checkout.
+
+```js
+import { validateCandidateAudioModel } from "../../sdk/typescript/dist/index.js";
+
+const audit = await validateCandidateAudioModel(source, limits);
+for (const { documentPath, pointer, code } of audit.diagnostics) {
+  console.log(documentPath, pointer, code);
+}
+for (const { renderId, blockedBy } of audit.deferredRenders) {
+  console.log(renderId, blockedBy.pointer);
+}
+```
+
+```python
+from ostf_sdk import validate_candidate_audio_model
+
+audit = validate_candidate_audio_model(source, limits)
+for finding in audit.diagnostics:
+    print(finding.document_path, finding.pointer, finding.code)
+for render in audit.deferred_renders:
+    print(render.render_id, render.blocked_by.pointer)
+```
+
+For a structurally valid STFT representation with neither local binding, the report lists two `SDK.UNRESOLVED_RESOURCE` findings. The JSON Pointers end in `/assetId` and `/stft/windowAssetId`, in that order. The dependent Render's `blockedBy` entry refers to the first finding. The CLI returns exit code 1. ZIP and Manifest errors can stop inspection before Audio Model diagnostics are collected.
 
 ## Checking saved Render selection across a Visit
 
