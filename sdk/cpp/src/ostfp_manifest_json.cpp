@@ -749,6 +749,16 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             }
             for (const auto& section : overview.timeline.sections)
                 if (!entityIds.insert(section.id).second) invalid();
+            for (const auto& change : overview.timeline.keyChanges)
+                if (!entityIds.insert(change.id).second) invalid();
+            if (root.contains("resources")) {
+                const auto& resources = required(root, "resources");
+                if (!resources.is_array()) invalid();
+                for (const auto& resource : resources.array_range()) {
+                    const auto id = text(resource, "id");
+                    if (id.empty() || !entityIds.insert(id).second) invalid();
+                }
+            }
             overview.primaryMelodyTrackId = optionalString(song, "primaryMelodyTrackId");
             if (overview.primaryMelodyTrackId && ids.count(*overview.primaryMelodyTrackId) == 0)
                 throw ByteError("SDK.UNRESOLVED_RESOURCE");
