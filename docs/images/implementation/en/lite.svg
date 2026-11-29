@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Pass around a four-bar chord chart</title>
+<desc id="desc">Four-bar Lite chart → sections[].chords / sections[].chords → Show the labels in a chart reader / sections[].chords → Expand to timed Core events with the SDK</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M330 37H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 81H169V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="43">Four-bar Lite chart</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="43">sections[].chords</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="131">Show the labels in a chart reader</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">Expand to timed Core events with the</tspan>
+  <tspan x="533" y="142.5">SDK</tspan>
+</text></g>
+</svg>

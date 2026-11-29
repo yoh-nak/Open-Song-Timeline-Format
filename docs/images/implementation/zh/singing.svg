@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="142" viewBox="0 0 702 142" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">从歌词、音高、发音和表情合成歌声</title>
+<desc id="desc">已关联的歌词、音素和音符 → 匹配引擎词典并合成人声 / 速度及支持的力度与演唱表情 → 匹配引擎词典并合成人声 / 匹配引擎词典并合成人声 → 将音频与乐谱关联，试听咬字和换气</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="142" rx="8" fill="#f6f6f0"/>
+<path d="M169 58V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 58V71H169" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round"/>
+<path d="M330 110H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="38">已关联的歌词、音素和音符</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="38">速度及支持的力度与演唱表情</tspan>
+</text></g>
+<g><rect x="8" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="116">匹配引擎词典并合成人声</tspan>
+</text></g>
+<g><rect x="372" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="116">将音频与乐谱关联，试听咬字和换气</tspan>
+</text></g>
+</svg>

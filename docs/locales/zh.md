@@ -10,7 +10,11 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 ## 按用途阅读图解
 
-想分享和弦谱、让 AI 只改副歌，还是修正录音和弦中的一个音？图解从音乐效果讲到传输的数据、SDK 调用和外部引擎的分工。
+作曲者发来四小节 Am、F、C、G，歌手叠录了人声，异地的编曲者只想在最后的 G 和弦上试一段贝斯加花。三个人可以使用不同的应用。只要能交换和弦位置、人声原始录音和允许改动的小节，就能接着做同一首歌。
+
+![四小节共用和弦谱与人声录音，只选中第 4 小节的贝斯来试奏加花。](../images/workflows/band-zh.svg)
+
+[只发送和弦谱](../guides/zh/score.md#lite) · [在同一拍重新加入](../guides/zh/sessions.md#session) · [让 AI 只改一轨](../guides/zh/sessions.md#arrange) · [从一句描述开始作曲](../guides/zh/sessions.md#compose)
 
 [![乐谱与歌声](../images/nav/score-zh.svg)](../guides/zh/score.md) [![协作与 AI](../images/nav/sessions-zh.svg)](../guides/zh/sessions.md) [![音频编辑](../images/nav/audio-zh.svg)](../guides/zh/audio.md) [![API 索引](../images/nav/api-zh.svg)](../../sdk/API_REFERENCE.md)
 

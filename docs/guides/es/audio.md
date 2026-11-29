@@ -4,6 +4,8 @@
 
 Estos seis diseños utilizan motores de audio externos. Las formas de onda son esquemáticas. El SDK 0.1.0 lee y conserva los recursos y comprueba los vínculos, planes de edición y renderizaciones guardadas que admite. Evalúa la calidad y la separación con el motor elegido.
 
+Una aplicación de práctica que baja la batería puede implementar solo la separación de pistas y la escucha. La síntesis vocal y la edición de altura son independientes. Tras cada ilustración encontrarás el diagrama de integración de esa operación.
+
 [![Partitura y voz](../../images/nav/score-es.svg)](score.md) [![Sesiones e IA](../../images/nav/sessions-es.svg)](sessions.md)
 
 ## Elegir una tarea
@@ -39,6 +41,8 @@ La conservación del timbre depende del material y de la separación que consiga
 
 **Implementación**　El analizador polifónico identifica hipótesis, intervalo y grado de aislamiento. Selecciona la máscara o forma de onda disponible. Aplica `pitch-shift` con `targetObjectId` y `cents: 100`. Compara la renderización externa con el original al mismo nivel. Escucha posibles filtraciones y alteraciones del ataque.
 
+![Seleccionar el E4 estimado en el acorde → Transportar 100 cents el componente separado → Comparar C4, G4 y ataque al mismo nivel / Conservar el original si falla el aislamiento](../../images/implementation/es/pitch.svg)
+
 `$defs/Operation`
 
 ```json
@@ -63,6 +67,8 @@ Un clic detrás de una voz puede coincidir con una consonante que interesa conse
 
 **Implementación**　Selecciona el objeto de ruido y su intervalo en frames de origen o su máscara espectral. El restaurador externo usa el contexto para generar una forma de onda independiente. Vincúlala con `replace` y `replacementRepresentationId`. Comprueba las uniones y la continuidad del ambiente.
 
+![Marcar el clic que se quiere quitar + Escuchar la consonante y el ambiente a ambos lados → El reparador estima la onda del intervalo → Vincular el parche y escuchar bordes y voz](../../images/implementation/es/repair.svg)
+
 `$defs/Operation`
 
 ```json
@@ -86,6 +92,8 @@ Una aplicación de práctica puede ofrecer una batería más baja sin disponer d
 *La mezcla se descompone en estimaciones percusivas y sostenidas.*
 
 **Implementación**　Registra el análisis `source-separation`. Asigna a cada salida un objeto `kind: stem`, procedencia estimada, hipótesis y recurso de audio vinculado. Alinea los frames, comprueba las filtraciones y escucha la recombinación. La procedencia de una toma aislada requiere evidencia de grabación.
+
+![Mezcla original y frame inicial → El separador devuelve estimaciones alineadas → Escuchar solo la percusión estimada / Recombinar las pistas y comprobar filtraciones](../../images/implementation/es/stems.svg)
 
 `$defs/Object`
 
@@ -117,6 +125,16 @@ Se puede aclarar una vocal y conservar la consonante inicial y la respiración f
 
 **Implementación**　Un motor estima regiones, envolvente armónica y respiración. Usa `pitch-curve` y `formant-shift` cuando estén disponibles. Describe controles especializados de armónicos y aire con `engine-operation`, su identificador de función y sus parámetros. Entrega también el audio aceptado a los lectores que carezcan del motor.
 
+![Análisis vocal y regiones de consonante, vocal y aire → Elegir controles por región admitidos por el motor → Ajustar F0, armónicos y formantes de la vocal / Ajustar consonante o aire y comparar la dicción](../../images/implementation/es/timbre.svg)
+
+| Control | Entrada al motor | Qué escuchar al modificar solo ese control |
+|---|---|---|
+| Altura | Curva de frecuencia fundamental (F0) en tramos sonoros | Que se conserven el color de la vocal y la posición de la consonante |
+| Armónicos | Nivel de cada armónico de un tramo sonoro | Que cambie el timbre manteniendo la F0 |
+| Formantes | Picos de resonancia vocálica y desplazamiento solicitado | Que las vocales sigan siendo distinguibles a la misma altura |
+| Consonantes | Intervalo consonántico y ganancia de su componente | La definición de /s/ y el inicio de la vocal siguiente |
+| Respiración | Componente de aire estimado y ganancia | Que se conserven el final de la vocal y la reverberación |
+
 `$defs/Operation`
 
 ```json
@@ -146,6 +164,8 @@ El golpe inicial queda en el pulso y la cola de la frase se alarga.
 
 **Implementación**　Crea anclas monótonas entre frames de origen y desplazamientos de salida. Fija inicio y ataque, mueve el final e indica `pitchPolicy: preserve` en `time-warp`. Un motor externo genera el audio. Verifica duración, altura, posición y definición del transitorio frente al original.
 
+![Fijar el inicio y el ataque + Mover el extremo de 24000 a 36000 frames → Pasar anclas y política de altura al motor → Comparar duración, afinación y ataque con la fuente](../../images/implementation/es/warp.svg)
+
 `$defs/Operation`
 
 ```json
@@ -172,6 +192,16 @@ El golpe inicial queda en el pulso y la cola de la frase se alarga.
 }
 ```
 
+### Escuchar la misma nota con dos duraciones
+
+Escucha los WAV uno tras otro. Es el mismo la de 440 Hz, con un cuarto de segundo más entre el ataque y la caída final. La figura muestra los niveles de los archivos en ventanas de 5 ms.
+
+[Original (0,50 s)](../../../examples/sdk/anchored-sustain/source.wav) · [Alargado (0,75 s)](../../../examples/sdk/anchored-sustain/extended.wav) · [Ejemplo Python para reproducir los WAV](../../../examples/sdk/anchored_sustain.py)
+
+![Las envolventes RMS arrancan juntas; la caída final pasa de cerca de 500 ms a cerca de 750 ms.](../../images/workflows/sustain-envelope.svg)
+
+Para esta nota sintética se insertaron dos copias de un intervalo de 55 ciclos en fase. Los primeros y los últimos 12000 frames coinciden exactamente con el PCM original. Para voz o acordes reales se necesita un motor adecuado y una comprobación del tono y del ataque.
+
 <a name="singing"></a>
 
 ## Sintetizar canto con letra, altura, pronunciación y expresión
@@ -183,6 +213,8 @@ La misma melodía puede probarse con distintas voces o intenciones.
 *Tres vocales alineadas con tres notas se envían al motor de canto.*
 
 **Implementación**　Resuelve voz, notas y unidades de letra; convierte ticks a tiempo con el mapa de tempo. Relaciona el alfabeto fonético con el diccionario del motor y envía las dinámicas admitidas. Vincula el audio generado al Score y registra voz y configuración. Escucha dicción, respiraciones y fraseo. La naturalidad depende del sintetizador externo.
+
+![Letra, fonemas y notas enlazados + Tempo, dinámica y expresión admitidas → Adaptar el diccionario y sintetizar con el motor vocal → Vincular al Score y escuchar dicción y respiraciones](../../images/implementation/es/singing.svg)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

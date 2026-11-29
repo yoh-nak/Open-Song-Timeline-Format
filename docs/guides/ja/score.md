@@ -4,6 +4,8 @@
 
 鍵盤アプリには四小節のコード譜、歌声エディターには音素と音符を結んだScoreを渡します。用途に応じて、下の例を一つ選んでください。
 
+コード譜ビューアならLiteのコード名まで、発音エディターなら歌詞とノートの対応までで始められます。この2つの用途に録音素材を用意する必要はありません。
+
 [![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md)
 
 ## 目的を選ぶ
@@ -44,6 +46,8 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 
 **実装**　例の `sections[0].chords` を読みます。時刻付きのデータが要るときは `expandLite`／`expand_lite` に展開上限を渡します。Lite 1.0.0の展開先はCore 5.4.0です。6.0への変換は別の明示的な移行操作です。逆変換で表現しきれない内容は損失報告で確認します。
 
+![4小節のLite譜 → sections\[\].chords → コード譜アプリでそのまま表示 / SDKで時刻付きCoreへ展開](../../images/implementation/ja/lite.svg)
+
 ### 試す · JavaScript / Python
 
 ```js
@@ -75,6 +79,23 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
 
+### Lite変換だけを組み込む
+
+コード譜をそのまま表示するアプリは `sections[].chords` を読めます。時刻付きのノートやコードが必要なアプリは、SDKが宣言するLite変換の対応範囲を次のように確認できます。
+
+```python
+import json
+from ostf_sdk import describe_capabilities
+
+profile = json.loads(describe_capabilities())
+offer = next(o for o in profile["offers"] if o["id"] == "standalone-lite")
+for claim in profile["claims"]:
+    if claim["id"] in offer["claimIds"]:
+        print(claim["module"], claim["moduleVersion"], claim["featureIds"])
+```
+
+SDK 0.1.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します。この宣言の対象は単体のLiteとCoreです。OSTFPの素材や歌唱エンジンは読み込みません。
+
 <a name="harmony"></a>
 
 ## 同じ進行を鍵盤とギターで共有する
@@ -86,6 +107,8 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 *左のコード列を共有し、右の音の積み方は演奏側が選ぶ。*
 
 **実装**　Coreの `harmony.chords` の `id`、`start`、`duration`、`label` と `ppq`、テンポ・拍子を読みます。セクション境界や明示されたキー・スケールは別に保持します。正確な転回形やリズムも共有したいときは、実音のノートをトラックへ書きます。コード名から特定のボイシングを推定して固定しません。
+
+![Coreの和声とセクション → 小節位置とコードIDを読む → ギターは独自の押さえ方を選ぶ / 指定した転回形は実音のノートで渡す](../../images/implementation/ja/harmony.svg)
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
@@ -101,25 +124,39 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 
 **実装**　`openProject`／`open_project` でScoreを開き、`lyrics.alignments` の `unitIds` と `noteIds` をそれぞれ解決します。`voiceId` がある場合は声部のトラックと歌詞文書も照合します。入力先には歌詞・音素体系・MIDI音高・長さ・曲頭からの時刻を渡します。複数音にまたがる歌詞を配列の添字で1対1に変換するとメリスマが失われます。
 
+![歌詞単位 u1 と IPA の a + ノート n1 とクリップ開始Tick → alignment1 が両方のIDを結ぶ → 歌声エディターへ音素・音高・発音時刻を渡す](../../images/implementation/ja/handoff.svg)
+
 ### 試す · Python
 
 ```python
 import json
 from pathlib import Path
-from ostf_sdk import inspect_native_core_candidate
+from ostf_sdk import OstfpLimits, open_project
 
 source = Path("examples/sdk/three-vowels.ostf").read_bytes()
-handle = inspect_native_core_candidate(source, 65536)
-score = json.loads(handle.original.copy_bytes())
-units = {u["id"]: u for u in score["lyrics"]["units"]}
+limits = OstfpLimits(max_archive_bytes=65536, max_members=10, max_expanded_bytes=65536)
+score = json.loads(open_project(source, limits).original.copy_bytes())
+tempo = score["timeline"]["tempoChanges"]
+if len(tempo) != 1 or tempo[0]["at"] != 0:
+    raise ValueError("This example requires a constant tempo from tick zero.")
+ms_per_tick = 60000 / (tempo[0]["bpm"] * score["ppq"])
+
+lyrics = score["lyrics"]
+voice = next(v for v in lyrics["voices"] if v["id"] == "voice1")
+track = next(t for t in score["tracks"] if t["id"] == voice["trackId"])
+phrases = {p["id"] for p in lyrics["phrases"] if p["documentId"] == voice["documentId"]}
+units = {u["id"]: u for u in lyrics["units"] if u["phraseId"] in phrases}
 notes = {n["id"]: (clip["start"] + n["start"], n["duration"], n["pitch"])
-         for track in score["tracks"] for clip in track["clips"] for n in clip["notes"]}
-for link in score["lyrics"]["alignments"]:
-    print([units[u]["phonetics"][0]["symbols"] for u in link["unitIds"]],
-          [notes[n] for n in link["noteIds"]])
+         for clip in track["clips"] for n in clip["notes"]}
+for link in lyrics["alignments"]:
+    if link.get("voiceId") == voice["id"]:
+        words = [(units[u]["text"], units[u]["phonetics"]) for u in link["unitIds"]]
+        events = [(pitch, round(start * ms_per_tick), round(length * ms_per_tick))
+                  for start, length, pitch in (notes[n] for n in link["noteIds"])]
+        print(words, events)
 ```
 
-先頭の出力は母音 `a`、曲頭から3840 Tick、長さ960 Tick、MIDI音高60です。これは受け渡し用の抽出例です。
+このサンプルは一定テンポです。最初の行は「あ」、IPAの `a`、MIDI 60、開始2500 ms、長さ625 ms。歌詞単位とノートは配列のまま渡すので、1つの歌詞が複数音にまたがる場合も元の対応が残ります。テンポが変わる曲では各区間の長さをその区間のテンポで換算します。
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf)
 

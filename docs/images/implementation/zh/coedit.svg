@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="142" viewBox="0 0 702 142" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">和其他乐手共同编曲</title>
+<desc id="desc">两位音乐人都基于 S0 提交编辑 → 主机核对编辑范围和当前版本 / 主机核对编辑范围和当前版本 → 匹配时提交并保存撤销信息与回执 / 主机核对编辑范围和当前版本 → 版本冲突时对照新录音重新选择</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="142" rx="8" fill="#f6f6f0"/>
+<path d="M330 32H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 58V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 71H169V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="38">两位音乐人都基于 S0 提交编辑</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="38">主机核对编辑范围和当前版本</tspan>
+</text></g>
+<g><rect x="8" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="116">匹配时提交并保存撤销信息与回执</tspan>
+</text></g>
+<g><rect x="372" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="116">版本冲突时对照新录音重新选择</tspan>
+</text></g>
+</svg>

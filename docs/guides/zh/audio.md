@@ -4,6 +4,8 @@
 
 这六种设计都需要外部音频引擎。图中的波形是示意图。SDK 0.1.0 可以读取和保留原始素材，并检查其支持的绑定、编辑计划和已保存的渲染。音质和分离效果需要用选定的引擎评估。
 
+例如，只想调低鼓声的练习应用可以单独实现分轨估计和试听。人声合成与音高编辑都可独立选择。每幅音乐示意图之后都有相应的开发流程图。
+
 [![乐谱与歌声](../../images/nav/score-zh.svg)](score.md) [![协作与 AI](../../images/nav/sessions-zh.svg)](sessions.md)
 
 ## 选择用途
@@ -39,6 +41,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 **实现**　由复音分析器估计音符，记录来源区间、假设和隔离状态。确认可用的波形或掩膜，以 `targetObjectId` 指定目标，写入 `pitch-shift` 和 `cents: 100`。外部引擎渲染后，等响度对比原音，检查串音和起音是否受损。
 
+![在和弦中选出估计的 E4 → 对已分离波形或掩膜分量升高 100 音分 → 等响度对比 C4、G4 和起音 / 无法可靠分离时保留原音](../../images/implementation/zh/pitch.svg)
+
 `$defs/Operation`
 
 ```json
@@ -63,6 +67,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 **实现**　选定噪声对象与源帧区间或时频掩膜。外部修复器根据前后文估计波形，结果作为新素材绑定。用 `replace` 和 `replacementRepresentationId` 记录替换，试听边界有无爆音、环境尾音是否连贯。
 
+![标记要移除的咔嗒声 + 试听需保留的辅音与前后混响 → 修复器估计选区内的波形 → 绑定补片并试听边界和人声](../../images/implementation/zh/repair.svg)
+
 `$defs/Operation`
 
 ```json
@@ -86,6 +92,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 *将混合波形估计为打击乐和持续音两条波形。*
 
 **实现**　调用分离器，记录 `source-separation` 分析。为各输出建立 `kind: stem` 对象，标明估计来源、假设和绑定的波形素材。对齐源帧，检查串音，再合成试听。独立录制的分轨需要相应的录制依据。
+
+![原混音与起始帧 → 分离器返回时间对齐的估计分轨 → 单独试听估计的鼓轨 / 按原位置合成并检查串音](../../images/implementation/zh/stems.svg)
 
 `$defs/Object`
 
@@ -117,6 +125,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 **实现**　由分析引擎估计有声、无声区间、泛音包络和气声。支持时使用 `pitch-curve` 和 `formant-shift`；特定的泛音或气声操作用 `engine-operation` 记录功能标识与参数。向缺少相应功能的接收方提供已采纳的渲染音频。
 
+![分析人声并标记辅音、元音与呼吸区间 → 为各区间选择引擎支持的控制项 → 调整元音基频、泛音和共振峰 / 调整辅音或气声并对照原发音](../../images/implementation/zh/timbre.svg)
+
+| 控制项 | 传给引擎的对象 | 仅调整此项时的试听重点 |
+|---|---|---|
+| 音高 | 有声区间内的基频（F0）曲线 | 元音音色与辅音位置是否保持 |
+| 泛音 | 有声区间内各泛音的强度 | 固定基频时音色是否改变 |
+| 共振峰 | 元音的共振峰位置与偏移量 | 固定音高后能否分辨各元音 |
+| 辅音 | 辅音时间区间及对应分量的增益 | /s/ 是否清晰，后续元音的起点是否保留 |
+| 气声 | 估计的呼吸分量及增益 | 元音结尾与空间混响是否仍能听到 |
+
 `$defs/Operation`
 
 ```json
@@ -146,6 +164,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 **实现**　设置源帧与输出偏移之间的单调锚点。固定起点和起音，只移动终点，在 `time-warp` 中指定 `pitchPolicy: preserve`。外部伸缩引擎完成渲染。与原音对照检查长度、音高、瞬态位置以及是否出现拖影。
 
+![固定原起点与起音 + 将终点从第 24000 帧移至第 36000 帧 → 向伸缩引擎传入锚点和音高策略 → 与原音比较时长、音高及瞬态](../../images/implementation/zh/warp.svg)
+
 `$defs/Operation`
 
 ```json
@@ -172,6 +192,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 }
 ```
 
+### 试听同一个音的两种长度
+
+请依次播放两个 WAV。它们都是 440 Hz 的 A 音，第二个音从起音到收尾之间多了四分之一秒。下图根据下载文件的实际 PCM 每 5 ms 测量一次音量。
+
+[原音（0.50 秒）](../../../examples/sdk/anchored-sustain/source.wav) · [延长后（0.75 秒）](../../../examples/sdk/anchored-sustain/extended.wav) · [重新生成 WAV 的 Python 示例](../../../examples/sdk/anchored_sustain.py)
+
+![两条 RMS 包络的起音一致，末尾衰减从接近 500 ms 移至接近 750 ms。](../../images/workflows/sustain-envelope.svg)
+
+这个合成单音示例插入了两段相位对齐的 55 周期波形。开头与末尾各 12000 帧和原 PCM 完全一致。处理真实人声或和弦时，应选用适合素材的伸缩引擎并另行核对音高和起音。
+
 <a name="singing"></a>
 
 ## 从歌词、音高、发音和表情合成歌声
@@ -183,6 +213,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 *对齐的三个元音和三个音符送入歌声引擎，输出音频素材。*
 
 **实现**　解析声部、音符和歌词关联，按速度图将 tick 转为时间。将音标映射至引擎词典，并传入它支持的力度和表情。绑定生成音频与原 Score，记录声线和配置，试听咬字、换气与乐句。自然度由外部歌声引擎决定。
+
+![已关联的歌词、音素和音符 + 速度及支持的力度与演唱表情 → 匹配引擎词典并合成人声 → 将音频与乐谱关联，试听咬字和换气](../../images/implementation/zh/singing.svg)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

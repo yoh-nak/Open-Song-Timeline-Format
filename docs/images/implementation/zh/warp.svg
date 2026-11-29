@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="142" viewBox="0 0 702 142" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">保持音高和起音，延长持续段</title>
+<desc id="desc">固定原起点与起音 → 向伸缩引擎传入锚点和音高策略 / 将终点从第 24000 帧移至第 36000 帧 → 向伸缩引擎传入锚点和音高策略 / 向伸缩引擎传入锚点和音高策略 → 与原音比较时长、音高及瞬态</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="142" rx="8" fill="#f6f6f0"/>
+<path d="M169 58V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 58V71H169" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round"/>
+<path d="M330 110H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="38">固定原起点与起音</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="38">将终点从第 24000 帧移至第 36000 帧</tspan>
+</text></g>
+<g><rect x="8" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="116">向伸缩引擎传入锚点和音高策略</tspan>
+</text></g>
+<g><rect x="372" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="116">与原音比较时长、音高及瞬态</tspan>
+</text></g>
+</svg>

@@ -4,6 +4,8 @@
 
 These six designs pair OSTF with external audio engines. The waveforms are schematic. SDK 0.1.0 reads and preserves source assets and checks supported bindings, edit plans and saved renders. Evaluate sound quality and separation with the engine you select.
 
+A practice app that turns down the drums can implement just the stem workflow and its audition step. Vocal synthesis and pitch editing are independent choices. Each musical illustration is followed by a diagram for the developer integrating that operation.
+
 [![Score & vocals](../../images/nav/score-en.svg)](score.md) [![Sessions & AI](../../images/nav/sessions-en.svg)](sessions.md)
 
 ## Choose a task
@@ -39,6 +41,8 @@ Correcting the middle note of a recorded chord depends on how well an engine can
 
 **Implementation**　Analyze the source interval with a polyphonic engine. Retain the note hypothesis, isolation status and usable waveform or mask. Target its `targetObjectId` with a `pitch-shift` of `cents: 100`. Render externally and compare with the original at equal level. Check leakage into neighboring notes and the attack before adopting.
 
+![Select the estimated E4 in the chord → Shift the isolated waveform or masked component by 100 cents → At equal level compare C4, G4 and the attack / Keep the source when isolation is inadequate](../../images/implementation/en/pitch.svg)
+
 `$defs/Operation`
 
 ```json
@@ -63,6 +67,8 @@ A click behind a singer can overlap a consonant you want to keep. Audition the t
 
 **Implementation**　Select the noise object and source-frame interval or time-frequency mask. Let an external repair engine estimate the missing content from surrounding context. Bind the new waveform as a separate asset. Record `replace` with its `replacementRepresentationId`. Listen for edge clicks and interrupted ambience.
 
+![Mark the unwanted click + Listen to consonant and ambience on both sides → Repair engine estimates the selected interval → Bind the patch and audition its edges and the vocal](../../images/implementation/en/repair.svg)
+
 `$defs/Operation`
 
 ```json
@@ -86,6 +92,8 @@ A practice app can offer a quieter drum part by exposing stems for audition.
 *A mixed waveform gives rise to separate percussive and sustained estimates.*
 
 **Implementation**　Send the mix to a separation engine and record the `source-separation` analysis. Give each output a `kind: stem` object, estimated provenance, hypothesis and bound waveform. Align the source frames, inspect bleed and audition the recombined stems. Recorded isolation requires its own recording evidence.
+
+![Source mix and starting frame → Separator returns aligned estimates → Audition the estimated drum stem alone / Recombine stems and listen for bleed](../../images/implementation/en/stems.svg)
 
 `$defs/Object`
 
@@ -117,6 +125,16 @@ A vocal editor can brighten a vowel while preserving the leading consonant and t
 
 **Implementation**　An analysis engine estimates voiced and unvoiced regions, harmonic envelopes and breath. Use `pitch-curve` for pitch and `formant-shift` for formants when supported. Carry specialized harmonic and breath controls as an `engine-operation` with its namespaced feature and parameters. Supply an accepted render to consumers lacking the feature.
 
+![Voice analysis and consonant, vowel and breath regions → Choose controls supported by the engine for each region → Adjust vowel F0, harmonics and formants / Adjust consonant or breath level and compare diction](../../images/implementation/en/timbre.svg)
+
+| Control | Input to the engine | Listen for this when changing only that control |
+|---|---|---|
+| Pitch | Fundamental frequency (F0) curve in voiced intervals | Vowel colour and consonant timing stay steady |
+| Harmonics | Level of each harmonic in a voiced interval | Timbre changes with F0 held steady |
+| Formants | Vowel resonance peaks and the requested shift | Vowels remain distinct at the same pitch |
+| Consonants | Consonant interval and component gain | Definition of /s/ and onset of the following vowel |
+| Breath | Estimated breath component and gain | The vowel ending and room decay remain audible |
+
 `$defs/Operation`
 
 ```json
@@ -146,6 +164,8 @@ Stretch the tail of a phrase while keeping its initial hit on the beat.
 
 **Implementation**　Author monotonic source-frame to output-offset anchors. Pin the start and attack, move the endpoint, and set `pitchPolicy: preserve` on `time-warp`. An external stretcher renders the result. Check duration, pitch, transient position and smearing against the retained original.
 
+![Pin the source start and attack + Map the endpoint from frame 24000 to 36000 → Send anchors and pitch policy to a stretch engine → Compare duration, pitch and transient with the source](../../images/implementation/en/warp.svg)
+
 `$defs/Operation`
 
 ```json
@@ -172,6 +192,16 @@ Stretch the tail of a phrase while keeping its initial hit on the beat.
 }
 ```
 
+### Listen to the same note at two lengths
+
+Play these WAVs in sequence. You hear the same 440 Hz A, with an extra quarter-second between the attack and release. The figure shows levels measured from the downloadable PCM in 5 ms windows.
+
+[Original (0.50 s)](../../../examples/sdk/anchored-sustain/source.wav) · [Extended (0.75 s)](../../../examples/sdk/anchored-sustain/extended.wav) · [Python example to recreate the WAVs](../../../examples/sdk/anchored_sustain.py)
+
+![Both RMS envelopes have the same onset. The release moves from near 500 ms to near 750 ms.](../../images/workflows/sustain-envelope.svg)
+
+For this synthetic note, two copies of a phase-aligned 55-cycle interval extend the steady tone. The first and last 12000 frames match the original PCM exactly. Apply a suitable stretch engine to real voices or chords and check their pitch and attack separately.
+
 <a name="singing"></a>
 
 ## Synthesize singing from lyrics, pitch, pronunciation and expression
@@ -183,6 +213,8 @@ Keep the melody and try different phrasing or voices without re-entering the lyr
 *Three aligned vowels and notes go into a voice engine, which produces an audio asset.*
 
 **Implementation**　Resolve the voice, notes and lyric alignments. Convert ticks using the tempo map, map phonemes to the engine's dictionary, and pass supported dynamics and expression. Bind the generated audio to its source Score and retain voice and configuration provenance. Audition diction, timing and breaths. Naturalness depends on the external singing engine.
+
+![Linked lyrics, phonemes and notes + Tempo, supported dynamics and expression → Map the dictionary and synthesize in the singing engine → Bind voice audio to the Score and audition diction and breaths](../../images/implementation/en/singing.svg)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

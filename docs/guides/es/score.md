@@ -4,6 +4,8 @@
 
 Un teclado puede leer una progresión Lite de cuatro compases. Un editor de canto puede recibir un Score con fonemas y notas enlazados. Elige la receta que necesites.
 
+Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunciación puede limitarse a resolver notas y sílabas. Ninguno de los dos necesita audio grabado.
+
 [![Sesiones e IA](../../images/nav/sessions-es.svg)](sessions.md) [![Editar audio](../../images/nav/audio-es.svg)](audio.md)
 
 ## Elegir una tarea
@@ -44,6 +46,8 @@ Para ensayar basta con enviar el título, el compás y los cuatro acordes en un 
 
 **Implementación**　Lee `sections[0].chords`. Si necesitas posiciones, llama a `expandLite` / `expand_lite` con un límite de eventos. Lite 1.0.0 se expande a Core 5.4.0. La migración a 6.0 es un paso explícito. Al reducir a Lite, consulta el informe de pérdidas.
 
+![Cuatro compases Lite → sections\[\].chords → Mostrar las etiquetas en el lector / Expandir a eventos Core con el SDK](../../images/implementation/es/lite.svg)
+
 ### Probar · JavaScript / Python
 
 ```js
@@ -75,6 +79,23 @@ Ambos lenguajes devuelven las mismas cuatro posiciones y etiquetas.
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
 
+### Integrar solo la conversión Lite
+
+Un visor puede leer las etiquetas de `sections[].chords` directamente. Una aplicación que necesita notas o acordes con tiempos puede consultar primero qué conversión Lite declara el SDK instalado.
+
+```python
+import json
+from ostf_sdk import describe_capabilities
+
+profile = json.loads(describe_capabilities())
+offer = next(o for o in profile["offers"] if o["id"] == "standalone-lite")
+for claim in profile["claims"]:
+    if claim["id"] in offer["claimIds"]:
+        print(claim["module"], claim["moduleVersion"], claim["featureIds"])
+```
+
+El SDK 0.1.0 imprime `lite 1.0.0 ['lite.expand', 'lite.collapse']`. La declaración cubre Lite y Core independientes. El ejemplo no carga recursos OSTFP ni un motor de canto.
+
 <a name="harmony"></a>
 
 ## Compartir armonía entre piano y guitarra
@@ -86,6 +107,8 @@ Cada instrumento puede acompañar la misma melodía a su manera y cambiar de aco
 *Los acordes se transmiten con su posición. El intérprete elige la disposición de las voces.*
 
 **Implementación**　Lee `id`, `start`, `duration` y `label` de `harmony.chords`, junto con `ppq`, compás y tempo. Conserva las escalas, tonalidades y secciones escritas. Si importa la inversión exacta o el ritmo del acompañamiento, incluye las notas en una pista.
+
+![Armonía y secciones de Core → Leer posición e ID del acorde → La guitarra elige la digitación / Enviar notas para una inversión concreta](../../images/implementation/es/harmony.svg)
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
@@ -101,25 +124,39 @@ En el ejemplo la voz entra en el segundo compás con tres vocales. El editor rec
 
 **Implementación**　Abre la partitura con `openProject` / `open_project`. Resuelve `unitIds` y `noteIds` de `lyrics.alignments`. Comprueba la pista y el documento de letra de cada `voiceId`. Transfiere el texto, alfabeto fonético, altura, duración y posición absoluta. Conserva las asociaciones múltiples de los melismas.
 
+![Unidad u1 y fonema AFI a + Nota n1 e inicio del clip → alignment1 enlaza ambos ID → Entregar fonema, altura e inicio al editor vocal](../../images/implementation/es/handoff.svg)
+
 ### Probar · Python
 
 ```python
 import json
 from pathlib import Path
-from ostf_sdk import inspect_native_core_candidate
+from ostf_sdk import OstfpLimits, open_project
 
 source = Path("examples/sdk/three-vowels.ostf").read_bytes()
-handle = inspect_native_core_candidate(source, 65536)
-score = json.loads(handle.original.copy_bytes())
-units = {u["id"]: u for u in score["lyrics"]["units"]}
+limits = OstfpLimits(max_archive_bytes=65536, max_members=10, max_expanded_bytes=65536)
+score = json.loads(open_project(source, limits).original.copy_bytes())
+tempo = score["timeline"]["tempoChanges"]
+if len(tempo) != 1 or tempo[0]["at"] != 0:
+    raise ValueError("This example requires a constant tempo from tick zero.")
+ms_per_tick = 60000 / (tempo[0]["bpm"] * score["ppq"])
+
+lyrics = score["lyrics"]
+voice = next(v for v in lyrics["voices"] if v["id"] == "voice1")
+track = next(t for t in score["tracks"] if t["id"] == voice["trackId"])
+phrases = {p["id"] for p in lyrics["phrases"] if p["documentId"] == voice["documentId"]}
+units = {u["id"]: u for u in lyrics["units"] if u["phraseId"] in phrases}
 notes = {n["id"]: (clip["start"] + n["start"], n["duration"], n["pitch"])
-         for track in score["tracks"] for clip in track["clips"] for n in clip["notes"]}
-for link in score["lyrics"]["alignments"]:
-    print([units[u]["phonetics"][0]["symbols"] for u in link["unitIds"]],
-          [notes[n] for n in link["noteIds"]])
+         for clip in track["clips"] for n in clip["notes"]}
+for link in lyrics["alignments"]:
+    if link.get("voiceId") == voice["id"]:
+        words = [(units[u]["text"], units[u]["phonetics"]) for u in link["unitIds"]]
+        events = [(pitch, round(start * ms_per_tick), round(length * ms_per_tick))
+                  for start, length, pitch in (notes[n] for n in link["noteIds"])]
+        print(words, events)
 ```
 
-La primera fila contiene la vocal `a`, el tick absoluto 3840, duración de 960 ticks y altura MIDI 60. Son datos de entrada para el editor.
+El tempo del ejemplo es constante. La primera fila contiene あ, el fonema AFI `a`, la nota MIDI 60, el inicio a 2500 ms y una duración de 625 ms. Las unidades de letra y las notas conservan sus grupos, incluso si una sílaba abarca varias notas. Si el tempo cambia, convierte cada tramo con su propio tempo.
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf)
 

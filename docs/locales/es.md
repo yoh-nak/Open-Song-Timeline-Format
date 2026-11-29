@@ -10,7 +10,11 @@ Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre
 
 ## Guías ilustradas
 
-Elige una tarea para ver el resultado musical, los datos que intercambia una aplicación y las llamadas al SDK. La guía de audio indica dónde interviene un motor de procesamiento o de canto.
+Una compositora envía cuatro compases de Am, F, C y G. Un cantante graba una toma sobre ellos. Desde otra ciudad, la bajista quiere probar un adorno solo en el último G. Al compartir la posición de los acordes, la toma original y el compás editable, los tres pueden continuar la misma canción en aplicaciones distintas.
+
+![Cuatro compases comparten acordes y voz; solo está seleccionado el bajo del cuarto para probar un adorno.](../images/workflows/band-es.svg)
+
+[Enviar solo los acordes](../guides/es/score.md#lite) · [Volver al mismo punto](../guides/es/sessions.md#session) · [Pedir una parte a la IA](../guides/es/sessions.md#arrange) · [Componer desde una idea](../guides/es/sessions.md#compose)
 
 [![Partitura y voz](../images/nav/score-es.svg)](../guides/es/score.md) [![Sesiones e IA](../images/nav/sessions-es.svg)](../guides/es/sessions.md) [![Editar audio](../images/nav/audio-es.svg)](../guides/es/audio.md) [![Índice de API](../images/nav/api-es.svg)](../../sdk/API_REFERENCE.md)
 

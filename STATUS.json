@@ -15,13 +15,25 @@
       "sessions",
       "audio"
     ],
-    "illustrations": 15,
+    "illustrations": 17,
     "examples": [
       "examples/sdk/four-bars.ostfl.json",
-      "examples/sdk/three-vowels.ostf"
+      "examples/sdk/three-vowels.ostf",
+      "examples/sdk/anchored_sustain.py"
     ],
-    "verification": "Executed the shared guide snippets with the released SDK, checked both Validators, both example schemas and the five Audio Model fragments, checked the manual links, and rendered the illustrations and navigation buttons.",
-    "externalEngines": "The six advanced audio recipes and generative music workflows describe integration with separately supplied engines. Engine output quality, real-time transport and end-to-end product interoperability were not measured in this documentation change."
+    "verification": "Executed the guide snippets with released SDK 0.1.0, including Lite offer selection, a five-note fill and its unsupported-chord case, timed vocal handoff, session reading and serial DSP. Checked both Validators and the guide schema fragments. Recreated both synthetic WAVs byte-for-byte and verified frame counts, cycles, attack and release PCM. Rendered the new SVG artwork. Checked all 60 localized implementation images and topic links.",
+    "externalEngines": "The six advanced audio recipes and generative music workflows describe integration with separately supplied engines. Engine output quality, real-time transport and end-to-end product interoperability were not measured in this documentation change.",
+    "implementationDiagramsPerLanguage": 15,
+    "implementationArt": "docs/images/implementation/",
+    "listeningExample": {
+      "generator": "examples/sdk/anchored_sustain.py",
+      "directory": "examples/sdk/anchored-sustain/",
+      "sampleRateHz": 48000,
+      "frequencyHz": 440,
+      "sourceFrames": 24000,
+      "extendedFrames": 36000,
+      "unchangedPrefixAndSuffixFramesEach": 12000
+    }
   },
   "releasePreparation": {
     "sourceCommit": "d64393976ac76e5874f2ac4789f5e077de8994b3",

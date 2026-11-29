@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Control pitch, harmonics, formants, consonants and breath</title>
+<desc id="desc">Voice analysis and consonant, vowel and breath regions → Choose controls supported by the engine for each region / Choose controls supported by the engine for each region → Adjust vowel F0, harmonics and formants / Choose controls supported by the engine for each region → Adjust consonant or breath level and compare diction</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M330 37H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 81H169V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="31.5">Voice analysis and consonant, vowel</tspan>
+  <tspan x="169" y="54.5">and breath regions</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="31.5">Choose controls supported by the</tspan>
+  <tspan x="533" y="54.5">engine for each region</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="119.5">Adjust vowel F0, harmonics and</tspan>
+  <tspan x="169" y="142.5">formants</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">Adjust consonant or breath level and</tspan>
+  <tspan x="533" y="142.5">compare diction</tspan>
+</text></g>
+</svg>

@@ -4,6 +4,8 @@
 
 键盘应用可以只读四小节 Lite 和弦谱；歌声编辑器可以接收带有音素和音符关联的 Score。按用途选择一个示例即可。
 
+和弦查看器只需读取 Lite 的和弦名称；发音编辑器可只读取歌词与音符的对应关系。这两种用途都不需要录音素材。
+
 [![协作与 AI](../../images/nav/sessions-zh.svg)](sessions.md) [![音频编辑](../../images/nav/audio-zh.svg)](audio.md)
 
 ## 选择用途
@@ -44,6 +46,8 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 
 **实现**　可直接读取 `sections[0].chords`。需要精确位置时，调用 `expandLite` / `expand_lite` 并设置事件上限。Lite 1.0.0 展开为 Core 5.4.0。如果接收方需要 6.0，再显式迁移。反向转换时查看损失报告。
 
+![四小节 Lite 和弦谱 → sections\[\].chords → 和弦谱应用直接显示名称 / 用 SDK 展开为带时间的 Core 事件](../../images/implementation/zh/lite.svg)
+
 ### 动手试一试 · JavaScript / Python
 
 ```js
@@ -75,6 +79,23 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
 
+### 只接入 Lite 转换
+
+和弦查看器可以直接读取 `sections[].chords` 中的名称。若应用需要带时间的音符或和弦，可先查询已安装 SDK 声明的 Lite 转换能力。
+
+```python
+import json
+from ostf_sdk import describe_capabilities
+
+profile = json.loads(describe_capabilities())
+offer = next(o for o in profile["offers"] if o["id"] == "standalone-lite")
+for claim in profile["claims"]:
+    if claim["id"] in offer["claimIds"]:
+        print(claim["module"], claim["moduleVersion"], claim["featureIds"])
+```
+
+SDK 0.1.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声明适用于独立 Lite 与 Core 文件。示例无需加载 OSTFP 素材或歌声引擎。
+
 <a name="harmony"></a>
 
 ## 让吉他和钢琴共享同一套和声
@@ -86,6 +107,8 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 *和弦符号与位置一起传递，具体的音符排列由演奏方决定。*
 
 **实现**　读取 `harmony.chords` 的 `id`、`start`、`duration`、`label`，以及 `ppq`、拍号和速度。保留作者写入的调性、音阶和段落边界。需要重现特定转位或节奏时，把实际音符写进轨道。单个和弦名可以对应多种排列。
+
+![Core 和声与段落 → 读取小节位置与和弦 ID → 吉他选择自己的指法 / 用实际音符传递指定转位](../../images/implementation/zh/harmony.svg)
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
@@ -101,25 +124,39 @@ print([(c["start"], c["label"]) for c in core["harmony"]["chords"]])
 
 **实现**　用 `openProject` / `open_project` 打开 Score，并解析 `lyrics.alignments` 中的 `unitIds` 和 `noteIds`。有 `voiceId` 时检查其轨道和歌词文档。交付文字、音标体系、音高、时值和相对曲首的位置。一字多音应保留多对多关联。
 
+![歌词单元 u1 与国际音标 a + 音符 n1 与片段起始 tick → alignment1 连接两个 ID → 向歌声编辑器传入音素、音高和起音时间](../../images/implementation/zh/handoff.svg)
+
 ### 动手试一试 · Python
 
 ```python
 import json
 from pathlib import Path
-from ostf_sdk import inspect_native_core_candidate
+from ostf_sdk import OstfpLimits, open_project
 
 source = Path("examples/sdk/three-vowels.ostf").read_bytes()
-handle = inspect_native_core_candidate(source, 65536)
-score = json.loads(handle.original.copy_bytes())
-units = {u["id"]: u for u in score["lyrics"]["units"]}
+limits = OstfpLimits(max_archive_bytes=65536, max_members=10, max_expanded_bytes=65536)
+score = json.loads(open_project(source, limits).original.copy_bytes())
+tempo = score["timeline"]["tempoChanges"]
+if len(tempo) != 1 or tempo[0]["at"] != 0:
+    raise ValueError("This example requires a constant tempo from tick zero.")
+ms_per_tick = 60000 / (tempo[0]["bpm"] * score["ppq"])
+
+lyrics = score["lyrics"]
+voice = next(v for v in lyrics["voices"] if v["id"] == "voice1")
+track = next(t for t in score["tracks"] if t["id"] == voice["trackId"])
+phrases = {p["id"] for p in lyrics["phrases"] if p["documentId"] == voice["documentId"]}
+units = {u["id"]: u for u in lyrics["units"] if u["phraseId"] in phrases}
 notes = {n["id"]: (clip["start"] + n["start"], n["duration"], n["pitch"])
-         for track in score["tracks"] for clip in track["clips"] for n in clip["notes"]}
-for link in score["lyrics"]["alignments"]:
-    print([units[u]["phonetics"][0]["symbols"] for u in link["unitIds"]],
-          [notes[n] for n in link["noteIds"]])
+         for clip in track["clips"] for n in clip["notes"]}
+for link in lyrics["alignments"]:
+    if link.get("voiceId") == voice["id"]:
+        words = [(units[u]["text"], units[u]["phonetics"]) for u in link["unitIds"]]
+        events = [(pitch, round(start * ms_per_tick), round(length * ms_per_tick))
+                  for start, length, pitch in (notes[n] for n in link["noteIds"])]
+        print(words, events)
 ```
 
-第一行是元音 `a`、距曲首 3840 tick、时长 960 tick、MIDI 音高 60。这些是传给歌声编辑器的数据。
+本例速度恒定。第一行是「あ」、国际音标 `a`、MIDI 音高 60、起音 2500 ms、时长 625 ms。歌词单元和音符保留原有分组，也能保留一个字跨多个音的对应关系。遇到变速时，应按各区间的速度分段换算。
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf)
 

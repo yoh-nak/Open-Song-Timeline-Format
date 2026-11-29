@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">把歌词和音符交给歌声编辑器</title>
+<desc id="desc">歌词单元 u1 与国际音标 a → alignment1 连接两个 ID / 音符 n1 与片段起始 tick → alignment1 连接两个 ID / alignment1 连接两个 ID → 向歌声编辑器传入音素、音高和起音时间</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M169 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V81H169" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round"/>
+<path d="M330 125H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="43">歌词单元 u1 与国际音标 a</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="43">音符 n1 与片段起始 tick</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="131">alignment1 连接两个 ID</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">向歌声编辑器传入</tspan>
+  <tspan x="533" y="142.5">音素、音高和起音时间</tspan>
+</text></g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="142" viewBox="0 0 702 142" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">从混音中估计各乐器的分轨</title>
+<desc id="desc">原混音与起始帧 → 分离器返回时间对齐的估计分轨 / 分离器返回时间对齐的估计分轨 → 单独试听估计的鼓轨 / 分离器返回时间对齐的估计分轨 → 按原位置合成并检查串音</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="142" rx="8" fill="#f6f6f0"/>
+<path d="M330 32H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 58V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 71H169V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="38">原混音与起始帧</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="38">分离器返回时间对齐的估计分轨</tspan>
+</text></g>
+<g><rect x="8" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="116">单独试听估计的鼓轨</tspan>
+</text></g>
+<g><rect x="372" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="116">按原位置合成并检查串音</tspan>
+</text></g>
+</svg>

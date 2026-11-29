@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">和音の中の1音だけを移調する</title>
+<desc id="desc">多音解析で和音からE4の候補を選ぶ → 分離波形またはマスクに100セントの移調 / 分離波形またはマスクに100セントの移調 → 等音量で隣のC4・G4とアタックを聴き比べる / 多音解析で和音からE4の候補を選ぶ → 分離できない場合は原音を保持</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M330 37H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M169 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="169" y="43">多音解析で和音からE4の候補を選ぶ</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="533" y="31.5">分離波形またはマスクに</tspan>
+  <tspan x="533" y="54.5">100セントの移調</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">等音量で隣のC4・G4と</tspan>
+  <tspan x="533" y="142.5">アタックを聴き比べる</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="169" y="131">分離できない場合は原音を保持</tspan>
+</text></g>
+</svg>

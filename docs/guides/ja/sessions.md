@@ -4,6 +4,8 @@
 
 同じ曲を遠隔で演奏すること、別々の編集を確定すること、AIの結果を採用することには、それぞれ異なる状態と権限が要ります。以下はホストやサービスを設計するための例です。
 
+曲の原案があるときは、演奏者の位置をそろえ、同じサビを編集した人にどのテイクを採用するか返します。原案がまだないときは、作曲エンジンへ曲のイメージを渡して候補を受け取れます。下から担当する仕事を一つ選んでください。
+
 [![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md)
 
 ## 目的を選ぶ
@@ -30,6 +32,8 @@ SDK 0.1.0のnpmアーカイブまたはwheelを導入し、このリポジトリ
 *AとBは権限を持つHの状態を共有し、同じ順序のイベントを再生する。*
 
 **実装**　ホストはプロジェクトごとにセッションを分け、Scoreのハッシュ、参加者、権限者、クロックの基準点を保存します。6.0のDistributed Session 0.8は `open_project` で付随文書を読み原本を取り出せます。固定0.7の履歴検査には `verifyBaselineSessionStateHistory` を使えます。通信・時計同期・遅延補償はホストが実装します。再接続時は前回の確定点と順序を照合してから再生を再開します。
+
+![ホストが現在のScoreと権限者を通知 + 再接続側が最後の確定イベントを提示 → 同じ曲・同じ版で後続イベントを再生 → ホストの時計に合わせて次の拍で合流](../../images/implementation/ja/session.svg)
 
 ### 試す · Python
 
@@ -68,6 +72,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 **実装**　固定5.4の閉じた2スナップショットなら `makeEfficientProposal` で対象範囲付きの提案を作れます。ホストは不足素材を取得し、権限と現在のインベントリを再照合して、プロジェクト更新・Undo用の旧状態・受領記録を一緒に保存します。S0宛ての2件目は競合を表示し、再試行時は同一取引の受領記録を返します。
 
+![2人がS0から編集案を作る → ホストが対象範囲と現行版を照合 → 一致なら確定・Undo・受領記録を保存 / 版が進んでいれば再比較して選び直す](../../images/implementation/ja/coedit.svg)
+
 [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
@@ -81,6 +87,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 *8 KiBの素材のうち後半4096バイトを取得し、結合後に全体を照合する。*
 
 **実装**　サービスは利用者の権限とプロジェクトを確認して固定インベントリを返します。`resolveEfficientFragment` で対応範囲の文書断片を選び、許可した不変blobに `makeEfficientBlobChunk` を使います。キャッシュに全断片がそろったらバイト長とSHA-256を照合します。ブラウザーUI、ログイン、ストレージ、ネットワーク配送はアプリ側に置き、Node.js SDKはサーバー側で使用できます。
+
+![ブラウザーでテイクを選ぶ → サーバーで権限と素材IDを確認 → 不足するバイト範囲だけ取得 → 全長とSHA-256を照合して試聴](../../images/implementation/ja/cloud.svg)
 
 [efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
 
@@ -96,6 +104,37 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 **実装**　ホストはコード・キー・拍位置・音域・対象トラックをエンジンに渡します。返った音高と開始Tick・長さが対象窓に収まるかを検査し、一時バッファで試聴します。期限を過ぎたら元のフレーズを演奏します。録音を選んだ場合だけ、固定した元状態に対するノート候補を提案し確定します。
 
+![SDKで第4小節のGと残り拍数を読む → 生成器が指定範囲に5音を提案 → 間に合えば一時バッファで演奏 / 締切を過ぎれば元の伴奏を演奏](../../images/implementation/ja/adlib.svg)
+
+### 4小節目でフィルを試す
+
+下の小さな生成器は、LiteをSDKで読み、第4小節がG・4拍のときだけ、コードトーンのソ・シ・レ・シ・ソを返します。出力は試聴用の「曲頭からのTick、長さ、MIDI音高」です。元の譜面はそのまま使えます。
+
+```python
+from pathlib import Path
+from ostf_sdk import expand_lite_bytes
+
+source = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+score = expand_lite_bytes(source, 65536, 128).core
+beat = score["ppq"]
+bar_start = 12 * beat  # fourth bar of the example in 4/4
+chord = next((c for c in score["harmony"]["chords"] if c["start"] == bar_start), None)
+preview = []
+if chord and chord["label"] == "G" and chord["duration"] == 4 * beat:
+    offset = bar_start
+    for pitch, duration in [(67, beat), (71, beat), (74, beat // 2),
+                            (71, beat // 2), (67, beat)]:
+        preview.append((offset, duration, pitch))
+        offset += duration
+print(preview)
+```
+
+```text
+[(11520, 960, 67), (12480, 960, 71), (13440, 480, 74), (13920, 480, 71), (14400, 960, 67)]
+```
+
+最後の音は15360 Tickで終わり、次の小節へはみ出しません。サンプルのコピーで最後のコードをGからFへ変えると、このG専用の例は空の候補を返します。
+
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
@@ -110,6 +149,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 **実装**　対象トラックID、Tick範囲、保護するパート、元スナップショットを要求に結び付けます。外部モデルの候補を読み戻し、範囲外の差分と古い元状態を拒否し、試聴後に採用します。リンク先のSDK例は元状態への結合と1音の候補作成を再現します。モデルの呼び出しは利用アプリが担当します。
 
+![固定したサビのベースと指示 + 保護する歌・他トラック・範囲外のノート → 外部AIの候補と元のScoreを比較 → 範囲内の変更だけ試聴し、選んだ案を確定](../../images/implementation/ja/arrange.svg)
+
 [generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
@@ -123,6 +164,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 *6/8・72 BPM・ピアノというイメージを、セクションと旋律のある候補曲へ渡す。*
 
 **実装**　ホストは空のScoreを `packageScore`／`package_score` で包み、指示と全曲を対象にする依頼を準備します。対応するエンジンが構成・和声・メロディーを持つScore、または音声素材を返します。音声のみの場合は音声成果物として表示します。元コンテキストと出力を照合し、利用者が採用した候補を新規プロジェクトとして保存します。
+
+![利用者の一言と空のScore → ホストが依頼し外部作曲エンジンが生成 → Scoreなら構成・和声・旋律を編集 / 音声なら素材として試聴・採用](../../images/implementation/ja/compose.svg)
 
 [empty-score.ostf](../../../examples/sdk/empty-score.ostf) · [full_companions.py](../../../examples/sdk/full_companions.py)
 

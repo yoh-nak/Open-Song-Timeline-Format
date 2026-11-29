@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">歌詞とノートをボーカルソフトに渡す</title>
+<desc id="desc">歌詞単位 u1 と IPA の a → alignment1 が両方のIDを結ぶ / ノート n1 とクリップ開始Tick → alignment1 が両方のIDを結ぶ / alignment1 が両方のIDを結ぶ → 歌声エディターへ音素・音高・発音時刻を渡す</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M169 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V81H169" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round"/>
+<path d="M330 125H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="169" y="43">歌詞単位 u1 と IPA の a</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="533" y="43">ノート n1 とクリップ開始Tick</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="169" y="131">alignment1 が両方のIDを結ぶ</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">歌声エディターへ音素・音高・</tspan>
+  <tspan x="533" y="142.5">発音時刻を渡す</tspan>
+</text></g>
+</svg>

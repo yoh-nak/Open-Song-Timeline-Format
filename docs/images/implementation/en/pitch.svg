@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Retune one note inside a recorded chord</title>
+<desc id="desc">Select the estimated E4 in the chord → Shift the isolated waveform or masked component by 100 cents / Shift the isolated waveform or masked component by 100 cents → At equal level compare C4, G4 and the attack / Select the estimated E4 in the chord → Keep the source when isolation is inadequate</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M330 37H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M169 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="43">Select the estimated E4 in the chord</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="31.5">Shift the isolated waveform or masked</tspan>
+  <tspan x="533" y="54.5">component by 100 cents</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">At equal level compare C4, G4 and the</tspan>
+  <tspan x="533" y="142.5">attack</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="119.5">Keep the source when isolation is</tspan>
+  <tspan x="169" y="142.5">inadequate</tspan>
+</text></g>
+</svg>

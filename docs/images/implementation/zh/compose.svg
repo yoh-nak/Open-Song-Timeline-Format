@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="142" viewBox="0 0 702 142" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">从一种意境开始创作整首歌</title>
+<desc id="desc">一句风格描述与空乐谱 → 主机向外部作曲引擎请求整曲 / 主机向外部作曲引擎请求整曲 → 乐谱输出可编辑结构、和声与旋律 / 主机向外部作曲引擎请求整曲 → 音频输出可作为素材试听和采纳</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="142" rx="8" fill="#f6f6f0"/>
+<path d="M330 32H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 58V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 71H169V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="38">一句风格描述与空乐谱</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="38">主机向外部作曲引擎请求整曲</tspan>
+</text></g>
+<g><rect x="8" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="169" y="116">乐谱输出可编辑结构、和声与旋律</tspan>
+</text></g>
+<g><rect x="372" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Microsoft YaHei, sans-serif" font-size="17">
+  <tspan x="533" y="116">音频输出可作为素材试听和采纳</tspan>
+</text></g>
+</svg>

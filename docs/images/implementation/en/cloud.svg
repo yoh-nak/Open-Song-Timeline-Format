@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Load one take into a cloud DAW</title>
+<desc id="desc">Select a take in the browser → Server checks access and asset identity / Server checks access and asset identity → Fetch only the missing byte ranges / Fetch only the missing byte ranges → Verify total length and SHA-256 before playback</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M330 37H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M372 125H334" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="43">Select a take in the browser</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="31.5">Server checks access and asset</tspan>
+  <tspan x="533" y="54.5">identity</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="131">Fetch only the missing byte ranges</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="119.5">Verify total length and SHA-256 before</tspan>
+  <tspan x="169" y="142.5">playback</tspan>
+</text></g>
+</svg>

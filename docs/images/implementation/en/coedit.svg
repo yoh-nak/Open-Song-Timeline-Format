@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Let two musicians edit one arrangement</title>
+<desc id="desc">Both musicians propose edits against S0 → Host checks scope and current revision / Host checks scope and current revision → On match, commit and store undo and receipt / Host checks scope and current revision → On conflict, compare again against the new take</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M330 37H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 81H169V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="31.5">Both musicians propose edits against</tspan>
+  <tspan x="169" y="54.5">S0</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="31.5">Host checks scope and current</tspan>
+  <tspan x="533" y="54.5">revision</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="119.5">On match, commit and store undo and</tspan>
+  <tspan x="169" y="142.5">receipt</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">On conflict, compare again against the</tspan>
+  <tspan x="533" y="142.5">new take</tspan>
+</text></g>
+</svg>

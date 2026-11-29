@@ -10,7 +10,11 @@ Open Song Timeline Format (OSTF) is an open standard for describing and exchangi
 
 ## Illustrated guides
 
-Choose a task to see the musical result, the data a third-party app exchanges and the SDK calls it can use. The audio guide also shows where a processing or singing engine enters the workflow.
+A composer sends four bars of Am, F, C and G. A singer records a take over them. An arranger in another city wants to try a bass fill only over the final G. Their apps can share the chord positions, the original take and the editable bar, so each musician can pick up the same song.
+
+![Shared chords and vocal take across four bars, with only the bass in the fourth bar selected for a new fill.](docs/images/workflows/band-en.svg)
+
+[Send the chords](docs/guides/en/score.md#lite) · [Rejoin at the same cue](docs/guides/en/sessions.md#session) · [Ask AI for one part](docs/guides/en/sessions.md#arrange) · [Start a song from a brief](docs/guides/en/sessions.md#compose)
 
 [![Score & vocals](docs/images/nav/score-en.svg)](docs/guides/en/score.md) [![Sessions & AI](docs/images/nav/sessions-en.svg)](docs/guides/en/sessions.md) [![Audio editing](docs/images/nav/audio-en.svg)](docs/guides/en/audio.md) [![API reference](docs/images/nav/api-en.svg)](sdk/API_REFERENCE.md)
 

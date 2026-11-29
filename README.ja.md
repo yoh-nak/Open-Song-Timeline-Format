@@ -10,7 +10,11 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 ## 目的別の図解マニュアル
 
-コード譜を送りたい、サビだけをAIに編曲してほしい、録音した和音の1音だけを直したい。各マニュアルでは、制作の流れ、アプリが受け渡すデータ、SDKと外部エンジンの使い分けを図と実例で説明します。
+作曲者は Am・F・C・G の4小節を送り、歌手はその上に声を重ねます。別の街の編曲者が試したいのは、最後のGに入るベースのフィルだけ。3人が別のアプリを使っていても、コードの位置、元の歌のテイク、変更する小節を共有できれば、同じ曲の続きを作れます。
+
+![4小節のコードと歌のテイクを共有し、ベースだけ第4小節を選んで別案を試す制作例。](docs/images/workflows/band-ja.svg)
+
+[コード譜だけ渡す](docs/guides/ja/score.md#lite) · [遠隔で同じ位置に戻る](docs/guides/ja/sessions.md#session) · [AIに1パートを頼む](docs/guides/ja/sessions.md#arrange) · [一言から全曲案を作る](docs/guides/ja/sessions.md#compose)
 
 [![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/API_REFERENCE.md)
 

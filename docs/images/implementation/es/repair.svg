@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="162" viewBox="0 0 702 162" role="img" aria-labelledby="title desc" xml:lang="es">
+<title id="title">Quitar ruido y reconstruir el hueco</title>
+<desc id="desc">Marcar el clic que se quiere quitar → El reparador estima la onda del intervalo / Escuchar la consonante y el ambiente a ambos lados → El reparador estima la onda del intervalo / El reparador estima la onda del intervalo → Vincular el parche y escuchar bordes y voz</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="162" rx="8" fill="#f6f6f0"/>
+<path d="M169 68V91" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 68V81H169" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round"/>
+<path d="M330 125H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="43">Marcar el clic que se quiere quitar</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="62" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="31.5">Escuchar la consonante y el ambiente</tspan>
+  <tspan x="533" y="54.5">a ambos lados</tspan>
+</text></g>
+<g><rect x="8" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="169" y="119.5">El reparador estima la onda del</tspan>
+  <tspan x="169" y="142.5">intervalo</tspan>
+</text></g>
+<g><rect x="372" y="94" width="322" height="62" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Arial, sans-serif" font-size="17">
+  <tspan x="533" y="119.5">Vincular el parche y escuchar bordes y</tspan>
+  <tspan x="533" y="142.5">voz</tspan>
+</text></g>
+</svg>

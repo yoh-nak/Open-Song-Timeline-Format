@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="142" viewBox="0 0 702 142" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">不要音を選び、周囲を使って欠損を修復する</title>
+<desc id="desc">消したいクリックの範囲を選ぶ → 修復器が選択区間の波形を推定 / 残す子音と前後の残響を聴く → 修復器が選択区間の波形を推定 / 修復器が選択区間の波形を推定 → 別素材で差し替え、境界と歌声を試聴</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375957"/></marker></defs>
+<rect width="702" height="142" rx="8" fill="#f6f6f0"/>
+<path d="M169 58V81" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M533 58V71H169" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round"/>
+<path d="M330 110H368" fill="none" stroke="#375957" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<g><rect x="8" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="169" y="38">消したいクリックの範囲を選ぶ</tspan>
+</text></g>
+<g><rect x="372" y="6" width="322" height="52" rx="7" fill="#e6efef" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="533" y="38">残す子音と前後の残響を聴く</tspan>
+</text></g>
+<g><rect x="8" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="169" y="116">修復器が選択区間の波形を推定</tspan>
+</text></g>
+<g><rect x="372" y="84" width="322" height="52" rx="7" fill="#edf1e3" stroke="#a2b8ae"/>
+<text text-anchor="middle" fill="#17383c" font-family="Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <tspan x="533" y="116">別素材で差し替え、境界と歌声を試聴</tspan>
+</text></g>
+</svg>

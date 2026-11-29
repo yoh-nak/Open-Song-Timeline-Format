@@ -4,6 +4,8 @@
 
 合奏、提交并行编辑和采纳 AI 输出，对状态与权限有不同要求。下面分别说明主机或服务如何实现这些体验。
 
+已有歌曲时，合作者要约定从哪一拍进入、保留哪一版录音。只有一个意境时，作曲引擎可以为大家提供第一个候选版本。请从下面选择应用要负责的部分。
+
 [![乐谱与歌声](../../images/nav/score-zh.svg)](score.md) [![音频编辑](../../images/nav/audio-zh.svg)](audio.md)
 
 ## 选择用途
@@ -30,6 +32,8 @@
 *A、B 跟随有权限的主机 H，按相同顺序重放事件。*
 
 **实现**　按项目隔离会话，记录 Score 哈希、成员、控制权和时钟锚点。用 `open_project` 读取 6.0 项目的 Distributed Session 0.8 附属文档。`verifyBaselineSessionStateHistory` 可检查其支持的固定 0.7 历史。主机负责传输、时钟同步与播放缓冲。恢复时先核对检查点与事件顺序。
+
+![主机提供乐谱标识与控制权归属 + 重连者提供最后确认的事件 → 在同一版本上重放后续事件 → 按主机时钟在约定的下一拍加入](../../images/implementation/zh/session.svg)
 
 ### 动手试一试 · Python
 
@@ -68,6 +72,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 **实现**　对两个依赖完整的 5.4 快照，可用 `makeEfficientProposal` 写出限定范围的提案。获取缺少的素材，核对权限与当前清单，在一个事务内保存编辑、撤销状态与回执。第二个仍指向 S0 的修改应提示冲突。已提交的事务再次送达时返回原回执。
 
+![两位音乐人都基于 S0 提交编辑 → 主机核对编辑范围和当前版本 → 匹配时提交并保存撤销信息与回执 / 版本冲突时对照新录音重新选择](../../images/implementation/zh/coedit.svg)
+
 [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
@@ -81,6 +87,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 *一个 8 KiB 音频资源已缓存一半，读取后 4096 字节再校验整体。*
 
 **实现**　服务端验证用户和项目权限，再提供固定快照的清单。用 `resolveEfficientFragment` 读取支持的文档范围，使用 `makeEfficientBlobChunk` 返回已授权的不可变资源片段。重组后校验完整长度和 SHA-256。应用负责账号、网络、存储和浏览器界面，可在服务端运行 Node.js SDK。
+
+![在浏览器中选择录音 → 服务器检查权限与素材标识 → 只获取缺失的字节范围 → 核对总长度与 SHA-256 后试听](../../images/implementation/zh/cloud.svg)
 
 [efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
 
@@ -96,6 +104,37 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 **实现**　将和弦、调性、音域、节拍窗口和目标轨道传给外部规则引擎或模型。检查返回音符的音高、起点和时长，在临时缓冲区试听。错过演奏时限就播放原句；用户选择保留时，再向已固定的原状态提交音符提案。
 
+![SDK 读取第 4 小节的 G 和可用拍数 → 生成器在选区内提出五个音 → 及时返回时从试听缓冲区演奏 / 超时时播放原伴奏](../../images/implementation/zh/adlib.svg)
+
+### 试奏第 4 小节的加花
+
+这个小生成器用 SDK 读取 Lite。在第 4 小节为四拍 G 和弦时，它给出 G、B、D、B、G 五个和弦音。每个试听事件包含从曲首算起的 tick、时长和 MIDI 音高，原和弦谱可继续用于伴奏。
+
+```python
+from pathlib import Path
+from ostf_sdk import expand_lite_bytes
+
+source = Path("examples/sdk/four-bars.ostfl.json").read_bytes()
+score = expand_lite_bytes(source, 65536, 128).core
+beat = score["ppq"]
+bar_start = 12 * beat  # fourth bar of the example in 4/4
+chord = next((c for c in score["harmony"]["chords"] if c["start"] == bar_start), None)
+preview = []
+if chord and chord["label"] == "G" and chord["duration"] == 4 * beat:
+    offset = bar_start
+    for pitch, duration in [(67, beat), (71, beat), (74, beat // 2),
+                            (71, beat // 2), (67, beat)]:
+        preview.append((offset, duration, pitch))
+        offset += duration
+print(preview)
+```
+
+```text
+[(11520, 960, 67), (12480, 960, 71), (13440, 480, 74), (13920, 480, 71), (14400, 960, 67)]
+```
+
+末音恰好在第 15360 tick 结束，不会跨入下一小节。在输入文件的副本中把最后的 G 改为 F，这个只支持 G 的示例会返回空列表。
+
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="arrange"></a>
@@ -110,6 +149,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 **实现**　把轨道 ID、tick 区间、受保护声部和原始快照绑定到请求。外部引擎返回候选后，检查实际差异是否越界、原状态是否过期，再试听和采纳。链接中的 SDK 示例以确定性的单音修改演示请求和候选的关联。
 
+![固定副歌贝斯的版本与指令 + 保护人声、其他轨道和选区外的音符 → 将外部 AI 候选与原乐谱比较 → 试听范围内的修改并采纳选中的版本](../../images/implementation/zh/arrange.svg)
+
 [generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
@@ -123,6 +164,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 *一段 6/8 拍、72 BPM 的钢琴构想形成带段落和旋律的候选曲。*
 
 **实现**　用 `packageScore` / `package_score` 封装空白 Score，固定原状态，准备以整个项目为目标的请求。引擎可返回含曲式、和声、旋律的 Score，或音频素材。只返回音频时，把它作为录音呈现。验证候选的来源与输出，让用户采纳后另存项目。
+
+![一句风格描述与空乐谱 → 主机向外部作曲引擎请求整曲 → 乐谱输出可编辑结构、和声与旋律 / 音频输出可作为素材试听和采纳](../../images/implementation/zh/compose.svg)
 
 [empty-score.ostf](../../../examples/sdk/empty-score.ostf) · [full_companions.py](../../../examples/sdk/full_companions.py)
 

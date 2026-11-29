@@ -4,6 +4,8 @@
 
 Use a four-bar Lite chart for a keyboard app, or a Score with explicit phoneme and note links for a vocal editor. Each recipe stands on its own.
 
+A chord viewer can stop at the Lite chord labels. A pronunciation editor can stop after resolving notes and syllables. Both can work without recorded audio.
+
 [![Sessions & AI](../../images/nav/sessions-en.svg)](sessions.md) [![Audio editing](../../images/nav/audio-en.svg)](audio.md)
 
 ## Choose a task
@@ -44,6 +46,8 @@ For rehearsal, a bandmate only needs the four bars. A Lite file can carry their 
 
 **Implementation**　Read `sections[0].chords` directly, or call `expandLite` / `expand_lite` with an event budget for timed events. Lite 1.0.0 expands to Core 5.4.0. Migrate explicitly if a consumer requires 6.0. On the way back to Lite, inspect the conversion loss report.
 
+![Four-bar Lite chart → sections\[\].chords → Show the labels in a chart reader / Expand to timed Core events with the SDK](../../images/implementation/en/lite.svg)
+
 ### Try it · JavaScript / Python
 
 ```js
@@ -75,6 +79,23 @@ Both bindings return the same four positions and labels.
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json) · [lite-expansion.md](../../../examples/sdk/lite-expansion.md)
 
+### Integrate just Lite conversion
+
+A chord viewer can read the labels in `sections[].chords` directly. An app that needs timed notes or chords can inspect the installed SDK's Lite conversion offer first.
+
+```python
+import json
+from ostf_sdk import describe_capabilities
+
+profile = json.loads(describe_capabilities())
+offer = next(o for o in profile["offers"] if o["id"] == "standalone-lite")
+for claim in profile["claims"]:
+    if claim["id"] in offer["claimIds"]:
+        print(claim["module"], claim["moduleVersion"], claim["featureIds"])
+```
+
+SDK 0.1.0 prints `lite 1.0.0 ['lite.expand', 'lite.collapse']`. This claim covers standalone Lite and Core. The example loads no OSTFP assets or singing engine.
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano
@@ -86,6 +107,8 @@ A guitarist can read Am while a piano app voices the same chord under a melody. 
 *The four chord labels travel together. The receiving player chooses a voicing.*
 
 **Implementation**　Read `id`, `start`, `duration` and `label` from `harmony.chords`, together with `ppq`, meter and tempo. Keep authored keys, scales and section boundaries. To exchange a particular inversion or comping rhythm, include its notes on a track. A chord label leaves those choices open.
+
+![Core harmony and sections → Read bar positions and chord IDs → Guitar chooses its own fingering / Send notes for an exact inversion](../../images/implementation/en/harmony.svg)
 
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
@@ -101,25 +124,39 @@ In the example, the singer enters in bar two on three vowels. A vocal editor can
 
 **Implementation**　Open the Score with `openProject` / `open_project`. Resolve both `unitIds` and `noteIds` in each `lyrics.alignments` entry. Where `voiceId` is present, check the voice's track and lyric document. Send the target app its text, phonetic alphabet, pitch, duration and song-relative time. Preserve many-to-many links for melismas.
 
+![Lyric unit u1 and IPA a + Note n1 and clip start tick → alignment1 joins the two IDs → Pass phoneme, pitch and onset to the vocal editor](../../images/implementation/en/handoff.svg)
+
 ### Try it · Python
 
 ```python
 import json
 from pathlib import Path
-from ostf_sdk import inspect_native_core_candidate
+from ostf_sdk import OstfpLimits, open_project
 
 source = Path("examples/sdk/three-vowels.ostf").read_bytes()
-handle = inspect_native_core_candidate(source, 65536)
-score = json.loads(handle.original.copy_bytes())
-units = {u["id"]: u for u in score["lyrics"]["units"]}
+limits = OstfpLimits(max_archive_bytes=65536, max_members=10, max_expanded_bytes=65536)
+score = json.loads(open_project(source, limits).original.copy_bytes())
+tempo = score["timeline"]["tempoChanges"]
+if len(tempo) != 1 or tempo[0]["at"] != 0:
+    raise ValueError("This example requires a constant tempo from tick zero.")
+ms_per_tick = 60000 / (tempo[0]["bpm"] * score["ppq"])
+
+lyrics = score["lyrics"]
+voice = next(v for v in lyrics["voices"] if v["id"] == "voice1")
+track = next(t for t in score["tracks"] if t["id"] == voice["trackId"])
+phrases = {p["id"] for p in lyrics["phrases"] if p["documentId"] == voice["documentId"]}
+units = {u["id"]: u for u in lyrics["units"] if u["phraseId"] in phrases}
 notes = {n["id"]: (clip["start"] + n["start"], n["duration"], n["pitch"])
-         for track in score["tracks"] for clip in track["clips"] for n in clip["notes"]}
-for link in score["lyrics"]["alignments"]:
-    print([units[u]["phonetics"][0]["symbols"] for u in link["unitIds"]],
-          [notes[n] for n in link["noteIds"]])
+         for clip in track["clips"] for n in clip["notes"]}
+for link in lyrics["alignments"]:
+    if link.get("voiceId") == voice["id"]:
+        words = [(units[u]["text"], units[u]["phonetics"]) for u in link["unitIds"]]
+        events = [(pitch, round(start * ms_per_tick), round(length * ms_per_tick))
+                  for start, length, pitch in (notes[n] for n in link["noteIds"])]
+        print(words, events)
 ```
 
-The first row gives vowel `a`, song tick 3840, duration 960 ticks and MIDI pitch 60. These are inputs to a vocal editor.
+This fixture has a constant tempo. Its first row gives あ, IPA `a`, MIDI 60, onset 2500 ms and duration 625 ms. The lyric units and notes remain grouped, retaining the original alignment even across several notes. For a tempo map, integrate each interval using its own tempo.
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf)
 
