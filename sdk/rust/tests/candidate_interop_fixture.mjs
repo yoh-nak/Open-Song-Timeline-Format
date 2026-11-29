@@ -24,7 +24,7 @@ const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+
 }), score, [], limits);
 const snapshot = await authorDraftSessionSnapshot(base.copyBytes(), limits, {
   sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "visit",
-  participants: [{ participantId: "host", kind: "human", assignedTrackIds: [] }],
+  participants: [{ participantId: "host", kind: "human", assignedTrackIds: [core.tracks[0].id] }],
 }, 4096);
 const prepared = await attachDraftSessionSnapshot(base.copyBytes(), limits, json(snapshot).copyBytes(),
   4096, "prepared", "session.json");

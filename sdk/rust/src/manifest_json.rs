@@ -235,6 +235,11 @@ fn string(fields: &HashMap<String, Json<'_>>, key: &str) -> Result<String, ByteE
     }
 }
 
+fn valid_identifier(id: &str) -> bool {
+    id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric) && id.len() <= 128 &&
+        id.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._:-".contains(&byte))
+}
+
 fn digest(hex: &str) -> Result<[u8; 32], ByteError> {
     if hex.len() != 64 || !hex.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
         return Err(INVALID);
@@ -338,9 +343,7 @@ pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteErr
             family: string(document, "family")?, version: string(document, "version")? };
         if manifest.package_version == "2.0.0" {
             let id = string(document, "id")?;
-            if !id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric) || id.len() > 128 ||
-                !id.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._:-".contains(&byte)) ||
-                !document_ids.insert(id) ||
+            if !valid_identifier(&id) || !document_ids.insert(id) ||
                 !matches!(document.get("required"), None | Some(Json::Bool(_)))
             {
                 return Err(INVALID);
@@ -481,6 +484,7 @@ pub(crate) fn check_candidate_score_pins<'a>(
                 return Err(INVALID);
             }
             unique_record(plan.get("visits"), &string(companion, "visitId")?)?;
+            check_prepared_roster(score, companion)?;
             continue;
         }
         if string(pin, "formatVersion")? != "6.0.0" {
@@ -497,6 +501,44 @@ pub(crate) fn check_candidate_score_pins<'a>(
             return Err(INVALID);
         }
     }
+    Ok(())
+}
+
+fn check_prepared_roster(
+    score: &HashMap<String, Json<'_>>, companion: &HashMap<String, Json<'_>>,
+) -> Result<(), ByteError> {
+    let authority = string(companion, "authorityParticipantId")?;
+    if !valid_identifier(&authority) || !valid_identifier(&string(companion, "sessionId")?) {
+        return Err(INVALID);
+    }
+    let Some(participants) = companion.get("participants") else { return Ok(()) };
+    let Json::Array(participants) = participants else { return Err(INVALID) };
+    let Some(Json::Array(tracks)) = score.get("tracks") else { return Err(INVALID) };
+    let mut track_ids = std::collections::HashSet::new();
+    for track in tracks {
+        if !track_ids.insert(string(object(track)?, "id")?) {
+            return Err(INVALID);
+        }
+    }
+    let mut ids = std::collections::HashSet::new();
+    for participant in participants {
+        let participant = object(participant)?;
+        let id = string(participant, "participantId")?;
+        if participant.len() != 3 || !valid_identifier(&id) || !ids.insert(id) ||
+            !matches!(string(participant, "kind")?.as_str(), "human" | "softwareAgent" | "physicalRobot")
+        {
+            return Err(INVALID);
+        }
+        let Some(Json::Array(assigned)) = participant.get("assignedTrackIds") else { return Err(INVALID) };
+        let mut assigned_ids = std::collections::HashSet::new();
+        for track in assigned {
+            let Json::String(id) = track else { return Err(INVALID) };
+            if !track_ids.contains(id) || !assigned_ids.insert(id) {
+                return Err(INVALID);
+            }
+        }
+    }
+    if !ids.contains(&authority) { return Err(INVALID); }
     Ok(())
 }
 
@@ -681,8 +723,25 @@ mod tests {
             let length = score.len() + length_delta;
             let session = format!(r#"{{"profile":"OSTF-Prepared-Distributed-Session","profileVersion":"0.1.0",
                 "score":{{"byteLength":{length},"sha256":"{digest}"}},"recordType":"snapshot","sessionStatus":"prepared",
-                "stateRevision":0,"documentId":"s","revisionId":"{revision}","performancePlanId":"p","visitId":"{reference}"}}"#);
+                "stateRevision":0,"sessionId":"session","authorityParticipantId":"host",
+                "documentId":"s","revisionId":"{revision}","performancePlanId":"p","visitId":"{reference}"}}"#);
             assert_eq!(check_candidate_score_pins(score.as_bytes(), &[(&metadata, session.as_bytes())]), expected);
+        }
+    }
+
+    #[test]
+    fn checks_prepared_roster_assignments_and_authority() {
+        let score = parse(br#"{"tracks":[{"id":"t"}]}"#).unwrap();
+        for (authority, assignments, expected) in [
+            ("host", r#"["t"]"#, Ok(())),
+            ("guest", r#"["t"]"#, Err(INVALID)),
+            ("host", r#"["missing"]"#, Err(INVALID)),
+            ("host", r#"["t","t"]"#, Err(INVALID)),
+        ] {
+            let value = format!(r#"{{"sessionId":"session","authorityParticipantId":"{authority}",
+                "participants":[{{"participantId":"host","kind":"human","assignedTrackIds":{assignments}}}]}}"#);
+            let session = parse(value.as_bytes()).unwrap();
+            assert_eq!(check_prepared_roster(object(&score).unwrap(), object(&session).unwrap()), expected);
         }
     }
 

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのPrepared Session参加者とトラック割当
+
+Prepared Session候補の参加者表を5.4継承ScoreのトラックIDと照合する。参加者表がある場合はセッション権限者の在籍、参加者IDの一意性、規定の種別、参加者内の割当重複と未定義トラックを検査する。Windows Rust 1.85.1で単体14件とTypeScript SDK生成ZIPの統合試験1件が通過した。統合試験には実際のトラック割当を含めた。次は有限演奏プランのVisit順序、区間参照、演奏ティックの検証。
+
 ## 2026-11-29 — TypeScript生成候補ZIPとRust SDKの相互運用
 
 TypeScript SDKの作成・添付・移行APIを通して、Prepared Distributed SessionとGeneration・Reproducibility両方のPackage Evidenceを持つ候補ZIPを生成した。TypeScript候補Readerで検査し、Rustで原本ZIPの完全保持、3役割の存在、Score・Visit参照、証拠の対象Manifestを確認した。Windows Rust 1.85.1で単体13件と相互運用試験1件が通過した。Rustでの参加者割当と演奏経路の意味検証は残る。
