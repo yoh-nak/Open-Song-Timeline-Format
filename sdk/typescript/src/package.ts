@@ -5188,18 +5188,55 @@ export async function writeCandidateAudioCompSelection(
         [...ids].some(id => !affected.has(id))) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected exactly the affected Render IDs.");
     }
-    const muted = new Set(project.playback?.regions.filter(region => region.selection === "muted").map(region => region.id));
     const value = record(parseJson(production.copyBytes()));
+    const muted = new Set(records(value.audioRegions ?? []).filter((region, i) => muteChanges.get(i) ?? region.mute).map(region => region.id));
+    const selectable = new Set<unknown>();
+    const groups = records(value.audioTakeGroups ?? []);
+    for (const [i, group] of groups.entries()) {
+      const active = i === groupIndex ? compId : group.activeCompId;
+      const visits = new Set(records(group.visitSelections ?? []).map(visit => visit.compId));
+      for (const comp of records(group.comps)) {
+        if (comp.id === active || visits.has(comp.id) || group.liveSelection !== undefined) {
+          for (const id of comp.outputAudioRegionIds as string[]) selectable.add(id);
+        }
+      }
+    }
     const automated = new Set(audioRegionMuteLanes(value).map(lane => record(lane.target).audioRegionId));
     const omitted = new Set<number>();
+    const retiredOutputs = new Set<string>();
     for (const [renderIndex, render] of records(record(value.audioModel).renders).entries()) {
       if (!ids.has(requiredString(render.id))) continue;
-      if ((render.outputAudioRegionIds as string[]).some(id => !muted.has(id) || automated.has(id))) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires muted, unmanaged Render outputs without mute automation.");
+      if ((render.outputAudioRegionIds as string[]).some(id => !muted.has(id) || selectable.has(id) || automated.has(id))) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires muted Render outputs outside saved, Visit, live and automated selection.");
       }
+      for (const id of render.outputAudioRegionIds as string[]) retiredOutputs.add(id);
       omitted.add(renderIndex);
     }
     updated = omitValidatedRootArrayItems(updated.copyBytes(), "renders", omitted, limit, "audioModel");
+    const removedRegions = new Set<string>();
+    for (const [i, group] of groups.entries()) {
+      const removedComps = new Set<number>();
+      for (const [index, comp] of records(group.comps).entries()) {
+        const outputs = comp.outputAudioRegionIds as string[];
+        if (!outputs.some(id => retiredOutputs.has(id))) continue;
+        if (outputs.some(id => !retiredOutputs.has(id))) {
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires every output of an affected Comp.");
+        }
+        removedComps.add(index);
+        for (const id of outputs) removedRegions.add(id);
+      }
+      if (removedComps.size) {
+        updated = omitValidatedRootArrayItems(updated.copyBytes(), "comps", removedComps, limit, "audioTakeGroups", i);
+      }
+    }
+    if (removedRegions.size) {
+      if (records(value.automation ?? []).some(lane => {
+        const target = record(lane.target);
+        return target.kind === "audioRegion" && removedRegions.has(requiredString(target.audioRegionId));
+      })) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement would remove an automated Comp output.");
+      const indices = records(value.audioRegions).flatMap((region, i) => removedRegions.has(requiredString(region.id)) ? [i] : []);
+      updated = omitValidatedRootArrayItems(updated.copyBytes(), "audioRegions", new Set(indices), limit);
+    }
   }
   let updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, index);

@@ -503,6 +503,6 @@ Efficient Exchange §10 の提案事前検査では、供給された基準・�
 
 ### 影響を受ける保存Renderの明示的な退役
 
-候補OSTFPのComp切替では、保存前検査で判明した全RenderのIDと、新規の履歴IDを指定して退役できる。各Renderの出力はComp管理外のミュート済みRegionで、ミュート自動化がないものに限る。この条件により、退役によって出力の再生状態が変わらない。IDが不足、重複、過剰の場合は保存を拒否する。
+候補OSTFPのComp切替では、保存前検査で判明した全RenderのIDと、新規の履歴IDを指定して退役できる。各Renderの出力は切替後にミュートされ、既定、明示Visit、ライブ選択、ミュート自動化の対象から外れている必要がある。Comp管理下の出力は、同じCompの全出力を一緒に退役し、出力に自動化がない場合に限る。該当Compと出力Regionを現行文書から除き、後から選択して旧出力を再生できないようにする。IDが不足、重複、過剰の場合は保存を拒否する。
 
-元の候補ZIPを `history/<履歴ID>.ostfp` に完全バイトで保持し、Manifestの既存のproject履歴として登録する。現行のAudio Modelから指定Renderのレコードを外す。同じ操作でComp選択、出力Regionのミュート、ProductionのManifestハッシュを更新し、再読込して検査する。素材、素材束縛、Edit Plan、ほかのRenderは保持する。既存スキーマを使用する。旧版への書戻し、再レンダー、Compが管理する出力の退役は別工程とする。
+元の候補ZIPを `history/<履歴ID>.ostfp` に完全バイトで保持し、Manifestの既存のproject履歴として登録する。現行のAudio Modelから指定Renderのレコードを外す。同じ操作でComp選択、出力Regionのミュート、ProductionのManifestハッシュを更新し、再読込して検査する。素材、素材束縛、Edit Plan、ほかのRenderは保持する。既存スキーマを使用する。旧版への書戻しと再レンダーは別工程とする。

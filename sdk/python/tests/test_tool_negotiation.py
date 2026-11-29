@@ -1031,6 +1031,26 @@ class ToolNegotiationTest(unittest.TestCase):
                             write_candidate_audio_comp_selection(
                                 related.copy_bytes(), related.identify(), limits, "group", "comp")
                         self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/outputAudioRegionIds/0")
+                        related_project = inspect_native_ostfp_candidate(related.copy_bytes(), limits)
+                        managed = json.loads(related_project.read_member("production.json").copy_bytes())
+                        managed_group = managed["audioTakeGroups"][0]
+                        managed_group["activeCompId"] = "comp"
+                        managed_group["visitSelections"][1]["compId"] = None
+                        managed["audioRegions"][output_index]["mute"] = False
+                        managed["audioRegions"][-1]["mute"] = True
+                        managed_package = package_with_production(managed)
+                        managed_retired = write_candidate_audio_comp_selection(
+                            managed_package.copy_bytes(), managed_package.identify(), limits, "group", "alternate-comp",
+                            retire_render_ids=("saved-render",), retirement_history_id="comp-review")
+                        managed_project = inspect_native_ostfp_candidate(managed_retired.copy_bytes(), limits)
+                        managed_production = json.loads(managed_project.read_member("production.json").copy_bytes())
+                        self.assertNotIn(render_region["id"], [region["id"] for region in managed_production["audioRegions"]])
+                        self.assertEqual([comp["id"] for comp in managed_production["audioTakeGroups"][0]["comps"]], ["alternate-comp"])
+                        with self.assertRaises(SdkError) as failure:
+                            inspect_candidate_audio_comp_selection(managed_retired.copy_bytes(), limits, "group", "comp")
+                        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+                        self.assertEqual(managed_production["audioModel"]["renders"], [])
+                        self.assertEqual(managed_project.read_member("history/comp-review.ostfp").copy_bytes(), managed_package.copy_bytes())
                         alternate["audioRegions"].append(dict(render_region, id="independent-render", startTick=3000))
                         render_entry["outputAudioRegionIds"] = ["independent-render"]
                         unrelated = package_with_production(alternate)
@@ -1055,7 +1075,7 @@ class ToolNegotiationTest(unittest.TestCase):
                             write_candidate_audio_comp_selection(
                                 affected_input.copy_bytes(), affected_input.identify(), limits, "group", "comp")
                         self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/coveredAudioRegionIds/0")
-                        with self.assertRaisesRegex(SdkError, "muted, unmanaged"):
+                        with self.assertRaisesRegex(SdkError, "Visit, live and automated"):
                             write_candidate_audio_comp_selection(related.copy_bytes(), related.identify(), limits, "group", "comp",
                                 retire_render_ids=("saved-render",), retirement_history_id="comp-review")
                         retired = write_candidate_audio_comp_selection(

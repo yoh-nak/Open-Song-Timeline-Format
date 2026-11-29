@@ -984,7 +984,21 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
             limits, "group", "alternate-comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" &&
               error.pointer === "/audioModel/renders/0/coveredAudioRegionIds/0");
           await assert.rejects(sdk.writeCandidateAudioCompSelection(related.copyBytes(), await related.identify(),
-            limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" }), /muted, unmanaged/);
+            limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" }), /Visit, live and automated/);
+          const relatedProject = await sdk.inspectNativeOstfpCandidate(related.copyBytes(), limits);
+          const managed = JSON.parse(Buffer.from(relatedProject.readMember("production.json").copyBytes()));
+          managed.audioTakeGroups[0].visitSelections[1].compId = null;
+          const managedPackage = await packageWithProduction(managed);
+          const managedRetired = await sdk.writeCandidateAudioCompSelection(managedPackage.copyBytes(), await managedPackage.identify(),
+            limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
+          const managedProject = await sdk.inspectNativeOstfpCandidate(managedRetired.copyBytes(), limits);
+          const managedProduction = JSON.parse(Buffer.from(managedProject.readMember("production.json").copyBytes()));
+          assert.ok(!managedProduction.audioRegions.some(region => region.id === renderOutput.id));
+          assert.deepEqual(managedProduction.audioTakeGroups[0].comps.map(comp => comp.id), ["alternate-comp"]);
+          await assert.rejects(sdk.inspectCandidateAudioCompSelection(managedRetired.copyBytes(), limits, "group", "comp"),
+            error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+          assert.deepEqual(managedProduction.audioModel.renders, []);
+          assert.deepEqual(managedProject.readMember("history/comp-review.ostfp").copyBytes(), managedPackage.copyBytes());
           const retired = await sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
             limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
           const retiredProject = await sdk.inspectNativeOstfpCandidate(retired.copyBytes(), limits);

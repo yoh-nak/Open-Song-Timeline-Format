@@ -5716,17 +5716,49 @@ def write_candidate_audio_comp_selection(
         ids = set(retire_render_ids)
         if not ids or len(ids) != len(retire_render_ids) or ids != {ref.render_id for ref in review.render_references}:
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected exactly the affected Render IDs.")
-        muted = {region.id for region in project.playback.regions if region.selection == "muted"} if project.playback else set()
         value = _record(parse_json(production.copy_bytes()))
+        muted = {region["id"] for i, region in enumerate(_records(value.get("audioRegions", [])))
+                 if mute_changes.get(i, region["mute"])}
+        selectable = set()
+        groups = _records(value.get("audioTakeGroups", []))
+        for i, group in enumerate(groups):
+            active = comp_id if i == group_index else group["activeCompId"]
+            visits = {visit["compId"] for visit in _records(group.get("visitSelections", []))}
+            for comp in _records(group["comps"]):
+                if comp["id"] == active or comp["id"] in visits or "liveSelection" in group:
+                    selectable.update(comp["outputAudioRegionIds"])
         automated = {lane["target"]["audioRegionId"] for lane in _audio_region_mute_lanes(value)}
         omitted = set()
+        retired_outputs = set()
         for render_index, render in enumerate(_records(value["audioModel"]["renders"])):
             if render["id"] not in ids:
                 continue
-            if any(region_id not in muted or region_id in automated for region_id in render["outputAudioRegionIds"]):
-                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires muted, unmanaged Render outputs without mute automation.")
+            if any(region_id not in muted or region_id in selectable or region_id in automated
+                   for region_id in render["outputAudioRegionIds"]):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires muted Render outputs outside saved, Visit, live and automated selection.")
+            retired_outputs.update(render["outputAudioRegionIds"])
             omitted.add(render_index)
         updated = _omit_validated_root_array_items(updated.copy_bytes(), "renders", omitted, limit, owner_key="audioModel")
+        removed_regions = set()
+        for i, group in enumerate(groups):
+            removed_comps = set()
+            for comp_index, comp in enumerate(_records(group["comps"])):
+                outputs = set(comp["outputAudioRegionIds"])
+                if outputs.isdisjoint(retired_outputs):
+                    continue
+                if not outputs <= retired_outputs:
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires every output of an affected Comp.")
+                removed_comps.add(comp_index)
+                removed_regions.update(outputs)
+            if removed_comps:
+                updated = _omit_validated_root_array_items(updated.copy_bytes(), "comps", removed_comps, limit,
+                                                           owner_key="audioTakeGroups", owner_index=i)
+        if removed_regions:
+            if any(target.get("kind") == "audioRegion" and target.get("audioRegionId") in removed_regions
+                   for target in (_record(lane["target"]) for lane in _records(value.get("automation", [])))):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement would remove an automated Comp output.")
+            removed_indices = {i for i, region in enumerate(_records(value["audioRegions"])) if region["id"] in removed_regions}
+            updated = _omit_validated_root_array_items(updated.copy_bytes(), "audioRegions", removed_indices, limit)
     updated_manifest = _replace_validated_nested_string(
         manifest.copy_bytes(), "documents", "sha256", updated.identify().sha256, limit, index=index)
     reserved = {"mimetype", "manifest.json", project.score_path}
