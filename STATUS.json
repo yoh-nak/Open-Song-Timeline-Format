@@ -1,5 +1,5 @@
 {
-  "coreVocalReferenceValidation": "Focused TypeScript and Python tests passed for scoped Core 5.4.0, 6.0.0-draft.1 and candidate 6.0.0 lyric and vocal references independent of Special Tracks.",
+  "coreVocalReferenceValidation": "Focused TypeScript and Python tests passed for scoped Core 5.4.0, 6.0.0-draft.1 and candidate 6.0.0 lyric and vocal references independent of Special Tracks. Candidate OSTFP title-edit round trips also preserved lyrics and unrelated attachment bytes in both SDKs.",
   "sdkProductNeutrality": "Product-specific Studio integration guides, adapter scripts and installed product test branches removed. Public SDK APIs and shared OSTF Tools contracts remain product-neutral.",
   "kind": "OSTF-Codex-Development-Status",
   "formatVersion": 1,

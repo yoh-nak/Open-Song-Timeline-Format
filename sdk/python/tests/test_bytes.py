@@ -2363,17 +2363,32 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(report.core.original.copy_bytes(), original)
         limits = OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=10)
         score = ByteSequence.capture(original, limits.max_expanded_bytes)
+        unrelated = ByteSequence.capture(b"Independent attachment", limits.max_expanded_bytes)
         manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "special-tracks",
                     "title": "Special Tracks", "score": {"path": "score.ostf", "format": "OSTF", "version": "5.4.0",
-                    "sha256": score.identify().sha256}, "documents": [], "assets": [], "bindings": []}
+                    "sha256": score.identify().sha256}, "documents": [], "bindings": [],
+                    "assets": [{"id": "attachment", "path": "voice.txt", "purpose": "other", "mediaType": "text/plain",
+                                "sha256": unrelated.identify().sha256, "sizeBytes": len(unrelated.copy_bytes())}]}
         mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
-        packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [], limits)
+        packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated)], limits)
         opened = inspect_ostfp(packaged.copy_bytes(), limits)
         self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")
         extracted = validate_core_special_track_references(opened.score.original.copy_bytes(), limits.max_expanded_bytes)
         self.assertEqual(extracted.core.original.copy_bytes(), original)
         migrated = migrate_ostfp_to_native_draft(packaged.copy_bytes(), limits)
+        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, replace_candidate_score_title
+
+        candidate = migrate_draft_ostfp_to_candidate(migrated.output.copy_bytes(), limits)
+        edited = replace_candidate_score_title(candidate.output.copy_bytes(), limits, "Updated vocal score")
+        reopened = inspect_native_ostfp_candidate(edited["output"].copy_bytes(), limits)
+        vocal = validate_core_vocal_references(reopened.score.original.copy_bytes(), limits.max_expanded_bytes)
+        self.assertEqual(vocal.document_ids, ("words", "other"))
+        self.assertEqual(vocal.voice_ids, ("voice",))
+        updated_core = json.loads(vocal.core.original.copy_bytes())
+        self.assertEqual(updated_core["song"]["title"], "Updated vocal score")
+        self.assertEqual(updated_core["lyrics"], core["lyrics"])
+        self.assertEqual(reopened.read_member("voice.txt").copy_bytes(), unrelated.copy_bytes())
         projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)
         projected_core = validate_core_special_track_references(projected.inspection.score.original.copy_bytes(),
                                                                 limits.max_expanded_bytes)
@@ -2399,7 +2414,7 @@ class ByteContractTests(unittest.TestCase):
         collision_score = ByteSequence.capture(json.dumps(core).encode(), limits.max_expanded_bytes)
         manifest["score"]["sha256"] = collision_score.identify().sha256
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
-        collision_archive = _write_stored_ostfp("score.ostf", mime, manifest_bytes, collision_score, [], limits).copy_bytes()
+        collision_archive = _write_stored_ostfp("score.ostf", mime, manifest_bytes, collision_score, [("voice.txt", unrelated)], limits).copy_bytes()
         staged = validate_ostfp(collision_archive, limits)
         self.assertEqual(staged.stage, "special-tracks")
         self.assertEqual(staged.error.code, "SDK.INVALID_STRUCTURE")

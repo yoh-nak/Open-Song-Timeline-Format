@@ -1544,12 +1544,14 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   const limits = { maxArchiveBytes: 262144, maxExpandedBytes: 262144, maxMembers: 10 };
   const wrap = data => ByteSequence.capture(data, limits.maxExpandedBytes);
   const score = wrap(bytes);
+  const unrelated = wrap(Buffer.from("Independent attachment"));
   const pack = async scoreBytes => {
     const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "special-tracks",
       title: "Special Tracks", score: { path: "score.ostf", format: "OSTF", version: "5.4.0", sha256: (await scoreBytes.identify()).sha256 },
-      documents: [], assets: [], bindings: [] };
+      documents: [], assets: [{ id: "attachment", path: "voice.txt", purpose: "other", mediaType: "text/plain",
+        sha256: (await unrelated.identify()).sha256, sizeBytes: unrelated.byteLength }], bindings: [] };
     return writeStoredOstfp("score.ostf", wrap(Buffer.from("application/vnd.ostf-project+zip")),
-      wrap(Buffer.from(JSON.stringify(manifest))), scoreBytes, [], limits).copyBytes();
+      wrap(Buffer.from(JSON.stringify(manifest))), scoreBytes, [["voice.txt", unrelated]], limits).copyBytes();
   };
   const packaged = await pack(score);
   const opened = await inspectOstfp(packaged, limits);
@@ -1557,6 +1559,16 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   const extracted = validateCoreSpecialTrackReferences(opened.score.original.copyBytes(), limits.maxExpandedBytes);
   assert.deepEqual(extracted.core.original.copyBytes(), score.copyBytes());
   const migrated = await migrateOstfpToNativeDraft(packaged, limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(migrated.output.copyBytes(), limits);
+  const edited = await sdk.replaceCandidateScoreTitle(candidate.output.copyBytes(), limits, "Updated vocal score");
+  const reopened = await sdk.inspectNativeOstfpCandidate(edited.output.copyBytes(), limits);
+  const vocal = sdk.validateCoreVocalReferences(reopened.score.original.copyBytes(), limits.maxExpandedBytes);
+  assert.deepEqual(vocal.documentIds, ["words", "other"]);
+  assert.deepEqual(vocal.voiceIds, ["voice"]);
+  assert.deepEqual(reopened.readMember("voice.txt").copyBytes(), unrelated.copyBytes());
+  const updatedCore = JSON.parse(Buffer.from(vocal.core.original.copyBytes()));
+  assert.equal(updatedCore.song.title, "Updated vocal score");
+  assert.deepEqual(updatedCore.lyrics, core.lyrics);
   const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);
   const projectedCore = validateCoreSpecialTrackReferences(projected.inspection.score.original.copyBytes(), limits.maxExpandedBytes);
   assert.deepEqual(projectedCore.core.original.copyBytes(), score.copyBytes());
