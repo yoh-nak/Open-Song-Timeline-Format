@@ -173,7 +173,7 @@ jobs:
                       row["directions"] = [{key: entry[key] for key in ("id", "type", "at", "start", "duration", "label")
                                             if key in entry} for entry in directions]
                       for entry, projected in zip(directions, row["directions"]):
-                          if entry["type"] in ("playingRole", "pitchRange", "improvisation", "phrasing"):
+                          if entry["type"] in ("playingRole", "pitchRange", "improvisation", "phrasing", "vocalFreedom"):
                               projected["parameters"] = entry["parameters"]
                   else:
                       row.pop("directions", None)

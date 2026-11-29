@@ -73,6 +73,15 @@ struct OstfPhrasingOverview final {
     std::optional<std::string> motifRef{};
 };
 
+struct OstfVocalFreedomOverview final {
+    std::string voiceId;
+    std::string textPolicy;
+    std::string melodyPolicy;
+    std::string adherence;
+    std::optional<std::string> vocalizationKind;
+    std::vector<std::vector<std::string>> candidatePhraseSets;
+};
+
 struct OstfDirectionOverview final {
     std::string id;
     std::string type;
@@ -83,6 +92,7 @@ struct OstfDirectionOverview final {
     std::optional<OstfPitchRangeDirectionOverview> pitchRange{};
     std::optional<OstfImprovisationOverview> improvisation{};
     std::optional<OstfPhrasingOverview> phrasing{};
+    std::optional<OstfVocalFreedomOverview> vocalFreedom{};
 };
 
 struct OstfTrackOverview final {

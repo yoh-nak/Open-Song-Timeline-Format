@@ -125,6 +125,26 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
                     if (phrasing.motifRef) parameters["motifRef"] = *phrasing.motifRef;
                     item["parameters"] = std::move(parameters);
                 }
+                if (direction.vocalFreedom) {
+                    const auto& freedom = *direction.vocalFreedom;
+                    Json parameters(jsoncons::json_object_arg);
+                    parameters["voiceId"] = freedom.voiceId;
+                    parameters["textPolicy"] = freedom.textPolicy;
+                    parameters["melodyPolicy"] = freedom.melodyPolicy;
+                    parameters["adherence"] = freedom.adherence;
+                    if (freedom.vocalizationKind) parameters["vocalizationKind"] = *freedom.vocalizationKind;
+                    if (!freedom.candidatePhraseSets.empty()) {
+                        Json sets(jsoncons::json_array_arg);
+                        for (const auto& set : freedom.candidatePhraseSets) {
+                            Json row(jsoncons::json_object_arg), ids(jsoncons::json_array_arg);
+                            for (const auto& id : set) ids.push_back(id);
+                            row["phraseIds"] = std::move(ids);
+                            sets.push_back(std::move(row));
+                        }
+                        parameters["candidatePhraseSets"] = std::move(sets);
+                    }
+                    item["parameters"] = std::move(parameters);
+                }
                 directions.push_back(std::move(item));
             }
             row["directions"] = std::move(directions);

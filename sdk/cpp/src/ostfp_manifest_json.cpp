@@ -574,7 +574,7 @@ void checkVocalCurvePoints(const Json& event, std::int64_t clipStart, std::int64
 
 std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& root, const Json& lyrics,
     const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks,
-    std::unordered_set<std::string>& entityIds, const std::vector<OstfTrackOverview>& trackOverview) {
+    std::unordered_set<std::string>& entityIds, std::vector<OstfTrackOverview>& trackOverview) {
     std::unordered_map<std::string, std::string> phraseDocuments;
     std::unordered_map<std::string, std::string> unitDocuments;
     for (const auto* field : {"phrases", "units"}) {
@@ -639,10 +639,14 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             }
         }
     }
+    std::size_t vocalTrackIndex = 0;
     for (const auto& track : required(root, "tracks").array_range()) {
+        auto& directions = trackOverview[vocalTrackIndex++].directions;
         if (track.contains("directions")) {
+            std::size_t directionIndex = 0;
             for (const auto& direction : required(track, "directions").array_range()) {
-                if (text(direction, "type") != "vocalFreedom") continue;
+                auto& projected = directions[directionIndex++];
+                if (projected.type != "vocalFreedom") continue;
                 const auto& parameters = required(direction, "parameters");
                 const auto voice = voices.find(text(parameters, "voiceId"));
                 if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
@@ -653,20 +657,26 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                 if ((textPolicy != "fixed" && textPolicy != "alternatives" && textPolicy != "open") ||
                     (melody != "fixed" && melody != "ornamentable" && melody != "open") ||
                     (adherence != "strict" && adherence != "preferred")) invalid();
-                if (const auto kind = optionalString(parameters, "vocalizationKind"))
+                const auto kind = optionalString(parameters, "vocalizationKind");
+                if (kind)
                     if (*kind != "lexical" && *kind != "scat" && *kind != "humming" && *kind != "nonLexical") invalid();
+                auto& freedom = projected.vocalFreedom.emplace(OstfVocalFreedomOverview{
+                    voice->first, textPolicy, melody, adherence, kind, {}});
                 if (textPolicy != "alternatives") {
                     if (parameters.contains("candidatePhraseSets")) invalid();
                     continue;
                 }
                 const auto& sets = required(parameters, "candidatePhraseSets");
                 if (!sets.is_array() || sets.size() < 2) invalid();
-                for (const auto& set : sets.array_range())
-                    for (const auto& id : orderedIds(set, "phraseIds")) {
+                for (const auto& set : sets.array_range()) {
+                    auto ids = orderedIds(set, "phraseIds");
+                    for (const auto& id : ids) {
                         const auto phrase = phraseDocuments.find(id);
                         if (phrase == phraseDocuments.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                         if (phrase->second != voice->second.first) invalid();
                     }
+                    freedom.candidatePhraseSets.push_back(std::move(ids));
+                }
             }
         }
         for (const auto& clip : required(track, "clips").array_range()) {
