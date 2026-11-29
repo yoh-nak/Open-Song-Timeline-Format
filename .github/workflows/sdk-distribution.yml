@@ -290,10 +290,12 @@ jobs:
           invalid_scores["clip-timeline-overflow"] = {
               **score, "tracks": [{**track, "clips": [*track["clips"], overflow_clip]}, *score["tracks"][1:]]
           }
-          colliding_key_change = {"id": track["id"], "at": 1, "key": {"tonic": "C", "mode": "major"}}
+          colliding_key_change = {"id": track["id"], "at": 1, "key": {"state": "tonal", "tonic": {"step": "C", "alter": 0}, "mode": "major"}}
           invalid_scores["key-track-id-collision"] = {
               **score, "timeline": {**score["timeline"], "keyChanges": [colliding_key_change]}
           }
+          resource = {"id": track["id"], "kind": "other", "uri": "urn:example:ostf:asset"}
+          invalid_scores["resource-track-id-collision"] = {**score, "resources": [*score.get("resources", []), resource]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
