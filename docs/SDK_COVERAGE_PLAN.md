@@ -11,7 +11,7 @@
 | ノート分割 | 直接Noteを分割し、追加片を指すHarmony Scale参照を追加 | 対応するProduction、素材および有限Performance Planを保持 | 両配布SDKが互いの出力を再読込しScoreバイトが一致。3つのVisitのComp選択と無音指定を保持し、未解決のDirection差し替えを拒否 |
 | Productionホスト拡張 | Productionはパッケージに同梱 | 読み取り、登録、既存データの置換、削除、レビュー済みデータの移行 | 元ZIPと移行先ZIPの識別子を照合し、Scoreを保持。Production参照を持つ依存文書のある構成では更新を拒否 |
 
-直近のスキーマ付き配布再検証は `artifacts/sdk-distribution-OJG6jU/verification.json`。有限Visitの追加試験の配布証拠は `artifacts/sdk-distribution-THIOzk/verification.json`。匿名VST3のScale提案は `sdk-distribution-P8Oao1`、有限Visitの追加ケースは `THIOzk` の隔離npmとwheelを使った対象試験に記録した。Studio製Scale Editor Windows Synth版の公開IID発見、隔離TypeScript・Python SDKでの5.4・6.0候補OSTFPの確定、再読込したScoreのバイト一致、競合拒否、Undoを確認した。Production Session付きの実製品試験で両SDKのScore・Production文書・状態バイトも照合した。Windows Synth版の既定コンポーネント状態を候補OSTFPから別インスタンスに再適用した。ウィンドウ幅を変更した状態も復元した。第三者DAWとStudioアプリの製品間往復、他の設定やコントローラー側の状態の復元は未検証。各操作の対応外の依存は [APIリファレンス](../sdk/API_REFERENCE.md) を参照。
+製品固有の監査分岐を削除したコミット 0c7b444 では、Ubuntu・macOSの隔離npm・wheel配布監査と配布成果物の照合が通過した。Windowsの匿名VST3による過去のスケール提案試験は sdk-distribution-P8Oao1、有限Visitの追加試験は sdk-distribution-THIOzk に記録している。各操作の対応外の依存は [APIリファレンス](../sdk/API_REFERENCE.md) を参照。 [配布監査 46239525070](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46239525070)
 
 **Planning document · Starter 0.1.0 · 2026-11-26**
 
