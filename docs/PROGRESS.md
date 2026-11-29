@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 和声Scale参照の欠落とDirection範囲外の重複を試験
+
+Directionが参照するScaleの一方を除いた拒否例と、同じ重複がDirectionの半開区間外にある受理例を追加した。追加試験はCI待ち。CI 46244442985で実効Keyの7モードはUbuntu・macOS両方が通過した。差分検査済み。
+
 ## C++でImprovisation Directionの和声Scale重複を検査
 
 固定版Complete Manual §103に従い、harmonyScalesの参照を解決し、Direction内で交差する半開区間を検査する。参照順が逆でも隣接区間を受理し、重複は拒否する試験を追加した。差分検査済み、実行結果はCI待ち。先行の7モード試験はCI 46244442985のUbuntuで通過し、macOSは未完了。
