@@ -28,9 +28,10 @@ async function verifyFileMembership(directory, paths) {
   }
 }
 
-export async function verifyPublicSchemaLayout(directory, catalogBytes) {
+export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchCheckout = false } = {}) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
+  if (matchCheckout) assert.equal(catalog.catalogVersion, 2, "Checkout comparison requires normative sources");
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
   const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire,
     companionVersionTransitions: transitions, target } = registry;
@@ -67,6 +68,11 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
       assert.equal(bytes.length, byteLength, `Normative source byte length: ${path}`);
       assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, `Normative source SHA-256: ${path}`);
       if (catalog.normativeLineEndings === "LF") assert.ok(!bytes.includes(0x0d), `Normative source line endings: ${path}`);
+      if (matchCheckout) {
+        const source = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
+        const normalized = source.replace(/\r\n?/gu, "\n");
+        assert.deepEqual(bytes, Buffer.from(normalized), `Normative source differs from checkout: ${path}`);
+      }
       if (path === "registry/native-migration-draft-1.json") {
         const packagedRegistry = JSON.parse(bytes);
         assert.deepEqual(packagedRegistry.releaseCandidateWireVersions, wire, "Packaged registry wire versions");

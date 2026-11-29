@@ -189,7 +189,7 @@ if (validatedSchemas) {
   const replayCatalog = await readFile(join(replayLayout, "public-schema-catalog.json"));
   assert.deepEqual(replayCatalog, await readFile(join(publicLayout, "public-schema-catalog.json")),
     "Candidate public layout catalog must regenerate with exact bytes");
-  await verifyPublicSchemaLayout(replayLayout, replayCatalog);
+  await verifyPublicSchemaLayout(replayLayout, replayCatalog, { matchCheckout: true });
   candidatePublicLayoutReplay = candidatePublicLayoutCatalog;
   console.log("Verified byte-identical regeneration of the candidate public layout and normative sources.");
   console.log("Checking installed SDK Score and OSTFP round trips...");

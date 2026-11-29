@@ -55,7 +55,7 @@ console.log("Checked candidate inheritance against pinned 5.4 schemas.");
 const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
   proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
 assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");
-const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout) : undefined;
+const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout, undefined, { matchCheckout: true }) : undefined;
 if (stagedSchemas) {
   assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
   const publishedCatalog = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
@@ -91,6 +91,11 @@ if (stagedSchemas) {
       changed[0] ^= 1;
       await writeFile(sourcePath, changed);
       await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative source SHA-256/u);
+      const recataloged = structuredClone(catalog);
+      const sourceEntry = recataloged.normativeSources.find(entry => entry.path === "spec/6.0/NATIVE_MIGRATION_DRAFT.md");
+      sourceEntry.sha256 = createHash("sha256").update(changed).digest("hex");
+      await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(recataloged), { matchCheckout: true }),
+        /Normative source differs from checkout/u);
       await writeFile(sourcePath, source);
       for (const [directory, filename] of [
         ["", "extra.json"],
