@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## LinuxでC++パッケージReader全体をビルド・実行
+
+UbuntuのCI 46237822887で、jsoncons 1.5.0の固定コミット、システムzlib、OpenSSL 3を使ってCMakeのReaderと例をビルドした。TypeScript生成の候補OSTFPと、そのメンバーのバイトを維持したDeflate再圧縮版を読み込み、版、曲名、PPQ、トラック一覧とClip件数を元Scoreと照合した。編集や全意味検査はこの証拠の範囲外。
+
 ## C++の素材識別をOpenSSL 3でLinuxに接続
 
 C++の任意パッケージReader構成ではWindowsのCNGと、他環境のOpenSSL Cryptoを選択する。UbuntuのCI 46237621338で空・バイナリ・16 MiB超のSHA-256、TypeScript生成候補OSTFPのScoreメンバー一致、誤った長さ・ハッシュの拒否を確認した。jsonconsとzlibを含むCMakeパッケージReader全体のLinuxビルドは未実施。
