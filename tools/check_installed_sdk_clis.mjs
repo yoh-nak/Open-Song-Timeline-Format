@@ -101,30 +101,46 @@ withoutDuration.timeline.tempoChanges.push({ at: 960, bpm: 125 });
 const visit = withoutDuration.performancePlans[0].visits[0];
 delete visit.sourceRange;
 visit.sourceSectionIds = ["late", "early"];
+visit.ordinal = 1;
+withoutDuration.performancePlans[0].visits.push({
+  id: "prior", ordinal: 0, parts: [], sourceRange: { start: 0, duration: 480 },
+});
 const reorderedDecimalScore = JSON.stringify(withoutDuration);
-const compareReordered = offer => compareDraftVisitDurationLimit(
+const compareReordered = (offer, startTick = 720, durationTicks = 720) => compareDraftVisitDurationLimit(
   Buffer.from(reorderedDecimalScore), Buffer.from(offer), limits.maxExpandedBytes,
-  { performancePlanId: "plan", visitId: "visit", startTick: 240, durationTicks: 720 },
+  { performancePlanId: "plan", visitId: "visit", startTick, durationTicks },
 );
 assert.equal(compareReordered('{"maxDurationSeconds":0.60}'), "within-limit");
 assert.equal(compareReordered('{"maxDurationSeconds":0.599999999999999999}'), "incompatible");
+for (const start of [479, 721]) {
+  assert.throws(() => compareReordered(decimalOffer, start),
+    error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+}
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 site, score, candidate, unbounded, reordered, offer = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
-from ostf_sdk import compare_draft_visit_duration_limit
+from ostf_sdk import SdkError, compare_draft_visit_duration_limit
 for source in (score, candidate, unbounded):
     args = dict(performance_plan_id="plan", visit_id="visit", start_tick=0, duration_ticks=960)
     assert compare_draft_visit_duration_limit(source.encode(), offer.encode(), 65536, **args) == "within-limit"
     assert compare_draft_visit_duration_limit(source.encode(), b'{"maxDurationSeconds":0.959999999999999999}',
                                              65536, **args) == "incompatible"
-range_args = dict(performance_plan_id="plan", visit_id="visit", start_tick=240, duration_ticks=720)
+range_args = dict(performance_plan_id="plan", visit_id="visit", start_tick=720, duration_ticks=720)
 assert compare_draft_visit_duration_limit(reordered.encode(), b'{"maxDurationSeconds":0.60}',
                                          65536, **range_args) == "within-limit"
 assert compare_draft_visit_duration_limit(reordered.encode(), b'{"maxDurationSeconds":0.599999999999999999}',
                                          65536, **range_args) == "incompatible"
+for start in (479, 721):
+    try:
+        compare_draft_visit_duration_limit(reordered.encode(), offer.encode(), 65536,
+                                           **dict(range_args, start_tick=start))
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE"
+    else:
+        raise AssertionError("range outside the selected Visit was accepted")
 `, pythonSite ? resolve(pythonSite) : "", decimalScore, candidateDecimalScore, unboundedDecimalScore, reorderedDecimalScore, decimalOffer], { encoding: "utf8", timeout: 30000 });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
