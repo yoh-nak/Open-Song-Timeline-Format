@@ -56,4 +56,4 @@ Reserve `main` for official versions. Use Git tags and GitHub Releases for autho
 
 Update `STATUS.json`, `docs/PROGRESS.md`, relevant spec decisions, SDK coverage and examples in the same change. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.
 
-Keep project rules concise. Store detailed reasoning in the applicable specification or development document rather than extending this file indefinitely. Packaging command: `python tools/package_source.py`. It creates a source ZIP only and does not certify or publish a release.
+Keep project rules concise. Store detailed reasoning in the applicable specification or development document. Use `python tools/package_source.py --edition` to stage a source ZIP from the current Git commit and record both SDK versions. The original starter packaging command remains available without arguments. Staging and publication are separate operations.

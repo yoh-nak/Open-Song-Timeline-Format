@@ -6,6 +6,10 @@
 
 ## 1. 現在の状態
 
+TypeScript `0.1.0-rc.1` とPython `0.1.0rc1` の隔離配布試験は、Windows Server 2022、Ubuntu 24.04、macOS 15で成功した。各環境でnpmとwheelを導入し、版、操作宣言、CLI、固定5.4と6.0候補の往復および記録した成果物を照合した。C++・Rustの候補版試験はUbuntuとmacOSで成功した。[配布候補の5ジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306323780)
+
+規格と開発者資料をまとめて受け取るには、ソースツリーで `python tools/package_source.py --edition` を実行する。出力先にはコミット識別子付きのZIPと受領用の `source-package-receipt.json` がある。ZIPを展開して `python tools/bootstrap_baseline.py` を実行すると、5.4の原典・全例を含めて相対リンクを読める。`FILE_INDEX.md` から規格、SDKマニュアル、使用例を開ける。各ファイルの照合値はZIP内の `SHA256SUMS.txt` にある。
+
 配布監査レポートの形式版2は、隔離インストールしたnpmとwheelに問い合わせて取得した実装宣言を `typescript-implementation-profile.json`・`python-implementation-profile.json` に保存する。`verification.json` の `implementationProfiles` は各ファイル名、バイト長、SHA-256を記録する。成果物を受け取ったホストは、そのファイルの `claims` と `offers` から対象文書・操作・制限を読める。規格の候補版結合は同じ配布物内の `candidate-public-layout/public-schema-catalog.json` の `wireVersions` にある。照合ツールの `--require-current-report` は形式版2を要求し、このオプションを省けば過去の形式版1の成果物も当時の記録に従って照合できる。
 
 | 成果物 | 確認済みの範囲 | 正式リリースまでの残条件 |

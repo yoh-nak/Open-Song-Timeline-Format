@@ -9,9 +9,14 @@ from __future__ import annotations
 
 from collections import Counter
 import hashlib
+from io import BytesIO
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import subprocess
 import sys
+import tempfile
+import tomllib
+from urllib.parse import quote
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +28,97 @@ ARCHIVE_TIME = (2026, 11, 26, 0, 0, 0)
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def committed_sources(commit: str) -> tuple[dict[str, bytes], dict[str, int]]:
+    listing = subprocess.check_output(["git", "ls-tree", "--full-tree", "-r", "-z", commit], cwd=ROOT)
+    entries = {}
+    modes = {}
+    for record in listing.split(b"\0"):
+        if not record:
+            continue
+        metadata, raw_path = record.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        name = raw_path.decode("utf-8")
+        path = PurePosixPath(name)
+        if (kind != "blob" or mode not in {"100644", "100755"} or
+                (name not in ROOT_FILES and path.parts[0] not in TOP_DIRECTORIES) or
+                any(part in SKIP_PARTS or part.endswith(".egg-info") for part in path.parts) or
+                path.parts[:3] == ("sdk", "rust", "target") or
+                path.name in {".env", ".DS_Store", "Thumbs.db", ".coverage"} or
+                (path.name.startswith(".env.") and path.name != ".env.example") or
+                path.suffix in {".pyc", ".pyo", ".log"}):
+            raise ValueError(f"Unclassified committed source entry: {name}")
+        entries[name] = oid
+        modes[name] = int(mode, 8)
+
+    ids = list(dict.fromkeys(entries.values()))
+    batch = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, check=True,
+                           input=("\n".join(ids) + "\n").encode("ascii"), stdout=subprocess.PIPE)
+    stream = BytesIO(batch.stdout)
+    blobs = {}
+    for oid in ids:
+        actual, kind, size = stream.readline().decode("ascii").split()
+        if actual != oid or kind != "blob":
+            raise ValueError("Git returned a different source object")
+        payload = stream.read(int(size))
+        if len(payload) != int(size) or stream.read(1) != b"\n":
+            raise ValueError("Incomplete source object")
+        blobs[oid] = payload
+    return {name: blobs[oid] for name, oid in entries.items()}, modes
+
+
+def package_edition() -> int:
+    commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True).strip()
+    members, modes = committed_sources(commit)
+    plan = json.loads(members["registry/specification-plan.json"])
+    edition = plan["targetSpecificationVersion"]
+    if not isinstance(edition, str) or len(edition.split(".")) != 3 or not all(
+        part.isascii() and part.isdecimal() for part in edition.split(".")
+    ):
+        raise ValueError("Expected a numeric specification edition")
+    npm_version = json.loads(members["sdk/typescript/package.json"])["version"]
+    wheel_version = tomllib.loads(members["sdk/python/pyproject.toml"].decode("utf-8"))["project"]["version"]
+    pin = json.loads(members["baseline.lock.json"])
+    baseline = members[pin["archive"]]
+    if len(baseline) != pin["byteLength"] or sha(baseline) != pin["sha256"]:
+        raise ValueError("Committed baseline differs from its lock")
+    names = sorted(members)
+    specification = f"spec/{edition.rsplit('.', 1)[0]}/SPECIFICATION.md"
+    if specification not in members:
+        raise ValueError(f"Edition entry point is missing: {specification}")
+    index = [f"# Open Song Timeline Format {edition}", "", f"Source commit `{commit}`.",
+             f"TypeScript SDK `{npm_version}`. Python SDK `{wheel_version}`.", "",
+             f"[Specification]({specification}) · [SDK manual](sdk/DEVELOPER_GUIDE.ja.md) · "
+             "[Examples](examples/sdk/) · [License scopes](LICENSE-POLICY.md)", "",
+             "Run `python tools/bootstrap_baseline.py` to open links into the pinned 5.4 edition.", "",
+             *[f"- [{name}]({quote(name)})" for name in names]]
+    members["FILE_INDEX.md"] = ("\n".join(index) + "\n").encode("utf-8")
+    members["SHA256SUMS.txt"] = "".join(
+        f"{sha(members[name])}  {name}\n" for name in names if name != "SHA256SUMS.txt"
+    ).encode("utf-8")
+    artifacts = ROOT / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    target = Path(tempfile.mkdtemp(prefix="edition-source-", dir=artifacts))
+    stem = f"Open-Song-Timeline-Format-{edition}-source-{commit[:12]}"
+    archive = target / (stem + ".zip")
+    with zipfile.ZipFile(archive, "x") as output:
+        for name in names:
+            entry = zipfile.ZipInfo(stem + "/" + name, ARCHIVE_TIME)
+            entry.create_system = 3
+            entry.external_attr = modes[name] << 16
+            output.writestr(entry, members[name], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    with zipfile.ZipFile(archive) as result:
+        if result.namelist() != [stem + "/" + name for name in names] or any(
+            result.read(stem + "/" + name) != members[name] for name in names
+        ):
+            raise ValueError("Source archive differs from the committed edition")
+    receipt = {"kind": "OSTF edition source", "sourceCommit": commit, "specificationEdition": edition,
+               "typescriptVersion": npm_version, "pythonVersion": wheel_version, "filename": archive.name,
+               "files": len(names), "byteLength": archive.stat().st_size, "sha256": sha(archive.read_bytes())}
+    (target / "source-package-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(target)
+    return 0
 
 
 def source_paths() -> list[Path]:
@@ -103,7 +199,11 @@ def main() -> int:
 
 if __name__ == "__main__":
     try:
+        if sys.argv[1:] == ["--edition"]:
+            raise SystemExit(package_edition())
+        if sys.argv[1:]:
+            raise SystemExit("Usage: python tools/package_source.py [--edition]")
         raise SystemExit(main())
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         print(f"Source packaging stopped: {exc}", file=sys.stderr)
         raise SystemExit(1)

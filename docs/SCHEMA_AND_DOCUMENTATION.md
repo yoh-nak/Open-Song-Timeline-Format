@@ -6,6 +6,8 @@ The 5.4 archive contains 44 schemas, 19 of which form the current reference set.
 
 ## Offline field reference
 
+For the complete source edition, run `python tools/package_source.py --edition` in a Git checkout. The ZIP contains the specification, SDK sources, API guides, examples, tests, license notices and pinned 5.4 archive from one commit. Open `FILE_INDEX.md` in the extracted directory. Run `python tools/bootstrap_baseline.py` there to read links into the original 5.4 manuals and examples.
+
 From the repository root, run the following commands with Python 3.11+ and Node.js 22+. Use a new output directory.
 
 ```sh

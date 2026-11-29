@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 正確なコミットから規格・SDK・資料をまとめるソース配布
+
+`python tools/package_source.py --edition` はGitに保存したバイトを読み、規格版・両SDK版・コミットを記録する。索引とチェックサムは配布ZIP内に生成する。規格、SDK、ツール、全サンプル、試験、ライセンス、進捗記録を一緒に受け取れる。[取得後の使い方](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)
+
+Windowsでコミット `4408634` から2回生成した285ファイルのZIPは完全一致した。サイズ8,016,664バイト、SHA-256は `52022a9bacd434a3d2e1d99fdb93fb4777fc4b152fcecfdaea52ae3a4b8f1063`。展開先でチェックサムと5.4原典89ファイルを照合し、59件のマニュアル・説明付きサンプルから156か所のローカル参照先を確認した。この再現試験をUbuntu配布CIに追加した。SDK配布候補の[3環境の隔離導入](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306323780)と[項目リファレンス版のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306927106)は成功。次に規格の判断台帳と採用範囲を照合し、単体ScoreとOSTFPの利用手順を両SDKで確認する。
+
 ## 6.0のオフライン項目リファレンス
 
 配布目録版5に、同梱する15スキーマから生成するHTML索引と系列別ページを追加した。各項目のJSON Pointer、制約、子スキーマ、条件分岐と参照先を読める。原典5.4の別版文書も同梱ZIPから参照できる。日英READMEにある[生成手順](SCHEMA_AND_DOCUMENTATION.md#offline-field-reference)で同じ資料を作成できる。
