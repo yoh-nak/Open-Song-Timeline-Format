@@ -310,8 +310,14 @@ jobs:
           }
           no_profile_score = dict(score)
           del no_profile_score["specialTracks"]
+          in_gate_curve = {**gate_curve, "points": [{"at": gate_note["start"], "value": 0}]}
+          in_gate_performance = {**gate_performance, "pitchCurves": [in_gate_curve]}
+          in_gate_clip = {**gate_clip, "vocalPerformances": [in_gate_performance, *performances[1:]]}
+          in_gate_score = {
+              **score, "tracks": [{**track, "clips": [in_gate_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
-                          "vocal-performance-without-profile": no_profile_score}
+                          "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score}
           for key, modified_score in {**invalid_scores, **valid_scores}.items():
               invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"
               score_bytes = json.dumps(modified_score, ensure_ascii=False).encode()
