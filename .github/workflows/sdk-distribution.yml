@@ -361,6 +361,17 @@ jobs:
           valid_kit_score = {**score, "drumKits": [*score.get("drumKits", []), kit]}
           unresolved_kit = {**kit, "soundSlotIds": ["absent-sound-slot"]}
           invalid_scores["drum-kit-slot"] = {**score, "drumKits": [*score.get("drumKits", []), unresolved_kit]}
+          percussion_slot = {"id": "test-percussion-slot", "name": "Test percussion"}
+          percussion_note = {"id": "test-percussion-note", "start": 0, "duration": 1,
+                             "soundSlotId": percussion_slot["id"]}
+          percussion_clip = {"id": "test-percussion-clip", "start": 0, "duration": 1, "notes": [percussion_note]}
+          percussion_track = {"id": "test-percussion-track", "name": "Test percussion", "trackType": "drum",
+                              "drumKitId": kit["id"], "clips": [percussion_clip]}
+          nonmember_score = {**valid_kit_score, "soundSlots": [*score["soundSlots"], percussion_slot],
+                             "tracks": [*score["tracks"], percussion_track]}
+          invalid_scores["drum-kit-nonmember-note"] = nonmember_score
+          member_kit = {**kit, "soundSlotIds": [percussion_slot["id"]]}
+          kit_member_score = {**nonmember_score, "drumKits": [*score.get("drumKits", []), member_kit]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -409,7 +420,7 @@ jobs:
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
                           "distinct-key-id": distinct_key_score, "distinct-resource-id": distinct_resource_score,
                           "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
-                          "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score,
+                          "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
@@ -433,11 +444,14 @@ jobs:
                   if key == "clip-end-at-max-tick":
                       first, *rest = expected["tracks"]
                       expected_variant["tracks"] = [{**first, "clipCount": first["clipCount"] + 1}, *rest]
+                  if key == "valid-drum-kit-note":
+                      expected_variant["tracks"] = [*expected["tracks"], {
+                          "id": percussion_track["id"], "name": percussion_track["name"], "clipCount": 1}]
                   actual_variant = json.loads(subprocess.check_output([executable, invalid_path]))
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
