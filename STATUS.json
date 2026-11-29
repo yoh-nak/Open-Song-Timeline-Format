@@ -1,4 +1,5 @@
 {
+  "finiteVisitDurationDecision": "D6-104 records the proposed plan-wide tick origin, ordinal Visit order, authored Section order and optional source duration bound. Windows isolated SDK evidence is recorded separately.",
   "finiteVisitSchemaAuditCorrection": "Reproduced the distribution failure from d956704 onward locally. The schema audit still expected SDK.UNSUPPORTED_FORMAT for candidate 6.0.0. Updated it to expect acceptance and added a 6.1.0 refusal control. Full draft schema verifier passed with both source SDKs on Windows; corrected cross-platform distribution results pending.",
   "installedFiniteVisitDurationEvidence": "Windows x64 isolated npm and wheel audit sdk-distribution-kj8I4w passed from ecbe0fe, including omitted timeline duration, reordered Sections, preceding Visit offsets, both Visit bounds and exact decimal thresholds.",
   "finiteVisitDurationOrdinalOffsetEvidence": "Windows built TypeScript and source Python verified plan-wide offsets from a preceding Visit listed after the selected Visit, exact decimal comparison, and rejection across both selected Visit boundaries.",

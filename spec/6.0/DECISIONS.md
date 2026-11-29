@@ -135,6 +135,8 @@ ScoreメンバーがDeflateで圧縮されている場合、展開後の合計�
 
 **Visit分割の境界：** ソース区間の開始Tickと同じ位置にテンポ変更があれば、そのテンポを使う。選択範囲の後半だけに開始時点のテンポがない場合も、比較全体を解決不能とする。件数上限は入力のVisit数ではなく、選択範囲をテンポ境界で分割した後の区間数に適用する。1つのVisitから生じる128区間を処理し、129区間は `SDK.RESOURCE_LIMIT` とする。
 
+**時刻軸と範囲の決定案：** Performance Tickの原点はPlanの先頭とし、先行Visitの長さをordinal順に積算する。Visit内の複数Sectionは `sourceSectionIds` の記載順で連結し、各Sectionの元のScore上のテンポを使う。Scoreの `timeline.duration` が指定されていれば、ソース区間の終端はその値以下とする。省略時も、各ソース区間とPerformance Tickの累積値には既存の整数範囲を適用する。区間選択や上限比較に新しいワイヤーフィールドは不要。固定Generation Exchange 1.1のOffer照合は従来の手順を維持する。Windowsの隔離npm・wheelで、逆順Sectionの境界、先行Visit、duration省略、両端の範囲外を照合した。
+
 **SDKでの選択：** `compareDraftVisitDurationLimit` / `compare_draft_visit_duration_limit` はScoreと選択済みOfferのJSON原本、各文書のバイト上限、単一Visit内の範囲を受け取る。Offer内の `maxDurationSeconds` を元の十進数として評価する。公開APIのこの呼び出しは比較方式の明示選択で、固定1.1の照合経路は従来の比較を使用する。Offerの発行者・能力・Submitとの対応付けには既存のGeneration Exchange検査を使う。
 
 **正式採用に向けた範囲：**
