@@ -349,7 +349,7 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 | `generation`、`reproducibility` | `package-evidence.schema.json` | `profileVersion: 0.1.0` |
 | Productionに埋め込むAudio Model | `audio-model.schema.json` | Audio Modelの `profileVersion: 1.0.0` |
 | Manifestの移行・履歴フィールド | `migration-history.schema.json` | Manifest `2.0.0` の補助定義。独立した文書版なし |
-| 識別子・ハッシュ・バイト識別情報の共通定義 | `evidence.schema.json` | 候補スキーマが参照する補助定義。ルートの `OSTF-Draft-Evidence` には草案版 `0.1.0-draft.1` が残る |
+| 識別子・ハッシュ・バイト識別情報の共通定義 | `evidence.schema.json` | 候補スキーマが参照する補助定義。参照は `$defs` 下の断片に限定し、ルートは文書を受理しない |
 
 この表の補助定義3件を新しいManifestの文書役割として追加しない。候補の埋込証拠文書には `package-evidence.schema.json` を適用する。固定5.4から引き継ぐスキーマは、元の `$id` とバイト列を保持します。候補の配布目録を使って参照先をローカルに解決できます。公開URIと版の組み合わせは候補であり、正式発行の判断は公開方針に従います。
 

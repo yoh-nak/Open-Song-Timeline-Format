@@ -160,6 +160,17 @@ for (const filename of new Set(authoredFiles)) {
     output.set(filename, bytes);
     continue;
   }
+  if (filename === "native-evidence.draft-1.schema.json") {
+    const draft = JSON.parse(bytes);
+    const definitions = {
+      $schema: draft.$schema,
+      title: "OSTF candidate identifier and byte identity definitions",
+      not: {},
+      $defs: draft.$defs,
+    };
+    output.set(filename, Buffer.from(JSON.stringify(definitions, null, 2) + "\n"));
+    continue;
+  }
   const schema = JSON.parse(bytes, (key, value) =>
     key === "$ref" && typeof value === "string" && value.startsWith("native-ostfp-manifest.draft-1.schema.json#")
       ? value.replace("native-ostfp-manifest.draft-1.schema.json", filenames.manifest)

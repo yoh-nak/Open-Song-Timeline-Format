@@ -275,6 +275,16 @@ function check(name, value, expected, label) {
   }
 }
 
+const evidenceDefinitions = "native-evidence.draft-1.schema.json";
+const draftEvidence = await readRepositoryJson("spec/6.0/" + evidenceDefinitions);
+assert.deepEqual(bundle.get(evidenceDefinitions).$defs, draftEvidence.$defs, "Shared identity definitions are preserved");
+for (const validate of [validator.getSchema(uri(evidenceDefinitions)),
+  publicValidator.getSchema(publicIds.get(evidenceDefinitions))]) {
+  assert.equal(validate({ profile: "OSTF-Draft-Evidence", profileVersion: "0.1.0-draft.1",
+    kind: "generation-context", id: "evidence", subject: { packageVersion: "2.0.0-draft.1",
+      artifact: { sha256: "0".repeat(64), byteLength: 1 }, score: { sha256: "1".repeat(64), byteLength: 1 } } }), false);
+}
+
 const { core } = await readRepositoryJson("sdk/fixtures/lite-collapse-cases.json");
 const hash = value => createHash("sha256").update(value).digest("hex");
 const jsonHash = value => hash(JSON.stringify(value));
