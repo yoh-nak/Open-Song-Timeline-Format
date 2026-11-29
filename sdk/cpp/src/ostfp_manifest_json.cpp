@@ -753,20 +753,22 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             if (overview.primaryMelodyTrackId && ids.count(*overview.primaryMelodyTrackId) == 0)
                 throw ByteError("SDK.UNRESOLVED_RESOURCE");
             overview.primaryLyricDocumentId = optionalString(song, "primaryLyricDocumentId");
-            if (root.contains("lyrics") || overview.primaryLyricDocumentId || root.contains("specialTracks")) {
-                const auto& lyrics = required(root, "lyrics");
+            std::unordered_set<std::string> documentIds;
+            const Json emptyLyrics(jsoncons::json_object_arg);
+            const bool hasLyrics = root.contains("lyrics") || root.contains("specialTracks");
+            const auto& lyrics = hasLyrics ? required(root, "lyrics") : emptyLyrics;
+            if (hasLyrics) {
                 const auto& documents = required(lyrics, "documents");
                 if (!documents.is_array()) invalid();
-                std::unordered_set<std::string> documentIds;
                 for (const auto& document : documents.array_range()) {
                     auto id = text(document, "id");
                     if (id.empty() || !entityIds.insert(id).second) invalid();
                     documentIds.insert(std::move(id));
                 }
-                if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
-                    throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                overview.specialTracks = lyricAndSpecialTrackOverview(root, lyrics, documentIds, ids, entityIds, overview.tracks);
             }
+            if (overview.primaryLyricDocumentId && !documentIds.count(*overview.primaryLyricDocumentId))
+                throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            overview.specialTracks = lyricAndSpecialTrackOverview(root, lyrics, documentIds, ids, entityIds, overview.tracks);
             return overview;
         });
     } catch (const ByteError& error) {

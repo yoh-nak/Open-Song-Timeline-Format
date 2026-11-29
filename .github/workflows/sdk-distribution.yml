@@ -308,6 +308,10 @@ jobs:
               **score, "clipChoices": {"groups": [{"id": "test-group",
                   "candidates": [{"id": "test-distinct-choice"}]}]}
           }
+          no_lyrics_score = {**score, "song": dict(score["song"])}
+          del no_lyrics_score["specialTracks"], no_lyrics_score["lyrics"]
+          no_lyrics_score["song"].pop("primaryLyricDocumentId", None)
+          invalid_scores["vocal-performance-without-lyrics"] = no_lyrics_score
           no_profile_score = dict(score)
           del no_profile_score["specialTracks"]
           in_gate_curve = {**gate_curve, "points": [{"at": gate_note["start"], "value": 0}]}
