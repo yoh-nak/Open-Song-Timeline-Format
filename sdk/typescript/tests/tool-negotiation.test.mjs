@@ -988,7 +988,7 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           const relatedProject = await sdk.inspectNativeOstfpCandidate(related.copyBytes(), limits);
           const managed = JSON.parse(Buffer.from(relatedProject.readMember("production.json").copyBytes()));
           managed.audioTakeGroups[0].visitSelections[1].compId = null;
-          managed.automation = [{ id: "alternate-mute", target: { kind: "audioRegion", audioRegionId: "alternate-output", parameter: "mute" },
+          managed.automation = [{ id: "channel-mute", target: { kind: "channel", channelId: "channel", parameter: "mute" },
             valueType: "boolean", interpolation: "step", points: [{ atTick: 800, value: false }] }];
           const managedPackage = await packageWithProduction(managed);
           const managedRetired = await sdk.writeCandidateAudioCompSelection(managedPackage.copyBytes(), await managedPackage.identify(),
@@ -1009,6 +1009,26 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           assert.deepEqual((await sdk.validateCandidateAudioTakeGroups(partialPackage.copyBytes(), limits)).diagnostics, []);
           await assert.rejects(sdk.writeCandidateAudioCompSelection(partialPackage.copyBytes(), await partialPackage.identify(),
             limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "partial-review" }), /every output/);
+          partial.audioModel.renders.push({ ...partial.audioModel.renders[0], id: "additional-render",
+            outputAudioRegionIds: ["additional-comp-output"] });
+          partial.audioTakeGroups[0].visitSelections[1].compId = "alternate-comp";
+          const multi = await packageWithProduction(partial);
+          const multiPin = await multi.identify();
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(multi.copyBytes(), multiPin, limits,
+            "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "multi-review" }), /exactly the affected Render IDs/);
+          const multiRetired = await sdk.writeCandidateAudioCompSelection(multi.copyBytes(), multiPin, limits,
+            "group", "alternate-comp", { renderIds: ["saved-render", "additional-render"], historyId: "multi-review" });
+          const multiProject = await sdk.inspectNativeOstfpCandidate(multiRetired.copyBytes(), limits);
+          const multiProduction = JSON.parse(Buffer.from(multiProject.readMember("production.json").copyBytes()));
+          assert.deepEqual(multiProduction.audioRegions.map(region => region.id), ["region", "alternate-output"]);
+          assert.deepEqual(multiProduction.audioModel.renders, []);
+          const visit = multiProject.inspectVisitPlayback("linear", "third", 120, 1000);
+          assert.deepEqual(visit.visit.groups.map(row => [row.compId, row.source]), [["alternate-comp", "visit"]]);
+          for (const id of ["memo", "render"]) {
+            assert.deepEqual(multiProject.resolveResource("production.json", "productionAsset", id).copyBytes(),
+              candidateAfter.resolveResource("production.json", "productionAsset", id).copyBytes());
+          }
+          assert.deepEqual(multiProject.readMember("history/multi-review.ostfp").copyBytes(), multi.copyBytes());
           const retired = await sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
             limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
           const retiredProject = await sdk.inspectNativeOstfpCandidate(retired.copyBytes(), limits);

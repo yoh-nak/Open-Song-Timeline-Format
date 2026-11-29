@@ -1038,8 +1038,8 @@ class ToolNegotiationTest(unittest.TestCase):
                         managed_group["visitSelections"][1]["compId"] = None
                         managed["audioRegions"][output_index]["mute"] = False
                         managed["audioRegions"][-1]["mute"] = True
-                        managed["automation"] = [{"id": "alternate-mute", "target": {
-                            "kind": "audioRegion", "audioRegionId": "alternate-output", "parameter": "mute"},
+                        managed["automation"] = [{"id": "channel-mute", "target": {
+                            "kind": "channel", "channelId": "channel", "parameter": "mute"},
                             "valueType": "boolean", "interpolation": "step", "points": [{"atTick": 800, "value": False}]}]
                         managed_package = package_with_production(managed)
                         managed_retired = write_candidate_audio_comp_selection(
@@ -1064,6 +1064,27 @@ class ToolNegotiationTest(unittest.TestCase):
                             write_candidate_audio_comp_selection(partial_package.copy_bytes(), partial_package.identify(),
                                 limits, "group", "alternate-comp", retire_render_ids=("saved-render",),
                                 retirement_history_id="partial-review")
+                        partial["audioModel"]["renders"].append(dict(partial["audioModel"]["renders"][0], id="additional-render",
+                                                                     outputAudioRegionIds=["additional-comp-output"]))
+                        partial["audioTakeGroups"][0]["visitSelections"][1]["compId"] = "alternate-comp"
+                        multi = package_with_production(partial)
+                        multi_pin = multi.identify()
+                        with self.assertRaisesRegex(SdkError, "exactly the affected Render IDs"):
+                            write_candidate_audio_comp_selection(multi.copy_bytes(), multi_pin, limits, "group", "alternate-comp",
+                                retire_render_ids=("saved-render",), retirement_history_id="multi-review")
+                        multi_retired = write_candidate_audio_comp_selection(
+                            multi.copy_bytes(), multi_pin, limits, "group", "alternate-comp",
+                            retire_render_ids=("saved-render", "additional-render"), retirement_history_id="multi-review")
+                        multi_project = inspect_native_ostfp_candidate(multi_retired.copy_bytes(), limits)
+                        multi_production = json.loads(multi_project.read_member("production.json").copy_bytes())
+                        self.assertEqual([row["id"] for row in multi_production["audioRegions"]], ["region", "alternate-output"])
+                        self.assertEqual(multi_production["audioModel"]["renders"], [])
+                        visit = multi_project.inspect_visit_playback("linear", "third", 120, 1000)
+                        self.assertEqual([(row.comp_id, row.source) for row in visit.visit.groups], [("alternate-comp", "visit")])
+                        for asset_id in ("memo", "render"):
+                            self.assertEqual(multi_project.resolve_resource("production.json", "productionAsset", asset_id).copy_bytes(),
+                                             candidate_after.resolve_resource("production.json", "productionAsset", asset_id).copy_bytes())
+                        self.assertEqual(multi_project.read_member("history/multi-review.ostfp").copy_bytes(), multi.copy_bytes())
                         alternate["audioRegions"].append(dict(render_region, id="independent-render", startTick=3000))
                         render_entry["outputAudioRegionIds"] = ["independent-render"]
                         unrelated = package_with_production(alternate)
