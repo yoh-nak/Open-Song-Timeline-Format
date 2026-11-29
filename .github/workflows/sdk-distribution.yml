@@ -199,7 +199,13 @@ jobs:
           }
           # An opaque field is outside the ID namespace of known Core declarations.
           opaque_score = {**score, "exampleOpaqueMetadata": {"id": profile["id"]}}
-          for key, modified_score in {**invalid_scores, "opaque-metadata": opaque_score}.items():
+          # The same projected input with distinct IDs must still open.
+          valid_choice_score = {
+              **score, "clipChoices": {"groups": [{"id": "test-group",
+                  "candidates": [{"id": "test-distinct-choice"}]}]}
+          }
+          valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score}
+          for key, modified_score in {**invalid_scores, **valid_scores}.items():
               invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"
               score_bytes = json.dumps(modified_score, ensure_ascii=False).encode()
               invalid_manifest = {**manifest, "score": {**manifest["score"],
@@ -212,7 +218,7 @@ jobs:
                       elif member.filename == "manifest.json":
                           data = json.dumps(invalid_manifest).encode()
                       output.writestr(member.filename, data, compress_type=member.compress_type)
-              if key == "opaque-metadata":
+              if key in valid_scores:
                   assert json.loads(subprocess.check_output([executable, invalid_path])) == expected
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
