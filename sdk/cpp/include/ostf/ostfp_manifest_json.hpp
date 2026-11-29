@@ -157,6 +157,14 @@ struct OstfScoreOverview final {
 /// Validate the fields needed for a read-only Score overview.
 OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score);
 
+struct OstfEffectiveKeyScale final {
+    OstfSpelledPitchClass tonic;
+    std::vector<std::uint8_t> intervals;
+};
+
+/// Resolve a canonical effective Key scale at a Score tick. An ambiguous, absent or unsupported key returns nullopt.
+std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOverview& score, std::uint64_t tick);
+
 /// Integrate authored tempos over a half-open Score tick range for host display, in seconds.
 /// Throws if no tempo is effective at the start or the map cannot describe the interval.
 double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick);

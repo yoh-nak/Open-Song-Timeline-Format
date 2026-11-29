@@ -1075,6 +1075,31 @@ OstfSampleFrameFraction frameSegment(std::uint64_t ticks, double bpm, std::uint3
 }
 }
 
+std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOverview& score, std::uint64_t tick) {
+    if (tick > static_cast<std::uint64_t>(maxScoreTick)) return std::nullopt;
+    const OstfKeyOverview* key = score.timeline.initialKey ? &*score.timeline.initialKey : nullptr;
+    std::optional<std::uint64_t> latest;
+    bool ambiguous = false;
+    for (const auto& change : score.timeline.keyChanges) {
+        if (change.atTick > tick) continue;
+        if (!latest || change.atTick > *latest) {
+            latest = change.atTick;
+            key = &change.key;
+            ambiguous = false;
+        } else if (change.atTick == *latest) ambiguous = true;
+    }
+    if (ambiguous || !key || key->state != "tonal" || !key->tonic || !key->mode) return std::nullopt;
+    const auto& mode = *key->mode;
+    if (mode == "major") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 5, 7, 9, 11}};
+    if (mode == "minor") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 3, 5, 7, 8, 10}};
+    if (mode == "dorian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 3, 5, 7, 9, 10}};
+    if (mode == "phrygian") return OstfEffectiveKeyScale{*key->tonic, {0, 1, 3, 5, 7, 8, 10}};
+    if (mode == "lydian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 6, 7, 9, 11}};
+    if (mode == "mixolydian") return OstfEffectiveKeyScale{*key->tonic, {0, 2, 4, 5, 7, 9, 10}};
+    if (mode == "locrian") return OstfEffectiveKeyScale{*key->tonic, {0, 1, 3, 5, 6, 8, 10}};
+    return std::nullopt;
+}
+
 double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t startTick, std::uint64_t endTick) {
     long double seconds = 0;
     forEachTempoSegment(score, startTick, endTick, [&](std::uint64_t ticks, double bpm) {
