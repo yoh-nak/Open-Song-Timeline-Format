@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で準備済み分散セッションのScore参照を照合
+
+候補Prepared Distributed Session 0.1.0の版・状態・文書と改訂ID・ScoreのSHA-256と長さを照合する。Windowsで正常候補を受理し、Manifestの文書ハッシュを再計算してもScore長が異なる候補を拒否した。TypeScriptも同じ対照を拒否した。RustとOS別CIは未確認。C++のVisit経路・参加者の照合は後続作業。
+
 ## SDKの素材解決契約をAPIリファレンスに反映
 
 DSP係数を例に、ZIPのメンバー取得とManifestの3要素による文書参照をAPIリファレンスに追記した。明示束縛なしの共有対照はCI 46263123489のUbuntu・macOSネイティブジョブで通過した。誤束縛のCI 46263297835は確認時点で実行中。

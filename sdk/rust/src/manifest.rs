@@ -492,7 +492,8 @@ mod tests {
         bindings.verify_candidate_companion_score_pins().unwrap();
         assert_eq!(bindings.declared_resource("dsp.json", "dspResource", "coefficients").unwrap(),
             Some(&[0_u8, 0, 128, 63, 0, 0, 0, 63][..]));
-        for suffix in [".stale-expression.ostfp", ".stale-production-dependency.ostfp", ".stale-dsp-version.ostfp"] {
+        for suffix in [".stale-expression.ostfp", ".stale-production-dependency.ostfp",
+            ".stale-dsp-version.ostfp", ".stale-session-score-length.ostfp"] {
             let mut stale_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
             stale_path.push(suffix);
             let stale_bytes = std::fs::read(stale_path).unwrap();

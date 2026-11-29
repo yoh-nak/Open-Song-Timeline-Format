@@ -1452,6 +1452,24 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
         [](const auto& document) { return document.role == "productionSession"; });
     std::unordered_set<std::string_view> roles;
     for (const auto& document : manifest.documents) {
+        if (document.role == "distributedSession") {
+            if (!roles.insert(document.role).second || document.family != "OSTF-Prepared-Distributed-Session" ||
+                document.version != "0.1.0") invalid();
+            readManifestJson(archive.readMember(document.path, maxMemberBytes), [&](const Json& session) {
+                const auto& pin = required(session, "score");
+                const auto& length = required(pin, "byteLength");
+                const auto& revision = required(session, "stateRevision");
+                if (text(session, "profile") != document.family || text(session, "profileVersion") != document.version ||
+                    text(session, "recordType") != "snapshot" || text(session, "sessionStatus") != "prepared" ||
+                    !revision.is_uint64() || revision.as<std::uint64_t>() != 0 ||
+                    text(session, "documentId") != text(identity, "id") ||
+                    text(session, "revisionId") != text(identity, "revisionId") ||
+                    text(pin, "sha256") != manifest.score.sha256 ||
+                    !length.is_uint64() || length.as<std::uint64_t>() != score.byteLength()) invalid();
+                return true;
+            });
+            continue;
+        }
         const auto profile = std::find_if(std::begin(profiles), std::end(profiles),
             [&](const auto& entry) { return entry.role == document.role && !entry.candidate.empty(); });
         if (profile == std::end(profiles)) continue;
