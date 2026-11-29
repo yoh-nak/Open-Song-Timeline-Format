@@ -196,28 +196,28 @@ ZIP support covers single-disk ZIP32 and bounded ZIP64, Stored and raw Deflate, 
 
 Python rejects unsupported buffer exporters with `SDK.INVALID_ARGUMENT`; it never accepts a general memoryview and then pretends to guarantee shared-memory atomicity. These binding-specific input differences do not alter the identities of accepted identical bytes.
 
-## Contract operations still to implement
+## SDK Contract coverage
 
-The 17 conceptual operations remain incomplete. The inspection APIs above cover part of the input work for `openProject`.
+The table describes the observable work available in TypeScript and Python. The operation groups in [SCOPE.json](SCOPE.json) distinguish partial support from operations that still require an authoring or execution path. The artifact and version limits of each API apply.
 
-| Conceptual operation from the 5.4 SDK Contract | Concrete work before support can be declared |
+| Conceptual operation from the 5.4 SDK Contract | Available path or remaining work |
 |---|---|
-| `openProject` | Extend Core metadata and OSTFP prefix inspection with native package rules, full structure checks and dependency resolution. |
+| `openProject` | Core and OSTFP readers retain original bytes and inspect declared members, supported roles and bindings. Supported version combinations and validation depth vary by entry point. |
 | `describeCapabilities` | Extend the bounded standalone Lite offer as other module/action/version combinations are specified and verified. |
 | `selectOffer` | Checks exact declared requirements within one offer. Runtime dependencies, private vocabularies and generation-offer resolution remain host responsibilities. |
 | `makeInventory` | Authors a closed `full-project` or `musical-snapshot` inventory from the corresponding fixed 5.4 OSTFP. |
 | `readBlobRange` | Implements the Efficient Exchange 1.0.0 request/reply path with host-authorized immutable full blobs. The host supplies its access policy and storage adapter. |
-| `readFragment` | Bound document selection, omissions, dependency coverage and limits. |
+| `readFragment` | `resolveEfficientFragment` returns local selections and explicit omissions for a pinned inventory. Direct dependencies can be reported for bound Core Resources. Transitive closure remains incomplete. |
 | `makeProposal` | Exact base/result states, edit scope, protected data and complete proposed content. |
-| `stageProposal` | Transaction state and reconstruction without changing active music. |
-| `queryTransaction` | Monotonic retained states, expiry and honest unknown outcomes. |
-| `commitProposal` | Current-base comparison, scope checks, atomic application and durable retry behavior. |
-| `discardProposal` | Release only uncommitted state and handle races without deleting live/shared resources. |
+| `stageProposal` | `checkEfficientProposalResources` and `EfficientTransactionStore.retain/refresh/accept` reconstruct and check local inputs, report missing bytes and retain host decisions. The host supplies storage, capability and authority policy. |
+| `queryTransaction` | The transaction store queries retained state by exact identity or digest. An absent or mismatched record produces `SDK.STALE_ARTIFACT`. Expiry can be retained as a terminal state. |
+| `commitProposal` | `EfficientCommitHost.commit` compares the current inventory and replays a retained receipt. The host supplies authority and the atomic write to its live project storage. |
+| `discardProposal` | The host can end an exact retained transaction as discarded. Applied and other terminal outcomes are preserved. Blob lifetime belongs to the host. |
 | `expandLite` | Exact timing/default/ID expansion for the selected Lite/Core versions. |
 | `collapseToLite` | Explicit projection and loss reports for data beyond the Lite subset. |
 | `interpretExpression` | Vocabulary, scale, scope, conflict resolution and concrete proposals. |
 | `renderPortableDsp` | Supported graph execution, state/precision/timing rules and real audio results. |
-| `submitGeneration` | Frozen request/capability/project bindings and actual generation-job exchange. |
+| `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
 | `recordObservation` | Actual measured/executed records with real provenance; never relabel expected fixtures. |
 
 Actual 6.0 requirements will be determined by the draft decisions and implementation work. The inherited conceptual names provide traceability; they do not prescribe a single class hierarchy or require every language to implement every function at once.

@@ -60,6 +60,21 @@ for (const member of members.values()) {
   assert.equal(sha256(extracted), member.sha256, `Extracted member digest: ${member.path}`);
 }
 const familyKeys = new Set(plan.families.map((family) => family.key));
+const contract = read(resolve(root, lock.extractTo, "docs/SDK_CONTRACT.md")).toString("utf8");
+const contractRows = [...contract.matchAll(/^\| `([a-z][A-Za-z]+)` \|/gmu)].map(match => match[1]);
+const statusSdk = json("STATUS.json").sdk;
+const operationGroups = [
+  [scope.implementedContractOperations, statusSdk.implementedMusicalContractOperations],
+  [scope.partialContractOperations, statusSdk.partialContractOperations],
+  [scope.unimplementedContractOperations, statusSdk.unimplementedMusicalContractOperations],
+];
+const recorded = [];
+for (const [scoped, recordedStatus] of operationGroups) {
+  assert.deepEqual([...scoped].sort(), [...recordedStatus].sort(), "SDK operation status differs between SCOPE and STATUS");
+  recorded.push(...scoped);
+}
+assert.equal(contractRows.length, 17, "Fixed SDK Contract table");
+assert.deepEqual(recorded.sort(), contractRows.sort(), "Each fixed SDK Contract operation must occur once");
 const candidateCompanions = draft.companionVersionTransitions;
 const activeDraftCompanions = new Map([
   ...draft.target.initialActiveCompanionRoles.map(role => [role, draft.target[role]]),

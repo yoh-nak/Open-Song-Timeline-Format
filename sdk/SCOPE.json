@@ -278,16 +278,11 @@
     "OSTFP Score title replacement with matching Manifest digest, bounded Production 0.7, Expression 1.0 and Portable DSP 1.0 digest rebinding, unchanged local assets and bindings, and stored ZIP32 output"
   ],
   "nativeModuleConformanceClaims": [],
+  "implementedContractOperations": [],
   "unimplementedContractOperations": [
-    "readFragment",
     "makeProposal",
-    "stageProposal",
-    "queryTransaction",
-    "commitProposal",
-    "discardProposal",
     "interpretExpression",
     "renderPortableDsp",
-    "submitGeneration",
     "recordObservation"
   ],
   "previewBindings": [
@@ -306,7 +301,8 @@
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
-    "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "expandLite", "collapseToLite"
+    "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment",
+    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "submitGeneration"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

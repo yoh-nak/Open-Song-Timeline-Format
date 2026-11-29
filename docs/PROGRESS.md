@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 17のSDK契約と公開APIの対応を照合
+
+素材の範囲読み出し、目録、フラグメント、トランザクションの準備・照会・確定・破棄、生成ジョブの受け付けについて、公開APIと実行試験を照合した。台帳には13操作の部分実装を記録した。編集提案の作成、Expressionの解釈、Portable DSPのレンダリング、Reproducibility観測文書の作成の4操作には実装が残る。SDKの対象範囲と進捗記録が食い違えば、固定版の17操作を照合する検査が失敗する。[操作別の実装と制限](../sdk/API_REFERENCE.md#sdk-contract-coverage)
+
+WindowsでTypeScript全69試験、Python全59試験、固定資料19系列・89ファイルと契約台帳の照合が成功した。次は閉じた二つの音楽スナップショットから、文書の編集許可範囲と保護範囲を照合してEfficient Exchangeの提案原本を作成する。原典は固定配布物内の `docs/SDK_CONTRACT.md` §3。[固定版の展開手順](../baseline/README.md)
+
 ## 音声素材の時計で秒数上限を照合
 
 固定例04を候補版に移行し、Productionの `source-audio` に束縛された48,000 HzのPCM WAVEで、末尾14,400フレームが十進値0.3秒と一致することを確認した。末尾の1フレームでは、1/48,000秒を挟む二つの十進上限を両SDKが区別した。範囲外の終端、空区間、上限ゼロ、Manifest側の素材IDを渡した場合も共通ケースで検査した。[開発者向け使用例](../sdk/DEVELOPER_GUIDE.ja.md#音声素材の末尾から03秒を選ぶ)・[8件の共通ケース](../sdk/fixtures/source-frame-limits.json)

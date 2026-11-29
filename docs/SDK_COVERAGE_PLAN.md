@@ -2,6 +2,8 @@
 
 ## 固定版交換形式と6.0候補の境界
 
+固定版SDK Contractの17操作は `sdk/SCOPE.json` と `STATUS.json` で追跡する。部分実装には実際に呼び出せる処理がある。たとえば、分散編集の受信側では原本照合、準備、照会、確定、破棄を利用でき、ホストが認可と永続化を担当する。送信側で完全な編集提案を作る処理は、受信側の検査と独立して追跡する。各操作の対応範囲は [SDK Contract対応表](../sdk/API_REFERENCE.md#sdk-contract-coverage) を参照。
+
 候補版の秒数上限比較は、楽譜のSource Tick、有限VisitのPerformance Tick、同梱PCM素材のSource Frameを扱う。Source FrameではProductionの素材IDとパッケージ束縛を解決し、WAVEのフレーム数・チャンネル数・レートとの一致を確認する。対応する符号化は8/16/24/32ビット整数PCMのモノラル・ステレオ。[素材の例](../sdk/DEVELOPER_GUIDE.ja.md#音声素材の末尾から03秒を選ぶ)
 
 生成入力の検査は候補OSTFPのアクティブなPackage Evidence 0.1.0を対象とする。両SDKは、コンテキストのID・原本バイト・完全ZIPの識別子を返し、依存する資源が未解決のときや記録済みZIPと同一でないときには診断を返す。[使用例](../sdk/DEVELOPER_GUIDE.ja.md#生成入力を選び同じファイルで再開する)

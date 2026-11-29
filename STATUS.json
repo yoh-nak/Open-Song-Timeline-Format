@@ -1,4 +1,5 @@
 {
+  "sdkContractLedger": "All 17 entry points in the pinned 5.4.0 SDK Contract are classified identically in STATUS and sdk/SCOPE. Thirteen operations expose bounded implementation paths. General proposal authoring, Expression interpretation, Portable DSP execution and native observation authoring remain unimplemented. The inventory checker detects missing or duplicate entries and mismatched classifications. Windows source suites passed 69 TypeScript and 59 Python tests. These are operation-level records, not whole-module conformance claims.",
   "candidatePcmSourceClock": "Both SDKs compare a candidate Production audioSource range against the literal decimal Offer limit using the bound PCM sample rate. Pinned example 04 supplied the 48000 Hz mono WAVE. Eight shared cases cover exact equality, sub-binary64 differences, the final frame, invalid and unavailable ranges and the wrong ID scope. Windows TypeScript build, 46 byte tests and 9 Generation Exchange tests passed. Python passed 42 byte tests and 5 Generation Exchange tests. CI 46296755749 for the preceding Tick milestone was running at inspection. Next reconcile the 17 SDK contract entries with their measured implementations.",
   "candidateDecimalTickClocks": "M5 D6-104 defines literal decimal limits for bounded candidate Source Tick and single-Visit Performance Tick selections. Across a reversed Visit, 480 ticks mean 0.48 s on the source and 0.24 s in performance. Both SDKs distinguish 0.72 from 0.719999999999999999 and accept 128 tempo intervals while rejecting 129. Windows TypeScript build and all 45 byte tests, all 41 Python byte tests, first-draft and candidate schema/SDK integration and the 19-family source inventory check passed. The preceding musical projection passed distribution CI 46295585170. The package-bound Source Frame comparison is next.",
   "musicalSnapshotProjection": "Both SDKs project closed fixed 5.4 projects to history-free musical snapshots. The four pinned examples 03, 09, 10 and 12 produced identical output ZIP hashes across bindings. Generation, reproducibility and stored exchange history can be omitted while keeping shared musical assets. Unclassified companions and ambiguous extensions require review. Windows TypeScript build and 44 byte tests, Python 40 byte tests and the example 10 transaction-host sample passed. CI 46294597637 passed for the preceding snapshot inventory change.",
@@ -282,27 +283,16 @@
     ],
     "implementedMusicalContractOperations": [],
     "unimplementedMusicalContractOperations": [
-      "makeInventory",
-      "readBlobRange",
-      "readFragment",
       "makeProposal",
-      "stageProposal",
-      "queryTransaction",
-      "commitProposal",
-      "discardProposal",
       "interpretExpression",
       "renderPortableDsp",
-      "submitGeneration",
       "recordObservation"
     ],
     "nativeModuleConformanceClaims": [],
     "details": "sdk/SCOPE.json",
     "partialContractOperations": [
-      "openProject",
-      "describeCapabilities",
-      "selectOffer",
-      "expandLite",
-      "collapseToLite"
+      "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment",
+      "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "submitGeneration"
     ],
     "releaseReady": false,
     "authoredBoundedOperations": [
