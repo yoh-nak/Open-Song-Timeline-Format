@@ -365,7 +365,7 @@ M5のネイティブ移行契約案と履歴部分スキーマを作成した。
 
 `examples/sdk/draft-adoption.md` に言語間の採用再送サンプルがある。Node.jsで作成と再送を確認した。Pythonから同じSQLiteを開く相互運用確認は未実施。
 
-両SDKでDistributed Sessionの準備済みスナップショットの作成・検証とドラフトパッケージへの格納を行う。有限計画の全VisitのIDとソース範囲、開始位置と計画順の切替、同一時計とUTC時刻の順序、認証済みIDでの開始・停止を検査する。認証自体、ネットワーク転送、時計同期、イベントのパッケージ内格納は未実装。
+両SDKでDistributed Sessionの準備済みスナップショットの作成・検証とドラフトパッケージへの格納を行う。有限計画の全VisitのIDとソース範囲、開始位置と計画順の切替、同一時計とUTC時刻の順序、認証済みIDでの開始・停止を検査する。候補への再束縛はVisitごとの全区間を比較する。Visit開始位置と演奏長を保った後続区間だけの移動は拒否することを、CI 46247998990のUbuntu・macOS候補ジョブで両SDKについて確認した。認証自体、ネットワーク転送、時計同期、イベントのパッケージ内格納は未実装。
 
 The OSTFP 5.4 Audio Model Validator is implemented in both SDKs. The TypeScript source suite exercises Render pins and scoped diagnostics. Python runtime verification, whole-Visit fallback validation and acoustic verification remain pending.
 

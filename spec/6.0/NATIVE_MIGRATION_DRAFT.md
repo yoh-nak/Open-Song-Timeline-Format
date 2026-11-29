@@ -30,6 +30,8 @@ Distributed 0.7の原典 `schema/ostf-distributed-session-0.7.schema.json` は `
 
 `OSTF-Draft-Distributed-Session` `0.1.0-draft.1` は、新規セッションの外部 `snapshot` を表す。利用側がセッションID、権限担当者ID、Performance Plan ID、Visit IDを指定する。SDKはScoreの文書・改訂IDと完全バイト識別子を確定し、該当する `orderedFinite` 計画の全VisitのIDとソース範囲を検査する。Visitの順序とそれまでの範囲長の合計から選択VisitのPerformance Tickを求める。 6.0候補SDKでは、Visit内のソース区間を半開区間として検査する。宣言された `timeline.duration` に終端が一致する区間は有効で、超える区間は無効となる。durationの省略時は追加の終端を設定しない。連続する複数のSection参照は、Source Tickで並べ替えず、指定の順序で演奏位置へ投影する。初期状態は `prepared`、状態改訂は `0`。形状は `native-session-snapshot.draft-1.schema.json` を参照。
 
+候補化や候補保存で準備済みスナップショットのScore参照を更新する場合、元Scoreと更新後のScoreから同じ有限計画を解決する。VisitのIDと序数順、および各区間のソース開始Tick、演奏開始Tick、長さが一致する場合に再束縛できる。同じVisit開始位置と総演奏長でも、後続区間のソースが移動していれば再束縛を拒否する。TypeScript・Pythonの候補化処理と生成候補の保存・検証処理は同じ比較を使用する。
+
 試作ライフサイクルは `sessionStarted`、0回以上の `visitChanged`、任意の `sessionStopped` の順とし、新しく受理したイベントごとに状態改訂を1ずつ進める。イベントは `recordType: "event"`、スナップショットと同じ `profile`・`profileVersion`・`sessionId`、`issuerParticipantId`、`eventId`、`baseStateRevision`、`resultStateRevision`、`kind`、直前に受理した文書の完全バイト識別子 `prior` を持つ。受理済みイベントの同一バイト再送では改訂と `prior` を維持する。
 
 イベントの形状は `native-session-event.draft-1.schema.json` で定義する。構造検査を通過したイベントには、SDKで発行者、直前の完全バイト識別子、状態改訂、参加者台帳、有限計画と時計アンカーを照合する。例えば再生中に空の `assignedTrackIds` で割当を解除した後、同一イベントを再送しても、次のVisit切替は最初に受理した解除のバイトを `prior` とし、最後に設定された時計アンカーを基準にする。
