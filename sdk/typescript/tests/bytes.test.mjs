@@ -2667,6 +2667,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     ...[candidateMissingWindowId, candidateInvalidWindowId, candidateMissingWindow, candidateShortWindow, ...candidateNonfiniteWindows]
       .map(archive => [archive, maskPointer + "/stft/windowAssetId"]),
   ]);
+  const pythonCases = [];
   for (const [archive, message, candidate, code = "SDK.INVALID_MANIFEST"] of [
     [redundantWindowAsset, "Audio Model STFT window asset has no role.", false],
     [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
@@ -2698,35 +2699,20 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
       const audit = await validateCandidateAudioModel(archive, limits);
       assert.deepEqual(audit.diagnostics, [{ code, message, documentPath: "production.json", pointer }]);
     }
-    if (process.env.OSTF_TEST_PYTHON) {
-      const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
-        fileURLToPath(new URL("../../python/src", import.meta.url));
-      const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
-import json, sys
-sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, validate_candidate_audio_model
-max_archive, max_expanded, max_members = json.loads(sys.argv[2])
-archive = sys.stdin.buffer.read()
-try:
-    inspect = inspect_native_ostfp_candidate if sys.argv[4] == "true" else inspect_native_ostfp_draft
-    reopened = inspect(archive, OstfpLimits(
-        max_archive_bytes=max_archive, max_expanded_bytes=max_expanded, max_members=max_members))
-except SdkError as error:
-    assert error.diagnostic.code == sys.argv[6]
-    assert error.diagnostic.message == sys.argv[3]
-else:
-    assert not sys.argv[3], "Invalid Audio Model declaration was accepted"
-    assert reopened.original.copy_bytes() == archive
-    assert reopened.resolve_resource("production.json", "productionAsset", "mask").copy_bytes().hex() == sys.argv[5]
-if sys.argv[7]:
-    audit = validate_candidate_audio_model(archive, OstfpLimits(max_archive, max_members, max_expanded))
-    assert [(d.code, d.message, d.document_path, d.pointer) for d in audit.diagnostics] == [
-        (sys.argv[6], sys.argv[3], "production.json", sys.argv[7])]
-`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]),
-        message, String(candidate), Buffer.from(maskBytes.copyBytes()).toString("hex"), code, pointer ?? ""],
-      { input: archive, encoding: "utf8", timeout: 30000 });
-      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-    }
+    if (process.env.OSTF_TEST_PYTHON) pythonCases.push({
+      archive: Buffer.from(archive).toString("base64"), message, candidate, code, pointer,
+    });
+  }
+  if (pythonCases.length > 0) {
+    const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
+      fileURLToPath(new URL("../../python/src", import.meta.url));
+    const matrix = fileURLToPath(new URL("../../../tools/check_audio_model_cases.py", import.meta.url));
+    const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", matrix, pythonSource], {
+      input: JSON.stringify({ cases: pythonCases, limits, mask: Buffer.from(maskBytes.copyBytes()).toString("hex") }),
+      encoding: "utf8", timeout: 120000,
+    });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.equal(Number(result.stdout.trim()), pythonCases.length);
   }
   const audioAuditDirectory = await mkdtemp(join(tmpdir(), "ostf-candidate-audio-audit-"));
   const audioAuditPath = join(audioAuditDirectory, "project.ostfp");
