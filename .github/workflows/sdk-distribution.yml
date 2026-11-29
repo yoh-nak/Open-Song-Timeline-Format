@@ -41,3 +41,10 @@ jobs:
             "$RUNNER_TEMP/ostf-tools/node_modules/typescript/bin/tsc" \
             "$(command -v python)" "" "$RUNNER_TEMP/ostf-draft-schemas" \
             "$RUNNER_TEMP/ostf-tools/node_modules/ajv/dist/2020.js"
+
+      - name: Verify recorded distribution evidence
+        run: |
+          set -- artifacts/sdk-distribution-*
+          test "$#" -eq 1
+          test -f "$1/verification.json"
+          node tools/verify_sdk_distribution_artifacts.mjs "$1"

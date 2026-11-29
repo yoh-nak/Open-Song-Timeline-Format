@@ -136,3 +136,7 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 | `baseline/ostf-special-tracks-1.0.schema.json` | 固定5.4 Special Tracks |
 
 公開予定目録のファイル集合は [移行台帳](../../registry/native-migration-draft-1.json) と完全一致させる。生成器は出力ディレクトリを作成する前に、監査ツールは読み込んだ目録に対して、同じファイル集合を照合する。固定5.4の依存スキーマとライセンスの原典識別子は [原典台帳](../../baseline.lock.json) に記録している。各系列の規範資料と適合試験は [適合性台帳](../../registry/conformance-inventory.json) を参照。
+
+### 配布監査の実行結果と成果物の照合
+
+配布監査は隔離したSDKで適合ケースを実行し、パッケージ、スキーマ、実行ログの識別情報を `verification.json` に記録する。保存後の照合は、そのレポートが指す実ファイルを再読込し、長さとSHA-256に加えてスキーマ識別子、継承資料、配布目録の整合性を検査する。各OSのCIでは同じ実行で生成した成果物を照合する。SDK対応表を指定する場合は、その表が参照する個別の監査記録を使用する。
