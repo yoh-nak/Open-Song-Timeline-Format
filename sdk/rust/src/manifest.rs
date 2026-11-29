@@ -74,6 +74,13 @@ impl<'a> OstfpVerifiedBindings<'a> {
         self.score
     }
 
+    /// Read the overview from the caller's verified Score member.
+    pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError> {
+        let overview = crate::score::inspect_score_bytes(self.score)?;
+        if overview.version != self.score_version { return Err(ByteError::InvalidManifest); }
+        Ok(overview)
+    }
+
     pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]> {
         self.assets.get(id).map(|asset| asset.bytes)
     }
@@ -453,6 +460,9 @@ mod tests {
             assert!(bindings.documents.iter().any(|document| document.role == role && document.path == path));
         }
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
+        let score = bindings.score_overview().unwrap();
+        assert_eq!(score.ppq, 960);
+        assert_eq!(score.tracks[0].clips[0].note_count, 1);
         assert_eq!(route.anchor_index, 1);
         assert_eq!(route.visits, [
             OstfpPreparedVisit { visit_id: "intro".into(), source_tick: 480, performance_tick: 0, duration_ticks: 480 },

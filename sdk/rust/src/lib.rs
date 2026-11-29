@@ -9,6 +9,8 @@ pub use manifest::{inspect_ostfp_manifest_bindings, verify_ostfp_manifest_member
     OstfpMemberDeclaration, OstfpPreparedRoute, OstfpPreparedVisit, OstfpVerifiedBindings};
 mod manifest_json;
 pub use manifest_json::decode_ostfp_manifest_json;
+mod score;
+pub use score::{inspect_score_overview, ScoreClipOverview, ScoreOverview, ScoreTempoOverview, ScoreTrackOverview};
 mod sha256;
 pub use sha256::sha256;
 mod stored_zip;
@@ -25,6 +27,7 @@ pub enum ByteError {
     InvalidPackageHeader,
     UnsupportedFormat,
     InvalidManifest,
+    InvalidStructure,
     CryptoUnavailable,
 }
 
@@ -37,6 +40,7 @@ impl ByteError {
             Self::InvalidPackageHeader => "SDK.INVALID_PACKAGE_HEADER",
             Self::UnsupportedFormat => "SDK.UNSUPPORTED_FORMAT",
             Self::InvalidManifest => "SDK.INVALID_MANIFEST",
+            Self::InvalidStructure => "SDK.INVALID_STRUCTURE",
             Self::CryptoUnavailable => "SDK.CRYPTO_UNAVAILABLE",
         }
     }

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの参照用Score概要
+
+Studio連携のC++参照用概要を参照し、5.4と6.0候補の単体Scoreおよび検証済みOSTFPから、題名、PPQ、テンポ列、トラック、クリップ区間、ノート件数を取得する。候補ZIP経路ではManifestとScoreの版も照合する。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合試験1件が通過した。拍子、Section、ノート内容と参照整合性の検査は次工程。
+
 ## 2026-11-29 — Rust SDKのPrepared Session演奏位置API
 
 Python SDKのPrepared Session検証結果に合わせ、検証済みVisitを演奏順に返す `candidate_prepared_route` を追加した。各Visitの開始ソースティック、累積演奏ティック、長さと、スナップショットの基準Visitの配列位置を返す。Windows Rust 1.85.1で単体14件と、ソース順と演奏順が異なるTypeScript生成候補ZIPの統合試験1件が通過した。次はRustのScore読取・意味検証の対応表を精査し、Studio利用の優先順位に沿って範囲を広げる。

@@ -6,7 +6,7 @@ use crate::manifest::{OstfpPreparedRoute, OstfpPreparedVisit, OstfpResourceBindi
 
 const INVALID: ByteError = ByteError::InvalidManifest;
 
-enum Json<'a> {
+pub(crate) enum Json<'a> {
     Object(HashMap<String, Json<'a>>),
     Array(Vec<Json<'a>>),
     String(String),
@@ -221,14 +221,14 @@ impl<'a> Parser<'a> {
     }
 }
 
-fn object<'a, 'b>(value: &'b Json<'a>) -> Result<&'b HashMap<String, Json<'a>>, ByteError> {
+pub(crate) fn object<'a, 'b>(value: &'b Json<'a>) -> Result<&'b HashMap<String, Json<'a>>, ByteError> {
     match value {
         Json::Object(fields) => Ok(fields),
         _ => Err(INVALID),
     }
 }
 
-fn string(fields: &HashMap<String, Json<'_>>, key: &str) -> Result<String, ByteError> {
+pub(crate) fn string(fields: &HashMap<String, Json<'_>>, key: &str) -> Result<String, ByteError> {
     match fields.get(key) {
         Some(Json::String(value)) => Ok(value.clone()),
         _ => Err(INVALID),
@@ -275,7 +275,7 @@ fn members(root: &HashMap<String, Json<'_>>, field: &str, length: Option<&str>, 
     }
 }
 
-fn parse(bytes: &[u8]) -> Result<Json<'_>, ByteError> {
+pub(crate) fn parse(bytes: &[u8]) -> Result<Json<'_>, ByteError> {
     let mut parser = Parser(std::str::from_utf8(bytes).map_err(|_| INVALID)?.chars());
     let value = parser.value(0)?;
     parser.whitespace();
@@ -505,7 +505,7 @@ pub(crate) fn check_candidate_score_pins<'a>(
     Ok(route)
 }
 
-fn visit_count(value: Option<&Json<'_>>) -> Result<u64, ByteError> {
+pub(crate) fn visit_count(value: Option<&Json<'_>>) -> Result<u64, ByteError> {
     let Some(Json::Number(token)) = value else { return Err(INVALID) };
     let (negative, digits, scale) = decimal_parts(token).ok_or(INVALID)?;
     if digits.is_empty() { return Ok(0); }
@@ -516,7 +516,7 @@ fn visit_count(value: Option<&Json<'_>>) -> Result<u64, ByteError> {
         .filter(|&value| value <= MAX_SAFE_COUNT).ok_or(INVALID)
 }
 
-fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64), ByteError> {
+pub(crate) fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64), ByteError> {
     let start = visit_count(range.get("start"))?;
     let duration = visit_count(range.get("duration"))?;
     if duration == 0 || duration > MAX_SAFE_COUNT - start { return Err(INVALID); }
