@@ -5186,8 +5186,7 @@ export async function writeCandidateAudioCompSelection(
   }
   if (group.activeCompId === compId) return project.original;
   const audioModel = record(value.audioModel ?? {});
-  const audioModelNeedsReview = Object.keys(audioModel).some(key => !["id", "profileVersion", "sources"].includes(key));
-  if (manifestNeedsScoreReview(manifestValue) || audioModelNeedsReview ||
+  if (manifestNeedsScoreReview(manifestValue) || audioModel.extensions !== undefined ||
       records(value.hostExtensions ?? []).length || documents.some(doc => doc.role !== "productionSession")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
   }
@@ -5196,9 +5195,19 @@ export async function writeCandidateAudioCompSelection(
     for (const regionId of comp.outputAudioRegionIds as string[]) mutes.set(regionId, comp.id !== compId);
   }
   const muteChanges = new Map<number, boolean>();
+  const changedRegionIds = new Set<unknown>();
   for (const [regionIndex, region] of records(value.audioRegions ?? []).entries()) {
     const mute = mutes.get(region.id);
-    if (mute !== undefined && region.mute !== mute) muteChanges.set(regionIndex, mute);
+    if (mute !== undefined && region.mute !== mute) {
+      muteChanges.set(regionIndex, mute);
+      changedRegionIds.add(region.id);
+    }
+  }
+  for (const render of records(audioModel.renders ?? [])) {
+    const participants = [...render.coveredAudioRegionIds as string[], ...render.outputAudioRegionIds as string[]];
+    if (participants.some(id => changedRegionIds.has(id))) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.");
+    }
   }
   const limit = limits.maxExpandedBytes;
   let updated = replaceValidatedArrayScalars(production.copyBytes(), "audioTakeGroups", "activeCompId",

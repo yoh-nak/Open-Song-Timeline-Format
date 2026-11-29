@@ -5717,13 +5717,19 @@ def write_candidate_audio_comp_selection(
         raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.")
     if group["activeCompId"] == comp_id:
         return project.original
-    audio_model_needs_review = bool(_record(value.get("audioModel", {})).keys() - {"id", "profileVersion", "sources"})
-    if (_manifest_needs_score_review(manifest_value) or audio_model_needs_review or value.get("hostExtensions")
+    audio_model = _record(value.get("audioModel", {}))
+    if (_manifest_needs_score_review(manifest_value) or "extensions" in audio_model or value.get("hostExtensions")
             or any(doc.get("role") != "productionSession" for doc in documents)):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.")
     mutes = {region_id: comp["id"] != comp_id for comp in comps for region_id in comp["outputAudioRegionIds"]}
-    mute_changes = {i: mutes[region["id"]] for i, region in enumerate(_records(value.get("audioRegions", [])))
+    regions = _records(value.get("audioRegions", []))
+    mute_changes = {i: mutes[region["id"]] for i, region in enumerate(regions)
                     if region["id"] in mutes and region["mute"] != mutes[region["id"]]}
+    changed_region_ids = {regions[i]["id"] for i in mute_changes}
+    for render in _records(audio_model.get("renders", [])):
+        if not (changed_region_ids.isdisjoint(render["coveredAudioRegionIds"])
+                and changed_region_ids.isdisjoint(render["outputAudioRegionIds"])):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.")
     limit = limits.max_expanded_bytes
     updated = _replace_validated_array_scalars(production.copy_bytes(), "audioTakeGroups", "activeCompId",
                                                {group_index: comp_id}, limit)

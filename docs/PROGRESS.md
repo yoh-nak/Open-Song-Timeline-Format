@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Audio Comp選択と保存Renderの依存を照合
+
+両SDKで、ミュートを変更するRegionが保存Renderの入力または出力に使われている場合に書込を拒否する。TypeScriptで関連Renderの拒否と独立Renderの保持を確認した。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。Pythonで非空Renderを使う対照試験と関連Renderの再生成は後続。
+
 ## 素材のみを記述するAudio ModelでComp選択を保存
 
 候補OSTFPでAudio Modelの素材宣言を検査・保持し、2つのComp間を切り替えて再読込した。既定を継承するVisitのみが切り替わり、出力ZIPは期待値と完全一致した。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。Renderを持つAudio Modelの変更は引き続き要レビュー。次は保存Renderの適用範囲と、選択変更による古いRenderの判定を試験する。

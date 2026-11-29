@@ -935,9 +935,39 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           alternate.audioRegions.at(-1).mute = false;
           assert.deepEqual(switched.copyBytes(), (await packageWithProduction(alternate)).copyBytes());
           alternate.audioModel.renders = [];
-          const requiresReview = await packageWithProduction(alternate);
-          await assert.rejects(sdk.writeCandidateAudioCompSelection(requiresReview.copyBytes(), await requiresReview.identify(),
-            limits, "group", "comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+          const withEmptyRenders = await packageWithProduction(alternate);
+          const restored = await sdk.writeCandidateAudioCompSelection(withEmptyRenders.copyBytes(), await withEmptyRenders.identify(),
+            limits, "group", "comp");
+          group.activeCompId = "comp";
+          alternate.audioRegions[outputIndex].mute = false;
+          alternate.audioRegions.at(-1).mute = true;
+          assert.deepEqual(restored.copyBytes(), (await packageWithProduction(alternate)).copyBytes());
+          const model = alternate.audioModel;
+          const renderOutput = alternate.audioRegions[outputIndex];
+          const renderFrames = alternate.assets.find(asset => asset.id === "render").frameCount;
+          model.sources.push({ id: "stored", assetId: "render", assetSha256: renderedHash,
+            role: "rendered", decoding: "pcm-container", derivedFromSourceIds: ["recording"] });
+          model.objects = [{ id: "input-object", kind: "mixture", provenance: "authored", isolation: "not-separated",
+            sourceRange: { sourceId: "recording", startFrame: 0, frameCount: 1, channels: [0] } }];
+          model.editPlans = [{ id: "edit", inputSourceIds: ["recording"], analysisIds: [], hypothesisIds: [],
+            operations: [{ id: "gain", kind: "gain", gainDb: -3, targetObjectId: "input-object",
+              coordinateSpace: "original-source-frames" }], state: "ready" }];
+          model.renders.push({ id: "saved-render", editPlanId: "edit", scoreSha256: alternate.score.sha256,
+            engine: { id: "test/render", version: "1" },
+            inputs: [{ sourceId: "recording", assetSha256: waveHash }], coveredAudioRegionIds: ["region"],
+            outputAudioRegionIds: [renderOutput.id], output: { sourceId: "stored", startFrame: 0, frameCount: renderFrames },
+            mode: "replacement", stage: "pre-channel-processing", determinism: "stored-output-only" });
+          const related = await packageWithProduction(alternate);
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(related.copyBytes(), await related.identify(),
+            limits, "group", "alternate-comp"), /saved Audio Model render participant/);
+          alternate.audioRegions.push({ ...renderOutput, id: "independent-render", startTick: 3000, mute: true });
+          model.renders[0].outputAudioRegionIds = ["independent-render"];
+          const unrelated = await packageWithProduction(alternate);
+          assert.deepEqual((await sdk.validateCandidateAudioTakeGroups(unrelated.copyBytes(), limits)).diagnostics, []);
+          const preserved = await sdk.writeCandidateAudioCompSelection(unrelated.copyBytes(), await unrelated.identify(),
+            limits, "group", "alternate-comp");
+          const preservedProject = await sdk.inspectNativeOstfpCandidate(preserved.copyBytes(), limits);
+          assert.deepEqual(JSON.parse(Buffer.from(preservedProject.readMember("production.json").copyBytes())).audioModel, model);
           await assert.rejects(sdk.writeCandidateAudioCompSelection(cleared.copyBytes(), pin, limits, "group", null),
             error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;
