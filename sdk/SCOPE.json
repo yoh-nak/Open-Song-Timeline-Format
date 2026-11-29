@@ -31,7 +31,9 @@
       "subtitleAfterCandidateEdit": "unsupported-field",
       "additionalTrack": "multiple-tracks",
       "parallelLyrics": "lyrics-structure",
-      "differentManifestTitle": "unsupported-field"
+      "differentManifestTitle": "unsupported-field",
+      "scoreNotation": "notation-data",
+      "clipMidiEvents": "midi-expression"
     }
   },
   "bindings": [

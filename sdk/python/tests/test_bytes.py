@@ -2793,6 +2793,19 @@ class LiteConversionTests(unittest.TestCase):
                 self.assertEqual(rejected.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
 
 
+def strict_score_loss_cases(vectors):
+    core = vectors["core"]
+    written = deepcopy(core)
+    written["tracks"][0]["clips"][0]["midiEvents"] = vectors["writtenPerformance"]["midiEvents"]
+    written["notation"] = vectors["writtenPerformance"]["notation"]
+    return (
+        ({**core, "tracks": [*core["tracks"], vectors["additionalTrack"]]}, [("/tracks", "multiple-tracks")]),
+        ({**core, "song": {**core["song"], "primaryLyricDocumentId": "lite.lyrics"}, "lyrics": vectors["parallelLyrics"]},
+         [("/lyrics/documents", "lyrics-structure"), ("/lyrics/phrases", "lyrics-structure")]),
+        (written, [("/tracks/0/clips/0/midiEvents", "midi-expression"), ("/notation", "notation-data")]),
+    )
+
+
 class LiteCollapseReportTests(unittest.TestCase):
     def test_strict_report_and_bounded_refusals(self):
         vectors = json.loads(
@@ -2817,13 +2830,8 @@ class LiteCollapseReportTests(unittest.TestCase):
         self.assertEqual(result.report["source"], artifact(locations.source_uri, raw))
         self.assertEqual(result.report["output"], artifact(locations.output_uri, output))
 
-        core = vectors["core"]
-        for fields, expected in (
-            ({"tracks": [*core["tracks"], vectors["additionalTrack"]]}, [("/tracks", "multiple-tracks")]),
-            ({"song": {**core["song"], "primaryLyricDocumentId": "lite.lyrics"}, "lyrics": vectors["parallelLyrics"]},
-             [("/lyrics/documents", "lyrics-structure"), ("/lyrics/phrases", "lyrics-structure")]),
-        ):
-            source = json.dumps({**core, **fields}, ensure_ascii=False).encode("utf-8")
+        for score, expected in strict_score_loss_cases(vectors):
+            source = json.dumps(score, ensure_ascii=False).encode("utf-8")
             with self.assertRaises(LiteCollapseError) as refused:
                 convert(source)
             report = refused.exception.report
@@ -2901,12 +2909,8 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
                          wrapper["expectedRefusals"])
         self.assertNotIn("output", report)
         score_path = "arrangement/melody.ostf"
-        for fields, score_losses in (
-            ({"tracks": [*core["tracks"], self.vectors["additionalTrack"]]}, [("/tracks", "multiple-tracks")]),
-            ({"song": {**core["song"], "primaryLyricDocumentId": "lite.lyrics"}, "lyrics": self.vectors["parallelLyrics"]},
-             [("/lyrics/documents", "lyrics-structure"), ("/lyrics/phrases", "lyrics-structure")]),
-        ):
-            source = package_bytes({**core, **fields}, wrapper["differentTitle"], score_path)
+        for score, score_losses in strict_score_loss_cases(self.vectors):
+            source = package_bytes(score, wrapper["differentTitle"], score_path)
             with self.assertRaises(LiteCollapseError) as rejected:
                 convert(source)
             report = rejected.exception.report

@@ -83,6 +83,8 @@ Manifest 1.4 はこの表に示す組み合わせを保持している。Compani
 
 固定版 `docs/OSTF_LITE.md` §§9–10と `$defs/ConversionReport` の損失分類を引き継ぐ。複数のトラックを1本のメロディーに縮約できない場合は `multiple-tracks` を `/tracks` に記録する。歌詞の文書・フレーズ・単位・アラインメントの配列長を再現できない場合は、該当する配列の位置に `lyrics-structure` を記録する。たとえば日本語の歌詞と別文書の対訳を含むScoreでは、`/lyrics/documents` と `/lyrics/phrases` の両方を報告する。両者を分けておくことで、ホストはどの情報を保持するために書き出しを見送ったかを表示できる。
 
+Scoreに記譜プロファイルがある場合は `/notation` に `notation-data` を記録する。クリップに `midiEvents` がある場合はその配列の位置に `midi-expression` を記録する。たとえばペダルのControl Changeはノートだけを取り出すと失われる。ノート自体を変換できても、これらを含むScoreの厳密変換は拒否する。
+
 固定OSTFPを直接Liteへ書き出す場合、拒否報告書の `source` は入力ZIP全体を識別する。ManifestのタイトルとScoreの曲名が異なるとき、Liteは単一の曲名しか保持できないため、`manifest.json` の `/title` を `unsupported-field` として報告する。Score側にも損失がある場合は、Manifestが指定したScoreメンバー名を各損失の `documentPath` に設定する。
 
 ## 3. 最初に実装する移行前の経路

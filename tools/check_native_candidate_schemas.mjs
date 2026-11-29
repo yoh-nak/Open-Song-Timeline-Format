@@ -296,6 +296,13 @@ const danglingComp = structuredClone(midiTakes);
 danglingComp.takeGroups[0].activeCompId = "absent";
 check("core", danglingComp, true, "A dangling Comp ID requires semantic validation");
 
+const { core: writtenScore, writtenPerformance } = await readRepositoryJson("sdk/fixtures/lite-collapse-cases.json");
+writtenScore.notation = writtenPerformance.notation;
+writtenScore.tracks[0].clips[0].midiEvents = writtenPerformance.midiEvents;
+const writtenDraft = await migrateCoreToNativeDraft(Buffer.from(JSON.stringify(writtenScore)), 100000);
+const writtenCandidate = await migrateDraftCoreToCandidate(writtenDraft.output.copyBytes(), 100000);
+check("core", JSON.parse(Buffer.from(writtenCandidate.output.copyBytes())), true, "Score with notation and MIDI CC");
+
 const liteInput = await readFile(new URL(`../${lock.extractTo}/examples/01-song.ostfl.json`, import.meta.url));
 const liteLimit = 100000;
 const fixedExpansion = await convertLiteToCore(liteInput, liteLimit, liteLimit, 1000);

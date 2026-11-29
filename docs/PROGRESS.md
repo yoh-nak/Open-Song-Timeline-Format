@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 記譜とMIDI制御イベントをLite損失として個別に報告
+
+同じノートを保持できても、Liteには楽譜のパート・譜表やサステインペダルのCC64を記録できない。両SDKが `/notation` に `notation-data`、`/tracks/0/clips/0/midiEvents` に `midi-expression` を返すよう修正した。Windowsで両言語の単体・パッケージ厳密変換試験が通過した。入力例は公開移行APIを経て候補Coreとなり、ローカル配置・公開予定配置の15スキーマを用いる検査も完走した。[共通試験入力](../sdk/fixtures/lite-collapse-cases.json)
+
+直前の `ade0410` で追加した隔離npm・wheelのLite試験は、Ubuntu 24.04とmacOS 15の配布ジョブで成功した。ネイティブ候補の2ジョブも成功。`STATUS.json` のGitHub保存状態をリモートdevelopの実態に合わせ、正式リリースの有無を明示した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46281624693)
+
+次は、OSTFPでProductionやExpressionを含むとき、パッケージ全体の拒否報告から対象の文書と意味を特定できる範囲を固定版のLite変換規則と照合する。正式リリースの残作業は規範本文と版の確定、公開SDKの対応範囲の決定、対象配布物の検証。
+
 ## OSTFP全体のLite書き出しで失われる位置を照合
 
 Manifestにだけ存在する別タイトルを `manifest.json` の `/title` に `unsupported-field` として報告するよう、両SDKを修正した。同じ報告書で `arrangement/melody.ostf` の複数トラック、または歌詞文書・フレーズの損失を位置付きで取得できた。拒否報告書のSHA-256とバイト長は入力ZIP全体と一致した。WindowsでTypeScriptビルドと厳密変換2試験、Pythonの対応2試験に成功した。

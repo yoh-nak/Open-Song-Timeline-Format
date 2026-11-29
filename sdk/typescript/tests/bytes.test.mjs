@@ -4613,6 +4613,19 @@ test("Lite conversion matches shared numeric, Unicode and byte-boundary expectat
 
 const collapseVectors = JSON.parse(await readFile(new URL("../../fixtures/lite-collapse-cases.json", import.meta.url), "utf8"));
 
+function strictScoreLossCases() {
+  const { core, additionalTrack, parallelLyrics, writtenPerformance } = collapseVectors;
+  const written = structuredClone(core);
+  written.tracks[0].clips[0].midiEvents = writtenPerformance.midiEvents;
+  written.notation = writtenPerformance.notation;
+  return [
+    [{ ...core, tracks: [...core.tracks, additionalTrack] }, [["/tracks", "multiple-tracks"]]],
+    [{ ...core, song: { ...core.song, primaryLyricDocumentId: "lite.lyrics" }, lyrics: parallelLyrics },
+      [["/lyrics/documents", "lyrics-structure"], ["/lyrics/phrases", "lyrics-structure"]]],
+    [written, [["/tracks/0/clips/0/midiEvents", "midi-expression"], ["/notation", "notation-data"]]],
+  ];
+}
+
 test("strict Lite collapse reports actual output and bounded source-only refusals", async () => {
   const { core, canonicalLite, sourceUri, outputUri, refusals } = collapseVectors;
   const encoder = new TextEncoder();
@@ -4628,12 +4641,8 @@ test("strict Lite collapse reports actual output and bounded source-only refusal
   assert.deepEqual(result.report.source, { uri: sourceUri, ...await identifyBytes(raw, raw.byteLength), mediaType: "application/json" });
   assert.deepEqual(result.report.output, { uri: outputUri, ...await identifyBytes(output, output.byteLength), mediaType: "application/json" });
 
-  for (const [fields, expected] of [
-    [{ tracks: [...core.tracks, collapseVectors.additionalTrack] }, [["/tracks", "multiple-tracks"]]],
-    [{ song: { ...core.song, primaryLyricDocumentId: "lite.lyrics" }, lyrics: collapseVectors.parallelLyrics },
-      [["/lyrics/documents", "lyrics-structure"], ["/lyrics/phrases", "lyrics-structure"]]],
-  ]) {
-    const input = encoder.encode(JSON.stringify({ ...core, ...fields }));
+  for (const [score, expected] of strictScoreLossCases()) {
+    const input = encoder.encode(JSON.stringify(score));
     const identity = await identifyBytes(input, input.byteLength);
     await assert.rejects(convert(input), error => {
       assert.ok(error instanceof LiteCollapseError);
@@ -4698,12 +4707,8 @@ test("strict OSTFP collapse identifies the archive and reports separate document
   });
 
   const scorePath = "arrangement/melody.ostf";
-  for (const [fields, scoreLosses] of [
-    [{ tracks: [...core.tracks, collapseVectors.additionalTrack] }, [["/tracks", "multiple-tracks"]]],
-    [{ song: { ...core.song, primaryLyricDocumentId: "lite.lyrics" }, lyrics: collapseVectors.parallelLyrics },
-      [["/lyrics/documents", "lyrics-structure"], ["/lyrics/phrases", "lyrics-structure"]]],
-  ]) {
-    const input = await packageBytes({ ...core, ...fields }, wrapper.differentTitle, scorePath);
+  for (const [score, scoreLosses] of strictScoreLossCases()) {
+    const input = await packageBytes(score, wrapper.differentTitle, scorePath);
     const identity = await identifyBytes(input, input.byteLength);
     await assert.rejects(convert(input), error => {
       assert.ok(error instanceof LiteCollapseError);

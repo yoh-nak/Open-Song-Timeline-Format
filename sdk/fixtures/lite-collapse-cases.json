@@ -45,6 +45,16 @@
     ]
   },
   "additionalTrack": { "id": "countermelody", "name": "Countermelody", "trackType": "melodic", "clips": [] },
+  "writtenPerformance": {
+    "notation": {
+      "id": "sheet", "profileVersion": "1.0.0", "parts": [{ "id": "part", "name": "Melody", "order": 0 }],
+      "staves": [{ "id": "staff", "partId": "part", "number": 1, "kind": "standard" }],
+      "voices": [{ "id": "voice", "partId": "part" }],
+      "measures": [{ "id": "bar", "partId": "part", "order": 0, "label": "1", "durationQuarter": { "numerator": 4, "denominator": 1 } }],
+      "events": []
+    },
+    "midiEvents": [{ "id": "pedal-on", "type": "controlChange", "start": 0, "channel": 1, "controller": 64, "value": 127 }]
+  },
   "parallelLyrics": {
     "documents": [{ "id": "lite.lyrics", "language": "ja" }, { "id": "translation", "language": "en" }],
     "phrases": [

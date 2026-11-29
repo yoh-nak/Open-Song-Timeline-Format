@@ -200,6 +200,10 @@ def _refusal_loss_code(issue: "LiteCollapseIssue", path: str | None) -> str:
         return "identity-change"
     if path == "manifest.json" and pointer == "/title" and reason == "different-value":
         return "unsupported-field"
+    if reason == "source-member" and pointer == "/notation":
+        return "notation-data"
+    if reason == "source-member" and re.fullmatch(r"/tracks/[0-9]+/clips/[0-9]+/midiEvents", pointer):
+        return "midi-expression"
     if pointer == "/ppq":
         return "timebase-change"
     if pointer.endswith("/id") and reason == "different-value":
