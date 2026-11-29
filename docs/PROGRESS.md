@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限Visitの候補CIに固定5.4資料の展開を追加
+
+CI 46247346906のUbuntu・macOS候補ジョブで終端テスト手順が失敗。Ubuntuログでは、公開セッション試験が使用する固定5.4の10-generative-portable-project.ostfpが未展開で、テスト本体へ到達していなかった。候補CIで既存のbootstrap_baseline.pyを実行してから試験するよう修正した。差分検査済み。次は修正後CIでTypeScript・Python・Rustの実行結果を確認する。
+
 ## 有限Visitの境界規則を移行草案に明記
 
 候補SDKが扱う半開区間、終端一致、宣言終端の省略、Section参照順を移行草案に記載した。Rustの対照ケースにdurationの明示nullを追加し、総演奏長の超過が宣言Timeline終端の超過で隠れない入力を明示した。差分検査済み。CI 46247346906は確認時点で進行中で、今回のRustケースの実行は次のCI待ち。
