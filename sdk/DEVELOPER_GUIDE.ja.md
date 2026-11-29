@@ -504,6 +504,25 @@ Pythonも確認する場合は Python 3.11以上のビルド環境で sdk/python
 
 インストール済みCLIのスモーク検証で、存在しないRender履歴ID、移行記録なし、版の違う入力を区別する。異常来歴についてはProductionメンバーパス、JSON Pointer、入力のバイト保持を照合する。
 
+### 共通のツール提案要求を組み立てる
+
+発見記述子を `parseDraftToolDescription` で読み、ホストが実装する操作と利用可能な機能を用意する。例えばホストとツールの双方がクリップ整列の試験操作に対応するときは、次のように要求を生成できる。
+
+```ts
+const operation = "example.org/quantize-clip-v1";
+const target = "clip-selection";
+const host = {
+  revisions: [1],
+  operations: [{ operation, target, requiredHostFeatures: ["edit-transaction"] }],
+};
+const input = new TextEncoder().encode('{"clipId":"clip1","startTick":121}');
+const request = encodeDraftToolProposalRequest(
+  host, toolCapabilities, target, new Set(["edit-transaction"]), operation, input,
+);
+```
+
+`toolCapabilities` は接続先から得た能力記述子を解析した値。VST3の試作では、`request` のバイトを共通提案IIDの `readToolProposal` に渡す。ツールが返した提案は操作自身のルールで検査し、選択や改訂が現在も一致する場合にだけホストのトランザクションへ渡す。Pythonでは同じ入力を `encode_draft_tool_proposal_request` で処理できる。[共通提案のAPI](API_REFERENCE.md#共通のツール提案要求)
+
 ### Note SplitterでOSTFPの保存候補を作る
 
 [共通サンプル](fixtures/tool-note-split-cases.json)と同じ形式の提案を用意し、選択時に得た元ZIPの識別子、Track／Clip ID、選択Note ID、ホストが予約した新規IDを `writeOstfpNoteSplits`（Pythonでは `write_ostfp_note_splits`）に渡します。分割したNoteの先頭発音は元IDを維持し、明示されたリリースベロシティ、確率0または1、ベロシティ偏差は各発音が引き継ぎます。例えば偏差+50のNoteからベロシティ80の発音を作ると、端点が130になるため保存候補は返りません。ルーティング専用Production 0.7.0がある場合はScoreへの参照も更新されます。TrackからMasterへ直接出力しつつBusへのセンドを置く構成では、Busの出力もMasterへつなげられます。出力やセンドが循環している場合、または参照先が存在しない場合は保存候補を作成できません。Channel・Sendの[オートメーション例](fixtures/tool-mixer-automation.json)も保存できます。再読込した候補を同じScore Tickで評価すると、この例のTick 480ではゲインが−6 dB、センドが無効になります。Productionに添付資料や音声素材を置く場合は、[素材束縛の例](../examples/sdk/ostfp-production-attachment.md)のように素材をZIP内に格納し、Productionの資源IDをManifestの素材IDへ明示的に束縛します。戻り値は保存候補です。現行プロジェクトの改訂を再確認し、ホストのUndo単位で採用してください。

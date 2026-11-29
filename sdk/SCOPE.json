@@ -29,8 +29,8 @@
   ],
   "rustPreview": { "path": "rust", "status": "partial-source-verification", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
   "candidateDistributionEvidence": {
-    "sourceCommit": "7baff02fd942b84adc5520a5c1b823915ba812f0",
-    "report": "../artifacts/sdk-distribution-2GGbqT/verification.json",
+    "sourceCommit": "618cdf9a035ec30fdd777e905f7279ed627a424c",
+    "report": "../artifacts/sdk-distribution-rU8olV/verification.json",
     "platform": "Windows x64",
     "runtimes": { "node": "22.13.1", "python": "3.11.9" },
     "wireVersions": {
@@ -41,7 +41,7 @@
       "candidate Core and OSTFP Validator diagnostics",
       "candidate OSTFP scoped Score edits and reopening",
       "candidate OSTFP migration, projection and exact restoration on covered inputs",
-      "tool capability negotiation and scoped edit validation with shared fixtures",
+      "tool capability negotiation, shared proposal request byte parity and scoped edit validation with an independent fixture",
       "candidate OSTFP velocity edits and cross-SDK reopening",
       "candidate OSTFP Note splits and cross-SDK reopening with exact Score bytes"
     ]

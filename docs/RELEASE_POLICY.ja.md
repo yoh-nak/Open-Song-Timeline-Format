@@ -15,7 +15,7 @@
 | OSTF Tools | SDKと独立試験ホストで能力交渉と限定編集を検証した。 | 対応を表明する操作を製品非依存の試験入力で検証する。個別製品の相互運用結果は任意の統合記録として追跡する。 |
 | GitHubとパッケージ配布 | ソースを公式リポジトリの `develop` で管理し、検査用配布物はローカルに保存している。 | 正式リリースの実行、タグ、公開設定は別途の指示に従う。 |
 
-検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-I3XtxU/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
+検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-rU8olV/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
 
 5.4のアーカイブに含まれる過去の報告書は、その当時の版と作業だけを説明します。6.0の検証結果として転用しません。
 
@@ -26,7 +26,7 @@
 現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
 
 ```powershell
-node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-2GGbqT --scope sdk/SCOPE.json
+node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-rU8olV --scope sdk/SCOPE.json
 ```
 
 この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。
