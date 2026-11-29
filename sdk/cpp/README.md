@@ -112,3 +112,5 @@ cmake --build artifacts/cpp-host --config Release
 ```
 
 The [consumer smoke project](tests/cmake_consumer/CMakeLists.txt) verifies the external-host link boundary. Configure it with `-S sdk/cpp/tests/cmake_consumer` and the same dependency paths. Run `ostf_cpp_consumer` with the OSTFP path, expected package version, expected Score version, and expected song title. Use `host-reader` in place of the title when a legacy archive must be routed to a host reader.
+
+With a Windows MSVC environment, also set `OSTF_CPP_JUCE_SOURCE_DIR` to an existing JUCE source tree and build `--target ostfp_juce_stream`. The test accepts the OSTFP path, expected Score version, and expected song title. Use `host-reader` as the title for legacy routing or an SDK diagnostic code to check refusal with cursor restoration. JUCE and the SDK use the same zlib target in this build.
