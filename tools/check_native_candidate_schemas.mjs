@@ -177,6 +177,28 @@ for (const name of names) {
   assert.ok(publicValidator.getSchema(publicIds.get(name)), `Compile public ID for ${name}`);
 }
 
+const fixedAudio = JSON.parse(await readFile(new URL(
+  `../${lock.extractTo}/schema/ostf-audio-model-1.0.schema.json`, import.meta.url)));
+const fixedAudioValidator = new Ajv2020({ strict: false, validateFormats: false });
+fixedAudioValidator.addSchema(bundle.get("ostf-common-1.0.schema.json"));
+fixedAudioValidator.addSchema(fixedAudio);
+const audioFilename = "native-audio-model.draft-1.schema.json";
+const stftPointer = "#/$defs/Stft";
+const stft = { sourceId: "source", startFrame: 0, frameCount: 2, fftSize: 2, hopFrames: 2,
+  window: "hann", windowPeriodic: true, normalization: "unitary", centering: "left", padding: "none",
+  sidedness: "one-sided", dtype: "float32le", axisOrder: ["channel", "time", "frequency"], dimensions: [1, 1, 2] };
+const fixedStft = fixedAudioValidator.getSchema(fixedAudio.$id + stftPointer);
+const candidateStft = validator.getSchema(uri(audioFilename) + stftPointer);
+const publicStft = publicValidator.getSchema(publicIds.get(audioFilename) + stftPointer);
+const unusedWindowAsset = { ...stft, windowAssetId: "window-coefficients" };
+assert.ok(fixedStft(unusedWindowAsset), "Fixed 5.4 schema permits an extra window asset reference");
+for (const validate of [candidateStft, publicStft]) {
+  assert.ok(validate(stft), "Candidate accepts a built-in window without an asset reference");
+  assert.ok(validate({ ...unusedWindowAsset, window: "asset" }), "Candidate accepts an explicitly asset-backed window");
+  assert.equal(validate(unusedWindowAsset), false, "Candidate refuses an asset reference with a built-in window");
+}
+console.log("Checked the fixed-to-candidate STFT window asset schema boundary.");
+
 function check(name, value, expected, label) {
   const filename = `native-${name}.candidate.schema.json`;
   for (const validate of [validator.getSchema(uri(filename)), publicValidator.getSchema(publicIds.get(filename))]) {
