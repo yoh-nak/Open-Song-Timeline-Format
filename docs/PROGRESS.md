@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限Visitの開始位置を3言語でCI照合
+
+同じ演奏経路の草案・候補OSTFPから、TypeScriptとPythonのセッション検証およびC++ Score概要を使って、Visit順と各Source・Performance開始Tickを照合する。比較対象はVisitの開始位置。全区間、Part、Rustの同じ投影は別工程。差分検査済み、実行はCI待ち。
+
 ## 有限VisitのCI診断期待値を修正
 
 CI 46246612599のUbuntu・macOS候補ジョブは失敗。Ubuntuのログで範囲外のロール置換を正しく拒否し、SDK.INVALID_STRUCTUREを返したことを確認した。CI側がSDK.UNRESOLVED_RESOURCEを期待していたため、時間条件に違反する置換、Section重複、Timeline終端超過の3件を構造違反に分類した。未知Trackは参照未解決を期待する。次は修正コミットの候補CIと、同じ入力による言語間照合。

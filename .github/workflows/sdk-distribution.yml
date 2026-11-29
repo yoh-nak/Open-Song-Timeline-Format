@@ -68,7 +68,7 @@ jobs:
           rustup toolchain install 1.85.1 --profile minimal
           npm install --prefix "$RUNNER_TEMP/ostf-tools" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3
           node "$RUNNER_TEMP/ostf-tools/node_modules/typescript/bin/tsc" -p sdk/typescript/tsconfig.json
-          node sdk/rust/tests/candidate_interop_fixture.mjs "$RUNNER_TEMP/ostf-candidate.ostfp"
+          node sdk/rust/tests/candidate_interop_fixture.mjs "$RUNNER_TEMP/ostf-candidate.ostfp" "$RUNNER_TEMP/ostf-session-draft.ostfp"
       - name: Test the Rust preview and cross-SDK candidate reader
         run: |
           cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml
@@ -214,6 +214,20 @@ jobs:
           for path in (original, compressed):
               actual = json.loads(subprocess.check_output([executable, path]))
               assert actual == expected, actual
+          sys.path.insert(0, str(Path("sdk/python/src").resolve()))
+          from ostf_sdk import OstfpLimits, verify_draft_session_snapshot
+
+          draft = directory / "ostf-session-draft.ostfp"
+          with zipfile.ZipFile(draft) as archive:
+              snapshot = archive.read("session.json")
+          verified = verify_draft_session_snapshot(draft.read_bytes(), OstfpLimits(65536, 16, 65536), snapshot, 4096)
+          typescript_visits = json.loads(draft.with_suffix(".ostfp.visits.json").read_text())
+          cpp_visits = [
+              {"visitId": visit["id"], "sourceTick": visit["segments"][0]["sourceStartTick"],
+               "performanceTick": visit["segments"][0]["performanceStartTick"]}
+              for visit in actual["performancePlans"][0]["visits"]
+          ]
+          assert list(verified.visits) == typescript_visits == cpp_visits
           print("C++ candidate overview matched the source Score for stored and Deflate OSTFP.")
           stale = directory / "ostf-candidate-stale-score.ostfp"
           with zipfile.ZipFile(compressed) as source, zipfile.ZipFile(stale, "x") as output:

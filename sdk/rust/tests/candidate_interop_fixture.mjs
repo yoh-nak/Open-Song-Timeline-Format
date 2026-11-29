@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import {
   ByteSequence, attachDraftPackageEvidence, attachDraftSessionSnapshot,
-  authorDraftSessionSnapshot, inspectNativeOstfpCandidate, migrateDraftOstfpToCandidate,
+  authorDraftSessionSnapshot, inspectNativeOstfpCandidate, migrateDraftOstfpToCandidate, verifyDraftSessionSnapshot,
 } from "../../typescript/dist/index.js";
 import { writeStoredOstfp } from "../../typescript/dist/zip.js";
 
@@ -64,3 +64,9 @@ const bothRoles = await attachDraftPackageEvidence(evidence.copyBytes(), limits,
 const candidate = await migrateDraftOstfpToCandidate(bothRoles.copyBytes(), limits);
 await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
 await writeFile(output, candidate.output.copyBytes());
+if (process.argv[3]) {
+  const snapshotBytes = json(snapshot).copyBytes();
+  const verified = await verifyDraftSessionSnapshot(base.copyBytes(), limits, snapshotBytes, 4096);
+  await writeFile(process.argv[3], prepared.copyBytes());
+  await writeFile(process.argv[3] + ".visits.json", JSON.stringify(verified.visits));
+}
