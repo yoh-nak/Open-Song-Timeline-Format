@@ -2901,6 +2901,7 @@ print(baseline.output_identity.sha256)
       }
     }
     await writeFile(cliSource, renderWithOpaqueHostData);
+    const blockedDraftOutput = join(cliDir, "blocked-render.ostfp");
     for (const run of candidateCommands) {
       const plan = run("plan-migration", cliSource, "--reissue-audio-renders");
       assert.equal(plan.status, 1, plan.stderr);
@@ -2908,6 +2909,12 @@ print(baseline.output_identity.sha256)
       assert.equal(report.reissueAudioRenders, true);
       assert.ok(report.blockers.some(entry =>
         entry.code === "draft-production-review-required" && entry.path === "production.json"));
+      const blocked = run("migrate-draft", cliSource, blockedDraftOutput, "--reissue-audio-renders");
+      assert.equal(blocked.status, 1);
+      const blockedReport = JSON.parse(blocked.stdout);
+      assert.equal(blockedReport.eligible, false);
+      assert.deepEqual(blockedReport.blockers, report.blockers);
+      await assert.rejects(readFile(blockedDraftOutput), { code: "ENOENT" });
       assert.deepEqual(new Uint8Array(await readFile(cliSource)), renderWithOpaqueHostData);
     }
     await writeFile(cliSource, baselineCandidate.output.copyBytes());
