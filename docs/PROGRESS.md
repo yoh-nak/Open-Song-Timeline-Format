@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの候補Manifest文書IDとScoreピン
+
+Python候補Readerの文書記述子とScoreピンの制約に合わせ、候補Manifestで文書IDの書式・重複と `required` の型を検査する。Production Session、Expression、Portable DSPの本文からScoreの版、SHA-256、指定された文書ID・リビジョンIDを照合するAPIも追加した。Windows Rust 1.85.1で単体10件と共有試験2件が通過。Expressionの試験で素材束縛が有効でもScoreピンが不一致なら拒否することを確認した。次はProductionへの追加ピン、他の付属文書のScoreとの関連、実サンプルでの照合。
+
 ## 2026-11-29 — Rust SDKの6.0候補Manifest役割検査
 
 `spec/6.0/DRAFT_SCHEMA_BUNDLE.md` とPython候補Readerに合わせ、OSTFP 2.0.0の束縛を読み取る際にアクティブな付属文書6役割の重複、役割ごとの系列・版、素材束縛の所有文書と種別を検査する。補足のDSP例は任意として扱う。固定5.4の経路は従来どおり。Windows Rust 1.85.1で単体10件と統合4件が通過した。次は候補付属文書の本文とScoreの結び付き、およびManifest文書ID等の検査。今回の検証は本文の意味適合性を含まない。

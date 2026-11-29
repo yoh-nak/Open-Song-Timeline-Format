@@ -295,11 +295,20 @@ pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteErr
     }).collect::<Result<_, ByteError>>()?;
     let Some(Json::Array(documents)) = root.get("documents") else { return Err(INVALID) };
     let mut active_roles = std::collections::HashSet::new();
+    let mut document_ids = std::collections::HashSet::new();
     let documents: Vec<_> = documents.iter().map(|document| {
         let document = object(document)?;
         let metadata = CompanionMetadata { path: string(document, "path")?, role: string(document, "role")?,
             family: string(document, "family")?, version: string(document, "version")? };
         if manifest.package_version == "2.0.0" {
+            let id = string(document, "id")?;
+            if !id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric) || id.len() > 128 ||
+                !id.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._:-".contains(&byte)) ||
+                !document_ids.insert(id) ||
+                !matches!(document.get("required"), None | Some(Json::Bool(_)))
+            {
+                return Err(INVALID);
+            }
             let (family, version, _) = candidate_companion(&metadata.role)?;
             if metadata.family != family || metadata.version != version ||
                 (metadata.role != "supplement" && !active_roles.insert(metadata.role.clone()))
@@ -349,6 +358,37 @@ fn candidate_companion(role: &str) -> Result<(&'static str, &'static str, Option
         "supplement" => ("OSTF-Authored-DSP-Example", "1.0.0", None),
         _ => return Err(ByteError::UnsupportedFormat),
     })
+}
+
+pub(crate) fn check_candidate_score_pins<'a>(
+    score_bytes: &[u8],
+    companions: impl IntoIterator<Item = (&'a CompanionMetadata, &'a [u8])>,
+) -> Result<(), ByteError> {
+    let score = parse(score_bytes)?;
+    let score = object(&score)?;
+    if string(score, "format")? != "OSTF" || string(score, "version")? != "6.0.0" {
+        return Err(INVALID);
+    }
+    let identity = object(score.get("document").ok_or(INVALID)?)?;
+    let sha256 = crate::sha256(score_bytes)?;
+    for (metadata, bytes) in companions {
+        let companion = parse(bytes)?;
+        let companion = object(&companion)?;
+        let pin = object(companion.get("score").ok_or(INVALID)?)?;
+        if string(companion, "profile")? != metadata.family ||
+            string(companion, "profileVersion")? != metadata.version ||
+            string(pin, "formatVersion")? != "6.0.0" ||
+            digest(&string(pin, "sha256")?)? != sha256
+        {
+            return Err(INVALID);
+        }
+        for (pin_key, score_key) in [("documentId", "id"), ("revisionId", "revisionId")] {
+            if pin.contains_key(pin_key) && string(pin, pin_key)? != string(identity, score_key)? {
+                return Err(INVALID);
+            }
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn check_source_declaration<'a>(
@@ -483,7 +523,7 @@ mod tests {
     #[test]
     fn checks_candidate_companion_and_binding_matrix() {
         let digest = "0".repeat(64);
-        let expression = format!(r#"{{"path":"expression.json","role":"expression","family":"OSTF-Musical-Expression","version":"1.1.0","sha256":"{digest}"}}"#);
+        let expression = format!(r#"{{"id":"expr","path":"expression.json","role":"expression","family":"OSTF-Musical-Expression","version":"1.1.0","sha256":"{digest}"}}"#);
         let manifest = |documents: &str, kind: &str| format!(r#"{{
             "packageFormat":"OSTFP","packageVersion":"2.0.0",
             "score":{{"format":"OSTF","version":"6.0.0","path":"score.ostf","sha256":"{digest}"}},
@@ -491,11 +531,12 @@ mod tests {
             "bindings":[{{"documentPath":"expression.json","resourceKind":"{kind}","resourceId":"r","assetId":"a"}}]
         }}"#);
         assert!(decode_bindings(manifest(&expression, "expressionResource").as_bytes()).is_ok());
-        let other = expression.replace("expression.json", "other.json");
+        let other = expression.replace("expression.json", "other.json").replace("\"expr\"", "\"other\"");
         for (documents, kind) in [
             (format!("{expression},{other}"), "expressionResource"),
             (expression.replace("1.1.0", "1.0.0"), "expressionResource"),
             (expression.replace("OSTF-Musical-Expression", "OSTF-Portable-DSP"), "expressionResource"),
+            (expression.replace("\"expr\"", "\"bad id\""), "expressionResource"),
             (expression, "dspResource"),
         ] {
             assert!(matches!(decode_bindings(manifest(&documents, kind).as_bytes()), Err(INVALID)));

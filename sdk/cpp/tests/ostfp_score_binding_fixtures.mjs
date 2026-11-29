@@ -168,6 +168,7 @@ for (const [name, resources] of [
 
 for (const [role, family, profileVersion, resourceKind, kind, baseline, variant] of [
   ["expression", "OSTF-Musical-Expression", "1.1.0", "expressionResource", "mapping", false],
+  ["expression", "OSTF-Musical-Expression", "1.1.0", "expressionResource", "mapping", false, "wrong-pin"],
   ["expression", "OSTF-Musical-Expression", "1.0.0", "expressionResource", "mapping", true, "baseline"],
   ["generation", "OSTF-Generative-Music", "1.1.0", "generationResource", "evidence", true],
   ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true],
@@ -175,7 +176,7 @@ for (const [role, family, profileVersion, resourceKind, kind, baseline, variant]
     ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true, variant]),
 ]) {
   const version = baseline ? "5.4.0" : "6.0.0";
-  const score = json({ format: "OSTF", version, resources: [] });
+  const score = json({ format: "OSTF", version, document: { id: "score", revisionId: "rev" }, resources: [] });
   const path = `${role}.json`;
   const resources = [{ ...resource, kind }];
   const boundIds = ["sample"];
@@ -193,10 +194,13 @@ for (const [role, family, profileVersion, resourceKind, kind, baseline, variant]
       }
     }
   }
-  const document = json({ profile: family, profileVersion, resources });
+  const document = json({ profile: family, profileVersion, resources,
+    score: { formatVersion: version, sha256: variant === "wrong-pin" ? "0".repeat(64) : sha256(score),
+      documentId: "score", revisionId: "rev" },
+  });
   const manifest = json({ packageFormat: "OSTFP", packageVersion: baseline ? "1.4.0" : "2.0.0",
     score: { format: "OSTF", version, path: "score.ostf", sha256: sha256(score) },
-    documents: [{ path, role, family, version: profileVersion, sha256: sha256(document) }],
+    documents: [{ id: role, path, role, family, version: profileVersion, sha256: sha256(document) }],
     assets: [descriptor], bindings: boundIds.map(resourceId =>
       ({ documentPath: path, resourceKind, resourceId, assetId: "asset" })),
   });

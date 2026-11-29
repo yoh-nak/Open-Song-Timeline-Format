@@ -123,6 +123,22 @@ impl<'a> OstfpVerifiedBindings<'a> {
         Ok(())
     }
 
+    /// Check the Score pins in candidate Production Session, Expression and DSP documents.
+    pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError> {
+        if self.score_version != "6.0.0" {
+            return Err(ByteError::UnsupportedFormat);
+        }
+        let mut companions = Vec::new();
+        for metadata in &self.documents {
+            if matches!(metadata.role.as_str(), "productionSession" | "expression" | "dsp") {
+                let bytes = self.archive.read_member(&metadata.path, self.max_member_bytes)?
+                    .ok_or(ByteError::InvalidManifest)?;
+                companions.push((metadata, bytes));
+            }
+        }
+        crate::manifest_json::check_candidate_score_pins(self.score, companions)
+    }
+
     fn check_declarations<'s>(
         &'s self,
         binding: &OstfpResourceBinding,
@@ -320,6 +336,7 @@ mod tests {
         let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
         for (fixture, role, kind, valid) in [
             ("expression", "expression", "expressionResource", true),
+            ("expression-wrong-pin", "expression", "expressionResource", true),
             ("expression-baseline", "expression", "expressionResource", true),
             ("generation", "generation", "generationResource", true),
             ("reproducibility", "reproducibility", "reproducibilityResource", true),
@@ -335,6 +352,11 @@ mod tests {
             let expected = if valid { Ok(Some(&b"score resource"[..])) } else { Err(ByteError::InvalidManifest) };
             assert_eq!(result, expected, "{fixture}");
             assert_eq!(bindings.verify_all_resource_declarations(), expected.map(|_| ()), "{fixture}");
+            if fixture == "expression" {
+                assert_eq!(bindings.verify_candidate_companion_score_pins(), Ok(()));
+            } else if fixture == "expression-wrong-pin" {
+                assert_eq!(bindings.verify_candidate_companion_score_pins(), Err(ByteError::InvalidManifest));
+            }
         }
     }
 
