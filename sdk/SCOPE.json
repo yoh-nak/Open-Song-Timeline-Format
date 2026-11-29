@@ -30,12 +30,12 @@
   "cppPreview": {
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
-    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection"],
+    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification"],
     "testedInterop": {
       "platform": "Ubuntu 24.04",
       "compilerLanguageMode": "C++17",
-      "sourceCommit": "365a45f56689a9e9f96290f1309b26daa5e460d6",
-      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46237391416/job/141266336543"
+      "sourceCommit": "77c109f6e4a472f086f15f755de858eb561d8269",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46237621338/job/141267038725"
     }
   },
   "rustPreview": {

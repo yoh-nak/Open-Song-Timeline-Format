@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++の素材識別をOpenSSL 3でLinuxに接続
+
+C++の任意パッケージReader構成ではWindowsのCNGと、他環境のOpenSSL Cryptoを選択する。UbuntuのCI 46237621338で空・バイナリ・16 MiB超のSHA-256、TypeScript生成候補OSTFPのScoreメンバー一致、誤った長さ・ハッシュの拒否を確認した。jsonconsとzlibを含むCMakeパッケージReader全体のLinuxビルドは未実施。
+
 ## LinuxでC++17とTypeScript候補OSTFPのZIP読取を照合
 
 Ubuntu CI 46237391416でC++17のByteSequenceとstored ZIPテストを実行し、TypeScript生成の候補OSTFPについて原本バイト保持、ローカルと中央ディレクトリ、CRC異常、入力上限の試験が通過した。Linuxで確認した範囲はポータブルZIP層で、Windows CNGと外部JSON依存を使うManifest検証はこのジョブの対象外。対応表に実測を記録した。
