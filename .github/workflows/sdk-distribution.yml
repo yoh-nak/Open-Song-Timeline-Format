@@ -153,6 +153,10 @@ jobs:
               if key in score["song"]:
                   expected[key] = score["song"][key]
           def add_harmony_overview(output, input_score):
+              if "scale" in input_score["song"]:
+                  output["songScale"] = input_score["song"]["scale"]
+              else:
+                  output.pop("songScale", None)
               for field in ("chords", "scales"):
                   spans = input_score.get("harmony", {}).get(field, [])
                   if spans:

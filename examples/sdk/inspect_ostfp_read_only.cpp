@@ -102,6 +102,19 @@ jsoncons::json inspect(const char* path) {
         }
         result[kind] = std::move(rows);
     }
+    if (overview.songScale) {
+        const auto& scale = *overview.songScale;
+        Json row(jsoncons::json_object_arg), tonic(jsoncons::json_object_arg);
+        tonic["step"] = std::string(1, scale.tonic.step);
+        tonic["alter"] = static_cast<int>(scale.tonic.alter);
+        row["id"] = scale.id;
+        row["tonic"] = std::move(tonic);
+        if (scale.label) row["label"] = *scale.label;
+        Json intervals(jsoncons::json_array_arg);
+        for (const auto interval : scale.intervals) intervals.push_back(static_cast<unsigned>(interval));
+        row["intervals"] = std::move(intervals);
+        result["songScale"] = std::move(row);
+    }
     if (!overview.specialTracks.empty()) {
         Json specialTracks(jsoncons::json_array_arg);
         for (const auto& track : overview.specialTracks) {

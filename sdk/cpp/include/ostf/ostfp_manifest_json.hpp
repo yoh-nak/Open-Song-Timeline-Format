@@ -133,6 +133,13 @@ struct OstfHarmonySpan final {
     std::optional<OstfChordVoicing> voicing{};
 };
 
+struct OstfSongScaleOverview final {
+    std::string id;
+    OstfSpelledPitchClass tonic;
+    std::vector<std::uint8_t> intervals;
+    std::optional<std::string> label;
+};
+
 struct OstfScoreOverview final {
     std::string version;
     std::string title;
@@ -144,6 +151,7 @@ struct OstfScoreOverview final {
     std::vector<OstfSpecialTrackOverview> specialTracks{};
     std::vector<OstfHarmonySpan> chords{};
     std::vector<OstfHarmonySpan> scales{};
+    std::optional<OstfSongScaleOverview> songScale{};
 };
 
 /// Validate the fields needed for a read-only Score overview.

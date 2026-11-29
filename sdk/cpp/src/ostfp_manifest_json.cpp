@@ -800,6 +800,11 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 const auto scaleId = text(scale, "id");
                 if (scaleId.empty() || !entityIds.insert(scaleId).second) invalid();
                 checkScalePitch(scale);
+                OstfSongScaleOverview definition{scaleId, spelledPitchClass(scale.at("tonic")), {},
+                    optionalString(scale, "label")};
+                for (const auto& interval : scale.at("intervals").array_range())
+                    definition.intervals.push_back(interval.as<std::uint8_t>());
+                overview.songScale = std::move(definition);
             }
             std::unordered_map<std::string, std::unordered_set<std::string>> drumKits;
             if (root.contains("drumKits")) {
