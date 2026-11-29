@@ -296,6 +296,12 @@ jobs:
           }
           resource = {"id": track["id"], "kind": "other", "uri": "urn:example:ostf:asset"}
           invalid_scores["resource-track-id-collision"] = {**score, "resources": [*score.get("resources", []), resource]}
+          midi_track = {**track, "midi": {"mode": "singleChannel", "channel": 1, "busId": "test-midi-bus"}}
+          invalid_scores["track-midi-bus"] = {
+              **score, "midi": {"buses": []}, "tracks": [midi_track, *score["tracks"][1:]]
+          }
+          valid_midi_score = {**invalid_scores["track-midi-bus"],
+                              "midi": {"buses": [{"id": "test-midi-bus", "name": "Test MIDI bus"}]}}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -343,6 +349,7 @@ jobs:
           }
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
                           "distinct-key-id": distinct_key_score, "distinct-resource-id": distinct_resource_score,
+                          "resolved-midi-bus": valid_midi_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
           for key, modified_score in {**invalid_scores, **valid_scores}.items():
               invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"

@@ -725,12 +725,28 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             }
             std::unordered_set<std::string> ids;
             auto entityIds = slots;
+            std::unordered_set<std::string> midiBuses;
+            if (root.contains("midi")) {
+                const auto& buses = required(root.at("midi"), "buses");
+                if (!buses.is_array()) invalid();
+                for (const auto& bus : buses.array_range()) {
+                    auto id = text(bus, "id");
+                    if (id.empty() || !entityIds.insert(id).second) invalid();
+                    midiBuses.insert(std::move(id));
+                }
+            }
             overview.tracks.reserve(tracks.size());
             for (const auto& track : tracks.array_range()) {
                 auto id = text(track, "id");
                 const auto& clips = required(track, "clips");
                 if (id.empty() || !entityIds.insert(id).second || !clips.is_array()) invalid();
                 ids.insert(id);
+                if (track.contains("midi")) {
+                    const auto& routing = required(track, "midi");
+                    if (!routing.is_object()) invalid();
+                    const auto bus = optionalString(routing, "busId");
+                    if (bus && !midiBuses.count(*bus)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                }
                 OstfTrackOverview entry{std::move(id), text(track, "name"), clips.size()};
                 entry.clips.reserve(clips.size());
                 for (const auto& clip : clips.array_range()) {
