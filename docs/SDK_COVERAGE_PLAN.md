@@ -2,7 +2,7 @@
 
 ## 候補OSTFPのC++同梱文書照合
 
-C++の明示検証APIで、候補OSTFPのProduction Session、Musical Expression、Portable DSPの版とScore参照を照合し、宣言のあるProduction依存も検査する。WindowsでTypeScript生成の正常例を受理し、Manifestのハッシュを更新してもExpressionの参照改訂が古い例を拒否した。Portable DSPの版不一致とProduction依存不一致は共有候補の拒否ケースで検査する。CI 46263010073のUbuntu・macOSネイティブジョブでは、Pythonが束縛された係数の完全バイトを取得して長さ不一致を拒否し、C++はDeflate再格納版から同じ係数のSHA-256を取得した。明示束縛を欠く入力では、WindowsのTypeScript・Python・C++が文書参照を解決しないことを確認した。
+C++の明示検証APIで、候補OSTFPのProduction Session、Musical Expression、Portable DSPの版とScore参照を照合し、宣言のあるProduction依存も検査する。WindowsでTypeScript生成の正常例を受理し、Manifestのハッシュを更新してもExpressionの参照改訂が古い例を拒否した。Portable DSPの版不一致とProduction依存不一致は共有候補の拒否ケースで検査する。CI 46263010073のUbuntu・macOSネイティブジョブでは、Pythonが束縛された係数の完全バイトを取得して長さ不一致を拒否し、C++はDeflate再格納版から同じ係数のSHA-256を取得した。明示束縛を欠く入力では、WindowsのTypeScript・Python・C++が文書参照を解決しないことを確認した。CI 46263123489のUbuntu・macOSネイティブジョブも通過し、Rustは素材の存在を確認したうえで束縛済み素材なしを返した。長さとメディア型が同じ別素材への誤束縛はWindowsのTypeScript・Python・C++で拒否を確認した。
 
 ## C++の和声読み取り検査
 
