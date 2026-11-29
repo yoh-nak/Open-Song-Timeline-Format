@@ -946,15 +946,15 @@ class ToolNegotiationTest(unittest.TestCase):
                                             if row["id"] == "output")
                         def package_with_production(production):
                             invalid_production = ByteSequence.capture(json.dumps(production).encode(), limits.max_expanded_bytes)
-                            invalid_manifest = json.loads(candidate_after.read_member("manifest.json").copy_bytes())    
-                            next(entry for entry in invalid_manifest["documents"] if entry["role"] == "productionSession")["sha256"] = (    
-                                invalid_production.identify().sha256)    
-                            reserved = {"mimetype", "manifest.json", candidate_after.score_path}    
-                            return _write_stored_ostfp(candidate_after.score_path, candidate_after.read_member("mimetype"),    
-                                ByteSequence.capture(json.dumps(invalid_manifest).encode(), limits.max_expanded_bytes),    
-                                candidate_after.score.original,    
-                                [(path, invalid_production if path == "production.json" else candidate_after.read_member(path))    
-                                 for path in candidate_after.member_paths if path not in reserved], limits)    
+                            invalid_manifest = json.loads(candidate_after.read_member("manifest.json").copy_bytes())
+                            next(entry for entry in invalid_manifest["documents"] if entry["role"] == "productionSession")["sha256"] = (
+                                invalid_production.identify().sha256)
+                            reserved = {"mimetype", "manifest.json", candidate_after.score_path}
+                            return _write_stored_ostfp(candidate_after.score_path, candidate_after.read_member("mimetype"),
+                                ByteSequence.capture(json.dumps(invalid_manifest).encode(), limits.max_expanded_bytes),
+                                candidate_after.score.original,
+                                [(path, invalid_production if path == "production.json" else candidate_after.read_member(path))
+                                 for path in candidate_after.member_paths if path not in reserved], limits)
                         invalid_selection = json.loads(candidate_after.read_member("production.json").copy_bytes())
                         invalid_selection["audioTakeGroups"][0]["activeCompId"] = None
                         inconsistent = package_with_production(invalid_selection)
