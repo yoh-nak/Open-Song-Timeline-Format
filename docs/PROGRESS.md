@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で和声Scaleの主音と音程集合を検査
+
+CoreのspelledPitchClassとScaleのintervalsに従い、主音の綴りと、0を含む重複のない0〜11の音程集合を検査する。既存の正常例と対になるよう0だけを除いた候補を追加した。差分検査済み、CIは結果待ち。Scaleの実効選択は対象外。
+
 ## C++で和声Scaleの対象参照を種別とIDで解決
 
 Core 5.4のScale対象Section・Track・Clip・Chord・Noteを照合し、欠落・種別違い・重複を拒否する。同じChord IDをChordとして参照する受理例と、Noteとして参照する拒否例を追加。差分検査済み。CIは結果待ち。実効Scale選択や音程検査は残る。

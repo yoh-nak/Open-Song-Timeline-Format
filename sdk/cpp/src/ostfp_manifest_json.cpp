@@ -296,13 +296,32 @@ std::optional<std::string> optionalString(const Json& object, const char* name) 
     return text(object, name);
 }
 
+OstfSpelledPitchClass spelledPitchClass(const Json& pitch) {
+    const auto step = text(pitch, "step");
+    if (step.size() != 1 || step.front() < 'A' || step.front() > 'G') invalid();
+    return {step.front(), static_cast<std::int8_t>(integerField(pitch, "alter", -2, 2))};
+}
+
+void checkScalePitch(const Json& scale) {
+    spelledPitchClass(required(scale, "tonic"));
+    const auto& intervals = required(scale, "intervals");
+    if (!intervals.is_array() || intervals.empty() || intervals.size() > 12) invalid();
+    unsigned seen = 0;
+    for (const auto& interval : intervals.array_range()) {
+        if (!interval.is_number()) invalid();
+        const auto value = interval.as<double>();
+        if (!(value >= 0 && value <= 11) || std::floor(value) != value) invalid();
+        const auto bit = 1u << static_cast<unsigned>(value);
+        if ((seen & bit) != 0) invalid();
+        seen |= bit;
+    }
+    if ((seen & 1u) == 0) invalid();
+}
+
 OstfKeyOverview keyOverview(const Json& key) {
     OstfKeyOverview result{text(key, "state"), {}, {}, optionalString(key, "label")};
     if (result.state == "tonal") {
-        const auto& tonic = required(key, "tonic");
-        const auto step = text(tonic, "step");
-        if (step.size() != 1 || step.front() < 'A' || step.front() > 'G') invalid();
-        result.tonic = OstfSpelledPitchClass{step.front(), static_cast<std::int8_t>(integerField(tonic, "alter", -2, 2))};
+        result.tonic = spelledPitchClass(required(key, "tonic"));
         result.mode = text(key, "mode");
         if (result.mode->empty()) invalid();
     } else if ((result.state != "atonal" && result.state != "unspecified") ||
@@ -872,6 +891,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (id.empty() || !entityIds.insert(id).second) invalid();
                         const auto start = integerField(event, "start", 0, maxScoreTick);
                         integerField(event, "duration", 1, maxScoreTick - start);
+                        if (std::string_view(field) == "scales") checkScalePitch(event);
                         if (std::string_view(field) == "chords") {
                             targetKinds.emplace(id, "chord");
                         } else if (event.contains("targets")) {
