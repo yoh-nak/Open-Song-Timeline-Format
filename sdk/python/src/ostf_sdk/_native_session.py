@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import _append_validated_root_array_member, _equal_json, _replace_validated_nested_string, parse_json
 from ._package import _source_tempos, inspect_native_ostfp_draft
-from ._validation import _finite_visit, _ordered_finite_visits, _unique_visit_record, _visit_source_ranges, validate_core_song_references
+from ._validation import _finite_visit, _ordered_finite_visits, _unique_visit_record, _visit_source_ranges, _visit_tick_range, validate_core_song_references
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
 
@@ -141,7 +141,92 @@ def _inspect_bound_score_performance_plan_route(source: ByteSequence, plan_id: s
     visits, segments = _project_finite_visit_route(score, plan, spend)
     if not visits:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.")
-    return {"planId": plan_id, "defaultRealization": default_realization, "visits": visits, "visitSegments": segments}
+    tracks = {}
+    for track in _plan_rows(score.get("tracks")):
+        spend()
+        track_id = _plan_id_string(track.get("id"))
+        if track_id in tracks:
+            raise _invalid_plan_parts()
+        tracks[track_id] = track
+    parts = tuple(_inspect_plan_parts(visit, segment["segments"], tracks, spend)
+                  for visit, segment in zip(_ordered_finite_visits(plan, spend), segments, strict=True))
+    return {"planId": plan_id, "defaultRealization": default_realization, "visits": visits,
+            "visitSegments": segments, "visitParts": parts}
+
+
+def _invalid_plan_parts():
+    return SdkError("SDK.INVALID_STRUCTURE", "Invalid finite Visit Part or playingRole replacement.")
+
+
+def _plan_rows(value):
+    if not isinstance(value, list) or any(not isinstance(row, dict) for row in value):
+        raise _invalid_plan_parts()
+    return value
+
+
+def _plan_id_string(value):
+    if not isinstance(value, str) or not value:
+        raise _invalid_plan_parts()
+    return value
+
+
+def _inspect_plan_parts(visit, segments, tracks, spend):
+    owners = set()
+    result = []
+    for part in _plan_rows(visit.get("parts")):
+        spend()
+        track_id = _plan_id_string(part.get("trackId"))
+        track = tracks.get(track_id)
+        if track is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Part Track does not exist.")
+        realization = part.get("realization")
+        if track_id in owners or realization not in ("fixed", "open", "silent"):
+            raise _invalid_plan_parts()
+        owners.add(track_id)
+        role = _plan_id_string(part["role"]) if "role" in part else None
+        raw_ids = part.get("replacesDirectionIds", [])
+        if not isinstance(raw_ids, list):
+            raise _invalid_plan_parts()
+        ids = tuple(_plan_id_string(value) for value in raw_ids)
+        replacements = set(ids)
+        if len(replacements) != len(ids):
+            raise _invalid_plan_parts()
+        if role is not None:
+            role_ids = set()
+            intervals = []
+            for direction in _plan_rows(track.get("directions", [])):
+                spend()
+                if direction.get("type") != "playingRole":
+                    continue
+                direction_id = _plan_id_string(direction.get("id"))
+                if direction_id in role_ids:
+                    raise _invalid_plan_parts()
+                role_ids.add(direction_id)
+                start, end = _visit_tick_range(direction.get("start"), direction.get("duration"))
+                intervals.append((start, end))
+                params = direction.get("parameters")
+                authored_role = _plan_id_string(params.get("role") if isinstance(params, dict) else None)
+                for segment in segments:
+                    spend()
+                    low = segment["sourceStartTick"]
+                    if start < low + segment["durationTicks"] and low < end:
+                        if direction_id in replacements:
+                            replacements.remove(direction_id)
+                        elif authored_role != role:
+                            raise _invalid_plan_parts()
+                        break
+            intervals.sort()
+            if any(left[1] > right[0] for left, right in zip(intervals, intervals[1:])):
+                raise _invalid_plan_parts()
+        if replacements:
+            raise _invalid_plan_parts()
+        row = {"trackId": track_id, "realization": realization}
+        if role is not None:
+            row["role"] = role
+        if "replacesDirectionIds" in part:
+            row["replacesDirectionIds"] = ids
+        result.append(row)
+    return tuple(result)
 
 
 @dataclass(frozen=True, slots=True)

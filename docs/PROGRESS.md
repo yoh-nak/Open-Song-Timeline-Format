@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## TypeScript・Pythonの有限経路でTrack Partを検証
+
+単体Scoreと検証済みOSTFPの経路APIで、Visit Partの実現方式、同一Trackのロール、およびソース区間と交差する置換先を検査・投影する。省略と空配列を維持し、関連TrackのplayingRole重複を拒否する。WindowsでTypeScriptをコンパイルし、同じ候補のPart出力がPythonと一致し、両者が区間外の置換を拒否することを確認した。C++との共通CI照合を追加した。再生処理は別工程。
+
 ## TypeScript・Pythonの検証済みOSTFPから有限計画を取得
 
 既存のOSTFP検査結果に有限計画の読み取りメソッドを追加した。単体経路と同じ処理を使用し、検証済みScoreからTitle等の編集やセッション作成を経ずに区間を取得する。WindowsでTypeScriptのビルドと両言語の単体・候補OSTFP・セッション間の区間照合が成功した。候補CIに同じ比較を追加。Partの意味検査は次工程。

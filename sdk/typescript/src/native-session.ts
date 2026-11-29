@@ -1,7 +1,7 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
 import { appendValidatedRootArrayMember, equalJson, parseJson, replaceValidatedNestedString } from "./json.js";
 import { bpmFraction, inspectNativeOstfpDraft, sourceTempos } from "./package.js";
-import { finiteVisit, orderedFiniteVisits, uniqueVisitRecord, validateCoreSongReferences, visitSourceRanges } from "./validation.js";
+import { finiteVisit, orderedFiniteVisits, uniqueVisitRecord, validateCoreSongReferences, visitSourceRanges, visitTickRange } from "./validation.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
 
@@ -123,7 +123,77 @@ export function inspectBoundScorePerformancePlanRoute(source: ByteSequence, plan
   }
   const route = projectFiniteVisitRoute(score, plan, spend);
   if (!route.visits.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.");
-  return Object.freeze({ planId, defaultRealization, ...route });
+  const tracks = new Map<string, Record<string, unknown>>();
+  for (const track of planRows(score.tracks)) {
+    spend();
+    const id = planIdString(track.id);
+    if (tracks.has(id)) throw invalidPlanParts();
+    tracks.set(id, track);
+  }
+  const visitParts = orderedFiniteVisits(plan, spend).map((visit, ordinal) =>
+    inspectPlanParts(visit, route.visitSegments[ordinal]!.segments, tracks, spend));
+  return Object.freeze({ planId, defaultRealization, ...route, visitParts: Object.freeze(visitParts) });
+}
+
+function invalidPlanParts() {
+  return new SdkError("SDK.INVALID_STRUCTURE", "Invalid finite Visit Part or playingRole replacement.");
+}
+
+function planRows(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) throw invalidPlanParts();
+  return value.map(entry => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw invalidPlanParts();
+    return entry as Record<string, unknown>;
+  });
+}
+
+function planIdString(value: unknown): string {
+  if (typeof value !== "string" || !value) throw invalidPlanParts();
+  return value;
+}
+
+function inspectPlanParts(visit: Record<string, unknown>,
+  segments: readonly { sourceStartTick: number; durationTicks: number }[],
+  tracks: Map<string, Record<string, unknown>>, spend: () => void) {
+  const owners = new Set<string>();
+  return Object.freeze(planRows(visit.parts).map(part => {
+    spend();
+    const trackId = planIdString(part.trackId);
+    const track = tracks.get(trackId);
+    if (!track) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Part Track does not exist.");
+    const { realization } = part;
+    if (owners.has(trackId) || (realization !== "fixed" && realization !== "open" && realization !== "silent")) throw invalidPlanParts();
+    owners.add(trackId);
+    const role = part.role === undefined ? undefined : planIdString(part.role);
+    if (part.replacesDirectionIds !== undefined && !Array.isArray(part.replacesDirectionIds)) throw invalidPlanParts();
+    const replacementIds = part.replacesDirectionIds?.map(planIdString);
+    const replacements = new Set<string>(replacementIds);
+    if (replacements.size !== (replacementIds?.length ?? 0)) throw invalidPlanParts();
+    if (role !== undefined) {
+      const roleIds = new Set<string>();
+      const intervals: (readonly [number, number])[] = [];
+      for (const direction of planRows(track.directions === undefined ? [] : track.directions)) {
+        spend();
+        if (direction.type !== "playingRole") continue;
+        const id = planIdString(direction.id);
+        if (roleIds.has(id)) throw invalidPlanParts();
+        roleIds.add(id);
+        const [start, end] = visitTickRange(direction.start, direction.duration);
+        intervals.push([start, end]);
+        const params = direction.parameters as { role?: unknown } | null | undefined;
+        const authoredRole = planIdString(params?.role);
+        if (segments.some(segment => {
+          spend();
+          return start < segment.sourceStartTick + segment.durationTicks && segment.sourceStartTick < end;
+        }) && !replacements.delete(id) && authoredRole !== role) throw invalidPlanParts();
+      }
+      intervals.sort((a, b) => a[0] - b[0]);
+      if (intervals.some(([start], index) => index > 0 && start < intervals[index - 1]![1])) throw invalidPlanParts();
+    }
+    if (replacements.size) throw invalidPlanParts();
+    return Object.freeze({ trackId, realization, ...(role === undefined ? {} : { role }),
+      ...(replacementIds === undefined ? {} : { replacesDirectionIds: Object.freeze(replacementIds) }) });
+  }));
 }
 
 export async function inspectBoundDraftSessionSnapshot(score: ByteSequence, snapshot: ByteSequence) {

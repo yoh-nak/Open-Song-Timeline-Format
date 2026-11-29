@@ -275,6 +275,8 @@ jobs:
               ]},
           ]
           assert json.loads(json.dumps(verified.visit_segments)) == typescript_visits["visitSegments"] == cpp_segments == expected_segments
+          cpp_parts = [visit["parts"] for visit in actual["performancePlans"][0]["visits"]]
+          assert json.loads(json.dumps(route["visitParts"])) == typescript_visits["visitParts"] == cpp_parts
           changed_score = json.loads(draft_score)
           next(section for section in changed_score["timeline"]["sections"] if section["id"] == "intro-early")["start"] -= 1
           try:

@@ -82,11 +82,17 @@ if (process.argv[3]) {
   assert.deepEqual(opened.inspectPerformancePlanRoute("plan"), route);
   assert.deepEqual(route.visitSegments, verified.visitSegments);
   assert.equal(route.defaultRealization, "fixed");
+  const wrongPart = JSON.parse(Buffer.from(opened.score.original.copyBytes()).toString("utf8"));
+  wrongPart.performancePlans[0].visits[0].parts[0].replacesDirectionIds = ["intro-role"];
+  assert.throws(() => inspectScorePerformancePlanRoute(json(wrongPart).copyBytes(), 65536, "plan"),
+    error => error.diagnostic?.code === "SDK.INVALID_STRUCTURE" && /playingRole replacement/.test(error.message));
   const changed = JSON.parse(Buffer.from(score.copyBytes()).toString("utf8"));
   changed.timeline.sections.find(section => section.id === "intro-early").start -= 1;
   const changedScore = json(changed);
   await assert.rejects(rebindPreparedCandidateSession(score, changedScore, json(snapshot), 4096),
     error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /prepared session plan/.test(error.message));
   await writeFile(process.argv[3], prepared.copyBytes());
-  await writeFile(process.argv[3] + ".visits.json", JSON.stringify({ visits: verified.visits, visitSegments: verified.visitSegments }));
+  await writeFile(process.argv[3] + ".visits.json", JSON.stringify({
+    visits: verified.visits, visitSegments: verified.visitSegments, visitParts: route.visitParts,
+  }));
 }
