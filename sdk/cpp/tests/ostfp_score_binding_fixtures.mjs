@@ -168,28 +168,37 @@ for (const [name, resources] of [
 
 for (const [role, family, profileVersion, resourceKind, kind, baseline, variant] of [
   ["expression", "OSTF-Musical-Expression", "1.1.0", "expressionResource", "mapping", false],
+  ["expression", "OSTF-Musical-Expression", "1.0.0", "expressionResource", "mapping", true, "baseline"],
   ["generation", "OSTF-Generative-Music", "1.1.0", "generationResource", "evidence", true],
   ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true],
-  ...["chain", "bound-chain", "missing", "duplicate", "cycle"].map(variant =>
+  ...["chain", "bound-chain", "diamond", "wrong-dependency-digest", "missing", "duplicate", "cycle"].map(variant =>
     ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true, variant]),
 ]) {
   const version = baseline ? "5.4.0" : "6.0.0";
   const score = json({ format: "OSTF", version, resources: [] });
   const path = `${role}.json`;
   const resources = [{ ...resource, kind }];
-  if (variant) {
+  const boundIds = ["sample"];
+  if (role === "reproducibility" && variant) {
     resources[0].dependencies = variant === "missing" ? ["unknown"] :
       variant === "duplicate" ? ["origin", "origin"] : ["origin"];
     resources.push({ ...resource, kind, id: "origin", dependencies: variant === "cycle" ? ["sample"] : [] });
+    if (["bound-chain", "diamond", "wrong-dependency-digest"].includes(variant)) boundIds.push("origin");
+    if (variant === "wrong-dependency-digest") resources[1].sha256 = "0".repeat(64);
+    if (variant === "diamond") {
+      resources[0].dependencies = ["left", "right"];
+      for (const id of ["left", "right"]) {
+        resources.push({ ...resource, kind, id, dependencies: ["origin"] });
+        boundIds.push(id);
+      }
+    }
   }
   const document = json({ profile: family, profileVersion, resources });
   const manifest = json({ packageFormat: "OSTFP", packageVersion: baseline ? "1.4.0" : "2.0.0",
     score: { format: "OSTF", version, path: "score.ostf", sha256: sha256(score) },
     documents: [{ path, role, family, version: profileVersion, sha256: sha256(document) }],
-    assets: [descriptor], bindings: [
-      { documentPath: path, resourceKind, resourceId: "sample", assetId: "asset" },
-      ...(variant === "bound-chain" ? [{ documentPath: path, resourceKind, resourceId: "origin", assetId: "asset" }] : []),
-    ],
+    assets: [descriptor], bindings: boundIds.map(resourceId =>
+      ({ documentPath: path, resourceKind, resourceId, assetId: "asset" })),
   });
   const archive = writeStoredOstfp("score.ostf", capture(Buffer.from("application/vnd.ostf-project+zip")),
     capture(manifest), capture(score), [[path, capture(document)], [descriptor.path, capture(asset)]], limits);

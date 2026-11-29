@@ -297,6 +297,7 @@ mod tests {
         let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
         for (fixture, role, kind, valid) in [
             ("expression", "expression", "expressionResource", true),
+            ("expression-baseline", "expression", "expressionResource", true),
             ("generation", "generation", "generationResource", true),
             ("reproducibility", "reproducibility", "reproducibilityResource", true),
             ("reproducibility-chain", "reproducibility", "reproducibilityResource", true),
@@ -317,16 +318,20 @@ mod tests {
     #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing companion binding fixtures"]
     fn resolves_reproducibility_dependencies() {
         let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
-        for variant in ["bound-chain", "chain", "cycle"] {
+        for (variant, expected) in [
+            ("bound-chain", Some(&["sample", "origin"][..])),
+            ("diamond", Some(&["sample", "left", "origin", "right"][..])),
+            ("chain", None),
+            ("cycle", None),
+            ("wrong-dependency-digest", None),
+        ] {
             let bytes = std::fs::read(directory.join(format!("ostfp-binding-reproducibility-{variant}.ostfp"))).unwrap();
             let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
             let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
             let actual = bindings.reproducibility_resources("reproducibility.json", "sample");
-            if variant == "bound-chain" {
-                assert_eq!(actual.unwrap().unwrap(), [
-                    ("sample".to_owned(), &b"score resource"[..]),
-                    ("origin".to_owned(), &b"score resource"[..]),
-                ]);
+            if let Some(ids) = expected {
+                let expected: Vec<_> = ids.iter().map(|id| (id.to_string(), &b"score resource"[..])).collect();
+                assert_eq!(actual.unwrap().unwrap(), expected, "{variant}");
             } else {
                 assert_eq!(actual, Err(ByteError::InvalidManifest), "{variant}");
             }
