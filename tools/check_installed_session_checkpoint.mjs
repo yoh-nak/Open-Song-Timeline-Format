@@ -90,7 +90,7 @@ assert.equal((await commitBaselineSessionStateEvent(storage, ...storageArgs, eve
 assert.equal(writes, beforeReplay);
 await checkPersistentHandoff();
 console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted,
-  exactReplay: "passed", sqliteHandoff: "passed", sqliteCompetingWrites: "passed" }));
+  exactReplay: "passed", sqliteHandoff: "passed", sqliteCompetingWrites: "passed", sqliteLostAcknowledgement: "passed" }));
 
 async function checkPersistentHandoff() {
   const { SqliteEfficientCheckpointStorage } =
@@ -109,6 +109,25 @@ async function checkPersistentHandoff() {
     const initial = await withStorage(db => initializeBaselineSessionHistory(db, ...storageArgs, score, snapshot, ...args));
     assert.equal(initial.state, "saved");
     assert.equal(initial.revision, "1");
+    await withStorage(async db => {
+      for (const namespace of ["typescript-ack-lost", "python-ack-lost"]) {
+        const result = await initializeBaselineSessionHistory(db, namespace, cap, score, snapshot, ...args);
+        assert.equal(result.state, "saved");
+      }
+      let committed = false;
+      const interrupted = {
+        async read(namespace) {
+          if (committed) throw Error("Storage read interrupted");
+          return db.read(namespace);
+        },
+        async replace(...params) {
+          assert.equal((await db.replace(...params)).state, "saved");
+          committed = true;
+          throw Error("Commit acknowledgement lost");
+        },
+      };
+      assert.equal((await commitBaselineSessionStateEvent(interrupted, "typescript-ack-lost", cap, event, ...args)).state, "unknown");
+    });
     const pythonResult = spawnSync(resolve(python), ["-I", "-c", `
 import base64, json, sys
 sys.path.insert(0, sys.argv[1])
@@ -127,6 +146,26 @@ try:
     assert before["history"]["sessionStatus"] == "prepared" and not before["history"]["events"]
     result = commit_baseline_session_state_event(storage, "session", cap, event, *args)
     assert result["state"] == "saved" and result["revision"] == "2"
+    reopened = read_baseline_session_history(storage, "typescript-ack-lost", cap, *args)
+    assert reopened["revision"] == "2" and reopened["history"]["events"][0].copy_bytes() == event
+    result = commit_baseline_session_state_event(storage, "typescript-ack-lost", cap, event, *args)
+    assert result["state"] == "replayed" and result["revision"] == "2"
+
+    class Interrupted:
+        committed = False
+
+        def read(self, namespace):
+            if self.committed:
+                raise OSError("Storage read interrupted")
+            return storage.read(namespace)
+
+        def replace(self, namespace, revision, data):
+            assert storage.replace(namespace, revision, data).state == "saved"
+            self.committed = True
+            raise OSError("Commit acknowledgement lost")
+
+    result = commit_baseline_session_state_event(Interrupted(), "python-ack-lost", cap, event, *args)
+    assert result["state"] == "unknown"
 finally:
     storage.close()
 `, resolve(pythonSite), path], {
@@ -136,6 +175,14 @@ finally:
     if (pythonResult.error) throw pythonResult.error;
     assert.equal(pythonResult.status, 0, pythonResult.stderr);
     await withStorage(async db => {
+      for (const namespace of ["typescript-ack-lost", "python-ack-lost"]) {
+        const recovered = await db.read(namespace);
+        assert.equal(recovered.revision, "2");
+        assert.deepEqual(await recovered.bytes.identify(), fixture.accepted);
+      }
+      const resumed = await commitBaselineSessionStateEvent(db, "python-ack-lost", cap, event, ...args);
+      assert.equal(resumed.state, "replayed");
+      assert.equal(resumed.revision, "2");
       const committed = await db.read("session");
       assert.equal(committed.revision, "2");
       assert.deepEqual(await committed.bytes.identify(), fixture.accepted);
