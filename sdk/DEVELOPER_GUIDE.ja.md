@@ -11,6 +11,31 @@ python examples/sdk/preserve_core.py reference/ostf-5.4.0/examples/02-expanded-s
 
 サンプルは既存の出力を上書きせず、成功時に曲名、版、PPQ を表示します。原本の SHA-256 や長さが必要なら `original.identify()` を使います。例の 16 MiB 上限は SDK の検査上限です。アプリケーションでは入出力を所有するホスト側でも読み込み量を制限してください。
 
+## Lite 1.0.0から候補Coreへ楽曲を渡す
+
+Liteファイルを保持したまま、固定Core 5.4.0への展開、草案への移行、候補Coreの生成を順に呼び出します。以下はPythonで読み取ったLiteファイルを往復する例です。
+
+```python
+from pathlib import Path
+from ostf_sdk import (
+    convert_core_to_lite, convert_lite_to_core, migrate_core_to_native_draft,
+    migrate_draft_core_to_candidate, project_candidate_core_to_baseline,
+)
+
+source = Path("reference/ostf-5.4.0/examples/01-song.ostfl.json").read_bytes()
+limit = 100_000
+fixed = convert_lite_to_core(source, limit, limit, 1000)
+draft = migrate_core_to_native_draft(fixed.output.copy_bytes(), limit)
+candidate = migrate_draft_core_to_candidate(draft.output.copy_bytes(), limit)
+projected = project_candidate_core_to_baseline(candidate.output.copy_bytes(), limit)
+lite = convert_core_to_lite(projected.output.copy_bytes(), limit, limit, 1000)
+expanded = convert_lite_to_core(lite.output.copy_bytes(), limit, limit, 1000)
+assert fixed.original.copy_bytes() == source
+assert fixed.output.copy_bytes() == projected.output.copy_bytes() == expanded.output.copy_bytes()
+```
+
+TypeScriptでは順に `convertLiteToCore`、`migrateCoreToNativeDraft`、`migrateDraftCoreToCandidate`、`projectCandidateCoreToBaseline`、`convertCoreToLite` を `await` します。Lite側の制限は入力バイト数、出力バイト数、イベント数の順です。固定Coreに戻した後で、厳密なLite変換が拒否された場合は、診断を呼び出し元に返して元のScoreを保持します。
+
 ## 呼び出し側で扱う結果
 
 Core の取得結果で UI に曲名や PPQ を表示できます。エラー時は TypeScript の `SdkError.diagnostic.code`、Python の `SdkError.diagnostic.code` を分岐に使います。`SDK.RESOURCE_LIMIT` にはサイズや深さ、`SDK.UNSUPPORTED_FORMAT` には版や対応外の保管方式が該当します。検査失敗時にもホストが保持している入力バイトは変わりません。

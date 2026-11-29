@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 19系列の候補対応表とLiteからの往復
+
+固定5.4.0から継承する19系列について、候補で用いる文書版、固定版で交換する範囲、保存・移行の扱いを互換性資料にまとめた。`tools/check_conformance_inventory.mjs` で全19系列の版、系列の過不足、固定配布物89メンバーを照合した。[互換性資料](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+日本語歌詞と分数時刻を持つ固定Lite例 `examples/01-song.ostfl.json` を両SDKで展開・移行し、候補Core 2,459バイトが両言語で一致した。逆投影した固定Coreと、厳密なLite変換後に再展開したCoreもバイト一致。Windowsで15スキーマの候補検査を実行し、ローカル配置と公開予定配置の両方で成功した。移行修正 `f6f51a0` の隔離配布とネイティブ候補はUbuntu・macOSとも成功した。[配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46278913014)
+
+次は、候補で編集したScoreにLiteで表現できない項目がある場合について、厳密な逆変換の診断位置と原本保持を両言語で照合する。正式リリース判定には各系列の規範差分、公開識別子とSDKの対応操作の確定が残る。
+
 ## MIDIテイクの参照切れを移行前に報告
 
 無音Compの選択を保つ候補Scoreで、存在しないCompを指定してもConverterが移行を許していた。固定Core 5.4.0とOSTFP 1.4.0の移行前に、両SDKが継承したTake GroupとClip Choiceを検査するよう修正した。単体では `/takeGroups/0/activeCompId`、パッケージではその位置とManifestのScoreパスを返す。正常な候補Scoreは固定版と草案を経由してバイト一致で復元できた。WindowsでTypeScript 5.9.3のビルド、`bytes.test.mjs` 38件、Pythonの `test_bytes.py` 34件が通過した。次は両配布CLIの移行結果と既存出力の保持を照合する。

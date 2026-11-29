@@ -20,6 +20,14 @@
     "../STATUS.json",
     "../docs/PROGRESS.md"
   ],
+  "liteCandidateRoundTrip": {
+    "liteVersion": "1.0.0",
+    "expansionScoreVersion": "5.4.0",
+    "candidateScoreVersion": "6.0.0",
+    "witness": "tools/check_native_candidate_schemas.mjs",
+    "baselineMember": "examples/01-song.ostfl.json",
+    "compared": "candidate bytes across bindings and exact fixed Core after projection, strict collapse and re-expansion"
+  },
   "bindings": [
     {
       "name": "typescript",

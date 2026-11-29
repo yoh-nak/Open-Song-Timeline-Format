@@ -1,7 +1,9 @@
 {
   "documentKind": "OSTF-Development-Specification-Plan",
   "documentVersion": "1.0.0",
-  "purpose": "Development metadata for the OSTF 6.0 Codex starter; not an OSTF native profile, schema, capability offer or conformance result.",
+  "purpose": "Development plan and fixed 5.4.0 family inventory for OSTF 6.0. Candidate wire versions and migration roles are tracked in the working contract.",
+  "workingContract": "registry/native-migration-draft-1.json",
+  "familyCompatibilityGuide": "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",
   "date": "2026-11-27",
   "starterVersion": "0.1.0",
   "specificationName": "Open Song Timeline Format",

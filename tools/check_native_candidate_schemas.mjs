@@ -17,7 +17,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
   : new URL(`../sdk/typescript/dist/${name}`, import.meta.url).href;
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
-  migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
+  migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
   inspectOstfpMigrationSource, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
@@ -294,6 +294,42 @@ check("core", midiTakes, true, "Candidate MIDI Take Group example has valid stru
 const danglingComp = structuredClone(midiTakes);
 danglingComp.takeGroups[0].activeCompId = "absent";
 check("core", danglingComp, true, "A dangling Comp ID requires semantic validation");
+
+const liteInput = await readFile(new URL(`../${lock.extractTo}/examples/01-song.ostfl.json`, import.meta.url));
+const liteLimit = 100000;
+const fixedExpansion = await convertLiteToCore(liteInput, liteLimit, liteLimit, 1000);
+const expandedDraft = await migrateCoreToNativeDraft(fixedExpansion.output.copyBytes(), liteLimit);
+const expandedCandidate = await migrateDraftCoreToCandidate(expandedDraft.output.copyBytes(), liteLimit);
+check("core", JSON.parse(Buffer.from(expandedCandidate.output.copyBytes())), true, "Candidate migrated from the fixed Lite example");
+const fixedReplay = await projectCandidateCoreToBaseline(expandedCandidate.output.copyBytes(), liteLimit);
+assert.deepEqual(fixedReplay.output.copyBytes(), fixedExpansion.output.copyBytes());
+const collapsedReplay = await convertCoreToLite(fixedReplay.output.copyBytes(), liteLimit, liteLimit, 1000);
+const reexpanded = await convertLiteToCore(collapsedReplay.output.copyBytes(), liteLimit, liteLimit, 1000);
+assert.deepEqual(reexpanded.output.copyBytes(), fixedExpansion.output.copyBytes());
+assert.deepEqual(Buffer.from(fixedExpansion.original.copyBytes()), liteInput);
+if (python) {
+  const replay = spawnSync(python, ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (convert_core_to_lite, convert_lite_to_core, migrate_core_to_native_draft,
+                      migrate_draft_core_to_candidate, project_candidate_core_to_baseline)
+source = sys.stdin.buffer.read()
+limit = int(sys.argv[2])
+fixed = convert_lite_to_core(source, limit, limit, 1000)
+draft = migrate_core_to_native_draft(fixed.output.copy_bytes(), limit)
+candidate = migrate_draft_core_to_candidate(draft.output.copy_bytes(), limit)
+restored = project_candidate_core_to_baseline(candidate.output.copy_bytes(), limit)
+lite = convert_core_to_lite(restored.output.copy_bytes(), limit, limit, 1000)
+expanded = convert_lite_to_core(lite.output.copy_bytes(), limit, limit, 1000)
+assert fixed.original.copy_bytes() == source
+assert expanded.output.copy_bytes() == restored.output.copy_bytes() == fixed.output.copy_bytes()
+sys.stdout.buffer.write(candidate.output.copy_bytes())
+`, pythonSource, String(liteLimit)], { input: liteInput });
+  if (replay.error) throw replay.error;
+  assert.equal(replay.status, 0, replay.stderr.toString());
+  assert.deepEqual(replay.stdout, Buffer.from(expandedCandidate.output.copyBytes()));
+}
+console.log("Verified fixed Lite expansion, migration to candidate Core and exact Core replay.");
 
 const evidenceDefinitions = "native-evidence.draft-1.schema.json";
 const draftEvidence = await readRepositoryJson("spec/6.0/" + evidenceDefinitions);

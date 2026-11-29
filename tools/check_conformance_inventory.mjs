@@ -13,7 +13,7 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const plan = json("registry/specification-plan.json");
 const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
-const draft = json("registry/native-migration-draft-1.json");
+const draft = json(plan.workingContract);
 const releaseCandidate = draft.releaseCandidateWireVersions;
 const conformanceText = read("spec/6.0/CONFORMANCE_AND_VERSIONING.md").toString("utf8");
 const schemaTable = /^\| 文書・Manifestの役割・補助定義 \| 候補スキーマ \| 適用する版と範囲 \|\r?\n((?:\|[^\r\n]+\r?\n)+)/mu.exec(conformanceText);
@@ -101,6 +101,17 @@ for (const record of audit.rustReaderEvidence) {
   }
 }
 assert.deepEqual(new Set(Object.keys(audit.draftBoundaries)), familyKeys, "Draft boundary family coverage");
+const compatibilityGuide = read(plan.familyCompatibilityGuide).toString("utf8");
+const familyTable = /^\| 系列キー \| 5\.4での版 \| 候補で使う版 \| 保存・交換の扱い \|\r?\n((?:\|[^\r\n]+\r?\n)+)/mu.exec(compatibilityGuide);
+assert.ok(familyTable, "Compatibility guide family table");
+const rows = [...familyTable[1].matchAll(/^\| `([a-z-]+)` \| ([\d.]+) \| ([\d.]+|固定版) \| ([^|]+) \|\r?$/gmu)];
+assert.equal(rows.length, familyKeys.size, "Compatibility guide family count");
+const documentedVersions = new Map(rows.map(([, key, baseline, candidate]) => [key, [baseline, candidate]]));
+assert.deepEqual(new Set(documentedVersions.keys()), familyKeys, "Compatibility guide family coverage");
+const candidateFamilyVersions = new Map([
+  ["core", releaseCandidate.score.version], ["manifest", releaseCandidate.manifest.packageVersion],
+  ...Object.values(candidateCompanions).map(entry => [entry.baselineFamily, entry.candidateVersion]),
+]);
 const treatments = new Set(["baseline-only", "inherited-schema", "draft-structure-with-inheritance",
   "draft-subset", "draft-evidence-and-history"]);
 for (const [family, boundary] of Object.entries(audit.draftBoundaries)) {
@@ -133,6 +144,13 @@ for (const family of plan.families) {
     }
   }
   const schema = family.baselineSchema;
+  const treatment = audit.draftBoundaries[family.key].treatment;
+  let candidateVersion = candidateFamilyVersions.get(family.key);
+  if (treatment === "baseline-only") candidateVersion = "固定版";
+  if (treatment === "inherited-schema") candidateVersion = family.baselineVersion;
+  if (family.key === "audio-model") candidateVersion = json(schema.extractedPath).properties.profileVersion.const;
+  assert.deepEqual(documentedVersions.get(family.key), [family.baselineVersion, candidateVersion],
+    `Compatibility guide versions for ${family.key}`);
   if (members.get(schema.archiveMember)?.sha256 !== schema.sha256) {
     throw new Error(`Schema pin mismatch for ${family.key}`);
   }
