@@ -462,6 +462,8 @@ mod tests {
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         let score = bindings.score_overview().unwrap();
         assert_eq!(score.ppq, 960);
+        assert_eq!(score.meters[0].numerator, 4);
+        assert_eq!(score.sections[0].id, "lite.section.1");
         assert_eq!(score.tracks[0].clips[0].note_count, 1);
         assert_eq!(route.anchor_index, 1);
         assert_eq!(route.visits, [

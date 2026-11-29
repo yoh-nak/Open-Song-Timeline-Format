@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのScore概要に拍子とSectionを追加
+
+C++参照用概要の対応項目に合わせ、拍子列、拍グループ、Section、任意の楽曲長と小節原点を取得する。拍子の時刻・分母・拍グループ合計とSectionのID・区間を検査する。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合試験1件が通過した。次は個々のノートの読取とSound Slot参照の照合。
+
 ## 2026-11-29 — Rust SDKの参照用Score概要
 
 Studio連携のC++参照用概要を参照し、5.4と6.0候補の単体Scoreおよび検証済みOSTFPから、題名、PPQ、テンポ列、トラック、クリップ区間、ノート件数を取得する。候補ZIP経路ではManifestとScoreの版も照合する。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合試験1件が通過した。拍子、Section、ノート内容と参照整合性の検査は次工程。

@@ -10,7 +10,8 @@ pub use manifest::{inspect_ostfp_manifest_bindings, verify_ostfp_manifest_member
 mod manifest_json;
 pub use manifest_json::decode_ostfp_manifest_json;
 mod score;
-pub use score::{inspect_score_overview, ScoreClipOverview, ScoreOverview, ScoreTempoOverview, ScoreTrackOverview};
+pub use score::{inspect_score_overview, ScoreClipOverview, ScoreMeterOverview, ScoreOverview,
+    ScoreSectionOverview, ScoreTempoOverview, ScoreTrackOverview};
 mod sha256;
 pub use sha256::sha256;
 mod stored_zip;
