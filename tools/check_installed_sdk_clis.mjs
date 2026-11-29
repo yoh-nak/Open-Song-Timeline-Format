@@ -1127,6 +1127,12 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(occupiedVocalReview.status, 1);
     assert.match(occupiedVocalReview.stderr, /CLI\.OUTPUT_EXISTS/u);
     assert.deepEqual(await readFile(vocalReviewPath), originalVocalScore);
+    const unknownVocalReview = join(directory, label + "-unknown-review.ostf");
+    const unknownReview = run("ostf-convert", "extract-migration-review", legacyVocal.package,
+      "missing.ostf", unknownVocalReview);
+    assert.equal(unknownReview.status, 1);
+    assert.match(unknownReview.stderr, /SDK\.UNRESOLVED_RESOURCE.*No migration review member/u);
+    await assert.rejects(readFile(unknownVocalReview), { code: "ENOENT" });
     console.log(`${label}: Converter preserved the migration input and extracted the exact Score for review`);
     for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
       [malformedCandidateCorePath, "--candidate-core", 1]]) {

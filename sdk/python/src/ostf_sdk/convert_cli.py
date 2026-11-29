@@ -328,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
             extraction = extract_ostfp_migration_review_companions(data, _LIMITS, _LIMITS.max_expanded_bytes)
             entry = next((item for item in extraction.entries if item.blocker.path == path), None)
             if entry is None:
-                raise SdkError("SDK.UNRESOLVED_RESOURCE", "No migration review companion at the selected path.")
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "No migration review member at the selected path.")
             _write_new(Path(output), entry.bytes.copy_bytes())
             report = {"reportVersion": 1, "operation": operation, "path": path, "code": entry.blocker.code,
                       "sourceIdentity": extraction.original_identity.as_dict(), "identity": entry.identity.as_dict()}

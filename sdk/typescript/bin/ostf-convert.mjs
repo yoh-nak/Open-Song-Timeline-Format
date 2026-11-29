@@ -142,7 +142,7 @@ async function main(args) {
       const [, , path, output] = args;
       const report = await extractOstfpMigrationReviewCompanions(source, limits, limits.maxExpandedBytes);
       const entry = report.entries.find(item => item.blocker.path === path);
-      if (!entry) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No migration review companion at the selected path.");
+      if (!entry) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No migration review member at the selected path.");
       await writeNew(output, entry.bytes.copyBytes());
       console.log(JSON.stringify({ reportVersion: 1, operation, path, code: entry.blocker.code,
         sourceIdentity: report.originalIdentity, identity: entry.identity }));

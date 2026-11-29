@@ -538,3 +538,16 @@ console.log(vocal.documentIds, vocal.voiceIds);
 ```
 
 Pythonでは `inspect_native_ostfp_candidate` が返す `project.score.original.copy_bytes()` を `validate_core_vocal_references` に渡します。5.4.0 OSTFPを対象にする場合は各言語の `inspectOstfp` または `inspect_ostfp` を使います。素材の有無や整合性は明示束縛から確認します。 [参照と素材の規格上の境界](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#歌詞歌唱参照とostfp素材の境界60草案)
+
+### 未解決のVoice参照を移行前に確認する
+
+5.4.0のプロジェクトを移行する前に、`plan-migration` で変換の可否を確認します。たとえば次の入力に存在しないVoiceを指すVocalPerformanceがある場合、Converterは終了コード1と診断 `vocal-references-unverified` を返します。診断の `path` はOSTFP内のScoreパス、`pointer` はそのScore内の修正対象です。
+
+```text
+ostf-convert plan-migration input.ostfp
+ostf-convert extract-migration-review input.ostfp score.ostf score-review.ostf
+```
+
+2行目の `score.ostf` は診断が返したパスに置き換えます。抽出結果は対象メンバーの原本バイトです。出力名は新しいパスを指定します。`sourceIdentity` は元OSTFPを、`identity` は取得したScoreを識別します。
+
+修正を適用する場合は、ホストの編集・保存機能で、意図したVoiceと参照が一致するように編集します。新しいOSTFPのScore宣言・参照・ダイジェストを整合させて保存し、`plan-migration` を再実行します。プランの `eligible` が `true` の場合に、その入力から `migrate-draft` を実行できます。 [移行契約案](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#変換手順と失敗)
