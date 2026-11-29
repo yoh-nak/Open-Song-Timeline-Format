@@ -2668,6 +2668,15 @@ else:
   difference.renders[0].id = "migration-render-1";
   difference.renders[0].determinism = "same-engine-asserted";
   const legacyRender = await make(difference, true, deltaRegions, [], true);
+  const renderWithOpaqueHostData = await make(difference, true, deltaRegions, [], true, {
+    hostExtensions: [{ namespace: "org.example.review", version: "1.0", data: { mode: "fixture" } }],
+  });
+  const opaqueRenderSource = await inspectOstfpMigrationSource(renderWithOpaqueHostData, limits);
+  const opaqueRenderPlan = planNativeOstfpMigration(opaqueRenderSource, { reissueAudioRenders: true });
+  assert.equal(opaqueRenderPlan.eligible, false);
+  assert.ok(opaqueRenderPlan.blockers.some(entry =>
+    entry.code === "draft-production-review-required" && entry.path === "production.json"));
+  assert.deepEqual(opaqueRenderPlan.original.copyBytes(), renderWithOpaqueHostData);
   const baselineAudit = await validateOstfpAudioModel(legacyRender, limits);
   assert.equal(baselineAudit.scope, "ostfp-5.4-audio-model");
   assert.deepEqual(baselineAudit.diagnostics, []);
@@ -2890,6 +2899,16 @@ print(baseline.output_identity.sha256)
       } finally {
         await unlink(productionReviewOutput).catch(error => { if (error.code !== "ENOENT") throw error; });
       }
+    }
+    await writeFile(cliSource, renderWithOpaqueHostData);
+    for (const run of candidateCommands) {
+      const plan = run("plan-migration", cliSource, "--reissue-audio-renders");
+      assert.equal(plan.status, 1, plan.stderr);
+      const report = JSON.parse(plan.stdout);
+      assert.equal(report.reissueAudioRenders, true);
+      assert.ok(report.blockers.some(entry =>
+        entry.code === "draft-production-review-required" && entry.path === "production.json"));
+      assert.deepEqual(new Uint8Array(await readFile(cliSource)), renderWithOpaqueHostData);
     }
     await writeFile(cliSource, baselineCandidate.output.copyBytes());
     const projectionCommand = "verify-candidate-render-projection";
