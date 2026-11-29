@@ -196,8 +196,7 @@ fn string(fields: &HashMap<String, Json<'_>>, key: &str) -> Result<String, ByteE
     }
 }
 
-fn member(fields: &HashMap<String, Json<'_>>, length: Option<&str>) -> Result<OstfpMemberDeclaration, ByteError> {
-    let hex = string(fields, "sha256")?;
+fn digest(hex: &str) -> Result<[u8; 32], ByteError> {
     if hex.len() != 64 || !hex.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
         return Err(INVALID);
     }
@@ -205,14 +204,22 @@ fn member(fields: &HashMap<String, Json<'_>>, length: Option<&str>) -> Result<Os
     for (index, byte) in digest.iter_mut().enumerate() {
         *byte = u8::from_str_radix(&hex[index * 2..index * 2 + 2], 16).map_err(|_| INVALID)?;
     }
+    Ok(digest)
+}
+
+fn byte_length(fields: &HashMap<String, Json<'_>>, key: &str) -> Result<u64, ByteError> {
+    match fields.get(key) {
+        Some(Json::Number(raw)) => raw.parse::<u64>().ok().filter(|&n| n <= MAX_SAFE_COUNT).ok_or(INVALID),
+        _ => Err(INVALID),
+    }
+}
+
+fn member(fields: &HashMap<String, Json<'_>>, length: Option<&str>) -> Result<OstfpMemberDeclaration, ByteError> {
     let byte_length = match length {
         None => None,
-        Some(key) => match fields.get(key) {
-            Some(Json::Number(raw)) => Some(raw.parse::<u64>().ok().filter(|&n| n <= MAX_SAFE_COUNT).ok_or(INVALID)?),
-            _ => return Err(INVALID),
-        },
+        Some(key) => Some(byte_length(fields, key)?),
     };
-    Ok(OstfpMemberDeclaration { path: string(fields, "path")?, sha256: digest, byte_length })
+    Ok(OstfpMemberDeclaration { path: string(fields, "path")?, sha256: digest(&string(fields, "sha256")?)?, byte_length })
 }
 
 fn members(root: &HashMap<String, Json<'_>>, field: &str, length: Option<&str>, optional: bool)
@@ -253,14 +260,42 @@ pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjectio
     project(object(&parse(bytes)?)?)
 }
 
-type BindingProjection = (OstfpManifestProjection, Vec<String>, Vec<OstfpResourceBinding>);
+pub(crate) struct AssetMetadata {
+    pub id: String,
+    pub media_type: String,
+    pub purpose: String,
+}
+
+pub(crate) struct CompanionMetadata {
+    pub path: String,
+    pub role: String,
+    pub family: String,
+    pub version: String,
+}
+
+pub(crate) struct BindingProjection {
+    pub manifest: OstfpManifestProjection,
+    pub assets: Vec<AssetMetadata>,
+    pub documents: Vec<CompanionMetadata>,
+    pub bindings: Vec<OstfpResourceBinding>,
+}
 
 pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteError> {
     let value = parse(bytes)?;
     let root = object(&value)?;
     let manifest = project(root)?;
     let Some(Json::Array(assets)) = root.get("assets") else { return Err(INVALID) };
-    let ids = assets.iter().map(|asset| string(object(asset)?, "id")).collect::<Result<Vec<_>, _>>()?;
+    let assets = assets.iter().map(|asset| {
+        let asset = object(asset)?;
+        Ok(AssetMetadata { id: string(asset, "id")?, media_type: string(asset, "mediaType")?,
+            purpose: string(asset, "purpose")? })
+    }).collect::<Result<_, ByteError>>()?;
+    let Some(Json::Array(documents)) = root.get("documents") else { return Err(INVALID) };
+    let documents = documents.iter().map(|document| {
+        let document = object(document)?;
+        Ok(CompanionMetadata { path: string(document, "path")?, role: string(document, "role")?,
+            family: string(document, "family")?, version: string(document, "version")? })
+    }).collect::<Result<_, ByteError>>()?;
     let Some(Json::Array(rows)) = root.get("bindings") else { return Err(INVALID) };
     let bindings = rows.iter().map(|row| {
         let row = object(row)?;
@@ -271,7 +306,72 @@ pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteErr
             asset_id: string(row, "assetId")?,
         })
     }).collect::<Result<_, ByteError>>()?;
-    Ok((manifest, ids, bindings))
+    Ok(BindingProjection { manifest, assets, documents, bindings })
+}
+
+pub(crate) fn check_source_declaration(
+    bytes: &[u8],
+    profile: Option<&CompanionMetadata>,
+    score_version: &str,
+    binding: &OstfpResourceBinding,
+    asset: &AssetMetadata,
+    declaration: &OstfpMemberDeclaration,
+) -> Result<(), ByteError> {
+    let value = parse(bytes)?;
+    let root = object(&value)?;
+    let kind = binding.resource_kind.as_str();
+    let (field, type_field, allowed): (_, _, &[_]) = match profile {
+        None if kind == "coreResource" => {
+            if string(root, "format")? != "OSTF" || string(root, "version")? != score_version {
+                return Err(INVALID);
+            }
+            ("resources", "kind", &["audio", "midi", "text", "other"])
+        }
+        Some(profile) => {
+            let (expected_kind, family, current, candidate, field, type_field, allowed): (_, _, _, _, _, _, &[_]) =
+                match profile.role.as_str() {
+                    "productionSession" => ("productionAsset", "OSTF-Production-Session", "0.7.0", "0.8.0",
+                        "assets", "purpose", &["pluginState", "renderedAudio", "other", "audioSource"]),
+                    "dsp" => ("dspResource", "OSTF-Portable-DSP", "1.0.0", "1.1.0",
+                        "resources", "kind", &["coefficients", "state", "evidence", "other"]),
+                    _ => return Err(ByteError::UnsupportedFormat),
+                };
+            let version = if score_version == "5.4.0" { current } else { candidate };
+            if kind != expected_kind || profile.family != family || profile.version != version ||
+                string(root, "profile")? != family || string(root, "profileVersion")? != version
+            {
+                return Err(INVALID);
+            }
+            (field, type_field, allowed)
+        }
+        None => return Err(INVALID),
+    };
+    let Some(Json::Array(rows)) = root.get(field) else { return Err(INVALID) };
+    let mut ids = std::collections::HashSet::new();
+    let mut found = false;
+    for row in rows {
+        let row = object(row)?;
+        let id = string(row, "id")?;
+        if id.is_empty() || !ids.insert(id.clone()) {
+            return Err(INVALID);
+        }
+        if id != binding.resource_id {
+            continue;
+        }
+        found = true;
+        if string(row, "uri")?.is_empty() || !allowed.contains(&string(row, type_field)?.as_str())
+            || (!matches!(kind, "coreResource") && !row.contains_key("sha256"))
+            || (kind == "dspResource" && (!row.contains_key("mediaType") || !row.contains_key("byteLength")))
+            || (row.contains_key("sha256") && digest(&string(row, "sha256")?)? != declaration.sha256)
+            || (row.contains_key("mediaType") && string(row, "mediaType")? != asset.media_type)
+            || (row.contains_key("purpose") && string(row, "purpose")? != asset.purpose)
+            || (row.contains_key("byteLength") && Some(byte_length(row, "byteLength")?) != declaration.byte_length)
+        {
+            return Err(INVALID);
+        }
+    }
+    if !found { return Err(INVALID); }
+    Ok(())
 }
 
 #[cfg(test)]

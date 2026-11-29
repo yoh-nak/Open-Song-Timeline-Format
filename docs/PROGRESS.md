@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの参照元文書の素材宣言検証
+
+Score、Production Session、Portable DSPの本文にあるリソース宣言と、Manifestの素材情報を照合する入口を追加した。Windows Rust 1.85.1で候補の付属文書2種から素材を取得し、共有Score試験でSHA-256不一致、宣言欠落、重複IDを拒否した。単体9件、共有試験6件が通過した。次はExpression、Generation、Reproducibilityの宣言と依存検証。
+
 ## 2026-11-29 — Rust SDKの埋め込み素材バインディング
 
 Manifest内の文書パス・種別・リソースIDから埋め込み素材を引く入口を追加した。対象の文書・素材宣言と重複を検査し、全メンバーのバイト照合後に素材を参照できる。Windows Rust 1.85.1で候補OSTFPのProduction SessionとPortable DSPから素材を取得し、種別違い・存在しないIDの扱いを確認した。単体9件、共有試験5件が通過した。次は参照元文書本文の宣言との照合。

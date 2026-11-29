@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{require_count, ByteError, OstfpStoredZipInspection};
+use crate::manifest_json::{AssetMetadata, BindingProjection, CompanionMetadata};
 
 /// A local member's identity declared by an OSTFP Manifest.
 #[derive(Debug, Eq, PartialEq)]
@@ -32,9 +33,20 @@ pub(crate) struct OstfpResourceBinding {
 
 /// Local Manifest bindings backed by byte-verified archive members.
 pub struct OstfpVerifiedBindings<'a> {
+    archive: &'a OstfpStoredZipInspection,
+    max_member_bytes: u64,
     score: &'a [u8],
-    assets: HashMap<String, &'a [u8]>,
+    score_version: String,
+    score_path: String,
+    assets: HashMap<String, VerifiedAsset<'a>>,
+    documents: Vec<CompanionMetadata>,
     bindings: Vec<OstfpResourceBinding>,
+}
+
+struct VerifiedAsset<'a> {
+    bytes: &'a [u8],
+    metadata: AssetMetadata,
+    declaration: OstfpMemberDeclaration,
 }
 
 impl<'a> OstfpVerifiedBindings<'a> {
@@ -43,16 +55,39 @@ impl<'a> OstfpVerifiedBindings<'a> {
     }
 
     pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]> {
-        self.assets.get(id).copied()
+        self.assets.get(id).map(|asset| asset.bytes)
+    }
+
+    fn find_binding(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&OstfpResourceBinding> {
+        self.bindings.iter().find(|binding| {
+            binding.document_path == document_path && binding.resource_kind == resource_kind &&
+                binding.resource_id == resource_id
+        })
     }
 
     /// Resolve an exact Manifest binding from a document resource identity.
     pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]> {
-        let binding = self.bindings.iter().find(|binding| {
-            binding.document_path == document_path && binding.resource_kind == resource_kind &&
-                binding.resource_id == resource_id
-        })?;
+        let binding = self.find_binding(document_path, resource_kind, resource_id)?;
         self.embedded_asset(&binding.asset_id)
+    }
+
+    /// Also verify the resource declaration inside Score, Production Session, or Portable DSP.
+    pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str)
+        -> Result<Option<&'a [u8]>, ByteError>
+    {
+        let Some(binding) = self.find_binding(document_path, resource_kind, resource_id) else {
+            return Ok(None);
+        };
+        let asset = self.assets.get(&binding.asset_id).ok_or(ByteError::InvalidManifest)?;
+        let profile = if document_path == self.score_path {
+            None
+        } else {
+            Some(self.documents.iter().find(|entry| entry.path == document_path).ok_or(ByteError::InvalidManifest)?)
+        };
+        let bytes = self.archive.read_member(document_path, self.max_member_bytes)?.ok_or(ByteError::InvalidManifest)?;
+        crate::manifest_json::check_source_declaration(bytes, profile, &self.score_version, binding,
+            &asset.metadata, &asset.declaration)?;
+        Ok(Some(asset.bytes))
     }
 }
 
@@ -135,12 +170,13 @@ pub fn inspect_ostfp_manifest_bindings(
     const INVALID: ByteError = ByteError::InvalidManifest;
     require_count(max_member_bytes)?;
     let bytes = archive.read_member("manifest.json", max_manifest_bytes)?.ok_or(INVALID)?;
-    let (manifest, asset_ids, bindings) = crate::manifest_json::decode_bindings(bytes)?;
+    let BindingProjection { manifest, assets: metadata, documents, bindings } =
+        crate::manifest_json::decode_bindings(bytes)?;
     let scope: HashSet<_> = std::iter::once(manifest.score.path.as_str())
         .chain(manifest.documents.iter().map(|item| item.path.as_str())).collect();
     let mut keys = HashSet::new();
-    let ids: HashSet<_> = asset_ids.iter().map(String::as_str).collect();
-    if ids.len() != asset_ids.len() || ids.contains("") {
+    let ids: HashSet<_> = metadata.iter().map(|asset| asset.id.as_str()).collect();
+    if ids.len() != metadata.len() || ids.contains("") {
         return Err(INVALID);
     }
     for binding in &bindings {
@@ -153,10 +189,12 @@ pub fn inspect_ostfp_manifest_bindings(
     }
     let score = verify_projection(archive, &manifest, crate::sha256, max_member_bytes)?;
     let mut assets = HashMap::new();
-    for (id, declaration) in asset_ids.into_iter().zip(manifest.assets) {
-        assets.insert(id, archive.read_member(&declaration.path, max_member_bytes)?.ok_or(INVALID)?);
+    for (metadata, declaration) in metadata.into_iter().zip(manifest.assets) {
+        let bytes = archive.read_member(&declaration.path, max_member_bytes)?.ok_or(INVALID)?;
+        assets.insert(metadata.id.clone(), VerifiedAsset { bytes, metadata, declaration });
     }
-    Ok(OstfpVerifiedBindings { score, assets, bindings })
+    Ok(OstfpVerifiedBindings { archive, max_member_bytes, score, score_version: manifest.score_version,
+        score_path: manifest.score.path, assets, documents, bindings })
 }
 
 #[cfg(test)]
@@ -183,6 +221,10 @@ mod tests {
         assert_eq!(bindings.bound_resource("dsp.json", "dspResource", "two-tap-coefficients"),
             bindings.embedded_asset("package-two-tap-coefficients"));
         assert!(bindings.embedded_asset("package-two-tap-coefficients").is_some());
+        assert_eq!(bindings.declared_resource("dsp.json", "dspResource", "two-tap-coefficients").unwrap(),
+            bindings.embedded_asset("package-two-tap-coefficients"));
+        assert_eq!(bindings.declared_resource("production.json", "productionAsset", "source-audio").unwrap(),
+            bindings.embedded_asset("package-source-audio"));
         assert_eq!(bindings.bound_resource("dsp.json", "productionAsset", "two-tap-coefficients"), None);
         assert_eq!(bindings.embedded_asset("missing"), None);
         for amend in [
@@ -197,6 +239,23 @@ mod tests {
             };
             assert_eq!(verify_ostfp_manifest_members(&archive, invalid, crate::sha256, 65536, LIMIT),
                 Err(ByteError::InvalidManifest));
+        }
+    }
+
+    #[test]
+    #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing Score binding fixtures"]
+    fn verifies_score_resource_declarations() {
+        let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        for (name, valid) in [("valid", true), ("wrong-digest", false), ("missing", false), ("duplicate", false)] {
+            let bytes = std::fs::read(directory.join(format!("ostfp-score-binding-{name}.ostfp"))).unwrap();
+            let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
+            let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
+            let result = bindings.declared_resource("score.ostf", "coreResource", "sample");
+            if valid {
+                assert_eq!(result.unwrap(), Some(&b"score resource"[..]));
+            } else {
+                assert_eq!(result, Err(ByteError::InvalidManifest));
+            }
         }
     }
 }
