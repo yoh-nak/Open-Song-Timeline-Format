@@ -88,6 +88,8 @@ For a Scale Editor adapter, expose `IScaleProposal` with `scale_proposal_iid` an
 
 For a Note Splitter adapter, expose `INoteSplitProposal` with `note_split_proposal_iid` and declare `split-notes` for `note-selection` with `edit-transaction`. The host can use `readNoteSplitProposal` with the UTF-8 selection from the shared fixture. The Windows probe takes this request via `--note-split-selection FILE`. Validate the reply with the SDK's Note Splitter parser before staging a host edit. [Note Splitter contract](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md#note-splitter提案の試作)
 
+Set `OSTF_STUDIO_NOTE_SPLIT_MODULE` to the module inside the Studio Note Split VST3 bundle for the opt-in distribution check. Supply the native fixture, updated probe and a Python runtime to verify cross-SDK saves and the independent host's SQLite conflict and Undo paths.
+
 Set `OSTF_STUDIO_SCALE_MODULE` to the module inside a Studio Scale Editor VST3 bundle to run the product acceptance check alongside the fixture. It requires public discovery and negotiation, requests a proposal for a host-authored G chord, compares the resulting standalone Core and OSTFP Score, and verifies archive Undo. The check fails if the module cannot supply discovery or a proposal. Studio application playback and reopening are separate checks.
 
 ## Deflate ZIP32 members

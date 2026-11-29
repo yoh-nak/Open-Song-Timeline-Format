@@ -32,8 +32,10 @@ let instrumentClassId = "fixture-instrument";
 const {
   OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module,
   OSTF_STUDIO_VELOCITY_MODULE: studioVelocity, OSTF_STUDIO_SCALE_MODULE: studioScale,
+  OSTF_STUDIO_NOTE_SPLIT_MODULE: studioNoteSplit,
 } = process.env;
-if (studioVelocity || studioScale) assert.ok(probe, "Set OSTF_VST3_PROBE for the Studio product check");
+if (studioVelocity || studioScale || studioNoteSplit) assert.ok(probe, "Set OSTF_VST3_PROBE for the Studio product check");
+if (studioNoteSplit) assert.ok(python, "Set the Python runtime for Studio Note Split cross-SDK verification");
 if (probe || module) {
   assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
   const result = spawnSync(resolve(probe), [resolve(module), "--fixture"], { encoding: "utf8", timeout: 30000 });
@@ -857,22 +859,35 @@ print(base64.b64encode(output.copy_bytes()).decode("ascii"))
     ] }]));
     let splitNoteIds = ["n2"];
     let splitNewIds = ["n2.split"];
-    const nativeSplit = probe && capability.operations.some(entry => entry.operation === "split-notes");
+    const nativeSplit = studioNoteSplit || (probe && capability.operations.some(entry => entry.operation === "split-notes"));
     if (nativeSplit) {
+      const splitModule = resolve(studioNoteSplit || module);
+      let splitCapability = capability;
+      let splitClass = toolClassId;
+      if (studioNoteSplit) {
+        const product = spawnSync(resolve(probe), [splitModule], { encoding: "utf8", timeout: 30000 });
+        assert.equal(product.status, 0, product.error?.message ?? product.stderr);
+        splitClass = /^OSTF Tools class ID: ([0-9A-F]{32})\r?$/mu.exec(product.stdout)?.[1];
+        const description = /^OSTF Tools descriptor: (.+)$/mu.exec(product.stdout)?.[1];
+        assert.ok(splitClass && description, "Studio Note Split must expose its public discovery IID");
+        splitCapability = parseDraftToolDescription(Buffer.from(description));
+      }
       const splitOperation = { operation: "split-notes", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
-      assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [splitOperation] }, capability,
+      assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [splitOperation] }, splitCapability,
         splitOperation.target, new Set(splitOperation.requiredHostFeatures)), { revision: 1, operations: ["split-notes"] });
       const vector = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-note-split-cases.json", import.meta.url)));
       const selection = await store("native-note-split-selection.json", JSON.stringify(vector.selection));
-      const result = spawnSync(resolve(probe), [resolve(module), "--class-id", toolClassId, "--note-split-selection", selection],
+      const result = spawnSync(resolve(probe), [splitModule, "--class-id", splitClass, "--note-split-selection", selection],
         { encoding: "utf8", timeout: 30000 });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
       const payload = /^OSTF Tools note split proposal: (.+)$/mu.exec(result.stdout)?.[1];
       assert.ok(payload, "Native Note Splitter must return a proposal");
       splitProposal = Buffer.from(payload);
-      assert.deepEqual(parseDraftNoteSplits(splitProposal, vector.selection), vector.proposal);
+      const parsed = parseDraftNoteSplits(splitProposal, vector.selection);
+      if (studioNoteSplit) assert.deepEqual(parsed.map(group => group.strokes.length), [4, 4]);
+      else assert.deepEqual(parsed, vector.proposal);
       splitNoteIds = vector.selection.map(note => note.noteId);
-      splitNewIds = ["n1.split"];
+      splitNewIds = parsed.flatMap(group => group.strokes.slice(1).map((_, index) => `${group.noteId}.split.${index + 1}`));
     }
     const splitPath = await store("split-proposal.json", splitProposal);
     const tsSplit = await writeOstfpNoteSplits(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
@@ -953,10 +968,18 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       const originalNotes = parse(originalScore).tracks
         .find(track => track.id === velocity.target.trackId).clips
         .find(clip => clip.id === velocity.target.clipId).notes;
-      assert.deepEqual(notes.map(({ id, start, duration, velocity }) => [id, start, duration, velocity]), [
-        ["n1", 320, 90, 72], ["n1.split", 440, 120, 88], ["n2", 800, 240, undefined], ["untouched", 1200, 240, 55],
-      ]);
-      assert.deepEqual(notes.slice(2), originalNotes.slice(1));
+      const originalSelection = originalNotes.filter(note => splitNoteIds.includes(note.id))
+        .map(note => ({ noteId: note.id, startTick: note.start, endTick: note.start + note.duration }));
+      const reservedIds = originalNotes.map(note => note.id);
+      const plan = stageDraftNoteSplits(splitProposal, originalSelection, 0, 0, reservedIds, splitNewIds);
+      const replacements = new Map(plan.map(group => [group.sourceNoteId, group.notes]));
+      const noteFields = ({ id, start, duration, velocity }) => [id, start, duration, velocity];
+      assert.deepEqual(notes.map(noteFields), originalNotes.flatMap(note => replacements.has(note.id)
+        ? replacements.get(note.id).map(stroke => [stroke.noteId, stroke.startTick, stroke.endTick - stroke.startTick, stroke.velocity])
+        : [noteFields(note)]));
+      for (const note of originalNotes.filter(note => !replacements.has(note.id))) {
+        assert.deepEqual(notes.find(saved => saved.id === note.id), note);
+      }
       console.log("Installed SDKs saved and reopened the native Note Splitter proposal in baseline and candidate OSTFP");
       const { SqliteEfficientCheckpointStorage } = await import(pathToFileURL(join(packageDirectory, "storage", "sqlite.mjs")));
       const checkpointPath = join(directory, "native-note-split.sqlite");
@@ -967,11 +990,6 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         const namespace = "active-project";
         const saved = await saveEfficientCheckpoint(storage, namespace, undefined, original, limits.maxArchiveBytes);
         assert.equal(saved.state, "saved");
-        const originalSelection = originalNotes.filter(note => splitNoteIds.includes(note.id))
-          .map(note => ({ noteId: note.id, startTick: note.start, endTick: note.start + note.duration }));
-        const reservedIds = originalNotes.map(note => note.id);
-        const plan = stageDraftNoteSplits(splitProposal, originalSelection, 0, 0, reservedIds, splitNewIds);
-        assert.deepEqual(plan[0].notes.map(note => note.noteId), ["n1", "n1.split"]);
         const other = await saveEfficientCheckpoint(storage, "other-project", undefined, original, limits.maxArchiveBytes);
         assert.equal(other.state, "saved");
         const commit = await saveEfficientCheckpoint(storage, namespace, saved.revision, candidateSplit, limits.maxArchiveBytes);
@@ -996,6 +1014,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         reopenedStore.close();
       }
       console.log("Native Note Splitter host rejected a stale commit and restored the exact candidate OSTFP after reopening its checkpoint");
+      if (studioNoteSplit) console.log("Studio Note Split product proposal passed cross-SDK save, reopen, conflict and Undo checks");
     }
     console.log("Installed TypeScript and Python hosts reopened each other's OSTF and OSTFP velocity edits");
     console.log("Installed SDKs reopened each other's baseline and candidate OSTFP Note splits with identical Score bytes");

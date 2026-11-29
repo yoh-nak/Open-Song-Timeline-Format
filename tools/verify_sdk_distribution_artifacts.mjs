@@ -44,7 +44,7 @@ if (report.installedCliLog !== undefined) {
   const log = (await verify(join(directory, "installed-cli.log"), report.installedCliLog)).toString("utf8");
   const nativeInputs = Object.entries(report.nativeToolInputs);
   for (const [role, { byteLength, sha256 }] of nativeInputs) {
-    assert.ok(["probe", "fixture", "studioScale", "studioVelocity"].includes(role));
+    assert.ok(["probe", "fixture", "studioScale", "studioVelocity", "studioNoteSplit"].includes(role));
     assert.ok(Number.isSafeInteger(byteLength) && byteLength > 0);
     assert.match(sha256, /^[a-f0-9]{64}$/u);
   }
@@ -57,6 +57,8 @@ if (report.installedCliLog !== undefined) {
     Boolean(report.nativeToolInputs.studioScale), "Studio Scale state evidence");
   assert.equal(log.includes("Installed SDKs reopened each other's candidate OSTFP edits from the Studio Velocity Shaper"),
     Boolean(report.nativeToolInputs.studioVelocity), "Studio Velocity cross-SDK evidence");
+  assert.equal(log.includes("Studio Note Split product proposal passed cross-SDK save, reopen, conflict and Undo checks"),
+    Boolean(report.nativeToolInputs.studioNoteSplit), "Studio Note Split cross-SDK evidence");
   console.log("Verified installed CLI log identity and native test input records.");
 }
 
