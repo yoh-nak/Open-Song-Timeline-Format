@@ -987,12 +987,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 for (const auto& direction : directions.array_range()) {
                     const auto id = text(direction, "id");
                     if (id.empty() || !entityIds.insert(id).second) invalid();
-                    if (text(direction, "type") != "improvisation") continue;
+                    const auto directionType = text(direction, "type");
+                    if (direction.contains("at")) {
+                        if (directionType != "vendor" || direction.contains("start") ||
+                            direction.contains("duration")) invalid();
+                        integerField(direction, "at", 0, maxScoreTick);
+                        continue;
+                    }
+                    const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
+                    const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
+                    if (directionType != "improvisation") continue;
                     const auto& parameters = required(direction, "parameters");
                     const auto adherence = text(parameters, "adherence");
                     if (adherence != "strict" && adherence != "preferred") invalid();
-                    const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
-                    const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
                     const auto& source = required(parameters, "pitchSource");
                     const auto type = text(source, "type");
                     if (type == "effectiveKeyScale") {

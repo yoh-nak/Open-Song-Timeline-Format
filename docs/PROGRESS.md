@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でTrack Directionの点と区間の時刻を検査
+
+vendorの点指定と範囲指定を区別し、他のDirectionも開始と終端を安全Tick範囲へ制限する。playingRoleの終端が上限の候補と1 Tick超える候補を対照試験に追加した。差分検査済み。実行結果はCI待ち。
+
 ## C++でTrack Directionの宣言IDを共通集合へ登録
 
 Direction IDをTrack・Clip・Note等の既読宣言と照合し、Track IDを再利用する候補を拒否例に追加した。差分検査済み。追加試験はCI待ち。先行CI 46244669035、46244741717で和声Scale範囲と曲全体・明示Scaleの検査がUbuntu・macOSで通過した。実効Keyの全区間試験はCI 46244803566で実行中。

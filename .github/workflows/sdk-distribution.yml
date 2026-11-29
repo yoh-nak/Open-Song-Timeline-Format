@@ -492,6 +492,12 @@ jobs:
           invalid_scores["direction-track-id-collision"] = {
               **explicit_score, "tracks": [colliding_direction_track, *score["tracks"][1:]]
           }
+          role = {"id": "test-role-boundary", "type": "playingRole", "start": (1 << 53) - 2,
+                  "duration": 1, "parameters": {"role": "solo"}}
+          role_track = {**track, "directions": [*track.get("directions", []), role]}
+          role_boundary_score = {**score, "tracks": [role_track, *score["tracks"][1:]]}
+          invalid_role_track = {**track, "directions": [*track.get("directions", []), {**role, "duration": 2}]}
+          invalid_scores["direction-tick-overflow"] = {**score, "tracks": [invalid_role_track, *score["tracks"][1:]]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -546,7 +552,7 @@ jobs:
                           "adjacent-improvisation-scales": improvisation_score,
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
-                          "valid-effective-key-direction": effective_direction_score,
+                          "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
@@ -594,7 +600,7 @@ jobs:
                           assert result["effectiveKeyScale"] == expected_scale, (tick, result)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales", "direction-tick-overflow") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
