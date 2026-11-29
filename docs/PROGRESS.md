@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ ReaderがZIPとして正常なScoreのハッシュ不一致を拒否
+
+候補Scoreへ空白を追加してJSON内容を維持し、DeflateとZIP CRCを更新した入力を作った。ManifestのScore SHA-256は更新せず、LinuxのC++ Readerが SDK.INVALID_MANIFEST を返して概要を出力しないことを試験した。GitHub Actions 46237998121のネイティブ試験が通過した。
+
 ## LinuxでC++パッケージReader全体をビルド・実行
 
 UbuntuのCI 46237822887で、jsoncons 1.5.0の固定コミット、システムzlib、OpenSSL 3を使ってCMakeのReaderと例をビルドした。TypeScript生成の候補OSTFPと、そのメンバーのバイトを維持したDeflate再圧縮版を読み込み、版、曲名、PPQ、トラック一覧とClip件数を元Scoreと照合した。編集や全意味検査はこの証拠の範囲外。
