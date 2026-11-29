@@ -5158,20 +5158,22 @@ export async function inspectOstfpProductionHostExtension(
 export async function writeCandidateAudioCompSelection(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   groupId: string, compId: string | null,
+  retirement?: { readonly renderIds: readonly string[]; readonly historyId: string },
 ): Promise<ByteSequence> {
   const pin = { ...expected };
+  const reviewed = retirement && { renderIds: [...retirement.renderIds], historyId: retirement.historyId };
   const project = await inspectNativeOstfpCandidate(source, limits);
   const identity = await project.original.identify();
   if (identity.sha256 !== pin.sha256 || identity.byteLength !== pin.byteLength) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.");
   }
   const edit = prepareCandidateAudioCompSelection(project, groupId, compId);
-  if (edit.existingCompId === compId) return project.original;
+  if (edit.existingCompId === compId && !reviewed) return project.original;
   if (edit.requiresReview) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
   }
   const conflict = edit.renderReferences[0];
-  if (conflict) {
+  if (conflict && !reviewed) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.", conflict.pointer);
   }
   const { manifest, index, path, production, groupIndex, muteChanges } = edit;
@@ -5179,11 +5181,46 @@ export async function writeCandidateAudioCompSelection(
   let updated = replaceValidatedArrayScalars(production.copyBytes(), "audioTakeGroups", "activeCompId",
     new Map([[groupIndex, compId]]), limit);
   if (muteChanges.size) updated = replaceValidatedArrayScalars(updated.copyBytes(), "audioRegions", "mute", muteChanges, limit);
-  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
+  if (reviewed) {
+    const ids = new Set(reviewed.renderIds);
+    const affected = new Set(edit.renderReferences.map(reference => reference.renderId));
+    if (!ids.size || ids.size !== reviewed.renderIds.length || ids.size !== affected.size ||
+        [...ids].some(id => !affected.has(id))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected exactly the affected Render IDs.");
+    }
+    const muted = new Set(project.playback?.regions.filter(region => region.selection === "muted").map(region => region.id));
+    const value = record(parseJson(production.copyBytes()));
+    const automated = new Set(audioRegionMuteLanes(value).map(lane => record(lane.target).audioRegionId));
+    const omitted = new Set<number>();
+    for (const [renderIndex, render] of records(record(value.audioModel).renders).entries()) {
+      if (!ids.has(requiredString(render.id))) continue;
+      if ((render.outputAudioRegionIds as string[]).some(id => !muted.has(id) || automated.has(id))) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires muted, unmanaged Render outputs without mute automation.");
+      }
+      omitted.add(renderIndex);
+    }
+    updated = omitValidatedRootArrayItems(updated.copyBytes(), "renders", omitted, limit, "audioModel");
+  }
+  let updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, index);
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
   const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
     [member, member === path ? updated : project.readMember(member)] as const);
+  if (reviewed) {
+    const id = identifier(reviewed.historyId);
+    const historyPath = `history/${id}.ostfp`;
+    if (!/^[A-Za-z0-9_-]+$/u.test(id)) throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid retirement history ID.");
+    const entries = record(parseJson(manifest.copyBytes())).history;
+    if (records(entries ?? []).some(entry => entry.id === id) ||
+        project.memberPaths.some(member => zipPathKey(member) === zipPathKey(historyPath))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Retirement history ID or path already exists.");
+    }
+    const entry = { id, path: historyPath, kind: "project", formatVersion: "2.0.0", ...identity };
+    updatedManifest = entries === undefined
+      ? insertValidatedNestedString(updatedManifest.copyBytes(), null, "packageVersion", "history", [entry], limit)
+      : appendValidatedRootArrayMember(updatedManifest.copyBytes(), "history", entry, limit);
+    trailing.push([historyPath, project.original]);
+  }
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
     project.score.original, trailing, limits);
   const verified = await inspectNativeOstfpCandidate(output.copyBytes(), limits);

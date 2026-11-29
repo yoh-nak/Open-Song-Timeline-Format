@@ -189,9 +189,11 @@ function decimalRatioAt(decoded: string, path: readonly (string | number)[]): re
 
 export function omitValidatedRootArrayItems(
   source: Uint8Array, field: string, omittedIndices: ReadonlySet<number>, maxByteLength: number,
+  ownerKey: string | null = null,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  const open = objectFieldToken(decoded, 0, field);
+  const ownerStart = ownerKey === null ? 0 : objectFieldToken(decoded, 0, ownerKey).index;
+  const open = objectFieldToken(decoded, ownerStart, field);
   const kept: string[] = [];
   let index = 0;
   for (const item of arrayValueTokens(decoded, open)) {

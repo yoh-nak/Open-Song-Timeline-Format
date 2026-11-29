@@ -217,9 +217,10 @@ def _rewrite_validated_note_velocities(source, track_index, clip_index, updates,
     return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
 
 
-def _omit_validated_root_array_items(source, field, omitted_indices, max_byte_length):
+def _omit_validated_root_array_items(source, field, omitted_indices, max_byte_length, *, owner_key=None):
     decoded = source.decode("utf-8")
-    opening = _object_field_token(decoded, 0, field)
+    owner_start = 0 if owner_key is None else _object_field_token(decoded, 0, owner_key).start()
+    opening = _object_field_token(decoded, owner_start, field)
     kept = [decoded[item.start():_json_value_end(decoded, item)]
             for index, item in enumerate(_array_value_tokens(decoded, opening)) if index not in omitted_indices]
     text = decoded[:opening.end()] + ",".join(kept) + decoded[_json_value_end(decoded, opening) - 1:]

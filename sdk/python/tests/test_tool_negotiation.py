@@ -1055,6 +1055,19 @@ class ToolNegotiationTest(unittest.TestCase):
                             write_candidate_audio_comp_selection(
                                 affected_input.copy_bytes(), affected_input.identify(), limits, "group", "comp")
                         self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/coveredAudioRegionIds/0")
+                        with self.assertRaisesRegex(SdkError, "muted, unmanaged"):
+                            write_candidate_audio_comp_selection(related.copy_bytes(), related.identify(), limits, "group", "comp",
+                                retire_render_ids=("saved-render",), retirement_history_id="comp-review")
+                        retired = write_candidate_audio_comp_selection(
+                            affected_input.copy_bytes(), affected_input.identify(), limits, "group", "comp",
+                            retire_render_ids=("saved-render",), retirement_history_id="comp-review")
+                        retired_project = inspect_native_ostfp_candidate(retired.copy_bytes(), limits)
+                        retired_production = json.loads(retired_project.read_member("production.json").copy_bytes())
+                        self.assertEqual(retired_production["audioModel"], dict(model, renders=[]))
+                        self.assertEqual(retired_production["audioTakeGroups"][0]["activeCompId"], "comp")
+                        self.assertEqual(retired_project.read_member("history/comp-review.ostfp").copy_bytes(), affected_input.copy_bytes())
+                        self.assertEqual(retired_project.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
+                                         rendered.copy_bytes())
                         invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
                         invalid_archive = package_with_production(invalid_region_document)
                         invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)

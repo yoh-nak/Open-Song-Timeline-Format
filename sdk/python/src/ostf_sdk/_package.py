@@ -5690,7 +5690,7 @@ def inspect_ostfp_production_host_extension(
 
 def write_candidate_audio_comp_selection(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
-    group_id: str, comp_id: str | None,
+    group_id: str, comp_id: str | None, *, retire_render_ids: tuple[str, ...] = (), retirement_history_id: str | None = None,
 ) -> ByteSequence:
     """Change the saved selection among existing Audio Comps in a candidate OSTFP."""
     project = inspect_native_ostfp_candidate(source, limits)
@@ -5698,11 +5698,12 @@ def write_candidate_audio_comp_selection(
         raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the Audio Comp selection.")
     review, manifest, production, index, group_index, mute_changes = _prepare_candidate_audio_comp_selection(
         project, expected, group_id, comp_id)
-    if review.existing_comp_id == comp_id:
+    retire = retirement_history_id is not None or bool(retire_render_ids)
+    if review.existing_comp_id == comp_id and not retire:
         return project.original
     if review.requires_review:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.")
-    if review.render_references:
+    if review.render_references and not retire:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.",
                        pointer=review.render_references[0].pointer)
     path = review.document_path
@@ -5711,11 +5712,41 @@ def write_candidate_audio_comp_selection(
                                                {group_index: comp_id}, limit)
     if mute_changes:
         updated = _replace_validated_array_scalars(updated.copy_bytes(), "audioRegions", "mute", mute_changes, limit)
+    if retire:
+        ids = set(retire_render_ids)
+        if not ids or len(ids) != len(retire_render_ids) or ids != {ref.render_id for ref in review.render_references}:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected exactly the affected Render IDs.")
+        muted = {region.id for region in project.playback.regions if region.selection == "muted"} if project.playback else set()
+        value = _record(parse_json(production.copy_bytes()))
+        automated = {lane["target"]["audioRegionId"] for lane in _audio_region_mute_lanes(value)}
+        omitted = set()
+        for render_index, render in enumerate(_records(value["audioModel"]["renders"])):
+            if render["id"] not in ids:
+                continue
+            if any(region_id not in muted or region_id in automated for region_id in render["outputAudioRegionIds"]):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Retirement requires muted, unmanaged Render outputs without mute automation.")
+            omitted.add(render_index)
+        updated = _omit_validated_root_array_items(updated.copy_bytes(), "renders", omitted, limit, owner_key="audioModel")
     updated_manifest = _replace_validated_nested_string(
         manifest.copy_bytes(), "documents", "sha256", updated.identify().sha256, limit, index=index)
     reserved = {"mimetype", "manifest.json", project.score_path}
     trailing = [(member, updated if member == path else project.read_member(member))
                 for member in project.member_paths if member not in reserved]
+    if retire:
+        if retirement_history_id is None or re.fullmatch(r"[A-Za-z0-9_-]+", retirement_history_id) is None:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Invalid retirement history ID.")
+        history_path = f"history/{retirement_history_id}.ostfp"
+        entries = _record(parse_json(manifest.copy_bytes())).get("history")
+        if (any(entry["id"] == retirement_history_id for entry in _records(entries or []))
+                or any(zip_path_key(member) == zip_path_key(history_path) for member in project.member_paths)):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Retirement history ID or path already exists.")
+        entry = {"id": retirement_history_id, "path": history_path, "kind": "project", "formatVersion": "2.0.0",
+                 **expected.as_dict()}
+        if entries is None:
+            updated_manifest = _insert_validated_nested_string(updated_manifest.copy_bytes(), None, "packageVersion", "history", [entry], limit)
+        else:
+            updated_manifest = _append_validated_root_array_member(updated_manifest.copy_bytes(), "history", entry, limit)
+        trailing.append((history_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
                                 project.score.original, trailing, limits)
     verified = inspect_native_ostfp_candidate(output.copy_bytes(), limits)

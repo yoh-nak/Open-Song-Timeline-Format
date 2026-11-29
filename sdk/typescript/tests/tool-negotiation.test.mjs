@@ -983,6 +983,16 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           await assert.rejects(sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
             limits, "group", "alternate-comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" &&
               error.pointer === "/audioModel/renders/0/coveredAudioRegionIds/0");
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(related.copyBytes(), await related.identify(),
+            limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" }), /muted, unmanaged/);
+          const retired = await sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
+            limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
+          const retiredProject = await sdk.inspectNativeOstfpCandidate(retired.copyBytes(), limits);
+          const retiredProduction = JSON.parse(Buffer.from(retiredProject.readMember("production.json").copyBytes()));
+          assert.deepEqual(retiredProduction.audioModel, { ...model, renders: [] });
+          assert.equal(retiredProduction.audioTakeGroups[0].activeCompId, "alternate-comp");
+          assert.deepEqual(retiredProject.readMember("history/comp-review.ostfp").copyBytes(), affectedInput.copyBytes());
+          assert.deepEqual(retiredProject.resolveResource("production.json", "productionAsset", "render").copyBytes(), rendered.copyBytes());
           await assert.rejects(sdk.writeCandidateAudioCompSelection(cleared.copyBytes(), pin, limits, "group", null),
             error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;

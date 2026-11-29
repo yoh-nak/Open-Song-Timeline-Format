@@ -893,3 +893,5 @@ const updated = await writeCandidateAudioCompSelection(
 
 保存前に `inspectCandidateAudioCompSelection(source, limits, groupId, compId)` または
 `inspect_candidate_audio_comp_selection(source, limits, group_id, comp_id)` を呼ぶと、元のZIPの識別子、Productionパス、現在のComp ID、影響を受けるRender参照を取得できる。各参照にはRender ID、Region IDとJSON Pointerが含まれる。書込には、Render参照の一覧が空であり、かつManifestや付随文書に対する個別レビューのフラグが偽であることが必要。取得したZIP識別子は書込の `expected` に渡せる。
+
+影響を受ける保存Renderを退役させる場合、TypeScriptでは第6引数に `{ renderIds: ["saved-render"], historyId: "comp-review" }`、Pythonでは `retire_render_ids=("saved-render",), retirement_history_id="comp-review"` を指定する。対象には検査で報告された全Render IDを一度ずつ指定する。元ZIPと音声素材を保持する。出力の制約は[退役手順](../spec/6.0/PACKAGE_READER_BOUNDARIES.md#影響を受ける保存renderの明示的な退役)を参照。
