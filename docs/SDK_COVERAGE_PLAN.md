@@ -1,5 +1,9 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## C++のMIDI読み取り検査
+
+候補OSTFPをUbuntu・macOSで検査した。論理バスとモード・MPEゾーン範囲（46242525094）、イベント絶対Tick（46242582254）、Pitch Bend値（46242641234）、Note参照（46242707208）、明示Noteチャンネル（46242779192）が通過した。MPEメンバー割り当ての追加試験は実行中。物理ポート割り当てとMIDI再生はこの範囲に含まない。
+
 ## 候補Score・Production編集の検証範囲
 
 対象版はCore 6.0.0候補、Manifest 2.0.0候補、同梱する場合はProduction 0.8.0候補。TypeScriptとPythonの開発版SDKについて、実行した操作を示す。
