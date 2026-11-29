@@ -142,6 +142,7 @@ export interface OstfpPlaybackRegionInspection {
 
 export interface OstfpAudioSelectionDiagnostic {
   readonly code: "missing-region" | "conflicting-region" | "invalid-take-group-channel" | "missing-active-comp" |
+    "managed-region-automation" |
     "duplicate-visit-override" | "unresolved-finite-visit" | "invalid-visit-source" |
     "visit-override-outside-group" | "unresolved-visit-comp" | AudioTransitionCode | AudioMemberCode | AudioCropDiagnosticCode | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode;
   readonly documentPath: string;
@@ -1192,6 +1193,15 @@ function inspectPlayback(
         pointer + "/comps/" + j + "/outputAudioRegionIds");
     }
     if (active !== null && !compIds.has(active)) issue("missing-active-comp", id, pointer + "/activeCompId");
+  }
+  if (memberships.size) {
+    for (const [index, lane] of records(production.automation ?? []).entries()) {
+      const target = record(lane.target);
+      if (target.kind === "audioRegion" && typeof target.audioRegionId === "string" && memberships.has(target.audioRegionId)) {
+        diagnostics.push(Object.freeze({ code: "managed-region-automation", documentPath, subjectId: target.audioRegionId,
+          pointer: `/automation/${index}/target/audioRegionId` }));
+      }
+    }
   }
   const result: OstfpPlaybackRegionInspection[] = [];
   for (const [id, region] of regions) {
@@ -5295,8 +5305,9 @@ function prepareCandidateAudioCompSelection(project: OstfpInspection<CoreReadVer
   if (compId !== null && !comps.some(comp => comp.id === compId)) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Comp within the selected group.");
   }
-  if (inspectAudioTakeGroupDiagnostics(project, 100000).diagnostics.length) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.");
+  const diagnostic = inspectAudioTakeGroupDiagnostics(project, 100000).diagnostics[0];
+  if (diagnostic) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.", diagnostic.pointer);
   }
   const existingCompId = group.activeCompId === null ? null : requiredString(group.activeCompId);
   const audioModel = record(value.audioModel ?? {});

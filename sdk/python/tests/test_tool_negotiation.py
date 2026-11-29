@@ -1042,6 +1042,18 @@ class ToolNegotiationTest(unittest.TestCase):
                             "kind": "channel", "channelId": "channel", "parameter": "mute"},
                             "valueType": "boolean", "interpolation": "step", "points": [{"atTick": 800, "value": False}]}]
                         managed_package = package_with_production(managed)
+                        invalid_automation = json.loads(json.dumps(managed))
+                        invalid_automation["automation"][0]["target"] = {
+                            "kind": "audioRegion", "audioRegionId": "alternate-output", "parameter": "mute"}
+                        automated = package_with_production(invalid_automation)
+                        automation_pointer = "/automation/0/target/audioRegionId"
+                        self.assertTrue(any(row.code == "managed-region-automation" and row.pointer == automation_pointer
+                                            and row.document_path == "production.json" and row.subject_id == "alternate-output"
+                                            for row in validate_candidate_audio_take_groups(automated.copy_bytes(), limits).diagnostics))
+                        with self.assertRaises(SdkError) as failure:
+                            inspect_candidate_audio_comp_selection(automated.copy_bytes(), limits, "group", "alternate-comp")
+                        self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+                        self.assertEqual(failure.exception.pointer, automation_pointer)
                         managed_retired = write_candidate_audio_comp_selection(
                             managed_package.copy_bytes(), managed_package.identify(), limits, "group", "alternate-comp",
                             retire_render_ids=("saved-render",), retirement_history_id="comp-review")

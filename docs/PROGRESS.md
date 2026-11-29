@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 管理対象Regionの自動化を保存前に検出
+
+Audio Take GroupのValidatorに管理対象Regionの自動化診断を追加し、Comp保存の事前検査でも対象レーンのJSON Pointerを返すようにした。入力は読取・保持できる。WindowsでTypeScriptのビルドとバイト・ツール50試験、Pythonのツール12試験が通過した。次は同じ診断を固定5.4の適合例でも確認する。
+
 ## 複数Render退役後のVisitと素材束縛を検証
 
 二つのRenderが一つのCompの全出力を覆う場合、両方を明示して同時に退役し、別Compを明示選択するVisit、元素材・Render素材の完全バイト、元ZIP履歴を確認した。片方のIDを欠く要求は拒否した。既存試験で使った管理対象Regionの自動化はVisit再生検査に拒否されたため、有効なチャンネル自動化に修正した。WindowsでTypeScript 14試験、Python 12試験が通過した。次は書込前検査でも管理対象Regionの自動化不整合を診断する。

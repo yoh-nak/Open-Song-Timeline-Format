@@ -187,6 +187,7 @@ _AudioTransitionCode = Literal[
 class OstfpAudioSelectionDiagnostic:
     code: Literal[
         "missing-region", "conflicting-region", "invalid-take-group-channel", "missing-active-comp",
+        "managed-region-automation",
         "duplicate-visit-override", "unresolved-finite-visit", "invalid-visit-source",
         "visit-override-outside-group", "unresolved-visit-comp",
     ] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | _AudioTransitionCode | _AudioMemberCode | _AudioCropDiagnosticCode
@@ -1443,6 +1444,14 @@ def _inspect_playback(
                  f"{pointer}/comps/{j}/outputAudioRegionIds")
         if active is not None and active not in comp_ids:
             issue("missing-active-comp", identifier, pointer + "/activeCompId")
+
+    if memberships:
+        for index, lane in enumerate(_records(production.get("automation", []))):
+            target = _record(lane.get("target"))
+            region_id = target.get("audioRegionId")
+            if target.get("kind") == "audioRegion" and isinstance(region_id, str) and region_id in memberships:
+                diagnostics.append(OstfpAudioSelectionDiagnostic(
+                    "managed-region-automation", document_path, f"/automation/{index}/target/audioRegionId", region_id))
 
     result: list[OstfpPlaybackRegionInspection] = []
     for identifier, region in regions.items():
@@ -5830,8 +5839,9 @@ def _prepare_candidate_audio_comp_selection(project, identity: ArtifactIdentity,
     comps = _records(group["comps"])
     if comp_id is not None and not any(comp["id"] == comp_id for comp in comps):
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Comp within the selected group.")
-    if _audio_take_group_diagnostics(project, 100000).diagnostics:
-        raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.")
+    diagnostics = _audio_take_group_diagnostics(project, 100000).diagnostics
+    if diagnostics:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.", pointer=diagnostics[0].pointer)
     existing_comp_id = group["activeCompId"]
     audio_model = _record(value.get("audioModel", {}))
     requires_review = existing_comp_id != comp_id and (

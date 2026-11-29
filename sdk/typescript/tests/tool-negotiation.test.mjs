@@ -991,6 +991,15 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           managed.automation = [{ id: "channel-mute", target: { kind: "channel", channelId: "channel", parameter: "mute" },
             valueType: "boolean", interpolation: "step", points: [{ atTick: 800, value: false }] }];
           const managedPackage = await packageWithProduction(managed);
+          const invalidAutomation = structuredClone(managed);
+          invalidAutomation.automation[0].target = { kind: "audioRegion", audioRegionId: "alternate-output", parameter: "mute" };
+          const automated = await packageWithProduction(invalidAutomation);
+          const automationPointer = "/automation/0/target/audioRegionId";
+          assert.ok((await sdk.validateCandidateAudioTakeGroups(automated.copyBytes(), limits)).diagnostics.some(
+            row => row.code === "managed-region-automation" && row.pointer === automationPointer &&
+              row.documentPath === "production.json" && row.subjectId === "alternate-output"));
+          await assert.rejects(sdk.inspectCandidateAudioCompSelection(automated.copyBytes(), limits, "group", "alternate-comp"),
+            error => error.diagnostic.code === "SDK.INVALID_STRUCTURE" && error.pointer === automationPointer);
           const managedRetired = await sdk.writeCandidateAudioCompSelection(managedPackage.copyBytes(), await managedPackage.identify(),
             limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
           const managedProject = await sdk.inspectNativeOstfpCandidate(managedRetired.copyBytes(), limits);
