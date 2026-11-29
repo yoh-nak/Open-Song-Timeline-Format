@@ -412,6 +412,8 @@ class OstfpVisitScoreTrackInspection:
     status: _VisitTrackStatus
     solo_selected: bool | None
     master_path: bool | None
+    playing_role: str | None = None
+    playing_role_source: Literal["visit-part", "direction", "track"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1599,22 +1601,27 @@ def _visit_point_at(segments: tuple[OstfpAudioVisitSegment, ...], tick: int) -> 
 def _inspect_visit_score_tracks(
     score: dict[str, object], plan: dict[str, object], visit: dict[str, object],
     routing: _ProductionRoutingIndex, playback: OstfpPlaybackAtInspection,
+    segments: tuple[OstfpAudioVisitSegment, ...], max_checks: int,
 ) -> tuple[OstfpVisitScoreTrackInspection, ...]:
+    from ._native_session import _inspect_plan_parts, _inspect_timed_playing_roles
+
     tracks: dict[str, dict[str, object]] = {}
     for track in _records(score.get("tracks")):
         identifier = _string(track.get("id"))
         if identifier in tracks:
             raise _invalid("Duplicate Core Track ID.")
         tracks[identifier] = track
-    parts: dict[str, _VisitRealization] = {}
-    for part in _records(visit.get("parts")):
-        identifier = _string(part.get("trackId"))
-        if identifier not in tracks or identifier in parts:
-            raise _invalid("Missing or ambiguous Visit Part Track.")
-        mode = part.get("realization")
-        if mode not in ("fixed", "open", "silent"):
-            raise _invalid("Invalid Visit Part realization.")
-        parts[identifier] = cast(_VisitRealization, mode)
+    checks = 0
+
+    def spend():
+        nonlocal checks
+        checks += 1
+        if checks > max_checks:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Visit role check limit exceeded.")
+
+    source_segments = [{"sourceStartTick": segment.source_start_tick,
+                        "durationTicks": segment.source_end_tick - segment.source_start_tick} for segment in segments]
+    parts = {part["trackId"]: part for part in _inspect_plan_parts({"parts": visit.get("parts", [])}, source_segments, tracks, spend)}
     fallback = plan.get("defaultRealization")
     if fallback not in ("fixed", "silent", "unspecified"):
         raise _invalid("Invalid Plan default realization.")
@@ -1638,7 +1645,22 @@ def _inspect_visit_score_tracks(
         enabled = track.get("enabled", True)
         if type(enabled) is not bool:
             raise _invalid("Invalid Core Track enabled flag.")
-        realization = parts.get(track_id, cast(_VisitRealization, fallback))
+        part = parts.get(track_id, {})
+        realization = cast(_VisitRealization, part.get("realization", fallback))
+        track_role = track.get("role")
+        if "role" in track and not isinstance(track_role, str):
+            raise _invalid("Invalid Core Track role.")
+        if "role" in part:
+            playing_role, playing_role_source = part["role"], "visit-part"
+        else:
+            timed = next((role for start, end, _, role in _inspect_timed_playing_roles(track, spend)
+                          if start <= playback.source_tick < end), None)
+            if timed is not None:
+                playing_role, playing_role_source = timed, "direction"
+            elif "role" in track:
+                playing_role, playing_role_source = track_role, "track"
+            else:
+                playing_role, playing_role_source = None, None
         channel_id = channel_by_track.get(track_id)
         status: _VisitTrackStatus
         if not enabled:
@@ -1653,6 +1675,7 @@ def _inspect_visit_score_tracks(
             track_id, channel_id, enabled, realization, "part" if track_id in parts else "plan-default", status,
             channel_id in selected if channel_id is not None and selected is not None else None,
             channel_id in master_paths if channel_id is not None and master_paths is not None else None,
+            playing_role, playing_role_source,
         ))
     return tuple(result)
 
@@ -3899,7 +3922,7 @@ def _inspect_ostfp_members(
                                   {slice_.region_id for slice_ in visit.slices})
         if native:
             _validate_audio_model_playback_point(production_document, at)
-        score_tracks = _inspect_visit_score_tracks(score_root, plan, visit_record, routing_index, at)
+        score_tracks = _inspect_visit_score_tracks(score_root, plan, visit_record, routing_index, at, visit.segments, max_checks)
         fixed_events = _inspect_fixed_visit_events(score_root, score_tracks, visit.segments, segment_index, source_tick, max_checks, plan_id, visit_id)
         return OstfpVisitPlaybackInspection(fixed_events, score_tracks, visit_tick, segment_index, visit, at)
 

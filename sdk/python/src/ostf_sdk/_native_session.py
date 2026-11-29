@@ -175,6 +175,27 @@ def _plan_id_string(value):
     return value
 
 
+def _inspect_timed_playing_roles(track, spend):
+    ids = set()
+    roles = []
+    for direction in _plan_rows(track.get("directions", [])):
+        spend()
+        if direction.get("type") != "playingRole":
+            continue
+        identifier = _plan_id_string(direction.get("id"))
+        if identifier in ids:
+            raise _invalid_plan_parts()
+        ids.add(identifier)
+        start, end = _visit_tick_range(direction.get("start"), direction.get("duration"))
+        params = direction.get("parameters")
+        role = _plan_id_string(params.get("role") if isinstance(params, dict) else None)
+        roles.append((start, end, identifier, role))
+    roles.sort()
+    if any(left[1] > right[0] for left, right in zip(roles, roles[1:])):
+        raise _invalid_plan_parts()
+    return roles
+
+
 def _inspect_plan_parts(visit, segments, tracks, spend):
     owners = set()
     result = []
@@ -197,20 +218,7 @@ def _inspect_plan_parts(visit, segments, tracks, spend):
         if len(replacements) != len(ids):
             raise _invalid_plan_parts()
         if role is not None:
-            role_ids = set()
-            intervals = []
-            for direction in _plan_rows(track.get("directions", [])):
-                spend()
-                if direction.get("type") != "playingRole":
-                    continue
-                direction_id = _plan_id_string(direction.get("id"))
-                if direction_id in role_ids:
-                    raise _invalid_plan_parts()
-                role_ids.add(direction_id)
-                start, end = _visit_tick_range(direction.get("start"), direction.get("duration"))
-                intervals.append((start, end))
-                params = direction.get("parameters")
-                authored_role = _plan_id_string(params.get("role") if isinstance(params, dict) else None)
+            for start, end, direction_id, authored_role in _inspect_timed_playing_roles(track, spend):
                 for segment in segments:
                     spend()
                     low = segment["sourceStartTick"]
@@ -220,9 +228,6 @@ def _inspect_plan_parts(visit, segments, tracks, spend):
                         elif authored_role != role:
                             raise _invalid_plan_parts()
                         break
-            intervals.sort()
-            if any(left[1] > right[0] for left, right in zip(intervals, intervals[1:])):
-                raise _invalid_plan_parts()
         if replacements:
             raise _invalid_plan_parts()
         row = {"trackId": track_id, "realization": realization}

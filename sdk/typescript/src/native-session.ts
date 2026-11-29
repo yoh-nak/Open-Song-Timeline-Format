@@ -155,7 +155,25 @@ function planIdString(value: unknown): string {
   return value;
 }
 
-function inspectPlanParts(visit: Record<string, unknown>,
+export function inspectTimedPlayingRoles(track: Record<string, unknown>, spend: () => void) {
+  const ids = new Set<string>();
+  const roles: { id: string; start: number; end: number; role: string }[] = [];
+  for (const direction of planRows(track.directions === undefined ? [] : track.directions)) {
+    spend();
+    if (direction.type !== "playingRole") continue;
+    const id = planIdString(direction.id);
+    if (ids.has(id)) throw invalidPlanParts();
+    ids.add(id);
+    const [start, end] = visitTickRange(direction.start, direction.duration);
+    const params = direction.parameters as { role?: unknown } | undefined | null;
+    roles.push({ id, start, end, role: planIdString(params?.role) });
+  }
+  roles.sort((a, b) => a.start - b.start);
+  if (roles.some(({ start }, index) => index > 0 && start < roles[index - 1]!.end)) throw invalidPlanParts();
+  return roles;
+}
+
+export function inspectPlanParts(visit: Record<string, unknown>,
   segments: readonly { sourceStartTick: number; durationTicks: number }[],
   tracks: Map<string, Record<string, unknown>>, spend: () => void) {
   const owners = new Set<string>();
@@ -173,25 +191,12 @@ function inspectPlanParts(visit: Record<string, unknown>,
     const replacements = new Set<string>(replacementIds);
     if (replacements.size !== (replacementIds?.length ?? 0)) throw invalidPlanParts();
     if (role !== undefined) {
-      const roleIds = new Set<string>();
-      const intervals: (readonly [number, number])[] = [];
-      for (const direction of planRows(track.directions === undefined ? [] : track.directions)) {
-        spend();
-        if (direction.type !== "playingRole") continue;
-        const id = planIdString(direction.id);
-        if (roleIds.has(id)) throw invalidPlanParts();
-        roleIds.add(id);
-        const [start, end] = visitTickRange(direction.start, direction.duration);
-        intervals.push([start, end]);
-        const params = direction.parameters as { role?: unknown } | null | undefined;
-        const authoredRole = planIdString(params?.role);
+      for (const { id, start, end, role: authoredRole } of inspectTimedPlayingRoles(track, spend)) {
         if (segments.some(segment => {
           spend();
           return start < segment.sourceStartTick + segment.durationTicks && segment.sourceStartTick < end;
         }) && !replacements.delete(id) && authoredRole !== role) throw invalidPlanParts();
       }
-      intervals.sort((a, b) => a[0] - b[0]);
-      if (intervals.some(([start], index) => index > 0 && start < intervals[index - 1]![1])) throw invalidPlanParts();
     }
     if (replacements.size) throw invalidPlanParts();
     return Object.freeze({ trackId, realization, ...(role === undefined ? {} : { role }),

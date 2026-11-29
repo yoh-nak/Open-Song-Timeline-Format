@@ -95,6 +95,8 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 ## 有限Visitの順序
 
+再生前提の照会は、Visit Partのロール、照会時点のSource Tickで有効な `playingRole`、Trackの既定ロールの順に適用する。Visit Partが競合する時刻付きロールを上書きするには、同じTrack上の該当Directionを明示的に置換する。置換はそのVisitだけに適用し、他のVisitでは同じソース位置のDirectionを再評価する。ロールの照会は既存Noteの編集や再生成を行わない。
+
 試作Coreへの移行と5.4への投影は、Visitの配列順と各 `ordinal` を保持する。例えば配列内の序数が `[1, 0]` でも、移行は配列を書き換えない。Generation ExchangeのPerformance Tick範囲を解決する場合、序数が連続しないPlanの範囲は未解決とする。
 
 候補への移行と5.4への投影でも、各VisitのPart宣言、Track ID、実現方式、ロール、Direction置換の明示有無と配列値を保持する。例えば、0〜480 Tickの `playingRole` を最初のVisitで置換し、480 Tickから始まる次のVisitで空の置換先を宣言した場合、両者を元のTrackとソース時刻上に保持する。これらの宣言を実演奏へ反映する処理は読込・投影と別に検証する。

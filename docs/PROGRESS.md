@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Visit再生前提の照会に有効な演奏ロールを追加
+
+TypeScript・PythonでVisit Part、該当Source TickのplayingRole、Track既定値の順に解決し、値と由来を返す。経路照会と同じPart置換検証を使い、固定Noteゲートは従来のまま。5.4 OSTFP・候補・逆投影でロール置換、別Visitの同じソース時刻のロール、半開終端のTrack既定値を照合した。Windowsで候補適合スクリプト、TypeScriptビルド、Audio Model回帰が成功。隔離配布CI結果は未確認。
+
 ## OSTFP移行前後でVisitの再生前提を照合
 
 5.4原本、6.0候補、5.4逆投影のすべてで、fixed PartのNoteが320 Tickで発音しVisit終端480 Tickで切れる前提を確認した。次のopen Partは外部実現を要求し、固定Noteゲートを返さない。Windowsの候補適合スクリプトでTypeScript・Pythonの両方が通過した。出力は事前照会であり、音声レンダリングは行っていない。

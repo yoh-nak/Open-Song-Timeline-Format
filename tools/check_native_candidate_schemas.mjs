@@ -1201,7 +1201,7 @@ const plannedScore = { ...core, version: target.score.version, document: { id: "
 const [lead, ...otherTracks] = core.tracks;
 const roleScore = Buffer.from(JSON.stringify({
   ...core,
-  tracks: [{ ...lead, directions: [...(lead.directions ?? []), {
+  tracks: [{ ...lead, role: "accompaniment", directions: [...(lead.directions ?? []), {
     id: "visit-role-source", type: "playingRole", start: 0, duration: 480, parameters: { role: "solo" },
   }] }, ...otherTracks],
   performancePlans: [{ id: "role-plan", mode: "orderedFinite", defaultRealization: "fixed", visits: [
@@ -1209,6 +1209,8 @@ const roleScore = Buffer.from(JSON.stringify({
       parts: [{ trackId: lead.id, realization: "open", role: "support", replacesDirectionIds: [] }] },
     { id: "before", ordinal: 0, sourceRange: { start: 0, duration: 480 },
       parts: [{ trackId: lead.id, realization: "fixed", role: "support", replacesDirectionIds: ["visit-role-source"] }] },
+    { id: "timed-role", ordinal: 2, sourceRange: { start: 0, duration: 480 }, parts: [] },
+    { id: "default-role", ordinal: 3, sourceRange: { start: 480, duration: 480 }, parts: [] },
   ] }],
 }, null, 2) + "\n");
 const roleDraft = (await migrateCoreToNativeDraft(roleScore, limits.maxExpandedBytes)).output.copyBytes();
@@ -1266,6 +1268,11 @@ for (const view of [roleBaseline.inspection, roleMigrated.inspection, roleReproj
   assert.deepEqual(fixed.fixedEvents.gates.map(gate => [gate.noteId, gate.sourceAttackTick, gate.sourceReleaseTick]),
     [[lead.clips[0].notes[0].id, 320, 480]]);
   assert.deepEqual(open.fixedEvents.gates, []);
+  for (const [id, role, source] of [["before", "support", "visit-part"], ["after", "support", "visit-part"],
+    ["timed-role", "solo", "direction"], ["default-role", "accompaniment", "track"]]) {
+    const row = view.inspectVisitPlayback("role-plan", id, 0, 10000).scoreTracks.find(row => row.trackId === lead.id);
+    assert.deepEqual([row?.playingRole, row?.playingRoleSource], [role, source]);
+  }
   for (const { documentPath, resourceKind, resourceId } of sharedBindings) {
     assert.deepEqual(Buffer.from(view.resolveResource(documentPath, resourceKind, resourceId).copyBytes()), assetBytes);
   }
@@ -1294,6 +1301,11 @@ for view in (baseline, candidate.inspection, projected.inspection):
     assert [(gate.note_id, gate.source_attack_tick, gate.source_release_tick)
             for gate in fixed.fixed_events.gates] == [(sys.argv[5], 320, 480)]
     assert not opened.fixed_events.gates
+    for identifier, role, role_source in (("before", "support", "visit-part"), ("after", "support", "visit-part"),
+                                           ("timed-role", "solo", "direction"), ("default-role", "accompaniment", "track")):
+        row = next(row for row in view.inspect_visit_playback("role-plan", identifier, 0, 10000).score_tracks
+                   if row.track_id == sys.argv[4])
+        assert (row.playing_role, row.playing_role_source) == (role, role_source)
     manifest = json.loads(view.read_member("manifest.json").copy_bytes())
     assert len(manifest["bindings"]) == 2
     for binding in manifest["bindings"]:

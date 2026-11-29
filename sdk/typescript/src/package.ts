@@ -5,7 +5,7 @@ import { addCoreSubtitle, inspectCoreVersion, previewCoreSubtitleAddition, previ
 import type { CoreInspection, CoreReadVersion, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
 import { requireCandidateMetadataExtensionReview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
-import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, inspectBoundScorePerformancePlanRoute, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
+import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, inspectBoundScorePerformancePlanRoute, inspectPlanParts, inspectTimedPlayingRoles, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
 import { appendValidatedRootArrayMember } from "./json.js";
 
@@ -305,6 +305,8 @@ export interface OstfpVisitScoreTrackInspection {
   readonly enabled: boolean;
   readonly realization: "fixed" | "open" | "silent" | "unspecified";
   readonly realizationSource: "part" | "plan-default";
+  readonly playingRole: string | null;
+  readonly playingRoleSource: "visit-part" | "direction" | "track" | null;
   readonly status: "track-disabled" | "fixed-input" | "requires-realization" | "silent" | "unspecified";
   readonly soloSelected: boolean | null;
   readonly masterPath: boolean | null;
@@ -1369,7 +1371,7 @@ function visitPointAt(segments: readonly OstfpAudioVisitSegment[], tick: number)
 
 function inspectVisitScoreTracks(
   score: RecordValue, plan: RecordValue, visit: RecordValue,
-  index: ProductionRoutingIndex, playback: OstfpPlaybackAtInspection,
+  index: ProductionRoutingIndex, playback: OstfpPlaybackAtInspection, segments: readonly OstfpAudioVisitSegment[], maxChecks: number,
 ): readonly OstfpVisitScoreTrackInspection[] {
   const tracks = new Map<string, RecordValue>();
   for (const track of records(score.tracks)) {
@@ -1377,14 +1379,11 @@ function inspectVisitScoreTracks(
     if (tracks.has(id)) invalid("Duplicate Core Track ID.");
     tracks.set(id, track);
   }
-  const parts = new Map<string, "fixed" | "open" | "silent">();
-  for (const part of records(visit.parts)) {
-    const id = requiredString(part.trackId);
-    const mode = part.realization;
-    if (!tracks.has(id) || parts.has(id)) invalid("Missing or ambiguous Visit Part Track.");
-    if (mode !== "fixed" && mode !== "open" && mode !== "silent") invalid("Invalid Visit Part realization.");
-    parts.set(id, mode);
-  }
+  let checks = 0;
+  const spend = () => { if (++checks > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit role check limit exceeded."); };
+  const parts = new Map(inspectPlanParts({ ...visit, parts: visit.parts === undefined ? [] : visit.parts },
+    segments.map(segment => ({ sourceStartTick: segment.sourceStartTick,
+      durationTicks: segment.sourceEndTick - segment.sourceStartTick })), tracks, spend).map(part => [part.trackId, part]));
   const fallback = plan.defaultRealization;
   if (fallback !== "fixed" && fallback !== "silent" && fallback !== "unspecified") invalid("Invalid Plan default realization.");
   const channelByTrack = new Map<string, string>();
@@ -1404,13 +1403,21 @@ function inspectVisitScoreTracks(
   for (const [trackId, track] of tracks) {
     const enabled = track.enabled === undefined ? true : track.enabled;
     if (typeof enabled !== "boolean") invalid("Invalid Core Track enabled flag.");
-    const realization = parts.get(trackId) ?? fallback;
+    const part = parts.get(trackId);
+    const realization = part?.realization ?? fallback;
+    const direction = part?.role === undefined ? inspectTimedPlayingRoles(track, spend)
+      .find(({ start, end }) => start <= playback.sourceTick && playback.sourceTick < end) : undefined;
+    const trackRole = track.role;
+    if (trackRole !== undefined && typeof trackRole !== "string") invalid("Invalid Core Track role.");
+    const playingRole = part?.role ?? direction?.role ?? trackRole ?? null;
+    const playingRoleSource = part?.role !== undefined ? "visit-part" : direction ? "direction" : playingRole === null ? null : "track";
     const channelId = channelByTrack.get(trackId) ?? null;
     const status = !enabled ? "track-disabled"
       : realization === "fixed" ? "fixed-input"
         : realization === "open" ? "requires-realization" : realization;
     result.push(Object.freeze({
       trackId, channelId, enabled, realization, realizationSource: parts.has(trackId) ? "part" : "plan-default", status,
+      playingRole, playingRoleSource,
       soloSelected: channelId === null || solo === null ? null : selected.has(channelId),
       masterPath: channelId === null || playback.routing.masterPathChannelIds === null ? null : masterPaths.has(channelId),
     }));
@@ -3659,7 +3666,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
         playback, storedRenderers, dspDocument, resourceUseInspections, assets,
         (id) => bindings.has(bindingKey(path, "productionAsset", id)), new Set(visit.slices.map((slice) => slice.regionId)));
       if (native) validateAudioModelPlaybackPoint(productionDocument, at);
-      const scoreTracks = inspectVisitScoreTracks(scoreRoot, finite.plan, finite.visit, routingIndex, at);
+      const scoreTracks = inspectVisitScoreTracks(scoreRoot, finite.plan, finite.visit, routingIndex, at, visit.segments, maxChecks);
       const fixedEvents = inspectFixedVisitEvents(scoreRoot, scoreTracks, visit.segments, point.index, point.sourceTick, maxChecks, planId, visitId);
       return Object.freeze({ visitTick, segmentIndex: point.index, visit, playback: at, scoreTracks, fixedEvents });
     },
