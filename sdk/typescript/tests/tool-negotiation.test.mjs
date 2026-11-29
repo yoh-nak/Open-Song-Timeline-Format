@@ -890,8 +890,8 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
       const model = { id: "audio-model", profileVersion: "1.0.0", sources: [{
         id: "recording", assetId: "memo", assetSha256: waveHash, role: "original", decoding: "pcm-container",
       }] };
-      const baselineWithModel = async () => {
-        const production = wrap(JSON.stringify({ ...document, audioModel: model }));
+      const baselineWithModel = async (audioModel = model, audioRegions = document.audioRegions) => {
+        const production = wrap(JSON.stringify({ ...document, audioModel, audioRegions }));
         const manifest = structuredClone(audioManifest);
         manifest.documents[0].sha256 = (await production.identify()).sha256;
         return writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(manifest)),
@@ -905,6 +905,30 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
       const staleModel = await baselineWithModel();
       await assert.rejects(sdk.writeOstfpAudioCompSelection(staleModel.copyBytes(), await staleModel.identify(), limits, "group", null),
         error => error.diagnostic.code === "SDK.STALE_ARTIFACT" && error.pointer === "/audioModel/sources/0/assetSha256");
+      model.sources[0].assetSha256 = waveHash;
+      const output = document.audioRegions.find(region => region.id === "output");
+      const renderModel = { ...model, sources: [...model.sources, {
+        id: "stored", assetId: "render", assetSha256: renderedHash, role: "rendered", decoding: "pcm-container",
+        derivedFromSourceIds: ["recording"],
+      }], objects: [{ id: "recorded-object", kind: "mixture", provenance: "authored", isolation: "not-separated",
+        sourceRange: { sourceId: "recording", startFrame: 0, frameCount: 1, channels: [0] } }],
+      editPlans: [{ id: "edit", inputSourceIds: ["recording"], analysisIds: [], hypothesisIds: [], state: "ready",
+        operations: [{ id: "gain", kind: "gain", gainDb: -3, targetObjectId: "recorded-object", coordinateSpace: "original-source-frames" }] }],
+      renders: [{ id: "render", editPlanId: "edit", scoreSha256: document.score.sha256, engine: { id: "test/render", version: "1" },
+        inputs: [{ sourceId: "recording", assetSha256: waveHash }], coveredAudioRegionIds: ["region"], outputAudioRegionIds: ["output"],
+        output: { sourceId: "stored", startFrame: 0, frameCount: document.assets.find(asset => asset.id === "render").frameCount },
+        mode: "replacement", stage: "pre-channel-processing", determinism: "stored-output-only" }] };
+      const related = await baselineWithModel(renderModel);
+      assert.deepEqual((await sdk.validateOstfpAudioModel(related.copyBytes(), limits)).diagnostics, []);
+      await assert.rejects(sdk.writeOstfpAudioCompSelection(related.copyBytes(), await related.identify(), limits, "group", null),
+        error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && error.pointer === "/audioModel/renders/0/outputAudioRegionIds/0");
+      renderModel.renders[0].outputAudioRegionIds = ["independent-output"];
+      const unrelated = await baselineWithModel(renderModel,
+        [...document.audioRegions, { ...output, id: "independent-output", startTick: 3000, mute: true }]);
+      const updated = await sdk.writeOstfpAudioCompSelection(unrelated.copyBytes(), await unrelated.identify(), limits, "group", null);
+      const inspected = await inspectOstfp(updated.copyBytes(), limits);
+      assert.deepEqual(JSON.parse(Buffer.from(inspected.readMember("production.json").copyBytes())).audioModel, renderModel);
+      assert.deepEqual(inspected.readMember("render.wav").copyBytes(), rendered.copyBytes());
     }
     if (outputGain >= 10) {
       const save = writeOstfpNoteVelocities(audio.copyBytes(), await audio.identify(), limits, target, selection, changes);

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 固定5.4の保存Render付きComp選択を検証
+
+固定OSTFPで、選択解除により保存Renderの出力が変わる場合は該当参照を指して拒否した。同じRenderが独立したミュート済み出力を参照する対照では、選択を解除し、再読込後のAudio ModelとRender音声の元バイトを確認した。WindowsでTypeScript 14試験、Python 12試験が通過した。次は固定版の保存前検査を公開し、書込診断と揃える。
+
 ## 固定5.4のAudio Modelを検証してComp選択を保存
 
 固定版Validatorを保存前と再読込後に実行する。両SDKで素材のみのAudio Modelを保持した選択解除と、不一致の素材SHA-256を正確なJSON Pointer付きで拒否することを確認した。WindowsでTypeScriptのビルドと14試験、Python 12試験が通過した。次は固定版の保存Renderを含む対照入力を用意する。

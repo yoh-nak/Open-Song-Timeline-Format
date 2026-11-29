@@ -933,24 +933,56 @@ class ToolNegotiationTest(unittest.TestCase):
                 model = {"id": "audio-model", "profileVersion": "1.0.0", "sources": [{
                     "id": "recording", "assetId": "memo", "assetSha256": wave_hash, "role": "original", "decoding": "pcm-container"}]}
 
-                def baseline_with_model():
-                    production = ByteSequence.capture(json.dumps(dict(document, audioModel=model)).encode(), 100000)
+                def baseline_with_model(audio_model, audio_regions):
+                    production = ByteSequence.capture(json.dumps(dict(document, audioModel=audio_model, audioRegions=audio_regions)).encode(), 100000)
                     manifest = dict(audio_manifest, documents=[
                         dict(audio_manifest["documents"][0], sha256=production.identify().sha256)])
                     return _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                         ByteSequence.capture(json.dumps(manifest).encode(), 100000), saved_score,
                         [("production.json", production), *members[1:]], limits)
 
-                modeled = baseline_with_model()
+                modeled = baseline_with_model(model, document["audioRegions"])
                 edited_model = write_ostfp_audio_comp_selection(modeled.copy_bytes(), modeled.identify(), limits, "group", None)
                 modeled_output = inspect_ostfp(edited_model.copy_bytes(), limits)
                 self.assertEqual(json.loads(modeled_output.read_member("production.json").copy_bytes())["audioModel"], model)
                 model["sources"][0]["assetSha256"] = rendered_hash
-                stale_model = baseline_with_model()
+                stale_model = baseline_with_model(model, document["audioRegions"])
                 with self.assertRaises(SdkError) as failure:
                     write_ostfp_audio_comp_selection(stale_model.copy_bytes(), stale_model.identify(), limits, "group", None)
                 self.assertEqual(failure.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
                 self.assertEqual(failure.exception.pointer, "/audioModel/sources/0/assetSha256")
+                model["sources"][0]["assetSha256"] = wave_hash
+                output = next(region for region in document["audioRegions"] if region["id"] == "output")
+                render_asset = next(asset for asset in document["assets"] if asset["id"] == "render")
+                render_model = dict(model, sources=[*model["sources"], {
+                    "id": "stored", "assetId": "render", "assetSha256": rendered_hash, "role": "rendered",
+                    "decoding": "pcm-container", "derivedFromSourceIds": ["recording"]}],
+                    objects=[{"id": "recorded-object", "kind": "mixture", "provenance": "authored",
+                              "isolation": "not-separated", "sourceRange": {
+                                  "sourceId": "recording", "startFrame": 0, "frameCount": 1, "channels": [0]}}],
+                    editPlans=[{"id": "edit", "inputSourceIds": ["recording"], "analysisIds": [], "hypothesisIds": [], "state": "ready",
+                                "operations": [{"id": "gain", "kind": "gain", "gainDb": -3, "targetObjectId": "recorded-object",
+                                                "coordinateSpace": "original-source-frames"}]}],
+                    renders=[{"id": "render", "editPlanId": "edit", "scoreSha256": document["score"]["sha256"],
+                              "engine": {"id": "test/render", "version": "1"},
+                              "inputs": [{"sourceId": "recording", "assetSha256": wave_hash}],
+                              "coveredAudioRegionIds": ["region"], "outputAudioRegionIds": ["output"],
+                              "output": {"sourceId": "stored", "startFrame": 0, "frameCount": render_asset["frameCount"]},
+                              "mode": "replacement", "stage": "pre-channel-processing", "determinism": "stored-output-only"}])
+                related = baseline_with_model(render_model, document["audioRegions"])
+                from ostf_sdk import validate_ostfp_audio_model
+                self.assertEqual(validate_ostfp_audio_model(related.copy_bytes(), limits).diagnostics, ())
+                with self.assertRaises(SdkError) as failure:
+                    write_ostfp_audio_comp_selection(related.copy_bytes(), related.identify(), limits, "group", None)
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+                self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/outputAudioRegionIds/0")
+                render_model["renders"][0]["outputAudioRegionIds"] = ["independent-output"]
+                unrelated = baseline_with_model(render_model, [
+                    *document["audioRegions"], dict(output, id="independent-output", startTick=3000, mute=True)])
+                updated = write_ostfp_audio_comp_selection(unrelated.copy_bytes(), unrelated.identify(), limits, "group", None)
+                inspected = inspect_ostfp(updated.copy_bytes(), limits)
+                self.assertEqual(json.loads(inspected.read_member("production.json").copy_bytes())["audioModel"], render_model)
+                self.assertEqual(inspected.read_member("render.wav").copy_bytes(), rendered.copy_bytes())
             if output_gain is not None and output_gain >= 10:
                 if output_gain == 11:
                     with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):
