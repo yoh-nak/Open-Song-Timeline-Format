@@ -1539,7 +1539,7 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
     { id: "text", name: "", kind: "lyrics", documentId: "words", voiceIds: ["voice"] },
     { id: "vocal", name: "", kind: "vocal", voiceId: "voice" },
   ] };
-  const recording = Buffer.from("Recording fixture bytes");
+  const recording = Buffer.from("524946462800000057415645666d7420100000000100010080bb00000077010002001000646174610400000000c00040", "hex");
   const recordingIdentity = await identifyBytes(recording, recording.byteLength);
   core.resources = [{ id: "recording", kind: "audio", uri: "recording.wav", sha256: recordingIdentity.sha256 }];
   const bytes = Buffer.from(JSON.stringify(core));
@@ -1598,7 +1598,12 @@ vocal = validate_core_vocal_references(score, limits.max_expanded_bytes)
 assert vocal.document_ids == ("words", "other")
 assert vocal.voice_ids == ("voice",)
 resource = project.resolve_resource(project.score_path, "coreResource", "recording")
-assert resource.copy_bytes() == b"Recording fixture bytes"
+from io import BytesIO
+import wave
+
+with wave.open(BytesIO(resource.copy_bytes()), "rb") as audio:
+    assert (audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes()) == (48000, 1, 2, 2)
+    assert audio.readframes(2) == bytes.fromhex("00c00040")
 edited = replace_candidate_score_title(source, limits, "Edited in Python")
 sys.stdout.buffer.write(edited["output"].copy_bytes())
 `, pythonSource], { input: edited.output.copyBytes(), timeout: 30000 });
@@ -1607,7 +1612,13 @@ sys.stdout.buffer.write(edited["output"].copy_bytes())
     const scoreFromPython = fromPython.score.original.copyBytes();
     assert.equal(JSON.parse(Buffer.from(scoreFromPython)).song.title, "Edited in Python");
     assert.deepEqual(sdk.validateCoreVocalReferences(scoreFromPython, limits.maxExpandedBytes).voiceIds, ["voice"]);
-    assert.deepEqual(Buffer.from(fromPython.resolveResource(fromPython.scorePath, "coreResource", "recording").copyBytes()), recording);
+    const audio = fromPython.resolveResource(fromPython.scorePath, "coreResource", "recording");
+    assert.deepEqual(Buffer.from(audio.copyBytes()), recording);
+    const { inspectPcmWave } = await importSdk("generation_exchange.js");
+    const wave = inspectPcmWave(audio);
+    assert.deepEqual(wave, { channels: 1, sampleRate: 48000, alignment: 2, bits: 16, frameCount: 2, dataOffset: 44 });
+    const frames = Buffer.from(audio.copyRange(wave.dataOffset, 4, 4));
+    assert.deepEqual([frames.readInt16LE(0), frames.readInt16LE(2)], [-16384, 16384]);
     assert.deepEqual(fromPython.readMember("voice.txt").copyBytes(), unrelated.copyBytes());
   }
   const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);

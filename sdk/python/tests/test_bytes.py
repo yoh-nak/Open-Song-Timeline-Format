@@ -2358,7 +2358,7 @@ class ByteContractTests(unittest.TestCase):
                   {"id": "text", "name": "", "kind": "lyrics", "documentId": "words", "voiceIds": ["voice"]},
                   {"id": "vocal", "name": "", "kind": "vocal", "voiceId": "voice"}]
         core["specialTracks"] = {"profileVersion": "1.0.0", "id": "parts", "tracks": tracks}
-        recording = ByteSequence.capture(b"Recording fixture bytes", 262144)
+        recording = ByteSequence.capture(bytes.fromhex("524946462800000057415645666d7420100000000100010080bb00000077010002001000646174610400000000c00040"), 262144)
         identity = recording.identify()
         core["resources"] = [{"id": "recording", "kind": "audio", "uri": "recording.wav",
                               "sha256": identity.sha256}]

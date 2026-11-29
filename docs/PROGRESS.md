@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## SDK間の歌唱素材往復でPCM WAVのフレームを照合
+
+歌唱参照に併存する明示束縛素材を有効な48 kHz・モノラル・16ビットPCM WAVに更新した。TypeScript→Python→TypeScriptの候補OSTFP往復で、Python標準waveとTypeScriptのPCM検査を使って2フレームの形式と標本値を確認した。Windowsの対象テストは両言語で通過した。対象は試験音声の復元で、市販DAWでの再生は未検証。
+
 ## 候補OSTFPの歌唱データをSDK間で往復
 
 WindowsのTypeScript SDKで保存した候補OSTFPをPython SDKで読み込み、歌詞・Voice参照と明示束縛素材を確認した。Pythonで曲名を再編集して保存し、TypeScript側で再読込して曲名、Voice、明示束縛素材と束縛のない添付の原本バイトを照合した。OSTF_TEST_PYTHONを指定した対象テスト1件が通過した。市販ホストと音声デコードは未検証。
