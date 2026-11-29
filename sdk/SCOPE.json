@@ -49,10 +49,10 @@
     {
       "platform": "Windows x64",
       "runtimes": { "node": "22.13.1", "python": "3.11.9" },
-      "sourceCommit": "bf737d5220d30da5c7d584f70be34ed566f9e433",
-      "distribution": "../artifacts/sdk-distribution-Xfoc5I/verification.json",
+      "sourceCommit": "cd696ceebc773ad7d8ce96bc683c0132bb35a7c2",
+      "distribution": "../artifacts/sdk-distribution-JVPL03/verification.json",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and Tool fixture tests", "SQLite exchange and recovery", "draft and candidate schema audits"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and Tool fixture tests", "SQLite exchange and recovery", "draft and candidate schema audits", "15 public layout schemas compiled offline"]
     },
     {
       "platform": "Windows x64",

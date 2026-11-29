@@ -2,6 +2,20 @@
 
 **Status: development charter and working proposal · Target: 6.0.0 · Starter: 0.1.0 · 2026-11-26**
 
+## 現在の6.0候補を実装する際の参照順
+
+候補の保存形式は単体Core `6.0.0` と、同版のScoreを含むOSTFP Manifest `2.0.0` を対象とする。構造と意味を確認するときは、以下の資料を版と操作に応じて参照する。
+
+| 対象 | 参照先 |
+|---|---|
+| 5.4から継承する規則と候補の上書き範囲 | [6.0候補の規範の適用順](NATIVE_MIGRATION_DRAFT.md#60候補の規範の適用順) |
+| Core・Manifest・アクティブ文書の版 | [移行台帳](../../registry/native-migration-draft-1.json) |
+| スキーマの生成・配布・オフライン参照解決 | [スキーマバンドル](DRAFT_SCHEMA_BUNDLE.md) |
+| 旧版への投影、損失と保存履歴 | [移行と互換性](COMPATIBILITY_AND_MIGRATION.md) |
+| 候補形式の適合証拠と実装範囲 | [適合性と版管理](CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠) · [SDK対応範囲](../../sdk/SCOPE.json) |
+
+公開名前空間は移行台帳の候補値を使ってオフライン検査する。正式発行に使う識別子の確定、公開配置先でのバイト照合、対応を表明する環境の検証は発行準備に含める。
+
 ## 1. このセットで開始すること
 
 OSTF（**Open Song Timeline Format**）の規格、参照 SDK、資料を並行して育てる開発を開始する。5.4 の正式配布物を変更せずに基準として保存し、まず実際に扱える範囲の SDK を実装する。実装から得られた具体的な問題を、6.0 の規格案へ反映する。
