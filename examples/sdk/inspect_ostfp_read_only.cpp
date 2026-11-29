@@ -82,6 +82,30 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
                     parameters["constraint"] = direction.pitchRange->constraint;
                     item["parameters"] = std::move(parameters);
                 }
+                if (direction.improvisation) {
+                    const auto& improvisation = *direction.improvisation;
+                    Json parameters(jsoncons::json_object_arg), source(jsoncons::json_object_arg);
+                    parameters["adherence"] = improvisation.adherence;
+                    source["type"] = improvisation.sourceType;
+                    if (!improvisation.scaleIds.empty()) {
+                        Json ids(jsoncons::json_array_arg);
+                        for (const auto& id : improvisation.scaleIds) ids.push_back(id);
+                        source["scaleIds"] = std::move(ids);
+                    }
+                    if (improvisation.explicitTonic) {
+                        Json scale(jsoncons::json_object_arg), tonic(jsoncons::json_object_arg);
+                        tonic["step"] = std::string(1, improvisation.explicitTonic->step);
+                        tonic["alter"] = static_cast<int>(improvisation.explicitTonic->alter);
+                        scale["tonic"] = std::move(tonic);
+                        Json intervals(jsoncons::json_array_arg);
+                        for (const auto value : improvisation.explicitIntervals) intervals.push_back(static_cast<unsigned>(value));
+                        scale["intervals"] = std::move(intervals);
+                        if (improvisation.explicitLabel) scale["label"] = *improvisation.explicitLabel;
+                        source["scale"] = std::move(scale);
+                    }
+                    parameters["pitchSource"] = std::move(source);
+                    item["parameters"] = std::move(parameters);
+                }
                 directions.push_back(std::move(item));
             }
             row["directions"] = std::move(directions);

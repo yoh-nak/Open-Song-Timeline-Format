@@ -49,6 +49,20 @@ struct OstfPitchRangeDirectionOverview final {
     std::string constraint;
 };
 
+struct OstfSpelledPitchClass final {
+    char step;
+    std::int8_t alter;
+};
+
+struct OstfImprovisationOverview final {
+    std::string adherence;
+    std::string sourceType;
+    std::vector<std::string> scaleIds;
+    std::optional<OstfSpelledPitchClass> explicitTonic{};
+    std::vector<std::uint8_t> explicitIntervals{};
+    std::optional<std::string> explicitLabel{};
+};
+
 struct OstfDirectionOverview final {
     std::string id;
     std::string type;
@@ -57,6 +71,7 @@ struct OstfDirectionOverview final {
     std::optional<std::string> label;
     std::optional<std::string> playingRole{};
     std::optional<OstfPitchRangeDirectionOverview> pitchRange{};
+    std::optional<OstfImprovisationOverview> improvisation{};
 };
 
 struct OstfTrackOverview final {
@@ -87,10 +102,7 @@ struct OstfSectionOverview final {
     std::optional<std::string> role;
 };
 
-struct OstfSpelledPitchClass final {
-    char step;
-    std::int8_t alter;
-};
+
 
 struct OstfKeyOverview final {
     std::string state;

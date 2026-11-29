@@ -1090,6 +1090,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     if (adherence != "strict" && adherence != "preferred") invalid();
                     const auto& source = required(parameters, "pitchSource");
                     const auto type = text(source, "type");
+                    auto& improvisation = projected.back().improvisation.emplace(OstfImprovisationOverview{adherence, type, {}});
                     if (type == "effectiveKeyScale") {
                         if (!ostfEffectiveKeyScale(overview, start)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                         std::unordered_set<std::uint64_t> changes;
@@ -1105,12 +1106,18 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         continue;
                     }
                     if (type == "explicitScale") {
-                        checkScalePitch(required(source, "scale"));
+                        const auto& scale = required(source, "scale");
+                        checkScalePitch(scale);
+                        improvisation.explicitTonic = spelledPitchClass(scale.at("tonic"));
+                        improvisation.explicitLabel = optionalString(scale, "label");
+                        for (const auto& interval : scale.at("intervals").array_range())
+                            improvisation.explicitIntervals.push_back(interval.as<std::uint8_t>());
                         continue;
                     }
                     if (type != "harmonyScales") invalid();
                     std::vector<std::pair<std::uint64_t, std::uint64_t>> ranges;
-                    for (const auto& id : orderedIds(source, "scaleIds")) {
+                    improvisation.scaleIds = orderedIds(source, "scaleIds");
+                    for (const auto& id : improvisation.scaleIds) {
                         const auto found = scalesById.find(id);
                         if (found == scalesById.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                         const auto& scale = *found->second;
