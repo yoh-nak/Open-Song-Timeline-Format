@@ -457,7 +457,7 @@
     },
     {
       "id": "D6-102",
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "subject": "Exact family and normative source registry"
     },
     {
@@ -467,22 +467,22 @@
     },
     {
       "id": "D6-104",
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "subject": "Reference, clock and migration contracts"
     },
     {
       "id": "D6-105",
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "subject": "Third-party extension namespace and required semantics"
     },
     {
       "id": "D6-106",
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "subject": "Self-contained normative source organization"
     },
     {
       "id": "D6-107",
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "subject": "Implemented SDK public surface"
     },
     {
@@ -497,12 +497,12 @@
       "optionalToolsDraft": "spec/6.0/OSTF_TOOLS_DRAFT.ja.md"
     },
     {
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "id": "D6-110",
       "subject": "Inspection, validation, preservation and conversion result boundaries"
     },
     {
-      "status": "proposed",
+      "status": "adopted-for-6.0",
       "id": "D6-111",
       "subject": "Package reader boundaries, Unicode path comparison and compatibility"
     }

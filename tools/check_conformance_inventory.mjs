@@ -15,6 +15,16 @@ const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
 const draft = json(plan.workingContract);
 const releaseCandidate = draft.releaseCandidateWireVersions;
+const decisionText = read("spec/6.0/DECISIONS.md").toString("utf8");
+const editionText = read("spec/6.0/SPECIFICATION.md").toString("utf8");
+const decisionRows = [...decisionText.matchAll(/^\| (D6-\d+) \| ([a-z0-9.-]+) \|/gmu)]
+  .map(([, id, status]) => [id, status]);
+assert.deepEqual(decisionRows, plan.decisions.map(({ id, status }) => [id, status]),
+  "Decision index, order and dispositions must agree with the development registry");
+const adoptedSections = [...editionText.matchAll(/^\| (D6-\d+) \|/gmu)].map(([, id]) => id);
+assert.deepEqual(adoptedSections, plan.decisions.filter(({ id, status }) =>
+  id !== "D6-101" && status === "adopted-for-6.0").map(({ id }) => id),
+  "Each adopted rule after the wire-version decision must have exactly one implementation rule and example");
 assert.equal(plan.decisions.find(decision => decision.id === "D6-101")?.status, "adopted-for-6.0");
 assert.equal(plan.native6FamilyCombinationDefined, true);
 assert.equal(draft.publicSchemaNamespaceProposal.status, "adopted-for-6.0");
