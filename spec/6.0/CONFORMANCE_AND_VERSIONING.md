@@ -336,6 +336,20 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 
 対象の形式は候補Manifest 2.0.0とCore 6.0.0。文書の版、素材束縛、履歴の規則は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。SDKが適合と報告できる操作は、試験した入力の条件と検査範囲で特定する。
 
+候補の公開スキーマ識別子は、[移行台帳](../../registry/native-migration-draft-1.json) の `publicSchemaNamespaceProposal.base` に下表のファイル名を加えたURIです。この名前空間の `6.0.0` は規格の版を表し、各文書が宣言する版は文書の種別ごとに照合します。
+
+| 文書またはManifestの役割 | 候補スキーマ | 文書が宣言する版 |
+|---|---|---|
+| Core Score | `core.schema.json` | `version: 6.0.0` |
+| OSTFP Manifest | `ostfp-manifest.schema.json` | `packageVersion: 2.0.0`、内包Scoreは `6.0.0` |
+| `productionSession` | `production.schema.json` | `profileVersion: 0.8.0` |
+| `expression` | `expression.schema.json` | `profileVersion: 1.1.0` |
+| `dsp` | `portable-dsp.schema.json` | `profileVersion: 1.1.0` |
+| `distributedSession` | `session-snapshot.schema.json` | `profileVersion: 0.1.0` |
+| `generation`、`reproducibility` | `package-evidence.schema.json` | `profileVersion: 0.1.0` |
+
+固定5.4から引き継ぐスキーマは、元の `$id` とバイト列を保持します。候補の配布目録を使って参照先をローカルに解決できます。公開URIと版の組み合わせは候補であり、正式発行の判断は公開方針に従います。
+
 | 検査範囲 | 確認する条件 | 検証記録 |
 |---|---|---|
 | 単体CoreとManifestの構造 | 固定5.4継承差分、候補の版、履歴・素材・文書の記述子 | 候補適合ログの継承監査、ManifestとScoreの版組合せ |
