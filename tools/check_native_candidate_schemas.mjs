@@ -199,6 +199,22 @@ for (const validate of [candidateStft, publicStft]) {
 }
 console.log("Checked the fixed-to-candidate STFT window asset schema boundary.");
 
+const editPlanPointer = "#/$defs/EditPlan";
+const readyPlan = { id: "plan", inputSourceIds: ["source"], analysisIds: [], hypothesisIds: [],
+  operations: [], state: "ready" };
+const readyWithUnresolved = { ...readyPlan, unresolvedObjectIds: ["missing-object"] };
+const unresolvedPlan = { ...readyWithUnresolved, state: "unresolved" };
+const fixedEditPlan = fixedAudioValidator.getSchema(fixedAudio.$id + editPlanPointer);
+assert.ok(fixedEditPlan(readyWithUnresolved), "Fixed 5.4 schema allows unresolved IDs in a ready plan");
+for (const validate of [validator.getSchema(uri(audioFilename) + editPlanPointer),
+  publicValidator.getSchema(publicIds.get(audioFilename) + editPlanPointer)]) {
+  assert.ok(validate(readyPlan), "Candidate accepts a ready plan without unresolved IDs");
+  assert.ok(validate(unresolvedPlan), "Candidate retains an unresolved plan with its explicitly unresolved IDs");
+  assert.equal(validate(readyWithUnresolved), false, "Candidate refuses an unresolved ID list in a ready plan");
+  assert.equal(validate({ ...readyPlan, state: "unresolved" }), false, "Candidate requires unresolved IDs");
+}
+console.log("Checked the fixed-to-candidate EditPlan state schema boundary.");
+
 function check(name, value, expected, label) {
   const filename = `native-${name}.candidate.schema.json`;
   for (const validate of [validator.getSchema(uri(filename)), publicValidator.getSchema(publicIds.get(filename))]) {
