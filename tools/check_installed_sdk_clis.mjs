@@ -729,7 +729,7 @@ for offset in range(0, len(round_trips), 5):
         { encoding: "utf8", timeout: 30000 });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
       const payload = /^OSTF Tools note split proposal: (.+)$/mu.exec(result.stdout)?.[1];
-      assert.ok(payload, "Native Note Splitter must return a proposal");
+      assert.ok(payload, "Native note-split fixture must return a proposal");
       splitProposal = Buffer.from(payload);
       const parsed = parseDraftNoteSplits(splitProposal, vector.selection);
       assert.deepEqual(parsed, vector.proposal);
@@ -827,7 +827,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       for (const note of originalNotes.filter(note => !replacements.has(note.id))) {
         assert.deepEqual(notes.find(saved => saved.id === note.id), note);
       }
-      console.log("Installed SDKs saved and reopened the native Note Splitter proposal in baseline and candidate OSTFP");
+      console.log("Installed SDKs saved and reopened the native note-split fixture proposal in baseline and candidate OSTFP");
       const { SqliteEfficientCheckpointStorage } = await import(pathToFileURL(join(packageDirectory, "storage", "sqlite.mjs")));
       const checkpointPath = join(directory, "native-note-split.sqlite");
       auditFiles.push(checkpointPath);
@@ -860,7 +860,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       } finally {
         reopenedStore.close();
       }
-      console.log("Native Note Splitter host rejected a stale commit and restored the exact candidate OSTFP after reopening its checkpoint");
+      console.log("Native note-split fixture host rejected a stale commit and restored the exact candidate OSTFP after reopening its checkpoint");
     }
     console.log("Installed TypeScript and Python hosts reopened each other's OSTF and OSTFP velocity edits");
     console.log("Installed SDKs reopened each other's baseline and candidate OSTFP Note splits with identical Score bytes");

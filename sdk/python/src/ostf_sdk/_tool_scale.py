@@ -1,4 +1,4 @@
-"""Draft Scale Editor additions for a host-owned score tick range."""
+"""Draft harmony scale additions for a host-owned score tick range."""
 
 import json
 import re

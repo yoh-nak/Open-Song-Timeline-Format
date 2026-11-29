@@ -121,7 +121,7 @@
       "runtimes": { "node": "22.13.1", "python": "3.11.9" },
       "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
       "test": "../tools/check_installed_sdk_clis.mjs",
-      "verified": ["installed npm and wheel CLI smoke", "cross-SDK velocity and Note Splitter edits"]
+      "verified": ["installed npm and wheel CLI smoke", "cross-SDK velocity and note-splitting edits"]
     },
     {
       "platform": "Windows x64",

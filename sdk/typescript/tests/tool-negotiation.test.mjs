@@ -83,7 +83,7 @@ test("standalone Note split rewrites only the selected direct Note", async () =>
     error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
 });
 
-test("Note Splitter checks ordered strokes against the selected Note intervals", () => {
+test("Note split validation checks ordered strokes against the selected Note intervals", () => {
   const { selection, proposal } = JSON.parse(readFileSync(new URL("../../fixtures/tool-note-split-cases.json", import.meta.url)));
   const encode = value => Buffer.from(JSON.stringify(value));
   assert.deepEqual(parseDraftNoteSplits(encode(proposal), selection), proposal);
@@ -107,7 +107,7 @@ test("Note Splitter checks ordered strokes against the selected Note intervals",
 });
 const { inspectDraftCoreCompNoteLinks, parseDraftScaleAdditions, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityTargetRange, stageDraftScaleAdditions, writeDraftCoreCompOutputVelocities, writeDraftCoreScaleAdditions, writeDraftCoreVelocityBatch, writeOstfpScaleAdditions, writeOstfpVelocityBatch } = sdk;
 
-test("Scale Editor additions stay inside the host range", async () => {
+test("Scale additions stay inside the host range", async () => {
   const { encodeDraftScaleContext, readDraftScaleContext } = sdk;
   const scale = { id: "scale.1", start: 480, duration: 480, tonic: { step: "C", alter: 0 }, intervals: [0, 2, 4, 7, 9] };
   const encode = value => Buffer.from(JSON.stringify(value));
@@ -294,7 +294,7 @@ test("independent mock host stages scoped velocity edits and commits one Undo st
   assert.deepEqual(other.snapshot(), { revision: 0, take });
 });
 
-test("standalone Core saves and reopens scoped Velocity Shaper changes without rewriting unrelated tokens", async () => {
+test("standalone Core saves and reopens scoped velocity changes without rewriting unrelated tokens", async () => {
   const { source: input, expected, selection, target, changes, extensionMember } =
     JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
   const result = writeDraftCoreNoteVelocities(Buffer.from(input), 100000, target, selection, changes);

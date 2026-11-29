@@ -1,4 +1,4 @@
-"""Read-only validation for draft Note Splitter proposals."""
+"""Read-only validation for draft note-splitting proposals."""
 
 import re
 from collections.abc import Mapping, Sequence
