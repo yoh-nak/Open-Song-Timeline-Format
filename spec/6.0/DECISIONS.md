@@ -153,6 +153,8 @@ ScoreメンバーがDeflateで圧縮されている場合、展開後の合計�
 | 元のOffer JSONと有限VisitまたはSource Tickの区間 | 異なる時計、テンポ変更、上限の両側を共通の候補Scoreで照合する。Source Tick APIは `timeline.duration` の明記を要求する。 | 宣言された範囲外の時計・実行エンジンは個別に検証する。 |
 | 固定Generation Exchange 1.1の既存照合 | 現行のbinary64数値の解釈を維持する。 | 0.96秒や0.3 BPMの境界で異なる判定を、変換・投影時に同一と扱わない。 |
 
+候補OSTFPのSource Frameでは、Productionの `audioSource` を同じ文書の `productionAsset` 束縛で解決する。範囲は素材内の半開区間とし、素材のフレーム数に収まること、実データのチャンネル数・フレーム数・サンプルレートが宣言と一致することを確認する。所要秒数は `frameCount / sampleRateHz` とし、元の十進上限に等しい区間を受理する。整数PCM WAVEの参照実装では、外部にしかない素材や未対応符号化について判定不能の診断を返す。固定版の構造と参照IDは継承する。[境界例](../../sdk/fixtures/source-frame-limits.json)
+
 この比較の結果はScore全体の適合性、Offerの真正性、ジョブの実行可否を判定する根拠にはならない。元のScoreとOfferを保持したまま、既存の検査APIと組み合わせて使う。
 
 ## 9. D6-105 — 拡張の名前空間

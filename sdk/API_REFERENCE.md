@@ -410,6 +410,8 @@ Supported Score and Audio dependency links are traversed in both directions. Vis
 
 `compareCandidateSourceDurationLimit(scoreBytes, offerBytes, maxDocumentBytes, { startTick, durationTicks })` and `compare_candidate_source_duration_limit(score_bytes, offer_bytes, max_document_bytes, *, start_tick, duration_ticks)` use the candidate 6.0.0 Score's Source Tick axis. A positive-length half-open range must fit its explicit `timeline.duration`. BPM changes within that range split the exact decimal sum. A missing bound or missing effective tempo yields `SDK.UNRESOLVED_RESOURCE`. The 128-interval and 2048-bit arithmetic bounds also apply to Source Tick ranges.
 
+`await compareCandidateFrameDurationLimit(archiveBytes, limits, offerBytes, maxDocumentBytes, { assetId, startFrame, frameCount })` and `compare_candidate_frame_duration_limit(archive_bytes, limits, offer_bytes, max_document_bytes, *, asset_id, start_frame, frame_count)` use the clock of a candidate OSTFP 2.0.0 Production asset. Pass its document-local ID and a nonempty half-open range. The package reader checks the binding and digest. The RIFF/WAVE reader checks frame count, channels and sample rate against the Production declaration. The comparison uses the reduced ratio of frame count to source sample rate and the literal decimal limit. An unresolved ID, conflicting PCM metadata or out-of-range endpoint yields `SDK.UNRESOLVED_RESOURCE`. Unsupported audio encoding yields `SDK.UNSUPPORTED_FORMAT`. Package inspection errors propagate.
+
 ```ts
 const status = compareDraftVisitDurationLimit(scoreBytes, offerBytes, 100_000, {
   performancePlanId: "plan", visitId: "visit", startTick: 0, durationTicks: 960,

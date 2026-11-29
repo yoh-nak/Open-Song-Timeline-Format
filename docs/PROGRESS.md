@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 音声素材の時計で秒数上限を照合
+
+固定例04を候補版に移行し、Productionの `source-audio` に束縛された48,000 HzのPCM WAVEで、末尾14,400フレームが十進値0.3秒と一致することを確認した。末尾の1フレームでは、1/48,000秒を挟む二つの十進上限を両SDKが区別した。範囲外の終端、空区間、上限ゼロ、Manifest側の素材IDを渡した場合も共通ケースで検査した。[開発者向け使用例](../sdk/DEVELOPER_GUIDE.ja.md#音声素材の末尾から03秒を選ぶ)・[8件の共通ケース](../sdk/fixtures/source-frame-limits.json)
+
+WindowsでTypeScriptのビルド、バイト契約46試験とGeneration Exchange 9試験、Pythonのバイト契約42試験とGeneration Exchange 5試験が成功した。固定資料19系列・89ファイルの参照検査も成功した。候補APIの範囲は、パッケージに束縛された整数PCMの素材内時刻。前工程の配布CIはこの記録の時点で実行中。次はSDK Contractの17操作について、機械可読の実装状態と既存の実行証拠の食い違いを解消する。[前工程の配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46296755749)
+
 ## 元の譜面と演奏順で異なる長さを比較
 
 候補Core 6.0.0のSource Tickと単一の有限VisitのPerformance Tickについて、元のJSONに書かれたBPMと秒数上限を整数比で比較する規則をD6-104に採用した。両SDKで同じ入力を使い、逆順のVisitでは冒頭480 Tickが譜面上で0.48秒、演奏順で0.24秒になることを確認した。テンポ変更をまたぐ0.72秒について、上限ちょうどと `0.719999999999999999` の超過も識別した。[入力例](../examples/sdk/decimal-clocks.candidate.ostf)・[仕様判断](../spec/6.0/DECISIONS.md#8-d6-104--id時間変換)

@@ -16,6 +16,28 @@ status = compare_candidate_source_duration_limit(score_bytes, b'{"maxDurationSec
 
 同じ曲の演奏順に沿った区間には `compareDraftVisitDurationLimit`／`compare_draft_visit_duration_limit` を使用し、プランIDとVisit IDを指定します。例の `reversed` プランは速いB区間から始まるため、演奏開始から480 Tickは0.24秒です。
 
+## 音声素材の末尾から0.3秒を選ぶ
+
+固定例 `04-portable-dsp.ostfp` を候補版に移行すると、Productionの `source-audio` は48,000 Hz、48,000フレームの音声です。33,600フレーム目から末尾までは14,400フレームとなります。素材を配置したトラックのテンポにかかわらず、素材自身の時計ではちょうど0.3秒です。
+
+```js
+const draft = await migrateOstfpToNativeDraft(originalBytes, limits);
+const candidate = await migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+const offer = new TextEncoder().encode('{"maxDurationSeconds":0.3}');
+const result = await compareCandidateFrameDurationLimit(candidate.output.copyBytes(), limits, offer, 1000,
+  { assetId: "source-audio", startFrame: 33600, frameCount: 14400 });
+```
+
+```python
+draft = migrate_ostfp_to_native_draft(original_bytes, limits)
+candidate = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+result = compare_candidate_frame_duration_limit(
+    candidate.output.copy_bytes(), limits, b'{"maxDurationSeconds":0.3}', 1000,
+    asset_id="source-audio", start_frame=33600, frame_count=14400)
+```
+
+両方の結果は `within-limit` です。上限の原本を `0.299999999999999999` に替えると `incompatible` になります。ここで渡すIDはProduction文書内の素材IDです。Manifest側の同梱ファイルのIDは別の参照です。[両言語で使用する入力と期待値](../sdk/fixtures/source-frame-limits.json)
+
 ## OSTFP全体を転送する目録を作る
 
 固定5.4のパッケージを読み、各メンバーのパス、長さ、SHA-256を取得できます。生成履歴や元の音声も転送対象に含まれます。固定例 `04-portable-dsp.ostfp` では、8メンバーと2件の素材束縛が照合されます。

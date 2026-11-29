@@ -7,6 +7,15 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "candidateFrameDurationLimit": {
+    "typescript": "compareCandidateFrameDurationLimit",
+    "python": "compare_candidate_frame_duration_limit",
+    "manifestVersion": "2.0.0",
+    "clock": "source-frames",
+    "offerField": "maxDurationSeconds",
+    "source": "embedded productionAsset of purpose audioSource, verified integer PCM RIFF/WAVE, mono or stereo, 8/16/24/32 bit",
+    "maxComparisonBits": 2048
+  },
   "candidateSourceDurationLimit": {
     "typescript": "compareCandidateSourceDurationLimit",
     "python": "compare_candidate_source_duration_limit",

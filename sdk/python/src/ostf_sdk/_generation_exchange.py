@@ -16,7 +16,7 @@ from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _requi
 from ._json import (
     _append_validated_root_array_member, _equal_json, _resolve_pointer, _scoped_decimal_ratio, _scoped_decimal_reader, parse_json,
 )
-from ._package import OstfpInspection, _closed_musical_snapshot_documents, _source_tempos, inspect_ostfp
+from ._package import OstfpInspection, _closed_musical_snapshot_documents, _source_tempos, inspect_native_ostfp_candidate, inspect_ostfp
 from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -659,6 +659,21 @@ def _frame_range_status(
     if actual is None:
         return "unsupported"
     return "resolved" if actual == (frames, asset.get("audioChannels"), asset.get("sampleRateHz")) else "unresolved"
+
+
+def _bound_source_frame_rate(snapshot: OstfpInspection, range_: dict) -> int | str:
+    def read(path: str) -> object:
+        return parse_json(snapshot.read_member(path).copy_bytes())
+
+    documents = _object(read("manifest.json")).get("documents")
+    rows = map(_object, documents) if isinstance(documents, list) else ()
+    path = next((item.get("path") for item in rows if item.get("role") == "productionSession"), None)
+    media: dict[str, tuple[int, int, int] | None] = {}
+    status = _frame_range_status(range_, snapshot, path if isinstance(path, str) else None, read, media)
+    if status != "resolved":
+        return status
+    _, _, sample_rate = media[range_["assetId"]]
+    return sample_rate
 
 
 def _tick_range_status(score: dict, range_: dict, *, allow_anchor: bool = False) -> str:
@@ -1741,6 +1756,12 @@ def _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path
         duration += Fraction(60 * tick_count, ppq.numerator) / bpm
         if max(duration.numerator.bit_length(), duration.denominator.bit_length()) > 2048:
             raise SdkError("SDK.NUMBER_RANGE", "Exact duration accumulation exceeds 2048 bits.")
+    return _compare_duration_fractions(duration, maximum)
+
+
+def _compare_duration_fractions(duration: Fraction, maximum: Fraction) -> str:
+    if maximum <= 0:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a positive duration limit.")
     elapsed_product = duration.numerator * maximum.denominator
     limit_product = maximum.numerator * duration.denominator
     if max(elapsed_product.bit_length(), limit_product.bit_length()) > 2048:
@@ -1766,6 +1787,24 @@ def compare_candidate_source_duration_limit(
     if not _count(duration) or end > duration:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Source Tick range requires a covering Timeline duration.")
     return _compare_decimal_source_ranges(read_ratio, root, [(start, end)], limit_bytes.copy_bytes(), ("maxDurationSeconds",))
+
+
+def compare_candidate_frame_duration_limit(
+    archive: bytes | bytearray, limits: OstfpLimits, offer: bytes | bytearray, max_document_bytes: int, *,
+    asset_id: str, start_frame: int, frame_count: int,
+) -> str:
+    """Compare Source Frames of bound PCM audio with a literal decimal Offer limit."""
+    if (not isinstance(asset_id, str) or not asset_id or not _count(start_frame) or not _count(frame_count)
+            or not frame_count or not _count(start_frame + frame_count)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected an audio asset ID and a positive Source Frame interval.")
+    limit = Fraction(*_scoped_decimal_ratio(ByteSequence.capture(offer, max_document_bytes).copy_bytes(), ("maxDurationSeconds",)))
+    project = inspect_native_ostfp_candidate(archive, limits)
+    rate = _bound_source_frame_rate(project, {"assetId": asset_id, "startFrame": start_frame, "frameCount": frame_count})
+    if rate == "unsupported":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a supported PCM WAVE source.")
+    if rate == "unresolved":
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Source Frame range requires a matching bound audio asset.")
+    return _compare_duration_fractions(Fraction(int(frame_count), rate), limit)
 
 
 def compare_draft_visit_duration_limit(
@@ -1855,18 +1894,9 @@ def _compare_offer_duration(
             if snapshot is None or not _count(frames):
                 return "unconfirmed"
 
-            def read(path: str) -> object:
-                return parse_json(snapshot.read_member(path).copy_bytes())
-
-            manifest = _object(read("manifest.json"))
-            documents = manifest.get("documents")
-            path = next(
-                (item.get("path") for item in map(_object, documents) if item.get("role") == "productionSession"), None,
-            ) if isinstance(documents, list) else None
-            media: dict[str, tuple[int, int, int] | None] = {}
-            if _frame_range_status(range_, snapshot, path if isinstance(path, str) else None, read, media) != "resolved":
+            rate = _bound_source_frame_rate(snapshot, range_)
+            if not isinstance(rate, int):
                 return "unconfirmed"
-            _, _, rate = media[range_["assetId"]]
             return "incompatible" if Fraction(int(frames), rate) > maximum else "within-limit"
         at, length = range_.get("startTick"), range_.get("durationTicks")
         if not _count(at) or not _count(length) or not length or not _count(at + length) or not _count(duration):

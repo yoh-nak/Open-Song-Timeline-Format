@@ -2,6 +2,8 @@
 
 ## 固定版交換形式と6.0候補の境界
 
+候補版の秒数上限比較は、楽譜のSource Tick、有限VisitのPerformance Tick、同梱PCM素材のSource Frameを扱う。Source FrameではProductionの素材IDとパッケージ束縛を解決し、WAVEのフレーム数・チャンネル数・レートとの一致を確認する。対応する符号化は8/16/24/32ビット整数PCMのモノラル・ステレオ。[素材の例](../sdk/DEVELOPER_GUIDE.ja.md#音声素材の末尾から03秒を選ぶ)
+
 生成入力の検査は候補OSTFPのアクティブなPackage Evidence 0.1.0を対象とする。両SDKは、コンテキストのID・原本バイト・完全ZIPの識別子を返し、依存する資源が未解決のときや記録済みZIPと同一でないときには診断を返す。[使用例](../sdk/DEVELOPER_GUIDE.ja.md#生成入力を選び同じファイルで再開する)
 
 候補Expression／DSPは解釈レポートの根拠と代替音源の関係・根拠について固定版の構造を継承する。固定5.4の保存済み代替音源を開くと、両SDKは作者の申告とProductionの選択を個別に返す。実装レポートの再発行と音響比較には各対象に対する実行証拠が必要になる。[継承規則](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#54の各系列を60候補と併用する場合)

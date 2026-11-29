@@ -40,6 +40,21 @@ test("candidate Source and Performance Tick durations use their own clocks and e
   assert.throws(() => compare(0, 129, "1", dense), errorCode("SDK.RESOURCE_LIMIT"));
 });
 
+test("candidate Source Frame duration uses the bound production audio clock", async () => {
+  const vector = JSON.parse(await readFile(new URL("../../fixtures/source-frame-limits.json", import.meta.url)));
+  const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + vector.source, import.meta.url));
+  const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
+  const draft = await sdk.migrateOstfpToNativeDraft(source, limits);
+  const candidate = (await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits)).output.copyBytes();
+  for (const row of vector.cases) {
+    const compare = () => sdk.compareCandidateFrameDurationLimit(candidate, limits,
+      Buffer.from('{"maxDurationSeconds":' + row.limit + '}'), 1000,
+      { assetId: row.assetId ?? vector.assetId, startFrame: row.startFrame, frameCount: row.frameCount });
+    if (row.error) await assert.rejects(compare(), errorCode(row.error));
+    else assert.equal(await compare(), row.result);
+  }
+});
+
 test("candidate MIDI Take Group diagnostics preserve the Score and enforce the work budget", async () => {
   const input = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
   const validate = source => sdk.validateCandidateCoreTakeGroups(source, 10000, 1000);

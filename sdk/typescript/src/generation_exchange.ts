@@ -2,7 +2,7 @@ import { ByteSequence } from "./index.js";
 import type { ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 import { appendValidatedRootArrayMember, equalJson, parseJson, resolvePointer, scopedDecimalRatio, scopedDecimalReader } from "./json.js";
-import { bpmFraction, closedMusicalSnapshotDocuments, frameFraction, inspectOstfp, sourceTempos } from "./package.js";
+import { bpmFraction, closedMusicalSnapshotDocuments, frameFraction, inspectNativeOstfpCandidate, inspectOstfp, sourceTempos } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -463,7 +463,7 @@ function pcmWaveFrames(bytes: ByteSequence) {
 }
 
 function frameRangeStatus(
-  range: Record<string, unknown>, snapshot: OstfpInspection, productionPath: string | undefined,
+  range: Record<string, unknown>, snapshot: Pick<OstfpInspection, "resolveResource">, productionPath: string | undefined,
   readDocument: (path: string) => unknown, media: Map<string, ReturnType<typeof pcmWaveFrames>>,
   allowAnchor = false,
 ) {
@@ -489,6 +489,16 @@ function frameRangeStatus(
   if (!actual) return "unsupported";
   return actual.frameCount === asset.frameCount && actual.channels === asset.audioChannels &&
     actual.sampleRate === asset.sampleRateHz ? "resolved" : "unresolved";
+}
+
+function boundSourceFrameRate(snapshot: Pick<OstfpInspection, "readMember" | "resolveResource">, range: Record<string, unknown>) {
+  const read = (path: string) => parseJson(snapshot.readMember(path).copyBytes());
+  const manifest = object(read("manifest.json"));
+  const documents = Array.isArray(manifest.documents) ? manifest.documents.map(object) : [];
+  const path = documents.find(document => document.role === "productionSession")?.path;
+  const media = new Map<string, ReturnType<typeof pcmWaveFrames>>();
+  const status = frameRangeStatus(range, snapshot, typeof path === "string" ? path : undefined, read, media);
+  return status === "resolved" ? media.get(range.assetId as string)!.sampleRate : status;
 }
 
 function tickRangeStatus(score: Record<string, unknown>, range: Record<string, unknown>, allowAnchor = false) {
@@ -1340,10 +1350,16 @@ function compareSelectedDecimalIntervals(
     }
     duration = sum;
   }
-  const maximum = frameFraction(limit, limitScale);
+  return compareDurationFractions(duration, [limit, limitScale]);
+}
+
+function compareDurationFractions(duration: readonly [bigint, bigint], limit: readonly [bigint, bigint]) {
+  if (limit[0] <= 0n) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a positive duration limit.");
+  const maximum = frameFraction(...limit);
   if (!maximum) throw new SdkError("SDK.NUMBER_RANGE", "Exact duration limit exceeds its arithmetic bounds.");
   const elapsedProduct = duration[0] * maximum[1];
   const limitProduct = maximum[0] * duration[1];
+  const bound = 1n << 2048n;
   if (elapsedProduct >= bound || limitProduct >= bound) {
     throw new SdkError("SDK.NUMBER_RANGE", "Exact duration comparison exceeds 2048 bits.");
   }
@@ -1373,6 +1389,22 @@ export function compareCandidateSourceDurationLimit(
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Source Tick range requires a covering Timeline duration.");
   }
   return compareDecimalSourceRanges(reader, [[startTick, end]], limitBytes.copyBytes(), ["maxDurationSeconds"]);
+}
+
+/** Compare a range in the bound PCM source's own frame clock with a literal Offer limit. */
+export async function compareCandidateFrameDurationLimit(
+  archive: Uint8Array, limits: OstfpLimits, offer: Uint8Array, maxDocumentBytes: number,
+  selection: { assetId: string; startFrame: number; frameCount: number },
+): Promise<"within-limit" | "incompatible"> {
+  const { assetId, startFrame, frameCount } = selection ?? {};
+  if (typeof assetId !== "string" || !assetId || !count(startFrame) || !count(frameCount) || !frameCount ||
+      !count(startFrame + frameCount)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an audio asset ID and a positive Source Frame interval.");
+  const limit = scopedDecimalRatio(ByteSequence.capture(offer, maxDocumentBytes).copyBytes(), ["maxDurationSeconds"]);
+  const project = await inspectNativeOstfpCandidate(archive, limits);
+  const rate = boundSourceFrameRate(project, { assetId, startFrame, frameCount });
+  if (rate === "unsupported") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a supported PCM WAVE source.");
+  if (rate === "unresolved") throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Source Frame range requires a matching bound audio asset.");
+  return compareDurationFractions(frameFraction(BigInt(frameCount), BigInt(rate))!, limit);
 }
 
 /** Compare a draft finite Visit range to an Offer's literal decimal duration limit. */
@@ -1460,13 +1492,8 @@ function compareOfferDuration(request: Record<string, unknown>, score: unknown, 
     const range = object(ranges[0]);
     if (range.domain === "source-frames") {
       if (!snapshot || !count(range.frameCount)) return "unconfirmed";
-      const read = (path: string) => parseJson(snapshot.readMember(path).copyBytes());
-      const manifest = object(read("manifest.json"));
-      const documents = Array.isArray(manifest.documents) ? manifest.documents.map(object) : [];
-      const path = documents.find(document => document.role === "productionSession")?.path;
-      const media = new Map<string, ReturnType<typeof pcmWaveFrames>>();
-      if (frameRangeStatus(range, snapshot, typeof path === "string" ? path : undefined, read, media) !== "resolved") return "unconfirmed";
-      const rate = media.get(range.assetId as string)!.sampleRate;
+      const rate = boundSourceFrameRate(snapshot, range);
+      if (typeof rate !== "number") return "unconfirmed";
       return BigInt(range.frameCount) * limitD > BigInt(rate) * limitN ? "incompatible" : "within-limit";
     }
     const { startTick: at, durationTicks: length } = range;

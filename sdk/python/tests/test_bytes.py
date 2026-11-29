@@ -101,6 +101,27 @@ class ByteContractTests(unittest.TestCase):
             compare(0, 129, "1", dense)
         self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
 
+    def test_candidate_source_frame_clock(self):
+        from ostf_sdk import compare_candidate_frame_duration_limit, migrate_draft_ostfp_to_candidate
+        root = Path(__file__).resolve().parents[3]
+        vector = json.loads((root / "sdk/fixtures/source-frame-limits.json").read_bytes())
+        source = (root / "reference/ostf-5.4.0/examples" / vector["source"]).read_bytes()
+        limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+        draft = migrate_ostfp_to_native_draft(source, limits)
+        candidate = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits).output.copy_bytes()
+        for row in vector["cases"]:
+            with self.subTest(row=row):
+                offer = ('{"maxDurationSeconds":' + row["limit"] + '}').encode()
+                selection = dict(asset_id=row.get("assetId", vector["assetId"]),
+                                 start_frame=row["startFrame"], frame_count=row["frameCount"])
+                if "error" in row:
+                    with self.assertRaises(SdkError) as failure:
+                        compare_candidate_frame_duration_limit(candidate, limits, offer, 1000, **selection)
+                    self.assertEqual(failure.exception.diagnostic.code, row["error"])
+                else:
+                    self.assertEqual(compare_candidate_frame_duration_limit(candidate, limits, offer, 1000, **selection),
+                                     row["result"])
+
     def test_candidate_midi_take_selection(self):
         from ostf_sdk import validate_candidate_core_take_groups
         source = (Path(__file__).resolve().parents[3] / "examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
