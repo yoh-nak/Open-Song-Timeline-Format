@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で有限VisitのPart参照と実現方式を検査
+
+Visit内でPartが既存Trackを指し、同じTrackを重複指定せず、fixed・open・silentを使うことを確認する。Trackの代わりにClipのIDを指定する拒否例を正常例と対にした。役割の置換先と時刻の意味検査は残る。差分検査済み。実行結果はCI待ち。
+
 ## C++で有限Performance PlanのVisitを検査
 
 固定CoreのorderedFinite PlanとVisitのID、既定方針、連続するordinal、排他的な参照範囲またはSection参照を検査する。逆順で記載した固有ordinalの受理と重複ordinalの拒否を試験に追加。Track Partの意味検査とパフォーマンス経路の公開は残る。差分検査済み。CI待ち。

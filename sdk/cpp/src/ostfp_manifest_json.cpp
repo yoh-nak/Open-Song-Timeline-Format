@@ -1187,8 +1187,18 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto id = text(visit, "id");
                         const auto ordinal = integerField(visit, "ordinal", 0, visits.size() - 1);
                         if (id.empty() || !entityIds.insert(id).second || !ordinals.insert(ordinal).second) invalid();
-                        if (!required(visit, "parts").is_array() ||
+                        const auto& parts = required(visit, "parts");
+                        if (!parts.is_array() ||
                             visit.contains("sourceRange") == visit.contains("sourceSectionIds")) invalid();
+                        std::unordered_set<std::string> partTracks;
+                        for (const auto& part : parts.array_range()) {
+                            const auto trackId = text(part, "trackId");
+                            if (!ids.count(trackId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                            const auto realization = text(part, "realization");
+                            const auto role = optionalString(part, "role");
+                            if (!partTracks.insert(trackId).second || (role && role->empty()) ||
+                                (realization != "fixed" && realization != "open" && realization != "silent")) invalid();
+                        }
                         if (visit.contains("sourceRange")) {
                             const auto& range = required(visit, "sourceRange");
                             const auto start = integerField(range, "start", 0, maxScoreTick);

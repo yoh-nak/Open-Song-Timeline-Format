@@ -585,6 +585,13 @@ jobs:
           invalid_scores["duplicate-performance-visit-ordinal"] = {
               **score, "performancePlans": [{**finite_plan, "visits": [{**visit_b, "ordinal": 0}, visit_a]}]
           }
+          visit_part = {"trackId": track["id"], "realization": "open"}
+          part_visit = {**visit_a, "parts": [visit_part]}
+          finite_part_score = {**score, "performancePlans": [{**finite_plan, "visits": [visit_b, part_visit]}]}
+          foreign_part = {**part_visit, "parts": [{**visit_part, "trackId": clip["id"]}]}
+          invalid_scores["unresolved-performance-part-track"] = {
+              **score, "performancePlans": [{**finite_plan, "visits": [visit_b, foreign_part]}]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -640,7 +647,7 @@ jobs:
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
-                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-single-pitch-range": pitch_range_score,
+                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-finite-plan-with-part": finite_part_score, "valid-single-pitch-range": pitch_range_score,
                           "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
                           "valid-vocal-freedom-alternatives": alternative_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
