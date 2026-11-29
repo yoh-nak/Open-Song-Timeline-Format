@@ -619,8 +619,9 @@ jobs:
           visit_role_track = {**track, "directions": [*track.get("directions", []), visit_role]}
           role_part = {**visit_part, "role": "support", "replacesDirectionIds": [visit_role["id"]]}
           role_visit = {**visit_a, "parts": [role_part]}
+          empty_replacements_visit = {**visit_b, "parts": [{**visit_part, "role": "support", "replacesDirectionIds": []}]}
           valid_role_plan_score = {**score, "tracks": [visit_role_track, *score["tracks"][1:]],
-                                   "performancePlans": [{**finite_plan, "visits": [visit_b, role_visit]}]}
+                                   "performancePlans": [{**finite_plan, "visits": [empty_replacements_visit, role_visit]}]}
           stale_role_visit = {**role_visit, "sourceRange": {"start": 1, "duration": 1}}
           invalid_scores["stale-performance-role-replacement"] = {
               **valid_role_plan_score, "performancePlans": [{**finite_plan, "visits": [visit_b, stale_role_visit]}]

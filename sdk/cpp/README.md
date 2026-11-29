@@ -141,3 +141,7 @@ cmake -S sdk/cpp -B build/ostf-cpp \
 cmake --build build/ostf-cpp
 ./build/ostf-cpp/inspect_ostfp_read_only PROJECT.ostfp
 ```
+
+### Finite performance plans
+
+The read-only Score overview exposes finite plans in document order and their Visits in ordinal order. Each Visit lists source segments in playback order with source and performance start ticks, and Part settings in document order. Part settings contain the Track ID, realization and optional playing role. The optional replacement IDs retain their declared order. An explicitly empty list stays present in the C++ overview and the example CLI JSON.
