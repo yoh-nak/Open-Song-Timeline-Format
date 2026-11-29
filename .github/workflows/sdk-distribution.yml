@@ -420,6 +420,15 @@ jobs:
           invalid_scores["harmony-chord-voicing-length"] = {
               **score, "harmony": {"chords": [short_voicing], "scales": []}
           }
+          no_velocity_voicing = {**voiced_chord, "voicing": {"pitches": voiced_chord["voicing"]["pitches"]}}
+          ordered_scope = {**scale, "targets": [
+              {"type": "note", "id": clip["notes"][0]["id"]},
+              {"type": "chord", "id": chord["id"]},
+              {"type": "track", "id": track["id"]}
+          ]}
+          ordered_harmony_score = {
+              **score, "harmony": {"chords": [chord, no_velocity_voicing], "scales": [ordered_scope]}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -471,6 +480,7 @@ jobs:
                           "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
                           "valid-harmony-chord": valid_chord_score, "valid-harmony-scale-target": valid_scale_score,
                           "valid-song-scale": valid_song_scale_score, "valid-voiced-chord": valid_voiced_chord_score,
+                          "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
