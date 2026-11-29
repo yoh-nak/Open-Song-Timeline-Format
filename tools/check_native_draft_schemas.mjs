@@ -19,7 +19,7 @@ const { adoptDraftDspFallbackReplacement, adoptDraftGenerationCandidate, adoptDr
   authorDraftSessionSnapshot, ByteSequence, correlateGenerationOffer, inspectGenerationCapabilities, inspectNativeOstfpDraft,
   extractOstfpMigrationReviewCompanions, inspectGenerationSubmitBinding, inspectOstfp, inspectOstfpMigrationSource, migrateCoreToNativeDraft,
   migrateOstfpToNativeDraft, planNativeOstfpMigration,
-  migrateDraftOstfpToCandidate, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreCandidateMigrationSource,
+  migrateDraftOstfpToCandidate, projectCandidateOstfpToBaseline, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, restoreCandidateMigrationSource,
   restoreDraftHistorySnapshot, restoreDraftMigrationSource,
   projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory,
   inspectOstfpHostInventory, verifyDraftDspFallbackReplacement } = await import(npmEntry("dist/index.js"));
@@ -1326,6 +1326,11 @@ for (const [label, family, required, payload, expectedBlocker] of [
         !Buffer.from(restored.output.copyBytes()).equals(input)) {
       throw new Error("Candidate migration lost the archived optional supplement or activated it");
     }
+    const projected = await projectCandidateOstfpToBaseline(candidate.output.copyBytes(), limits);
+    assert.equal(projected.inspection.score.version, "5.4.0");
+    assert.ok(!projected.inspection.memberPaths.includes(supplementPath));
+    assert.ok(!projected.inspection.memberPaths.includes("history/source.ostfp"));
+    assert.deepEqual(projected.omittedHistoryIds, [restored.historyId]);
   }
   if (family !== exampleFamily && required) {
     let refused = false;
@@ -1382,11 +1387,16 @@ if blocker in ("draft-companion-unsupported", "required-opaque-document"):
             raise AssertionError("An incorrectly cased supplement path was accepted")
         assert path not in archived.inspection.member_paths
         assert archived.inspection.read_member("history/source.ostfp").copy_bytes() == source_bytes
-        from ostf_sdk import migrate_draft_ostfp_to_candidate, restore_candidate_migration_source
+        from ostf_sdk import migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline, restore_candidate_migration_source
         candidate = migrate_draft_ostfp_to_candidate(archived.output.copy_bytes(), limits)
         restored = restore_candidate_migration_source(candidate.output.copy_bytes(), limits, limits)
         assert path not in candidate.inspection.member_paths
         assert restored.output.copy_bytes() == source_bytes
+        projected = project_candidate_ostfp_to_baseline(candidate.output.copy_bytes(), limits)
+        assert projected.inspection.score.version == "5.4.0"
+        assert path not in projected.inspection.member_paths
+        assert "history/source.ostfp" not in projected.inspection.member_paths
+        assert projected.omitted_history_ids == (restored.history_id,)
 if not blocker:
     migrated = migrate_ostfp_to_native_draft(source_bytes, limits)
     projected = project_draft_ostfp_to_baseline(migrated.output.copy_bytes(), limits)
