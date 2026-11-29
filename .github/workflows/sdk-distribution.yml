@@ -572,6 +572,11 @@ jobs:
           invalid_scores["direction-reserved-vendor-namespace"] = {
               **score, "tracks": [reserved_track, *score["tracks"][1:]]
           }
+          range_vendor = {**point_direction, "id": "test-vendor-range", "start": 0, "duration": 1,
+                          "parameters": {**point_direction["parameters"]}}
+          del range_vendor["at"], range_vendor["parameters"]["version"]
+          combined_vendor_track = {**track, "directions": [*track.get("directions", []), point_direction, range_vendor]}
+          combined_vendor_score = {**score, "tracks": [combined_vendor_track, *score["tracks"][1:]]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -627,7 +632,7 @@ jobs:
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
-                          "valid-vendor-point": point_direction_score, "valid-single-pitch-range": pitch_range_score,
+                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-single-pitch-range": pitch_range_score,
                           "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
                           "valid-vocal-freedom-alternatives": alternative_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
