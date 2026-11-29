@@ -56,6 +56,16 @@ if (report.installedCliLog !== undefined) {
   console.log("Verified installed CLI log identity and native test input records.");
 }
 
+if (report.installedSessionCheckpointLog !== undefined ||
+    report.installedSessionCheckpointInterop?.reorderedLifecycleDelivery !== undefined) {
+  const filename = "installed-session-checkpoint.json";
+  assert.equal(report.installedSessionCheckpointLog?.filename, filename, "Missing session checkpoint log identity");
+  const evidence = JSON.parse(await verify(join(directory, filename), report.installedSessionCheckpointLog));
+  assert.deepEqual(evidence, report.installedSessionCheckpointInterop, "Installed session checkpoint evidence");
+  assert.equal(evidence.reorderedLifecycleDelivery, "passed");
+  console.log("Verified installed session checkpoint log identity and reordered lifecycle result.");
+}
+
 async function verifySchemaFiles(schemas, files) {
   assert.deepEqual(files.map(entry => entry.filename).sort(), (await readdir(schemas)).sort(), "Schema snapshot membership");
   for (const entry of files) {
