@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](sessions.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/sessions.md) [![Español](../../images/nav/lang-es.svg)](../es/sessions.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/sessions.md)
 
+[![Install SDK](../../images/nav/install-en.svg)](start.md) [![Build with AI](../../images/nav/build-en.svg)](build.md)
+
 Playing together, committing concurrent edits and adopting an AI result require different state and authority. These examples show how a host or service can implement each workflow.
 
 When a song already exists, collaborators need to agree where to play and which take to keep. When all you have is a mood, a composing engine can return a first version for the group. Choose the part your app will handle below.

@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/workshop.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/workshop.md) [![Español](../../images/nav/lang-es.svg)](../es/workshop.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/workshop.md)
 
+[![Install SDK](../../images/nav/install-en.svg)](start.md) [![Build with AI](../../images/nav/build-en.svg)](build.md)
+
 A composer sends a quiet piano piece. The bassist wants to change one bar. A web app needs just the bytes for the chosen take. Open the same six-bar song at each stage, or try a single audio or voice exercise on its own.
 
 [Song and arrangement](#song) · [Resume and fetch](#exchange) · [Audio A/B](#sound) · [Vocal handoff](#voice)

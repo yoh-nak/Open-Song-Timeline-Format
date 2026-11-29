@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="209" viewBox="0 0 784 209" role="img" aria-labelledby="title desc">
+<title id="title">显示每个和弦的结束位置</title><desc id="desc">在 ostf-lab 中启动 Codex，引用已发布的 API 和 Lite 谱，要求添加每个和弦的结束 Tick。</desc>
+<rect x="0" y="0" width="784" height="209" rx="12" fill="#132936"/>
+<text x="22" y="36" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="22" font-weight="650">显示每个和弦的结束位置</text>
+<rect x="590" y="12" width="169" height="30" rx="15" fill="#2c4351"/>
+<text x="610" y="32" fill="#8de3d2" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="17" font-weight="600">Codex CLI</text>
+<rect x="21" y="58" width="234" height="128" rx="8" fill="#203b49"/>
+<text x="34" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">工作目录</text>
+<text x="34" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="16" font-weight="600">读取 API 与曲谱</text>
+<text x="34" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">$ codex</text>
+<text x="34" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">ostf-lab/</text>
+<rect x="275" y="58" width="234" height="128" rx="8" fill="#203b49"/>
+<text x="288" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">请求改动</text>
+<text x="288" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="16" font-weight="600">计算区间右端</text>
+<text x="288" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">start + duration</text>
+<text x="288" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">rehearsal.mjs / .py</text>
+<rect x="529" y="58" width="234" height="128" rx="8" fill="#203b49"/>
+<text x="542" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">本地验证</text>
+<text x="542" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="16" font-weight="600">最后一个和弦的区间</text>
+<text x="542" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">[11520,15360) G</text>
+<text x="542" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">4/4  ·  PPQ 960</text>
+<path d="M257 128h14m-5 -4 5 4-5 4" fill="none" stroke="#8de3d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 128h14m-5 -4 5 4-5 4" fill="none" stroke="#8de3d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

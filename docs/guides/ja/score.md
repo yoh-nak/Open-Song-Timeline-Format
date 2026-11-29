@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/score.md) [![日本語](../../images/nav/lang-ja.svg)](score.md) [![Español](../../images/nav/lang-es.svg)](../es/score.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/score.md)
 
+[![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
+
 鍵盤アプリには四小節のコード譜、歌声エディターには音素と音符を結んだScoreを渡します。用途に応じて、下の例を一つ選んでください。
 
 コード譜ビューアならLiteのコード名まで、発音エディターなら歌詞とノートの対応までで始められます。この2つの用途に録音素材を用意する必要はありません。
@@ -17,6 +19,8 @@
 <a name="setup"></a>
 
 ### サンプルを動かす準備
+
+初めてインストールする方は、配布物の選択、仮想環境、成功時の出力を図で確認できます。独立した `ostf-lab` で試す場合はそちらを、この章の `examples/sdk/` を使う場合は以下の作業コピーの手順を使います。 [画像付きインストール](start.md#download)
 
 使用する言語の配布ファイルを作業コピーのルートにダウンロードし、対応するコマンドを実行します。Node.jsは22以降、Pythonは3.11以降の仮想環境を使用します。 [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 

@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/audio.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/audio.md) [![Español](../../images/nav/lang-es.svg)](../es/audio.md) [![简体中文](../../images/nav/lang-zh.svg)](audio.md)
 
+[![安装 SDK](../../images/nav/install-zh.svg)](start.md) [![用 AI 开发](../../images/nav/build-zh.svg)](build.md)
+
 这六种设计都需要外部音频引擎。图中的波形是示意图。SDK 0.1.0 可以读取和保留原始素材，并检查其支持的绑定、编辑计划和已保存的渲染。音质和分离效果需要用选定的引擎评估。
 
 例如，只想调低鼓声的练习应用可以单独实现分轨估计和试听。人声合成与音高编辑都可独立选择。每幅音乐示意图之后都有相应的开发流程图。

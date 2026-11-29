@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](audio.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/audio.md) [![Español](../../images/nav/lang-es.svg)](../es/audio.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/audio.md)
 
+[![Install SDK](../../images/nav/install-en.svg)](start.md) [![Build with AI](../../images/nav/build-en.svg)](build.md)
+
 These six designs pair OSTF with external audio engines. The waveforms are schematic. SDK 0.1.0 reads and preserves source assets and checks supported bindings, edit plans and saved renders. Evaluate sound quality and separation with the engine you select.
 
 A practice app that turns down the drums can implement just the stem workflow and its audition step. Vocal synthesis and pitch editing are independent choices. Each musical illustration is followed by a diagram for the developer integrating that operation.

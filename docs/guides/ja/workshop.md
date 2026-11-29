@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/workshop.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/workshop.md) [![Español](../../images/nav/lang-es.svg)](../es/workshop.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/workshop.md)
 
+[![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
+
 「夜明けの静かなピアノ曲を」と頼まれたら、コード譜を渡す人、伴奏を変える人、試聴版を配る人で同じ曲を扱えます。このページでは、完成した譜面を開き、実際の音を聴き、担当したい工程だけを手元で再現できます。
 
 [曲と部分編曲](#song) · [遠隔で曲を開き直す](#exchange) · [和音・修復・伸縮](#sound) · [歌声の受け渡し](#voice)

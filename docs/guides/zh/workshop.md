@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/workshop.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/workshop.md) [![Español](../../images/nav/lang-es.svg)](../es/workshop.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/workshop.md)
 
+[![安装 SDK](../../images/nav/install-zh.svg)](start.md) [![用 AI 开发](../../images/nav/build-zh.svg)](build.md)
+
 作曲者交来一首安静的钢琴小曲，贝斯手只想改一个小节，网页应用只需下载选中的版本。下面可以沿用同一首曲子完成整个过程，也可以单独尝试一项音频或歌声练习。
 
 [曲谱与局部编曲](#song) · [重连与分段获取](#exchange) · [音频对比](#sound) · [歌声交接](#voice)

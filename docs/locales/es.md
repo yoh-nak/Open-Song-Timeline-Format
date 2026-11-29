@@ -8,6 +8,10 @@
 
 Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
 
+Empieza mostrando cuatro compases en tu propio proyecto. [Elegir una función](../guides/es/start.md#choose)
+
+[![Instalar SDK](../images/nav/install-es.svg)](../guides/es/start.md) [![Crear con IA](../images/nav/build-es.svg)](../guides/es/build.md)
+
 ## Guías ilustradas
 
 Una compositora envía cuatro compases de Am, F, C y G. Un cantante graba una toma sobre ellos. Desde otra ciudad, la bajista quiere probar un adorno solo en el último G. Al compartir la posición de los acordes, la toma original y el compás editable, los tres pueden continuar la misma canción en aplicaciones distintas.

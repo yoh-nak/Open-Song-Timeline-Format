@@ -8,6 +8,10 @@
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
+Start by displaying a four-bar chord chart in your own project. [Choose a feature](docs/guides/en/start.md#choose)
+
+[![Install SDK](docs/images/nav/install-en.svg)](docs/guides/en/start.md) [![Build with AI](docs/images/nav/build-en.svg)](docs/guides/en/build.md)
+
 ## Illustrated guides
 
 A composer sends four bars of Am, F, C and G. A singer records a take over them. An arranger in another city wants to try a bass fill only over the final G. Their apps can share the chord positions, the original take and the editable bar, so each musician can pick up the same song.

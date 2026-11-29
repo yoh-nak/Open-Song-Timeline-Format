@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/score.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/score.md) [![Español](../../images/nav/lang-es.svg)](score.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/score.md)
 
+[![Instalar SDK](../../images/nav/install-es.svg)](start.md) [![Crear con IA](../../images/nav/build-es.svg)](build.md)
+
 Un teclado puede leer una progresión Lite de cuatro compases. Un editor de canto puede recibir un Score con fonemas y notas enlazados. Elige la receta que necesites.
 
 Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunciación puede limitarse a resolver notas y sílabas. Ninguno de los dos necesita audio grabado.
@@ -17,6 +19,8 @@ Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunci
 <a name="setup"></a>
 
 ### Preparar los ejemplos
+
+El ejercicio ilustrado muestra la descarga, el entorno virtual y el resultado en una carpeta independiente llamada `ostf-lab`. Para los ejemplos de este capítulo que usan rutas bajo `examples/sdk/`, sigue las instrucciones de la copia del repositorio que aparecen abajo. [Instalación ilustrada](start.md#download)
 
 Descarga el paquete de tu lenguaje en la raíz de tu copia del repositorio y ejecuta allí el comando correspondiente. Usa Node.js 22 o posterior, o un entorno virtual con Python 3.11 o posterior. [Archivos de la versión](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 

@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/sessions.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/sessions.md) [![Español](../../images/nav/lang-es.svg)](sessions.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/sessions.md)
 
+[![Instalar SDK](../../images/nav/install-es.svg)](start.md) [![Crear con IA](../../images/nav/build-es.svg)](build.md)
+
 Tocar en grupo, confirmar cambios simultáneos y aceptar una propuesta de IA requieren estados y permisos distintos. Estos ejemplos describen la implementación en un anfitrión o servicio.
 
 Cuando la canción ya existe, el grupo necesita acordar el punto de entrada y la toma que va a conservar. Si solo hay una idea, un motor de composición puede devolver una primera versión. Elige la tarea de tu aplicación.

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="296" viewBox="0 0 784 296" role="img" aria-labelledby="title desc"><title id="title">从一句意境到可以交给他人继续制作的曲子</title><desc id="desc">Daybreak 是人工编写的整曲候选示例。可以只共享和弦谱，让合作者只改第四小节的贝斯，再把选好的版本交给远程演奏者。</desc>
+<rect x="0" y="0" width="784" height="296" fill="#152c3a" rx="12"/>
+<text x="22" y="34" fill="#f0f2e8" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="650" font-size="21">从一句意境到可以交给他人继续制作的曲子</text>
+<text x="22" y="67" fill="#a6e7d8" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="500" font-size="17">“黎明时的一首安静钢琴曲”</text>
+<text x="22" y="92" fill="#bdcdd6" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="500" font-size="14">外部作曲流程可能返回的曲谱示例</text>
+<rect x="22" y="106" width="120" height="50" fill="#284455" rx="4"/>
+<text x="31" y="127" fill="#b9c9d2" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="600" font-size="14">A</text>
+<text x="31" y="147" fill="#eaf2f7" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="700" font-size="18">Am</text>
+<rect x="146" y="106" width="120" height="50" fill="#284455" rx="4"/>
+<text x="155" y="127" fill="#b9c9d2" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="600" font-size="14"></text>
+<text x="155" y="147" fill="#eaf2f7" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="700" font-size="18">F</text>
+<rect x="270" y="106" width="120" height="50" fill="#284455" rx="4"/>
+<text x="279" y="127" fill="#b9c9d2" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="600" font-size="14">B</text>
+<text x="279" y="147" fill="#eaf2f7" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="700" font-size="18">C</text>
+<rect x="394" y="106" width="120" height="50" fill="#584b39" rx="4"/>
+<text x="403" y="127" fill="#b9c9d2" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="600" font-size="14"></text>
+<text x="403" y="147" fill="#ffda9c" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="700" font-size="18">G</text>
+<rect x="518" y="106" width="120" height="50" fill="#284455" rx="4"/>
+<text x="527" y="127" fill="#b9c9d2" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="600" font-size="14">A′</text>
+<text x="527" y="147" fill="#eaf2f7" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="700" font-size="18">F</text>
+<rect x="642" y="106" width="120" height="50" fill="#284455" rx="4"/>
+<text x="651" y="127" fill="#b9c9d2" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="600" font-size="14"></text>
+<text x="651" y="147" fill="#eaf2f7" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="700" font-size="18">Am</text>
+<path d="M390 157v21H141v13 M390 177v14 M390 178h252v13" fill="none" stroke="#8eb4bf" stroke-width="2"/>
+<rect x="22" y="193" width="240" height="81" fill="#233f50" rx="7"/>
+<text x="33" y="222" fill="#ffda9c" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="650" font-size="17">共享曲谱</text>
+<text x="33" y="252" fill="#ecf2f5" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="500" font-size="14">和弦与旋律 → 演奏者</text>
+<rect x="272" y="193" width="240" height="81" fill="#233f50" rx="7"/>
+<text x="283" y="222" fill="#ffda9c" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="650" font-size="17">局部编曲</text>
+<text x="283" y="252" fill="#ecf2f5" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="500" font-size="14">第四小节 → 新的贝斯候选</text>
+<rect x="522" y="193" width="240" height="81" fill="#233f50" rx="7"/>
+<text x="533" y="222" fill="#ffda9c" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="650" font-size="17">交付选定版本</text>
+<text x="533" y="252" fill="#ecf2f5" font-family="Segoe UI,Meiryo,Arial,sans-serif" font-weight="500" font-size="14">分段获取素材 → 试听</text>
+</svg>

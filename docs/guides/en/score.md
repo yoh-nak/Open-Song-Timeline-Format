@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](score.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/score.md) [![Español](../../images/nav/lang-es.svg)](../es/score.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/score.md)
 
+[![Install SDK](../../images/nav/install-en.svg)](start.md) [![Build with AI](../../images/nav/build-en.svg)](build.md)
+
 Use a four-bar Lite chart for a keyboard app, or a Score with explicit phoneme and note links for a vocal editor. Each recipe stands on its own.
 
 A chord viewer can stop at the Lite chord labels. A pronunciation editor can stop after resolving notes and syllables. Both can work without recorded audio.
@@ -17,6 +19,8 @@ A chord viewer can stop at the Lite chord labels. A pronunciation editor can sto
 <a name="setup"></a>
 
 ### Set up the examples
+
+The illustrated installation exercise shows the download, virtual environment and successful output in a standalone `ostf-lab` folder. For the examples in this chapter that use paths under `examples/sdk/`, use the checkout instructions below. [Illustrated installation](start.md#download)
 
 Download the package for your language into your checkout and run its command there. Use Node.js 22 or later, or a virtual environment with Python 3.11 or later. [Release downloads](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 

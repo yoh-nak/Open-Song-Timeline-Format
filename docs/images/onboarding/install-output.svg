@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="337" viewBox="0 0 784 337" role="img" aria-labelledby="title desc"><title id="title">OSTF SDK 0.1.0 · installation commands and results</title><desc id="desc">Windows installation commands followed by recorded output from fresh Node.js and Python installs, SDK version checks and chord readers.</desc>
+<rect x="0" y="0" width="784" height="337" fill="#142c39" rx="12"/>
+<text x="23" y="35" fill="#edf4f7" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="650">OSTF SDK 0.1.0</text>
+<text x="24" y="68" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="15" font-weight="500">npm install --offline ./ostf-sdk-development-0.1.0.tgz</text>
+<text x="24" y="91" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">added 1 package in 25s</text>
+<text x="24" y="126" fill="#ffda9c" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="500">.\.venv\Scripts\python.exe -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl</text>
+<text x="24" y="148" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">Successfully installed ostf-sdk-development-0.1.0</text>
+<rect x="20" y="165" width="364" height="152" fill="#233f4c" rx="8"/>
+<text x="34" y="192" fill="#90e8d5" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">chart.mjs</text>
+<text x="267" y="192" fill="#c1d1d5" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">SDK 0.1.0</text>
+<text x="34" y="221" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">0 Am</text>
+<text x="34" y="244" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">3840 F</text>
+<text x="34" y="267" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">7680 C</text>
+<text x="34" y="290" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">11520 G</text>
+<rect x="400" y="165" width="364" height="152" fill="#233f4c" rx="8"/>
+<text x="414" y="192" fill="#ffda9c" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">chart.py</text>
+<text x="647" y="192" fill="#c1d1d5" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="500">SDK 0.1.0</text>
+<text x="414" y="221" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">0 Am</text>
+<text x="414" y="244" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">3840 F</text>
+<text x="414" y="267" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">7680 C</text>
+<text x="414" y="290" fill="#edf4f7" font-family="Consolas, Menlo, monospace" font-size="16" font-weight="500">11520 G</text>
+</svg>

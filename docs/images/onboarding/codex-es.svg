@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="209" viewBox="0 0 784 209" role="img" aria-labelledby="title desc">
+<title id="title">Mostrar dónde termina cada acorde</title><desc id="desc">Inicia Codex en ostf-lab, señala la API y la partitura Lite y pide añadir el tick final de cada acorde.</desc>
+<rect x="0" y="0" width="784" height="209" rx="12" fill="#132936"/>
+<text x="22" y="36" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="22" font-weight="650">Mostrar dónde termina cada acorde</text>
+<rect x="590" y="12" width="169" height="30" rx="15" fill="#2c4351"/>
+<text x="610" y="32" fill="#8de3d2" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="17" font-weight="600">Codex CLI</text>
+<rect x="21" y="58" width="234" height="128" rx="8" fill="#203b49"/>
+<text x="34" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">Proyecto</text>
+<text x="34" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="600">Leer la API y la partitura</text>
+<text x="34" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">$ codex</text>
+<text x="34" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">ostf-lab/</text>
+<rect x="275" y="58" width="234" height="128" rx="8" fill="#203b49"/>
+<text x="288" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">Cambio pedido</text>
+<text x="288" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="600">Calcular el extremo final</text>
+<text x="288" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">start + duration</text>
+<text x="288" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">rehearsal.mjs / .py</text>
+<rect x="529" y="58" width="234" height="128" rx="8" fill="#203b49"/>
+<text x="542" y="83" fill="#bdcdd6" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="14" font-weight="500">Comprobar</text>
+<text x="542" y="114" fill="#f1f4f7" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="600">Intervalo del último acorde</text>
+<text x="542" y="149" fill="#8de3d2" font-family="Consolas, Menlo, monospace" font-size="17" font-weight="600">[11520,15360) G</text>
+<text x="542" y="171" fill="#bdcdd6" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="450">4/4  ·  PPQ 960</text>
+<path d="M257 128h14m-5 -4 5 4-5 4" fill="none" stroke="#8de3d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 128h14m-5 -4 5 4-5 4" fill="none" stroke="#8de3d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

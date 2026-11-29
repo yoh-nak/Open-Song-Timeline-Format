@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/sessions.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/sessions.md) [![Español](../../images/nav/lang-es.svg)](../es/sessions.md) [![简体中文](../../images/nav/lang-zh.svg)](sessions.md)
 
+[![安装 SDK](../../images/nav/install-zh.svg)](start.md) [![用 AI 开发](../../images/nav/build-zh.svg)](build.md)
+
 合奏、提交并行编辑和采纳 AI 输出，对状态与权限有不同要求。下面分别说明主机或服务如何实现这些体验。
 
 已有歌曲时，合作者要约定从哪一拍进入、保留哪一版录音。只有一个意境时，作曲引擎可以为大家提供第一个候选版本。请从下面选择应用要负责的部分。

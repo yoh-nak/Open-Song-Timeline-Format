@@ -8,6 +8,10 @@
 
 Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
 
+初めて使う方は、4小節のコード譜を表示するところから始められます。 [目的別に選ぶ](docs/guides/ja/start.md#choose)
+
+[![SDKを入れる](docs/images/nav/install-ja.svg)](docs/guides/ja/start.md) [![AIで開発](docs/images/nav/build-ja.svg)](docs/guides/ja/build.md)
+
 ## 目的別の図解マニュアル
 
 作曲者は Am・F・C・G の4小節を送り、歌手はその上に声を重ねます。別の街の編曲者が試したいのは、最後のGに入るベースのフィルだけ。3人が別のアプリを使っていても、コードの位置、元の歌のテイク、変更する小節を共有できれば、同じ曲の続きを作れます。

@@ -1,6 +1,6 @@
 # OSTF 6.0をCodexで開始する手順
 
-このリポジトリの `develop` で6.0規格とSDKを開発します。初めて読む方は[規格本文](spec/6.0/SPECIFICATION.md)、[SDKの導入](sdk/README.md)、[進捗記録](docs/PROGRESS.md)を開いてください。以下は初期スターターを展開する場合の手順です。
+このリポジトリの `develop` で6.0規格とSDKを開発します。初めて読む方は[規格本文](spec/6.0/SPECIFICATION.md)、[SDKの画像付き導入](docs/guides/ja/start.md)・[AIを使った開発実習](docs/guides/ja/build.md)、[進捗記録](docs/PROGRESS.md)を開いてください。以下は初期スターターを展開する場合の手順です。
 
 ## 1. ZIPを展開する
 

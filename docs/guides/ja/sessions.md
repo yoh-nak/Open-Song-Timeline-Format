@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/sessions.md) [![日本語](../../images/nav/lang-ja.svg)](sessions.md) [![Español](../../images/nav/lang-es.svg)](../es/sessions.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/sessions.md)
 
+[![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
+
 同じ曲を遠隔で演奏すること、別々の編集を確定すること、AIの結果を採用することには、それぞれ異なる状態と権限が要ります。以下はホストやサービスを設計するための例です。
 
 曲の原案があるときは、演奏者の位置をそろえ、同じサビを編集した人にどのテイクを採用するか返します。原案がまだないときは、作曲エンジンへ曲のイメージを渡して候補を受け取れます。下から担当する仕事を一つ選んでください。

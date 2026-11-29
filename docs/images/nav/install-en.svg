@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36" role="img" aria-labelledby="title desc">
+<title id="title">Install SDK</title><desc id="desc">Install SDK</desc>
+<rect x="0" y="0" width="150" height="36" rx="6" fill="#22556b"/>
+<path d="M18 7v13l-5-5m5 5 5-5M10 22v5h16v-5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="23" fill="#ffffff" font-family="Segoe UI, Meiryo, Arial, sans-serif" font-size="15" font-weight="600">Install SDK</text>
+</svg>

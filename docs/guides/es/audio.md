@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/audio.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/audio.md) [![Español](../../images/nav/lang-es.svg)](audio.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/audio.md)
 
+[![Instalar SDK](../../images/nav/install-es.svg)](start.md) [![Crear con IA](../../images/nav/build-es.svg)](build.md)
+
 Estos seis diseños utilizan motores de audio externos. Las formas de onda son esquemáticas. El SDK 0.1.0 lee y conserva los recursos y comprueba los vínculos, planes de edición y renderizaciones guardadas que admite. Evalúa la calidad y la separación con el motor elegido.
 
 Una aplicación de práctica que baja la batería puede implementar solo la separación de pistas y la escucha. La síntesis vocal y la edición de altura son independientes. Tras cada ilustración encontrarás el diagrama de integración de esa operación.

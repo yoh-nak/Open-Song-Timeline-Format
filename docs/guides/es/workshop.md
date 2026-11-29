@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/workshop.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/workshop.md) [![Español](../../images/nav/lang-es.svg)](../es/workshop.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/workshop.md)
 
+[![Instalar SDK](../../images/nav/install-es.svg)](start.md) [![Crear con IA](../../images/nav/build-es.svg)](build.md)
+
 Una compositora entrega una pieza de piano y el bajista quiere cambiar un solo compás. Una aplicación web necesita recuperar la toma elegida. Sigue la misma pieza en cada paso o elige un solo ejercicio de voz o audio.
 
 [Canción y arreglo](#song) · [Sesión y descarga](#exchange) · [Comparación de audio](#sound) · [Entrega de voz](#voice)

@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/audio.md) [![日本語](../../images/nav/lang-ja.svg)](audio.md) [![Español](../../images/nav/lang-es.svg)](../es/audio.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/audio.md)
 
+[![SDKを入れる](../../images/nav/install-ja.svg)](start.md) [![AIで開発](../../images/nav/build-ja.svg)](build.md)
+
 以下の6例は外部エンジンを組み合わせる実装設計です。図の波形は模式図です。SDK 0.1.0が担うのは原本・素材の読込、束縛・音声編集計画・保存済みRenderの限定検査です。処理結果の音質・分離精度は、使うエンジンで確認します。
 
 たとえばドラムだけを小さくできる練習アプリなら、「ステムを推定する」の入力・解析・試聴を実装すれば始められます。歌声合成やピッチ編集を一緒に搭載する必要はありません。各図の後には、その機能を組み込む開発者向けの処理図があります。

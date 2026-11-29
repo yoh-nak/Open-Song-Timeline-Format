@@ -2,6 +2,8 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/score.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/score.md) [![Español](../../images/nav/lang-es.svg)](../es/score.md) [![简体中文](../../images/nav/lang-zh.svg)](score.md)
 
+[![安装 SDK](../../images/nav/install-zh.svg)](start.md) [![用 AI 开发](../../images/nav/build-zh.svg)](build.md)
+
 键盘应用可以只读四小节 Lite 和弦谱；歌声编辑器可以接收带有音素和音符关联的 Score。按用途选择一个示例即可。
 
 和弦查看器只需读取 Lite 的和弦名称；发音编辑器可只读取歌词与音符的对应关系。这两种用途都不需要录音素材。
@@ -17,6 +19,8 @@
 <a name="setup"></a>
 
 ### 运行示例前的准备
+
+安装实习图解展示了在独立的 `ostf-lab` 文件夹中下载、创建虚拟环境和核对输出的过程。本章使用 `examples/sdk/` 路径的示例请按下方仓库工作副本的步骤运行。 [安装图解](start.md#download)
 
 将所用语言的发行包下载到仓库工作副本的根目录，在该目录执行对应的命令。使用 Node.js 22 或更高版本，或者使用 Python 3.11 或更高版本的虚拟环境。 [下载发行包](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)
 

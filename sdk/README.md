@@ -4,6 +4,8 @@
 
 ## 目的別の図解
 
+[SDKをインストールして最初の譜面を開く](../docs/guides/ja/start.md) · [Codex・Claude Codeで開発する](../docs/guides/ja/build.md)
+
 [楽譜・歌声データ](../docs/guides/ja/score.md) · [分散セッション・共同制作・AI](../docs/guides/ja/sessions.md) · [単機能の音声処理](../docs/guides/ja/audio.md)。各ページの国旗ボタンで同じ章の翻訳を開けます。
 
 ## 利用を始める
@@ -57,7 +59,7 @@ python -m unittest discover -s sdk/python/tests -p "test_*.py"
 python examples/sdk/byte_identity.py
 ```
 
-Pythonを開発環境へインストールするときは、作業用の仮想環境内で `python -m pip install -e sdk/python` を使用できます。この段階では公開用のwheel/sdist、npm公開物、リリースバイナリは含めていません。
+Pythonを開発環境へインストールするときは、作業用の仮想環境内で `python -m pip install -e sdk/python` を使用できます。公開済み0.1.0の利用側では上記の配布アーカイブを使えます。
 
 ## 5. 次に実装する順序
 
