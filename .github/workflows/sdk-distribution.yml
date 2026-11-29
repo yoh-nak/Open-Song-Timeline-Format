@@ -592,6 +592,17 @@ jobs:
           invalid_scores["unresolved-performance-part-track"] = {
               **score, "performancePlans": [{**finite_plan, "visits": [visit_b, foreign_part]}]
           }
+          visit_role = {"id": "test-source-role", "type": "playingRole", "start": 0, "duration": 1,
+                        "parameters": {"role": "solo"}}
+          visit_role_track = {**track, "directions": [*track.get("directions", []), visit_role]}
+          role_part = {**visit_part, "role": "support", "replacesDirectionIds": [visit_role["id"]]}
+          role_visit = {**visit_a, "parts": [role_part]}
+          valid_role_plan_score = {**score, "tracks": [visit_role_track, *score["tracks"][1:]],
+                                   "performancePlans": [{**finite_plan, "visits": [visit_b, role_visit]}]}
+          stale_role_visit = {**role_visit, "sourceRange": {"start": 1, "duration": 1}}
+          invalid_scores["stale-performance-role-replacement"] = {
+              **valid_role_plan_score, "performancePlans": [{**finite_plan, "visits": [visit_b, stale_role_visit]}]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -647,7 +658,7 @@ jobs:
                           "overlap-outside-improvisation-range": overlap_outside_score,
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
-                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-finite-plan-with-part": finite_part_score, "valid-single-pitch-range": pitch_range_score,
+                          "valid-vendor-point": point_direction_score, "valid-vendor-point-and-range": combined_vendor_score, "valid-finite-plan": finite_score, "valid-finite-plan-with-part": finite_part_score, "valid-visit-role-replacement": valid_role_plan_score, "valid-single-pitch-range": pitch_range_score,
                           "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
                           "valid-vocal-freedom-alternatives": alternative_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,

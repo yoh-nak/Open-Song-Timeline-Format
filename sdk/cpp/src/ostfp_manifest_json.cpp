@@ -1172,8 +1172,10 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             if (root.contains("performancePlans")) {
                 const auto& plans = required(root, "performancePlans");
                 if (!plans.is_array()) invalid();
-                std::unordered_set<std::string> sections;
-                for (const auto& section : overview.timeline.sections) sections.insert(section.id);
+                std::unordered_map<std::string_view, const OstfSectionOverview*> sections;
+                for (const auto& section : overview.timeline.sections) sections.emplace(section.id, &section);
+                std::unordered_map<std::string_view, const OstfTrackOverview*> planTracks;
+                for (const auto& track : overview.tracks) planTracks.emplace(track.id, &track);
                 for (const auto& plan : plans.array_range()) {
                     const auto planId = text(plan, "id");
                     if (planId.empty() || !entityIds.insert(planId).second ||
@@ -1190,22 +1192,45 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto& parts = required(visit, "parts");
                         if (!parts.is_array() ||
                             visit.contains("sourceRange") == visit.contains("sourceSectionIds")) invalid();
+                        std::vector<std::pair<std::uint64_t, std::uint64_t>> sourceRanges;
+                        if (visit.contains("sourceRange")) {
+                            const auto& range = required(visit, "sourceRange");
+                            const auto start = static_cast<std::uint64_t>(integerField(range, "start", 0, maxScoreTick));
+                            sourceRanges.emplace_back(start, start + integerField(range, "duration", 1, maxScoreTick - start));
+                        } else {
+                            for (const auto& sectionId : orderedIds(visit, "sourceSectionIds")) {
+                                const auto section = sections.find(sectionId);
+                                if (section == sections.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                                const auto& span = *section->second;
+                                sourceRanges.emplace_back(span.startTick, span.startTick + span.durationTicks);
+                            }
+                        }
                         std::unordered_set<std::string> partTracks;
                         for (const auto& part : parts.array_range()) {
                             const auto trackId = text(part, "trackId");
-                            if (!ids.count(trackId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                            const auto track = planTracks.find(trackId);
+                            if (track == planTracks.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                             const auto realization = text(part, "realization");
                             const auto role = optionalString(part, "role");
                             if (!partTracks.insert(trackId).second || (role && role->empty()) ||
                                 (realization != "fixed" && realization != "open" && realization != "silent")) invalid();
-                        }
-                        if (visit.contains("sourceRange")) {
-                            const auto& range = required(visit, "sourceRange");
-                            const auto start = integerField(range, "start", 0, maxScoreTick);
-                            integerField(range, "duration", 1, maxScoreTick - start);
-                        } else {
-                            for (const auto& section : orderedIds(visit, "sourceSectionIds"))
-                                if (!sections.count(section)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                            std::unordered_set<std::string> replacements;
+                            if (part.contains("replacesDirectionIds"))
+                                for (const auto& target : orderedIds(part, "replacesDirectionIds", true))
+                                    replacements.insert(target);
+                            if (!role && !replacements.empty()) invalid();
+                            if (!role) continue;
+                            for (const auto& direction : track->second->directions) {
+                                if (!direction.playingRole || !direction.durationTicks) continue;
+                                const auto start = direction.startTick;
+                                const auto end = start + *direction.durationTicks;
+                                const auto intersects = std::any_of(sourceRanges.begin(), sourceRanges.end(),
+                                    [start, end](const auto& range) { return start < range.second && range.first < end; });
+                                if (!intersects) continue;
+                                const bool replaced = replacements.erase(direction.id) != 0;
+                                if (*direction.playingRole != *role && !replaced) invalid();
+                            }
+                            if (!replacements.empty()) invalid();
                         }
                     }
                 }
