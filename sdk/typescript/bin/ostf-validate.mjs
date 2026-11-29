@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { ByteSequence, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+import { ByteSequence, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, inspectScorePerformancePlanRoute, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCoreVocalReferences, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 import { readZip } from "../dist/zip.js";
@@ -11,6 +11,7 @@ const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\
   + "       ostf-validate --candidate FILE.ostfp\n"
   + "       ostf-validate --candidate-inventory FILE.ostfp\n"
   + "       ostf-validate --candidate-core FILE.ostf\n"
+  + "       ostf-validate --performance-plan PLAN_ID (--auto-core FILE.ostf | --auto FILE.ostfp)\n"
   + "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
   + "       SCOPE: direct or a comma-separated selection of dependencies,process,environment";
 
@@ -105,6 +106,15 @@ export async function main(args) {
     return 0;
   }
   if (args[0] === "--pcm-audit") return validatePcmAudit(args.slice(1));
+  let planId;
+  if (args[0] === "--performance-plan") {
+    if (args.length !== 4 || !args[1] || !["--auto", "--auto-core"].includes(args[2])) {
+      console.error(usage);
+      return 2;
+    }
+    planId = args[1];
+    args = args.slice(2);
+  }
   let core = args.length === 2 && args[0] === "--core";
   const auto = args.length === 2 && args[0] === "--auto";
   const autoCore = args.length === 2 && args[0] === "--auto-core";
@@ -145,6 +155,19 @@ export async function main(args) {
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;
       console.log(JSON.stringify({ reportVersion: 1, stage: "format-detection", diagnostics: [], error: error.diagnostic }));
+      return 1;
+    }
+  }
+  if (planId !== undefined) {
+    const report = { reportVersion: 1, stage: "performance-plan", diagnostics: [] };
+    try {
+      const performancePlan = autoCore ? inspectScorePerformancePlanRoute(source, limits.maxArchiveBytes, planId)
+        : (await (candidate ? inspectNativeOstfpCandidate : inspectOstfp)(source, limits)).inspectPerformancePlanRoute(planId);
+      console.log(JSON.stringify({ ...report, error: null, performancePlan }));
+      return 0;
+    } catch (error) {
+      if (!(error instanceof SdkError)) throw error;
+      console.log(JSON.stringify({ ...report, error: error.diagnostic }));
       return 1;
     }
   }

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限Performance PlanのValidator CLIを追加
+
+TypeScript・Python両CLIに --performance-plan PLAN_ID を追加。既存の版判別とScore・OSTFPの計画検証を再利用し、成功時は区間とPart、失敗時はJSON診断を返す。Windowsで候補単体・候補OSTFPを両CLIで検査し全出力が一致、欠落計画は全組み合わせで終了1・SDK.INVALID_STRUCTUREを確認した。同じ候補OSTFPの成功ケースを候補CIへ追加した。通常のValidator経路は既存のまま。
+
 ## 準備済みセッションの再束縛でVisit Part変更を拒否
 
 TypeScript・Pythonで、区間に加え、既定の実現方式とVisitのPart宣言を比較する。演奏時間を維持した状態でopenをsilentに変更した候補は拒否し、計画名だけを変えた候補は受理できる。WindowsでTypeScriptビルドと共通入力の拒否ケース、Pythonの拒否・許容ケースを確認。候補CIにもPart変更の対照を追加した。既存の保存形式は変更しない。

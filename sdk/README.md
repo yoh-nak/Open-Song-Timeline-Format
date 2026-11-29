@@ -175,6 +175,8 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 候補OSTFPのホスト向け一覧は `ostf-validate --candidate-inventory FILE.ostfp` で取得できる。通常の候補検査に加え、成功時だけ `inventory` に素材・文書・履歴などの一覧を返す。
 
+有限計画を指定する場合は `ostf-validate --performance-plan PLAN_ID --auto-core FILE.ostf` または `ostf-validate --performance-plan PLAN_ID --auto FILE.ostfp` を使う。成功時の `performancePlan` はVisit順、演奏区間とTrack Partを返す。未解決の計画、区間の不整合、無効なPart置換は終了コード1とJSON診断を返す。
+
 ### OSTFP保持原本の出力
 
 ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT は、検証した原本を新しいファイルに書く。成功時は原本のSHA-256とバイト長をJSONで報告する。入力と展開の制限はValidatorと共通。出力先の親ディレクトリはハードリンクをサポートする必要がある。既存の出力先への書き込みはエラーになる。ソースからは Node 24のチェックコマンドで --validator の代わりに --converter extract-original FILE.ostfp SOURCE_ID OUTPUT を指定する。

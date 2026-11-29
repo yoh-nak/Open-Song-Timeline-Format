@@ -7,7 +7,7 @@ import sys
 
 from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
                validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_core_vocal_references,
-               validate_ostfp, verify_packaged_pcm_audit)
+               validate_ostfp, verify_packaged_pcm_audit, inspect_score_performance_plan_route)
 from ._json import parse_json
 from ._validation import validate_core_interchange, validate_core_special_track_references
 from ._zip import read_zip
@@ -20,6 +20,7 @@ _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
           "       ostf-validate --candidate FILE.ostfp\n"
           "       ostf-validate --candidate-inventory FILE.ostfp\n"
           "       ostf-validate --candidate-core FILE.ostf\n"
+          "       ostf-validate --performance-plan PLAN_ID (--auto-core FILE.ostf | --auto FILE.ostfp)\n"
           "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
           "       SCOPE: direct or a comma-separated selection of dependencies,process,environment")
 
@@ -112,6 +113,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args and args[0] == "--pcm-audit":
         return _validate_pcm_audit(args[1:])
+    plan_id = None
+    if args[:1] == ["--performance-plan"]:
+        if len(args) != 4 or not args[1] or args[2] not in ("--auto", "--auto-core"):
+            print(_USAGE, file=sys.stderr)
+            return 2
+        plan_id = args[1]
+        args = args[2:]
     core = len(args) == 2 and args[0] == "--core"
     auto = len(args) == 2 and args[0] == "--auto"
     auto_core = len(args) == 2 and args[0] == "--auto-core"
@@ -150,7 +158,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps({"reportVersion": 1, "stage": "format-detection", "diagnostics": [],
                                   "error": asdict(exc.diagnostic)}))
                 return 1
-        if candidate or candidate_core:
+        if plan_id is not None:
+            stage, diagnostics = "performance-plan", []
+            try:
+                if auto_core:
+                    route = inspect_score_performance_plan_route(source, _LIMITS.max_archive_bytes, plan_id)
+                else:
+                    inspector = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+                    route = inspector(source, _LIMITS).inspect_performance_plan_route(plan_id)
+                availability["performancePlan"] = route
+                error = None
+            except SdkError as exc:
+                error = asdict(exc.diagnostic)
+        elif candidate or candidate_core:
             stage, diagnostics = ("candidate-core" if candidate_core else "candidate-package"), []
             try:
                 if candidate_core:
