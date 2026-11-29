@@ -7,6 +7,13 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "blobRangeResolver": {
+    "typescript": "readBlobRange",
+    "python": "read_blob_range",
+    "protocol": "OSTF-Efficient-Exchange",
+    "protocolVersion": "1.0.0",
+    "scope": "host-authorized immutable full blobs; bounded blobRequest to blobChunk"
+  },
   "candidateGenerationInput": {
     "typescript": "inspectCandidateGenerationInput",
     "python": "inspect_candidate_generation_input",
@@ -230,7 +237,6 @@
   "nativeModuleConformanceClaims": [],
   "unimplementedContractOperations": [
     "makeInventory",
-    "readBlobRange",
     "readFragment",
     "makeProposal",
     "stageProposal",
@@ -258,7 +264,7 @@
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
-    "openProject", "describeCapabilities", "selectOffer", "expandLite", "collapseToLite"
+    "openProject", "describeCapabilities", "selectOffer", "readBlobRange", "expandLite", "collapseToLite"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

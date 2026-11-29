@@ -57,6 +57,8 @@ Manifest 1.4 はこの表に示す組み合わせを保持している。Compani
 
 ### 5.4の各系列を6.0候補と併用する場合
 
+Efficient Exchange 1.0.0の `blobRequest` と `blobChunk` は、受け渡すファイルのOSTF版に依存しない。受信者が要求するのは完全な素材のSHA-256・バイト長に対する半開バイト区間である。ホストは依頼者と共有範囲を確認して解決し、SDKは許可された完全バイトの識別を照合してから要求区間のみを応答する。空素材にはオフセット0・長さ0を使用する。応答には完全素材の識別、区間、実際の区間のSHA-256、Base64表現、要求メッセージへの参照を含める。根拠は固定版 `SDK_CONTRACT.md` §3・`EFFICIENT_EXCHANGE.md` §6。
+
 候補のExpression 1.1.0は、固定版の解釈レポートと `evidenceResourceIds` を引き継ぐ。`implementation-report` の発行者は実行した解釈と証拠を元の入力に結び付ける。別のScoreへ移行した後も、その旧レポートを参照できるように原本を保持する。新しい入力について実行結果を記録するには、その入力で解釈を実行する。
 
 候補のPortable DSP 1.1.0では、代替音源に固定版の `relationship`（`unassessed` または `approximation`）と `basis`（`author-declaration` または `authored-fixture`）を記録できる。これらは作者による関連付けを表し、再生するリージョンはProductionの選択に従う。実測した音響比較はReproducibility文書に記録する。SDKの限定変換に入らない宣言も、同梱文書取得APIで原本を保存できる。

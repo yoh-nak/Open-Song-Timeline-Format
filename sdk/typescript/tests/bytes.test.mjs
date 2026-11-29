@@ -5124,6 +5124,46 @@ test("inventory response retains envelope and inventory bytes with separate bind
     errorCode("SDK.INVALID_STRUCTURE"));
 });
 
+test("authorized blob range replies reproduce fixed Efficient Exchange transfers", async () => {
+  const fixture = JSON.parse(await readFile(new URL("../../../reference/ostf-5.4.0/examples/08-efficient-exchange.json", import.meta.url)));
+  const messages = fixture.scenarios.flatMap(scenario => scenario.messages);
+  const limits = { maxBlobBytes: 1024, maxChunkBytes: 400, maxMessageBytes: 2048 };
+  const encode = value => Buffer.from(JSON.stringify(value));
+  for (const replyId of ["ex-004", "ex-010"]) {
+    const expected = messages.find(message => message.messageId === replyId);
+    const request = messages.find(message => message.messageId === expected.inReplyTo);
+    const blob = fixture.artifacts.find(row => row.sha256 === request.payload.blob.sha256);
+    const original = sdk.ByteSequence.capture(Buffer.from(blob.dataBase64, "base64"), limits.maxBlobBytes);
+    let calls = 0;
+    const authorize = async inspected => {
+      calls++;
+      assert.deepEqual(inspected.blob, request.payload.blob);
+      assert.equal(inspected.offset, request.payload.offset);
+      assert.equal(inspected.byteLength, request.payload.byteLength);
+      return original;
+    };
+    const serve = (resolver, bounds = limits) => sdk.readBlobRange(encode(request), replyId, resolver, bounds);
+    const reply = await serve(authorize);
+    assert.deepEqual(JSON.parse(Buffer.from(reply.copyBytes())), expected);
+    assert.deepEqual((await serve(authorize, { ...limits, maxMessageBytes: reply.byteLength })).copyBytes(), reply.copyBytes());
+    for (const smaller of [{ maxMessageBytes: reply.byteLength - 1 }, { maxChunkBytes: request.payload.byteLength - 1 },
+      { maxBlobBytes: original.byteLength - 1 }]) {
+      await assert.rejects(serve(authorize, { ...limits, ...smaller }), errorCode("SDK.RESOURCE_LIMIT"));
+    }
+    assert.equal(calls, 2);
+    await assert.rejects(serve(() => null), errorCode("SDK.UNRESOLVED_RESOURCE"));
+    const altered = original.copyBytes();
+    altered[altered.length - 1] ^= 1;
+    await assert.rejects(serve(() => sdk.ByteSequence.capture(altered, original.byteLength)), errorCode("SDK.INVALID_STRUCTURE"));
+  }
+  const empty = sdk.ByteSequence.capture(new Uint8Array(), 0);
+  const request = encode({ protocol: "OSTF-Efficient-Exchange", protocolVersion: "1.0.0", operation: "blobRequest",
+    messageId: "empty", payload: { blob: await empty.identify(), offset: 0, byteLength: 0 } });
+  const reply = await sdk.readBlobRange(request, "empty-reply", () => empty, { ...limits, maxBlobBytes: 0, maxChunkBytes: 0 });
+  const checked = await sdk.restoreEfficientBlobChunk(request, reply.copyBytes(), limits.maxMessageBytes, 0);
+  assert.equal(checked.chunk.byteLength, 0);
+});
+
 test("blob assembly follows the shared coverage and identity vectors", async () => {
   const vectors = JSON.parse(await readFile(new URL("../../fixtures/efficient-blob-cases.json", import.meta.url), "utf8"));
   const encoder = new TextEncoder();

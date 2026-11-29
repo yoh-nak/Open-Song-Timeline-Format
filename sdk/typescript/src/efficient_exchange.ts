@@ -394,6 +394,40 @@ export async function assembleEfficientBlob(
   return result;
 }
 
+function blobChunkBytes(messageId: string, inReplyTo: string, range: ReturnType<typeof blobRange>, chunkSha256: string, dataBase64: string) {
+  const { blob, offset, byteLength } = range;
+  const response = { protocol: "OSTF-Efficient-Exchange", protocolVersion: "1.0.0", operation: "blobChunk",
+    messageId, inReplyTo, payload: { blob, offset, byteLength, chunkSha256, dataBase64 } };
+  return new TextEncoder().encode(JSON.stringify(response));
+}
+
+function requireBlobReplySpace(messageId: string, inReplyTo: string, range: ReturnType<typeof blobRange>, limit: number) {
+  const overhead = blobChunkBytes(messageId, inReplyTo, range, range.blob.sha256, "").byteLength;
+  if (4 * Math.ceil(range.byteLength / 3) > limit - overhead) {
+    throw new SdkError("SDK.RESOURCE_LIMIT", "Requested chunk exceeds its message byte limit.");
+  }
+}
+
+/** Serve one Efficient Exchange range through the host's authorized resolver. */
+export async function readBlobRange(
+  source: Uint8Array, messageId: string,
+  resolve: (request: ReturnType<typeof inspectEfficientBlobRequest>) => ByteSequence | null | Promise<ByteSequence | null>,
+  limits: { readonly maxBlobBytes: number; readonly maxChunkBytes: number; readonly maxMessageBytes: number },
+): Promise<ByteSequence> {
+  const { maxBlobBytes, maxChunkBytes, maxMessageBytes } = limits;
+  if (typeof resolve !== "function" || !Number.isSafeInteger(maxBlobBytes) || maxBlobBytes < 0) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a blob resolver and a nonnegative blob byte limit.");
+  }
+  id(messageId, "/messageId");
+  const request = inspectEfficientBlobRequest(source, maxMessageBytes, maxChunkBytes);
+  if (request.blob.byteLength > maxBlobBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Complete blob exceeds its byte limit.");
+  requireBlobReplySpace(messageId, request.messageId, request, maxMessageBytes);
+  const original = await resolve(request);
+  if (original === null) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No authorized bytes for this request.");
+  if (!(original instanceof ByteSequence)) throw new SdkError("SDK.INVALID_ARGUMENT", "Resolver must return immutable bytes or null.");
+  return makeEfficientBlobChunk(request, original, messageId, maxChunkBytes, maxMessageBytes);
+}
+
 /** Author a local blobChunk response from an exact, caller-supplied blob. */
 export async function makeEfficientBlobChunk(
   request: ReturnType<typeof inspectEfficientBlobRequest>, original: ByteSequence, messageId: string,
@@ -406,9 +440,10 @@ export async function makeEfficientBlobChunk(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative chunk and message byte limits.");
   }
   const range = blobRange({ blob: request.blob, offset: request.offset, byteLength: request.byteLength });
-  if (range.byteLength > maxChunkBytes || 4 * Math.ceil(range.byteLength / 3) > maxMessageBytes) {
+  if (range.byteLength > maxChunkBytes) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "Requested chunk exceeds its response limits.");
   }
+  requireBlobReplySpace(messageId, request.messageId, range, maxMessageBytes);
   if (original.byteLength !== range.blob.byteLength || (await original.identify()).sha256 !== range.blob.sha256) {
     invalid("/payload/blob");
   }
@@ -419,12 +454,7 @@ export async function makeEfficientBlobChunk(
   for (let offset = 0; offset < bytes.length; offset += 4096) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 4096));
   }
-  const response = {
-    protocol: "OSTF-Efficient-Exchange", protocolVersion: "1.0.0", operation: "blobChunk",
-    messageId, inReplyTo: request.messageId,
-    payload: { ...range, chunkSha256, dataBase64: btoa(binary) },
-  };
-  return ByteSequence.capture(new TextEncoder().encode(JSON.stringify(response)), maxMessageBytes);
+  return ByteSequence.capture(blobChunkBytes(messageId, request.messageId, range, chunkSha256, btoa(binary)), maxMessageBytes);
 }
 
 /** Inspect selector syntax and bounds without resolving documents or entities. */

@@ -40,6 +40,7 @@ __all__ = [
     "DraftGenerationArtifacts", "DraftGenerationOutcomeVerification", "author_draft_generation_outcome", "DraftGenerationCandidate", "author_draft_generation_candidate", "DraftCandidateReportReissueError", "DraftCandidateRenderDependencies", "CandidateRenderDependency", "inspect_draft_candidate_render_dependencies", "DraftCandidateRenderReplacementVerification", "verify_draft_candidate_render_replacement", "verify_draft_render_replacement_package_scope", "verify_draft_generation_outcome",
     "DraftGenerationRequestVerification", "author_draft_generation_request", "verify_draft_generation_request",
     "CandidateGenerationInput", "inspect_candidate_generation_input",
+    "read_blob_range",
     "author_draft_evidence", "verify_draft_evidence", "DraftEvidenceVerification",
     "DraftHistoryProjectInspection", "inspect_draft_history_project",
     "DraftHistorySnapshotInspection", "inspect_draft_history_snapshot",
@@ -227,6 +228,7 @@ from ._validation import (CoreSpecialTrackReferenceInspection, CoreVocalReferenc
 
 from ._lite import LiteCollapseError, LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteCoreConversion, LiteExpansion, LiteOmittedSongField, collapse_to_lite, convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, expand_lite, expand_lite_bytes, project_core_to_lite
 from ._efficient_exchange import (
+    read_blob_range,
     BoundInventoryInspection, EfficientCommitRequest, EfficientCommitResult, EfficientFragmentRequest, EfficientFragmentResponse, EfficientProposalInspection, EfficientProposalResources, EfficientProposalStatus, EfficientStatusDiagnostic, EfficientTransactionRequest, FragmentSelector, EfficientBlobChunk, EfficientBlobRequest, EfficientInventoryRequest, InventoryBindingEvidence, InventoryMember, InventoryMemberAvailability,
     advance_efficient_proposal_status, assemble_efficient_blob, restore_efficient_blob_chunk, check_efficient_proposal_resources, inspect_bound_inventory, inspect_efficient_fragment_request, inspect_efficient_fragment_response, inspect_efficient_blob_chunk, inspect_efficient_blob_request, inspect_efficient_inventory_request, inspect_efficient_inventory_response, inspect_efficient_proposal, inspect_efficient_proposal_status, inspect_efficient_transaction_request, inspect_efficient_commit_request, inspect_efficient_commit_result, make_efficient_commit_result, make_efficient_blob_chunk, reconstruct_efficient_blob_recipe, resolve_efficient_fragment, verify_efficient_fragment_values,
 )

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 許可された素材からEfficient Exchangeの範囲要求に応答
+
+両SDKに `readBlobRange`／`read_blob_range` を実装した。ホストが依頼者に対するアクセス権を判断し、SDKが完全な素材の識別子、半開区間、チャンクのSHA-256を確認して返信する。応答のJSONとBase64を含むサイズを事前に計算し、上限超過時は素材の取得前に拒否する。[利用例](../sdk/DEVELOPER_GUIDE.ja.md#許可した素材の一部を返す)
+
+WindowsでTypeScriptビルド・41試験とPythonの37試験が成功した。固定例08の応答ex-004とex-010は両言語で原典の値と一致した。空素材、許可のない要求、選択区間外の改変、応答サイズの1バイト差も確認した。次は固定1.0のInventory作成を、完全なプロジェクトの記述から進める。生成入力工程のCIは成功。前々工程のmacOS配布ジョブでは候補検査が15分のタイムアウトに達したため、失敗ジョブを再実行した。[生成入力工程のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46291309849)・[再実行対象](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46289516827)
+
 ## 候補パッケージの生成入力を照合
 
 両SDKがManifest 2.0.0のアクティブな生成コンテキストを選び、解決済みの依存資源、コンテキスト原本、外側のZIPの識別子を確認できるようになった。両言語で、同じコンテキストを含む別バイトのZIPを新規に検査でき、古いZIPの識別子を使った再開は拒否された。再現性の主張IDを指定した場合、未解決の外部素材を持つ場合、第1草案の入力も拒否された。[規格](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#アクティブな要求と結果の設計案)・[使用例](../sdk/DEVELOPER_GUIDE.ja.md#生成入力を選び同じファイルで再開する)

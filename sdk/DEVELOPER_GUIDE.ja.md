@@ -1,5 +1,23 @@
 # OSTF SDK 開発者マニュアル
 
+## 許可した素材の一部を返す
+
+素材を要求した利用者が読める範囲を、ホスト側で先に決めます。以下の `allowedBlobs` と `allowed_blobs` は、この依頼者に共有を許可した素材だけを含む辞書です。値には完全な素材を保持するSDKの `ByteSequence` を格納します。
+
+```js
+const reply = await readBlobRange(requestBytes, "reply-1",
+  request => allowedBlobs.get(request.blob.sha256) ?? null,
+  { maxBlobBytes: 1048576, maxChunkBytes: 4096, maxMessageBytes: 8192 });
+```
+
+```python
+reply = read_blob_range(request_bytes, "reply-1",
+    lambda request: allowed_blobs.get(request.blob.sha256),
+    max_blob_bytes=1048576, max_chunk_bytes=4096, max_message_bytes=8192)
+```
+
+応答には、要求された区間のバイト列とそのハッシュが入ります。固定例08では746バイトのScoreから先頭160バイトを返します。SDKは選択区間をコピーする前に、完全なScoreの長さとSHA-256を照合します。
+
 ## 生成入力を選び、同じファイルで再開する
 
 候補OSTFPを受け取ったら、Manifestで選んだ生成コンテキストのIDを渡します。初回に得た完全ZIPの識別子を作業記録に保存しておくと、再開時にファイルの差し替えを検出できます。

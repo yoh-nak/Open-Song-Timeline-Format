@@ -3122,6 +3122,49 @@ class EfficientInventoryResponseTests(unittest.TestCase):
 
 
 class EfficientBlobTests(unittest.TestCase):
+    def test_authorized_blob_range(self):
+        from ostf_sdk import read_blob_range
+        fixture = json.loads((Path(__file__).resolve().parents[3] / "reference/ostf-5.4.0/examples/08-efficient-exchange.json").read_bytes())
+        messages = {row["messageId"]: row for scenario in fixture["scenarios"] for row in scenario["messages"]}
+        limits = dict(max_blob_bytes=1024, max_chunk_bytes=400, max_message_bytes=2048)
+        for reply_id in ("ex-004", "ex-010"):
+            expected = messages[reply_id]
+            request = messages[expected["inReplyTo"]]
+            payload = request["payload"]
+            encoded = json.dumps(request, separators=(",", ":")).encode()
+            blob = next(row for row in fixture["artifacts"] if row["sha256"] == payload["blob"]["sha256"])
+            original = ByteSequence.capture(b64decode(blob["dataBase64"]), limits["max_blob_bytes"])
+            calls = []
+
+            def authorize(inspected):
+                calls.append(inspected)
+                self.assertEqual(inspected.blob.as_dict(), payload["blob"])
+                self.assertEqual((inspected.offset, inspected.byte_length), (payload["offset"], payload["byteLength"]))
+                return original
+
+            reply = read_blob_range(encoded, reply_id, authorize, **limits)
+            self.assertEqual(json.loads(reply.copy_bytes()), expected)
+            exact = read_blob_range(encoded, reply_id, authorize, **(limits | {"max_message_bytes": reply.byte_length}))
+            self.assertEqual(exact.copy_bytes(), reply.copy_bytes())
+            for smaller in ({"max_message_bytes": reply.byte_length - 1}, {"max_chunk_bytes": payload["byteLength"] - 1},
+                            {"max_blob_bytes": original.byte_length - 1}):
+                with self.assertRaises(SdkError) as failure:
+                    read_blob_range(encoded, reply_id, authorize, **(limits | smaller))
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+            self.assertEqual(len(calls), 2)
+            altered = bytearray(original.copy_bytes())
+            altered[-1] ^= 1
+            for result, code in ((None, "SDK.UNRESOLVED_RESOURCE"),
+                                 (ByteSequence.capture(altered, len(altered)), "SDK.INVALID_STRUCTURE")):
+                with self.assertRaises(SdkError) as failure:
+                    read_blob_range(encoded, reply_id, lambda _: result, **limits)
+                self.assertEqual(failure.exception.diagnostic.code, code)
+        empty = ByteSequence.capture(b"", 0)
+        request = json.dumps({"protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0", "operation": "blobRequest",
+                              "messageId": "empty", "payload": {"blob": empty.identify().as_dict(), "offset": 0, "byteLength": 0}}).encode()
+        reply = read_blob_range(request, "empty-reply", lambda _: empty, max_blob_bytes=0, max_chunk_bytes=0, max_message_bytes=2048)
+        self.assertEqual(restore_efficient_blob_chunk(request, reply.copy_bytes(), 2048, 0).chunk.byte_length, 0)
+
     def test_shared_blob_assembly_vectors(self):
         cases = json.loads(
             (Path(__file__).resolve().parents[2] / "fixtures" / "efficient-blob-cases.json").read_text(encoding="utf-8")

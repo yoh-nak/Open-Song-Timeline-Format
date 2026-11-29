@@ -206,7 +206,7 @@ The 17 conceptual operations remain incomplete. The inspection APIs above cover 
 | `describeCapabilities` | Extend the bounded standalone Lite offer as other module/action/version combinations are specified and verified. |
 | `selectOffer` | Checks exact declared requirements within one offer. Runtime dependencies, private vocabularies and generation-offer resolution remain host responsibilities. |
 | `makeInventory` | Whole-project or musical-state closure and exact inventory bytes. |
-| `readBlobRange` | Authorized resource resolution, exact resource identity, bounded reads and failure semantics. |
+| `readBlobRange` | Implements the Efficient Exchange 1.0.0 request/reply path with host-authorized immutable full blobs. The host supplies its access policy and storage adapter. |
 | `readFragment` | Bound document selection, omissions, dependency coverage and limits. |
 | `makeProposal` | Exact base/result states, edit scope, protected data and complete proposed content. |
 | `stageProposal` | Transaction state and reconstruction without changing active music. |
@@ -257,6 +257,10 @@ If a fixed OSTFP stores a Manifest title that differs from its Score title, the 
 `projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSongFields, locations)` and `project_core_to_lite(source, max_input_bytes, max_output_bytes, max_events, omit_song_fields, locations)` accept an explicit nonempty selection of existing Song metadata fields: subtitle, description, or languages. The song-level languages array is separate from any lyric document language. Each omitted field is recorded in a required allow-loss report. The remaining Core value must pass strict round-trip comparison. The result preserves the original source bytes.
 
 ## Efficient Exchange request inspection
+
+`readBlobRange(requestBytes, replyId, resolve, { maxBlobBytes, maxChunkBytes, maxMessageBytes })` and `read_blob_range(request_bytes, reply_id, resolve, *, max_blob_bytes, max_chunk_bytes, max_message_bytes)` return exact `blobChunk` reply bytes. The host callback receives the inspected request including its original envelope and byte range. Bind the callback to the authenticated caller and its permitted resources. Return an immutable `ByteSequence` for an authorized whole blob, or `null` / `None` for unavailable or unauthorized content. TypeScript also accepts an asynchronous callback.
+
+Request bounds, whole size and the encoded reply size are checked before invoking the resolver. A denied lookup gives `SDK.UNRESOLVED_RESOURCE`, an exceeded limit gives `SDK.RESOURCE_LIMIT`, and bytes inconsistent with the requested complete identity give `SDK.INVALID_STRUCTURE`. A matching chunk hash alone cannot authorize or identify the complete blob. Check the returned message against the original request with `restoreEfficientBlobChunk` / `restore_efficient_blob_chunk`.
 
 `inspectEfficientInventoryRequest(source, maxByteLength)` and `inspect_efficient_inventory_request(source, max_byte_length)` inspect a bounded Efficient Exchange 1.0.0 inventoryRequest and return its retained source bytes, correlation and project IDs, optional inventory digest, and declared limits. Extensions are preserved in the original bytes. Other operations are unsupported by this entry point. It performs no inventory lookup, publication, or transport activity.
 

@@ -167,7 +167,7 @@ export { LiteCollapseError, collapseToLite, convertCoreToLite, convertLiteToCore
 export type { LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteOmittedSongField } from "./lite.js";
 export { inspectEfficientInventoryRequest } from "./efficient_exchange.js";
 export type { EfficientInventoryRequest, InventoryMemberAvailability } from "./efficient_exchange.js";
-export { assembleEfficientBlob, inspectBoundInventory, inspectEfficientBlobChunk, inspectEfficientBlobRequest, inspectEfficientInventoryResponse, makeEfficientBlobChunk } from "./efficient_exchange.js";
+export { assembleEfficientBlob, inspectBoundInventory, inspectEfficientBlobChunk, inspectEfficientBlobRequest, inspectEfficientInventoryResponse, makeEfficientBlobChunk, readBlobRange } from "./efficient_exchange.js";
 export { restoreEfficientBlobChunk } from "./efficient_exchange.js";
 export { inspectEfficientFragmentRequest } from "./efficient_exchange.js";
 export { resolveEfficientFragment } from "./efficient_exchange.js";

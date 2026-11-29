@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 import json
 import re
 from types import MappingProxyType
-from typing import Literal, Mapping, NoReturn
+from typing import Callable, Literal, Mapping, NoReturn
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
 from ._json import _equal_json, _resolve_pointer, json_member_byte_length, parse_json
@@ -467,6 +467,43 @@ def assemble_efficient_blob(
     return result
 
 
+def _blob_chunk_bytes(request: EfficientBlobRequest, message_id: str, chunk_sha256: str, data_base64: str) -> bytes:
+    response = {
+        "protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0", "operation": "blobChunk",
+        "messageId": message_id, "inReplyTo": request.message_id,
+        "payload": {"blob": request.blob.as_dict(), "offset": request.offset, "byteLength": request.byte_length,
+                    "chunkSha256": chunk_sha256, "dataBase64": data_base64},
+    }
+    return json.dumps(response, separators=(",", ":")).encode("utf-8")
+
+
+def _require_blob_reply_space(request: EfficientBlobRequest, message_id: str, limit: int) -> None:
+    overhead = len(_blob_chunk_bytes(request, message_id, request.blob.sha256, ""))
+    if 4 * ((request.byte_length + 2) // 3) > limit - overhead:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Requested chunk exceeds its message byte limit.")
+
+
+def read_blob_range(
+    source: bytes | bytearray, message_id: str, resolve: Callable[[EfficientBlobRequest], ByteSequence | None],
+    *, max_blob_bytes: int, max_chunk_bytes: int, max_message_bytes: int,
+) -> ByteSequence:
+    """Serve one Efficient Exchange range through the host's authorized resolver."""
+    _require_count(max_blob_bytes, "max_blob_bytes")
+    if not callable(resolve):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a blob resolver.")
+    _id(message_id, "/messageId")
+    request = inspect_efficient_blob_request(source, max_message_bytes, max_chunk_bytes)
+    if request.blob.byte_length > max_blob_bytes:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Complete blob exceeds its byte limit.")
+    _require_blob_reply_space(request, message_id, max_message_bytes)
+    original = resolve(request)
+    if original is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "No authorized bytes for this request.")
+    if not isinstance(original, ByteSequence):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Resolver must return immutable bytes or None.")
+    return make_efficient_blob_chunk(request, original, message_id, max_chunk_bytes, max_message_bytes)
+
+
 def make_efficient_blob_chunk(
     request: EfficientBlobRequest, original: ByteSequence, message_id: str,
     max_chunk_bytes: int, max_message_bytes: int,
@@ -483,19 +520,15 @@ def make_efficient_blob_chunk(
     _digest(request.blob.sha256, "/payload/blob/sha256")
     if offset > size or length > size - offset or (length == 0 and size != 0):
         _invalid("/payload")
-    if length > max_chunk_bytes or 4 * ((length + 2) // 3) > max_message_bytes:
+    if length > max_chunk_bytes:
         raise SdkError("SDK.RESOURCE_LIMIT", "Requested chunk exceeds its response limits.")
+    _require_blob_reply_space(request, message_id, max_message_bytes)
     if original.byte_length != size or original.identify() != request.blob:
         _invalid("/payload/blob")
     data = original.copy_range(offset, length, max_chunk_bytes)
     chunk = ByteSequence.capture(data, max_chunk_bytes)
-    response = {
-        "protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0", "operation": "blobChunk",
-        "messageId": message_id, "inReplyTo": request.message_id,
-        "payload": {"blob": request.blob.as_dict(), "offset": offset, "byteLength": length,
-                    "chunkSha256": chunk.identify().sha256, "dataBase64": b64encode(data).decode("ascii")},
-    }
-    return ByteSequence.capture(json.dumps(response, separators=(",", ":")).encode("utf-8"), max_message_bytes)
+    return ByteSequence.capture(_blob_chunk_bytes(request, message_id, chunk.identify().sha256, b64encode(data).decode("ascii")),
+                                max_message_bytes)
 
 
 @dataclass(frozen=True, slots=True)
