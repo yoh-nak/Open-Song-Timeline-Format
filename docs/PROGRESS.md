@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのボーカルカーブとイベント参照
+
+固定5.4のCoreスキーマと全網羅マニュアルのボーカル所有規則に沿い、Clip内のVoice重複、カーブやイベントのID、Voice所有Noteへの明示参照、Pitch Curveの音高付きNote、Phoneme Eventの歌詞文書所属を照合する。TypeScript生成候補ZIPにPitch CurveとPhoneme Eventを追加した。Windows Rust 1.85.1で単体16件と統合1件が通過した。次は同一ティックの音素イベント順序、カーブ範囲、Chorusメンバー参照。
+
 ## 2026-11-29 — Rust SDKのVocal Performance所有参照と歌詞付き候補ZIP
 
 固定5.4の `vocalPerformance` 定義に沿い、PerformanceのVoiceがクリップのTrackに属し、明示Note一覧が同一ClipのNoteだけを含み、同じVoiceの局所Alignmentをすべて含むことを検査する。歌詞、Voice、Alignment、Vocal Performanceを含む候補ZIPをTypeScript SDKで生成・読取し、Rustでも照合した。Windows Rust 1.85.1で単体15件と統合1件が通過した。次はボーカルカーブ・イベントの参照とChorusのメンバー構成。

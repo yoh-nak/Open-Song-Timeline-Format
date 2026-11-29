@@ -96,6 +96,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn checks_vocal_event_reference_types() {
+        let document = "doc".to_owned();
+        let units = HashMap::from([("unit".to_owned(), &document)]);
+        let owned = HashSet::from(["pitched", "slot"]);
+        let pitched = HashSet::from(["pitched"]);
+        for (json, expected) in [
+            (r#"{"pitchCurves":[{"id":"c","targetNoteId":"pitched"}]}"#, Ok(())),
+            (r#"{"pitchCurves":[{"id":"c","targetNoteId":"slot"}]}"#, Err(INVALID)),
+            (r#"{"expressionCurves":[{"id":"c","targetNoteId":"unowned"}]}"#, Err(ByteError::UnresolvedResource)),
+            (r#"{"phonemeEvents":[{"id":"e","unitId":"missing"}]}"#, Err(ByteError::UnresolvedResource)),
+        ] {
+            let value = parse(json.as_bytes()).unwrap();
+            assert_eq!(check_vocal_event_refs(object(&value).unwrap(), &document, &units, &owned, &pitched,
+                &mut HashSet::new()), expected);
+        }
+    }
+
+    #[test]
     fn reads_bounded_score_overview() {
         let data = r#"{"format":"OSTF","version":"5.4.0","ppq":960,"song":{"title":"春","primaryMelodyTrackId":"t","melodyTrackIds":["t"],"primaryLyricDocumentId":"ly"},
             "timeline":{"tempoChanges":[{"at":0,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],
@@ -322,28 +340,68 @@ fn check_lyrics(
         for (clip_index, clip) in collection(object(track)?.get("clips"))?.iter().enumerate() {
             let performances = collection(object(clip)?.get("vocalPerformances"))?;
             if performances.is_empty() { continue; }
-            let local_notes: HashSet<_> = tracks[track_index].clips[clip_index].notes.iter()
+            let clip = &tracks[track_index].clips[clip_index];
+            let local_notes: HashSet<_> = clip.notes.iter()
                 .map(|note| note.id.as_str()).collect();
+            let pitched_notes: HashSet<_> = clip.notes.iter()
+                .filter(|note| matches!(note.target, ScoreNoteTarget::Pitch(_)))
+                .map(|note| note.id.as_str()).collect();
+            let mut clip_voices = HashSet::new();
             for performance in performances {
                 let performance = object(performance)?;
                 let id = string(performance, "id")?;
                 if id.is_empty() || !entity_ids.insert(id) { return Err(INVALID); }
                 let voice_id = string(performance, "voiceId")?;
-                let (_, voice_track) = voices.get(&voice_id).ok_or(ByteError::UnresolvedResource)?;
-                if *voice_track != track_index { return Err(INVALID); }
-                if performance.contains_key("noteIds") {
+                let (voice_document, voice_track) = voices.get(&voice_id).ok_or(ByteError::UnresolvedResource)?;
+                if *voice_track != track_index || !clip_voices.insert(voice_id.clone()) { return Err(INVALID); }
+                let aligned = aligned_notes.get(&voice_id);
+                let owned = if performance.contains_key("noteIds") {
                     let explicit = reference_list(performance, "noteIds")?;
                     if !explicit.is_subset(&local_notes) { return Err(ByteError::UnresolvedResource); }
-                    if aligned_notes.get(&voice_id).is_some_and(|aligned| {
+                    if aligned.is_some_and(|aligned| {
                         local_notes.intersection(aligned).any(|id| !explicit.contains(id))
                     }) {
                         return Err(INVALID);
                     }
-                }
+                    explicit
+                } else {
+                    aligned.iter().flat_map(|ids| local_notes.intersection(ids).copied()).collect()
+                };
+                check_vocal_event_refs(performance, voice_document, &units, &owned, &pitched_notes, entity_ids)?;
             }
         }
     }
     Ok(primary)
+}
+
+fn check_vocal_event_refs(
+    performance: &HashMap<String, Json<'_>>, document_id: &str, units: &HashMap<String, &String>,
+    owned: &HashSet<&str>, pitched: &HashSet<&str>, entity_ids: &mut HashSet<String>,
+) -> Result<(), ByteError> {
+    let mut pitch_targets = HashSet::new();
+    for field in ["phonemeEvents", "pitchCurves", "expressionCurves", "techniques", "breathEvents"] {
+        for event in collection(performance.get(field))? {
+            let event = object(event)?;
+            let id = string(event, "id")?;
+            if id.is_empty() || !entity_ids.insert(id) { return Err(INVALID); }
+            let target_field = if field == "phonemeEvents" {
+                let unit = string(event, "unitId")?;
+                let actual = *units.get(&unit).ok_or(ByteError::UnresolvedResource)?;
+                if actual != document_id { return Err(INVALID); }
+                "noteId"
+            } else {
+                "targetNoteId"
+            };
+            if field == "pitchCurves" || (field != "breathEvents" && event.contains_key(target_field)) {
+                let target = string(event, target_field)?;
+                if !owned.contains(target.as_str()) { return Err(ByteError::UnresolvedResource); }
+                if field == "pitchCurves" && (!pitched.contains(target.as_str()) || !pitch_targets.insert(target)) {
+                    return Err(INVALID);
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 fn reference_list<'a>(

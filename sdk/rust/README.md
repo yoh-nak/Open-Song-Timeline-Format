@@ -22,3 +22,4 @@ After building the TypeScript SDK, run `node sdk/rust/tests/candidate_interop_fi
 `inspect_score_overview` reads title, melody track and primary lyric document references, PPQ, tempo and meter events, sections, optional duration and bar origin, tracks, clip names, enabled state and spans, and note previews with pitch or resolved Sound Slot IDs, velocity and enabled state from a bounded 5.4 or candidate 6.0 Score. Use `score_overview` on verified package bindings to also check the Manifest Score version.
 The overview checks lyric links among documents, phrases, units, alignments and voices, including note and track ownership when an alignment names a voice.
 Vocal Performance checks cover Voice/Track ownership and explicit local Note lists, including required coverage of locally aligned Notes.
+Vocal curve and event checks include Voice-owned Note targets and phoneme Unit document ownership. Timing and rendering semantics are outside this check.

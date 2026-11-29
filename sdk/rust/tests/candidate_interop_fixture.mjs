@@ -26,7 +26,12 @@ const score = json({
     voices: [{ id: "voice", trackId: melody.id, documentId: "lyric-doc" }],
   },
   tracks: [{ ...melody, clips: [{ ...clip,
-    vocalPerformances: [{ id: "vocal-performance", voiceId: "voice", noteIds: [note.id] }],
+    vocalPerformances: [{ id: "vocal-performance", voiceId: "voice", noteIds: [note.id],
+      pitchCurves: [{ id: "pitch-curve", targetNoteId: note.id, unit: "cents", interpolation: "linear",
+        points: [{ at: note.start, value: 0 }] }],
+      phonemeEvents: [{ id: "phoneme-event", unitId: "lyric-unit", noteId: note.id,
+        alphabet: "ipa", symbol: "ha", start: note.start, duration: 60 }],
+    }],
   }] }],
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
     visits: [
