@@ -76,6 +76,63 @@ const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollap
 
 const { writeStoredOstfp } = await importSdk("zip.js");
 
+test("authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit", async () => {
+  const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 10,
+    maxProposalBytes: 10000, maxInventoryBytes: 10000, maxRecordBytes: 30000, maxMessageBytes: 30000 };
+  const fixture = JSON.parse(await readFile(new URL("../../../reference/ostf-5.4.0/examples/08-efficient-exchange.json", import.meta.url)));
+  const bytes = data => ByteSequence.capture(data, limits.maxExpandedBytes);
+  const artifact = name => bytes(Buffer.from(fixture.artifacts.find(row => row.id === name).dataBase64, "base64"));
+  const snapshot = name => writeStoredOstfp("score.ostf", bytes(Buffer.from("application/vnd.ostf-project+zip")),
+    artifact(name + "-manifest"), artifact(name + "-score"), [], limits).copyBytes();
+  const before = snapshot("base"), after = snapshot("result");
+  const intent = JSON.parse(await readFile(new URL("../../../examples/sdk/score-proposal-intent.json", import.meta.url)));
+  const make = (plan, overrides = {}) => sdk.makeEfficientProposal(before, after, Buffer.from(JSON.stringify(plan)), { ...limits, ...overrides });
+  const authored = await make(intent);
+  assert.equal(authored.proposalIdentity.sha256, "349cdf46b53eeea51122260a04f05f19b9ab2174678b696e894b5b906a346ce1");
+  assert.deepEqual(authored.documentScopes, [{ path: "score.ostf", status: "checked" }]);
+  const pinned = JSON.parse(Buffer.from(artifact("proposal").copyBytes()));
+  const body = JSON.parse(Buffer.from(authored.proposalBytes.copyBytes()));
+  assert.deepEqual(body.documents, pinned.documents);
+  assert.deepEqual(body.recipes, []);
+  const receiver = await sdk.inspectEfficientProposal(authored.original.copyBytes(), limits.maxMessageBytes,
+    limits.maxProposalBytes, limits.maxInventoryBytes, [authored.baseInventory, authored.resultInventory]);
+  assert.deepEqual(receiver.proposalIdentity, authored.proposalIdentity);
+  assert.equal(receiver.memberChangesChecked, true);
+  const blobs = new Map();
+  for (const member of [bytes(Buffer.from("application/vnd.ostf-project+zip")), artifact("base-score"), artifact("result-score"),
+    artifact("base-manifest"), artifact("result-manifest")]) blobs.set((await member.identify()).sha256, member);
+  const prepared = await sdk.checkEfficientProposalResources(authored.original.copyBytes(), limits.maxMessageBytes,
+    limits.maxProposalBytes, limits.maxInventoryBytes, [authored.baseInventory, authored.resultInventory], blobs, limits);
+  assert.equal(prepared.state, "local-checks-passed");
+  await make(intent, { maxMessageBytes: authored.original.byteLength });
+  await assert.rejects(make(intent, { maxMessageBytes: authored.original.byteLength - 1 }), errorCode("SDK.RESOURCE_LIMIT"));
+  const modify = patch => ({ ...intent, documents: [{ ...intent.documents[0], ...patch }] });
+  await assert.rejects(make(modify({ allowedPointers: ["/song/title"] })), errorCode("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(make(modify({ protectedPointers: ["/song/title"] })), errorCode("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(make({ ...intent, documents: [] }), errorCode("SDK.INVALID_STRUCTURE"));
+  const manifest = JSON.parse(Buffer.from(artifact("base-manifest").copyBytes()));
+  const score = JSON.parse(Buffer.from(artifact("base-score").copyBytes()));
+  const path = "assets/lyrics.txt", content = bytes(Buffer.from("Original lyrics\n"));
+  const asset = await content.identify();
+  score.resources.push({ id: "lyrics-text", kind: "text", uri: path, sha256: asset.sha256 });
+  const scoreBytes = bytes(Buffer.from(JSON.stringify(score)));
+  manifest.score.sha256 = (await scoreBytes.identify()).sha256;
+  manifest.assets.push({ id: "attachment", path, purpose: "scoreAttachment", mediaType: "text/plain",
+    sha256: asset.sha256, sizeBytes: asset.byteLength });
+  manifest.bindings.push({ documentPath: "score.ostf", resourceId: "lyrics-text", resourceKind: "coreResource", assetId: "attachment" });
+  const extended = writeStoredOstfp("score.ostf", bytes(Buffer.from("application/vnd.ostf-project+zip")),
+    bytes(Buffer.from(JSON.stringify(manifest))), scoreBytes, [[path, content]], limits).copyBytes();
+  for (const [left, right, operation] of [[before, extended, "add"], [extended, before, "remove"]]) {
+    const change = { ...intent, documents: [{ path: "score.ostf", operation: "replace", allowedPointers: ["/resources"],
+      protectedPointers: ["/timeline"] }], assets: [{ path, operation }] };
+    const output = await sdk.makeEfficientProposal(left, right, Buffer.from(JSON.stringify(change)), limits);
+    const rows = JSON.parse(Buffer.from(output.proposalBytes.copyBytes())).assets;
+    assert.deepEqual(rows, [{ path, operation, [operation === "add" ? "resultSha256" : "expectedSha256"]: asset.sha256 }]);
+    await assert.rejects(sdk.makeEfficientProposal(left, right, Buffer.from(JSON.stringify({ ...change, assets: [] })), limits),
+      errorCode("SDK.INVALID_STRUCTURE"));
+  }
+});
+
 test("musical projections preserve shared bytes and omit only identified history", async () => {
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
   const vectors = JSON.parse(await readFile(new URL("../../fixtures/musical-snapshot-projection.json", import.meta.url)));

@@ -99,7 +99,7 @@ The staged 5.4 OSTFP Validator now invokes the bounded active Generation Context
 | `makeInventory` | M4・Efficient Exchange 1.0.0 | 固定5.4の全プロジェクトと音楽スナップショットから目録とBoundInventory原本を作成する。親から既知の履歴を除く投影も両SDKで提供する。 | 全メンバーと束縛を照合する。投影ではScore・Production・Expression・DSPに所属する素材を保持する。他の役割や履歴に依存し得る拡張は要レビュー。 |
 | `readBlobRange` | M4・Efficient Exchange 1.0.0 | TypeScript/Pythonの受信要求とホストの許可済みバイト供給を結び、要求に対応する `blobChunk` を作成する。 | 完全素材の識別・区間・応答長・区間のハッシュを照合する。アクセス権とストレージはホストが管理する。 |
 | `readFragment` | M4 | Explicit JSON selections from a pinned inventory. | Exact selected values and honest omission/dependency coverage; fragments never masquerade as complete projects. |
-| `makeProposal` | M2 internal edit plan; M4 protocol form | Immutable local edit proposal, then complete base/result snapshots and protocol byte recipes. | Full required state, explicit write/protection scopes, actual assets and byte identities. Proposal construction does not apply an edit. |
+| `makeProposal` | M4・Efficient Exchange 1.0.0 | 二つの閉じた音楽スナップショットから受信側で再検査できる提案原本を作成する。文書と素材の変更、許可・保護ポインタを照合する。 | 目録は別途受け渡し、必要な素材は完全なバイトで転送する。送信側の差分レシピ作成は未実装。 |
 | `stageProposal` | M4 | Local bounded staging under host authority. | Reconstructs the complete proposed state, distinguishes waiting/ready/rejected, retains transaction identity and leaves active music unchanged. |
 | `queryTransaction` | M4 | Retained local transaction/outcome store. | Monotonic state, exact proposal identity, explicit expiry/unknown outcome; a query never creates a new edit. |
 | `commitProposal` | M4 | Atomic commit of a completely staged local proposal. | Rechecks current base, scope and bindings; applies once with a durable outcome; old base and duplicate/conflicting idempotency are explicit. |

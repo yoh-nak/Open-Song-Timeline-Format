@@ -1055,6 +1055,63 @@ def _blob_identity(value: object, pointer: str) -> ArtifactIdentity:
                             _byte_length(blob.get("byteLength"), pointer + "/byteLength"))
 
 
+def make_efficient_proposal(
+    base_source: bytes | bytearray, result_source: bytes | bytearray, intent: bytes | bytearray, limits: OstfpLimits, *,
+    max_proposal_bytes: int, max_inventory_bytes: int, max_record_bytes: int, max_message_bytes: int,
+) -> EfficientProposalInspection:
+    """Bind explicit write scopes to two closed 5.4 snapshots and author a propose message."""
+    _require_count(max_message_bytes, "max_message_bytes")
+    raw_plan = ByteSequence.capture(intent, max_proposal_bytes)
+    plan = _object(parse_json(raw_plan.copy_bytes(), require_number_round_trip=True), "/intent",
+                   ("messageId", "transactionId", "idempotencyKey", "id", "origin", "description", "documents", "assets"))
+    base = make_musical_snapshot_inventory(base_source, limits, max_inventory_bytes, max_record_bytes)
+    result = make_musical_snapshot_inventory(result_source, limits, max_inventory_bytes, max_record_bytes)
+    old = {row.path: row.sha256 for row in base.inventory.members}
+    current = {row.path: row.sha256 for row in result.inventory.members}
+
+    def changes(kind):
+        output = []
+        keys = ("path", "operation", "allowedPointers", "protectedPointers") if kind == "documents" else ("path", "operation")
+        for index, item in enumerate(_array(plan.get(kind), "/intent/" + kind)):
+            pointer = f"/intent/{kind}/{index}"
+            row = _object(item, pointer, keys)
+            path = row.get("path")
+            if not isinstance(path, str):
+                _invalid(pointer + "/path")
+            change = {"path": path, "operation": row.get("operation")}
+            if path in old:
+                change["expectedSha256"] = old[path]
+            if path in current:
+                change["resultSha256"] = current[path]
+            if kind == "documents":
+                change.update(allowedPointers=row.get("allowedPointers"), protectedPointers=row.get("protectedPointers"))
+            output.append(change)
+        return output
+
+    def identity(row):
+        return {"sha256": row.sha256, "byteLength": row.byte_length}
+
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+    proposal = {"id": plan.get("id"), "baseInventory": identity(base.inventory.inventory_identity),
+                "resultInventory": identity(result.inventory.inventory_identity), "documents": changes("documents"),
+                "assets": changes("assets"), "recipes": [], "origin": plan.get("origin")}
+    if "description" in plan:
+        proposal["description"] = plan["description"]
+    data = ByteSequence.capture(encode(proposal), max_proposal_bytes)
+    bound = dict(identity(data.identify()), dataBase64="", value=proposal)
+    message = {"protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0", "messageId": plan.get("messageId"),
+               "operation": "propose", "payload": {"transactionId": plan.get("transactionId"),
+               "idempotencyKey": plan.get("idempotencyKey"), "proposal": bound}}
+    if len(encode(message)) + 4 * ((data.byte_length + 2) // 3) > max_message_bytes:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Propose envelope exceeds its message limit.")
+    bound["dataBase64"] = b64encode(data.copy_bytes()).decode("ascii")
+    local = tuple({path: state.project.read_member(path) for path in state.project.member_paths} for state in (base, result))
+    return inspect_efficient_proposal(encode(message), max_message_bytes, max_proposal_bytes, max_inventory_bytes,
+                                      (base.inventory, result.inventory), local)
+
+
 def inspect_efficient_proposal(
     source: bytes | bytearray, max_message_bytes: int, max_proposal_bytes: int, max_inventory_bytes: int,
     retained_inventories: tuple[BoundInventoryInspection, ...] | list[BoundInventoryInspection] = (),

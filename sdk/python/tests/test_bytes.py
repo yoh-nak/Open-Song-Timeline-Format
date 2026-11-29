@@ -61,6 +61,72 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_author_efficient_proposal(self):
+        from ostf_sdk import check_efficient_proposal_resources, inspect_efficient_proposal, make_efficient_proposal
+        from base64 import b64decode
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "reference/ostf-5.4.0/examples/08-efficient-exchange.json").read_bytes())
+        members = {row["id"]: ByteSequence.capture(b64decode(row["dataBase64"]), 100000) for row in fixture["artifacts"]}
+        limits = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=10)
+        bounds = dict(max_proposal_bytes=10000, max_inventory_bytes=10000, max_record_bytes=30000, max_message_bytes=30000)
+        mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", 100)
+        def snapshot(name):
+            return _write_stored_ostfp("score.ostf", mime, members[name + "-manifest"], members[name + "-score"], [], limits).copy_bytes()
+
+        before, after = snapshot("base"), snapshot("result")
+        intent = json.loads((root / "examples/sdk/score-proposal-intent.json").read_bytes())
+        def make(plan, **overrides):
+            return make_efficient_proposal(before, after, json.dumps(plan).encode(), limits, **(bounds | overrides))
+
+        authored = make(intent)
+        self.assertEqual(authored.proposal_identity.sha256, "349cdf46b53eeea51122260a04f05f19b9ab2174678b696e894b5b906a346ce1")
+        self.assertEqual(authored.document_scopes, (("score.ostf", "checked"),))
+        body = json.loads(authored.proposal_bytes.copy_bytes())
+        self.assertEqual(body["documents"], json.loads(members["proposal"].copy_bytes())["documents"])
+        self.assertEqual(body["recipes"], [])
+        receiver = inspect_efficient_proposal(authored.original.copy_bytes(), 30000, 10000, 10000,
+                                              [authored.base_inventory, authored.result_inventory])
+        self.assertEqual(receiver.proposal_identity, authored.proposal_identity)
+        self.assertTrue(receiver.member_changes_checked)
+        blobs = {value.identify().sha256: value for value in (*members.values(), mime)}
+        prepared = check_efficient_proposal_resources(authored.original.copy_bytes(), 30000, 10000, 10000,
+                                                       [authored.base_inventory, authored.result_inventory], blobs, limits)
+        self.assertEqual(prepared.state, "local-checks-passed")
+        make(intent, max_message_bytes=authored.original.byte_length)
+        with self.assertRaises(SdkError) as failure:
+            make(intent, max_message_bytes=authored.original.byte_length - 1)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        for rows in ([], [dict(intent["documents"][0], allowedPointers=["/song/title"])],
+                     [dict(intent["documents"][0], protectedPointers=["/song/title"])]):
+            with self.subTest(rows=rows), self.assertRaises(SdkError) as failure:
+                make(dict(intent, documents=rows))
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
+        path = "assets/lyrics.txt"
+        content = ByteSequence.capture(b"Original lyrics\n", 100)
+        asset = content.identify()
+        manifest = json.loads(members["base-manifest"].copy_bytes())
+        score = json.loads(members["base-score"].copy_bytes())
+        score["resources"].append(dict(id="lyrics-text", kind="text", uri=path, sha256=asset.sha256))
+        score_bytes = ByteSequence.capture(json.dumps(score).encode(), 10000)
+        manifest["score"]["sha256"] = score_bytes.identify().sha256
+        manifest["assets"].append(dict(id="attachment", path=path, purpose="scoreAttachment", mediaType="text/plain",
+                                       sha256=asset.sha256, sizeBytes=asset.byte_length))
+        manifest["bindings"].append(dict(documentPath="score.ostf", resourceId="lyrics-text",
+                                         resourceKind="coreResource", assetId="attachment"))
+        extended = _write_stored_ostfp("score.ostf", mime, ByteSequence.capture(json.dumps(manifest).encode(), 10000),
+                                       score_bytes, [(path, content)], limits).copy_bytes()
+        for left, right, operation in ((before, extended, "add"), (extended, before, "remove")):
+            change = dict(intent, documents=[dict(path="score.ostf", operation="replace", allowedPointers=["/resources"],
+                                                  protectedPointers=["/timeline"])], assets=[dict(path=path, operation=operation)])
+            output = make_efficient_proposal(left, right, json.dumps(change).encode(), limits, **bounds)
+            field = "resultSha256" if operation == "add" else "expectedSha256"
+            self.assertEqual(json.loads(output.proposal_bytes.copy_bytes())["assets"],
+                             [{"path": path, "operation": operation, field: asset.sha256}])
+            with self.assertRaises(SdkError) as failure:
+                make_efficient_proposal(left, right, json.dumps(dict(change, assets=[])).encode(), limits, **bounds)
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
     def test_candidate_decimal_clocks(self):
         from ostf_sdk import compare_candidate_source_duration_limit, compare_draft_visit_duration_limit
         source = (Path(__file__).resolve().parents[3] / "examples/sdk/decimal-clocks.candidate.ostf").read_bytes()

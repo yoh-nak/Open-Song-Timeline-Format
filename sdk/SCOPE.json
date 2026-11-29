@@ -7,6 +7,15 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "proposalAuthoring": {
+    "typescript": "makeEfficientProposal",
+    "python": "make_efficient_proposal",
+    "protocol": "OSTF-Efficient-Exchange",
+    "version": "1.0.0",
+    "input": "Two closed musical snapshots in OSTFP 1.4.0 with Score 5.4.0; explicit document pointers and asset operations",
+    "inventoryDelivery": "separate bound records",
+    "byteRecipes": false
+  },
   "candidateFrameDurationLimit": {
     "typescript": "compareCandidateFrameDurationLimit",
     "python": "compare_candidate_frame_duration_limit",
@@ -280,7 +289,6 @@
   "nativeModuleConformanceClaims": [],
   "implementedContractOperations": [],
   "unimplementedContractOperations": [
-    "makeProposal",
     "interpretExpression",
     "renderPortableDsp",
     "recordObservation"
@@ -301,7 +309,7 @@
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
-    "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment",
+    "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
     "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "submitGeneration"
   ],
   "boundedInspections": [

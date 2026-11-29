@@ -896,6 +896,50 @@ export async function reconstructEfficientBlobRecipe(
   return result;
 }
 
+/** Bind declared write scopes to two complete fixed 5.4 musical snapshots. */
+export async function makeEfficientProposal(
+  baseSource: Uint8Array, resultSource: Uint8Array, intent: Uint8Array, limits: OstfpLimits & {
+    maxProposalBytes: number; maxInventoryBytes: number; maxRecordBytes: number; maxMessageBytes: number;
+  },
+) {
+  const { maxProposalBytes, maxInventoryBytes, maxRecordBytes, maxMessageBytes } = limits;
+  if (![maxProposalBytes, maxInventoryBytes, maxRecordBytes, maxMessageBytes].every(n => Number.isSafeInteger(n) && n >= 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative proposal, inventory, record and message limits.");
+  }
+  const plan = object(parseJson(ByteSequence.capture(intent, maxProposalBytes).copyBytes(), "round-trip"), "/intent",
+    ["messageId", "transactionId", "idempotencyKey", "id", "origin", "description", "documents", "assets"]);
+  const [base, result] = await Promise.all([
+    makeMusicalSnapshotInventory(baseSource, limits, maxInventoryBytes, maxRecordBytes),
+    makeMusicalSnapshotInventory(resultSource, limits, maxInventoryBytes, maxRecordBytes),
+  ]);
+  const old = new Map(base.inventory.members.map(row => [row.path, row.sha256]));
+  const current = new Map(result.inventory.members.map(row => [row.path, row.sha256]));
+  const changes = (kind: "documents" | "assets") => array(plan[kind], "/intent/" + kind).map((item, index) => {
+    const pointer = "/intent/" + kind + "/" + index;
+    const keys = kind === "documents" ? ["path", "operation", "allowedPointers", "protectedPointers"] : ["path", "operation"];
+    const row = object(item, pointer, keys);
+    if (typeof row.path !== "string") invalid(pointer + "/path");
+    const expectedSha256 = old.get(row.path), resultSha256 = current.get(row.path);
+    return { path: row.path, operation: row.operation, expectedSha256, resultSha256,
+      ...(kind === "documents" ? { allowedPointers: row.allowedPointers, protectedPointers: row.protectedPointers } : {}) };
+  });
+  const proposal = { id: plan.id, baseInventory: base.inventory.inventoryIdentity, resultInventory: result.inventory.inventoryIdentity,
+    documents: changes("documents"), assets: changes("assets"), recipes: [], origin: plan.origin, description: plan.description };
+  const encoder = new TextEncoder();
+  const bytes = ByteSequence.capture(encoder.encode(JSON.stringify(proposal)), maxProposalBytes);
+  const identity = await bytes.identify();
+  const bound = { ...identity, dataBase64: "", value: proposal };
+  const message = { protocol: "OSTF-Efficient-Exchange", protocolVersion: "1.0.0", messageId: plan.messageId, operation: "propose",
+    payload: { transactionId: plan.transactionId, idempotencyKey: plan.idempotencyKey, proposal: bound } };
+  if (encoder.encode(JSON.stringify(message)).length + 4 * Math.ceil(bytes.byteLength / 3) > maxMessageBytes) {
+    throw new SdkError("SDK.RESOURCE_LIMIT", "Propose envelope exceeds its message limit.");
+  }
+  bound.dataBase64 = encodeBase64(bytes.copyBytes());
+  const local = (project: OstfpInspection) => new Map(project.memberPaths.map(path => [path, project.readMember(path)]));
+  return inspectEfficientProposal(encoder.encode(JSON.stringify(message)), maxMessageBytes, maxProposalBytes, maxInventoryBytes,
+    [base.inventory, result.inventory], { before: local(base.project), after: local(result.project) });
+}
+
 /** Inspect a propose message without staging or applying its proposal. */
 export async function inspectEfficientProposal(
   source: Uint8Array, maxMessageBytes: number, maxProposalBytes: number, maxInventoryBytes: number,

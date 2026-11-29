@@ -1,5 +1,30 @@
 # OSTF SDK 開発者マニュアル
 
+## 編集前後のスナップショットから提案を作る
+
+編集前と編集後の固定5.4 OSTFPを用意します。両方に同じプロジェクトIDを使い、必要な文書と素材を同梱します。履歴を含む親プロジェクトから開始する場合は、先に `projectOstfpMusicalSnapshot`／`project_ostfp_musical_snapshot` で音楽スナップショットを作成します。
+
+固定例08に合わせた入力例は、Scoreの曲名とリビジョンIDの変更を許可し、タイムライン・歌詞・トラックを保護します。入力例の `origin` は `authored-fixture` です。利用者が作成した提案には `user-authored` を指定します。[入力例](../examples/sdk/score-proposal-intent.json)
+
+```js
+const intent = await readFile("examples/sdk/score-proposal-intent.json");
+const proposal = await makeEfficientProposal(beforeBytes, afterBytes, intent, {
+  ...zipLimits, maxInventoryBytes: 10000, maxRecordBytes: 30000,
+  maxProposalBytes: 10000, maxMessageBytes: 30000
+});
+const message = proposal.original.copyBytes();
+```
+
+```python
+intent = Path("examples/sdk/score-proposal-intent.json").read_bytes()
+proposal = make_efficient_proposal(before_bytes, after_bytes, intent, zip_limits,
+                                   max_inventory_bytes=10000, max_record_bytes=30000,
+                                   max_proposal_bytes=10000, max_message_bytes=30000)
+message = proposal.original.copy_bytes()
+```
+
+受信側にはメッセージと二つの目録を渡します。TypeScriptでは各目録の `baseInventory.original`・`resultInventory.original`、Pythonでは `base_inventory.original`・`result_inventory.original` から転送用バイトを取得できます。受信側は保持している目録の識別子を再利用でき、不足する素材を要求できます。公開APIは、宣言外の変更や保護された値の変更が見つかると、提案の作成時に診断を返します。
+
 ## テンポが変わる区間を秒数上限と比較する
 
 楽譜上の区間にはSource Tickを使います。候補Scoreの原本と、選択済みのOfferのJSON原本を渡してください。次の例では480 Tick目から960 Tick分を選びます。最初の480 Tickは0.48秒、残りは0.24秒なので、上限0.72秒にちょうど収まります。[使用するScore](../examples/sdk/decimal-clocks.candidate.ostf)

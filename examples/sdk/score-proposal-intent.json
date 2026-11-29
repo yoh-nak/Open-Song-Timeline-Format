@@ -1,0 +1,15 @@
+{
+  "messageId": "title-message",
+  "transactionId": "title-transaction",
+  "idempotencyKey": "rename-once",
+  "id": "title-proposal",
+  "origin": "authored-fixture",
+  "description": "Rename the song and record its revision.",
+  "documents": [{
+    "path": "score.ostf",
+    "operation": "replace",
+    "allowedPointers": ["/song/title", "/document/revisionId"],
+    "protectedPointers": ["/document/id", "/timeline", "/harmony", "/tracks", "/lyrics", "/resources", "/soundSlots"]
+  }],
+  "assets": []
+}
