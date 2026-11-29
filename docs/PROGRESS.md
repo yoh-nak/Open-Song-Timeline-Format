@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 実製品Scale提案を両言語の隔離SDKで比較
+
+インストール済みCLIの任意のStudio製品試験を拡張した。実製品から取得した同じScale提案を、隔離TypeScriptとPythonで固定5.4と6.0候補のOSTFPにそれぞれ確定する。両SDKが再読込したScoreがバイト単位で一致し、競合を拒否し、Undoで元のZIPを完全復元することを確認した。成果物は先行の `sdk-distribution-jB3RIO` を再利用した。次はScale EditorのProduction Session構成を含む候補OSTFPで、確定済みScoreとツール設定の両方を照合する。Studio `467a6cc064dca7b0689eb607cf27f28e86b9e7f9` では6.0候補は読取専用の概要表示を使うため、Studioと第三者DAWの編集保存・再読込の実製品試験には対応ビルドが必要。
+
 ## 2026-11-29 — 配布一式の再検証とStudio製Scale Editorの公開契約
 
 `3b02c192b2e4a087a66a5828381ad76022abfd74` のクリーンな作業ツリーで、TypeScript 5.9.3とPython 3.13.9を使い隔離npm・wheelを再検証した。初回はインストール済みCLI工程が180秒で時間切れとなり、子工程の上限を600秒に変更した再試行は成功した。`sdk-distribution-jB3RIO/verification.json` と配布物、スキーマ、候補ログ、Studio向け試験入力の識別情報を照合した。固定0.7チェックポイントの異言語交換、SQLite引継ぎ・競合・応答喪失復旧も再確認した。

@@ -217,6 +217,8 @@ node examples/sdk/studio_ostfp_acceptance.mjs artifacts/studio-acceptance-run
 
 ## Scale Editor製品の公開IIDでの受入
 
+隔離配布の製品試験では、同じ提案を両SDKで確定する。5.4と6.0候補で、再読込後のScoreのバイト一致、競合拒否、Undoによる元のZIPの復元を確認した。Studioアプリと第三者DAWの往復では、候補の編集保存およびツール構成の復元が残る。
+
 2026-11-29に、公開IIDを備えたWindows Synth版をStudio本体に依存しないプローブで発見した。隔離配布のTypeScript参照ホストで製品が返した提案を5.4と6.0候補に確定し、単体Scoreの出力と再読込したOSTFPのScoreバイトの一致、競合拒否、Undo後の原本一致を確認した。Python参照ホストでもCore 5.4／OSTFP 1.4の確定・再読込・Undoを確認した。[ビルド識別子と実行範囲](PROGRESS.md)。
 
 Studioのコミット `e9f97ca54831e467b3029a47e140ac5cdd3d4f76` で確認した `src/plugins/scale/ScaleEditor.cpp` の `Processor::queryIAudioProcessor` は、Studio内の `trackToolId` と `projectScalesId` を実装し、他のIIDはJUCEの既定処理に渡す。Windowsの既存Effects版・Synth版では、最小ホストによるOSTF Toolsの公開IID照会が `tresult 1` を返した。試験したバイナリの識別子は [進捗記録](PROGRESS.md) を参照する。

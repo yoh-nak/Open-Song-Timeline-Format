@@ -492,6 +492,7 @@ try {
     assert.deepEqual(candidateHarmony.scales, reopened.scales);
     assert.throws(() => candidateScaleHost.commit(competingCandidateEdit), /base revision has changed/u);
     assert.deepEqual(candidateScaleHost.undo().archive.copyBytes(), candidateScaleSource);
+    const studioScalePaths = [];
     if (studioScale) {
       const modulePath = resolve(studioScale);
       const product = spawnSync(resolve(probe), [modulePath], { encoding: "utf8", timeout: 30000 });
@@ -509,6 +510,7 @@ try {
       const result = /^OSTF Tools scale proposal: (.+)$/mu.exec(response.stdout)?.[1];
       assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
       const changes = Buffer.from(result);
+      if (python) studioScalePaths.push(await store("studio-scale-proposal.json", changes));
       for (const variant of [
         { source: archive.copyBytes(), inspect: inspectOstfp, candidate: false },
         { source: candidateScaleSource, inspect: inspectNativeOstfpCandidate, candidate: true },
@@ -530,6 +532,11 @@ try {
         assert.ok(harmony.scales.length > 0);
         assert.throws(() => productHost.commit(competing), /base revision has changed/u);
         assert.deepEqual(productHost.undo().archive.copyBytes(), variant.source);
+        if (python) {
+          const version = variant.candidate ? "candidate" : "baseline";
+          studioScalePaths.push(await store(`studio-scale-${version}-original.ostfp`, variant.source));
+          studioScalePaths.push(await store(`studio-scale-${version}-edited.ostfp`, committed.archive.copyBytes()));
+        }
       }
       console.log("Studio Scale Editor module proposal committed, reopened and undone in baseline and candidate OSTFP");
     }
@@ -541,7 +548,7 @@ try {
       const pythonResult = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 from pathlib import Path
-site, proposal_path, *paths = sys.argv[1:]
+site, *round_trips = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
 from ostf_sdk import DraftOstfpScaleHost, OstfpLimits, SdkError, inspect_ostfp, inspect_native_ostfp_candidate
@@ -554,9 +561,9 @@ def require_error(action, code):
     else:
         raise AssertionError(f"Expected {code}")
 
-proposal = Path(proposal_path).read_bytes()
 limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
-for candidate, archive_path, expected_path in ((False, *paths[:2]), (True, *paths[2:])):
+
+def check_round_trip(candidate, archive_path, expected_path, proposal):
     inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
     original = Path(archive_path).read_bytes()
     host = DraftOstfpScaleHost(original, limits, candidate=candidate)
@@ -579,8 +586,18 @@ for candidate, archive_path, expected_path in ((False, *paths[:2]), (True, *path
     assert undone.revision == committed.revision + 1
     assert undone.archive.copy_bytes() == original
     require_error(lambda: host.stage(selection, proposal), "SDK.STALE_ARTIFACT")
-`, pythonSite ? resolve(pythonSite) : "", proposalPath, originalPath, savedPath, candidateSourcePath, candidateSavedPath], { encoding: "utf8", timeout: 30000 });
+
+for offset in range(0, len(round_trips), 5):
+    proposal_path, baseline, baseline_saved, candidate, candidate_saved = round_trips[offset:offset + 5]
+    proposal = Path(proposal_path).read_bytes()
+    check_round_trip(False, baseline, baseline_saved, proposal)
+    check_round_trip(True, candidate, candidate_saved, proposal)
+`, pythonSite ? resolve(pythonSite) : "", proposalPath, originalPath, savedPath, candidateSourcePath, candidateSavedPath,
+      ...studioScalePaths], { encoding: "utf8", timeout: 30000 });
       assert.equal(pythonResult.status, 0, pythonResult.error?.message ?? pythonResult.stderr);
+      if (studioScalePaths.length > 0) {
+        console.log("Installed Python host matched Studio Scale Editor Score bytes, conflict rejection and Undo in both formats");
+      }
     }
     console.log("Native VST3 Scale proposal committed, reopened and undone in baseline and candidate OSTFP");
   }
