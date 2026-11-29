@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 隔離配布物で歌唱素材と候補スキーマを再検証
+
+Windows x64、Node.js 22.13.1、Python 3.13.9でクリーンな 4f5af9b4e2a8c90a36174d5150900fbebfb9f255 を再構築した。既定の180秒はCLI検査で時間切れとなり、600秒で再試行して配布監査が完了した。隔離npm・wheelの歌唱参照とPCM往復、CLI、VST3試験、候補の公開配置15スキーマが通過した。sdk-distribution-TCLJdj の配布物、ログ、草案19ファイル・候補16ファイルの識別情報とSDK対応範囲を照合した。非Windows環境の監査は未実施。
+
 ## 候補OSTFP素材移行修正後の全SDK回帰検証
 
 Windowsのクリーンな 6d07c3765a97d5c82077c360da16369abffeb5d4 でTypeScriptを再ビルドし、package.jsonに登録された3テストファイルをOSTF_TEST_PYTHON付きで実行した。59件が通過した。Pythonのunittest discoverは49件が通過した。次は最新の配布物を再構築し、隔離インストールから候補スキーマに対する適合性を照合する。

@@ -2,7 +2,7 @@
 
 **プロジェクト運用方針案／2026-11-28時点**
 
-規格、SDK、SDKの実行記録、Studioの統合状態は、それぞれ独立して管理します。この方針は新たな対話承認の関門を設けるものではありません。作業時点の利用者の指示と、環境の権限・公開方針に従います。
+規格、SDK、SDKの実行記録、独立実装の統合状態は、それぞれ独立して管理します。この方針は新たな対話承認の関門を設けるものではありません。作業時点の利用者の指示と、環境の権限・公開方針に従います。
 
 ## 1. 現在の状態
 
@@ -15,18 +15,18 @@
 | OSTF Tools | SDKと独立試験ホストで能力交渉と限定編集を検証した。 | 対応を表明する操作を製品非依存の試験入力で検証する。個別製品の相互運用結果は任意の統合記録として追跡する。 |
 | GitHubとパッケージ配布 | ソースを公式リポジトリの `develop` で管理し、検査用配布物はローカルに保存している。 | 正式リリースの実行、タグ、公開設定は別途の指示に従う。 |
 
-検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-rU8olV/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を参照する。
+検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-TCLJdj/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を参照する。
 
 5.4のアーカイブに含まれる過去の報告書は、その当時の版と作業だけを説明します。6.0の検証結果として転用しません。
 
-スキーマ付き配布検証では候補の適合試験ログを `candidate-conformance.log` に保存し、その長さとSHA-256を `verification.json` に記録する。このログは候補スキーマとSDKを使った検証の記録である。Studioの製品受入は別の実行記録として扱う。[候補OSTFPの適合性と受入証拠](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠) を参照する。
+スキーマ付き配布検証では候補の適合試験ログを `candidate-conformance.log` に保存し、その長さとSHA-256を `verification.json` に記録する。このログは候補スキーマとSDKを使った検証の記録である。独立実装の受入は別の実行記録として扱う。[候補OSTFPの適合性と受入証拠](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠) を参照する。
 
 配布監査の `installed-cli.log` と `verification.json` は、任意のネイティブ試験で使用したVST3モジュールとプローブを長さ・SHA-256で特定する。成果物検証器はログの完全性とネイティブ試験の成功記録を確認する。ネイティブ入力ファイルは監査成果物に同梱せず、記録は再実行時の入力照合に使用する。
 
 現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
 
 ```powershell
-node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-rU8olV --scope sdk/SCOPE.json
+node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-TCLJdj --scope sdk/SCOPE.json
 ```
 
 この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。

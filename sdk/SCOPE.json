@@ -29,10 +29,10 @@
   ],
   "rustPreview": { "path": "rust", "status": "partial-source-verification", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
   "candidateDistributionEvidence": {
-    "sourceCommit": "618cdf9a035ec30fdd777e905f7279ed627a424c",
-    "report": "../artifacts/sdk-distribution-rU8olV/verification.json",
+    "sourceCommit": "4f5af9b4e2a8c90a36174d5150900fbebfb9f255",
+    "report": "../artifacts/sdk-distribution-TCLJdj/verification.json",
     "platform": "Windows x64",
-    "runtimes": { "node": "22.13.1", "python": "3.11.9" },
+    "runtimes": { "node": "22.13.1", "python": "3.13.9" },
     "wireVersions": {
       "score": { "format": "OSTF", "version": "6.0.0" },
       "manifest": { "packageFormat": "OSTFP", "packageVersion": "2.0.0", "scoreVersion": "6.0.0" }
