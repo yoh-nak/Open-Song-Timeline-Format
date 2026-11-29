@@ -111,7 +111,7 @@ Preserving an opaque companion does not establish semantic `read` of that module
 | 単体候補OSTF | 曲名の置換、副題の追加・置換・削除、単体Coreの5.4への投影に対応する。 | SDKの編集では元のSHA-256とバイト長が必要。Converterは入力と出力の識別子を返し、既存出力への上書きを拒否する。投影は固定5.4の対応範囲と再移行の完全一致を要求する。 |
 | 候補OSTFP | パッケージ内Scoreの曲名を置換し、副題を追加・置換・削除する。依存する文書の束縛を更新し、対応する素材や文書を5.4へ投影する。 | 操作ごとの依存文書の条件はAPIリファレンスを参照。保存Render、証拠、準備済みセッションには個別の条件がある。 |
 
-候補適合試験では、固定Portable DSP例04の任意補足文書のManifest宣言と完全バイトを、候補編集後と5.4への投影後に照合した。Windowsで両SDKの投影ZIPのSHA-256が一致した。JSONに改行だけを追加して旧SHA-256を宣言した入力は、両SDKが `SDK.INVALID_MANIFEST` で拒否した。
+候補適合試験では、固定Portable DSP例04の任意補足文書のManifest宣言と完全バイトを、候補編集後と5.4への投影後に照合した。Windowsで両SDKの投影ZIPのSHA-256が一致した。往復テストはUbuntu 24.04とmacOS 15の隔離配布CI 46255458309でも成功した。JSONに改行だけを追加して旧SHA-256を宣言した入力は、両SDKが `SDK.INVALID_MANIFEST` で拒否した。
 
 固定Portable DSP例04を用いた配布CLI試験では、同じ候補Scoreへの曲名編集と、副題の追加・置換・削除について、単体OSTFとOSTFPから投影した5.4のScoreを完全バイトで比較する。
 
@@ -363,7 +363,7 @@ M5のネイティブ移行契約案と履歴部分スキーマを作成した。
 
 固定例03〜05の移行出力を生成スキーマに照合する独立スクリプトを追加した。現環境ではAjvを取得できず、Draft 2020-12の全面検証は未実施。文書の版と限定されたプロファイル条件はNode.js上で照合した。
 
-両SDKで検証済み外部コンテキストに対する試作生成要求を作成・検証する。結果文書の識別子と単純なNote差分、Manifestの変更、コンパニオンpinの再計算、残るメンバーの同一性を検査する。検査済み候補をローカルの条件付きストアで採用し、採用IDによる再送照合を行う。レポート・レンダーの有効性再確認、Studio接続、Pythonの実行確認は未実装または未検証。
+両SDKで検証済み外部コンテキストに対する試作生成要求を作成・検証する。結果文書の識別子と単純なNote差分、Manifestの変更、コンパニオンpinの再計算、残るメンバーの同一性を検査する。検査済み候補をローカルの条件付きストアで採用し、採用IDによる再送照合を行う。レポート・レンダーの有効性再確認、Pythonの実行確認は未実装または未検証。
 
 `examples/sdk/draft-adoption.md` に言語間の採用再送サンプルがある。Node.jsで作成と再送を確認した。Pythonから同じSQLiteを開く相互運用確認は未実施。
 
@@ -519,7 +519,7 @@ Generation・Reproducibilityの証拠抽出に資源束縛を追加し、固定�
 
 独立試験ホストは候補OSTFPの編集案をSQLiteへ改訂付きで確定し、競合拒否、別プロジェクトの保持、Undo後の再接続によるZIP原本の完全復元を確認した。
 
-公開VST3 IIDを備えた独立試験ツールとStudio製Note Split Windows版の分割提案を、隔離TypeScript・Python SDKで5.4と6.0候補のOSTFPへ保存した。両SDKが再読込したScoreはバイト一致し、選択外のNoteと候補のプラグイン状態を保持した。独立ホストでStudio製ツールの提案を確定し、Undo後の原本一致を確認した。Studio本体と第三者DAWによる製品間往復は未検証。
+公開VST3 IIDを備えた独立試験ツールの分割提案を、隔離TypeScript・Python SDKで5.4と6.0候補のOSTFPへ保存した。両SDKが再読込したScoreはバイト一致し、選択外のNoteと候補のプラグイン状態を保持した。独立ホストで競合の拒否とUndo後の原本一致も確認した。
 
 TypeScript・Pythonの試作APIはCore 5.4.0の単一Clipの直接Noteを対象とする。有限Performance PlanはVisit・Section・Track参照を検査して保持する。Visit PartのplayingRole置換は、同一Trackの交差する区間への参照に限定する。pitchRangeは音域と区間を検査し、improvisationのexplicitScale・songScaleは主音と間隔を検査し、effectiveKeyScaleは区間内の有効な調を解決して維持する。harmonyScalesは時刻付き参照を解決し、区間内の参照先の重複を拒否する。分割対象Noteへの束縛には追加断片のIDを発音順で加える。OSTFP 1.4では、Companionなし、またはProduction 0.7.0のデバイスなしTrack・Audio Track・Bus・Masterルーティングと、参照が解決できる非循環のセンドを許容し、ScoreとProductionのハッシュ参照を更新する。Channel・Sendの検証済みミキサーオートメーションと、明示的なローカル束縛を持つProductionの `other` 素材または `audioSource` 素材は内容を保持する。通常の音声領域は、フレーム範囲と配置を照合して保存する。Compと選択を持たない単純な音声Take Groupは、ミュートと候補の所有・区間を検査して保持する。遷移なしのregions方式Compは、選択状態と出力のフレーム、ゲイン、フェードを検証する。線形遷移がある場合は、出力の和集合とソース区間の一致をValidatorで検査し、遷移窓と交差しない出力と、フェードの向きから候補を一意に特定できる遷移出力は、フレーム・ゲイン・フェードも照合する。線形遷移付きCompは全出力の照合に成功した場合に保存する。レンダー済み出力は、元候補と素材宣言を共用していないことをValidatorで検査する。素材の束縛と再生選択が妥当なら保存時も原本のバイトを保持する。レンダリングの来歴を証明する検査は別工程。Performance Planを保持できるScore編集では、有限Visitの解決と区間の交差を検査し、Visit別の音声Comp指定を保持する。ライブ選択の候補と重み、選択履歴の連番を検査し、履歴上の削除済みComp IDは維持する。Section束縛と親Takeの解決・非循環性を照合し、候補の出自と評価も保持する。明示されたリリースベロシティは分割先すべてに引き継ぐ。明示された確率0・1と、全発音で範囲内の相対ベロシティ偏差も継承する。中間確率、固定トリガーおよび他のCompanion依存は別工程。 [API](../sdk/API_REFERENCE.md) · [共通サンプル](../sdk/fixtures/tool-note-split-cases.json) Core 5.4.0のChordは、一意なID、Tick区間、ラベル、指定されたルート・半音間隔・ベース・ボイシングを検査して保持する。Chordを指すScaleの対象IDは維持する。Core 5.4.0の拡張Directionは、一点のatまたはstartとdurationによる区間、および名前空間付きのparametersを検査して保持する。data内の独自参照は解釈・変換せず、独自ツール側で分割後の適用を判断する。
 
@@ -532,7 +532,7 @@ Production Session 0.7.0では、有効・無効またはバイパス状態を�
 
 再オープン時の保存済みデバイス列は channel.deviceIds の順序で取得する。enabled、bypass、プラグイン記述子、onUnavailable、状態素材の解決状況を返し、解決済みのローカル素材だけを元のバイトで取得できる。これは保存時点の値であり、オートメーション適用後の状態は別途評価する。 TypeScriptでは project.inspectProductionDeviceChain(channelId)、Pythonでは project.inspect_production_device_chain(channel_id) を使う。
 
-Both SDKs expose a read-only host inventory for inspected OSTFPs. It reports declared versions and scoped local asset bindings with original ZIP identity. The baseline fallback projection witness compares both reports on the same ZIP. Both SDK suites also check that external declarations and unbound resources are reported independently. Studio acceptance and playback remain separate integration work.
+Both SDKs expose a read-only host inventory for inspected OSTFPs. It reports declared versions and scoped local asset bindings with original ZIP identity. The baseline fallback projection witness compares both reports on the same ZIP. Both SDK suites also check that external declarations and unbound resources are reported independently.
 
 Both SDKs verify the extension check in standalone Core 5.4 Comp output velocity editing. A dependency on the edited output Note requires review. An extension referencing only the linked and unchanged source Take Note is preserved byte-for-byte.
 
