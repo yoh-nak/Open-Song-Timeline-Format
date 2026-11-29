@@ -511,9 +511,38 @@ try {
       assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
       const changes = Buffer.from(result);
       if (python) studioScalePaths.push(await store("studio-scale-proposal.json", changes));
+      const state = bytes(Uint8Array.of(0, 255, 42));
+      const stateHash = (await state.identify()).sha256;
+      const productionPath = "scale-production.json";
+      const statePath = "scale-state.bin";
+      const scaleManifest = parse(manifest);
+      const production = bytes(JSON.stringify({
+        profile: "OSTF-Production-Session", profileVersion: "0.7.0",
+        score: { formatVersion: "5.4.0", sha256: scaleManifest.score.sha256 },
+        channels: [
+          { id: "track", kind: "track", trackId: velocity.target.trackId, outputChannelId: "master", deviceIds: ["scale", "instrument"] },
+          { id: "master", kind: "master", deviceIds: [] },
+        ].map(channel => ({ audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false, ...channel })),
+        devices: [
+          { id: "scale", role: "utility", enabled: true, bypass: true, onUnavailable: "preserveAndBypass", stateAssetId: "state",
+            plugin: { format: "vst3", pluginId: cid, name: "OSTF Scale Editor" } },
+          { id: "instrument", role: "instrument", enabled: true, bypass: false,
+            plugin: { format: "vst3", pluginId: instrumentClassId, name: "Fixture instrument" } },
+        ],
+        assets: [{ id: "state", purpose: "pluginState", uri: statePath, sha256: stateHash, byteLength: state.byteLength }],
+      }));
+      scaleManifest.documents.push({ id: "production", path: productionPath, role: "productionSession",
+        family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 });
+      scaleManifest.assets.push({ id: "local-state", path: statePath, purpose: "pluginState",
+        mediaType: "application/octet-stream", sha256: stateHash, sizeBytes: state.byteLength });
+      scaleManifest.bindings.push({ documentPath: productionPath, resourceKind: "productionAsset", resourceId: "state", assetId: "local-state" });
+      const configuredArchive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
+        bytes(JSON.stringify(scaleManifest)), score, [[productionPath, production], [statePath, state]], limits);
+      const configuredDraft = await migrateOstfpToNativeDraft(configuredArchive.copyBytes(), limits);
+      const configuredCandidate = await migrateDraftOstfpToCandidate(configuredDraft.output.copyBytes(), limits);
       for (const variant of [
-        { source: archive.copyBytes(), inspect: inspectOstfp, candidate: false },
-        { source: candidateScaleSource, inspect: inspectNativeOstfpCandidate, candidate: true },
+        { source: configuredArchive.copyBytes(), inspect: inspectOstfp, candidate: false },
+        { source: configuredCandidate.output.copyBytes(), inspect: inspectNativeOstfpCandidate, candidate: true },
       ]) {
         const productHost = new DraftOstfpScaleHost(variant.source, limits, { candidate: variant.candidate });
         const selection = await productHost.select(480, 960);
@@ -530,6 +559,11 @@ try {
         const harmony = readDraftScaleContext(reopened.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
         assert.deepEqual(harmony.chords, [chord]);
         assert.ok(harmony.scales.length > 0);
+        const chain = reopened.inspectProductionDeviceChain("track");
+        assert.deepEqual(chain.map(slot => slot.plugin.pluginId), [cid, instrumentClassId]);
+        assert.deepEqual(chain.map(slot => slot.bypass), [true, false]);
+        assert.equal(chain[0].onUnavailable, "preserveAndBypass");
+        assert.deepEqual(chain[0].stateBytes.copyBytes(), state.copyBytes());
         assert.throws(() => productHost.commit(competing), /base revision has changed/u);
         assert.deepEqual(productHost.undo().archive.copyBytes(), variant.source);
         if (python) {
@@ -580,6 +614,9 @@ def check_round_trip(candidate, archive_path, expected_path, proposal):
     expected = inspect(Path(expected_path).read_bytes(), limits)
     actual = inspect(committed.archive.copy_bytes(), limits)
     assert actual.score.original.copy_bytes() == expected.score.original.copy_bytes()
+    if "scale-production.json" in expected.member_paths:
+        for member in ("scale-production.json", "scale-state.bin"):
+            assert actual.read_member(member).copy_bytes() == expected.read_member(member).copy_bytes()
     require_error(lambda: host.commit(concurrent), "SDK.STALE_ARTIFACT")
     require_error(lambda: host.commit(transaction), "SDK.INVALID_ARGUMENT")
     undone = host.undo()

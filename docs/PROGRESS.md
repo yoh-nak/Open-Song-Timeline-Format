@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Scale Editor構成を伴うOSTFPの編集保存
+
+Windows Synth版Scale Editorの既知IIDで得た実製品提案を、Production Session付き5.4・6.0候補OSTFPに両言語の隔離SDKで確定した。再読込後のScore、Production文書、束縛された状態バイトを照合し、ツールと音源の順序、バイパス、利用不能時の方針、競合拒否とUndoを確認した。構成の状態は保持検査用の不透明なバイト列を使用した。次は実製品から取得した状態で、別インスタンスへの設定復元と復元後の公開提案をそれぞれ検証する。
+
 ## 2026-11-29 — 実製品Scale提案を両言語の隔離SDKで比較
 
 インストール済みCLIの任意のStudio製品試験を拡張した。実製品から取得した同じScale提案を、隔離TypeScriptとPythonで固定5.4と6.0候補のOSTFPにそれぞれ確定する。両SDKが再読込したScoreがバイト単位で一致し、競合を拒否し、Undoで元のZIPを完全復元することを確認した。成果物は先行の `sdk-distribution-jB3RIO` を再利用した。次はScale EditorのProduction Session構成を含む候補OSTFPで、確定済みScoreとツール設定の両方を照合する。Studio `467a6cc064dca7b0689eb607cf27f28e86b9e7f9` では6.0候補は読取専用の概要表示を使うため、Studioと第三者DAWの編集保存・再読込の実製品試験には対応ビルドが必要。
