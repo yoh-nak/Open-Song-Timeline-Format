@@ -1517,7 +1517,8 @@ console.log("Reissued candidate evidence after a Manifest title edit and checkpo
 
 
 
-const fixedDsp = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
+const fixedDspPath = fileURLToPath(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
+const fixedDsp = await readFile(fixedDspPath);
 const draftDsp = await migrateOstfpToNativeDraft(fixedDsp, migrationLimits);
 const candidateDsp = await migrateDraftOstfpToCandidate(draftDsp.output.copyBytes(), migrationLimits);
 const unchangedTitle = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, candidateDsp.inspection.score.title);
@@ -1615,6 +1616,29 @@ for (const project of [reopenedDsp, projectedDsp.inspection]) {
   const declaration = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
   assert.deepEqual(declaration.documents.find(row => row.path === supplement.path), supplement);
   assert.deepEqual(project.readMember(supplement.path).copyBytes(), supplementBytes.copyBytes());
+}
+if (python) {
+  const result = spawnSync(python, ["-I", "-c", `
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_native_ostfp_candidate, inspect_ostfp, project_candidate_ostfp_to_baseline
+limits = OstfpLimits(max_archive_bytes=64_000_000, max_expanded_bytes=128_000_000, max_members=1024)
+source = sys.stdin.buffer.read()
+original = inspect_ostfp(Path(sys.argv[2]).read_bytes(), limits)
+candidate = inspect_native_ostfp_candidate(source, limits)
+projected = project_candidate_ostfp_to_baseline(source, limits)
+
+def supplement(project):
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    entry, = (row for row in manifest["documents"] if row["role"] == "supplement")
+    return entry, project.read_member(entry["path"]).copy_bytes()
+
+assert supplement(original) == supplement(candidate) == supplement(projected.inspection)
+assert projected.output_identity.sha256 == sys.argv[3]
+`, pythonSource, fixedDspPath, projectedDsp.outputIdentity.sha256],
+  { input: Buffer.from(editedDsp.output.copyBytes()), encoding: "utf8" });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
 const supplementPayload = JSON.parse(Buffer.from(supplementBytes.copyBytes()));
 const executedExample = encode({ ...supplementPayload, executed: true });
