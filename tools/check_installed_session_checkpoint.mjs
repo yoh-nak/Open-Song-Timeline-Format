@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const [npmDirectory, python, pythonSite] = process.argv.slice(2);
+if (process.argv.length !== 5 || !npmDirectory || !python || !pythonSite) {
+  throw new Error("Usage: node tools/check_installed_session_checkpoint.mjs NPM_DIRECTORY PYTHON PYTHON_SITE");
+}
+const { ByteSequence, initializeBaselineSessionHistory, commitBaselineSessionStateEvent, readBaselineSessionHistory } =
+  await import(pathToFileURL(resolve(npmDirectory, "dist/index.js")).href);
+const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/baseline-session-checkpoint.json", import.meta.url), "utf8"));
+const [score, snapshot, event] = ["scoreUtf8", "snapshotUtf8", "eventUtf8"].map(key => Buffer.from(fixture[key]));
+const cap = 16384;
+const args = [{ maxArchiveBytes: cap, maxExpandedBytes: cap, maxMembers: 10 }, 4096, "host"];
+const storageArgs = ["session", cap];
+
+let row;
+let writes = 0;
+const storage = {
+  async read() { return row; },
+  async replace(_, revision, bytes) {
+    if (revision !== row?.revision) return { state: "conflict" };
+    row = { revision: String(++writes), bytes };
+    return { state: "saved", revision: row.revision };
+  },
+};
+assert.equal((await initializeBaselineSessionHistory(storage, ...storageArgs, score, snapshot, ...args)).state, "saved");
+const result = spawnSync(resolve(python), ["-I", "-c", `
+import base64, json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (ByteSequence, EfficientCheckpointRecord, EfficientCheckpointWrite, OstfpLimits,
+    commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history)
+
+class Storage:
+    row = None
+    writes = 0
+
+    def read(self, namespace):
+        assert namespace == "session"
+        return self.row
+
+    def replace(self, namespace, revision, data):
+        assert namespace == "session"
+        if revision != (self.row.revision if self.row else None):
+            return EfficientCheckpointWrite("conflict")
+        self.writes += 1
+        self.row = EfficientCheckpointRecord("python-" + str(self.writes), data)
+        return EfficientCheckpointWrite("saved", self.row.revision)
+
+request = json.load(sys.stdin)
+decode = lambda key: base64.b64decode(request[key], validate=True)
+cap = 16384
+args = OstfpLimits(max_archive_bytes=cap, max_expanded_bytes=cap, max_members=10), 4096, "host"
+storage = Storage()
+score, snapshot, event = decode("score"), decode("snapshot"), decode("event")
+assert initialize_baseline_session_history(storage, "session", cap, score, snapshot, *args).state == "saved"
+prepared = storage.row.bytes.copy_bytes()
+typescript = decode("prepared")
+assert prepared == typescript
+storage.row = EfficientCheckpointRecord("typescript-import", ByteSequence.capture(typescript, cap))
+history = read_baseline_session_history(storage, "session", cap, *args)["history"]
+assert history["originalSnapshot"].copy_bytes() == snapshot and not history["events"]
+assert commit_baseline_session_state_event(storage, "session", cap, event, *args)["state"] == "saved"
+print(json.dumps({"prepared": base64.b64encode(prepared).decode(),
+    "accepted": base64.b64encode(storage.row.bytes.copy_bytes()).decode()}))
+`, resolve(pythonSite)], {
+  input: JSON.stringify({ score: score.toString("base64"), snapshot: snapshot.toString("base64"),
+    event: event.toString("base64"), prepared: Buffer.from(row.bytes.copyBytes()).toString("base64") }),
+  encoding: "utf8", timeout: 30000,
+});
+if (result.error) throw result.error;
+assert.equal(result.status, 0, result.stderr);
+const pythonBytes = JSON.parse(result.stdout);
+row = { revision: "python-prepared", bytes: ByteSequence.capture(Buffer.from(pythonBytes.prepared, "base64"), cap) };
+assert.deepEqual(await row.bytes.identify(), fixture.prepared);
+assert.equal((await commitBaselineSessionStateEvent(storage, ...storageArgs, event, ...args)).state, "saved");
+const accepted = Buffer.from(pythonBytes.accepted, "base64");
+assert.deepEqual(Buffer.from(row.bytes.copyBytes()), accepted);
+row = { revision: "python-accepted", bytes: ByteSequence.capture(accepted, cap) };
+assert.deepEqual(await row.bytes.identify(), fixture.accepted);
+const { history } = await readBaselineSessionHistory(storage, ...storageArgs, ...args);
+assert.deepEqual(history.events.map(entry => Buffer.from(entry.copyBytes())), [event]);
+const beforeReplay = writes;
+assert.equal((await commitBaselineSessionStateEvent(storage, ...storageArgs, event, ...args)).state, "replayed");
+assert.equal(writes, beforeReplay);
+console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted, exactReplay: "passed" }));

@@ -119,6 +119,10 @@ const roundtripInput = join(root, "reference", "ostf-5.4.0", "examples", "04-por
 const roundtrip = run(process.execPath, [roundtripExample, roundtripInput, join(installed, "dist", "index.js")]);
 assert.equal(JSON.parse(roundtrip).restoration.historyId, "source");
 console.log("PASS candidate migration round-trip example using installed npm package");
+const sessionCheckpoint = JSON.parse(run(process.execPath, [
+  join(root, "tools", "check_installed_session_checkpoint.mjs"), installed, python, pythonTarget,
+]));
+console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
@@ -287,6 +291,7 @@ const verification = {
   installedToolsEditingTests: "passed",
   installedCandidateRenderCliChecks: "passed",
   installedGenerationHistoryExample: historyExample,
+  installedSessionCheckpointInterop: sessionCheckpoint,
   installedDraftSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   candidateSchemaFiles: candidateSchemaFiles ?? null,
