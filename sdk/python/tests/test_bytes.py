@@ -2830,6 +2830,22 @@ class LiteCollapseReportTests(unittest.TestCase):
         self.assertEqual(result.report["source"], artifact(locations.source_uri, raw))
         self.assertEqual(result.report["output"], artifact(locations.output_uri, output))
 
+        for case in vectors["barPatterns"]:
+            bars = case["bars"]
+            with self.subTest(bars=bars):
+                song = {"format": "OSTF-Lite", "version": "1.0.0", "title": "Cadence",
+                        "sections": [{"name": "A", "bars": len(bars), "chords": bars}]}
+                raw_lite = json.dumps(song).encode("utf-8")
+                expanded = convert_lite_to_core(raw_lite, len(raw_lite), 4096, 128)
+                collapsed = convert(expanded.output.copy_bytes())
+                section = json.loads(collapsed.output.copy_bytes())["sections"][0]
+                if case["canonical"] is None:
+                    self.assertNotIn("chords", section)
+                else:
+                    self.assertEqual(section["chords"], case["canonical"])
+                replay = convert_lite_to_core(collapsed.output.copy_bytes(), 4096, 4096, 128)
+                self.assertEqual(replay.output.copy_bytes(), expanded.output.copy_bytes())
+
         for score, expected in strict_score_loss_cases(vectors):
             source = json.dumps(score, ensure_ascii=False).encode("utf-8")
             with self.assertRaises(LiteCollapseError) as refused:

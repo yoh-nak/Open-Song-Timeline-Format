@@ -1,5 +1,15 @@
 # 開発引き継ぎ記録
 
+## コードのない小節を含むLiteを厳密に往復
+
+展開元が `["C","G",null,null]` の4小節でも、旧SDKは誤って `["C","G"]` を反復候補に選び、再展開時の不一致で変換を拒否していた。両SDKで、小節を候補周期だけずらしたときにすべてのコードが同じ位置関係・ラベルで現れることを確認するよう修正した。有効な入力を固定仕様どおりに戻せる。[使用例と規則](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#厳密なlite書き出しの拒否)
+
+Windowsで各SDKに対し、コードなし・C・Gから作れる1〜8小節の全9,840通りを独立した最短周期の計算と照合し、再展開したScoreの論理値一致も確認した。TypeScriptビルド、`bytes.test.mjs` 38件、Pythonの `test_bytes.py` 34件が通過した。配布検査には入力5例を追加した。
+
+前工程 `b467acb` のUbuntu 24.04とmacOS 15では、隔離したnpm・wheelのConverterで公式例の3種類の損失、明示したラッパーの変換、既存出力の維持が確認できた。ネイティブ候補を含む4ジョブが成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46283592041)
+
+次の工程では、Lite本体と変換報告書のように一つの固定版スキーマが複数の文書形を定める場合を含め、6.0と併用する独立形式の識別・参照解決を規格と照合する。
+
 ## プロジェクトIDを保持するOSTFP→Lite変換を両Converterに追加
 
 TypeScriptとPythonのSDKはラッパー専用IDを指定できない場合も変換報告書を返す。`ostf-convert collapse-package-lite` は既定でプロジェクトIDを保持する。Windowsで公式例03を渡した結果、両CLIの報告書は全項目が一致した。固定版の例06にある演奏指示、Expression文書、プロジェクト識別の損失を確認した。最小ラッパーはIDの明示で正規Liteを生成でき、既存出力を指定した再実行では保存済みバイトが維持された。成功・拒否の報告書を固定版の共通定義とLiteスキーマで照合した。[実行例](../examples/sdk/lite-expansion.md)

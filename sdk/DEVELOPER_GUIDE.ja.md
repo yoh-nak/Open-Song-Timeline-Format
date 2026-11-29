@@ -13,6 +13,8 @@ python examples/sdk/preserve_core.py reference/ostf-5.4.0/examples/02-expanded-s
 
 ## Lite 1.0.0から候補Coreへ楽曲を渡す
 
+コードを書かない小節は `null` で指定する。たとえば `{"name":"A","bars":4,"chords":["C","G",null,null]}` は最後の2小節にコードイベントを作らない。厳密にLiteへ戻すと同じ4要素が得られる。全小節にコードがない場合、正規出力では `chords` 自体が省略される。[往復試験で使う入力](fixtures/lite-collapse-cases.json)
+
 Liteファイルを保持したまま、固定Core 5.4.0への展開、草案への移行、候補Coreの生成を順に呼び出します。以下はPythonで読み取ったLiteファイルを往復する例です。
 
 ```python

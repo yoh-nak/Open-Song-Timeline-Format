@@ -557,8 +557,9 @@ export function collapseToLite(value: unknown, maxEvents: number): Record<string
       for (let period = 1; period <= bars; period++) {
         if (bars % period || labels.size % (bars / period)) continue;
         let matches = true;
+        // Rotation preserves every occupied bar exactly when the rests repeat too.
         for (const [bar, label] of labels) {
-          if (labels.get(bar % period) !== label) { matches = false; break; }
+          if (labels.get((bar + period) % bars) !== label) { matches = false; break; }
         }
         if (matches) {
           result.chords = Array.from({ length: period }, (_, bar) => labels.get(bar) ?? null);

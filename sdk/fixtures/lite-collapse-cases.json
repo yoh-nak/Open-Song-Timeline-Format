@@ -48,6 +48,13 @@
     { "archive": "03-musical-expression.ostfp", "projectId": "example.expression54", "paths": ["expression.json"] },
     { "archive": "04-portable-dsp.ostfp", "projectId": "dsp-processing-fixture", "paths": ["production.json", "dsp.json", "example.json"] }
   ],
+  "barPatterns": [
+    { "bars": ["C", "G", null, null], "canonical": ["C", "G", null, null] },
+    { "bars": [null, "G", null, "G"], "canonical": [null, "G"] },
+    { "bars": ["C", null, "G", "C", null, "G"], "canonical": ["C", null, "G"] },
+    { "bars": ["C", "C", "C", "C"], "canonical": ["C"] },
+    { "bars": [null, null, null, null], "canonical": null }
+  ],
   "additionalTrack": { "id": "countermelody", "name": "Countermelody", "trackType": "melodic", "clips": [] },
   "writtenPerformance": {
     "notation": {

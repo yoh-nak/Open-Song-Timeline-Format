@@ -569,7 +569,8 @@ def collapse_to_lite(value: object, max_events: int) -> dict[str, object]:
             for period in range(1, bars + 1):
                 if bars % period or len(labels) % (bars // period):
                     continue
-                if all(labels.get(bar % period) == label for bar, label in labels.items()):
+                # Rotation preserves every occupied bar exactly when the rests repeat too.
+                if all(labels.get((bar + period) % bars) == label for bar, label in labels.items()):
                     result["chords"] = [labels.get(bar) for bar in range(period)]
                     break
         if index < len(clips):

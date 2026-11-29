@@ -4641,6 +4641,19 @@ test("strict Lite collapse reports actual output and bounded source-only refusal
   assert.deepEqual(result.report.source, { uri: sourceUri, ...await identifyBytes(raw, raw.byteLength), mediaType: "application/json" });
   assert.deepEqual(result.report.output, { uri: outputUri, ...await identifyBytes(output, output.byteLength), mediaType: "application/json" });
 
+  for (const { bars, canonical } of collapseVectors.barPatterns) {
+    const song = { format: "OSTF-Lite", version: "1.0.0", title: "Cadence",
+      sections: [{ name: "A", bars: bars.length, chords: bars }] };
+    const input = encoder.encode(JSON.stringify(song));
+    const expanded = await convertLiteToCore(input, input.byteLength, 4096, 128);
+    const collapsed = await convert(expanded.output.copyBytes());
+    const section = JSON.parse(new TextDecoder().decode(collapsed.output.copyBytes())).sections[0];
+    if (canonical === null) assert.equal(Object.hasOwn(section, "chords"), false);
+    else assert.deepEqual(section.chords, canonical);
+    const replay = await convertLiteToCore(collapsed.output.copyBytes(), 4096, 4096, 128);
+    assert.deepEqual(replay.output.copyBytes(), expanded.output.copyBytes());
+  }
+
   for (const [score, expected] of strictScoreLossCases()) {
     const input = encoder.encode(JSON.stringify(score));
     const identity = await identifyBytes(input, input.byteLength);
