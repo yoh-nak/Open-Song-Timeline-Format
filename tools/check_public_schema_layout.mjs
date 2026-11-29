@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
-async function verifyNormativeMembership(directory, paths) {
+async function verifyFileMembership(directory, paths) {
   const folders = new Map([["", new Map()]]);
   for (const path of paths) {
     const parts = path.split("/");
@@ -24,7 +24,7 @@ async function verifyNormativeMembership(directory, paths) {
     const actual = entries.map(entry => [
       entry.name, entry.isDirectory() ? "directory" : entry.isFile() ? "file" : "other",
     ]);
-    assert.deepEqual(new Map(actual), expected, `Normative catalog membership: ${folder || "."}`);
+    assert.deepEqual(new Map(actual), expected, `Public layout membership: ${folder || "."}`);
   }
 }
 
@@ -57,7 +57,11 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     }
     assert.deepEqual(catalog.normativeSources?.map(entry => entry.path).sort(), candidateNormativeSourcePaths,
       "Candidate normative source membership");
-    await verifyNormativeMembership(join(directory, "normative"), candidateNormativeSourcePaths);
+    await verifyFileMembership(directory, [
+      "public-schema-catalog.json",
+      ...catalog.files.map(entry => entry.path),
+      ...candidateNormativeSourcePaths.map(path => `normative/${path}`),
+    ]);
     for (const { path, byteLength, sha256 } of catalog.normativeSources) {
       const bytes = await readFile(join(directory, "normative", path));
       assert.equal(bytes.length, byteLength, `Normative source byte length: ${path}`);
