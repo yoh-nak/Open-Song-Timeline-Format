@@ -1350,6 +1350,31 @@ function compareSelectedDecimalIntervals(
   return elapsedProduct > limitProduct ? "incompatible" : "within-limit";
 }
 
+/** Compare a candidate Score's Source Tick range to the literal decimal Offer limit. */
+export function compareCandidateSourceDurationLimit(
+  score: Uint8Array, offer: Uint8Array, maxDocumentBytes: number,
+  selection: { startTick: number; durationTicks: number },
+): "within-limit" | "incompatible" {
+  const source = ByteSequence.capture(score, maxDocumentBytes);
+  const limitBytes = ByteSequence.capture(offer, maxDocumentBytes);
+  const reader = scopedDecimalReader(source.copyBytes());
+  const root = object(reader.value);
+  if (root.format !== "OSTF" || root.version !== "6.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a candidate OSTF 6.0.0 Score.");
+  }
+  if (!selection || !count(selection.startTick) || !count(selection.durationTicks) || !selection.durationTicks ||
+      !count(selection.startTick + selection.durationTicks)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive Source Tick interval.");
+  }
+  const { startTick, durationTicks } = selection;
+  const end = startTick + durationTicks;
+  const duration = object(root.timeline).duration;
+  if (!count(duration) || end > duration) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Source Tick range requires a covering Timeline duration.");
+  }
+  return compareDecimalSourceRanges(reader, [[startTick, end]], limitBytes.copyBytes(), ["maxDurationSeconds"]);
+}
+
 /** Compare a draft finite Visit range to an Offer's literal decimal duration limit. */
 export function compareDraftVisitDurationLimit(
   score: Uint8Array, offer: Uint8Array, maxDocumentBytes: number,
@@ -1380,35 +1405,41 @@ function compareDraftDecimalVisitDuration(
   if (!window || start < window.offset || start + length > window.offset + window.length) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Performance Tick range does not resolve within the selected Visit.");
   }
-  const tempos = sourceTempos(score);
+  return compareDecimalSourceRanges(reader, selectedVisitSourceRanges(window, start, start + length), offer, limitPath);
+}
+
+function* selectedVisitSourceRanges(window: NonNullable<ReturnType<typeof finiteVisitWindow>>, start: number, end: number) {
+  let offset = window.offset;
+  for (const [a, b] of window.segments) {
+    const next = offset + (b - a);
+    const from = Math.max(start, offset), to = Math.min(end, next);
+    if (from < to) yield [a + (from - offset), a + (to - offset)] as [number, number];
+    offset = next;
+  }
+}
+
+function compareDecimalSourceRanges(
+  reader: ReturnType<typeof scopedDecimalReader>, ranges: Iterable<readonly [number, number]>,
+  offer: Uint8Array, limitPath: readonly (string | number)[],
+) {
+  const tempos = sourceTempos(object(reader.value));
   if (!tempos?.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
   const intervals = [];
-  let offset = window.offset;
-  for (const [sourceStart, sourceEnd] of window.segments) {
-    const next = offset + (sourceEnd - sourceStart);
-    const from = Math.max(offset, start);
-    const to = Math.min(next, start + length);
-    if (from < to) {
-      const first = sourceStart + (from - offset);
-      const last = sourceStart + (to - offset);
-      if (tempos[0]!.at > first) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
-      let low = 0, high = tempos.length;
-      while (low + 1 < high) {
-        const middle = Math.floor((low + high) / 2);
-        if (tempos[middle]!.at <= first) low = middle;
-        else high = middle;
-      }
-      for (let tempoIndex = low; tempoIndex < tempos.length; tempoIndex++) {
-        const tempo = tempos[tempoIndex]!;
-        if (tempo.at >= last) break;
-        const tickCount = Math.min(tempos[tempoIndex + 1]?.at ?? last, last) - Math.max(tempo.at, first);
-        if (tickCount > 0) {
-          if (intervals.length === 128) throw new SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.");
-          intervals.push({ tempoIndex, tickCount });
-        }
-      }
+  for (const [first, last] of ranges) {
+    if (tempos[0]!.at > first) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
+    let low = 0, high = tempos.length;
+    while (low + 1 < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (tempos[middle]!.at <= first) low = middle;
+      else high = middle;
     }
-    offset = next;
+    for (let tempoIndex = low; tempoIndex < tempos.length; tempoIndex++) {
+      const tempo = tempos[tempoIndex]!;
+      if (tempo.at >= last) break;
+      const tickCount = Math.min(tempos[tempoIndex + 1]?.at ?? last, last) - Math.max(tempo.at, first);
+      if (intervals.length === 128) throw new SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.");
+      intervals.push({ tempoIndex, tickCount });
+    }
   }
   return compareSelectedDecimalIntervals(reader.ratio, intervals, offer, limitPath);
 }
@@ -1446,13 +1477,7 @@ function compareOfferDuration(request: Record<string, unknown>, score: unknown, 
     } else if (range.domain === "performance-ticks") {
       const window = finiteVisitWindow(object(score), duration, range.performancePlanId, range.visitId);
       if (!window || at < window.offset || end > window.offset + window.length) return "unconfirmed";
-      let offset = window.offset;
-      for (const [a, b] of window.segments) {
-        const next = offset + (b - a);
-        const from = Math.max(at, offset), to = Math.min(end, next);
-        if (from < to) intervals.push([a + (from - offset), a + (to - offset)]);
-        offset = next;
-      }
+      for (const interval of selectedVisitSourceRanges(window, at, end)) intervals.push(interval);
     } else return "unconfirmed";
   } else {
     if (!count(duration)) return "unconfirmed";

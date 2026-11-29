@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 元の譜面と演奏順で異なる長さを比較
+
+候補Core 6.0.0のSource Tickと単一の有限VisitのPerformance Tickについて、元のJSONに書かれたBPMと秒数上限を整数比で比較する規則をD6-104に採用した。両SDKで同じ入力を使い、逆順のVisitでは冒頭480 Tickが譜面上で0.48秒、演奏順で0.24秒になることを確認した。テンポ変更をまたぐ0.72秒について、上限ちょうどと `0.719999999999999999` の超過も識別した。[入力例](../examples/sdk/decimal-clocks.candidate.ostf)・[仕様判断](../spec/6.0/DECISIONS.md#8-d6-104--id時間変換)
+
+WindowsでTypeScriptビルドと45試験、Pythonの41試験、初期草案と候補版のスキーマ・SDK統合検証が成功。128区間と129区間の境界、譜面末尾、未宣言の長さ、固定5.4への誤適用を検査した。19系列・89ファイルの固定資料参照も照合した。次の工程は、音声素材の実サンプルレートと素材内のSource Frame範囲を同じ秒数上限に照合すること。前工程の音楽スナップショット投影は配布CIで成功した。[配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46295585170)
+
 ## 親プロジェクトから音楽スナップショットを作成
 
 両SDKに固定5.4の投影を実装した。Score、Production、Expression、DSPとその束縛を保持し、生成・再現性・交換履歴と履歴専属の素材を除く。結果には元のZIPと省略パスを返す。音楽文書と履歴が同じDSP係数を参照する場合に、係数の完全バイトと音楽側の束縛が残ることを確認した。所属不明の補助文書や、意味を判定できない拡張を含む親の投影は保留する。[サンプル](../examples/sdk/musical_snapshot.mjs)・[4つの照合値](../sdk/fixtures/musical-snapshot-projection.json)

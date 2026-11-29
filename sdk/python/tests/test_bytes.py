@@ -61,6 +61,46 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_candidate_decimal_clocks(self):
+        from ostf_sdk import compare_candidate_source_duration_limit, compare_draft_visit_duration_limit
+        source = (Path(__file__).resolve().parents[3] / "examples/sdk/decimal-clocks.candidate.ostf").read_bytes()
+        score = json.loads(source)
+
+        def offer(limit):
+            return ('{"maxDurationSeconds":' + limit + '}').encode()
+
+        def compare(start, length, limit, data=source):
+            return compare_candidate_source_duration_limit(data, offer(limit), 50000, start_tick=start, duration_ticks=length)
+
+        def visit(limit):
+            return compare_draft_visit_duration_limit(source, offer(limit), 50000, performance_plan_id="reversed",
+                                                     visit_id="ba", start_tick=0, duration_ticks=480)
+
+        self.assertEqual(compare(0, 480, "0.3"), "incompatible")
+        self.assertEqual(visit("0.3"), "within-limit")
+        self.assertEqual(visit("0.239999999999999999"), "incompatible")
+        self.assertEqual(compare(480, 960, "7.2e-1"), "within-limit")
+        self.assertEqual(compare(480, 960, "0.719999999999999999"), "incompatible")
+        self.assertEqual(compare(960, 960, "0.48"), "within-limit")
+        for start, length, code in ((961, 960, "SDK.UNRESOLVED_RESOURCE"), (0, 0, "SDK.INVALID_ARGUMENT")):
+            with self.assertRaises(SdkError) as failure:
+                compare(start, length, "1")
+            self.assertEqual(failure.exception.diagnostic.code, code)
+        with self.assertRaises(SdkError) as failure:
+            compare(0, 1, "1", json.dumps(dict(score, version="5.4.0")).encode())
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        del score["timeline"]["duration"]
+        with self.assertRaises(SdkError) as failure:
+            compare(0, 1, "1", json.dumps(score).encode())
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        score["timeline"]["duration"] = 1920
+        score["timeline"]["tempoChanges"] = [dict(at=at, bpm=125) for at in range(129)]
+        dense = json.dumps(score).encode()
+        self.assertEqual(compare(0, 128, "0.064", dense), "within-limit")
+        with self.assertRaises(SdkError) as failure:
+            compare(0, 129, "1", dense)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+
     def test_candidate_midi_take_selection(self):
         from ostf_sdk import validate_candidate_core_take_groups
         source = (Path(__file__).resolve().parents[3] / "examples/sdk/midi-take-selection.candidate.ostf").read_bytes()

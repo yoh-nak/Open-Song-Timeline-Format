@@ -13,6 +13,33 @@ const importSdk = name => installedSdk
   : import(`../dist/${name}`);
 const sdk = await importSdk("index.js");
 
+test("candidate Source and Performance Tick durations use their own clocks and exact decimal limits", async () => {
+  const source = await readFile(new URL("../../../examples/sdk/decimal-clocks.candidate.ostf", import.meta.url));
+  const score = JSON.parse(source);
+  const offer = number => Buffer.from('{"maxDurationSeconds":' + number + '}');
+  const compare = (startTick, durationTicks, limit, bytes = source) => sdk.compareCandidateSourceDurationLimit(
+    bytes, offer(limit), 50000, { startTick, durationTicks });
+  const visit = limit => sdk.compareDraftVisitDurationLimit(source, offer(limit), 50000,
+    { performancePlanId: "reversed", visitId: "ba", startTick: 0, durationTicks: 480 });
+  assert.equal(compare(0, 480, "0.3"), "incompatible");
+  assert.equal(visit("0.3"), "within-limit");
+  assert.equal(visit("0.239999999999999999"), "incompatible");
+  assert.equal(compare(480, 960, "7.2e-1"), "within-limit");
+  assert.equal(compare(480, 960, "0.719999999999999999"), "incompatible");
+  assert.equal(compare(960, 960, "0.48"), "within-limit");
+  assert.throws(() => compare(961, 960, "1"), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  assert.throws(() => compare(0, 0, "1"), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => compare(0, 1, "1", Buffer.from(JSON.stringify({ ...score, version: "5.4.0" }))),
+    errorCode("SDK.UNSUPPORTED_FORMAT"));
+  delete score.timeline.duration;
+  assert.throws(() => compare(0, 1, "1", Buffer.from(JSON.stringify(score))), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  score.timeline.duration = 1920;
+  score.timeline.tempoChanges = Array.from({ length: 129 }, (_, at) => ({ at, bpm: 125 }));
+  const dense = Buffer.from(JSON.stringify(score));
+  assert.equal(compare(0, 128, "0.064", dense), "within-limit");
+  assert.throws(() => compare(0, 129, "1", dense), errorCode("SDK.RESOURCE_LIMIT"));
+});
+
 test("candidate MIDI Take Group diagnostics preserve the Score and enforce the work budget", async () => {
   const input = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
   const validate = source => sdk.validateCandidateCoreTakeGroups(source, 10000, 1000);
@@ -485,7 +512,9 @@ test("shared migration, baseline projection and Render adoption preserve exact a
     await rmdir(directory);
   }
 });
-const errorCode = (code) => (error) => error instanceof SdkError && error.diagnostic.code === code;
+function errorCode(code) {
+  return error => error instanceof sdk.SdkError && error.diagnostic.code === code;
+}
 
 test("5.4 title edit preview and output agree on dependent Manifest and companion digests", async () => {
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };

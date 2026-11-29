@@ -1,5 +1,21 @@
 # OSTF SDK 開発者マニュアル
 
+## テンポが変わる区間を秒数上限と比較する
+
+楽譜上の区間にはSource Tickを使います。候補Scoreの原本と、選択済みのOfferのJSON原本を渡してください。次の例では480 Tick目から960 Tick分を選びます。最初の480 Tickは0.48秒、残りは0.24秒なので、上限0.72秒にちょうど収まります。[使用するScore](../examples/sdk/decimal-clocks.candidate.ostf)
+
+```js
+const offer = new TextEncoder().encode('{"maxDurationSeconds":0.72}');
+const status = compareCandidateSourceDurationLimit(scoreBytes, offer, 50000, { startTick: 480, durationTicks: 960 });
+```
+
+```python
+status = compare_candidate_source_duration_limit(score_bytes, b'{"maxDurationSeconds":0.72}', 50000,
+                                                 start_tick=480, duration_ticks=960)
+```
+
+同じ曲の演奏順に沿った区間には `compareDraftVisitDurationLimit`／`compare_draft_visit_duration_limit` を使用し、プランIDとVisit IDを指定します。例の `reversed` プランは速いB区間から始まるため、演奏開始から480 Tickは0.24秒です。
+
 ## OSTFP全体を転送する目録を作る
 
 固定5.4のパッケージを読み、各メンバーのパス、長さ、SHA-256を取得できます。生成履歴や元の音声も転送対象に含まれます。固定例 `04-portable-dsp.ostfp` では、8メンバーと2件の素材束縛が照合されます。

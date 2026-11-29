@@ -7,6 +7,16 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "candidateSourceDurationLimit": {
+    "typescript": "compareCandidateSourceDurationLimit",
+    "python": "compare_candidate_source_duration_limit",
+    "scoreVersion": "6.0.0",
+    "clock": "source-ticks",
+    "offerField": "maxDurationSeconds",
+    "requiresTimelineDuration": true,
+    "maxTempoIntervals": 128,
+    "maxComparisonBits": 2048
+  },
   "musicalSnapshotInventory": {
     "typescript": "makeMusicalSnapshotInventory",
     "python": "make_musical_snapshot_inventory",

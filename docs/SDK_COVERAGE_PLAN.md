@@ -409,7 +409,7 @@ The shared draft schema check exercises both SDKs on optional, required, unknown
 
 Both SDKs use one ordinal check within each language for draft session preparation, fixed 0.7 event positions and Generation Exchange Performance Tick ranges. This coverage concerns ordered finite Visit traversal and scope resolution. The source clauses and remaining clock-conversion work are mapped under D6-104 in `spec/6.0/DECISIONS.md`.
 
-The opt-in decimal duration API supports one finite Visit in OSTF 5.4.0 or 6.0.0-draft.1. It compares the original Score and selected Offer bytes within the documented input and arithmetic limits. The draft API version boundary is covered by the shared checks. Full Core conformance and comparison across multiple Visits remain outside this API's coverage.
+The decimal duration APIs support one finite Visit in OSTF 5.4.0, 6.0.0-draft.1 and candidate 6.0.0, and a Source Tick selection on a candidate Score with an explicit timeline duration. Both use original Score and Offer bytes. The Source Tick and reversed Visit example covers different clocks, an exact equality, a lower decimal rounding to the same binary64 value, a tempo change and the 128-interval boundary. Multi-Visit comparisons remain outside this scope.
 
 Both SDKs report independent baseline projection blockers for draft generation, reproducibility and Distributed Session companions. Archival extraction preserves blocked members and their ZIP identity in both SDKs. Active legacy reissuance remains pending.
 
