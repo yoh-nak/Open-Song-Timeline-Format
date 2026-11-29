@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## TypeScript・Pythonの準備済み経路全体をSDK間で照合
+
+共有候補の開始Visitと添字に加え、全Visit区間とパート設定もJSONで比較し、Windowsで一致を確認した。Pythonの戻り値を呼出し側で編集しても、次の取得結果は元の経路のままだった。OS別CIにも同じ比較を追加した。
+
 ## TypeScript・Pythonの準備済み経路API
 
 読込時に検証したスナップショットから計画ID・Visit ID・開始添字を保持し、呼出し時に既存のScore経路を返す。WindowsでTypeScriptをビルドし、両SDKで開始添字1、経路の一致、セッションなしの戻り値を確認した。OS別CIは未確認。

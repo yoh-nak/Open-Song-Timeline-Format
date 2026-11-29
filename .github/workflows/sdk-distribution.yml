@@ -97,9 +97,10 @@ jobs:
           node --test --test-name-pattern '^draft history binds exact archive bytes and rejects conflicting claims$'             sdk/typescript/tests/bytes.test.mjs
           python3 sdk/python/tests/test_bytes.py ByteContractTests.test_draft_session_replays_exact_events_after_stop
 
-      - name: Check Python DSP resources and prepared sessions in the shared candidate
+      - name: Compare Python and TypeScript prepared session routes and check DSP resources
         run: |
           PYTHONPATH=sdk/python/src python3 - "$RUNNER_TEMP/ostf-candidate.ostfp" <<'PY'
+          import json
           import sys
           from pathlib import Path
           from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
@@ -130,9 +131,12 @@ jobs:
           score_only = inspect_native_ostfp_candidate(without_session.read_bytes(), limits)
           assert score_only.inspect_prepared_session_route() is None
           route = score_only.inspect_performance_plan_route("plan")
-          assert project.inspect_prepared_session_route() == {
-              "planId": "plan", "visitId": "visit", "anchorIndex": 1, "route": route,
-          }
+          expected_route = json.loads(Path(str(original) + ".prepared-route.json").read_text(encoding="utf-8"))
+          prepared_route = project.inspect_prepared_session_route()
+          assert json.loads(json.dumps(prepared_route)) == expected_route
+          assert prepared_route["route"] == route
+          prepared_route["route"]["visitSegments"][0]["segments"][0]["sourceStartTick"] = 123
+          assert json.loads(json.dumps(project.inspect_prepared_session_route())) == expected_route
           no_roster = Path(str(original) + ".session-without-roster.ostfp")
           inspect_native_ostfp_candidate(no_roster.read_bytes(), limits)
           for suffix, diagnostic in (
