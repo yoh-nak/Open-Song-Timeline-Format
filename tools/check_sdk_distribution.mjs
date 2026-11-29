@@ -141,9 +141,9 @@ console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-neg
 run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
 env.OSTF_TEST_PYTHON = python;
-console.log(run(process.execPath, ["--experimental-transform-types", "--test",
+console.log(run(process.execPath, ["--test",
   "--test-name-pattern", "^draft Audio Model checks bound source identity and frame limits$",
-  join(root, "tools", "check_typescript_sdk_source.mjs")]));
+  join(typescript, "tests", "bytes.test.mjs")]));
 console.log("PASS candidate Render migration and replay against both installed converter CLIs");
 
 let candidateSchemaFiles;

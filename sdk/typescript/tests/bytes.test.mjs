@@ -4,37 +4,43 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import { checkPcmAuditCliCases } from "../../../tools/check_pcm_audit_cli_cases.mjs";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } from "../dist/index.js";
+const installedSdk = process.env.OSTF_TEST_INSTALLED_NPM;
+const importSdk = name => installedSdk
+  ? import(pathToFileURL(resolve(installedSdk, "dist", name)).href)
+  : import(`../dist/${name}`);
+const sdk = await importSdk("index.js");
 
-import { writeStoredOstfp } from "../dist/zip.js";
-import { projectCandidateOstfpToBaseline, verifyCandidateAudioRenderMigration } from "../dist/index.js";
-import { validateCoreSpecialTrackReferences } from "../dist/index.js";
-import { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory } from "../dist/index.js";
-import { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } from "../dist/index.js";
-import { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
+const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } = sdk;
+
+const { writeStoredOstfp } = await importSdk("zip.js");
+const { projectCandidateOstfpToBaseline, verifyCandidateAudioRenderMigration } = sdk;
+const { validateCoreSpecialTrackReferences } = sdk;
+const { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory } = sdk;
+const { commitBaselineSessionStateEvent, initializeBaselineSessionHistory, readBaselineSessionHistory } = sdk;
+const { checkImplementationOffer, inspectImplementationProfile, inspectImplementationProfileEvidence,
   pcmWaveS16leDecoder, recomputeImplementationObservationEquality, recomputeImplementationObservationPcm,
   inspectPackagedObservationAvailability, PcmComparisonUnavailableError, recomputePackagedObservation,
   validateReproducibilityGraph, verifyImplementationObservationBindings, verifyPackagedPcmAudit, verifyPackagedPcmAuditOrigins,
-  verifyPcmAuditRecord, verifyPcmAuditScope } from "../dist/index.js";
-import { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } from "../dist/index.js";
-import { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } from "../dist/index.js";
-import { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } from "../dist/index.js";
-import { authorMigratedGenerationContext, authorMigratedGenerationRequest, extractOstfpMigrationEvidence, inspectMigratedGenerationLineage, planOstfpGenerationReissue } from "../dist/index.js";
-import { DraftCandidateReportReissueError } from "../dist/index.js";
-import { authorMigratedReproducibilitySubject, restoreDraftMigrationSource } from "../dist/index.js";
-import { inspectCoreMigrationSource, inspectOstfpMigrationSource, matchesMigrationHistoryMember, planNativeOstfpMigration } from "../dist/index.js";
-import { migrateDraftOstfpToCandidate, validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } from "../dist/index.js";
-import { AudioModelPlaybackError, inspectDraftAudioRenderProvenance, validateDraftAudioModel, validateOstfpAudioModel, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits,
-  validateBaselineAudioRenderProjections, verifyBaselineAudioRenderProjection, verifyBaselinePreparedSessionProjection, verifyDraftAudioRenderMigration, verifyDraftAudioRenderScoreEdit } from "../dist/index.js";
-import { authorDraftEvidence, verifyDraftEvidence } from "../dist/index.js";
-import { attachDraftPackageEvidence, replaceDraftPackageTitleAndReissueEvidence, replaceDraftScoreTitleAndReissueEvidence, setDraftScoreSubtitleAndReissueEvidence } from "../dist/index.js";
-import { authorBaselinePreparedSession, attachDraftSessionSnapshot, authorDraftSessionSnapshot, verifyDraftSessionLifecycle, verifyDraftSessionSnapshot } from "../dist/index.js";
-import { evaluateDraftCoreTimeMap, evaluateDraftOstfpTimeMap } from "../dist/index.js";
-import { adoptDraftRenderReplacementCandidate, adoptDraftGenerationCandidate, initializeDraftAdoption, readDraftAdoption } from "../dist/index.js";
-import { verifyDraftRenderReplacementPackageScope, verifyDraftCandidateRenderReplacement, inspectDraftCandidateRenderDependencies, authorDraftGenerationCandidate, authorDraftGenerationOutcome, authorDraftGenerationRequest, verifyDraftGenerationNoteScope, verifyDraftGenerationOutcome, verifyDraftGenerationPackageScope, verifyDraftGenerationRequest } from "../dist/index.js";
+  verifyPcmAuditRecord, verifyPcmAuditScope } = sdk;
+const { previewOstfpScoreTitleEdit, replaceOstfpScoreTitle } = sdk;
+const { validateCoreResourceStructure, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpResourceStructure } = sdk;
+const { extractOstfpInterchangeOriginal, validateCoreInterchange, validateOstfp, validateOstfpManifestStructure } = sdk;
+const { authorMigratedGenerationContext, authorMigratedGenerationRequest, extractOstfpMigrationEvidence, inspectMigratedGenerationLineage, planOstfpGenerationReissue } = sdk;
+const { DraftCandidateReportReissueError } = sdk;
+const { authorMigratedReproducibilitySubject, restoreDraftMigrationSource } = sdk;
+const { inspectCoreMigrationSource, inspectOstfpMigrationSource, matchesMigrationHistoryMember, planNativeOstfpMigration } = sdk;
+const { migrateDraftOstfpToCandidate, validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } = sdk;
+const { AudioModelPlaybackError, inspectDraftAudioRenderProvenance, validateDraftAudioModel, validateOstfpAudioModel, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits,
+  validateBaselineAudioRenderProjections, verifyBaselineAudioRenderProjection, verifyBaselinePreparedSessionProjection, verifyDraftAudioRenderMigration, verifyDraftAudioRenderScoreEdit } = sdk;
+const { authorDraftEvidence, verifyDraftEvidence } = sdk;
+const { attachDraftPackageEvidence, replaceDraftPackageTitleAndReissueEvidence, replaceDraftScoreTitleAndReissueEvidence, setDraftScoreSubtitleAndReissueEvidence } = sdk;
+const { authorBaselinePreparedSession, attachDraftSessionSnapshot, authorDraftSessionSnapshot, verifyDraftSessionLifecycle, verifyDraftSessionSnapshot } = sdk;
+const { evaluateDraftCoreTimeMap, evaluateDraftOstfpTimeMap } = sdk;
+const { adoptDraftRenderReplacementCandidate, adoptDraftGenerationCandidate, initializeDraftAdoption, readDraftAdoption } = sdk;
+const { verifyDraftRenderReplacementPackageScope, verifyDraftCandidateRenderReplacement, inspectDraftCandidateRenderDependencies, authorDraftGenerationCandidate, authorDraftGenerationOutcome, authorDraftGenerationRequest, verifyDraftGenerationNoteScope, verifyDraftGenerationOutcome, verifyDraftGenerationPackageScope, verifyDraftGenerationRequest } = sdk;
 
 const vectors = JSON.parse(await readFile(new URL("../../fixtures/byte-cases.json", import.meta.url), "utf8"));
 
@@ -1679,7 +1685,7 @@ test("staged OSTFP validation rejects stale Expression and DSP dependencies", as
   assert.equal(parent.error, null);
   assert.deepEqual(parent.diagnostics, []);
   assert.deepEqual(parent.project.unresolvedExternalAssetIds, ["remote-history"]);
-  const inventory = await (await import("../dist/index.js")).inspectOstfpHostInventory(parent.project);
+  const inventory = await sdk.inspectOstfpHostInventory(parent.project);
   assert.deepEqual(inventory.externalAssets, withExternal.externalAssets);
   assert.deepEqual(inventory.unresolvedExternalAssetIds, ["remote-history"]);
   withExternal.bindings = withExternal.bindings.filter(row => row.resourceId !== "two-tap-coefficients");
