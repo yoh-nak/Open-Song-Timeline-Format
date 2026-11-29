@@ -58,10 +58,18 @@ for (const [extension, identity] of [[".tgz", report.npmArchive], [".whl", repor
   await verify(join(directory, names[0]), identity);
 }
 
-if (report.installedCliLog !== undefined) {
+if (report.installedCliLog !== undefined || report.installedPreparedSessionRouteCli !== undefined) {
   assert.equal(report.installedCliSmoke, "passed");
   assert.equal(report.installedCliLog.filename, "installed-cli.log");
   const log = (await verify(join(directory, "installed-cli.log"), report.installedCliLog)).toString("utf8");
+  if (report.installedPreparedSessionRouteCli !== undefined) {
+    assert.equal(report.installedPreparedSessionRouteCli, "passed");
+    for (const label of ["npm", "Python"]) {
+      assert.ok(log.split(/\r?\n/u).includes(label + ": prepared session route, absence and invalid snapshot verified"),
+        "Missing installed prepared session CLI evidence for " + label);
+    }
+    console.log("Verified installed prepared session route CLI evidence.");
+  }
   const nativeInputs = Object.entries(report.nativeToolInputs);
   for (const [role, { byteLength, sha256 }] of nativeInputs) {
     assert.ok(["probe", "fixture"].includes(role));

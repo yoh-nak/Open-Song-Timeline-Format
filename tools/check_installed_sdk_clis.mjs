@@ -1006,6 +1006,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       error: { code: "SDK.STALE_ARTIFACT", message: "Candidate snapshot does not match the supplied Score and prepared state." },
     });
     assert.deepEqual(new Uint8Array(await readFile(invalidSessionPath)), invalidSession.copyBytes());
+    console.log(label + ": prepared session route, absence and invalid snapshot verified");
     for (const { path, expectedStage, expectedCode } of autoCases) {
       const automatic = run("ostf-validate", "--auto", path);
       assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);
