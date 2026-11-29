@@ -2091,6 +2091,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const validCandidateMask = await maskPackage(true);
   stft.window = "asset";
   const candidateMissingWindowId = await maskPackage(true);
+  stft.windowAssetId = "invalid window";
+  const candidateInvalidWindowId = await maskPackage(true);
   stft.windowAssetId = "window";
   const candidateMissingWindow = await maskPackage(true);
   const buildWindowPackage = async (data, { pinRenderInput = true, renderInputDigest } = {}) => {
@@ -2146,7 +2148,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const maskPointer = "/audioModel/representations/" + analyzed.representations.findIndex(entry => entry.id === "mask");
   const stftPointers = new Map([
     [unboundCandidateMask, maskPointer + "/assetId"],
-    ...[candidateMissingWindowId, candidateMissingWindow, candidateShortWindow, ...candidateNonfiniteWindows]
+    ...[candidateMissingWindowId, candidateInvalidWindowId, candidateMissingWindow, candidateShortWindow, ...candidateNonfiniteWindows]
       .map(archive => [archive, maskPointer + "/stft/windowAssetId"]),
   ]);
   for (const [archive, message, candidate, code = "SDK.INVALID_MANIFEST"] of [
@@ -2157,6 +2159,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     [candidateSignedWindow, "", true],
     ...candidateNonfiniteWindows.map(archive => [archive, "Invalid Audio Model STFT coefficient.", true]),
     [candidateMissingWindowId, "Audio Model STFT asset window requires a windowAssetId.", true],
+    [candidateInvalidWindowId, "Invalid manifest identifier.", true],
     [candidateMissingWindow, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
     [candidateShortWindow, "Audio Model STFT payload byte length mismatch.", true],
     [candidateUnpinnedWindow, "Incomplete Audio Model render configuration closure or representation data.", true],

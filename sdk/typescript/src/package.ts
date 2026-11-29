@@ -4268,7 +4268,14 @@ function inspectDraftAudioModel(production: RecordValue, assets: Map<string, Rec
   const representationFields = new Map([["waveform", "waveform"], ["curve", "curve"], ["stft-mask", "assetId stft"],
     ["opaque", "assetId mediaType formatId formatVersion"]]);
   const inspectedPayloads = new Set<string>();
-  const inspectPayload = (id: string, byteCount: bigint, width: number, mask: boolean, pointer: string) => {
+  const inspectPayload = (reference: unknown, byteCount: bigint, width: number, mask: boolean, pointer: string) => {
+    let id: string;
+    try {
+      id = identifier(reference);
+    } catch (error) {
+      if (!(error instanceof SdkError)) throw error;
+      return fail(pointer, error.message, error.diagnostic.code);
+    }
     const bytes = boundBytes(id);
     if (!bytes) return fail(pointer, "Missing Audio Model STFT payload.", "SDK.UNRESOLVED_RESOURCE");
     if (BigInt(bytes.byteLength) !== byteCount) fail(pointer, "Audio Model STFT payload byte length mismatch.");
@@ -4345,11 +4352,11 @@ function inspectDraftAudioModel(production: RecordValue, assets: Map<string, Rec
           invalid("Audio Model STFT dimensions disagree with transform.");
         }
         const width = stft.dtype === "float32le" ? 4 : 8;
-        inspectPayload(identifier(representation.assetId), BigInt(channels) * frames * BigInt(bins * width), width, true, pointer + "/assetId");
+        inspectPayload(representation.assetId, BigInt(channels) * frames * BigInt(bins * width), width, true, pointer + "/assetId");
         const windowPointer = pointer + "/stft/windowAssetId";
         if (stft.window === "asset") {
           if (stft.windowAssetId === undefined) fail(windowPointer, "Audio Model STFT asset window requires a windowAssetId.");
-          inspectPayload(identifier(stft.windowAssetId), BigInt(fft * 8), 8, false, windowPointer);
+          inspectPayload(stft.windowAssetId, BigInt(fft * 8), 8, false, windowPointer);
         } else if (stft.windowAssetId !== undefined) {
           fail(windowPointer, "Audio Model STFT window asset has no role.");
         }

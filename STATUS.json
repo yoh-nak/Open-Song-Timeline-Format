@@ -1,4 +1,5 @@
 {
+  "stftInvalidPayloadIdPointer": "Windows TypeScript and Python located invalid STFT window IDs on the same reference field. The earlier installed Audio Model Validator format and short-window cases passed on Ubuntu and macOS in CI 46267371324.",
   "candidateStftWindowIdDiagnostic": "Candidate schema compilation and Windows TypeScript/Python tests rejected an asset window without windowAssetId. Both SDKs report its exact field as SDK.INVALID_MANIFEST, separately from a declared but unbound asset. Installed CI is pending.",
   "audioModelInstalledCliFormatControls": "The isolated distribution audit now checks baseline and candidate success plus draft Manifest refusal for the Audio Model Validator command. Windows source TypeScript and Python CLIs agreed on all three controls. The new installed run is pending.",
   "audioModelAuditValidatorCli": "Windows TypeScript and Python Validator CLIs returned matching reports for valid 5.4 and candidate packages. A candidate short STFT window returned the same located finding and deferred Render in both CLIs with exit 1 and exact source preservation. Installed CI remains pending.",

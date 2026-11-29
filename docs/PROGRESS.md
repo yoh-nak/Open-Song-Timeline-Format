@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 不正なSTFT素材IDにも参照位置を付ける
+
+マスクと窓の素材IDを既存の識別子規則で検査し、失敗時は所在を該当フィールドに結び付ける。Windowsで両SDKが不正な窓IDに同じ診断を返した。直前のCLI形式判別と短い窓素材の隔離配布試験はCI 46267371324でUbuntu・macOSとも成功した。
+
 ## STFT窓IDの宣言欠落と素材未束縛の診断を区別
 
 windowがassetならwindowAssetId必須、組み込み窓なら省略する既存契約を明記した。Windowsで候補スキーマと両SDKがID欠落を拒否し、SDKはstft/windowAssetIdにSDK.INVALID_MANIFESTを返した。IDがあって素材の束縛がなければSDK.UNRESOLVED_RESOURCEを返す対照も維持した。隔離配布CIは未確認。

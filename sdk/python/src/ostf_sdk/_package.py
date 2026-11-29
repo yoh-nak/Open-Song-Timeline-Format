@@ -4775,7 +4775,11 @@ def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha
                              "opaque": "assetId mediaType formatId formatVersion"}
     inspected_payloads = set()
 
-    def inspect_payload(asset_id, byte_count, width, mask, pointer):
+    def inspect_payload(reference, byte_count, width, mask, pointer):
+        try:
+            asset_id = _identifier(reference)
+        except SdkError as error:
+            fail(pointer, str(error), error.diagnostic.code)
         payload = bound_bytes(asset_id)
         if payload is None:
             fail(pointer, "Missing Audio Model STFT payload.", "SDK.UNRESOLVED_RESOURCE")
@@ -4854,12 +4858,12 @@ def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha
                         or any(not _integer_in(value, expected, expected) for value, expected in zip(dims, (channels, frames, bins)))):
                     raise _invalid("Audio Model STFT dimensions disagree with transform.")
                 width = 4 if stft["dtype"] == "float32le" else 8
-                inspect_payload(_identifier(entry["assetId"]), channels * frames * bins * width, width, True, pointer + "/assetId")
+                inspect_payload(entry["assetId"], channels * frames * bins * width, width, True, pointer + "/assetId")
                 window_pointer = pointer + "/stft/windowAssetId"
                 if stft["window"] == "asset":
                     if "windowAssetId" not in stft:
                         fail(window_pointer, "Audio Model STFT asset window requires a windowAssetId.")
-                    inspect_payload(_identifier(stft["windowAssetId"]), fft * 8, 8, False, window_pointer)
+                    inspect_payload(stft["windowAssetId"], fft * 8, 8, False, window_pointer)
                 elif "windowAssetId" in stft:
                     fail(window_pointer, "Audio Model STFT window asset has no role.")
             representations[identifier] = entry
