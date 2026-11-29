@@ -11,12 +11,12 @@ namespace {
 constexpr TUID toolId = INLINE_UID(0x5db12f1b, 0x37c44ee1, 0xa660e331, 0x8c0d79a7);
 constexpr TUID plainId = INLINE_UID(0xcf64f658, 0x08794820, 0x96727c00, 0x48e6faaf);
 constexpr char description[] =
-    R"({"revisions":[1],"operations":[{"operation":"edit-note-velocity","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"edit-scale","target":"harmony-range","requiredHostFeatures":["edit-transaction"]},{"operation":"split-notes","target":"note-selection","requiredHostFeatures":["edit-transaction"]}]})";
+    R"({"revisions":[1],"operations":[{"operation":"edit-note-velocity","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"edit-scale","target":"harmony-range","requiredHostFeatures":["edit-transaction"]},{"operation":"split-notes","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"example.org/quantize-clip-v1","target":"clip-selection","requiredHostFeatures":["edit-transaction"]}]})";
 
 bool sameId(FIDString a, FIDString b) { return a && std::memcmp(a, b, sizeof(TUID)) == 0; }
 
 class Component final : public Vst::IComponent, public draft::IToolDiscovery, public draft::IVelocityProposal,
-                        public draft::IScaleProposal, public draft::INoteSplitProposal {
+                        public draft::IScaleProposal, public draft::INoteSplitProposal, public draft::IToolProposal {
 public:
     explicit Component(bool tool) : tool_(tool) {}
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
@@ -28,6 +28,7 @@ public:
         else if (tool_ && sameId(iid, draft::velocity_proposal_iid)) *out = static_cast<draft::IVelocityProposal*>(this);
         else if (tool_ && sameId(iid, draft::scale_proposal_iid)) *out = static_cast<draft::IScaleProposal*>(this);
         else if (tool_ && sameId(iid, draft::note_split_proposal_iid)) *out = static_cast<draft::INoteSplitProposal*>(this);
+        else if (tool_ && sameId(iid, draft::tool_proposal_iid)) *out = static_cast<draft::IToolProposal*>(this);
         if (!*out) return kNoInterface;
         addRef();
         return kResultOk;
@@ -93,6 +94,20 @@ public:
         return draft::writeToolDescription(
             R"([{"noteId":"n1","strokes":[{"startTick":320,"endTick":410,"velocity":72},{"startTick":440,"endTick":560,"velocity":88}]},{"noteId":"n2","strokes":[]}])",
             buffer, capacity, size);
+    }
+
+    tresult PLUGIN_API getProposal(const char* request, uint32 length, char* buffer,
+                                   uint32 capacity, uint32* size) override {
+        if (!request || length > 65536) return kInvalidArgument;
+        const std::string_view body(request, length);
+        constexpr std::string_view velocitySelection = R"([{"noteId":"n1","before":60},{"noteId":"n2","before":null}])";
+        if (body == R"({"revision":1,"operation":"edit-note-velocity","target":"note-selection","input":[{"noteId":"n1","before":60},{"noteId":"n2","before":null}]})") {
+            return getVelocityProposal(velocitySelection.data(), static_cast<uint32>(velocitySelection.size()), buffer, capacity, size);
+        }
+        if (body == R"({"revision":1,"operation":"example.org/quantize-clip-v1","target":"clip-selection","input":{"clipId":"clip1","startTick":121}})") {
+            return draft::writeToolDescription(R"({"clipId":"clip1","startTick":120})", buffer, capacity, size);
+        }
+        return kResultFalse;
     }
 
 private:

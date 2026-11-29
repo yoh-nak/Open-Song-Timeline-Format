@@ -260,6 +260,30 @@ try {
     await writeFile(path, contents);
     return path;
   };
+  const extension = { operation: "example.org/quantize-clip-v1", target: "clip-selection", requiredHostFeatures: ["edit-transaction"] };
+  if (probe && capability.operations.some(entry => entry.operation === extension.operation)) {
+    const extensionAgreement = negotiateDraftTool({ revisions: [1], operations: [extension] }, capability,
+      extension.target, new Set(extension.requiredHostFeatures));
+    assert.deepEqual(extensionAgreement, { revision: 1, operations: [extension.operation] });
+    const request = async (name, operation, target, input) => {
+      const path = await store(name, JSON.stringify({ revision: extensionAgreement.revision, operation, target, input }));
+      return spawnSync(resolve(probe), [resolve(module), "--class-id", toolClassId, "--proposal-request", path],
+        { encoding: "utf8", timeout: 30000 });
+    };
+    const velocityReply = await request("shared-velocity.json", operation.operation, operation.target,
+      [{ noteId: "n1", before: 60 }, { noteId: "n2", before: null }]);
+    const prefix = /^OSTF Tools shared proposal: (.+)$/mu;
+    assert.equal(velocityReply.status, 0, velocityReply.error?.message ?? velocityReply.stderr);
+    assert.equal(prefix.exec(velocityReply.stdout)?.[1], nativeProposal);
+    const extensionReply = await request("shared-extension.json", extension.operation, extension.target,
+      { clipId: "clip1", startTick: 121 });
+    assert.equal(extensionReply.status, 0, extensionReply.error?.message ?? extensionReply.stderr);
+    assert.deepEqual(JSON.parse(prefix.exec(extensionReply.stdout)?.[1]), { clipId: "clip1", startTick: 120 });
+    const rejected = await request("shared-unavailable.json", "example.org/unavailable-v1", extension.target, {});
+    assert.equal(rejected.status, 4, rejected.error?.message ?? rejected.stderr);
+    assert.doesNotMatch(rejected.stdout, prefix);
+    console.log("Native shared OSTF proposal transport matched legacy velocity and carried an extension operation");
+  }
   const candidateLimits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
   const candidateSource = await readFile(new URL("../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url));
   const candidateDraft = await migrateOstfpToNativeDraft(candidateSource, candidateLimits);

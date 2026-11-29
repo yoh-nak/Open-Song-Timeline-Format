@@ -105,11 +105,12 @@ int wmain(int argc, wchar_t** argv) {
     bool velocityProposal = false;
     const wchar_t* scaleContextPath = nullptr;
     const wchar_t* noteSplitSelectionPath = nullptr;
+    const wchar_t* proposalRequestPath = nullptr;
     std::string selected;
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -123,6 +124,8 @@ int wmain(int argc, wchar_t** argv) {
             scaleContextPath = argv[++index];
         } else if (option == L"--note-split-selection" && !noteSplitSelectionPath && index + 1 < argc) {
             noteSplitSelectionPath = argv[++index];
+        } else if (option == L"--proposal-request" && !proposalRequestPath && index + 1 < argc) {
+            proposalRequestPath = argv[++index];
         } else if (option == L"--class-id" && selected.empty() && index + 1 < argc) {
             const std::wstring_view input(argv[++index]);
             if (input.size() != 32) return usage();
@@ -144,11 +147,12 @@ int wmain(int argc, wchar_t** argv) {
         output.resize(static_cast<std::size_t>(size));
         return !!input.seekg(0).read(output.data(), static_cast<std::streamsize>(size));
     };
-    std::string state, scaleContext, noteSplitSelection;
+    std::string state, scaleContext, noteSplitSelection, proposalRequest;
     if (statePath && (selected.empty() || !readBoundedFile(statePath, state))) return usage();
     if (captureStatePath && selected.empty()) return usage();
     if (scaleContextPath && !readBoundedFile(scaleContextPath, scaleContext)) return usage();
     if (noteSplitSelectionPath && !readBoundedFile(noteSplitSelectionPath, noteSplitSelection)) return usage();
+    if (proposalRequestPath && !readBoundedFile(proposalRequestPath, proposalRequest)) return usage();
     HMODULE module = LoadLibraryW(argv[1]);
     if (!module) {
         std::cerr << "Could not load VST3 module (Windows error " << GetLastError() << ")\n";
@@ -246,6 +250,12 @@ int wmain(int argc, wchar_t** argv) {
                 std::string proposal;
                 if (draft::readNoteSplitProposal(*component, noteSplitSelection, proposal) == kResultOk) {
                     std::cout << "OSTF Tools note split proposal: " << proposal << '\n';
+                } else ++probeErrors;
+            }
+            if (proposalRequestPath) {
+                std::string proposal;
+                if (draft::readToolProposal(*component, proposalRequest, proposal) == kResultOk) {
+                    std::cout << "OSTF Tools shared proposal: " << proposal << '\n';
                 } else ++probeErrors;
             }
             if (fixture || velocityProposal) {

@@ -1265,9 +1265,9 @@ class ToolNegotiationTest(unittest.TestCase):
         updated_manifest = json.loads(reopened_routing.read_member("manifest.json").copy_bytes())
         self.assertEqual(updated_manifest["documents"][0]["sha256"], updated_production.identify().sha256)
         self.assertEqual(reopened_routing.read_member("asset.bin").copy_bytes(), asset.copy_bytes())
-        global_tools = [{"class": "fixture-tool", "name": "Fixture", "state": "opaque", "enabled": False}]
+        opaque_settings = [{"class": "fixture-tool", "name": "Fixture", "state": "opaque", "enabled": False}]
         host_doc = {**json.loads(production_text), "hostExtensions": [
-            {"namespace": "org.ostf.studio", "version": "1.0", "data": {"globalTools": global_tools}}]}
+            {"namespace": "org.example.host", "version": "1.0", "data": {"opaqueSettings": opaque_settings}}]}
         host_production = ByteSequence.capture(json.dumps(host_doc, indent=2).encode(), 100000)
         host_manifest = {**routed_manifest, "documents": [{**routed_manifest["documents"][0],
                                                            "sha256": host_production.identify().sha256}]}
@@ -1277,8 +1277,8 @@ class ToolNegotiationTest(unittest.TestCase):
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_splits(host_archive.copy_bytes(), host_archive.identify(), limits, *split_args)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
-        extension = inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.ostf.studio", "1.0")
-        self.assertEqual(extension.data, {"globalTools": global_tools})
+        extension = inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.example.host", "1.0")
+        self.assertEqual(extension.data, {"opaqueSettings": opaque_settings})
         self.assertEqual(extension.production.copy_bytes(), host_production.copy_bytes())
         self.assertEqual(extension.original.copy_bytes(), host_archive.copy_bytes())
         self.assertEqual(extension.inspection_scope, "package")
@@ -1307,12 +1307,12 @@ class ToolNegotiationTest(unittest.TestCase):
             [(path, candidate_production if path == "production.json" else routed_before.read_member(path))
              for path in routed_before.member_paths if path not in ("manifest.json", "mimetype", routed_before.score_path)], limits)
         candidate_extension = inspect_ostfp_production_host_extension(host_candidate.copy_bytes(), limits,
-                                                                    "org.ostf.studio", "1.0", candidate=True)
-        self.assertEqual(candidate_extension.data, {"globalTools": global_tools})
+                                                                    "org.example.host", "1.0", candidate=True)
+        self.assertEqual(candidate_extension.data, {"opaqueSettings": opaque_settings})
         self.assertEqual(candidate_extension.production.copy_bytes(), candidate_production.copy_bytes())
         self.assertEqual(candidate_extension.original.copy_bytes(), host_candidate.copy_bytes())
         self.assertIsNone(inspect_ostfp_production_host_extension(host_candidate.copy_bytes(), limits,
-                                                                "org.ostf.studio", "2.0", candidate=True))
+                                                                "org.example.host", "2.0", candidate=True))
         with self.assertRaises(SdkError) as error:
             write_ostfp_note_velocities(host_candidate.copy_bytes(), host_candidate.identify(), limits, candidate=True, **args)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
@@ -1324,20 +1324,20 @@ class ToolNegotiationTest(unittest.TestCase):
         from ostf_sdk import (add_candidate_production_host_extension, remove_candidate_production_host_extension,
                               replace_candidate_production_host_extension, transfer_reviewed_production_host_extension)
 
-        replacement_data = {"globalTools": [], "future": {"marker": "retained"}}
+        replacement_data = {"opaqueSettings": [], "future": {"marker": "retained"}}
         reviewed_payload = json.dumps(replacement_data).encode()
         source_pin, target_pin = host_archive.identify(), routed_candidate.identify()
         transferred = transfer_reviewed_production_host_extension(host_archive.copy_bytes(), source_pin,
-            routed_candidate.copy_bytes(), target_pin, limits, "org.ostf.studio", "1.0", reviewed_payload)
+            routed_candidate.copy_bytes(), target_pin, limits, "org.example.host", "1.0", reviewed_payload)
         transferred_extension = inspect_ostfp_production_host_extension(transferred.copy_bytes(), limits,
-                                                                       "org.ostf.studio", "1.0", candidate=True)
+                                                                       "org.example.host", "1.0", candidate=True)
         self.assertEqual(transferred_extension.data, replacement_data)
         self.assertEqual(inspect_native_ostfp_candidate(transferred.copy_bytes(), limits).score.original.copy_bytes(),
                          routed_before.score.original.copy_bytes())
         for old_source, old_target in ((target_pin, target_pin), (source_pin, source_pin)):
             with self.assertRaises(SdkError) as error:
                 transfer_reviewed_production_host_extension(host_archive.copy_bytes(), old_source,
-                    routed_candidate.copy_bytes(), old_target, limits, "org.ostf.studio", "1.0", reviewed_payload)
+                    routed_candidate.copy_bytes(), old_target, limits, "org.example.host", "1.0", reviewed_payload)
             self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         added = add_candidate_production_host_extension(routed_candidate.copy_bytes(), routed_candidate.identify(),
             limits, "org.example.new-tool", "1", json.dumps(replacement_data).encode())
@@ -1354,16 +1354,16 @@ class ToolNegotiationTest(unittest.TestCase):
                          routed_before.score.original.copy_bytes())
         host_identity = host_candidate.identify()
         updated = replace_candidate_production_host_extension(host_candidate.copy_bytes(), host_identity, limits,
-            "org.ostf.studio", "1.0", json.dumps(replacement_data).encode())
+            "org.example.host", "1.0", json.dumps(replacement_data).encode())
         updated_host = inspect_native_ostfp_candidate(updated.copy_bytes(), limits)
         self.assertEqual(updated_host.score.original.copy_bytes(), routed_before.score.original.copy_bytes())
         self.assertEqual(updated_host.read_member("state.bin").copy_bytes(), state.copy_bytes())
         updated_extension = inspect_ostfp_production_host_extension(updated.copy_bytes(), limits,
-                                                                  "org.ostf.studio", "1.0", candidate=True)
+                                                                  "org.example.host", "1.0", candidate=True)
         self.assertEqual(updated_extension.data, replacement_data)
         with self.assertRaises(SdkError) as error:
             replace_candidate_production_host_extension(updated.copy_bytes(), host_identity, limits,
-                                                        "org.ostf.studio", "1.0", b"{}")
+                                                        "org.example.host", "1.0", b"{}")
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         legacy_score = ByteSequence.capture(score.copy_bytes().replace(b'"5.4.0"', b'"5.1.0"', 1), 100000)
         legacy_pin = {"formatVersion": "5.1.0", "sha256": legacy_score.identify().sha256}
@@ -1376,14 +1376,14 @@ class ToolNegotiationTest(unittest.TestCase):
             return _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                 ByteSequence.capture(json.dumps(legacy_manifest).encode(), 100000), legacy_score,
                 [("production.json", document), ("asset.bin", asset)], limits)
-        legacy = inspect_ostfp_production_host_extension(legacy_package(legacy_production).copy_bytes(), limits, "org.ostf.studio", "1.0")
+        legacy = inspect_ostfp_production_host_extension(legacy_package(legacy_production).copy_bytes(), limits, "org.example.host", "1.0")
         self.assertEqual(legacy.inspection_scope, "legacy-production")
-        self.assertEqual(legacy.data, {"globalTools": global_tools})
+        self.assertEqual(legacy.data, {"opaqueSettings": opaque_settings})
         altered = ByteSequence.capture(legacy_production.copy_bytes() + b" ", 100000)
         with self.assertRaises(SdkError) as error:
-            inspect_ostfp_production_host_extension(legacy_package(altered).copy_bytes(), limits, "org.ostf.studio", "1.0")
+            inspect_ostfp_production_host_extension(legacy_package(altered).copy_bytes(), limits, "org.example.host", "1.0")
         self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
-        self.assertIsNone(inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.ostf.studio", "2.0"))
+        self.assertIsNone(inspect_ostfp_production_host_extension(host_archive.copy_bytes(), limits, "org.example.host", "2.0"))
         with self.assertRaises(SdkError) as error:
             write_ostfp_scale_additions(host_archive.copy_bytes(), host_archive.identify(), limits, 480, 960, proposal)
         self.assertEqual(error.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")

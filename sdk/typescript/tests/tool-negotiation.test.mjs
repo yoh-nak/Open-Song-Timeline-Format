@@ -1209,15 +1209,15 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
   assert.equal(JSON.parse(Buffer.from(routing.readMember("manifest.json").copyBytes())).documents[0].sha256,
     (await updatedProduction.identify()).sha256);
   assert.deepEqual(routing.readMember("asset.bin").copyBytes(), asset.copyBytes());
-  const globalTools = [{ class: "fixture-tool", name: "Fixture", state: "opaque", enabled: false }];
+  const opaqueSettings = [{ class: "fixture-tool", name: "Fixture", state: "opaque", enabled: false }];
   const hostProduction = wrap(JSON.stringify({ ...JSON.parse(productionText),
-    hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: { globalTools } }] }, null, 2));
+    hostExtensions: [{ namespace: "org.example.host", version: "1.0", data: { opaqueSettings } }] }, null, 2));
   const hostManifest = JSON.parse(Buffer.from((await inspectOstfp(withRouting.copyBytes(), limits)).readMember("manifest.json").copyBytes()));
   hostManifest.documents[0].sha256 = (await hostProduction.identify()).sha256;
   const hostArchive = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(hostManifest)),
     score, [["production.json", hostProduction], ["asset.bin", asset]], limits);
-  const extension = await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.ostf.studio", "1.0");
-  assert.deepEqual(extension.data, { globalTools });
+  const extension = await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.example.host", "1.0");
+  assert.deepEqual(extension.data, { opaqueSettings });
   assert.deepEqual(extension.production.copyBytes(), hostProduction.copyBytes());
   assert.deepEqual(extension.original.copyBytes(), hostArchive.copyBytes());
   assert.equal(extension.inspectionScope, "package");
@@ -1233,37 +1233,37 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   const candidateManifest = JSON.parse(Buffer.from(routedBefore.readMember("manifest.json").copyBytes()));
   const candidateProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(routedBefore.readMember("production.json").copyBytes())),
-    hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: { globalTools } }] }));
+    hostExtensions: [{ namespace: "org.example.host", version: "1.0", data: { opaqueSettings } }] }));
   candidateManifest.documents[0].sha256 = (await candidateProduction.identify()).sha256;
   const hostCandidate = writeStoredOstfp(routedBefore.scorePath, routedBefore.readMember("mimetype"),
     wrap(JSON.stringify(candidateManifest)), routedBefore.score.original,
     routedBefore.memberPaths.filter(path => !["manifest.json", "mimetype", routedBefore.scorePath].includes(path))
       .map(path => [path, path === "production.json" ? candidateProduction : routedBefore.readMember(path)]), limits);
   const candidateExtension = await inspectOstfpProductionHostExtension(hostCandidate.copyBytes(), limits,
-    "org.ostf.studio", "1.0", { candidate: true });
-  assert.deepEqual(candidateExtension.data, { globalTools });
+    "org.example.host", "1.0", { candidate: true });
+  assert.deepEqual(candidateExtension.data, { opaqueSettings });
   assert.deepEqual(candidateExtension.production.copyBytes(), candidateProduction.copyBytes());
   assert.deepEqual(candidateExtension.original.copyBytes(), hostCandidate.copyBytes());
   assert.equal(await inspectOstfpProductionHostExtension(hostCandidate.copyBytes(), limits,
-    "org.ostf.studio", "2.0", { candidate: true }), null);
+    "org.example.host", "2.0", { candidate: true }), null);
   await assert.rejects(writeOstfpNoteVelocities(hostCandidate.copyBytes(), await hostCandidate.identify(),
     limits, target, selection, changes, { candidate: true }), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   await assert.rejects(sdk.projectCandidateOstfpToBaseline(hostCandidate.copyBytes(), limits),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" && /host extensions require separate projection review/u.test(error.message));
-  const replacementData = { globalTools: [], future: { marker: "retained" } };
+  const replacementData = { opaqueSettings: [], future: { marker: "retained" } };
   const reviewedPayload = Buffer.from(JSON.stringify(replacementData));
   const sourcePin = await hostArchive.identify();
   const targetPin = await routedCandidate.identify();
   const transferred = await sdk.transferReviewedProductionHostExtension(hostArchive.copyBytes(), sourcePin,
-    routedCandidate.copyBytes(), targetPin, limits, "org.ostf.studio", "1.0", reviewedPayload);
+    routedCandidate.copyBytes(), targetPin, limits, "org.example.host", "1.0", reviewedPayload);
   const transferredExtension = await inspectOstfpProductionHostExtension(transferred.copyBytes(), limits,
-    "org.ostf.studio", "1.0", { candidate: true });
+    "org.example.host", "1.0", { candidate: true });
   assert.deepEqual(transferredExtension.data, replacementData);
   assert.deepEqual((await sdk.inspectNativeOstfpCandidate(transferred.copyBytes(), limits)).score.original.copyBytes(),
     routedBefore.score.original.copyBytes());
   for (const [oldSource, oldTarget] of [[targetPin, targetPin], [sourcePin, sourcePin]]) {
     await assert.rejects(sdk.transferReviewedProductionHostExtension(hostArchive.copyBytes(), oldSource,
-      routedCandidate.copyBytes(), oldTarget, limits, "org.ostf.studio", "1.0", reviewedPayload),
+      routedCandidate.copyBytes(), oldTarget, limits, "org.example.host", "1.0", reviewedPayload),
     error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   }
   const added = await sdk.addCandidateProductionHostExtension(routedCandidate.copyBytes(), await routedCandidate.identify(),
@@ -1279,15 +1279,15 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     routedBefore.score.original.copyBytes());
   const hostIdentity = await hostCandidate.identify();
   const updatedHostCandidate = await sdk.replaceCandidateProductionHostExtension(hostCandidate.copyBytes(),
-    hostIdentity, limits, "org.ostf.studio", "1.0", Buffer.from(JSON.stringify(replacementData)));
+    hostIdentity, limits, "org.example.host", "1.0", Buffer.from(JSON.stringify(replacementData)));
   const updatedHost = await sdk.inspectNativeOstfpCandidate(updatedHostCandidate.copyBytes(), limits);
   assert.deepEqual(updatedHost.score.original.copyBytes(), routedBefore.score.original.copyBytes());
   assert.deepEqual(updatedHost.readMember("state.bin").copyBytes(), state.copyBytes());
   const updatedExtension = await inspectOstfpProductionHostExtension(updatedHostCandidate.copyBytes(),
-    limits, "org.ostf.studio", "1.0", { candidate: true });
+    limits, "org.example.host", "1.0", { candidate: true });
   assert.deepEqual(updatedExtension.data, replacementData);
   await assert.rejects(sdk.replaceCandidateProductionHostExtension(updatedHostCandidate.copyBytes(), hostIdentity,
-    limits, "org.ostf.studio", "1.0", Buffer.from("{}")), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    limits, "org.example.host", "1.0", Buffer.from("{}")), error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
   const legacyScore = wrap(Buffer.from(score.copyBytes()).toString().replace('"5.4.0"', '"5.1.0"'));
   const legacyPin = { formatVersion: "5.1.0", sha256: (await legacyScore.identify()).sha256 };
   const legacyProduction = wrap(JSON.stringify({ ...JSON.parse(Buffer.from(hostProduction.copyBytes())),
@@ -1297,13 +1297,13 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     documents: [{ ...hostManifest.documents[0], version: "0.4.0", sha256: (await legacyProduction.identify()).sha256 }] };
   const legacyPackage = document => writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"),
     wrap(JSON.stringify(legacyManifest)), legacyScore, [["production.json", document], ["asset.bin", asset]], limits);
-  const legacy = await inspectOstfpProductionHostExtension(legacyPackage(legacyProduction).copyBytes(), limits, "org.ostf.studio", "1.0");
+  const legacy = await inspectOstfpProductionHostExtension(legacyPackage(legacyProduction).copyBytes(), limits, "org.example.host", "1.0");
   assert.equal(legacy.inspectionScope, "legacy-production");
-  assert.deepEqual(legacy.data, { globalTools });
+  assert.deepEqual(legacy.data, { opaqueSettings });
   const alteredProduction = wrap(Buffer.concat([Buffer.from(legacyProduction.copyBytes()), Buffer.from(" ")]));
-  await assert.rejects(inspectOstfpProductionHostExtension(legacyPackage(alteredProduction).copyBytes(), limits, "org.ostf.studio", "1.0"),
+  await assert.rejects(inspectOstfpProductionHostExtension(legacyPackage(alteredProduction).copyBytes(), limits, "org.example.host", "1.0"),
     error => error.diagnostic.code === "SDK.INVALID_MANIFEST");
-  assert.equal(await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.ostf.studio", "2.0"), null);
+  assert.equal(await inspectOstfpProductionHostExtension(hostArchive.copyBytes(), limits, "org.example.host", "2.0"), null);
   await assert.rejects(writeOstfpNoteSplits(hostArchive.copyBytes(), await hostArchive.identify(), limits,
     target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"]), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   await assert.rejects(writeOstfpScaleAdditions(hostArchive.copyBytes(), await hostArchive.identify(), limits, 480, 960, proposal),

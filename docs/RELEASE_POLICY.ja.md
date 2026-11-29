@@ -12,7 +12,7 @@
 | OSTF 6.0草案 | Core `6.0.0-draft.1`、Manifest `2.0.0-draft.1`、6つのアクティブ役割を照合した。草案バンドルの18スキーマとライセンス、ファイル間参照65件を監査した。 | 規範本文、正式な版結合、公開スキーマ識別子を確定し、一貫した資料とサンプルを用意する。 |
 | TypeScript `0.1.0-dev.0`・Python `0.1.0.dev0` | ローカルnpmとwheelのビルド、隔離インストール、CLI、OSTF Tools、草案と候補版の適合性を検証した。対象は固定例と追加試験で実行した操作。 | 正式SDKとして表明する版・操作・対応環境を確定し、その組み合わせを検証する。 |
 | 互換移行・投影 | 対象固定例の往復、履歴からの完全バイト復元、拡張や証拠を含む一部の保留経路を検証した。 | 未対応の組み合わせと損失・保持条件を台帳に記録し、対応表と実装を照合する。 |
-| Studio・第三者ホスト | SDKと試験ホストで対象経路を検証した。StudioのManifest 1.2.0までの編集経路に加え、後続のソースには候補の読取専用経路がある。Windows版Scale Editorの独立ホストでの候補OSTFP編集も確認した。 | 対応する製品ビルドで対象形式の読込・編集・再読込を記録し、OSTF Toolsの実製品シナリオを検証する。 |
+| OSTF Tools | SDKと独立試験ホストで能力交渉と限定編集を検証した。 | 対応を表明する操作を製品非依存の試験入力で検証する。個別製品の相互運用結果は任意の統合記録として追跡する。 |
 | GitHubとパッケージ配布 | ソースを公式リポジトリの `develop` で管理し、検査用配布物はローカルに保存している。 | 正式リリースの実行、タグ、公開設定は別途の指示に従う。 |
 
 検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-I3XtxU/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
@@ -26,10 +26,10 @@
 現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
 
 ```powershell
-node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-I3XtxU --scope sdk/SCOPE.json
+node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-2GGbqT --scope sdk/SCOPE.json
 ```
 
-この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、Studio製Scale Editor・Velocity Shaper・Note Splitの試験記録を照合する。
+この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。
 
 ## 2. 版番号を分ける
 
