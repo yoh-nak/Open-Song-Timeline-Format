@@ -27,4 +27,4 @@ The overview exposes Special Tracks 1.0 Lyrics, Vocal and Chorus declarations in
 Special Tracks IDs are also compared against Core declarations outside the overview. Vocal checks include curve interpolation, units and value ranges.
 Score key inspection preserves the authored tonal mode and spelling, and distinguishes atonal and unspecified keys.
 
-Use inspect_score_performance_plan_route with a bounded standalone Score and an explicit plan ID to inspect its finite Visit timeline without a prepared session. The result gives the default realization and all projected segments. Track Part overrides and playback remain outside this API.
+Use `inspect_score_performance_plan_route` with a bounded standalone Score and an explicit plan ID to inspect its finite Visit timeline without a prepared session. The result gives the default realization, all projected segments and authored Track Parts, including their optional playing role and replacement Direction IDs. The reader checks same-Track ownership and intersection with the Visit source intervals. Playback remains outside this API.

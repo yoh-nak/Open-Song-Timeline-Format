@@ -10,10 +10,20 @@ pub struct ScorePerformancePlanRoute {
     pub default_realization: String,
     pub visits: Vec<OstfpPreparedVisit>,
     pub visit_segments: Vec<Vec<OstfpPreparedSegment>>,
+    pub visit_parts: Vec<Vec<ScoreVisitPart>>,
+}
+
+/// An authored Track realization and optional role for one finite Visit.
+#[derive(Debug, Eq, PartialEq)]
+pub struct ScoreVisitPart {
+    pub track_id: String,
+    pub realization: String,
+    pub role: Option<String>,
+    pub replaces_direction_ids: Option<Vec<String>>,
 }
 
 /// Inspect one finite plan from exact standalone 5.4 or candidate 6.0 Score bytes.
-/// This checks Visit timing and ordering; Part realization overrides are not evaluated.
+/// This checks timing, ordering and Track references without applying playback.
 pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str) -> Result<ScorePerformancePlanRoute, ByteError> {
     let result = (|| {
         let root = parse(score.as_bytes())?;
@@ -35,10 +45,79 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
         }
         let projected = project_finite_visit_route(root, plan)?;
         if projected.visits.is_empty() { return Err(INVALID); }
+        let visit_parts = inspect_visit_parts(root, plan, &projected.visit_segments)?;
         Ok(ScorePerformancePlanRoute { plan_id: plan_id.into(), default_realization,
-            visits: projected.visits, visit_segments: projected.visit_segments })
+            visits: projected.visits, visit_segments: projected.visit_segments, visit_parts })
     })();
     result.map_err(|error| if error == ByteError::InvalidManifest { INVALID } else { error })
+}
+
+fn inspect_visit_parts(
+    score: &HashMap<String, Json<'_>>, plan: &HashMap<String, Json<'_>>,
+    visit_segments: &[Vec<OstfpPreparedSegment>],
+) -> Result<Vec<Vec<ScoreVisitPart>>, ByteError> {
+    let Some(Json::Array(tracks)) = score.get("tracks") else { return Err(INVALID) };
+    let mut track_by_id = HashMap::new();
+    for track in tracks {
+        let track = object(track)?;
+        let id = string(track, "id")?;
+        if id.is_empty() || track_by_id.insert(id, track).is_some() { return Err(INVALID); }
+    }
+    let Some(Json::Array(visits)) = plan.get("visits") else { return Err(INVALID) };
+    let mut result: Vec<Vec<ScoreVisitPart>> = (0..visits.len()).map(|_| Vec::new()).collect();
+    for visit in visits {
+        let visit = object(visit)?;
+        let ordinal = usize::try_from(visit_count(visit.get("ordinal"))?).map_err(|_| INVALID)?;
+        let segments = visit_segments.get(ordinal).ok_or(INVALID)?;
+        let output = result.get_mut(ordinal).ok_or(INVALID)?;
+        let Some(Json::Array(parts)) = visit.get("parts") else { return Err(INVALID) };
+        let mut seen_tracks = HashSet::new();
+        for part in parts {
+            let part = object(part)?;
+            let track_id = string(part, "trackId")?;
+            let track = track_by_id.get(&track_id).ok_or(ByteError::UnresolvedResource)?;
+            let realization = string(part, "realization")?;
+            if !seen_tracks.insert(track_id.clone()) || !matches!(realization.as_str(), "fixed" | "open" | "silent") {
+                return Err(INVALID);
+            }
+            let role = part.get("role").map(|value| match value {
+                Json::String(role) if !role.is_empty() => Ok(role.clone()),
+                _ => Err(INVALID),
+            }).transpose()?;
+            let replaces_direction_ids = part.get("replacesDirectionIds").map(|value| {
+                let Json::Array(ids) = value else { return Err(INVALID) };
+                ids.iter().map(|value| match value {
+                    Json::String(id) if !id.is_empty() => Ok(id.clone()),
+                    _ => Err(INVALID),
+                }).collect::<Result<Vec<_>, _>>()
+            }).transpose()?;
+            let mut replacements = HashSet::new();
+            for id in replaces_direction_ids.iter().flatten() {
+                if !replacements.insert(id.as_str()) { return Err(INVALID); }
+            }
+            if let Some(role) = &role {
+                if let Some(directions) = track.get("directions") {
+                    let Json::Array(directions) = directions else { return Err(INVALID) };
+                    for direction in directions {
+                        let direction = object(direction)?;
+                        if string(direction, "type")? != "playingRole" { continue; }
+                        let (start, end) = visit_range(direction)?;
+                        if !segments.iter().any(|segment| start < segment.source_start_tick + segment.duration_ticks &&
+                            segment.source_start_tick < end) { continue; }
+                        let id = string(direction, "id")?;
+                        let params = object(direction.get("parameters").ok_or(INVALID)?)?;
+                        let source_role = string(params, "role")?;
+                        if source_role.is_empty() || (!replacements.remove(id.as_str()) && source_role != *role) {
+                            return Err(INVALID);
+                        }
+                    }
+                }
+            }
+            if !replacements.is_empty() { return Err(INVALID); }
+            output.push(ScoreVisitPart { track_id, realization, role, replaces_direction_ids });
+        }
+    }
+    Ok(result)
 }
 
 #[derive(Debug, PartialEq)]
@@ -169,6 +248,29 @@ pub(crate) fn inspect_score_bytes(bytes: &[u8]) -> Result<ScoreOverview, ByteErr
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn checks_baseline_visit_part_ownership_and_replacements() {
+        let input = r#"{"format":"OSTF","version":"5.4.0","timeline":{"duration":960},
+          "tracks":[{"id":"lead","directions":[{"id":"timed-role","type":"playingRole","start":0,"duration":480,"parameters":{"role":"solo"}}]}],
+          "performancePlans":[{"id":"plan","mode":"orderedFinite","defaultRealization":"fixed","visits":[
+            {"id":"second","ordinal":1,"sourceRange":{"start":480,"duration":480},
+             "parts":[{"trackId":"lead","realization":"open","role":"support","replacesDirectionIds":[]}]},
+            {"id":"first","ordinal":0,"sourceRange":{"start":0,"duration":480},
+             "parts":[{"trackId":"lead","realization":"fixed","role":"support","replacesDirectionIds":["timed-role"]}]}
+          ]}]}"#;
+        let inspect = |value: &str| {
+            inspect_score_performance_plan_route(&ByteSequence::capture(value.as_bytes(), 4096).unwrap(), "plan")
+        };
+        let route = inspect(input).unwrap();
+        assert_eq!(route.visit_parts[0][0].replaces_direction_ids, Some(vec!["timed-role".into()]));
+        assert_eq!(route.visit_parts[1][0].replaces_direction_ids, Some(vec![]));
+        assert_eq!(inspect(&input.replace(r#""trackId":"lead""#, r#""trackId":"missing""#)),
+            Err(ByteError::UnresolvedResource));
+        assert_eq!(inspect(&input.replace(r#"["timed-role"]"#, "[]")), Err(INVALID));
+        assert_eq!(inspect(&input.replace(r#""replacesDirectionIds":[]"#, r#""replacesDirectionIds":["timed-role"]"#)),
+            Err(INVALID));
+    }
+
     use super::*;
 
     #[test]
