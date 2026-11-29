@@ -50,7 +50,11 @@ jobs:
           node tools/verify_sdk_distribution_artifacts.mjs "$1"
 
   native-candidate:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -78,14 +82,22 @@ jobs:
           c++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/src/ostfp_unicode15.cpp \
             sdk/cpp/tests/ostfp_stored_zip.cpp -o "$RUNNER_TEMP/ostf-stored-zip"
           "$RUNNER_TEMP/ostf-stored-zip" "$RUNNER_TEMP/ostf-candidate.ostfp"
+      - name: Locate system OpenSSL on macOS
+        if: runner.os == 'macOS'
+        run: |
+          prefix="$(brew --prefix openssl@3)"
+          test -f "$prefix/include/openssl/evp.h"
+          printf 'OPENSSL_ROOT_DIR=%s\n' "$prefix" >> "$GITHUB_ENV"
+          printf 'PKG_CONFIG_PATH=%s/lib/pkgconfig\n' "$prefix" >> "$GITHUB_ENV"
+
       - name: Verify C++ member SHA-256 against the candidate Manifest
         run: |
           c++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/byte_identity_openssl.cpp \
-            sdk/cpp/tests/byte_identity_win.cpp -lcrypto -o "$RUNNER_TEMP/ostf-byte-identity"
+            sdk/cpp/tests/byte_identity_win.cpp $(pkg-config --cflags --libs libcrypto) -o "$RUNNER_TEMP/ostf-byte-identity"
           "$RUNNER_TEMP/ostf-byte-identity"
           c++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/byte_identity_openssl.cpp sdk/cpp/src/ostfp_stored_zip.cpp \
             sdk/cpp/src/ostfp_unicode15.cpp sdk/cpp/src/ostfp_member_identity.cpp sdk/cpp/tests/ostfp_member_identity_win.cpp \
-            -lcrypto -o "$RUNNER_TEMP/ostf-member-identity"
+            $(pkg-config --cflags --libs libcrypto) -o "$RUNNER_TEMP/ostf-member-identity"
           python3 - "$RUNNER_TEMP" <<'PY'
           import json
           import subprocess
