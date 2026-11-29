@@ -2,6 +2,10 @@
 
 **OSTF SDK 0.1.0 正式版**　TypeScriptとPythonの配布物は同じSDK版を使います。規格の文書版とSDKの版は独立して管理します。
 
+## 目的別の図解
+
+[楽譜・歌声データ](../docs/guides/ja/score.md) · [分散セッション・共同制作・AI](../docs/guides/ja/sessions.md) · [単機能の音声処理](../docs/guides/ja/audio.md)。各ページの国旗ボタンで同じ章の翻訳を開けます。
+
 ## 利用を始める
 
 GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)

@@ -1,12 +1,20 @@
 # Open Song Timeline Format (OSTF)
 
-**English** · [日本語](README.ja.md)
+[![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
-[![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact, propose changes, or report a bug on GitHub](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.1.0 are available on GitHub Releases.**
 
-**OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.1.0 are available on GitHub Releases.** [Download the release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [Release notes](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+[![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
+
+## Illustrated guides
+
+Choose a task to see the musical result, the data a third-party app exchanges and the SDK calls it can use. The audio guide also shows where a processing or singing engine enters the workflow.
+
+[![Score & vocals](docs/images/nav/score-en.svg)](docs/guides/en/score.md) [![Sessions & AI](docs/images/nav/sessions-en.svg)](docs/guides/en/sessions.md) [![Audio editing](docs/images/nav/audio-en.svg)](docs/guides/en/audio.md) [![API reference](docs/images/nav/api-en.svg)](sdk/API_REFERENCE.md)
+
+[![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact & feedback](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
 Questions, specification proposals, and bug reports are welcome in [GitHub Issues](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues). Posts are public. English and Japanese are welcome.
 

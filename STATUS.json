@@ -1,4 +1,28 @@
 {
+  "illustratedGuides": {
+    "updatedOn": "2026-11-30",
+    "specification": "6.0.0",
+    "sdk": "0.1.0",
+    "languages": [
+      "en",
+      "ja",
+      "es",
+      "zh"
+    ],
+    "location": "docs/guides/",
+    "topics": [
+      "score",
+      "sessions",
+      "audio"
+    ],
+    "illustrations": 15,
+    "examples": [
+      "examples/sdk/four-bars.ostfl.json",
+      "examples/sdk/three-vowels.ostf"
+    ],
+    "verification": "Executed the shared guide snippets with the released SDK, checked both Validators, both example schemas and the five Audio Model fragments, checked the manual links, and rendered the illustrations and navigation buttons.",
+    "externalEngines": "The six advanced audio recipes and generative music workflows describe integration with separately supplied engines. Engine output quality, real-time transport and end-to-end product interoperability were not measured in this documentation change."
+  },
   "releasePreparation": {
     "sourceCommit": "d64393976ac76e5874f2ac4789f5e077de8994b3",
     "verifiedOn": "2026-11-30",

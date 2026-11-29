@@ -1,6 +1,6 @@
 # OSTF SDK API reference
 
-**SDK 0.1.0 · prepublication** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+**SDK 0.1.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
 [Alphabetical index of all public names and source declarations](PUBLIC_API_INDEX.md)
 

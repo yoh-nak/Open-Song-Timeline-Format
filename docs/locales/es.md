@@ -1,0 +1,43 @@
+# Open Song Timeline Format (OSTF)
+
+[![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
+
+**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 0.1.0 ya están disponibles en GitHub Releases.**
+
+[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) [![Notas de versión](../images/nav/notes-es.svg)](../releases/OSTF-6.0.0-SDK-0.1.0.md)
+
+Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
+
+## Guías ilustradas
+
+Elige una tarea para ver el resultado musical, los datos que intercambia una aplicación y las llamadas al SDK. La guía de audio indica dónde interviene un motor de procesamiento o de canto.
+
+[![Partitura y voz](../images/nav/score-es.svg)](../guides/es/score.md) [![Sesiones e IA](../images/nav/sessions-es.svg)](../guides/es/sessions.md) [![Editar audio](../images/nav/audio-es.svg)](../guides/es/audio.md) [![Índice de API](../images/nav/api-es.svg)](../../sdk/API_REFERENCE.md)
+
+[![Apoyar el proyecto en Buy Me a Coffee](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contacto y sugerencias](../images/nav/contact-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+
+Las consultas, propuestas y notificaciones de errores se reciben en GitHub Issues. Las publicaciones son públicas. Puedes escribir en inglés o japonés.
+
+## Estado del proyecto
+
+| Componente | Estado |
+|---|---|
+| Especificación OSTF 6.0 | Core 6.0.0 y Manifest 2.0.0 incorporan las reglas de compatibilidad de 19 familias y un catálogo de esquemas que se puede consultar sin conexión. |
+| SDK de TypeScript y Python | La versión 0.1.0 abre Scores y proyectos OSTFP, conserva los bytes originales, resuelve recursos y admite operaciones delimitadas de edición, guardado y migración. C++ y Rust están disponibles como versiones preliminares. |
+| Validator y Converter | Las dos CLI permiten validar, extraer y migrar las combinaciones de documentos admitidas. |
+| OSTF Tools | El contrato opcional de interoperabilidad está en desarrollo. Se ha verificado la detección VST3 con un módulo de prueba en un anfitrión mínimo de Windows. |
+
+La especificación y el SDK tienen versiones independientes. Consulta la cobertura de cada operación. [Cobertura del SDK](../SDK_COVERAGE_PLAN.md)
+
+## Especificación y recursos
+
+Descarga `OSTF-6.0.0-specification.zip`, extráelo y abre `reference/index.html` para consultar los campos y sus referencias sin conexión.
+
+- [Especificación 6.0.0](../../spec/6.0/SPECIFICATION.md) · [Migración y compatibilidad (japonés)](../../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [Arquitectura](../../spec/6.0/ARCHITECTURE.md) · [Decisiones de diseño](../../spec/6.0/DECISIONS.md)
+- [Instalación del SDK](../../sdk/README.md) · [Índice de la API](../../sdk/PUBLIC_API_INDEX.md) · [Ejemplos](../../examples/sdk/)
+- [Crear DAW y herramientas con asistentes de IA (japonés)](../AI_DEVELOPMENT_GUIDE.ja.md) · [Borrador de OSTF Tools (japonés)](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+- [Documentación heredada](../SCHEMA_AND_DOCUMENTATION.md) · [Registro de desarrollo (japonés)](../PROGRESS.md) · [Plan de desarrollo (japonés)](../DEVELOPMENT_PLAN.ja.md)
+
+## Licencias
+
+Las especificaciones, esquemas y ejemplos de especificación se distribuyen bajo CC0 1.0. Los SDK y las herramientas de desarrollo se distribuyen bajo MIT. [LICENSE-POLICY.md](../../LICENSE-POLICY.md) · [NOTICE.md](../../NOTICE.md)

@@ -1,0 +1,20 @@
+{
+  "format": "OSTF-Lite",
+  "version": "1.0.0",
+  "title": "Four bars",
+  "tempo": 96,
+  "meter": "4/4",
+  "key": "Am",
+  "sections": [
+    {
+      "name": "A",
+      "bars": 4,
+      "chords": [
+        "Am",
+        "F",
+        "C",
+        "G"
+      ]
+    }
+  ]
+}

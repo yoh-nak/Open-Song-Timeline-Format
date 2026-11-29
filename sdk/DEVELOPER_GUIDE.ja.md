@@ -1,5 +1,7 @@
 # OSTF SDK 開発者マニュアル
 
+[コード譜・ボーカルの受け渡し](../docs/guides/ja/score.md) · [共同制作と生成](../docs/guides/ja/sessions.md) · [音声処理の部分導入](../docs/guides/ja/audio.md)
+
 ## 分散・生成・再現性のある新規プロジェクトを開く
 
 [標準ライブラリだけを使う作成例](../examples/sdk/full_companions.py)を `python examples/sdk/full_companions.py exercise.ostfp` で実行する。未使用の出力名を指定する。元の音楽状態を格納したスナップショットZIPを、生成コンテキストと再現性文書が共有する。各文書に同じ資源ID `base` があるため、参照元の文書パスと種別も指定する。

@@ -1,12 +1,20 @@
 # Open Song Timeline Format (OSTF)
 
-[English](README.md) · **日本語**
+[![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
-[![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・仕様提案・不具合報告](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+**OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.1.0を正式公開しました。**
 
-**OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.1.0を正式公開しました。** [配布ファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) · [リリースノート](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
 
 Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
+
+## 目的別の図解マニュアル
+
+コード譜を送りたい、サビだけをAIに編曲してほしい、録音した和音の1音だけを直したい。各マニュアルでは、制作の流れ、アプリが受け渡すデータ、SDKと外部エンジンの使い分けを図と実例で説明します。
+
+[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/API_REFERENCE.md)
+
+[![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・提案](docs/images/nav/contact-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
 お問い合わせはGitHub Issuesで受け付けています。投稿は公開されます。日本語・英語のどちらでも投稿できます。
 
