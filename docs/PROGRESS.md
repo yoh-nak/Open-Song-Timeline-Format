@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でTrack Directionの宣言IDを共通集合へ登録
+
+Direction IDをTrack・Clip・Note等の既読宣言と照合し、Track IDを再利用する候補を拒否例に追加した。差分検査済み。追加試験はCI待ち。先行CI 46244669035、46244741717で和声Scale範囲と曲全体・明示Scaleの検査がUbuntu・macOSで通過した。実効Keyの全区間試験はCI 46244803566で実行中。
+
 ## C++でImprovisationの全区間にわたり実効Keyを検査
 
 Directionの開始と範囲内の調変更を照合する。範囲外の終了Tickで無調になる場合は受理し、同じDirectionを1 Tick延ばして無調を含む場合は拒否する対照試験を追加した。差分検査済み。CI結果は未確認。

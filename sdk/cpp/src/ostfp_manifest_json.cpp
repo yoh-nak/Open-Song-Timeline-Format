@@ -985,6 +985,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 const auto& directions = required(track, "directions");
                 if (!directions.is_array()) invalid();
                 for (const auto& direction : directions.array_range()) {
+                    const auto id = text(direction, "id");
+                    if (id.empty() || !entityIds.insert(id).second) invalid();
                     if (text(direction, "type") != "improvisation") continue;
                     const auto& parameters = required(direction, "parameters");
                     const auto adherence = text(parameters, "adherence");

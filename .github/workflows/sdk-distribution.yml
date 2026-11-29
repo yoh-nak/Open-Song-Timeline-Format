@@ -487,6 +487,11 @@ jobs:
           invalid_scores["unresolved-improvisation-effective-key"] = {
               **effective_direction_score, "tracks": [long_effective_track, *score["tracks"][1:]]
           }
+          colliding_direction = {**explicit_direction, "id": track["id"]}
+          colliding_direction_track = {**track, "directions": [*track.get("directions", []), colliding_direction]}
+          invalid_scores["direction-track-id-collision"] = {
+              **explicit_score, "tracks": [colliding_direction_track, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
