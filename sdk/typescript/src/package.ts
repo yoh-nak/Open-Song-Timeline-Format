@@ -5203,10 +5203,13 @@ export async function writeCandidateAudioCompSelection(
       changedRegionIds.add(region.id);
     }
   }
-  for (const render of records(audioModel.renders ?? [])) {
-    const participants = [...render.coveredAudioRegionIds as string[], ...render.outputAudioRegionIds as string[]];
-    if (participants.some(id => changedRegionIds.has(id))) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.");
+  for (const [renderIndex, render] of records(audioModel.renders ?? []).entries()) {
+    for (const field of ["coveredAudioRegionIds", "outputAudioRegionIds"] as const) {
+      const referenceIndex = (render[field] as string[]).findIndex(id => changedRegionIds.has(id));
+      if (referenceIndex >= 0) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.",
+          `/audioModel/renders/${renderIndex}/${field}/${referenceIndex}`);
+      }
     }
   }
   const limit = limits.maxExpandedBytes;

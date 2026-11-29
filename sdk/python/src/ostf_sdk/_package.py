@@ -5726,10 +5726,12 @@ def write_candidate_audio_comp_selection(
     mute_changes = {i: mutes[region["id"]] for i, region in enumerate(regions)
                     if region["id"] in mutes and region["mute"] != mutes[region["id"]]}
     changed_region_ids = {regions[i]["id"] for i in mute_changes}
-    for render in _records(audio_model.get("renders", [])):
-        if not (changed_region_ids.isdisjoint(render["coveredAudioRegionIds"])
-                and changed_region_ids.isdisjoint(render["outputAudioRegionIds"])):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.")
+    for render_index, render in enumerate(_records(audio_model.get("renders", []))):
+        for field in ("coveredAudioRegionIds", "outputAudioRegionIds"):
+            for reference_index, region_id in enumerate(render[field]):
+                if region_id in changed_region_ids:
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Comp selection changes a saved Audio Model render participant.",
+                                   pointer=f"/audioModel/renders/{render_index}/{field}/{reference_index}")
     limit = limits.max_expanded_bytes
     updated = _replace_validated_array_scalars(production.copy_bytes(), "audioTakeGroups", "activeCompId",
                                                {group_index: comp_id}, limit)

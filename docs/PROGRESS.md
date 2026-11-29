@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Comp選択の変更が影響するRender参照を特定
+
+保存Renderの出力を固定したまま入力Regionのミュートだけが変わる対照を追加した。TypeScript・Pythonともに保存を拒否し、対象のcoveredAudioRegionIdsの要素をJSON Pointerで返す。出力だけが変わる対照ではoutputAudioRegionIdsを示す。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。次は保存済みRenderの失効と素材を保持した編集の契約を検討する。
+
 ## PythonでComp選択と保存Renderの依存を検証
 
 既存Compを有効化する変更で、保存Renderの出力Regionのミュートが変わる場合に書込を拒否した。独立した出力Regionを指す対照では、再読込後のAudio ModelとRender音声の元バイトを照合した。WindowsでPythonのツール試験12件が通過した。次は保存Renderの入力側だけに変更が及ぶ場合を検証する。

@@ -1026,9 +1026,10 @@ class ToolNegotiationTest(unittest.TestCase):
                                         "determinism": "stored-output-only"}
                         model["renders"] = [render_entry]
                         related = package_with_production(alternate)
-                        with self.assertRaisesRegex(SdkError, "saved Audio Model render participant"):
+                        with self.assertRaisesRegex(SdkError, "saved Audio Model render participant") as failure:
                             write_candidate_audio_comp_selection(
                                 related.copy_bytes(), related.identify(), limits, "group", "comp")
+                        self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/outputAudioRegionIds/0")
                         alternate["audioRegions"].append(dict(render_region, id="independent-render", startTick=3000))
                         render_entry["outputAudioRegionIds"] = ["independent-render"]
                         unrelated = package_with_production(alternate)
@@ -1039,6 +1040,16 @@ class ToolNegotiationTest(unittest.TestCase):
                                          model)
                         self.assertEqual(preserved_project.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
                                          rendered.copy_bytes())
+                        model["sources"][0].update(assetId="render", assetSha256=render_asset["sha256"])
+                        model["sources"][1].update(assetId="memo", assetSha256=wave_hash)
+                        render_entry["inputs"][0]["assetSha256"] = render_asset["sha256"]
+                        render_entry["coveredAudioRegionIds"] = [render_region["id"]]
+                        alternate["audioRegions"][-1]["sourceAssetId"] = "memo"
+                        affected_input = package_with_production(alternate)
+                        with self.assertRaisesRegex(SdkError, "saved Audio Model render participant") as failure:
+                            write_candidate_audio_comp_selection(
+                                affected_input.copy_bytes(), affected_input.identify(), limits, "group", "comp")
+                        self.assertEqual(failure.exception.pointer, "/audioModel/renders/0/coveredAudioRegionIds/0")
                         invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
                         invalid_archive = package_with_production(invalid_region_document)
                         invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)

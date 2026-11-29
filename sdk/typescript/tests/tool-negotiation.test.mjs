@@ -959,7 +959,8 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
             mode: "replacement", stage: "pre-channel-processing", determinism: "stored-output-only" });
           const related = await packageWithProduction(alternate);
           await assert.rejects(sdk.writeCandidateAudioCompSelection(related.copyBytes(), await related.identify(),
-            limits, "group", "alternate-comp"), /saved Audio Model render participant/);
+            limits, "group", "alternate-comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" &&
+              error.pointer === "/audioModel/renders/0/outputAudioRegionIds/0");
           alternate.audioRegions.push({ ...renderOutput, id: "independent-render", startTick: 3000, mute: true });
           model.renders[0].outputAudioRegionIds = ["independent-render"];
           const unrelated = await packageWithProduction(alternate);
@@ -968,6 +969,15 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
             limits, "group", "alternate-comp");
           const preservedProject = await sdk.inspectNativeOstfpCandidate(preserved.copyBytes(), limits);
           assert.deepEqual(JSON.parse(Buffer.from(preservedProject.readMember("production.json").copyBytes())).audioModel, model);
+          Object.assign(model.sources[0], { assetId: "render", assetSha256: renderedHash });
+          Object.assign(model.sources[1], { assetId: "memo", assetSha256: waveHash });
+          model.renders[0].inputs[0].assetSha256 = renderedHash;
+          model.renders[0].coveredAudioRegionIds = [renderOutput.id];
+          alternate.audioRegions.at(-1).sourceAssetId = "memo";
+          const affectedInput = await packageWithProduction(alternate);
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
+            limits, "group", "alternate-comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT" &&
+              error.pointer === "/audioModel/renders/0/coveredAudioRegionIds/0");
           await assert.rejects(sdk.writeCandidateAudioCompSelection(cleared.copyBytes(), pin, limits, "group", null),
             error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;
