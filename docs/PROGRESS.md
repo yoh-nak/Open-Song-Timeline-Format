@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 保存RenderのSTFT窓ハッシュ不一致を検証
+
+同一の窓素材とManifest束縛を維持し、保存Renderの入力ハッシュだけが異なる候補を両SDKがSDK.INVALID_MANIFESTで拒否した。WindowsのAudio Model対象試験が通過。今回の対照の隔離配布は未確認。
+
 ## 保存RenderのSTFT窓入力欠落を検証
 
 候補OSTFPで正しい長さの窓素材とProduction束縛を維持し、RenderのdataInputsから窓だけを外した入力を両SDKがSDK.INVALID_MANIFESTで拒否することを確認した。WindowsのAudio Model対象試験が通過。隔離配布と音響処理は未確認。

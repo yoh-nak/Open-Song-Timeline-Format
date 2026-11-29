@@ -2092,11 +2092,13 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   stft.window = "asset";
   stft.windowAssetId = "window";
   const candidateMissingWindow = await maskPackage(true);
-  const buildWindowPackage = async (data, pinRenderInput = true) => {
+  const buildWindowPackage = async (data, { pinRenderInput = true, renderInputDigest } = {}) => {
     const bytes = wrap(data);
     const windowAsset = { ...maskAsset, id: "window", uri: "window.f64", byteLength: bytes.byteLength,
       sha256: (await bytes.identify()).sha256 };
-    if (pinRenderInput) analyzed.renders[0].dataInputs.push({ assetId: windowAsset.id, assetSha256: windowAsset.sha256 });
+    if (pinRenderInput) {
+      analyzed.renders[0].dataInputs.push({ assetId: windowAsset.id, assetSha256: renderInputDigest ?? windowAsset.sha256 });
+    }
     try {
       return await maskPackage(true, [{ asset: windowAsset, bytes, path: windowAsset.uri }]);
     } finally {
@@ -2107,7 +2109,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   windowData.writeDoubleLE(1, 8);
   const candidateWindow = await buildWindowPackage(windowData);
   const candidateShortWindow = await buildWindowPackage(windowData.subarray(0, 8));
-  const candidateUnpinnedWindow = await buildWindowPackage(windowData, false);
+  const candidateUnpinnedWindow = await buildWindowPackage(windowData, { pinRenderInput: false });
+  const candidateStaleWindowPin = await buildWindowPackage(windowData, { renderInputDigest: "0".repeat(64) });
   delete stft.windowAssetId;
   stft.window = "rectangular";
   const candidateMaskView = await inspectNativeOstfpCandidate(validCandidateMask, limits);
@@ -2133,6 +2136,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     [candidateMissingWindow, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
     [candidateShortWindow, "Audio Model STFT payload byte length mismatch.", true],
     [candidateUnpinnedWindow, "Incomplete Audio Model render configuration closure or representation data.", true],
+    [candidateStaleWindowPin, "Invalid Audio Model render data pin.", true],
     [unboundCandidateMask, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
     [candidateRedundantWindowAsset, "Audio Model STFT window asset has no role.", true],
     [candidateContradictoryReadyPlan, "Invalid Audio Model plan state.", true],
