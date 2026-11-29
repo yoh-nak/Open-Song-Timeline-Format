@@ -461,11 +461,9 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
     }
 }
 
-std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& root, const Json& profile, const Json& lyrics,
+std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& root, const Json& lyrics,
     const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks,
     std::unordered_set<std::string>& entityIds) {
-    const auto profileId = text(profile, "id");
-    if (profileId.empty() || text(profile, "profileVersion") != "1.0.0") invalid();
     std::unordered_map<std::string, std::pair<std::string, std::string>> voices;
     if (lyrics.contains("voices")) {
         const auto& voiceRows = required(lyrics, "voices");
@@ -500,6 +498,10 @@ std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& root, con
             }
         }
     }
+    if (!root.contains("specialTracks")) return {};
+    const auto& profile = required(root, "specialTracks");
+    const auto profileId = text(profile, "id");
+    if (profileId.empty() || text(profile, "profileVersion") != "1.0.0") invalid();
     const auto& rows = required(profile, "tracks");
     if (!rows.is_array()) invalid();
     std::unordered_set<std::string> ids{profileId};
@@ -595,7 +597,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             if (overview.primaryMelodyTrackId && ids.count(*overview.primaryMelodyTrackId) == 0)
                 throw ByteError("SDK.UNRESOLVED_RESOURCE");
             overview.primaryLyricDocumentId = optionalString(song, "primaryLyricDocumentId");
-            if (overview.primaryLyricDocumentId || root.contains("specialTracks")) {
+            if (root.contains("lyrics") || overview.primaryLyricDocumentId || root.contains("specialTracks")) {
                 const auto& lyrics = required(root, "lyrics");
                 const auto& documents = required(lyrics, "documents");
                 if (!documents.is_array()) invalid();
@@ -607,8 +609,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 }
                 if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                if (root.contains("specialTracks"))
-                    overview.specialTracks = specialTrackOverview(root, root.at("specialTracks"), lyrics, documentIds, ids, entityIds);
+                overview.specialTracks = lyricAndSpecialTrackOverview(root, lyrics, documentIds, ids, entityIds);
             }
             return overview;
         });

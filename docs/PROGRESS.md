@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 歌詞を含むScoreでSpecial Tracksがなくても歌唱参照を照合
+
+歌詞ブロックのあるScoreではSpecial Tracksの有無に関係なく、歌詞文書・Voice・Vocal Performanceの読取検査を適用する。既存の不明Note試験からSpecial Tracksだけを除いたケースを追加した。歌詞ブロックなしの経路、歌詞アラインメントとイベント詳細は今後の対象。差分検査済み。実行結果はCI待ち。
+
 ## 同一Clipで同じVoiceを使うVocal Performanceの拒否試験を追加
 
 別IDのVocal Performanceに同じVoiceを割り当て、Clip内のVoice重複を拒否するケースを追加した。差分検査済み。実行結果はCI待ち。先行CI 46240620609ではVoiceとTrackの宣言ID衝突をUbuntu・macOSの両方で拒否した。
