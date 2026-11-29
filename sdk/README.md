@@ -209,7 +209,7 @@ Special Tracksの参照やIDに不整合がある場合、`blockers` に `specia
 
 plan-migration と migrate-draft に --reissue-audio-renders を指定すると、既存SDKの限定条件でAudio Renderの記録を再発行する。JSONの reissueAudioRenders に指定値を返す。保存済み出力を利用し、再レンダリングは行わない。`--archive-reproducibility` や `--archive-generation` と併用でき、重複指定は引数エラーになる。
 
-保存Renderを含む5.4 OSTFPで `draft-production-review-required` が出た場合は、計画に表示されたパスからProduction原本を抽出できます。次の例は対象パスが `production.json` の場合です。再発行条件を確認してから、未使用の出力先へ草案と候補を書き出します。
+保存Renderを含む5.4 OSTFPで `draft-production-review-required` が出た場合は、計画に表示されたパスからProduction原本を抽出できます。次の例は対象パスが `production.json` の場合です。再発行指定を付けた移行計画が成功した場合に、未使用の出力先へ草案と候補を書き出します。指定後も未知のProductionホスト拡張などでレビューが必要な場合は、対象パスと原本を保全し、移行を保留します。
 
 ```text
 ostf-convert plan-migration original.ostfp
