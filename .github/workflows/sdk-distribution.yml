@@ -212,6 +212,11 @@ jobs:
           invalid_scores["vocal-performance-note"] = {
               **score, "tracks": [{**track, "clips": [invalid_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          duplicate_performance = {**performances[0], "id": "test-duplicate-voice-performance"}
+          duplicate_voice_clip = {**clip, "vocalPerformances": [*performances, duplicate_performance]}
+          invalid_scores["duplicate-vocal-performance-voice"] = {
+              **score, "tracks": [{**track, "clips": [duplicate_voice_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [

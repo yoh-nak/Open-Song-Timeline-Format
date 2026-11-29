@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 同一Clipで同じVoiceを使うVocal Performanceの拒否試験を追加
+
+別IDのVocal Performanceに同じVoiceを割り当て、Clip内のVoice重複を拒否するケースを追加した。差分検査済み。実行結果はCI待ち。先行CI 46240620609ではVoiceとTrackの宣言ID衝突をUbuntu・macOSの両方で拒否した。
+
 ## C++ Special Tracks読取でVocal Performanceの所属を検査
 
 Voiceが同じTrackに属すること、Clip内でVoiceが重複しないこと、明示Note参照が同じClipにあることを検査する。Vocal PerformanceのIDも既読の宣言と照合する。候補OSTFPに不明Noteを設定する拒否試験を追加した。アラインメントからの所属導出、イベント時刻とパラメーター検査、Special Tracksなしの経路は未対応。差分検査済み、実行結果はCI待ち。
