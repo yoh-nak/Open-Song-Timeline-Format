@@ -11,6 +11,7 @@ const UNSUPPORTED: ByteError = ByteError::UnsupportedFormat;
 pub struct OstfpStoredMember {
     path: String,
     data: Range<usize>,
+    inflated: Option<Vec<u8>>,
 }
 
 impl OstfpStoredMember {
@@ -19,7 +20,7 @@ impl OstfpStoredMember {
     }
 
     pub fn byte_length(&self) -> u64 {
-        self.data.len() as u64
+        self.inflated.as_ref().map_or(self.data.len(), Vec::len) as u64
     }
 }
 
@@ -46,7 +47,7 @@ impl OstfpStoredZipInspection {
         if member.byte_length() > max_byte_length {
             return Err(ByteError::ResourceLimit);
         }
-        Ok(Some(&self.original.as_bytes()[member.data.clone()]))
+        Ok(Some(member.inflated.as_deref().unwrap_or_else(|| &self.original.as_bytes()[member.data.clone()])))
     }
 }
 
@@ -112,6 +113,32 @@ pub fn inspect_ostfp_stored_zip(
     max_members: u64,
     max_expanded_bytes: u64,
 ) -> Result<OstfpStoredZipInspection, ByteError> {
+    inspect_zip32(source, max_archive_bytes, max_members, max_expanded_bytes, None)
+}
+
+/// Validate stored and Deflate members in single-disk ZIP32.
+///
+/// The inflater receives raw Deflate bytes and a fixed-size output slice. It returns
+/// true only if the stream ended after consuming all input and writing all output.
+pub fn inspect_ostfp_zip32(
+    source: &[u8],
+    max_archive_bytes: u64,
+    max_members: u64,
+    max_expanded_bytes: u64,
+    mut inflate: impl FnMut(&[u8], &mut [u8]) -> bool,
+) -> Result<OstfpStoredZipInspection, ByteError> {
+    inspect_zip32(source, max_archive_bytes, max_members, max_expanded_bytes, Some(&mut inflate))
+}
+
+type Inflate<'a> = dyn FnMut(&[u8], &mut [u8]) -> bool + 'a;
+
+fn inspect_zip32(
+    source: &[u8],
+    max_archive_bytes: u64,
+    max_members: u64,
+    max_expanded_bytes: u64,
+    mut inflate: Option<&mut Inflate<'_>>,
+) -> Result<OstfpStoredZipInspection, ByteError> {
     require_count(max_members)?;
     require_count(max_expanded_bytes)?;
     let original = inspect_ostfp_prefix(source, max_archive_bytes)?.original;
@@ -159,13 +186,16 @@ pub fn inspect_ostfp_stored_zip(
     for (index, &(offset, entry)) in entries.iter().enumerate() {
         let flags = u16_at(bytes, entry + 8);
         let descriptor = flags & 8 != 0;
+        let method = u16_at(bytes, entry + 10);
+        let deflated = method == 8 && inflate.is_some();
         let packed = u32_at(bytes, entry + 20);
         let size = u32_at(bytes, entry + 24);
         let attributes = u32_at(bytes, entry + 38);
-        if flags & !0x0808 != 0 || u16_at(bytes, entry + 10) != 0
+        let allowed_flags = if deflated { 0x080e } else { 0x0808 };
+        if flags & !allowed_flags != 0 || (method != 0 && !deflated)
             || u16_at(bytes, entry + 30) != 0 || u16_at(bytes, entry + 34) != 0
             || attributes & 0x10 != 0 || !matches!((attributes >> 16) & 0xf000, 0 | 0x8000)
-            || size == u32::MAX || offset == u32::MAX
+            || size == u32::MAX || packed == u32::MAX || offset == u32::MAX
         {
             return Err(UNSUPPORTED);
         }
@@ -174,7 +204,7 @@ pub fn inspect_ostfp_stored_zip(
         let path = ascii_path(name)?;
         if !names.insert(path.to_ascii_lowercase())
             || (index == 0 && path != "mimetype") || (index == 1 && path != "manifest.json")
-            || packed != size || offset as usize != local || central - local < 30 + name_length
+            || (!deflated && packed != size) || offset as usize != local || central - local < 30 + name_length
         {
             return Err(INVALID);
         }
@@ -188,7 +218,7 @@ pub fn inspect_ostfp_stored_zip(
             value == expected || (descriptor && value == 0)
         };
         if u32_at(bytes, local) != LOCAL_HEADER || u16_at(bytes, local + 6) != flags
-            || u16_at(bytes, local + 8) != 0 || !matches_local(local + 14, crc)
+            || u16_at(bytes, local + 8) != method || !matches_local(local + 14, crc)
             || !matches_local(local + 18, packed) || !matches_local(local + 22, size)
             || usize::from(u16_at(bytes, local + 26)) != name_length
         {
@@ -198,10 +228,10 @@ pub fn inspect_ostfp_stored_zip(
             return Err(UNSUPPORTED);
         }
         let data = local + 30 + name_length;
-        if &bytes[local + 30..data] != name || size as usize > central - data {
+        if &bytes[local + 30..data] != name || packed as usize > central - data {
             return Err(INVALID);
         }
-        let end = data + size as usize;
+        let end = data + packed as usize;
         let next = entries.get(index + 1).map_or(central, |&(at, _)| at as usize);
         if descriptor {
             if next < end || next > central {
@@ -211,10 +241,20 @@ pub fn inspect_ostfp_stored_zip(
         } else if end != next {
             return Err(INVALID);
         }
-        if crc32(&bytes[data..end]) != crc {
+        let mut inflated = None;
+        if deflated {
+            let mut output = Vec::new();
+            output.try_reserve_exact(size as usize).map_err(|_| ByteError::ResourceLimit)?;
+            output.resize(size as usize, 0);
+            if !inflate.as_mut().ok_or(UNSUPPORTED)?(&bytes[data..end], &mut output) {
+                return Err(INVALID);
+            }
+            inflated = Some(output);
+        }
+        if crc32(inflated.as_deref().unwrap_or(&bytes[data..end])) != crc {
             return Err(INVALID);
         }
-        members.push(OstfpStoredMember { path: path.to_owned(), data: data..end });
+        members.push(OstfpStoredMember { path: path.to_owned(), data: data..end, inflated });
         local = next;
     }
     if local != central {
@@ -226,6 +266,48 @@ pub fn inspect_ostfp_stored_zip(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    fn inflate_with_node(input: &[u8], output: &mut [u8]) -> bool {
+        let script = r#"
+            const input = require('node:fs').readFileSync(0);
+            const size = Number(process.argv[1]);
+            const result = require('node:zlib').inflateRawSync(input, {info:true,maxOutputLength:Math.max(1,size)});
+            if (result.engine.bytesWritten !== input.length || result.buffer.length !== size) process.exit(1);
+            process.stdout.write(result.buffer);
+        "#;
+        let mut child = Command::new("node").args(["-e", script, &output.len().to_string()])
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(input).unwrap();
+        let result = child.wait_with_output().unwrap();
+        if !result.status.success() || result.stdout.len() != output.len() {
+            return false;
+        }
+        output.copy_from_slice(&result.stdout);
+        true
+    }
+
+    #[test]
+    #[ignore = "requires Node, OSTF_TEST_DESCRIPTOR_DIR and OSTF_TEST_BASELINE_EXAMPLES"]
+    fn verifies_deflated_candidate_and_baseline_originals() {
+        const LIMIT: u64 = 2_000_000;
+        let dir = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        let bytes = std::fs::read(dir.join("ostfp-score-binding-descriptor-deflate.ostfp")).unwrap();
+        let inspected = inspect_ostfp_zip32(&bytes, LIMIT, 100, LIMIT, inflate_with_node).unwrap();
+        assert_eq!(inspected.original().as_bytes(), bytes);
+        assert_eq!(inspected.read_member("assets/sample.txt", LIMIT).unwrap().unwrap(), b"score resource");
+        assert_eq!(inspect_ostfp_zip32(&bytes, LIMIT, 100, LIMIT, |_, _| false), Err(INVALID));
+        assert_eq!(inspect_ostfp_zip32(&bytes, LIMIT, 100, LIMIT, |_, _| true), Err(INVALID));
+        let baseline = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_BASELINE_EXAMPLES").unwrap());
+        for name in ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback",
+            "09-reproducibility", "10-generative-portable-project", "12-generation-candidate"] {
+            let bytes = std::fs::read(baseline.join(format!("{name}.ostfp"))).unwrap();
+            let inspected = inspect_ostfp_zip32(&bytes, LIMIT, 100, LIMIT, inflate_with_node).unwrap();
+            assert_eq!(inspected.original().as_bytes(), bytes);
+            assert_eq!(inspected.read_member("manifest.json", LIMIT).unwrap().unwrap().first(), Some(&b'{'));
+        }
+    }
 
     #[test]
     fn checks_standard_crc_vector() {
