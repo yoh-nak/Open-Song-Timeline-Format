@@ -2116,6 +2116,22 @@ class ByteContractTests(unittest.TestCase):
         mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
         project = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [], limits).copy_bytes()
+        for extra in (0, 1):
+            boundary = deepcopy(core)
+            boundary["timeline"]["duration"] = 3840
+            boundary["performancePlans"][0]["visits"][0]["sourceRange"] = {"start": 3839, "duration": 1 + extra}
+            boundary_score = ByteSequence.capture(json.dumps(boundary).encode(), limits.max_expanded_bytes)
+            boundary_manifest = {**manifest, "score": {**manifest["score"], "sha256": boundary_score.identify().sha256}}
+            encoded = ByteSequence.capture(json.dumps(boundary_manifest).encode(), limits.max_expanded_bytes)
+            boundary_project = _write_stored_ostfp("score.ostf", mime, encoded, boundary_score, [], limits).copy_bytes()
+            options = {"session_id": "session", "authority_participant_id": "host",
+                       "performance_plan_id": "play", "visit_id": "first"}
+            if extra == 0:
+                author_draft_session_snapshot(boundary_project, limits, 4096, **options)
+            else:
+                with self.assertRaisesRegex(SdkError, "exceeds the Timeline duration") as error:
+                    author_draft_session_snapshot(boundary_project, limits, 4096, **options)
+                self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
         for ordinal in (None, 0, 3):
             invalid = deepcopy(core)
             visit = invalid["performancePlans"][0]["visits"][0]

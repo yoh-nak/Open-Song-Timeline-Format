@@ -3623,6 +3623,18 @@ test("draft history binds exact archive bytes and rejects conflicting claims", a
     sha256: (await malformedSessionScore.identify()).sha256 } }, malformedSessionScore);
   await assert.rejects(authorDraftSessionSnapshot(malformedSessionArchive, limits, { ...sessionInput, visitId: "first" }, 4096),
     errorCode("SDK.INVALID_STRUCTURE"));
+  for (const extra of [0, 1]) {
+    const boundary = JSON.parse(new TextDecoder().decode(sessionScore.copyBytes()));
+    boundary.timeline.duration = 3840;
+    boundary.performancePlans[0].visits[0].sourceRange = { start: 3839, duration: 1 + extra };
+    const boundaryScore = wrap(JSON.stringify(boundary));
+    const boundaryArchive = makeArchive({ ...packageManifest, score: { ...packageManifest.score,
+      sha256: (await boundaryScore.identify()).sha256 } }, boundaryScore);
+    const authored = authorDraftSessionSnapshot(boundaryArchive, limits, sessionInput, 4096);
+    if (extra === 0) await authored;
+    else await assert.rejects(authored,
+      error => errorCode("SDK.INVALID_STRUCTURE")(error) && /exceeds the Timeline duration/.test(error.message));
+  }
   for (const ordinal of [undefined, 0, 3]) {
     const invalid = JSON.parse(new TextDecoder().decode(sessionScore.copyBytes()));
     invalid.performancePlans[0].visits[0].ordinal = ordinal;

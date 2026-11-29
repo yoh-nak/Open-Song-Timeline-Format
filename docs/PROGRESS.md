@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限VisitのTimeline終端対照を追加
+
+TypeScriptとPythonの公開セッション作成APIで、終端3840に一致する場合の受理と1 Tick超過の場合のSDK.INVALID_STRUCTUREを試験する。Rustの候補セッション照合でも終端30に一致する既存のSection経路と1 Tick超過の直接範囲を照合。C++には同等の既存候補CIケースがある。JS構文と差分を確認。実行はCI待ち。
+
 ## 有限Visitのソース終端を4言語で統一
 
 CI 46246922749でUbuntu・macOSの候補ジョブが成功し、3言語のVisit開始位置照合を確認した。今回、C++の既存検査に合わせ、TypeScript、Python、Rustで宣言Timeline終端を越えるソース区間の解決を拒否する。終端と一致する半開区間は許容し、duration省略時は追加の終端を推定しない。差分検査済み、実行検証はCI待ち。次は終端一致と1 Tick超過の共通対照試験。

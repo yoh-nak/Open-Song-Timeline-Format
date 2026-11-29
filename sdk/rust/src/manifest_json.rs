@@ -802,6 +802,7 @@ mod tests {
         let valid_route = format!("{section},{direct}");
         for (visits, reference, revision, length_delta, expected) in [
             (valid_route.as_str(), "v", "rev", 0, Ok(())),
+            (r#"{"id":"v","ordinal":0,"sourceRange":{"start":29,"duration":2}}"#, "v", "rev", 0, Err(INVALID)),
             (direct, "missing", "rev", 0, Err(INVALID)),
             (direct, "v", "stale", 0, Err(INVALID)),
             (direct, "v", "rev", 1, Err(INVALID)),
@@ -811,8 +812,9 @@ mod tests {
             (r#"{"id":"v","ordinal":0,"sourceRange":{"start":0,"duration":9007199254740991}},{"id":"w","ordinal":1,"sourceSectionIds":["a"]}"#,
                 "v", "rev", 0, Err(INVALID)),
         ] {
+            let timeline_end = if visits.contains("9007199254740991") { MAX_SAFE_COUNT } else { 30 };
             let score = format!(r#"{{"format":"OSTF","version":"6.0.0","document":{{"id":"s","revisionId":"rev"}},
-                "timeline":{{"sections":[{{"id":"a","start":0,"duration":20}},{{"id":"b","start":20,"duration":10}},
+                "timeline":{{"duration":{timeline_end},"sections":[{{"id":"a","start":0,"duration":20}},{{"id":"b","start":20,"duration":10}},
                     {{"id":"overlap","start":19,"duration":10}}]}},
                 "performancePlans":[{{"id":"p","mode":"orderedFinite","visits":[{visits}]}}]}}"#);
             let digest: String = crate::sha256(score.as_bytes()).unwrap().iter()
