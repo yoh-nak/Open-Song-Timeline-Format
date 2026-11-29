@@ -800,19 +800,19 @@ mod tests {
         let direct = r#"{"id":"v","ordinal":0,"sourceRange":{"start":0,"duration":20}}"#;
         let section = r#"{"id":"w","ordinal":1e0,"sourceSectionIds":["b","a"]}"#;
         let valid_route = format!("{section},{direct}");
-        for (visits, reference, revision, length_delta, expected) in [
-            (valid_route.as_str(), "v", "rev", 0, Ok(())),
-            (r#"{"id":"v","ordinal":0,"sourceRange":{"start":29,"duration":2}}"#, "v", "rev", 0, Err(INVALID)),
-            (direct, "missing", "rev", 0, Err(INVALID)),
-            (direct, "v", "stale", 0, Err(INVALID)),
-            (direct, "v", "rev", 1, Err(INVALID)),
-            (r#"{"id":"v","ordinal":1,"sourceSectionIds":["a"]}"#, "v", "rev", 0, Err(INVALID)),
-            (r#"{"id":"v","ordinal":0,"sourceSectionIds":["a","overlap"]}"#, "v", "rev", 0, Err(INVALID)),
-            (r#"{"id":"v","ordinal":0,"sourceSectionIds":["missing"]}"#, "v", "rev", 0, Err(INVALID)),
+        for (visits, reference, revision, length_delta, timeline_end, expected) in [
+            (valid_route.as_str(), "v", "rev", 0, "30", Ok(())),
+            (r#"{"id":"v","ordinal":0,"sourceRange":{"start":29,"duration":2}}"#, "v", "rev", 0, "30", Err(INVALID)),
+            (direct, "v", "rev", 0, "null", Err(INVALID)),
+            (direct, "missing", "rev", 0, "30", Err(INVALID)),
+            (direct, "v", "stale", 0, "30", Err(INVALID)),
+            (direct, "v", "rev", 1, "30", Err(INVALID)),
+            (r#"{"id":"v","ordinal":1,"sourceSectionIds":["a"]}"#, "v", "rev", 0, "30", Err(INVALID)),
+            (r#"{"id":"v","ordinal":0,"sourceSectionIds":["a","overlap"]}"#, "v", "rev", 0, "30", Err(INVALID)),
+            (r#"{"id":"v","ordinal":0,"sourceSectionIds":["missing"]}"#, "v", "rev", 0, "30", Err(INVALID)),
             (r#"{"id":"v","ordinal":0,"sourceRange":{"start":0,"duration":9007199254740991}},{"id":"w","ordinal":1,"sourceSectionIds":["a"]}"#,
-                "v", "rev", 0, Err(INVALID)),
+                "v", "rev", 0, "9007199254740991", Err(INVALID)),
         ] {
-            let timeline_end = if visits.contains("9007199254740991") { MAX_SAFE_COUNT } else { 30 };
             let score = format!(r#"{{"format":"OSTF","version":"6.0.0","document":{{"id":"s","revisionId":"rev"}},
                 "timeline":{{"duration":{timeline_end},"sections":[{{"id":"a","start":0,"duration":20}},{{"id":"b","start":20,"duration":10}},
                     {{"id":"overlap","start":19,"duration":10}}]}},

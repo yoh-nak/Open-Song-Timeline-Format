@@ -28,7 +28,7 @@ ZIPの物理形式、mimetype、パス、メンバーの完全バイト識別子
 
 Distributed 0.7の原典 `schema/ostf-distributed-session-0.7.schema.json` は `snapshot` と `event` の両方に `scoreSha256`、`documentId`、`revisionId`、`performancePlanId` を要求する。元のイベント列は元Scoreと状態改訂を参照したまま履歴に留める。新しいセッションの経路では、新しいScoreを指すスナップショットを明示的に作成し、その権限・有限再生計画・Visitを検査する必要がある。稼働中のセッションの引き継ぎ条件は別途策定する。
 
-`OSTF-Draft-Distributed-Session` `0.1.0-draft.1` は、新規セッションの外部 `snapshot` を表す。利用側がセッションID、権限担当者ID、Performance Plan ID、Visit IDを指定する。SDKはScoreの文書・改訂IDと完全バイト識別子を確定し、該当する `orderedFinite` 計画の全VisitのIDとソース範囲を検査する。Visitの順序とそれまでの範囲長の合計から選択VisitのPerformance Tickを求める。初期状態は `prepared`、状態改訂は `0`。形状は `native-session-snapshot.draft-1.schema.json` を参照。
+`OSTF-Draft-Distributed-Session` `0.1.0-draft.1` は、新規セッションの外部 `snapshot` を表す。利用側がセッションID、権限担当者ID、Performance Plan ID、Visit IDを指定する。SDKはScoreの文書・改訂IDと完全バイト識別子を確定し、該当する `orderedFinite` 計画の全VisitのIDとソース範囲を検査する。Visitの順序とそれまでの範囲長の合計から選択VisitのPerformance Tickを求める。 6.0候補SDKでは、Visit内のソース区間を半開区間として検査する。宣言された `timeline.duration` に終端が一致する区間は有効で、超える区間は無効となる。durationの省略時は追加の終端を設定しない。連続する複数のSection参照は、Source Tickで並べ替えず、指定の順序で演奏位置へ投影する。初期状態は `prepared`、状態改訂は `0`。形状は `native-session-snapshot.draft-1.schema.json` を参照。
 
 試作ライフサイクルは `sessionStarted`、0回以上の `visitChanged`、任意の `sessionStopped` の順とし、新しく受理したイベントごとに状態改訂を1ずつ進める。イベントは `recordType: "event"`、スナップショットと同じ `profile`・`profileVersion`・`sessionId`、`issuerParticipantId`、`eventId`、`baseStateRevision`、`resultStateRevision`、`kind`、直前に受理した文書の完全バイト識別子 `prior` を持つ。受理済みイベントの同一バイト再送では改訂と `prior` を維持する。
 
