@@ -46,6 +46,8 @@ C++ SDKで `classifyOstfpVersions` が5.4または6.0候補を返した場合、
 
 Studioの `MainComponent::loadSong` では、`songReader_` のジョブで開いた `juce::InputStream` を `readOstfpReadOnly` に接続できます。`getTotalLength()` の負値を処理したうえで、コールバックで `setPosition(offset)` と指定バイト数の完全読込を確認します。旧版リーダーへ渡す場合は、先頭に戻すかファイルを開き直します。概要を表示する場合は既存の `songRequest_` 照合を通してメッセージスレッドへ渡し、現在の編集プロジェクトを差し替えない参照専用画面で扱います。
 
+[JUCEストリーム接続例](../examples/sdk/inspect_ostfp_juce_stream.hpp) は、読込後に元のカーソル位置を復元します。Windowsでは、Studioと同じJUCE 9.0.5とMSVCで `FileInputStream` を使う独立ホストを検証しました。アプリへ組み込む際は、ホストとSDKを同じC++ ABIでビルドします。
+
 1. **参照専用で読む。** SDKで開いた内容を、既存UIと独立した情報表示に利用する。再生エンジンを変更する必要はない。
 2. **別ファイルへの保持・書き出しに使う。** 原本と編集中の状態を区別し、保存処理の担当を明確にする。
 3. **影響が追える編集を渡す。** 許可範囲、保護範囲、変更前の状態、変更後の全依存関係をSDKの提案へ結び付ける。

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — JUCE FileInputStreamとC++ SDKの接続試験
+
+JUCE入力をSDKの絶対オフセット読込に接続し、正常終了とエラー時の両方で元のカーソル位置へ戻す参照例を追加した。Studioと同じJUCE 9.0.5とMSVC 2022のC++20で、5.4配布例、6.0候補、Studio旧版デモ、版不一致の4件を検証した。JUCEがMinGWを拒否したためMSVCで実施した。Studio本体のUIへの組み込みは残る。
+
 ## 2026-11-29 — Studioの入力ストリームとSDKの接続
 
 Studioの `MainComponent::loadSong` と `songReader_` を確認し、SDKに絶対オフセット指定の上限付き読込APIを追加した。Windows外部CMakeホストで5.4・候補・Studio旧版の読込、短い読込の拒否、上限超過でコールバックを呼ばないことを確認した。Studio側の作業ブランチには対象UIファイルの未コミット編集があり、本体の変更はこの工程では行っていない。次はStudio側の作業に合わせて参照専用表示を接続する。
