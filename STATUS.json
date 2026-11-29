@@ -1,4 +1,5 @@
 {
+  "preparedSessionExplicitRosterControls": "Windows TypeScript, Python and C++ rejected empty rosters and rosters missing the authority. Rust and cross-platform CI were extended and are pending.",
   "preparedSessionOptionalRoster": "Windows TypeScript, Python and C++ accepted a prepared candidate with no participants field. Rust compares its prepared route with the explicit-roster candidate in CI. Both native jobs in CI 46263894337 passed the previous closed-snapshot checks.",
   "pythonPreparedSessionSharedControls": "Windows Python opened the TypeScript-generated candidate and rejected five controls covering Score byte length, missing Visit, invalid Track assignment and extra fields in both closed snapshot objects. Added the same checks to Ubuntu and macOS CI.",
   "preparedSessionClosedShape": "C++ and Rust enforce the closed candidate snapshot and Score identity shapes. Windows C++ and TypeScript rejected extra fields at either level after Manifest rehash. Rust execution and cross-platform CI are pending.",

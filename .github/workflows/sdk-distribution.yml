@@ -132,6 +132,8 @@ jobs:
               (".stale-session-score-length.ostfp", "SDK.STALE_ARTIFACT"),
               (".missing-session-visit.ostfp", "SDK.INVALID_STRUCTURE"),
               (".invalid-session-assignment.ostfp", "SDK.INVALID_ARGUMENT"),
+              (".empty-session-roster.ostfp", "SDK.INVALID_ARGUMENT"),
+              (".missing-session-authority.ostfp", "SDK.INVALID_ARGUMENT"),
               (".extra-session-field.ostfp", "SDK.STALE_ARTIFACT"),
               (".extra-session-pin-field.ostfp", "SDK.STALE_ARTIFACT"),
           ):
@@ -227,7 +229,8 @@ jobs:
           for suffix in (".stale-expression.ostfp", ".stale-production-dependency.ostfp",
                          ".stale-dsp-version.ostfp", ".stale-session-score-length.ostfp",
                          ".missing-session-visit.ostfp", ".invalid-session-assignment.ostfp",
-                         ".extra-session-field.ostfp", ".extra-session-pin-field.ostfp"):
+                         ".extra-session-field.ostfp", ".extra-session-pin-field.ostfp",
+                         ".empty-session-roster.ostfp", ".missing-session-authority.ostfp"):
               stale = subprocess.run([executable, str(original) + suffix, pin_option],
                                      capture_output=True, text=True)
               assert stale.returncode == 1 and stale.stderr.strip() == "SDK.INVALID_MANIFEST", stale

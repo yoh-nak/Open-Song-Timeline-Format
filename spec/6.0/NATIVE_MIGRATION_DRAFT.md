@@ -407,7 +407,7 @@ Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0
 
 Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0.8.0、Musical Expression 1.1.0、Portable DSP 1.1.0を再束縛先の候補とする。系列名は固定5.4から継承する。例えばProduction 0.7.0のScore pinは5.4.0に固定されているため、新しいScoreと組み合わせる場合はProduction 0.8.0の候補スキーマで版とScore pinを検査する。同じパッケージのExpressionとDSPにProductionのダイジェストがある場合は、新しいProductionの完全バイトから再計算する。元の文書と識別情報は移行履歴で回収できるようにする。
 
-準備済みスナップショットの候補は `OSTF-Prepared-Distributed-Session` 0.1.0。草案から移す際は、文書ID・改訂IDとVisitの計画および座標を照合した上で、候補ScoreのSHA-256とバイト長に更新する。例えば状態改訂0の準備済みスナップショットは同じ計画・Visitの候補Scoreに再束縛できる。稼働中の状態や既存Distributed Session 0.7のイベント列をこの経路で移行することはできない。
+準備済みスナップショットの候補は `OSTF-Prepared-Distributed-Session` 0.1.0。草案から移す際は、文書ID・改訂IDとVisitの計画および座標を照合した上で、候補ScoreのSHA-256とバイト長に更新する。例えば状態改訂0の準備済みスナップショットは同じ計画・Visitの候補Scoreに再束縛できる。稼働中の状態や既存Distributed Session 0.7のイベント列をこの経路で移行することはできない。参加者名簿を省略した準備済みスナップショットも許容し、同じScoreから同じVisit経路を得る。名簿を明示する場合は1人以上を記載し、`authorityParticipantId` に一致する参加者を含める。
 
 GenerationとReproducibilityの埋込証拠の候補は `OSTF-Package-Evidence` 0.1.0。草案ZIP全体を履歴に追加し、両方の証拠記述子を除いた候補Manifestを新しい対象にする。再発行したReproducibilityの主張は `unknown` とする。この処理は生成や再現の実行を伴わない。
 

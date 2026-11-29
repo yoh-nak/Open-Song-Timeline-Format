@@ -122,15 +122,19 @@ const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), l
 assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
-for (const [suffix, path, change, check = "reject"] of [
+for (const [suffix, path, change, check = "SDK.INVALID_MANIFEST"] of [
   [".session-without-roster.ostfp", "session.json", document => { delete document.participants; }, "accept"],
-  [".extra-session-field.ostfp", "session.json", document => { document.unrecognized = true; }],
-  [".extra-session-pin-field.ostfp", "session.json", document => { document.score.unrecognized = true; }],
+  [".empty-session-roster.ostfp", "session.json", document => { document.participants = []; }, "SDK.INVALID_ARGUMENT"],
+  [".missing-session-authority.ostfp", "session.json", document => {
+    document.authorityParticipantId = "missing-authority";
+  }, "SDK.INVALID_ARGUMENT"],
+  [".extra-session-field.ostfp", "session.json", document => { document.unrecognized = true; }, "SDK.STALE_ARTIFACT"],
+  [".extra-session-pin-field.ostfp", "session.json", document => { document.score.unrecognized = true; }, "SDK.STALE_ARTIFACT"],
   [".invalid-session-assignment.ostfp", "session.json", document => {
     document.participants[0].assignedTrackIds = ["missing-track"];
-  }],
-  [".missing-session-visit.ostfp", "session.json", document => { document.visitId = "missing-visit"; }],
-  [".stale-session-score-length.ostfp", "session.json", document => { document.score.byteLength += 1; }],
+  }, "SDK.INVALID_ARGUMENT"],
+  [".missing-session-visit.ostfp", "session.json", document => { document.visitId = "missing-visit"; }, "SDK.INVALID_STRUCTURE"],
+  [".stale-session-score-length.ostfp", "session.json", document => { document.score.byteLength += 1; }, "SDK.STALE_ARTIFACT"],
   [".stale-expression.ostfp", "expression.json", document => { document.score.revisionId = "stale-revision"; }],
   [".stale-production-dependency.ostfp", "expression.json", document => { document.productionSha256 = scoreHash; }],
   [".stale-dsp-resource-length.ostfp", "dsp.json", document => { document.resources[0].byteLength += 1; }],
@@ -162,9 +166,7 @@ for (const [suffix, path, change, check = "reject"] of [
     assert.throws(() => project.resolveResource("dsp.json", "dspResource", "coefficients"),
       error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
   } else {
-    await assert.rejects(inspection, error => error.diagnostic?.code === (suffix === ".invalid-session-assignment.ostfp" ? "SDK.INVALID_ARGUMENT" :
-        suffix === ".missing-session-visit.ostfp" ? "SDK.INVALID_STRUCTURE" :
-        path === "session.json" ? "SDK.STALE_ARTIFACT" : "SDK.INVALID_MANIFEST"));
+    await assert.rejects(inspection, error => error.diagnostic?.code === check);
   }
   await writeFile(output + suffix, archive.copyBytes());
 }

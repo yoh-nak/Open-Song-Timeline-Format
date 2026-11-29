@@ -494,7 +494,8 @@ mod tests {
             Some(&[0_u8, 0, 128, 63, 0, 0, 0, 63][..]));
         for suffix in [".stale-expression.ostfp", ".stale-production-dependency.ostfp",
             ".stale-dsp-version.ostfp", ".stale-session-score-length.ostfp", ".missing-session-visit.ostfp",
-            ".invalid-session-assignment.ostfp", ".extra-session-field.ostfp", ".extra-session-pin-field.ostfp"] {
+            ".invalid-session-assignment.ostfp", ".extra-session-field.ostfp", ".extra-session-pin-field.ostfp",
+            ".empty-session-roster.ostfp", ".missing-session-authority.ostfp"] {
             let mut stale_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
             stale_path.push(suffix);
             let stale_bytes = std::fs::read(stale_path).unwrap();
