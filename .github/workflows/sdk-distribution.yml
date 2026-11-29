@@ -238,7 +238,16 @@ jobs:
           assert list(verified.visits) == typescript_visits["visits"] == cpp_visits
           cpp_segments = [{"visitId": visit["id"], "segments": visit["segments"]}
                           for visit in actual["performancePlans"][0]["visits"]]
-          assert json.loads(json.dumps(verified.visit_segments)) == typescript_visits["visitSegments"] == cpp_segments
+          expected_segments = [
+              {"visitId": "intro", "segments": [
+                  {"sourceStartTick": 480, "performanceStartTick": 0, "durationTicks": 240},
+                  {"sourceStartTick": 240, "performanceStartTick": 240, "durationTicks": 240},
+              ]},
+              {"visitId": "visit", "segments": [
+                  {"sourceStartTick": 0, "performanceStartTick": 480, "durationTicks": 480},
+              ]},
+          ]
+          assert json.loads(json.dumps(verified.visit_segments)) == typescript_visits["visitSegments"] == cpp_segments == expected_segments
           changed_score = json.loads(draft_score)
           next(section for section in changed_score["timeline"]["sections"] if section["id"] == "intro-early")["start"] -= 1
           try:
