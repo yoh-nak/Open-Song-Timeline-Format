@@ -891,16 +891,28 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           }
           const invalidRegionDocument = JSON.parse(Buffer.from(candidateAfter.readMember("production.json").copyBytes()));
           const outputIndex = invalidRegionDocument.audioRegions.findIndex(region => region.id === "output");
+          const packageWithProduction = async document => {
+            const invalidProduction = wrap(JSON.stringify(document));
+            const invalidManifest = JSON.parse(Buffer.from(candidateAfter.readMember("manifest.json").copyBytes()));
+            invalidManifest.documents.find(entry => entry.role === "productionSession").sha256 =
+              (await invalidProduction.identify()).sha256;
+            const reserved = new Set(["mimetype", "manifest.json", candidateAfter.scorePath]);
+            return writeStoredOstfp(candidateAfter.scorePath, candidateAfter.readMember("mimetype"),
+              wrap(JSON.stringify(invalidManifest)), candidateAfter.score.original, candidateAfter.memberPaths
+                .filter(path => !reserved.has(path))
+                .map(path => [path, path === "production.json" ? invalidProduction : candidateAfter.readMember(path)]), limits);
+          };
+          const invalidSelection = structuredClone(invalidRegionDocument);
+          invalidSelection.audioTakeGroups[0].activeCompId = null;
+          const inconsistent = await packageWithProduction(invalidSelection);
+          const selectionAudit = await sdk.validateCandidateAudioTakeGroups(inconsistent.copyBytes(), limits);
+          assert.ok(selectionAudit.diagnostics.some(row => row.code === "conflicting-region" && row.subjectId === "output" &&
+            row.documentPath === "production.json" && row.pointer === "/audioRegions/" + outputIndex + "/mute"));
+          invalidSelection.audioRegions[outputIndex].mute = true;
+          const consistent = await packageWithProduction(invalidSelection);
+          assert.deepEqual((await sdk.validateCandidateAudioTakeGroups(consistent.copyBytes(), limits)).diagnostics, []);
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;
-          const invalidProduction = wrap(JSON.stringify(invalidRegionDocument));
-          const invalidManifest = JSON.parse(Buffer.from(candidateAfter.readMember("manifest.json").copyBytes()));
-          invalidManifest.documents.find(entry => entry.role === "productionSession").sha256 =
-            (await invalidProduction.identify()).sha256;
-          const reserved = new Set(["mimetype", "manifest.json", candidateAfter.scorePath]);
-          const invalidArchive = writeStoredOstfp(candidateAfter.scorePath, candidateAfter.readMember("mimetype"),
-            wrap(JSON.stringify(invalidManifest)), candidateAfter.score.original, candidateAfter.memberPaths
-              .filter(path => !reserved.has(path))
-              .map(path => [path, path === "production.json" ? invalidProduction : candidateAfter.readMember(path)]), limits);
+          const invalidArchive = await packageWithProduction(invalidRegionDocument);
           const invalidAudit = await sdk.validateCandidateAudioTakeGroups(invalidArchive.copyBytes(), limits);
           assert.ok(invalidAudit.diagnostics.some(row => row.code === "region-frame-window-outside-asset" &&
             row.documentPath === "production.json" && row.pointer === `/audioRegions/${outputIndex}/sourceFrameCount`));

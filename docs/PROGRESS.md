@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Audio Compの保存選択とミュートの不一致を特定
+
+Audio Compの選択を解除した候補で、出力Regionのミュートだけが不整合な場合にRegionのmuteを指すようにした。WindowsでTypeScript・Pythonが不整合を検出し、activeCompIdとmuteを同時に整えた対照は受理した。共有テスト内のフレーム境界試験も通過した。音声Comp選択を書き込むSDK APIは後続。
+
 ## 候補Audio Comp出力の1フレーム超過を検出
 
 候補のNote分割後、保存済みAudio Compの出力RegionでsourceFrameCountを1だけ増やし、ProductionのManifestハッシュを更新した。Windowsの両SDKがsourceFrameCountを指すregion-frame-window-outside-assetを報告し、元素材とRender素材を完全バイトで取得できた。TypeScript焦点試験とPythonツール試験12件が通過した。音声編集の書込とRenderの再生成は今回の対象外。

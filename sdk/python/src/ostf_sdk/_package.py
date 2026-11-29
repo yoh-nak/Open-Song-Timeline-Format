@@ -1383,13 +1383,15 @@ def _inspect_playback(
     assets: dict[str, dict[str, object]], is_bound: Callable[[str], bool], document_path: str,
 ) -> OstfpPlaybackInspection:
     regions = {}
-    for region in _records(production.get("audioRegions", [])):
+    region_indices = {}
+    for index, region in enumerate(_records(production.get("audioRegions", []))):
         identifier = _string(region.get("id"))
         if identifier in regions:
             raise _invalid("Duplicate Production Audio Region ID.")
         if type(region.get("mute")) is not bool:
             raise _invalid("Invalid Production Audio Region mute flag.")
         regions[identifier] = region
+        region_indices[identifier] = index
 
     memberships: dict[str, _AudioRegionSelection] = {}
     issues: list[str] = []
@@ -1409,10 +1411,12 @@ def _inspect_playback(
             region = regions.get(identifier)
             if region is None:
                 issue("missing-region", identifier, f"{pointer}/{i}")
-            elif (region.get("channelId") != channel or identifier in memberships
-                    or region.get("mute") != (selection != "selected-comp")):
+            elif region.get("channelId") != channel or identifier in memberships:
                 memberships[identifier] = "conflict"
                 issue("conflicting-region", identifier, f"{pointer}/{i}")
+            elif region.get("mute") != (selection != "selected-comp"):
+                memberships[identifier] = "conflict"
+                issue("conflicting-region", identifier, f"/audioRegions/{region_indices[identifier]}/mute")
             else:
                 memberships[identifier] = selection
 

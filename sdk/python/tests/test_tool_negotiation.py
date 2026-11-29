@@ -944,17 +944,30 @@ class ToolNegotiationTest(unittest.TestCase):
                         invalid_region_document = json.loads(candidate_after.read_member("production.json").copy_bytes())
                         output_index = next(index for index, row in enumerate(invalid_region_document["audioRegions"])
                                             if row["id"] == "output")
+                        def package_with_production(production):
+                            invalid_production = ByteSequence.capture(json.dumps(production).encode(), limits.max_expanded_bytes)
+                            invalid_manifest = json.loads(candidate_after.read_member("manifest.json").copy_bytes())    
+                            next(entry for entry in invalid_manifest["documents"] if entry["role"] == "productionSession")["sha256"] = (    
+                                invalid_production.identify().sha256)    
+                            reserved = {"mimetype", "manifest.json", candidate_after.score_path}    
+                            return _write_stored_ostfp(candidate_after.score_path, candidate_after.read_member("mimetype"),    
+                                ByteSequence.capture(json.dumps(invalid_manifest).encode(), limits.max_expanded_bytes),    
+                                candidate_after.score.original,    
+                                [(path, invalid_production if path == "production.json" else candidate_after.read_member(path))    
+                                 for path in candidate_after.member_paths if path not in reserved], limits)    
+                        invalid_selection = json.loads(candidate_after.read_member("production.json").copy_bytes())
+                        invalid_selection["audioTakeGroups"][0]["activeCompId"] = None
+                        inconsistent = package_with_production(invalid_selection)
+                        selection_audit = validate_candidate_audio_take_groups(inconsistent.copy_bytes(), limits)
+                        self.assertTrue(any(row.code == "conflicting-region" and row.subject_id == "output"
+                                            and row.document_path == "production.json"
+                                            and row.pointer == f"/audioRegions/{output_index}/mute"
+                                            for row in selection_audit.diagnostics))
+                        invalid_selection["audioRegions"][output_index]["mute"] = True
+                        consistent = package_with_production(invalid_selection)
+                        self.assertEqual(validate_candidate_audio_take_groups(consistent.copy_bytes(), limits).diagnostics, ())
                         invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
-                        invalid_production = ByteSequence.capture(json.dumps(invalid_region_document).encode(), limits.max_expanded_bytes)
-                        invalid_manifest = json.loads(candidate_after.read_member("manifest.json").copy_bytes())
-                        next(entry for entry in invalid_manifest["documents"] if entry["role"] == "productionSession")["sha256"] = (
-                            invalid_production.identify().sha256)
-                        reserved = {"mimetype", "manifest.json", candidate_after.score_path}
-                        invalid_archive = _write_stored_ostfp(candidate_after.score_path, candidate_after.read_member("mimetype"),
-                            ByteSequence.capture(json.dumps(invalid_manifest).encode(), limits.max_expanded_bytes),
-                            candidate_after.score.original,
-                            [(path, invalid_production if path == "production.json" else candidate_after.read_member(path))
-                             for path in candidate_after.member_paths if path not in reserved], limits)
+                        invalid_archive = package_with_production(invalid_region_document)
                         invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)
                         self.assertTrue(any(row.code == "region-frame-window-outside-asset" and row.document_path == "production.json"
                                             and row.pointer == f"/audioRegions/{output_index}/sourceFrameCount"

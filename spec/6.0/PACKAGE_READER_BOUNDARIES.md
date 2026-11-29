@@ -102,7 +102,7 @@ SDKは検査結果を報告する。フレーム実行順や同順位ノード�
 
 ### 保存時選択とAudio Regionの直接再生前提
 
-固定5.4.0の継承Take/Comp規則「Materialized output, saved flags and atomicity」§6およびProduction 0.7.0のaudioRegion、audioTakeGroup51、audioComp51を適用する。保存時の再生前提は普通の非ミュートRegionと、activeCompId が指定するCompの実体化済み出力を対象とする。Take候補と非選択Comp出力は保存し、保存時の素材要求には含めない。null選択はグループの無音を表す。宣言とmuteが矛盾する場合、SDKは暗黙に修正しない。
+固定5.4.0の継承Take/Comp規則「Materialized output, saved flags and atomicity」§6およびProduction 0.7.0のaudioRegion、audioTakeGroup51、audioComp51を適用する。保存時の再生前提は普通の非ミュートRegionと、activeCompId が指定するCompの実体化済み出力を対象とする。Take候補と非選択Comp出力は保存し、保存時の素材要求には含めない。null選択はグループの無音を表す。宣言とmuteが矛盾する場合、SDKは暗黙に修正しない。選択解除を保存する場合は `activeCompId: null` と、管理対象の出力Regionの `mute: true` を同じ更新で確定する。チャンネルと所有関係が整合し、ミュートだけが不整合なら、診断位置はRegionの `mute` を指す。Visitに明示した別の選択は、そのVisitの評価時に引き続き適用する。
 
 例えば、自動的には再生されない候補Region Cが素材Xを、選択Compの出力Region Rが素材Yを指すとき、保存時の直接素材検査はRのYを対象とする。Regionの所有チャンネル、audioSourceの用途、宣言フレーム範囲、Manifest束縛を確認する。選択中Portable DSPの素材については既存のデバイス別報告を併用する。
 

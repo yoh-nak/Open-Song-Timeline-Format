@@ -1140,11 +1140,13 @@ function inspectPlayback(
   assets: ReadonlyMap<string, RecordValue>, isBound: (id: string) => boolean, documentPath: string,
 ): OstfpPlaybackInspection {
   const regions = new Map<string, RecordValue>();
-  for (const region of records(production.audioRegions === undefined ? [] : production.audioRegions)) {
+  const regionIndices = new Map<string, number>();
+  for (const [index, region] of records(production.audioRegions === undefined ? [] : production.audioRegions).entries()) {
     const id = requiredString(region.id);
     if (regions.has(id)) invalid("Duplicate Production Audio Region ID.");
     if (typeof region.mute !== "boolean") invalid("Invalid Production Audio Region mute flag.");
     regions.set(id, region);
+    regionIndices.set(id, index);
   }
   const memberships = new Map<string, AudioRegionSelection>();
   const issues: string[] = [];
@@ -1160,9 +1162,12 @@ function inspectPlayback(
       const id = requiredString(rawId);
       const region = regions.get(id);
       if (region === undefined) issue("missing-region", id, pointer + "/" + i);
-      else if (region.channelId !== channel || memberships.has(id) || region.mute !== (selection !== "selected-comp")) {
+      else if (region.channelId !== channel || memberships.has(id)) {
         memberships.set(id, "conflict");
         issue("conflicting-region", id, pointer + "/" + i);
+      } else if (region.mute !== (selection !== "selected-comp")) {
+        memberships.set(id, "conflict");
+        issue("conflicting-region", id, `/audioRegions/${regionIndices.get(id)}/mute`);
       } else memberships.set(id, selection);
     }
   }
