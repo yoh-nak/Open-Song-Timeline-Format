@@ -16,7 +16,7 @@ if (!directory || !ajvPath || process.argv.length > 8 || Boolean(npmDirectory) !
 const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dist", name)).href
   : new URL(`../sdk/typescript/dist/${name}`, import.meta.url).href;
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
-const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
+const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
   inspectOstfpMigrationSource, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
@@ -1198,6 +1198,46 @@ console.log("Checked both evidence projection blocker codes and member paths.");
 const plannedScore = { ...core, version: target.score.version, document: { id: "song", revisionId: "r1" },
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
     visits: [{ id: "start", ordinal: 0, sourceRange: { start: 0, duration: 960 }, parts: [] }] }] };
+const [lead, ...otherTracks] = core.tracks;
+const roleScore = Buffer.from(JSON.stringify({
+  ...core,
+  tracks: [{ ...lead, directions: [...(lead.directions ?? []), {
+    id: "visit-role-source", type: "playingRole", start: 0, duration: 480, parameters: { role: "solo" },
+  }] }, ...otherTracks],
+  performancePlans: [{ id: "role-plan", mode: "orderedFinite", defaultRealization: "fixed", visits: [
+    { id: "after", ordinal: 1, sourceRange: { start: 480, duration: 480 },
+      parts: [{ trackId: lead.id, realization: "open", role: "support", replacesDirectionIds: [] }] },
+    { id: "before", ordinal: 0, sourceRange: { start: 0, duration: 480 },
+      parts: [{ trackId: lead.id, realization: "fixed", role: "support", replacesDirectionIds: ["visit-role-source"] }] },
+  ] }],
+}, null, 2) + "\n");
+const roleDraft = (await migrateCoreToNativeDraft(roleScore, limits.maxExpandedBytes)).output.copyBytes();
+const roleCandidate = (await migrateDraftCoreToCandidate(roleDraft, limits.maxExpandedBytes)).output.copyBytes();
+check("core", JSON.parse(Buffer.from(roleCandidate)), true, "Candidate Core with finite Visit role replacements");
+assert.deepEqual(inspectScorePerformancePlanRoute(roleCandidate, limits.maxExpandedBytes, "role-plan"),
+  inspectScorePerformancePlanRoute(roleScore, limits.maxExpandedBytes, "role-plan"));
+const roleProjected = (await projectCandidateCoreToBaseline(roleCandidate, limits.maxExpandedBytes)).output.copyBytes();
+assert.deepEqual(Buffer.from(roleProjected), roleScore);
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (migrate_core_to_native_draft, migrate_draft_core_to_candidate,
+    project_candidate_core_to_baseline, inspect_score_performance_plan_route)
+source = sys.stdin.buffer.read()
+cap = 65536
+draft = migrate_core_to_native_draft(source, cap).output.copy_bytes()
+candidate = migrate_draft_core_to_candidate(draft, cap).output.copy_bytes()
+projected = project_candidate_core_to_baseline(candidate, cap).output.copy_bytes()
+assert projected == source
+assert inspect_score_performance_plan_route(source, cap, "role-plan") == inspect_score_performance_plan_route(candidate, cap, "role-plan")
+sys.stdout.buffer.write(candidate)
+`, pythonSource], { input: roleScore });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr.toString());
+  assert.deepEqual(result.stdout, Buffer.from(roleCandidate));
+}
+console.log("Preserved finite Visit Part declarations and exact Score bytes through candidate migration and projection.");
 const draftSessionManifest = { ...manifest, packageVersion: target.manifest.packageVersion,
   score: { ...manifest.score, version: target.score.version, sha256: jsonHash(plannedScore) } };
 const draftSession = writeStoredOstfp(manifest.score.path, mime, encode(draftSessionManifest), encode(plannedScore), [], limits);

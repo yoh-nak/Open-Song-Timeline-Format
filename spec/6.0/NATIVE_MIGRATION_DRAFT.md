@@ -97,6 +97,8 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 試作Coreへの移行と5.4への投影は、Visitの配列順と各 `ordinal` を保持する。例えば配列内の序数が `[1, 0]` でも、移行は配列を書き換えない。Generation ExchangeのPerformance Tick範囲を解決する場合、序数が連続しないPlanの範囲は未解決とする。
 
+候補への移行と5.4への投影でも、各VisitのPart宣言、Track ID、実現方式、ロール、Direction置換の明示有無と配列値を保持する。例えば、0〜480 Tickの `playingRole` を最初のVisitで置換し、480 Tickから始まる次のVisitで空の置換先を宣言した場合、両者を元のTrackとソース時刻上に保持する。これらの宣言を実演奏へ反映する処理は読込・投影と別に検証する。
+
 Generation Exchange 1.1のSubmit検査では、挿入アンカーが最初のVisitを指していても、後続Visitを含めたPlan全体の序数を検査する。例えば2 Visitの序数が `[1, 0]` なら最初のVisitの起点を解決できるが、`[2, 0]` では同じ起点を `unresolved` と報告する。
 
 固定 `ostf-generative-music-1.1.schema.json#/$defs/PerformanceTickRange` の半開区間と単一Visitの制約を継承する。境界が960 Tickの場合、前のVisitの `[959, 960)` と次のVisitの `[960, 961)` は範囲を解決してOfferの時間上限と比較できる。前のVisitを指定した `[959, 961)` では境界をまたぐため、Offer照合は時間上限の判定を `unconfirmed` と報告する。検査例では1 Tickより短い上限を提示して、解決できた場合の `incompatible` と区別する。

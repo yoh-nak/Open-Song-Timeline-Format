@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補Core移行で有限VisitのPartを完全バイト保持
+
+5.4の対照Scoreを草案、候補6.0、5.4投影へ通した。Visitをordinalの逆順で記載し、同一Trackの明示的なDirection置換と空配列を含めた。Windowsで候補スキーマの受理、TypeScript・Pythonの候補バイト一致、両SDKの経路一致および5.4投影と元バイトの完全一致を確認した。実行は候補適合スクリプトのソースSDK経路。追加ケースは配布CIでも実行する。次は素材やProductionを伴う候補OSTFPで同条件を照合する。
+
 ## 有限Performance Planの隔離Validatorを3環境で確認
 
 クリーンな7bb5583からのWindows監査 sdk-distribution-L2cwBh と、CI 46252021493のUbuntu・macOS配布で、登録済みnpm・wheel入口が5.4単体Scoreと候補OSTFPの計画を同じ値で返し、欠落した計画を拒否した。CI成果物2件をダウンロードし、配布ZIPのSHA-256、実行コミット、内包ファイルとCLI成功ログを再確認した。Windowsの今回の監査はスキーマ入力なし。次は世代間移行で計画の実現条件と参照を維持する範囲を点検する。
