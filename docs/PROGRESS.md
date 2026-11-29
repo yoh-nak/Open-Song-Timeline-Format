@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 公開VST3のNote Splitter提案をOSTFPに保存
+
+独立Windowsプローブが試験VST3から公開IIDで取得した分割提案を、隔離したTypeScript・Python SDKで5.4と6.0候補のOSTFPに保存した。相互再読込でScoreの完全バイトが一致し、分割後のNote ID・時間・ベロシティ、空提案のNoteと選択外Noteの保持、候補OSTFPのプラグイン状態保持を確認した。次は公開提案の確定をホストの改訂・Undoと結び付ける経路、および実製品モジュールでの検証を進める。
+
 ## 2026-11-29 — Note Splitterの公開VST3試作IID
 
 StudioでSDKによるNote分割提案検査が使われ始めたため、任意の `split-notes` に公開VST3の試作IIDを追加した。C++の公開インターフェースとホストヘルパーを実装し、Windowsの試験VST3と独立プローブをビルドした。通常のVST3クラスは除外され、試験ツールから取得した提案は隔離TypeScript・Python SDKの既存パーサーで共通ベクトルと一致した。実製品への採用と、公開IIDから取得した提案による編集確定・保存往復は未検証。

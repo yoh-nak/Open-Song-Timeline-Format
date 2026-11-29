@@ -16,7 +16,7 @@ const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
-  inspectCore, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
+  inspectCore, negotiateDraftTool, parseDraftNoteSplits, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
   inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, setCandidateScoreSubtitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
@@ -852,18 +852,37 @@ print(base64.b64encode(output.copy_bytes()).decode("ascii"))
     const inputArchivePath = await store("velocity-input.ostfp", velocityArchive.copyBytes());
     const pythonScorePath = join(directory, "python-edited-velocity.ostf");
     const pythonArchivePath = join(directory, "python-edited-velocity.ostfp");
-    const splitProposal = Buffer.from(JSON.stringify([{ noteId: "n2", strokes: [
+    let splitProposal = Buffer.from(JSON.stringify([{ noteId: "n2", strokes: [
       { startTick: 800, endTick: 900, velocity: 70 }, { startTick: 920, endTick: 1040, velocity: 80 },
     ] }]));
+    let splitNoteIds = ["n2"];
+    let splitNewIds = ["n2.split"];
+    const nativeSplit = probe && capability.operations.some(entry => entry.operation === "split-notes");
+    if (nativeSplit) {
+      const splitOperation = { operation: "split-notes", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
+      assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [splitOperation] }, capability,
+        splitOperation.target, new Set(splitOperation.requiredHostFeatures)), { revision: 1, operations: ["split-notes"] });
+      const vector = JSON.parse(await readFile(new URL("../sdk/fixtures/tool-note-split-cases.json", import.meta.url)));
+      const selection = await store("native-note-split-selection.json", JSON.stringify(vector.selection));
+      const result = spawnSync(resolve(probe), [resolve(module), "--class-id", toolClassId, "--note-split-selection", selection],
+        { encoding: "utf8", timeout: 30000 });
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+      const payload = /^OSTF Tools note split proposal: (.+)$/mu.exec(result.stdout)?.[1];
+      assert.ok(payload, "Native Note Splitter must return a proposal");
+      splitProposal = Buffer.from(payload);
+      assert.deepEqual(parseDraftNoteSplits(splitProposal, vector.selection), vector.proposal);
+      splitNoteIds = vector.selection.map(note => note.noteId);
+      splitNewIds = ["n1.split"];
+    }
     const splitPath = await store("split-proposal.json", splitProposal);
     const tsSplit = await writeOstfpNoteSplits(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
-      velocity.target.trackId, velocity.target.clipId, ["n2"], splitProposal, ["n2.split"]);
+      velocity.target.trackId, velocity.target.clipId, splitNoteIds, splitProposal, splitNewIds);
     const tsSplitPath = await store("typescript-split.ostfp", tsSplit.copyBytes());
     const pySplitPath = join(directory, "python-split.ostfp");
     const splitDraft = await migrateOstfpToNativeDraft(velocityArchive.copyBytes(), limits);
     const splitCandidate = await migrateDraftOstfpToCandidate(splitDraft.output.copyBytes(), limits);
     const candidateSplit = await writeOstfpNoteSplits(splitCandidate.output.copyBytes(), splitCandidate.outputIdentity, limits,
-      velocity.target.trackId, velocity.target.clipId, ["n2"], splitProposal, ["n2.split"], { candidate: true });
+      velocity.target.trackId, velocity.target.clipId, splitNoteIds, splitProposal, splitNewIds, { candidate: true });
     const candidateInputPath = await store("candidate-split-source.ostfp", splitCandidate.output.copyBytes());
     const candidateTsPath = await store("typescript-candidate-split.ostfp", candidateSplit.copyBytes());
     const candidatePyPath = join(directory, "python-candidate-split.ostfp");
@@ -871,7 +890,7 @@ print(base64.b64encode(output.copy_bytes()).decode("ascii"))
     const result = spawnSync(resolve(python), ["-I", "-c", `
 import json, sys
 from pathlib import Path
-site, fixture_path, proposal_path, archive_path, ts_score, ts_archive, py_score, py_archive, split_path, ts_split, py_split, candidate_input, candidate_ts, candidate_py = sys.argv[1:]
+site, fixture_path, proposal_path, archive_path, ts_score, ts_archive, py_score, py_archive, split_path, ts_split, py_split, candidate_input, candidate_ts, candidate_py, split_ids = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
 from ostf_sdk import (OstfpLimits, inspect_core, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_velocity_edit_scope,
@@ -897,20 +916,22 @@ for path in (ts_archive, py_archive):
     assert [slot.device_id for slot in chain] == ["tool", "instrument"]
     assert chain[0].on_unavailable == "preserveAndBypass"
     assert chain[0].state_bytes.copy_bytes() == bytes([0, 255, 42])
+selected_ids, new_ids = json.loads(split_ids)
 split = write_ostfp_note_splits(archive, scope.archive_identity, limits, args["track_id"], args["clip_id"],
-                              ["n2"], Path(split_path).read_bytes(), ["n2.split"])
+                              selected_ids, Path(split_path).read_bytes(), new_ids)
 Path(py_split).write_bytes(split.copy_bytes())
 assert (inspect_ostfp(Path(ts_split).read_bytes(), limits).score.original.copy_bytes()
         == inspect_ostfp(split.copy_bytes(), limits).score.original.copy_bytes())
 candidate = inspect_native_ostfp_candidate(Path(candidate_input).read_bytes(), limits)
 split = write_ostfp_note_splits(candidate.original.copy_bytes(), candidate.original.identify(), limits,
-                              args["track_id"], args["clip_id"], ["n2"], Path(split_path).read_bytes(), ["n2.split"], candidate=True)
+                              args["track_id"], args["clip_id"], selected_ids, Path(split_path).read_bytes(), new_ids, candidate=True)
 Path(candidate_py).write_bytes(split.copy_bytes())
 reopened = inspect_native_ostfp_candidate(Path(candidate_ts).read_bytes(), limits)
 assert reopened.score.original.copy_bytes() == inspect_native_ostfp_candidate(split.copy_bytes(), limits).score.original.copy_bytes()
 assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_bytes() == bytes([0, 255, 42])
 `, pythonSite ? resolve(pythonSite) : "", velocityPath, proposalPath, inputArchivePath, editedScorePath, editedArchivePath,
-      pythonScorePath, pythonArchivePath, splitPath, tsSplitPath, pySplitPath, candidateInputPath, candidateTsPath, candidatePyPath],
+      pythonScorePath, pythonArchivePath, splitPath, tsSplitPath, pySplitPath, candidateInputPath, candidateTsPath, candidatePyPath,
+      JSON.stringify([splitNoteIds, splitNewIds])],
     { encoding: "utf8", timeout: 30000 });
     assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     assert.equal(Buffer.from(inspectCore(await readFile(pythonScorePath), limits.maxExpandedBytes).original.copyBytes()).toString(),
@@ -925,6 +946,19 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     const candidateFromTypeScript = await inspectNativeOstfpCandidate(candidateSplit.copyBytes(), limits);
     assert.deepEqual(candidateFromPython.score.original.copyBytes(), candidateFromTypeScript.score.original.copyBytes());
     checkSavedChain(candidateFromPython);
+    if (nativeSplit) {
+      const notes = parse(candidateFromPython.score.original).tracks
+        .find(track => track.id === velocity.target.trackId).clips
+        .find(clip => clip.id === velocity.target.clipId).notes;
+      const originalNotes = parse(originalScore).tracks
+        .find(track => track.id === velocity.target.trackId).clips
+        .find(clip => clip.id === velocity.target.clipId).notes;
+      assert.deepEqual(notes.map(({ id, start, duration, velocity }) => [id, start, duration, velocity]), [
+        ["n1", 320, 90, 72], ["n1.split", 440, 120, 88], ["n2", 800, 240, undefined], ["untouched", 1200, 240, 55],
+      ]);
+      assert.deepEqual(notes.slice(2), originalNotes.slice(1));
+      console.log("Installed SDKs saved and reopened the native Note Splitter proposal in baseline and candidate OSTFP");
+    }
     console.log("Installed TypeScript and Python hosts reopened each other's OSTF and OSTFP velocity edits");
     console.log("Installed SDKs reopened each other's baseline and candidate OSTFP Note splits with identical Score bytes");
   }
