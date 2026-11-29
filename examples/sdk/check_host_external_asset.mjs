@@ -1,6 +1,5 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { limits, readBounded } from "../../sdk/typescript/bin/cli-input.mjs";
 
 const [format, archive, expectedSha256, assetId, acquiredFile, sdkEntry] = process.argv.slice(2);
 if (!["candidate", "baseline"].includes(format) || !archive || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? "") ||
@@ -9,7 +8,9 @@ if (!["candidate", "baseline"].includes(format) || !archive || !/^[a-f0-9]{64}$/
   process.exit(2);
 }
 
-const sdk = await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
+const sdkUrl = sdkEntry ? pathToFileURL(resolve(sdkEntry)) : new URL("../../sdk/typescript/dist/index.js", import.meta.url);
+const sdk = await import(sdkUrl.href);
+const { limits, readBounded } = await import(new URL("../bin/cli-input.mjs", sdkUrl).href);
 const inspect = format === "candidate" ? sdk.inspectNativeOstfpCandidate : sdk.inspectOstfp;
 const project = await inspect(await readBounded(archive), limits);
 const archiveIdentity = await project.original.identify();

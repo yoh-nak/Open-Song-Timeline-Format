@@ -4,7 +4,6 @@ import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { limits, readBounded } from "../../sdk/typescript/bin/cli-input.mjs";
 
 const args = process.argv.slice(2);
 const usage = "Usage: node examples/sdk/check_candidate_score_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY] [--subtitle EXPECTED_SUBTITLE] [--product-build BUILD_FILE]";
@@ -19,8 +18,10 @@ for (let index = 0; index < options.length; index += 2) {
 const subtitle = flags.get("--subtitle");
 const buildPath = flags.get("--product-build");
 if (!expectedPath || !savedPath || !title || buildPath === "") throw new Error(usage);
+const sdkUrl = sdkEntry ? pathToFileURL(resolve(sdkEntry)) : new URL("../../sdk/typescript/dist/index.js", import.meta.url);
 const { inspectNativeCoreCandidate, inspectNativeOstfpCandidate, restoreCandidateMigrationSource } =
-  await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
+  await import(sdkUrl.href);
+const { limits, readBounded } = await import(new URL("../bin/cli-input.mjs", sdkUrl).href);
 const expected = JSON.parse(await readFile(expectedPath, "utf8"));
 
 const readJson = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
