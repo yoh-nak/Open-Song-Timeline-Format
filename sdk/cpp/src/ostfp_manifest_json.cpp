@@ -978,6 +978,16 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     }
                 }
             }
+            std::unordered_set<std::string> phraseTemplates;
+            if (root.contains("phraseLibrary")) {
+                const auto& templates = required(root.at("phraseLibrary"), "templates");
+                if (!templates.is_array()) invalid();
+                for (const auto& item : templates.array_range()) {
+                    const auto id = text(item, "id");
+                    if (id.empty() || !entityIds.insert(id).second) invalid();
+                    phraseTemplates.insert(id);
+                }
+            }
             std::unordered_map<std::string_view, const OstfHarmonySpan*> scalesById;
             for (const auto& scale : overview.scales) scalesById.emplace(scale.id, &scale);
             for (const auto& track : tracks.array_range()) {
@@ -1004,6 +1014,29 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (low > high || (constraint != "strict" && constraint != "preferred")) invalid();
                     } else if (directionType == "playingRole") {
                         if (text(required(direction, "parameters"), "role").empty()) invalid();
+                    }
+                    if (directionType == "phrasing") {
+                        const auto& phrase = required(direction, "parameters");
+                        const auto adherence = text(phrase, "adherence");
+                        if (adherence != "strict" && adherence != "preferred") invalid();
+                        if (!phrase.contains("phraseLengthTicks") && !phrase.contains("onsetGroupsPerQuarter") &&
+                            !phrase.contains("development") && !phrase.contains("contour") &&
+                            !phrase.contains("energyShape") && !phrase.contains("motifRef")) invalid();
+                        if (phrase.contains("phraseLengthTicks")) {
+                            const auto& length = required(phrase, "phraseLengthTicks");
+                            const auto minimum = integerField(length, "min", 1, maxScoreTick);
+                            integerField(length, "max", minimum, maxScoreTick);
+                        }
+                        if (phrase.contains("onsetGroupsPerQuarter")) {
+                            const auto& range = required(phrase, "onsetGroupsPerQuarter");
+                            const auto& low = required(range, "min");
+                            const auto& high = required(range, "max");
+                            if (!low.is_number() || !high.is_number()) invalid();
+                            const auto minimum = low.as<double>(), maximum = high.as<double>();
+                            if (!(minimum >= 0 && maximum <= 128 && minimum <= maximum)) invalid();
+                        }
+                        if (const auto motif = optionalString(phrase, "motifRef"))
+                            if (!phraseTemplates.count(*motif)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                     }
                     if (directionType != "improvisation") continue;
                     const auto& parameters = required(direction, "parameters");
