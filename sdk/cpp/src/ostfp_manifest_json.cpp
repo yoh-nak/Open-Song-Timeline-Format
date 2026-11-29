@@ -579,7 +579,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 std::unordered_set<std::string> documentIds;
                 for (const auto& document : documents.array_range()) {
                     auto id = text(document, "id");
-                    if (id.empty() || !entityIds.insert(id).second || !documentIds.insert(std::move(id)).second) invalid();
+                    if (id.empty() || !entityIds.insert(id).second) invalid();
+                    documentIds.insert(std::move(id));
                 }
                 if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
