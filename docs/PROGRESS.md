@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## Windowsの配布CLIが報告するファイルの照合
+
+配布候補の[CI 46305443007](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46305443007)でUbuntu・macOSの配布試験とC++・Rustの試験が成功した。Windowsではnpmとwheelが導入され、Liteの出力内容・SHA-256・長さ・メディア型が一致した。PythonとNodeが一時ディレクトリ名のチルダを `~` と `%7E` で表したため、URIの文字列比較が失敗した。
+
+導入監査でURIをローカルのパスに戻して比較し、出力先に空白、チルダ、`#`、`%` を含む回帰ケースを加えた。Windowsでは3通りの表記から同じファイル名を復元した。内容識別子の比較は従来どおり全項目を対象にする。クリーンなローカル作業ツリーの再試行は展開資料の読取権限で中断した。次に修正後のWindows配布試験を完走させ、オフラインで読める6.0項目リファレンスを整備する。
+
 ## 汎用SDKの初回配布候補 0.1.0-rc.1
 
 TypeScriptは `0.1.0-rc.1`、Pythonの配布メタデータは `0.1.0rc1` に進めた。モジュール名、CLI名、公開APIは維持した。npmとwheelの説明にはローカルインストール、能力宣言の取得、単体スコア検証の手順を記載した。npmが出力したロックファイルに固定コンパイラの取得先と完全性ハッシュを記録した。[TypeScript](../sdk/typescript/README.md)・[Python](../sdk/python/README.md)

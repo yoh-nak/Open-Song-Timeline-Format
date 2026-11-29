@@ -6,6 +6,11 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkPcmAuditCliCases } from "./check_pcm_audit_cli_cases.mjs";
 
+function withLocalFileUri(record) {
+  assert.doesNotMatch(record.uri, /[?#]/u, "A CLI file location has no query or fragment");
+  return { ...record, uri: pathToFileURL(fileURLToPath(record.uri)).href };
+}
+
 const [npmDirectory, python, pythonSite] = process.argv.slice(2);
 if (!npmDirectory || process.argv.length > 5) {
   console.error("Usage: node tools/check_installed_sdk_clis.mjs INSTALLED_NPM_PACKAGE_DIR [PYTHON [PYTHON_SITE_DIR]]");
@@ -1031,7 +1036,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       cwd: directory, encoding: "utf8", timeout: 30000,
     });
     const validated = run("ostf-validate", source);
-    const liteOutput = join(directory, label + "-song.ostfl.json");
+    const liteOutput = join(directory, label + "-song ~#%.ostfl.json");
     auditFiles.push(liteOutput);
     const collapseLite = (path, ...options) => run("ostf-convert", "collapse-package-lite", path, liteOutput, ...options);
     const refusedLite = collapseLite(richSource);
@@ -1040,7 +1045,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(refusedReport.basis, "implementation-report");
     assert.equal(refusedReport.status, "rejected");
     assert.equal(Object.hasOwn(refusedReport, "output"), false);
-    assert.deepEqual(refusedReport.source, { ...authoredLite.source, uri: pathToFileURL(richSource).href });
+    assert.deepEqual(withLocalFileUri(refusedReport.source), { ...authoredLite.source, uri: pathToFileURL(richSource).href });
     for (const expected of authoredLite.losses) {
       const pointer = expected.code === "identity-change" ? "/projectId" : expected.pointer;
       assert.ok(refusedReport.losses.some(loss => loss.code === expected.code &&
@@ -1052,7 +1057,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.equal(acceptedLite.status, 0, acceptedLite.error?.message ?? acceptedLite.stderr);
     const acceptedBytes = await readFile(liteOutput);
     assert.deepEqual(JSON.parse(acceptedBytes), fixture.canonicalLite);
-    assert.deepEqual(JSON.parse(acceptedLite.stdout).output, { uri: pathToFileURL(liteOutput).href,
+    assert.deepEqual(withLocalFileUri(JSON.parse(acceptedLite.stdout).output), { uri: pathToFileURL(liteOutput).href,
       ...await bytes(acceptedBytes).identify(), mediaType: "application/json" });
     const occupiedLite = collapseLite(liteInput, ...wrapperArgs);
     assert.equal(occupiedLite.status, 1);
