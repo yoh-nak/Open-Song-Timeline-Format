@@ -193,9 +193,11 @@ jobs:
                   {"id": profile["id"], "title": "Colliding declaration"}
               ]}
           }
-          for key, invalid_score in invalid_scores.items():
-              invalid_path = directory / f"ostf-candidate-invalid-{key}.ostfp"
-              score_bytes = json.dumps(invalid_score, ensure_ascii=False).encode()
+          # An opaque field is outside the ID namespace of known Core declarations.
+          opaque_score = {**score, "exampleOpaqueMetadata": {"id": profile["id"]}}
+          for key, modified_score in {**invalid_scores, "opaque-metadata": opaque_score}.items():
+              invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"
+              score_bytes = json.dumps(modified_score, ensure_ascii=False).encode()
               invalid_manifest = {**manifest, "score": {**manifest["score"],
                                   "sha256": hashlib.sha256(score_bytes).hexdigest()}}
               with zipfile.ZipFile(original) as source, zipfile.ZipFile(invalid_path, "x") as output:
@@ -206,6 +208,9 @@ jobs:
                       elif member.filename == "manifest.json":
                           data = json.dumps(invalid_manifest).encode()
                       output.writestr(member.filename, data, compress_type=member.compress_type)
+              if key == "opaque-metadata":
+                  assert json.loads(subprocess.check_output([executable, invalid_path])) == expected
+                  continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
               expected_error = "SDK.INVALID_STRUCTURE" if key == "special-id-collision" else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, rejected
