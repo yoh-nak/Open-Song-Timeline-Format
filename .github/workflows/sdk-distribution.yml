@@ -140,4 +140,18 @@ jobs:
               actual = json.loads(subprocess.check_output([executable, path]))
               assert actual == expected, actual
           print("C++ candidate overview matched the source Score for stored and Deflate OSTFP.")
+          stale = directory / "ostf-candidate-stale-score.ostfp"
+          with zipfile.ZipFile(compressed) as source, zipfile.ZipFile(stale, "x") as output:
+              for member in source.infolist():
+                  data = source.read(member)
+                  if member.filename == manifest["score"]["path"]:
+                      data += b" "
+                  output.writestr(member.filename, data, compress_type=member.compress_type)
+          with zipfile.ZipFile(stale) as archive:
+              assert archive.testzip() is None, "The negative fixture must have valid member CRCs"
+              assert json.loads(archive.read(manifest["score"]["path"])) == score
+          rejected = subprocess.run([executable, stale], capture_output=True, text=True)
+          assert rejected.returncode == 1, rejected
+          assert not rejected.stdout and rejected.stderr.strip() == "SDK.INVALID_MANIFEST", rejected
+          print("C++ reader rejected a ZIP-valid Score whose bytes did not match the Manifest pin.")
           PY
