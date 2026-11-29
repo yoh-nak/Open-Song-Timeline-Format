@@ -1068,6 +1068,22 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     { requirements: [{ module: "lite", action: "convert", family: "OSTF", version }] });
   assert.equal(check("5.4.0").status, "unknown");
   assert.equal(check("6.0.0").status, "unsupported");
+  const expected = [
+    ["expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
+    ["expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
+    ["serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
+  ];
+  for (const [id, module, action, family, versions] of expected) {
+    const claim = profile.claims.find(c => c.id === id);
+    assert.deepEqual(claim.families, [{family, versions}]);
+    assert.deepEqual(claim.actions, [action]);
+    assert.equal(claim.scope, "bounded");
+    assert.ok(claim.limitations.length);
+    const requirement = {module, family, version: versions.at(-1), action};
+    assert.equal(sdk.checkImplementationOffer(original, 16384, id, {requirements:[requirement]}).status, "unknown");
+    assert.equal(sdk.checkImplementationOffer(original, 16384, id, {requirements:[{...requirement, action:"generate"}]}).status, "unsupported");
+  }
   original.fill(0);
   assert.deepEqual(sdk.describeCapabilities(), profile.original.copyBytes());
 });

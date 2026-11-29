@@ -12,8 +12,22 @@ const upperBounds = "maxProjectBytes maxAssetBytes maxJsonDepth maxTracks maxNod
 const setBounds = new Map([["sampleRatesHz", 768000], ["audioChannels", 256]]);
 type Limits = Readonly<Record<string, number | readonly number[]>>;
 
-/** Return a fresh UTF-8 snapshot of this binding's declared conversion offer. */
+/** Return a fresh UTF-8 snapshot of this binding's bounded operation offers. */
 export function describeCapabilities(): Uint8Array {
+  function claim(id: string, module: string, action: string, family: string, versions: string[], feature: string, limitation: string) {
+    return {id, module, moduleVersion: "1.0.0", actions: [action], families: [{family, versions}],
+      featureIds: [feature], scope: "bounded", limitations: [limitation], dependencyIds: [], basis: "self-declared", evidence: []};
+  }
+  const measured = [
+    claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
+      "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
+    claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
+      "org.ostf.sdk.velocity-proposal.v1", "One note-velocity mapping at the effective onset, up to 16 song or Core track lanes of one dimension. The host must check protection and hard constraints. Output is a detached report."),
+    claim("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+      "org.ostf.sdk.serial-gain-delay.v1", "Raw float64le at the graph rate. One main input through static gain and integer delay from reset. No parameters, instruments or device mixing. Input, output and combined delay storage each allow up to 8388608 samples subject to caller budgets."),
+    claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
+      "org.ostf.sdk.equality-observation.v1", "Fixed OSTFP only. Unconditional preserved-result/bytes-equal or semantic-equivalence/json-value-equal against local bound resources. Emits independent-evaluation records with host-supplied observer and platform."),
+  ];
   const profile = {
     profile: "OSTF-Implementation-Profile", profileVersion: "1.0.0", id: "sdk-typescript",
     implementation: { id: "org.ostf.sdk.typescript", name: "OSTF TypeScript SDK", version: SDK_VERSION },
@@ -26,8 +40,9 @@ export function describeCapabilities(): Uint8Array {
         "Strict collapse requires a supported Score whose Lite expansion reproduces its logical content.",
       ],
       dependencyIds: [], basis: "self-declared", evidence: [],
-    }],
-    offers: [{ id: "standalone-lite", claimIds: ["standalone-lite-conversion"], dependencyIds: [] }],
+    }, ...measured],
+    offers: [{ id: "standalone-lite", claimIds: ["standalone-lite-conversion"], dependencyIds: [] },
+      ...measured.map(item => ({id: item.id, claimIds: [item.id], dependencyIds: []}))],
     dependencies: [],
   };
   return new TextEncoder().encode(JSON.stringify(profile));

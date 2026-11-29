@@ -1468,7 +1468,7 @@ class ByteContractTests(unittest.TestCase):
         original = describe_capabilities()
         profile = inspect_implementation_profile(original, 16384)
         self.assertEqual(profile["implementationVersion"], SDK_VERSION)
-        claim, = profile["claims"]
+        claim = next(c for c in profile["claims"] if c["id"] == "standalone-lite-conversion")
         self.assertEqual(claim["featureIds"], ("lite.expand", "lite.collapse"))
         self.assertEqual(claim["moduleVersion"], "1.0.0")
         self.assertEqual(claim["basis"], "self-declared")
@@ -1477,6 +1477,21 @@ class ByteContractTests(unittest.TestCase):
             result = check_implementation_offer(original, 16384, "standalone-lite", {"requirements": [requirement]})
             self.assertEqual(result["status"], expected)
         self.assertEqual(original, describe_capabilities())
+        expected = (
+            ("expression-source", "expression", "read", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
+            ("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
+            ("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
+        )
+        for identifier, module, action, family, versions in expected:
+            claim = next(c for c in profile["claims"] if c["id"] == identifier)
+            self.assertEqual(claim["families"], (dict(family=family, versions=versions),))
+            self.assertEqual(claim["actions"], (action,))
+            self.assertEqual(claim["scope"], "bounded")
+            self.assertTrue(claim["limitations"])
+            requirement = dict(module=module, family=family, version=versions[-1], action=action)
+            self.assertEqual(check_implementation_offer(original, 16384, identifier, dict(requirements=[requirement]))["status"], "unknown")
+            self.assertEqual(check_implementation_offer(original, 16384, identifier, dict(requirements=[{**requirement, "action":"generate"}]))["status"], "unsupported")
 
     def test_selects_only_one_coherent_offer(self):
         from ostf_sdk import select_offer

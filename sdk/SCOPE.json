@@ -124,6 +124,12 @@
     "offerId": "standalone-lite",
     "scope": "bounded",
     "features": ["lite.expand", "lite.collapse"],
+    "additionalOffers": [
+      {"id":"expression-source","feature":"org.ostf.sdk.source-lane.v1","action":"read","family":"OSTF-Musical-Expression","versions":["1.0.0","1.1.0"]},
+      {"id":"expression-velocity","feature":"org.ostf.sdk.velocity-proposal.v1","action":"render","family":"OSTF-Musical-Expression","versions":["1.0.0","1.1.0"]},
+      {"id":"serial-dsp","feature":"org.ostf.sdk.serial-gain-delay.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
+      {"id":"observed-equality","feature":"org.ostf.sdk.equality-observation.v1","action":"write","family":"OSTF-Reproducibility","versions":["1.0.0"]}
+    ],
     "basis": "self-declared"
   },
   "implementationOfferSelection": {

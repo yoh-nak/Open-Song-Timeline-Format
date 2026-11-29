@@ -113,15 +113,18 @@ const pythonProfile = run(python, ["-I", "-c", [
   "print(base64.b64encode(describe_capabilities()).decode('ascii'))",
 ].join("\n"), pythonTarget]);
 const implementationProfiles = {};
+const installedDeclarations = [];
 for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python", Buffer.from(pythonProfile, "base64")]]) {
   const profile = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   assert.equal(profile.implementation.id, "org.ostf.sdk." + binding);
   assert.equal(profile.implementation.version, metadata.version);
+  installedDeclarations.push({claims: profile.claims, offers: profile.offers, dependencies: profile.dependencies});
   const filename = binding + "-implementation-profile.json";
   const path = join(work, filename);
   await writeFile(path, bytes, { flag: "wx" });
   implementationProfiles[binding] = { filename, ...await identify(path) };
 }
+assert.deepEqual(installedDeclarations[0], installedDeclarations[1], "Installed SDK offers disagree on scope");
 const nativeInputs = Object.entries({
   probe: env.OSTF_VST3_PROBE, fixture: env.OSTF_VST3_FIXTURE,
 }).filter(([, path]) => path);

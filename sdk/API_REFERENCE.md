@@ -48,6 +48,15 @@ This reference covers byte ownership and the bounded Core and OSTFP inspection A
 
 The offer `standalone-lite` declares bounded `convert` for Lite 1.0.0 and Core 5.4.0. Its feature IDs are `lite.expand` and `lite.collapse`. The limitations describe the supported standalone inputs and caller-supplied budgets. The claim's basis is `self-declared`. Hosts can read `moduleVersion`, `featureIds` and `limitations` on the claim returned by the profile inspector. [Examples in both languages](DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
 
+The following offers each carry one self-declared bounded claim. The feature IDs use the prefix `org.ostf.sdk.`. Inspect the claim's limitations before invoking the corresponding SDK operation.
+
+| Offer | Feature after prefix | Family and versions | Action and observable output |
+|---|---|---|---|
+| `expression-source` | `source-lane.v1` | Musical Expression 1.0.0, 1.1.0 | Read a source-clock lane value at one Tick. |
+| `expression-velocity` | `velocity-proposal.v1` | Musical Expression 1.0.0, 1.1.0 | Render a detached velocity proposal or a conflict report. |
+| `serial-dsp` | `serial-gain-delay.v1` | Portable DSP 1.0.0, 1.1.0 | Render samples for a static chain of gain and integer delay. |
+| `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
+
 ## Selecting a declared offer
 
 `selectOffer(source, maxByteLength, request)` and `select_offer(source, max_byte_length, request)` read one immutable profile and check its offers in document order. The result includes the captured `original`, the `selectedOfferId` (or `null` / `None`), and the `assessments` for offers examined. Selection stops at the first `declared-match`. Each assessment contains the offer ID, status and location-bearing findings.
@@ -227,7 +236,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | Conceptual operation from the 5.4 SDK Contract | Available path or remaining work |
 |---|---|
 | `openProject` | Core and OSTFP readers retain original bytes and inspect declared members, supported roles and bindings. Supported version combinations and validation depth vary by entry point. |
-| `describeCapabilities` | Extend the bounded standalone Lite offer as other module/action/version combinations are specified and verified. |
+| `describeCapabilities` | Declares five bounded offers for Lite, Expression, Portable DSP and Reproducibility. Other operations require separate capability evidence. |
 | `selectOffer` | Checks exact declared requirements within one offer. Runtime dependencies, private vocabularies and generation-offer resolution remain host responsibilities. |
 | `makeInventory` | Authors a closed `full-project` or `musical-snapshot` inventory from the corresponding fixed 5.4 OSTFP. |
 | `readBlobRange` | Implements the Efficient Exchange 1.0.0 request/reply path with host-authorized immutable full blobs. The host supplies its access policy and storage adapter. |

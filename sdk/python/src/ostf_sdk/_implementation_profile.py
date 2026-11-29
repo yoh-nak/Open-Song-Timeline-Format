@@ -19,7 +19,21 @@ _SET_BOUNDS = {"sampleRatesHz": 768000, "audioChannels": 256}
 
 
 def describe_capabilities() -> bytes:
-    """Return this binding's declared conversion offer as UTF-8 profile bytes."""
+    """Return a fresh UTF-8 snapshot of this binding's bounded operation offers."""
+    def claim(identifier, module, action, family, versions, feature, limitation):
+        return dict(id=identifier, module=module, moduleVersion="1.0.0", actions=[action], families=[dict(family=family, versions=versions)],
+                    featureIds=[feature], scope="bounded", limitations=[limitation], dependencyIds=[], basis="self-declared", evidence=[])
+
+    measured = [
+        claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
+        claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.velocity-proposal.v1", "One note-velocity mapping at the effective onset, up to 16 song or Core track lanes of one dimension. The host must check protection and hard constraints. Output is a detached report."),
+        claim("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-gain-delay.v1", "Raw float64le at the graph rate. One main input through static gain and integer delay from reset. No parameters, instruments or device mixing. Input, output and combined delay storage each allow up to 8388608 samples subject to caller budgets."),
+        claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
+              "org.ostf.sdk.equality-observation.v1", "Fixed OSTFP only. Unconditional preserved-result/bytes-equal or semantic-equivalence/json-value-equal against local bound resources. Emits independent-evaluation records with host-supplied observer and platform."),
+    ]
     profile = {
         "profile": "OSTF-Implementation-Profile", "profileVersion": "1.0.0", "id": "sdk-python",
         "implementation": {"id": "org.ostf.sdk.python", "name": "OSTF Python SDK", "version": SDK_VERSION},
@@ -32,8 +46,9 @@ def describe_capabilities() -> bytes:
                 "Strict collapse requires a supported Score whose Lite expansion reproduces its logical content.",
             ],
             "dependencyIds": [], "basis": "self-declared", "evidence": [],
-        }],
-        "offers": [{"id": "standalone-lite", "claimIds": ["standalone-lite-conversion"], "dependencyIds": []}],
+        }, *measured],
+        "offers": [{"id": "standalone-lite", "claimIds": ["standalone-lite-conversion"], "dependencyIds": []},
+                   *(dict(id=c["id"], claimIds=[c["id"]], dependencyIds=[]) for c in measured)],
         "dependencies": [],
     }
     return json.dumps(profile, separators=(",", ":")).encode("utf-8")

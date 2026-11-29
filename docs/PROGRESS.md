@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 利用先から照会できるSDKの操作と制限
+
+両SDKのImplementation Profileで、単体Lite変換、ExpressionのSource Tickレーン取得、ノートvelocity提案、Portable DSP直列レンダリング、固定OSTFPの比較観測作成を別々のofferとして照会できる。ホストは系列・版・操作に加え、各claimの制限も読める。Windowsのソース版で両宣言が固定スキーマに適合し、5件のofferと全claim・依存宣言が一致した。[操作の一覧](../sdk/API_REFERENCE.md#describe-this-implementation)
+
+TypeScriptのビルドと全74試験、Python全64試験、継承19系列の台帳検査が成功した。隔離インストール後の宣言一致も配布監査に追加した。この時点で新しい配布監査結果は未取得。次工程はCore・Manifestと付随文書の版結合を規範本文、台帳、スキーマ生成で照合し、発行前に決定できる識別子を確定する。
+
 ## Portable DSPのゲインと整数遅延から音声を出力
 
 48 kHz・ステレオの3フレームに、逆相の2倍ゲインと2フレームの遅延を適用した。テール込みの5フレームが固定版・移行した候補版ともに期待バイトと一致した。出力補正量は1、サブノーマルは正のゼロ。入力が非有限の場合と乗算オーバーフローでは、失敗したフレーム・チャンネルを報告し、それ以前に完了したフレームだけを返した。固定例04の複合グラフは対応範囲外として拒否した。[入力グラフ](../examples/sdk/serial-delay.dsp.json)・[両SDKの呼出規約](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)

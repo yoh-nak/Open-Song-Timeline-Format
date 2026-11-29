@@ -249,6 +249,8 @@ for claim in profile["claims"]:
 
 厳密な縮約では、再展開して元のScoreの内容を再現できるかを実データで判定します。ホストは変換時に入力バイト・出力バイト・イベント数の上限を渡し、対象外のScoreでは変換報告書の損失項目を利用できます。[SDK API](API_REFERENCE.md)
 
+同じ照会で `serial-dsp` を選ぶと、対応するPortable DSPの版と、直列ゲイン・整数遅延の制限を取得できます。上の両言語の例で `standalone-lite` を `serial-dsp` に置き換えてください。ホストは `org.ostf.sdk.serial-gain-delay.v1` を理解できる場合に、入力グラフ、サンプルレート、バッファー上限を照合し、レンダリングAPIの結果を確認します。一般のoffer選択で返る `unknown` は、宣言だけでは要求を満たすと判定できない状態です。[レンダリング例](../examples/sdk/serial-delay.dsp.json)
+
 ### 複数のofferから選ぶ
 
 リポジトリのルートで次の例を実行すると、固定Liteの縮約を宣言し、その依存関係が利用可能な `local-converter` を選びます。例のプロファイルは説明用です。実運用では利用先から受け取ったプロファイルのバイト列を渡してください。[使用するサンプル](../examples/sdk/implementation-offers.json)
