@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## RustのOSTFP読み取りから有限計画を直接参照
+
+検証済みOSTFPのScoreバイトを複製せず、計画・区間・Partを取得する入口を追加した。ManifestのScore版と照合し、単体Score APIと同じ処理で投影する。逆順の2区間にまたがる同じplayingRoleを1回だけ置換できる対照を追加。Windows Rust 1.85.1の通常19件と共通候補1件が成功した。先行CI 46250741858のUbuntu・macOS候補ジョブも成功した。
+
 ## RustのVisitロール照合で重複と重複区間を拒否
 
 固定5.4 COMPLETE_MANUALの同一TrackのplayingRole非重複規則に従って、関連Trackのロールを開始Tick順に検査し、ID重複を拒否する。Visitごとに全Directionを走査する代わりに、Track単位で索引を再利用し、ソース区間と交差する範囲を検索する。同じDirectionが複数のソース区間と交差しても置換先は一つとして扱う。Windows Rust 1.85.1の通常19件と候補相互運用1件が成功した。

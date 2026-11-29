@@ -25,10 +25,17 @@ pub struct ScoreVisitPart {
 /// Inspect one finite plan from exact standalone 5.4 or candidate 6.0 Score bytes.
 /// This checks timing, ordering and Track references without applying playback.
 pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str) -> Result<ScorePerformancePlanRoute, ByteError> {
+    inspect_score_performance_plan_bytes(score.as_bytes(), plan_id).map(|(_, route)| route)
+}
+
+pub(crate) fn inspect_score_performance_plan_bytes(
+    bytes: &[u8], plan_id: &str,
+) -> Result<(String, ScorePerformancePlanRoute), ByteError> {
     let result = (|| {
-        let root = parse(score.as_bytes())?;
+        let root = parse(bytes)?;
         let root = object(&root)?;
-        if string(root, "format")? != "OSTF" || !matches!(string(root, "version")?.as_str(), "5.4.0" | "6.0.0") {
+        let version = string(root, "version")?;
+        if string(root, "format")? != "OSTF" || !matches!(version.as_str(), "5.4.0" | "6.0.0") {
             return Err(ByteError::UnsupportedFormat);
         }
         let Some(Json::Array(plans)) = root.get("performancePlans") else { return Err(INVALID) };
@@ -46,8 +53,8 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
         let projected = project_finite_visit_route(root, plan)?;
         if projected.visits.is_empty() { return Err(INVALID); }
         let visit_parts = inspect_visit_parts(root, plan, &projected.visit_segments)?;
-        Ok(ScorePerformancePlanRoute { plan_id: plan_id.into(), default_realization,
-            visits: projected.visits, visit_segments: projected.visit_segments, visit_parts })
+        Ok((version, ScorePerformancePlanRoute { plan_id: plan_id.into(), default_realization,
+            visits: projected.visits, visit_segments: projected.visit_segments, visit_parts }))
     })();
     result.map_err(|error| if error == ByteError::InvalidManifest { INVALID } else { error })
 }
@@ -293,6 +300,16 @@ mod tests {
         let route = inspect(input).unwrap();
         assert_eq!(route.visit_parts[0][0].replaces_direction_ids, Some(vec!["timed-role".into()]));
         assert_eq!(route.visit_parts[1][0].replaces_direction_ids, Some(vec![]));
+        let reversed_sections = input
+            .replace(r#""timeline":{"duration":960}"#,
+                r#""timeline":{"duration":960,"sections":[{"id":"a","start":0,"duration":240},{"id":"b","start":240,"duration":240}]}"#)
+            .replace(r#""sourceRange":{"start":0,"duration":480}"#, r#""sourceSectionIds":["b","a"]"#);
+        let section_route = inspect(&reversed_sections).unwrap();
+        assert_eq!(section_route.visit_parts, route.visit_parts);
+        assert_eq!(section_route.visit_segments[0], vec![
+            OstfpPreparedSegment { source_start_tick: 240, performance_start_tick: 0, duration_ticks: 240 },
+            OstfpPreparedSegment { source_start_tick: 0, performance_start_tick: 240, duration_ticks: 240 },
+        ]);
         assert_eq!(inspect(&input.replace(r#""trackId":"lead""#, r#""trackId":"missing""#)),
             Err(ByteError::UnresolvedResource));
         assert_eq!(inspect(&input.replace(r#"["timed-role"]"#, "[]")), Err(INVALID));

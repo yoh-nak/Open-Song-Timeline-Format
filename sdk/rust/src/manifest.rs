@@ -96,6 +96,13 @@ impl<'a> OstfpVerifiedBindings<'a> {
         Ok(overview)
     }
 
+    /// Read one finite plan directly from the verified package Score member.
+    pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError> {
+        let (version, route) = crate::score::inspect_score_performance_plan_bytes(self.score, plan_id)?;
+        if version != self.score_version { return Err(ByteError::InvalidManifest); }
+        Ok(route)
+    }
+
     pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]> {
         self.assets.get(id).map(|asset| asset.bytes)
     }
@@ -491,6 +498,7 @@ mod tests {
         ]);
         let standalone = crate::ByteSequence::capture(bindings.score(), 65536).unwrap();
         let standalone_route = crate::inspect_score_performance_plan_route(&standalone, "plan").unwrap();
+        assert_eq!(bindings.score_performance_plan_route("plan").unwrap(), standalone_route);
         assert_eq!(standalone_route.default_realization, "fixed");
         assert_eq!(standalone_route.visits, details.route.visits);
         assert_eq!(standalone_route.visit_segments, details.visit_segments);
