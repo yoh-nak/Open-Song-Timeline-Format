@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 歌唱参照とパッケージ素材の境界を明確化
+
+固定5.4.0 Coreスキーマの lyricDocument、lyricVoice、vocalProfile、vocalPerformance を照合した。Core IDと素材パスを暗黙に結び付けない継承規則を6.0草案に記載し、開発者ガイドに候補OSTFPからScoreを取り出して検査する例を追加した。次はこの組み合わせの保存・再読込例を適合テストへ接続する。
+
 ## 歌詞・歌唱のローカル参照検査を公開
 
 TypeScriptとPythonで、Core 5.4.0、6.0.0-draft.1、候補6.0.0の歌詞・Voice・VocalPerformance参照をSpecial Tracksなしでも検査できるようにした。宣言順のIDと原本バイトを返す。TypeScriptビルドと両言語の対象テスト各1件が通過した。次はパッケージ内の歌詞素材参照と外部歌唱データの境界を確認する。

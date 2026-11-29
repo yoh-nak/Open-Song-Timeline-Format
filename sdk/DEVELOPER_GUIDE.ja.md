@@ -526,3 +526,15 @@ const request = encodeDraftToolProposalRequest(
 ### Note SplitterでOSTFPの保存候補を作る
 
 [共通サンプル](fixtures/tool-note-split-cases.json)と同じ形式の提案を用意し、選択時に得た元ZIPの識別子、Track／Clip ID、選択Note ID、ホストが予約した新規IDを `writeOstfpNoteSplits`（Pythonでは `write_ostfp_note_splits`）に渡します。分割したNoteの先頭発音は元IDを維持し、明示されたリリースベロシティ、確率0または1、ベロシティ偏差は各発音が引き継ぎます。例えば偏差+50のNoteからベロシティ80の発音を作ると、端点が130になるため保存候補は返りません。ルーティング専用Production 0.7.0がある場合はScoreへの参照も更新されます。TrackからMasterへ直接出力しつつBusへのセンドを置く構成では、Busの出力もMasterへつなげられます。出力やセンドが循環している場合、または参照先が存在しない場合は保存候補を作成できません。Channel・Sendの[オートメーション例](fixtures/tool-mixer-automation.json)も保存できます。再読込した候補を同じScore Tickで評価すると、この例のTick 480ではゲインが−6 dB、センドが無効になります。Productionに添付資料や音声素材を置く場合は、[素材束縛の例](../examples/sdk/ostfp-production-attachment.md)のように素材をZIP内に格納し、Productionの資源IDをManifestの素材IDへ明示的に束縛します。戻り値は保存候補です。現行プロジェクトの改訂を再確認し、ホストのUndo単位で採用してください。
+
+### OSTFPのScoreに含まれる歌詞・歌唱参照を検査する
+
+候補OSTFPを検査した後、得られたScoreの原本バイトを、上限を指定してCore参照検査に渡します。TypeScriptの例では `source` が入力バイト、`packageLimits` がホストのOSTFP上限、`maxScoreBytes` がCore検査の上限です。
+
+```ts
+const project = await inspectNativeOstfpCandidate(source, packageLimits);
+const vocal = validateCoreVocalReferences(project.score.original.copyBytes(), maxScoreBytes);
+console.log(vocal.documentIds, vocal.voiceIds);
+```
+
+Pythonでは `inspect_native_ostfp_candidate` が返す `project.score.original.copy_bytes()` を `validate_core_vocal_references` に渡します。5.4.0 OSTFPを対象にする場合は各言語の `inspectOstfp` または `inspect_ostfp` を使います。素材の有無や整合性は明示束縛から確認します。 [参照と素材の規格上の境界](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#歌詞歌唱参照とostfp素材の境界60草案)
