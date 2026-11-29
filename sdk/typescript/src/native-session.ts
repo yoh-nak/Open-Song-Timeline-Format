@@ -1,7 +1,7 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
 import { appendValidatedRootArrayMember, equalJson, parseJson, replaceValidatedNestedString } from "./json.js";
 import { bpmFraction, inspectNativeOstfpDraft, sourceTempos } from "./package.js";
-import { finiteVisit, orderedFiniteVisits, validateCoreSongReferences, visitSourceRanges } from "./validation.js";
+import { finiteVisit, orderedFiniteVisits, uniqueVisitRecord, validateCoreSongReferences, visitSourceRanges } from "./validation.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
 
@@ -69,13 +69,25 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
   let checks = 0;
   const spend = () => { if (++checks > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Draft session traversal limit exceeded."); };
   const { plan } = finiteVisit(score, performancePlanId, visitId, spend);
+  const { visits, visitSegments } = projectFiniteVisitRoute(score, plan, spend, true);
+  const binding = Object.freeze({
+    profile: "OSTF-Draft-Distributed-Session", profileVersion: "0.1.0-draft.1", recordType: "snapshot",
+    sessionId, authorityParticipantId, performancePlanId, visitId, documentId: document.id, revisionId: document.revisionId,
+    score: await scoreBytes.identify(), sessionStatus: "prepared", stateRevision: 0,
+    ...(input.participants === undefined ? {} :
+      { participants: validateRoster(input.participants, scoreTrackIds(score), authorityParticipantId) }),
+  });
+  return { binding, visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments) };
+}
+
+function projectFiniteVisitRoute(score: Record<string, unknown>, plan: Record<string, unknown>, spend: () => void, sessionIds = false) {
   const ids = new Set<string>();
   let performanceTick = 0;
   const visits = [];
   const visitSegments = [];
   for (const visit of orderedFiniteVisits(plan, spend)) {
     spend();
-    if (!identifier(visit?.id) || ids.has(visit.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous Visit ID.");
+    if (typeof visit.id !== "string" || !visit.id || (sessionIds && !identifier(visit.id)) || ids.has(visit.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous Visit ID.");
     ids.add(visit.id);
     const ranges = visitSourceRanges(score, visit, spend);
     visits.push(Object.freeze({ visitId: visit.id, sourceTick: ranges[0]![0], performanceTick }));
@@ -87,14 +99,27 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
     }
     visitSegments.push(Object.freeze({ visitId: visit.id, segments: Object.freeze(segments) }));
   }
-  const binding = Object.freeze({
-    profile: "OSTF-Draft-Distributed-Session", profileVersion: "0.1.0-draft.1", recordType: "snapshot",
-    sessionId, authorityParticipantId, performancePlanId, visitId, documentId: document.id, revisionId: document.revisionId,
-    score: await scoreBytes.identify(), sessionStatus: "prepared", stateRevision: 0,
-    ...(input.participants === undefined ? {} :
-      { participants: validateRoster(input.participants, scoreTrackIds(score), authorityParticipantId) }),
-  });
-  return { binding, visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments) };
+  return { visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments) };
+}
+
+/** Inspect finite Visit timing without a prepared session. */
+export function inspectScorePerformancePlanRoute(source: Uint8Array, maxBytes: number, planId: string) {
+  const score = parseJson(ByteSequence.capture(source, maxBytes).copyBytes(), "round-trip") as Record<string, unknown> | null;
+  if (score?.format !== "OSTF" || (score.version !== "5.4.0" && score.version !== "6.0.0")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a baseline or candidate Score.");
+  }
+  if (typeof planId !== "string" || !planId) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a plan ID.");
+  let checks = 0;
+  const spend = () => { if (++checks > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Finite plan traversal limit exceeded."); };
+  const plan = uniqueVisitRecord(score.performancePlans, planId, spend);
+  const { defaultRealization } = plan;
+  if (plan.mode !== "orderedFinite" || (defaultRealization !== "fixed" &&
+      defaultRealization !== "silent" && defaultRealization !== "unspecified")) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an ordered finite plan and valid default realization.");
+  }
+  const route = projectFiniteVisitRoute(score, plan, spend);
+  if (!route.visits.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.");
+  return Object.freeze({ planId, defaultRealization, ...route });
 }
 
 export async function inspectBoundDraftSessionSnapshot(score: ByteSequence, snapshot: ByteSequence) {

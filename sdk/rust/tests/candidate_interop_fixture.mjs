@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import {
   ByteSequence, attachDraftPackageEvidence, attachDraftSessionSnapshot,
-  authorDraftSessionSnapshot, inspectNativeOstfpCandidate, migrateDraftOstfpToCandidate, verifyDraftSessionSnapshot,
+  authorDraftSessionSnapshot, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
+  migrateDraftOstfpToCandidate, verifyDraftSessionSnapshot,
 } from "../../typescript/dist/index.js";
 import { writeStoredOstfp } from "../../typescript/dist/zip.js";
 import { rebindPreparedCandidateSession } from "../../typescript/dist/native-session.js";
@@ -72,11 +73,14 @@ const evidence = await attachDraftPackageEvidence(prepared.copyBytes(), limits, 
 const bothRoles = await attachDraftPackageEvidence(evidence.copyBytes(), limits, "reproducibility",
   "reproducibility-evidence", "reproducibility.json", limits.maxExpandedBytes);
 const candidate = await migrateDraftOstfpToCandidate(bothRoles.copyBytes(), limits);
-await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
 await writeFile(output, candidate.output.copyBytes());
 if (process.argv[3]) {
   const snapshotBytes = json(snapshot).copyBytes();
   const verified = await verifyDraftSessionSnapshot(base.copyBytes(), limits, snapshotBytes, 4096);
+  const route = inspectScorePerformancePlanRoute(opened.score.original.copyBytes(), 65536, "plan");
+  assert.deepEqual(route.visitSegments, verified.visitSegments);
+  assert.equal(route.defaultRealization, "fixed");
   const changed = JSON.parse(Buffer.from(score.copyBytes()).toString("utf8"));
   changed.timeline.sections.find(section => section.id === "intro-early").start -= 1;
   const changedScore = json(changed);

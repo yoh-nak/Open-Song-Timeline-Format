@@ -445,6 +445,8 @@ The [draft adoption example](../examples/sdk/draft-adoption.md) creates a checkp
 
 Read `anchor` for the selected Visit's starting position. Use `visitSegments` or `visit_segments` to map a Tick in the performance clock back to the Score, including after a jump between Sections. A segment covers the half-open interval from `performanceStartTick` through `performanceStartTick + durationTicks` (exclusive). For a Tick within the segment, add its offset from `performanceStartTick` to `sourceStartTick`.
 
+For standalone Score bytes, use `inspectScorePerformancePlanRoute(source, maxBytes, planId)` or `inspect_score_performance_plan_route(source, max_bytes, plan_id)`. The result includes the plan ID, default realization, Visit starts and all projected segments. Both entry points support Core 5.4.0 and candidate Core 6.0.0. The standalone query validates timing and ordering. Track Part role resolution is outside its current TypeScript and Python scope.
+
 ```ts
 const verified = await verifyDraftSessionSnapshot(packageBytes, zipLimits, snapshotBytes, 4096);
 const visit = verified.visitSegments.find(row => row.visitId === verified.anchor.visitId);

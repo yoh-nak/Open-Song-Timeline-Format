@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## TypeScript・Pythonで単体Scoreの有限経路を取得
+
+単体Coreの計画をIDで取得し、既定の実現方式、Visitの開始位置と全区間を返す公開APIを追加した。セッション検証と区間処理を共通化し、既存のセッション入力とアンカーを維持した。WindowsでTypeScriptをコンパイルし、同じ候補Scoreについて両言語の単体投影とセッション投影の一致を確認。Pythonの終端・ライフサイクル試験も成功した。Partの検証とOSTFPからの直接入口は次工程。
+
 ## RustのOSTFP読み取りから有限計画を直接参照
 
 検証済みOSTFPのScoreバイトを複製せず、計画・区間・Partを取得する入口を追加した。ManifestのScore版と照合し、単体Score APIと同じ処理で投影する。逆順の2区間にまたがる同じplayingRoleを1回だけ置換できる対照を追加。Windows Rust 1.85.1の通常19件と共通候補1件が成功した。先行CI 46250741858のUbuntu・macOS候補ジョブも成功した。

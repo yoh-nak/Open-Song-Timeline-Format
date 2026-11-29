@@ -32,7 +32,7 @@ __all__ = [
     "attach_draft_package_evidence", "append_candidate_history_snapshot_and_reissue_evidence", "replace_candidate_package_title_and_reissue_evidence", "replace_draft_package_title_and_reissue_evidence", "replace_draft_score_title_and_reissue_evidence",
     "set_draft_score_subtitle_and_reissue_evidence",
     "attach_draft_session_snapshot",
-    "DraftSessionSnapshotVerification", "author_draft_session_snapshot", "author_baseline_prepared_session", "BaselinePreparedSession", "verify_draft_session_snapshot", "verify_draft_session_lifecycle",
+    "DraftSessionSnapshotVerification", "author_draft_session_snapshot", "author_baseline_prepared_session", "BaselinePreparedSession", "verify_draft_session_snapshot", "inspect_score_performance_plan_route", "verify_draft_session_lifecycle",
     "DraftAdoptionCheckpoint", "adopt_draft_dsp_fallback_replacement", "adopt_draft_generation_candidate", "adopt_draft_render_replacement_candidate", "initialize_draft_adoption", "read_draft_adoption",
     "verify_draft_generation_note_scope", "verify_draft_generation_package_scope",
     "DraftGenerationArtifacts", "DraftGenerationOutcomeVerification", "author_draft_generation_outcome", "DraftGenerationCandidate", "author_draft_generation_candidate", "DraftCandidateReportReissueError", "DraftCandidateRenderDependencies", "CandidateRenderDependency", "inspect_draft_candidate_render_dependencies", "DraftCandidateRenderReplacementVerification", "verify_draft_candidate_render_replacement", "verify_draft_render_replacement_package_scope", "verify_draft_generation_outcome",
@@ -192,7 +192,7 @@ from ._native_adoption import (
     DraftAdoptionCheckpoint, adopt_draft_dsp_fallback_replacement, adopt_draft_generation_candidate, adopt_draft_render_replacement_candidate,
     initialize_draft_adoption, read_draft_adoption,
 )
-from ._native_session import BaselinePreparedSession, author_baseline_prepared_session, DraftSessionSnapshotVerification, attach_draft_session_snapshot, author_draft_session_snapshot, verify_draft_session_lifecycle, verify_draft_session_snapshot
+from ._native_session import BaselinePreparedSession, author_baseline_prepared_session, DraftSessionSnapshotVerification, attach_draft_session_snapshot, author_draft_session_snapshot, inspect_score_performance_plan_route, verify_draft_session_lifecycle, verify_draft_session_snapshot
 from ._native_session import inspect_baseline_session_state_event, project_draft_session_lifecycle_to_baseline, verify_baseline_session_state_history
 from ._baseline_session_storage import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
 from ._implementation_profile import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence, recompute_implementation_observation_equality, verify_implementation_observation_bindings

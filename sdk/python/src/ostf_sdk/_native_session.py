@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import _append_validated_root_array_member, _equal_json, _replace_validated_nested_string, parse_json
 from ._package import _source_tempos, inspect_native_ostfp_draft
-from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges, validate_core_song_references
+from ._validation import _finite_visit, _ordered_finite_visits, _unique_visit_record, _visit_source_ranges, validate_core_song_references
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
 
@@ -79,6 +79,19 @@ def _build_snapshot_for_score(score_bytes, session_id, authority_participant_id,
             raise SdkError("SDK.RESOURCE_LIMIT", "Draft session traversal limit exceeded.")
 
     plan, _ = _finite_visit(score, performance_plan_id, visit_id, spend=spend)
+    visits, visit_segments = _project_finite_visit_route(score, plan, spend, session_ids=True)
+    binding = {
+        "profile": "OSTF-Draft-Distributed-Session", "profileVersion": "0.1.0-draft.1", "recordType": "snapshot",
+        "sessionId": session_id, "authorityParticipantId": authority_participant_id, "performancePlanId": performance_plan_id,
+        "visitId": visit_id, "documentId": document["id"], "revisionId": document["revisionId"],
+        "score": score_bytes.identify().as_dict(), "sessionStatus": "prepared", "stateRevision": 0,
+    }
+    if participants is not None:
+        binding["participants"] = _validate_roster(participants, {track["id"] for track in score["tracks"]}, authority_participant_id)
+    return binding, tuple(visits), tuple(visit_segments)
+
+
+def _project_finite_visit_route(score, plan, spend, *, session_ids=False):
     ids = set()
     performance_tick = 0
     visits = []
@@ -86,7 +99,7 @@ def _build_snapshot_for_score(score_bytes, session_id, authority_participant_id,
     for visit in _ordered_finite_visits(plan, spend):
         spend()
         identifier = visit.get("id") if isinstance(visit, dict) else None
-        if not _identifier(identifier) or identifier in ids:
+        if not isinstance(identifier, str) or not identifier or (session_ids and not _identifier(identifier)) or identifier in ids:
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous Visit ID.")
         ids.add(identifier)
         ranges = _visit_source_ranges(score, visit, spend)
@@ -99,15 +112,32 @@ def _build_snapshot_for_score(score_bytes, session_id, authority_participant_id,
         visit_segments.append({"visitId": identifier, "segments": tuple(segments)})
         if performance_tick > MAX_SAFE_INTEGER:
             raise SdkError("SDK.INVALID_STRUCTURE", "Performance Tick overflow.")
-    binding = {
-        "profile": "OSTF-Draft-Distributed-Session", "profileVersion": "0.1.0-draft.1", "recordType": "snapshot",
-        "sessionId": session_id, "authorityParticipantId": authority_participant_id, "performancePlanId": performance_plan_id,
-        "visitId": visit_id, "documentId": document["id"], "revisionId": document["revisionId"],
-        "score": score_bytes.identify().as_dict(), "sessionStatus": "prepared", "stateRevision": 0,
-    }
-    if participants is not None:
-        binding["participants"] = _validate_roster(participants, {track["id"] for track in score["tracks"]}, authority_participant_id)
-    return binding, tuple(visits), tuple(visit_segments)
+    return tuple(visits), tuple(visit_segments)
+
+
+def inspect_score_performance_plan_route(source: bytes | bytearray, max_bytes: int, plan_id: str) -> dict[str, object]:
+    """Inspect finite Visit timing without a prepared session."""
+    score = parse_json(ByteSequence.capture(source, max_bytes).copy_bytes(), require_number_round_trip=True)
+    if not isinstance(score, dict) or score.get("format") != "OSTF" or score.get("version") not in ("5.4.0", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a baseline or candidate Score.")
+    if not isinstance(plan_id, str) or not plan_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a plan ID.")
+    checks = 0
+
+    def spend():
+        nonlocal checks
+        checks += 1
+        if checks > 100000:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Finite plan traversal limit exceeded.")
+
+    plan = _unique_visit_record(score.get("performancePlans", []), plan_id, spend)
+    default_realization = plan.get("defaultRealization")
+    if plan.get("mode") != "orderedFinite" or default_realization not in ("fixed", "silent", "unspecified"):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected an ordered finite plan and valid default realization.")
+    visits, segments = _project_finite_visit_route(score, plan, spend)
+    if not visits:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.")
+    return {"planId": plan_id, "defaultRealization": default_realization, "visits": visits, "visitSegments": segments}
 
 
 @dataclass(frozen=True, slots=True)
