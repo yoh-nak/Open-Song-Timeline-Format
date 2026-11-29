@@ -1687,7 +1687,7 @@ def _visit_source_ranges(
         raise _invalid_visit("Expected exactly one source selector for the Visit.")
     if "timeline" in score and "duration" in (timeline := _object(score["timeline"])):
         timeline_end = timeline["duration"]
-        if not _visit_integer_in(timeline_end, 0, MAX_SAFE_INTEGER):
+        if not isinstance(timeline_end, float) or not _visit_integer_in(timeline_end, 0, MAX_SAFE_INTEGER):
             raise _invalid_visit("Invalid source Timeline duration.")
         for _, end in segments:
             if spend is not None:
