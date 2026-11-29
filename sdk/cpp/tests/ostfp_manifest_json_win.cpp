@@ -129,8 +129,8 @@ void expectRejected(std::string_view text, std::string_view code = "SDK.INVALID_
 }
 
 int main(int argc, char** argv) {
-    if (argc < 4 || argc > 6) return 2;
-    if (argc == 6) checkFrameVectors(argv[5]);
+    if (argc < 4 || argc > 5) return 2;
+    if (argc == 5) checkFrameVectors(argv[4]);
     const std::string timelinePrefix =
         R"({"format":"OSTF","version":"6.0.0","song":{"title":"x","key":{"state":"tonal","tonic":{"step":"F","alter":1},"mode":"custom-mode"}},"ppq":480,)"
         R"("timeline":{"sections":[{"id":"intro","name":"Intro","start":0,"duration":960}],"tempoChanges":[{"at":0,"bpm":89.5},{"at":960,"bpm":120}],)"
@@ -218,14 +218,6 @@ int main(int argc, char** argv) {
         assert(false && "Expected an unresolved Sound Slot diagnostic");
     } catch (const ostf::ByteError& error) {
         assert(std::string_view(error.code()) == "SDK.UNRESOLVED_RESOURCE");
-    }
-    if (argc >= 5) {
-        const auto studio = std::string(argv[4]);
-        const auto legacy11 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/blue-hour-waltz.ostfp"), 65536);
-        assert(legacy11.packageVersion == "1.1.0" && legacy11.scoreVersion == "5.1.0");
-        const auto legacy12 = ostf::identifyOstfpDeclaredVersions(openArchive(studio + "/four-notes-pitch-study.ostfp"), 65536);
-        assert(legacy12.packageVersion == "1.2.0" && legacy12.scoreVersion == "5.2.0");
-        assert(ostf::classifyOstfpVersions(legacy11.packageVersion, legacy11.scoreVersion) == ostf::OstfpVersionFamily::unsupported);
     }
     assert(ostf::ostfpUnicode15PathKey(u8"\uac01") == u8"\uac01");
     assert(ostf::ostfpUnicode15PathKey(u8"\u00c5") == u8"\u00e5");

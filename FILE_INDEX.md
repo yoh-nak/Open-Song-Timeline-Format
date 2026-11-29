@@ -48,7 +48,7 @@ Counts and SHA-256 values identify this source distribution; they are not runtim
 | [docs/SCHEMA_AND_DOCUMENTATION.md](docs/SCHEMA_AND_DOCUMENTATION.md) |
 | [docs/SDK_COVERAGE_PLAN.md](docs/SDK_COVERAGE_PLAN.md) |
 | [docs/STARTER_REPORT.md](docs/STARTER_REPORT.md) |
-| [docs/STUDIO_INTEGRATION.ja.md](docs/STUDIO_INTEGRATION.ja.md) |
+| docs/STUDIO_INTEGRATION.ja.md（スターター収録時の記録） |
 | [examples/sdk/byte_identity.mjs](examples/sdk/byte_identity.mjs) |
 | [examples/sdk/byte_identity.py](examples/sdk/byte_identity.py) |
 | [prompts/RESUME_CODEX.ja.txt](prompts/RESUME_CODEX.ja.txt) |
