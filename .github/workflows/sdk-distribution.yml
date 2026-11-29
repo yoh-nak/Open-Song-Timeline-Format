@@ -530,6 +530,19 @@ jobs:
           missing_voice = {**freedom, "parameters": {**freedom["parameters"], "voiceId": "absent-voice"}}
           missing_voice_track = {**track, "directions": [*track.get("directions", []), missing_voice]}
           invalid_scores["vocal-freedom-missing-voice"] = {**score, "tracks": [missing_voice_track, *score["tracks"][1:]]}
+          voice_document = voices[performances[0]["voiceId"]]["documentId"]
+          alternatives = [{"id": f"test-alternative-{i}", "documentId": voice_document, "text": label}
+                          for i, label in enumerate(("One", "Two"))]
+          alternative_freedom = {**freedom, "parameters": {**freedom["parameters"], "textPolicy": "alternatives",
+                                 "candidatePhraseSets": [{"phraseIds": [phrase["id"]]} for phrase in alternatives]}}
+          alternative_track = {**track, "directions": [*track.get("directions", []), alternative_freedom]}
+          alternative_score = {**score, "tracks": [alternative_track, *score["tracks"][1:]],
+                               "lyrics": {**lyrics, "phrases": [*lyrics["phrases"], *alternatives]}}
+          foreign_document = {"id": "test-foreign-lyric-document"}
+          foreign_phrase = {**alternatives[1], "documentId": foreign_document["id"]}
+          invalid_scores["vocal-freedom-foreign-phrase"] = {**alternative_score, "lyrics": {**lyrics,
+              "documents": [*lyrics["documents"], foreign_document],
+              "phrases": [*lyrics["phrases"], alternatives[0], foreign_phrase]}}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -587,6 +600,7 @@ jobs:
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
                           "valid-vendor-point": point_direction_score, "valid-single-pitch-range": pitch_range_score,
                           "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
+                          "valid-vocal-freedom-alternatives": alternative_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
@@ -634,7 +648,7 @@ jobs:
                           assert result["effectiveKeyScale"] == expected_scale, (tick, result)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales", "direction-tick-overflow", "direction-mixed-point-range", "direction-reversed-pitch-range", "direction-reversed-phrase-length") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales", "direction-tick-overflow", "direction-mixed-point-range", "direction-reversed-pitch-range", "direction-reversed-phrase-length", "vocal-freedom-foreign-phrase") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY

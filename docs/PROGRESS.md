@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## vocalFreedomの候補Phrase文書所属を対照試験に追加
+
+Voiceの歌詞文書から二つの候補を参照する受理例と、一つのPhraseを別の既存文書に移した拒否例を追加した。Phrase IDの存在確認とVoiceの文書への所属を区別する。差分検査済み、実行結果はCI待ち。
+
 ## C++でvocalFreedomのVoiceと歌詞候補を照合
 
 Voiceを同じTrackから解決し、歌詞・メロディ方針、adherence、任意vocalizationKindを検査する。alternativesでのみ候補を要求し、各PhraseをVoiceの歌詞文書に照合する。正しいVoiceと未宣言Voiceの対照試験を追加。差分検査済み、実行結果はCI待ち。
