@@ -191,6 +191,16 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     const expected = path.startsWith("#") ? path : new URL(path, namespace).href;
     assert.equal(reference?.$ref, expected, `Candidate ${label} reference`);
   }
+  const audioModel = schemas.get(new URL("audio-model.schema.json", namespace).href)?.schema;
+  const commonId = inheritedSchemaIds.get("ostf-common-1.0.schema.json");
+  assert.ok(commonId, "Inherited Common schema ID");
+  for (const [reference, definition, label] of [
+    [audioModel?.$defs?.Stft?.properties?.windowAssetId, "Id", "STFT window asset"],
+    [audioModel?.$defs?.Stft?.properties?.extensions, "Extensions", "STFT extensions"],
+    [audioModel?.$defs?.EditPlan?.properties?.unresolvedObjectIds?.items, "Id", "EditPlan unresolved object"],
+  ]) {
+    assert.equal(reference?.$ref, commonId + "#/$defs/" + definition, `Candidate Audio Model ${label} reference`);
+  }
   if (catalog.catalogVersion !== 2) {
     for (const folder of ["baseline", schemaDirectory]) {
       const listed = [...paths].filter(path => path.startsWith(folder + "/")).sort();

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補Audio ModelのCommon参照を固定5.4に照合
+
+公開配置検証に、STFT窓素材ID、STFT拡張、EditPlan未解決対象IDの参照先を追加した。窓素材IDの参照を同じCommonのExtensionsへ変え、目録のハッシュも更新した対照を拒否した。Windowsの候補適合試験が通過。SDKの実装変更はなく、隔離配布は未確認。
+
 ## 候補Coreの継承参照先を公開配置で照合
 
 候補CoreのMusical Model、Notation、Interchange、Special Tracksの参照を固定5.4の対応IDへ照合する検査を追加した。Notationを既存のInterchangeへ向け、目録ハッシュも更新した対照を拒否することをWindowsの候補適合試験で確認した。隔離配布は未確認。

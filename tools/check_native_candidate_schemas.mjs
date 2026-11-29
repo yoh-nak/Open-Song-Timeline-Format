@@ -161,6 +161,18 @@ if (stagedSchemas) {
     coreEntry.sha256 = createHash("sha256").update(shiftedCoreBytes).digest("hex");
     await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(coreCatalog)), /Candidate Core notation reference/u);
     await writeFile(coreFile, originalCore);
+    const audioCatalog = structuredClone(catalog);
+    const audioEntry = audioCatalog.files.find(entry => entry.path.endsWith("/audio-model.schema.json"));
+    const audioFile = join(fixture, audioEntry.path);
+    const originalAudio = await readFile(audioFile);
+    const shiftedAudio = JSON.parse(originalAudio);
+    shiftedAudio.$defs.Stft.properties.windowAssetId.$ref = shiftedAudio.$defs.Stft.properties.extensions.$ref;
+    const shiftedAudioBytes = Buffer.from(JSON.stringify(shiftedAudio));
+    await writeFile(audioFile, shiftedAudioBytes);
+    audioEntry.byteLength = shiftedAudioBytes.length;
+    audioEntry.sha256 = createHash("sha256").update(shiftedAudioBytes).digest("hex");
+    await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(audioCatalog)), /Candidate Audio Model STFT window asset reference/u);
+    await writeFile(audioFile, originalAudio);
     const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
     assert.ok(manifestEntry);
     const manifestPath = join(fixture, manifestEntry.path);
