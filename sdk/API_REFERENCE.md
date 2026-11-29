@@ -443,6 +443,23 @@ The [draft adoption example](../examples/sdk/draft-adoption.md) creates a checkp
 
 `authorDraftSessionSnapshot` / `author_draft_session_snapshot` authors a prepared revision-zero snapshot from a draft OSTFP, an authority participant ID, a finite Performance Plan and a selected Visit. `verifyDraftSessionSnapshot` / `verify_draft_session_snapshot` validates the Score and Visit bindings and retains the received snapshot bytes. The verification result includes visitSegments (Python: visit_segments), ordered by Visit ordinal. Each row lists the Visit ID and all source and performance start ticks and segment durations, in authored source order. Snapshot and event wire fields are unchanged. The APIs do not start playback or authenticate participants.
 
+Read `anchor` for the selected Visit's starting position. Use `visitSegments` or `visit_segments` to map a Tick in the performance clock back to the Score, including after a jump between Sections. A segment covers the half-open interval from `performanceStartTick` through `performanceStartTick + durationTicks` (exclusive). For a Tick within the segment, add its offset from `performanceStartTick` to `sourceStartTick`.
+
+```ts
+const verified = await verifyDraftSessionSnapshot(packageBytes, zipLimits, snapshotBytes, 4096);
+const visit = verified.visitSegments.find(row => row.visitId === verified.anchor.visitId);
+for (const segment of visit?.segments ?? []) {
+  console.log(segment.sourceStartTick, segment.performanceStartTick, segment.durationTicks);
+}
+```
+
+```python
+verified = verify_draft_session_snapshot(package_bytes, zip_limits, snapshot_bytes, 4096)
+visit = next(row for row in verified.visit_segments if row["visitId"] == verified.anchor["visitId"])
+for segment in visit["segments"]:
+    print(segment["sourceStartTick"], segment["performanceStartTick"], segment["durationTicks"])
+```
+
 `attachDraftSessionSnapshot` / `attach_draft_session_snapshot` appends one prepared snapshot descriptor and exact snapshot member to a draft OSTFP. Supply a new document ID and unused ZIP path such as `session/prepared.json`. The function returns the revised ZIP after reopening it and revalidating the embedded snapshot.
 
 The native draft package reader checks the inherited Production, Expression and DSP root and Score pin field sets. It also requires a nonempty Production channel array and document IDs for Expression and DSP.
