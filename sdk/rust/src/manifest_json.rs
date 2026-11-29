@@ -874,13 +874,13 @@ mod tests {
 
     #[test]
     fn checks_production_pin_against_complete_bytes_independent_of_order() {
-        let score = br#"{"format":"OSTF","version":"6.0.0","document":{"id":"s"}}"#;
+        let score = br#"{"format":"OSTF","version":"6.0.0","document":{"id":"s","revisionId":"r"}}"#;
         let hex_digest = |bytes: &[u8]| crate::sha256(bytes).unwrap().iter()
             .map(|byte| format!("{byte:02x}")).collect::<String>();
         let score_hash = hex_digest(score);
         let production = format!(r#"{{"profile":"OSTF-Production-Session","profileVersion":"0.8.0","score":{{"formatVersion":"6.0.0","sha256":"{score_hash}"}}}}"#);
         let production_hash = hex_digest(production.as_bytes());
-        let expression = format!(r#"{{"profile":"OSTF-Musical-Expression","profileVersion":"1.1.0","score":{{"formatVersion":"6.0.0","sha256":"{score_hash}"}},"productionSha256":"{production_hash}"}}"#);
+        let expression = format!(r#"{{"profile":"OSTF-Musical-Expression","profileVersion":"1.1.0","score":{{"formatVersion":"6.0.0","sha256":"{score_hash}","documentId":"s","revisionId":"r"}},"productionSha256":"{production_hash}"}}"#);
         let metadata = |role: &str, family: &str, version: &str| CompanionMetadata {
             path: format!("{role}.json"), role: role.into(), family: family.into(), version: version.into(),
         };
@@ -889,6 +889,8 @@ mod tests {
         for incompatible_expression in [
             expression.replace(r#""profileVersion":"1.1.0""#, r#""profileVersion":"1.0.0""#),
             expression.replace(r#""formatVersion":"6.0.0""#, r#""formatVersion":"5.4.0""#),
+            expression.replace(r#""documentId":"s""#, r#""documentId":"different-song""#),
+            expression.replace(r#""revisionId":"r""#, r#""revisionId":"older-revision""#),
         ] {
             assert_eq!(
                 check_candidate_score_pins(score, &[

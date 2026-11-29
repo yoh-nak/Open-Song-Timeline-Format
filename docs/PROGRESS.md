@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Rust候補ExpressionのScore識別子を対照
+
+ScoreハッシュとProduction依存が一致する候補を使い、明示したdocumentIdとrevisionIdの一致例、それぞれを変更した拒否例を追加した。WindowsのRust 1.85.1でテストの型検査と警告検査が通過した。追加対照の実行はOS別CIで確認する。
+
 ## Rust候補Expressionの版照合がUbuntuで通過
 
 CI 46261271965のUbuntuネイティブジョブでRust単体試験とTypeScript生成候補の読込が通過した。候補Expression本文版、Score pinの版、Production依存の完全バイト照合のケースを含む。macOSネイティブジョブは記録時点で待機中。
