@@ -4858,15 +4858,20 @@ def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha
                         or any(not _integer_in(value, expected, expected) for value, expected in zip(dims, (channels, frames, bins)))):
                     raise _invalid("Audio Model STFT dimensions disagree with transform.")
                 width = 4 if stft["dtype"] == "float32le" else 8
-                inspect_payload(entry["assetId"], channels * frames * bins * width, width, True, pointer + "/assetId")
+                invalidate = remember(invalid_representations, identifier)
+                mask_pointer = pointer + "/assetId"
+                with audit(mask_pointer, invalidate):
+                    inspect_payload(entry["assetId"], channels * frames * bins * width, width, True, mask_pointer)
                 window_pointer = pointer + "/stft/windowAssetId"
-                if stft["window"] == "asset":
-                    if "windowAssetId" not in stft:
-                        fail(window_pointer, "Audio Model STFT asset window requires a windowAssetId.")
-                    inspect_payload(stft["windowAssetId"], fft * 8, 8, False, window_pointer)
-                elif "windowAssetId" in stft:
-                    fail(window_pointer, "Audio Model STFT window asset has no role.")
-            representations[identifier] = entry
+                with audit(window_pointer, invalidate):
+                    if stft["window"] == "asset":
+                        if "windowAssetId" not in stft:
+                            fail(window_pointer, "Audio Model STFT asset window requires a windowAssetId.")
+                        inspect_payload(stft["windowAssetId"], fft * 8, 8, False, window_pointer)
+                    elif "windowAssetId" in stft:
+                        fail(window_pointer, "Audio Model STFT window asset has no role.")
+            if identifier not in invalid_representations:
+                representations[identifier] = entry
     def channel_count(span):
         return len(span["channels"]) if "channels" in span else sources[span["sourceId"]][1]
 

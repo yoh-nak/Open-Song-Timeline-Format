@@ -1,4 +1,5 @@
 {
+  "candidateStftIndependentPayloadDiagnostics": "Windows TypeScript and Python reported both missing mask and window bindings in one candidate Audio Model audit, deferred the dependent Render with the mask diagnostic, returned exit 1 in both CLIs and preserved the input. Installed CI is pending.",
   "stftInvalidPayloadIdPointer": "Windows TypeScript and Python located invalid STFT window IDs on the same reference field. The earlier installed Audio Model Validator format and short-window cases passed on Ubuntu and macOS in CI 46267371324.",
   "candidateStftWindowIdDiagnostic": "Candidate schema compilation and Windows TypeScript/Python tests rejected an asset window without windowAssetId. Both SDKs report its exact field as SDK.INVALID_MANIFEST, separately from a declared but unbound asset. Installed CI is pending.",
   "audioModelInstalledCliFormatControls": "The isolated distribution audit now checks baseline and candidate success plus draft Manifest refusal for the Audio Model Validator command. Windows source TypeScript and Python CLIs agreed on all three controls. The new installed run is pending.",

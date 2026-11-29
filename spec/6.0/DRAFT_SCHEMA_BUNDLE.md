@@ -95,7 +95,7 @@ preparedセッションを含むNote候補では、対応するScoreの完全バ
 
 候補OSTFPでSTFTマスクを読む場合は、マスクの素材参照を、そのAudio Modelを持つProduction文書の `productionAsset` 束縛で解決する。素材メンバーがZIP内にあり、Manifest上のハッシュが正しくても、該当する束縛がなければ `SDK.UNRESOLVED_RESOURCE` を返す。Windowsで両SDKが同じ候補で拒否することと、束縛が有効な場合にマスク素材と原本ZIPを完全バイトで保持することを確認した。
 
-`window: "asset"` のときは `windowAssetId` を必須とし、組み込み窓では省略する。素材窓の `windowAssetId` は同じProduction文書の `productionAsset` 束縛で解決する。窓素材は固定5.4の定義を継承し、`fftSize` 個の有限な `float64le` 係数、合計 `8 × fftSize` バイトを格納する。例えばFFTサイズ2では16バイトが必要になる。係数素材の束縛が解決できなければ `SDK.UNRESOLVED_RESOURCE`、解決した素材の長さが宣言と違う場合や係数がNaNまたは無限大の場合は `SDK.INVALID_MANIFEST` を返す。窓係数にはマスク係数の範囲 [0,1] を適用しない。Audio Model検査の診断は、マスク素材については表現の `assetId`、窓素材については同じ表現の `stft/windowAssetId` を指す。保存済みRenderがその窓を使う場合は、Renderのデータ入力にも窓素材とそのハッシュを記録する。
+`window: "asset"` のときは `windowAssetId` を必須とし、組み込み窓では省略する。素材窓の `windowAssetId` は同じProduction文書の `productionAsset` 束縛で解決する。窓素材は固定5.4の定義を継承し、`fftSize` 個の有限な `float64le` 係数、合計 `8 × fftSize` バイトを格納する。例えばFFTサイズ2では16バイトが必要になる。係数素材の束縛が解決できなければ `SDK.UNRESOLVED_RESOURCE`、解決した素材の長さが宣言と違う場合や係数がNaNまたは無限大の場合は `SDK.INVALID_MANIFEST` を返す。窓係数にはマスク係数の範囲 [0,1] を適用しない。Audio Model検査の診断は、マスク素材については表現の `assetId`、窓素材については同じ表現の `stft/windowAssetId` を指す。 表現の構造が有効なら、診断APIはマスク素材と窓素材をそれぞれ検査する。両方に問題がある場合はマスク、窓の順に報告し、依存するRenderを保留する。保存済みRenderがその窓を使う場合は、Renderのデータ入力にも窓素材とそのハッシュを記録する。
 
 候補で絞られている機能の規範適用と移行対応は、正式化まで引き続き追跡する。
 

@@ -2130,13 +2130,17 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const candidateStaleWindowPin = await buildWindowPackage(windowData, { renderInputDigest: "0".repeat(64) });
   delete stft.windowAssetId;
   stft.window = "rectangular";
-  const candidateMaskView = await inspectNativeOstfpCandidate(validCandidateMask, limits);
-  const maskManifest = JSON.parse(Buffer.from(candidateMaskView.readMember("manifest.json").copyBytes()));
-  maskManifest.bindings = maskManifest.bindings.filter(binding => binding.resourceId !== maskAsset.id);
-  const maskReservedPaths = new Set(["mimetype", "manifest.json", candidateMaskView.scorePath]);
-  const unboundCandidateMask = writeStoredOstfp(candidateMaskView.scorePath, candidateMaskView.readMember("mimetype"),
-    wrap(JSON.stringify(maskManifest)), candidateMaskView.score.original, candidateMaskView.memberPaths
-      .filter(path => !maskReservedPaths.has(path)).map(path => [path, candidateMaskView.readMember(path)]), limits).copyBytes();
+  const removeBindings = async (archive, resourceIds) => {
+    const view = await inspectNativeOstfpCandidate(archive, limits);
+    const manifest = JSON.parse(Buffer.from(view.readMember("manifest.json").copyBytes()));
+    manifest.bindings = manifest.bindings.filter(binding => !resourceIds.includes(binding.resourceId));
+    const reserved = new Set(["mimetype", "manifest.json", view.scorePath]);
+    return writeStoredOstfp(view.scorePath, view.readMember("mimetype"), wrap(JSON.stringify(manifest)),
+      view.score.original, view.memberPaths.filter(path => !reserved.has(path)).map(path => [path, view.readMember(path)]),
+      limits).copyBytes();
+  };
+  const unboundCandidateMask = await removeBindings(validCandidateMask, [maskAsset.id]);
+  const unboundCandidatePayloads = await removeBindings(candidateWindow, [maskAsset.id, "window"]);
   stft.windowAssetId = maskAsset.id;
   const redundantWindowAsset = await maskPackage();
   const candidateRedundantWindowAsset = await maskPackage(true);
@@ -2215,13 +2219,17 @@ if sys.argv[7]:
   const audioAuditDirectory = await mkdtemp(join(tmpdir(), "ostf-candidate-audio-audit-"));
   const audioAuditPath = join(audioAuditDirectory, "project.ostfp");
   try {
-    await writeFile(audioAuditPath, candidateShortWindow);
+    await writeFile(audioAuditPath, unboundCandidatePayloads);
     const expected = {
       reportVersion: 1, stage: "audio-model",
-      ...await validateCandidateAudioModel(candidateShortWindow, limits), error: null,
+      ...await validateCandidateAudioModel(unboundCandidatePayloads, limits), error: null,
     };
-    assert.equal(expected.diagnostics.length, 1);
+    assert.deepEqual(expected.diagnostics.map(item => [item.code, item.pointer]), [
+      ["SDK.UNRESOLVED_RESOURCE", maskPointer + "/assetId"],
+      ["SDK.UNRESOLVED_RESOURCE", maskPointer + "/stft/windowAssetId"],
+    ]);
     assert.equal(expected.deferredRenders.length, 1);
+    assert.deepEqual(expected.deferredRenders[0].blockedBy, expected.diagnostics[0]);
     const args = ["--audio-model", "--auto", audioAuditPath];
     const validator = installedSdk ? join(installedSdk, "bin", "ostf-validate.mjs")
       : fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url));
@@ -2236,7 +2244,7 @@ if sys.argv[7]:
       assert.equal(py.status, 1, py.error?.message ?? py.stderr);
       assert.deepEqual(JSON.parse(py.stdout), expected);
     }
-    assert.deepEqual(new Uint8Array(await readFile(audioAuditPath)), candidateShortWindow);
+    assert.deepEqual(new Uint8Array(await readFile(audioAuditPath)), unboundCandidatePayloads);
   } finally {
     await unlink(audioAuditPath);
     await rmdir(audioAuditDirectory);
