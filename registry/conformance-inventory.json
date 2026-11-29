@@ -183,7 +183,8 @@
       "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "tools/check_native_draft_schemas.mjs",
         "sdk/fixtures/baseline-session-checkpoint.json", "tools/check_installed_session_checkpoint.mjs"],
       "verifiedWitness": "Installed TypeScript and Python re-opened the same ordered fixed 0.7 history, preserved accepted event bytes through retransmission and rejected stale order. Both isolated distributions exchanged and extended saved checkpoints, produced identical bytes and replayed an accepted event without a write.",
-      "nextWitness": "Establish the declared host-clock and transport boundaries and verify recovery against the intended host storage integration"
+      "storageWitness": "Installed TypeScript and Python reopened one local SQLite database sequentially, preserving checkpoint bytes and rejecting a stale write; exact replay preserved the revision.",
+      "nextWitness": "Verify recovery under product host storage, concurrent access, and declared clock and transport boundaries"
     },
     "manifest": {
       "normativeMembers": [

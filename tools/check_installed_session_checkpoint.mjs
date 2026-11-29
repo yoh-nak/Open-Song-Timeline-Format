@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, readFile, rm, rmdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [npmDirectory, python, pythonSite] = process.argv.slice(2);
@@ -85,4 +86,69 @@ assert.deepEqual(history.events.map(entry => Buffer.from(entry.copyBytes())), [e
 const beforeReplay = writes;
 assert.equal((await commitBaselineSessionStateEvent(storage, ...storageArgs, event, ...args)).state, "replayed");
 assert.equal(writes, beforeReplay);
-console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted, exactReplay: "passed" }));
+await checkPersistentHandoff();
+console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted,
+  exactReplay: "passed", sqliteHandoff: "passed" }));
+
+async function checkPersistentHandoff() {
+  const { SqliteEfficientCheckpointStorage } =
+    await import(pathToFileURL(resolve(npmDirectory, "storage/sqlite.mjs")).href);
+  const directory = await mkdtemp(join(tmpdir(), "ostf-session-sqlite-"));
+  const path = join(directory, "session.sqlite");
+  const withStorage = async operation => {
+    const db = new SqliteEfficientCheckpointStorage(path, cap);
+    try {
+      return await operation(db);
+    } finally {
+      db.close();
+    }
+  };
+  try {
+    const initial = await withStorage(db => initializeBaselineSessionHistory(db, ...storageArgs, score, snapshot, ...args));
+    assert.equal(initial.state, "saved");
+    assert.equal(initial.revision, "1");
+    const pythonResult = spawnSync(resolve(python), ["-I", "-c", `
+import base64, json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (OstfpLimits, SqliteEfficientCheckpointStorage, commit_baseline_session_state_event,
+    read_baseline_session_history)
+
+request = json.load(sys.stdin)
+event = base64.b64decode(request["event"], validate=True)
+cap = 16384
+args = OstfpLimits(max_archive_bytes=cap, max_expanded_bytes=cap, max_members=10), 4096, "host"
+storage = SqliteEfficientCheckpointStorage(sys.argv[2], cap)
+try:
+    checkpoint = storage.read("session")
+    assert checkpoint.revision == "1" and checkpoint.bytes.identify().as_dict() == request["prepared"]
+    before = read_baseline_session_history(storage, "session", cap, *args)
+    assert before["history"]["sessionStatus"] == "prepared" and not before["history"]["events"]
+    result = commit_baseline_session_state_event(storage, "session", cap, event, *args)
+    assert result["state"] == "saved" and result["revision"] == "2"
+finally:
+    storage.close()
+`, resolve(pythonSite), path], {
+      input: JSON.stringify({ prepared: fixture.prepared, event: event.toString("base64") }),
+      encoding: "utf8", timeout: 30000,
+    });
+    if (pythonResult.error) throw pythonResult.error;
+    assert.equal(pythonResult.status, 0, pythonResult.stderr);
+    await withStorage(async db => {
+      const committed = await db.read("session");
+      assert.equal(committed.revision, "2");
+      assert.deepEqual(await committed.bytes.identify(), fixture.accepted);
+      assert.equal((await db.replace("session", "1", committed.bytes)).state, "conflict");
+      const restored = await readBaselineSessionHistory(db, ...storageArgs, ...args);
+      assert.deepEqual(restored.history.events.map(entry => Buffer.from(entry.copyBytes())), [event]);
+      const retry = await commitBaselineSessionStateEvent(db, ...storageArgs, event, ...args);
+      assert.equal(retry.state, "replayed");
+      assert.equal(retry.revision, "2");
+      const unchanged = await db.read("session");
+      assert.equal(unchanged.revision, "2");
+      assert.deepEqual(unchanged.bytes.copyBytes(), committed.bytes.copyBytes());
+    });
+  } finally {
+    for (const suffix of ["", "-journal", "-shm", "-wal"]) await rm(path + suffix, { force: true });
+    await rmdir(directory);
+  }
+}

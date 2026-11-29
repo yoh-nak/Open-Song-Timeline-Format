@@ -31,6 +31,8 @@
 
 固定Distributed Session 0.7の独立履歴検証は、信頼済みの準備済み文書と順序付きイベントを入力とする。両隔離配布SDKで同じ状態・Visit・改訂を導出し、完全バイトが同じ再送を一度だけ受理した。共通チェックポイントの保存バイトは両ソース試験で照合した。候補パッケージ内の準備済み文書と、固定0.7履歴の検証・保存は別のAPI契約で扱う。
 
+ローカルSQLiteの配布試験では、TypeScriptが閉じたDBをPythonで開き直し、Pythonが確定したイベントをTypeScriptで再読込した。ホストが渡す参加者IDと時計アンカーをSDKの検証入力とする。参加者認証、時計同期、通信配送、および製品固有の障害復旧は個別に適合試験を要する。
+
 Rust SDKの素材参照、Score概要、Prepared Session、Package Evidenceの実行済み読取範囲は、適合性台帳の `rustReaderEvidence` を参照。台帳検査は試験の所在を照合する。試験結果は [進捗記録](PROGRESS.md) に記録する。
 
 This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
