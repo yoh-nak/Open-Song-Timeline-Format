@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Rust候補Readerの文書版不一致の対照を追加
+
+候補Expression 1.1.0のManifest宣言に対し、ScoreとProductionのハッシュを保持したまま本文の版だけを1.0.0にした内部検査の回帰ケースを追加した。WindowsのRust単体試験はこのセッションで未実施。Ubuntu・macOSのオフラインCargo試験で確認する。
+
 ## C++・Rustの候補読込を現行CI証拠へ更新
 
 Ubuntu・macOSのネイティブCIで、C++17の候補ZIP・SHA-256照合と、Rust 1.85.1の単体試験および別SDK生成の候補読込が実行されたことを確認した。SDK/SCOPE.jsonの両言語の参照を、同じb30cd83とOS別ジョブへ更新した。書込・配布の対応範囲は追加していない。
