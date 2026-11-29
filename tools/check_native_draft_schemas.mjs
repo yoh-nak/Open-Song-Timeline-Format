@@ -1,4 +1,5 @@
 import { mkdtemp, readdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import assert from "node:assert/strict";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
@@ -1624,10 +1625,51 @@ const fixedOutput = await projectDraftSessionLifecycleToBaseline(sessionProject.
     { eventId: "change", uncertaintyMs: 2 }, { eventId: "stop", effectivePerformanceTick: 960 },
   ]);
 check(fixedSessionSchema, JSON.parse(Buffer.from(fixedOutput.output.copyBytes())), "reissued 0.7 snapshot", true, fixedValidator);
+const fixedEvents = [];
 for (const row of fixedOutput.events) {
   const value = JSON.parse(Buffer.from(row.output.copyBytes()));
   check(fixedSessionSchema, value, `reissued 0.7 ${value.payload.changeKind}`, true, fixedValidator);
+  const path = "session/event.json";
+  const eventIdentity = await row.output.identify();
+  const fixedScore = ByteSequence.capture(baselineSessionScore, limits.maxExpandedBytes);
+  const scoreIdentity = await fixedScore.identify();
+  const archive = writeStoredOstfp("score.json", ByteSequence.capture(Buffer.from("application/vnd.ostf-project+zip"), 64),
+    wrap({
+      packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "fixed-event", title: "Fixed event",
+      score: { path: "score.json", format: "OSTF", version: "5.4.0", sha256: scoreIdentity.sha256 },
+      documents: [{ id: "event", path, role: "distributedSession", family: value.profile,
+        version: "0.7", sha256: eventIdentity.sha256 }],
+      assets: [], bindings: [],
+    }), fixedScore, [[path, row.output]], limits).copyBytes();
+  const plan = planNativeOstfpMigration(await inspectOstfpMigrationSource(archive, limits));
+  assert.deepEqual(plan.blockers, [{ code: "draft-companion-unsupported", path }]);
+  const extracted = await extractOstfpMigrationReviewCompanions(archive, limits, row.output.byteLength);
+  assert.deepEqual(extracted.original.copyBytes(), archive);
+  assert.equal(extracted.entries.length, 1);
+  assert.deepEqual(extracted.entries[0].bytes.copyBytes(), row.output.copyBytes());
+  fixedEvents.push({ archive: Buffer.from(archive).toString("base64"),
+    event: Buffer.from(row.output.copyBytes()).toString("base64") });
 }
+if (python) {
+  const verification = spawnSync(resolve(python), ["-I", "-c", `
+import base64, json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (OstfpLimits, extract_ostfp_migration_review_companions,
+    inspect_ostfp_migration_source, plan_native_ostfp_migration)
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+for item in json.load(sys.stdin):
+    archive = base64.b64decode(item["archive"])
+    event = base64.b64decode(item["event"])
+    plan = plan_native_ostfp_migration(inspect_ostfp_migration_source(archive, limits))
+    assert [(item.code, item.path) for item in plan.blockers] == [("draft-companion-unsupported", "session/event.json")]
+    result = extract_ostfp_migration_review_companions(archive, limits, len(event))
+    assert result.original.copy_bytes() == archive
+    assert len(result.entries) == 1 and result.entries[0].bytes.copy_bytes() == event
+`, pythonSdkPath], { input: JSON.stringify(fixedEvents), encoding: "utf8" });
+  if (verification.error) throw verification.error;
+  assert.equal(verification.status, 0, verification.stderr);
+}
+console.log(`PASS all four fixed 0.7 event types retained for migration review (${python ? "TypeScript and Python" : "TypeScript"})`);
 const evidenced = await attachDraftPackageEvidence(inspection.original.copyBytes(), limits,
   "generation", "schema-evidence", "evidence.json", limits.maxExpandedBytes);
 const evidenceProject = await inspectNativeOstfpDraft(evidenced.copyBytes(), limits);

@@ -18,6 +18,12 @@
       "testSource": "tools/check_native_candidate_schemas.mjs",
       "codes": ["draft-companion-unsupported"],
       "scope": "Installed TypeScript and Python reject implicit migration of a fixed prepared snapshot and extract its exact bytes under a limit"
+    },
+    {
+      "operation": "fixed Distributed Session 0.7 event migration preflight and extraction",
+      "testSource": "tools/check_native_draft_schemas.mjs",
+      "codes": ["draft-companion-unsupported"],
+      "scope": "Installed TypeScript and Python preserve each of four reissued fixed lifecycle event documents and its containing ZIP"
     }
   ],
   "rustReaderEvidence": [
