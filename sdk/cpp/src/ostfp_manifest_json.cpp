@@ -464,6 +464,7 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
 void checkMidiEventValues(const Json& event) {
     if (event.contains("order")) integerField(event, "order", -maxScoreTick, maxScoreTick);
     const auto type = text(event, "type");
+    if ((type == "programChange" || type == "channelMode") && event.contains("targetNoteId")) invalid();
     if (type == "programChange") {
         integerField(event, "program", 0, 127);
     } else if (type == "pitchBend") {
@@ -752,6 +753,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     midiBuses.insert(std::move(id));
                 }
             }
+            std::unordered_set<std::string> noteIds;
+            std::vector<std::string> midiNoteTargets;
             overview.tracks.reserve(tracks.size());
             for (const auto& track : tracks.array_range()) {
                 auto id = text(track, "id");
@@ -793,6 +796,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     for (const auto& note : notes.array_range()) {
                         auto noteEntry = noteOverview(note, start, slots);
                         if (!entityIds.insert(noteEntry.id).second) invalid();
+                        noteIds.insert(noteEntry.id);
                         clipEntry.notes.push_back(std::move(noteEntry));
                     }
                     if (clip.contains("midiEvents")) {
@@ -804,12 +808,15 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             integerField(event, "start", -start, maxScoreTick - start);
                             if (event.contains("channel")) integerField(event, "channel", 1, 16);
                             checkMidiEventValues(event);
+                            if (event.contains("targetNoteId")) midiNoteTargets.push_back(text(event, "targetNoteId"));
                         }
                     }
                     entry.clips.push_back(std::move(clipEntry));
                 }
                 overview.tracks.push_back(std::move(entry));
             }
+            for (const auto& target : midiNoteTargets)
+                if (!noteIds.count(target)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
             for (const auto& section : overview.timeline.sections)
                 if (!entityIds.insert(section.id).second) invalid();
             for (const auto& change : overview.timeline.keyChanges)

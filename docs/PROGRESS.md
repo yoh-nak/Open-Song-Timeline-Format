@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でMIDIイベントのNote参照を解決
+
+Core 5.4のMIDIイベントのtargetNoteIdをScore内のNoteに照合し、他種別の有効なIDでも拒否する。参照を持てないProgram ChangeとChannel Modeも確認する。Pitch Bendの有効試験と、同じイベントがTrack IDを指す拒否試験を用意した。チャンネル・ピッチの意味整合性は残る。差分検査済み。実行結果はCI待ち。
+
 ## C++でMIDIイベント型ごとの値を検査
 
 Coreの6イベント型で必要な整数値を検査する。Control ChangeとChannel Modeのコントローラー範囲を区別し、Pitch Bendは14ビットとする。16383と16384の対照試験を追加した。物理出力、チャンネル解決、参照Noteとの意味整合性は残る。差分検査済み。実行結果はCI待ち。

@@ -316,7 +316,8 @@ jobs:
           invalid_scores["midi-event-timeline"] = {
               **score, "tracks": [{**track, "clips": [early_event_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
-          bend = {"id": "test-midi-bend", "start": 0, "type": "pitchBend", "value14": 16383}
+          bend = {"id": "test-midi-bend", "start": 0, "type": "pitchBend", "value14": 16383,
+                  "targetNoteId": clip["notes"][0]["id"]}
           bend_clip = {**clip, "midiEvents": [bend]}
           valid_bend_score = {
               **score, "tracks": [{**track, "clips": [bend_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
@@ -324,6 +325,10 @@ jobs:
           bad_bend_clip = {**bend_clip, "midiEvents": [{**bend, "value14": 16384}]}
           invalid_scores["midi-event-value"] = {
               **score, "tracks": [{**track, "clips": [bad_bend_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
+          unresolved_target_clip = {**bend_clip, "midiEvents": [{**bend, "targetNoteId": track["id"]}]}
+          invalid_scores["midi-event-target-note"] = {
+              **score, "tracks": [{**track, "clips": [unresolved_target_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
