@@ -105,6 +105,8 @@ struct OstfScoreOverview final {
     std::uint32_t ppq;
     std::vector<OstfTrackOverview> tracks;
     OstfTimelineOverview timeline{};
+    std::optional<std::string> primaryMelodyTrackId{};
+    std::optional<std::string> primaryLyricDocumentId{};
 };
 
 /// Validate the fields needed for a read-only Score overview.

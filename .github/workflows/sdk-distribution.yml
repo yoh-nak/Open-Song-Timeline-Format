@@ -148,6 +148,9 @@ jobs:
               "tracks": [{"id": track["id"], "name": track["name"], "clipCount": len(track["clips"])}
                          for track in score["tracks"]],
           }
+          for key in ("primaryMelodyTrackId", "primaryLyricDocumentId"):
+              if key in score["song"]:
+                  expected[key] = score["song"][key]
           for path in (original, compressed):
               actual = json.loads(subprocess.check_output([executable, path]))
               assert actual == expected, actual
@@ -166,4 +169,21 @@ jobs:
           assert rejected.returncode == 1, rejected
           assert not rejected.stdout and rejected.stderr.strip() == "SDK.INVALID_MANIFEST", rejected
           print("C++ reader rejected a ZIP-valid Score whose bytes did not match the Manifest pin.")
+          for key in ("primaryMelodyTrackId", "primaryLyricDocumentId"):
+              invalid_path = directory / f"ostf-candidate-invalid-{key}.ostfp"
+              invalid_score = {**score, "song": {**score["song"], key: "absent-target"}}
+              score_bytes = json.dumps(invalid_score, ensure_ascii=False).encode()
+              invalid_manifest = {**manifest, "score": {**manifest["score"],
+                                  "sha256": hashlib.sha256(score_bytes).hexdigest()}}
+              with zipfile.ZipFile(original) as source, zipfile.ZipFile(invalid_path, "x") as output:
+                  for member in source.infolist():
+                      data = source.read(member)
+                      if member.filename == manifest["score"]["path"]:
+                          data = score_bytes
+                      elif member.filename == "manifest.json":
+                          data = json.dumps(invalid_manifest).encode()
+                      output.writestr(member.filename, data, compress_type=member.compress_type)
+              rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
+              assert rejected.returncode == 1 and rejected.stderr.strip() == "SDK.UNRESOLVED_RESOURCE", rejected
+          print("C++ overview rejected unresolved primary melody and lyric references.")
           PY

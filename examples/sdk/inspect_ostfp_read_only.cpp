@@ -37,6 +37,8 @@ jsoncons::json inspect(const char* path) {
     result["status"] = "read-only-overview";
     result["title"] = overview.title;
     result["ppq"] = overview.ppq;
+    if (overview.primaryMelodyTrackId) result["primaryMelodyTrackId"] = *overview.primaryMelodyTrackId;
+    if (overview.primaryLyricDocumentId) result["primaryLyricDocumentId"] = *overview.primaryLyricDocumentId;
     Json tracks(jsoncons::json_array_arg);
     for (const auto& track : overview.tracks) {
         Json row(jsoncons::json_object_arg);

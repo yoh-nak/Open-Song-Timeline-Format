@@ -434,6 +434,21 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 }
                 overview.tracks.push_back(std::move(entry));
             }
+            overview.primaryMelodyTrackId = optionalString(song, "primaryMelodyTrackId");
+            if (overview.primaryMelodyTrackId && ids.count(*overview.primaryMelodyTrackId) == 0)
+                throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            overview.primaryLyricDocumentId = optionalString(song, "primaryLyricDocumentId");
+            if (overview.primaryLyricDocumentId) {
+                const auto& documents = required(required(root, "lyrics"), "documents");
+                if (!documents.is_array()) invalid();
+                std::unordered_set<std::string> documentIds;
+                for (const auto& document : documents.array_range()) {
+                    auto id = text(document, "id");
+                    if (id.empty() || !documentIds.insert(std::move(id)).second) invalid();
+                }
+                if (documentIds.count(*overview.primaryLyricDocumentId) == 0)
+                    throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            }
             return overview;
         });
     } catch (const ByteError& error) {
