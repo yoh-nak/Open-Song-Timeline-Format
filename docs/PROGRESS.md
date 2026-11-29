@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Audio Take Group CLIを隔離配布で検証
+
+Windowsで19bf89bからnpmとwheelをオフラインで構築して隔離導入した。固定・候補の診断と候補の成功、終了コード、入力保持を含むTypeScript 14試験とPython 12試験が通過した。ローカル成果物は artifacts/audio-take-cli-ad89dd05 にある。SDK対応範囲に検証済みの版と診断を追記した。次はValidatorのJSON出力で分数フレームを含むクロップ診断の両言語一致を確認する。
+
 ## 候補OSTFPのAudio Take Group CLI自動判別を検証
 
 固定版・候補版の両CLIで管理対象Regionの自動化を検出し、診断をSDKと照合した。正常な候補は終了コード0、不整合がある候補は1となり、入力ZIPも保持された。WindowsでTypeScript 14試験、Python 12試験が通過した。次はこのケースを含む隔離配布監査。
