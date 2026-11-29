@@ -110,6 +110,8 @@ Core、Manifest、Production、Audio Model、Expression、Portable DSPの草案�
 
 規範ソースの改行は生成時にLFへ統一し、`normativeLineEndings: "LF"` を記録する。長さとSHA-256は配置後のバイト列で計算する。継承スキーマと固定5.4資料のバイトは改行変換の対象外とする。
 
+生成直後の配布監査では、目録との一致に加え、収録した6.0規範資料を生成元のチェックアウトにある同じパスのLF正規化後のバイト列と照合する。資料を変更して目録も更新した配置は、この照合で拒否する。過去の配布成果物は、その成果物の目録と記録済みの出典に基づいて検査する。候補のURLを配備した際の応答バイトの照合は別途行う。
+
 配置目録の `catalogVersion: 1` は目録構造の版を表す。`wireVersions` はCore・Manifest・Manifest内のScoreの版結合を記録し、`inheritedBaseline` は継承元ZIPの版・バイト長・SHA-256を記録する。目録の版結合は移行台帳とスキーマ定数で照合し、継承元ZIPの識別子は原典台帳で照合する。従来の版メタデータなしの配布記録は、ファイル識別子とスキーマ定数で引き続き検証できる。
 
 公開配置の検証では、ManifestのScore記述子とProductionのScore pinが各自の定義を参照することを確認する。ExpressionとPortable DSPは同じProductionのScore pinを参照し、準備済みDistributed Sessionはバイト識別子の定義、Package Evidenceのsubjectは候補Manifest、ProductionのaudioModelは候補Audio Modelを参照する。参照先の存在と併せて、これらの参照URIとProductionのScore版指定を照合する。 Manifestの履歴と移行は移行履歴スキーマの対応する別々の定義を、SHA-256とIDは証拠スキーマの対応する共通定義を参照する。公開配置の監査では、各参照が所定のURIとフラグメントを指すことも照合する。
