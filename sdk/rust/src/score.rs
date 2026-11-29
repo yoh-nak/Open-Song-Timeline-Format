@@ -7,6 +7,8 @@ use crate::manifest_json::{object, parse, score_integer, string, visit_count, vi
 pub struct ScoreOverview {
     pub version: String,
     pub title: String,
+    pub primary_melody_track_id: Option<String>,
+    pub melody_track_ids: Option<Vec<String>>,
     pub ppq: u32,
     pub tempos: Vec<ScoreTempoOverview>,
     pub meters: Vec<ScoreMeterOverview>,
@@ -94,7 +96,7 @@ mod tests {
 
     #[test]
     fn reads_bounded_score_overview() {
-        let data = r#"{"format":"OSTF","version":"5.4.0","ppq":960,"song":{"title":"春"},
+        let data = r#"{"format":"OSTF","version":"5.4.0","ppq":960,"song":{"title":"春","primaryMelodyTrackId":"t","melodyTrackIds":["t"]},
             "timeline":{"tempoChanges":[{"at":0,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],
             "sections":[{"id":"s","name":"Intro","start":0,"duration":480}],"duration":480,"barOrigin":0},
             "soundSlots":[{"id":"kick"}],
@@ -104,6 +106,8 @@ mod tests {
         let original = ByteSequence::capture(data.as_bytes(), 4096).unwrap();
         let overview = inspect_score_overview(&original).unwrap();
         assert_eq!(overview.title, "春");
+        assert_eq!(overview.primary_melody_track_id.as_deref(), Some("t"));
+        assert_eq!(overview.melody_track_ids, Some(vec!["t".into()]));
         assert_eq!(overview.meters[0].beat_groups.as_deref(), Some(&[2, 2, 3][..]));
         assert_eq!(overview.sections[0].duration_ticks, 480);
         assert_eq!(overview.duration_ticks, Some(480));
@@ -123,9 +127,14 @@ mod tests {
         assert_ne!(duplicate, data);
         assert!(inspect_score_bytes(duplicate.replacen("\"id\":\"n\"", "\"id\":\"n2\"", 1).as_bytes()).is_ok());
         assert_eq!(inspect_score_bytes(duplicate.as_bytes()), Err(INVALID));
+        assert_eq!(inspect_score_bytes(data.replace("\"primaryMelodyTrackId\":\"t\"", "\"primaryMelodyTrackId\":\"n\"").as_bytes()),
+            Err(ByteError::UnresolvedResource));
         assert_eq!(original.as_bytes(), data.as_bytes());
         for (from, to) in [("\"at\":0", "\"at\":1"), ("\"duration\":120", "\"duration\":0"),
             ("\"denominator\":8", "\"denominator\":3"), ("[2,2,3]", "[2,3]"),
+            ("\"melodyTrackIds\":[\"t\"]", "\"melodyTrackIds\":[]"),
+            ("\"melodyTrackIds\":[\"t\"]", "\"melodyTrackIds\":[\"t\",\"t\"]"),
+            ("\"id\":\"s\"", "\"id\":\"n\""),
             ("\"id\":\"s\"", "\"id\":\"\"")] {
             assert_eq!(inspect_score_bytes(data.replace(from, to).as_bytes()), Err(INVALID));
         }
@@ -141,7 +150,8 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     }
     let ppq = visit_count(root.get("ppq"))?;
     if !(1..=960_000).contains(&ppq) { return Err(INVALID); }
-    let title = string(object(root.get("song").ok_or(INVALID)?)?, "title")?;
+    let song = object(root.get("song").ok_or(INVALID)?)?;
+    let title = string(song, "title")?;
     let timeline = object(root.get("timeline").ok_or(INVALID)?)?;
     let Some(Json::Array(changes)) = timeline.get("tempoChanges") else { return Err(INVALID) };
     let mut tempos: Vec<ScoreTempoOverview> = Vec::with_capacity(changes.len());
@@ -166,20 +176,20 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
         if id.is_empty() || !slot_ids.insert(id) { return Err(INVALID); }
     }
     let mut track_ids = HashSet::new();
-    let mut clip_ids = HashSet::new();
-    let mut note_ids = HashSet::new();
+    let mut entity_ids = slot_ids.clone();
     let mut tracks = Vec::with_capacity(rows.len());
     for row in rows {
         let row = object(row)?;
         let id = string(row, "id")?;
-        if id.is_empty() || !track_ids.insert(id.clone()) { return Err(INVALID); }
+        if id.is_empty() || !entity_ids.insert(id.clone()) { return Err(INVALID); }
+        track_ids.insert(id.clone());
         let name = string(row, "name")?;
         let Some(Json::Array(clip_rows)) = row.get("clips") else { return Err(INVALID) };
         let mut clips = Vec::with_capacity(clip_rows.len());
         for clip in clip_rows {
             let clip = object(clip)?;
             let id = string(clip, "id")?;
-            if id.is_empty() || !clip_ids.insert(id.clone()) { return Err(INVALID); }
+            if id.is_empty() || !entity_ids.insert(id.clone()) { return Err(INVALID); }
             let name = clip.contains_key("name").then(|| string(clip, "name")).transpose()?;
             let enabled = enabled_field(clip)?;
             let (start_tick, end) = visit_range(clip)?;
@@ -187,7 +197,7 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
             let notes = notes.iter().map(|note| note_overview(object(note)?, start_tick, &slot_ids))
                 .collect::<Result<Vec<_>, _>>()?;
             for note in &notes {
-                if !note_ids.insert(note.id.clone()) { return Err(INVALID); }
+                if !entity_ids.insert(note.id.clone()) { return Err(INVALID); }
             }
             clips.push(ScoreClipOverview { id, name, enabled, start_tick, duration_ticks: end - start_tick,
                 note_count: notes.len(), notes });
@@ -196,8 +206,32 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     }
     let meters = meters(timeline)?;
     let sections = sections(timeline)?;
+    for section in &sections {
+        if !entity_ids.insert(section.id.clone()) { return Err(INVALID); }
+    }
+    let primary_melody_track_id = song.contains_key("primaryMelodyTrackId")
+        .then(|| string(song, "primaryMelodyTrackId")).transpose()?;
+    if primary_melody_track_id.as_ref().is_some_and(|id| !track_ids.contains(id)) {
+        return Err(ByteError::UnresolvedResource);
+    }
+    let melody_track_ids = song.get("melodyTrackIds").map(|values| {
+        let Json::Array(values) = values else { return Err(INVALID) };
+        let mut seen = HashSet::new();
+        let mut ids = Vec::with_capacity(values.len());
+        for value in values {
+            let Json::String(id) = value else { return Err(INVALID) };
+            if !track_ids.contains(id) { return Err(ByteError::UnresolvedResource); }
+            if !seen.insert(id) { return Err(INVALID); }
+            ids.push(id.clone());
+        }
+        if primary_melody_track_id.as_ref().is_some_and(|id| !seen.contains(id)) {
+            return Err(INVALID);
+        }
+        Ok(ids)
+    }).transpose()?;
     let optional_tick = |key| timeline.get(key).map(|value| visit_count(Some(value))).transpose();
-    Ok(ScoreOverview { version, title, ppq: ppq as u32, tempos, meters, sections,
+    Ok(ScoreOverview { version, title, primary_melody_track_id, melody_track_ids,
+        ppq: ppq as u32, tempos, meters, sections,
         duration_ticks: optional_tick("duration")?, bar_origin_tick: optional_tick("barOrigin")?, tracks })
 }
 

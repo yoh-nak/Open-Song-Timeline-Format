@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのScore主要IDとメロディートラック参照
+
+固定5.4のCore ID規則とPython SDKのSong参照検査に合わせ、Track・Clip・Note・Sound Slot・Section間のID衝突を拒否する。主メロディーとメロディー一覧のTrack照合、一覧内重複、主メロディーの一覧所属も検査し、概要として返す。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合1件が通過。次は歌詞文書参照と、概要に含まれない他のCore ID領域を検査する。
+
 ## 2026-11-29 — Rust SDKのクリップ表示とノートID照合
 
 Score概要でクリップの任意の表示名と有効状態を返す。固定5.4の `docs/COMPLETE_MANUAL.md` にあるCore IDの規則に従い、読取対象のクリップIDおよびノートIDをそれぞれScore全体で照合する。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合1件が通過した。他の種類のIDを含む文書全体の検査は次工程。
