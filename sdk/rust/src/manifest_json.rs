@@ -11,6 +11,7 @@ enum Json<'a> {
     Array(Vec<Json<'a>>),
     String(String),
     Number(&'a str),
+    Bool(bool),
     Literal,
 }
 
@@ -176,7 +177,9 @@ impl<'a> Parser<'a> {
             }
             Some('"') => self.string().map(Json::String),
             Some('-' | '0'..='9') => self.number(),
-            _ if self.prefix("true") || self.prefix("false") || self.prefix("null") => Ok(Json::Literal),
+            _ if self.prefix("true") => Ok(Json::Bool(true)),
+            _ if self.prefix("false") => Ok(Json::Bool(false)),
+            _ if self.prefix("null") => Ok(Json::Literal),
             _ => Err(INVALID),
         }
     }
@@ -291,22 +294,61 @@ pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteErr
             purpose: string(asset, "purpose")? })
     }).collect::<Result<_, ByteError>>()?;
     let Some(Json::Array(documents)) = root.get("documents") else { return Err(INVALID) };
-    let documents = documents.iter().map(|document| {
+    let mut active_roles = std::collections::HashSet::new();
+    let documents: Vec<_> = documents.iter().map(|document| {
         let document = object(document)?;
-        Ok(CompanionMetadata { path: string(document, "path")?, role: string(document, "role")?,
-            family: string(document, "family")?, version: string(document, "version")? })
+        let metadata = CompanionMetadata { path: string(document, "path")?, role: string(document, "role")?,
+            family: string(document, "family")?, version: string(document, "version")? };
+        if manifest.package_version == "2.0.0" {
+            let (family, version, _) = candidate_companion(&metadata.role)?;
+            if metadata.family != family || metadata.version != version ||
+                (metadata.role != "supplement" && !active_roles.insert(metadata.role.clone()))
+            {
+                return Err(INVALID);
+            }
+            if metadata.role == "supplement" && !matches!(document.get("required"), None | Some(Json::Bool(false))) {
+                return Err(INVALID);
+            }
+        }
+        Ok(metadata)
     }).collect::<Result<_, ByteError>>()?;
     let Some(Json::Array(rows)) = root.get("bindings") else { return Err(INVALID) };
+    let owners: std::collections::HashMap<_, _> = documents.iter()
+        .map(|document| (document.path.as_str(), document.role.as_str())).collect();
     let bindings = rows.iter().map(|row| {
         let row = object(row)?;
-        Ok(OstfpResourceBinding {
+        let binding = OstfpResourceBinding {
             document_path: string(row, "documentPath")?,
             resource_kind: string(row, "resourceKind")?,
             resource_id: string(row, "resourceId")?,
             asset_id: string(row, "assetId")?,
-        })
+        };
+        if manifest.package_version == "2.0.0" {
+            let kind = if binding.document_path == manifest.score.path {
+                Some("coreResource")
+            } else {
+                let role = owners.get(binding.document_path.as_str()).ok_or(INVALID)?;
+                candidate_companion(role)?.2
+            };
+            if kind != Some(binding.resource_kind.as_str()) {
+                return Err(INVALID);
+            }
+        }
+        Ok(binding)
     }).collect::<Result<_, ByteError>>()?;
     Ok(BindingProjection { manifest, assets, documents, bindings })
+}
+
+fn candidate_companion(role: &str) -> Result<(&'static str, &'static str, Option<&'static str>), ByteError> {
+    Ok(match role {
+        "productionSession" => ("OSTF-Production-Session", "0.8.0", Some("productionAsset")),
+        "expression" => ("OSTF-Musical-Expression", "1.1.0", Some("expressionResource")),
+        "dsp" => ("OSTF-Portable-DSP", "1.1.0", Some("dspResource")),
+        "distributedSession" => ("OSTF-Prepared-Distributed-Session", "0.1.0", None),
+        "generation" | "reproducibility" => ("OSTF-Package-Evidence", "0.1.0", None),
+        "supplement" => ("OSTF-Authored-DSP-Example", "1.0.0", None),
+        _ => return Err(ByteError::UnsupportedFormat),
+    })
 }
 
 pub(crate) fn check_source_declaration<'a>(
@@ -437,6 +479,28 @@ fn check_resource_dependencies(rows: &[Json]) -> Result<(), ByteError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_candidate_companion_and_binding_matrix() {
+        let digest = "0".repeat(64);
+        let expression = format!(r#"{{"path":"expression.json","role":"expression","family":"OSTF-Musical-Expression","version":"1.1.0","sha256":"{digest}"}}"#);
+        let manifest = |documents: &str, kind: &str| format!(r#"{{
+            "packageFormat":"OSTFP","packageVersion":"2.0.0",
+            "score":{{"format":"OSTF","version":"6.0.0","path":"score.ostf","sha256":"{digest}"}},
+            "documents":[{documents}],"assets":[],
+            "bindings":[{{"documentPath":"expression.json","resourceKind":"{kind}","resourceId":"r","assetId":"a"}}]
+        }}"#);
+        assert!(decode_bindings(manifest(&expression, "expressionResource").as_bytes()).is_ok());
+        let other = expression.replace("expression.json", "other.json");
+        for (documents, kind) in [
+            (format!("{expression},{other}"), "expressionResource"),
+            (expression.replace("1.1.0", "1.0.0"), "expressionResource"),
+            (expression.replace("OSTF-Musical-Expression", "OSTF-Portable-DSP"), "expressionResource"),
+            (expression, "dspResource"),
+        ] {
+            assert!(matches!(decode_bindings(manifest(&documents, kind).as_bytes()), Err(INVALID)));
+        }
+    }
 
     #[test]
     fn rejects_invalid_json_and_duplicate_keys() {
