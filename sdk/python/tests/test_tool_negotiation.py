@@ -1,4 +1,6 @@
+from contextlib import redirect_stdout
 from copy import deepcopy
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -918,6 +920,18 @@ class ToolNegotiationTest(unittest.TestCase):
                 self.assertEqual([(row.code, row.document_path, row.pointer, row.subject_id) for row in report.diagnostics],
                                  [("managed-region-automation", "production.json", f"/automation/{i}/target/audioRegionId", region_id)
                                   for i, region_id in enumerate(("region", "output"))])
+                from ostf_sdk.validate_cli import main as validate_main
+                with TemporaryDirectory() as directory:
+                    input_path = Path(directory) / "baseline.ostfp"
+                    input_path.write_bytes(baseline_with_automation.copy_bytes())
+                    stdout = StringIO()
+                    with redirect_stdout(stdout):
+                        self.assertEqual(validate_main(["--audio-take-groups", "--auto", str(input_path)]), 1)
+                    self.assertEqual(json.loads(stdout.getvalue()), {
+                        "reportVersion": 1, "stage": "audio-take-groups", "scope": report.scope,
+                        "productionPresent": True, "error": None, "diagnostics": [
+                            {"code": row.code, "documentPath": row.document_path, "pointer": row.pointer, "subjectId": row.subject_id}
+                            for row in report.diagnostics]})
                 self.assertEqual(validate_ostfp_audio_take_groups(audio.copy_bytes(), limits).diagnostics, ())
                 from ostf_sdk import (CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection,
                                       inspect_ostfp_audio_comp_selection, write_ostfp_audio_comp_selection)

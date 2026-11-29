@@ -7,7 +7,8 @@ import sys
 
 from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
                validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_core_vocal_references,
-               validate_candidate_audio_model, validate_ostfp_audio_model, validate_ostfp, verify_packaged_pcm_audit, inspect_score_performance_plan_route)
+               validate_candidate_audio_model, validate_ostfp_audio_model, validate_candidate_audio_take_groups,
+               validate_ostfp_audio_take_groups, validate_ostfp, verify_packaged_pcm_audit, inspect_score_performance_plan_route)
 from ._json import parse_json
 from ._validation import validate_core_interchange, validate_core_special_track_references
 from ._zip import read_zip
@@ -21,6 +22,7 @@ _USAGE = ("Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
           "       ostf-validate --candidate-inventory FILE.ostfp\n"
           "       ostf-validate --candidate-core FILE.ostf\n"
           "       ostf-validate --audio-model --auto FILE.ostfp\n"
+          "       ostf-validate --audio-take-groups --auto FILE.ostfp\n"
           "       ostf-validate --prepared-session-route --auto FILE.ostfp\n"
           "       ostf-validate --performance-plan PLAN_ID (--auto-core FILE.ostf | --auto FILE.ostfp)\n"
           "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
@@ -117,7 +119,8 @@ def main(argv: list[str] | None = None) -> int:
         return _validate_pcm_audit(args[1:])
     prepared_session = args[:1] == ["--prepared-session-route"]
     audio_model = args[:1] == ["--audio-model"]
-    if prepared_session or audio_model:
+    audio_take_groups = args[:1] == ["--audio-take-groups"]
+    if prepared_session or audio_model or audio_take_groups:
         if len(args) != 3 or args[1] != "--auto":
             print(_USAGE, file=sys.stderr)
             return 2
@@ -185,6 +188,29 @@ def main(argv: list[str] | None = None) -> int:
                     {"renderId": item.render_id, **location(item), "blockedBy": diagnostic(item.blocked_by)}
                     for item in audit.deferred_renders
                 ]
+                error = None
+            except SdkError as exc:
+                error = asdict(exc.diagnostic)
+        elif audio_take_groups:
+            stage, diagnostics = "audio-take-groups", []
+            try:
+                validator = validate_candidate_audio_take_groups if candidate else validate_ostfp_audio_take_groups
+                audit = validator(source, _LIMITS)
+                availability.update(scope=audit.scope, productionPresent=audit.production_present)
+                for item in audit.diagnostics:
+                    row = {"code": item.code, "documentPath": item.document_path, "pointer": item.pointer,
+                           "subjectId": item.subject_id}
+                    crop = item.crop_check
+                    if crop is not None:
+                        frame_range = crop.ideal_frame_range
+                        row["cropCheck"] = {
+                            "groupId": crop.group_id, "compId": crop.comp_id, "outputRegionId": crop.output_region_id,
+                            "candidateRegionId": crop.candidate_region_id, "status": crop.status,
+                            "gainStatus": crop.gain_status, "fadeStatus": crop.fade_status,
+                            "idealFrameRange": (dict(zip(("start", "end"), (asdict(frame) for frame in frame_range)))
+                                                if frame_range is not None else None),
+                        }
+                    diagnostics.append(row)
                 error = None
             except SdkError as exc:
                 error = asdict(exc.diagnostic)

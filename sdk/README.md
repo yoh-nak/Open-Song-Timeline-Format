@@ -273,3 +273,5 @@ JSONの `verified` 配列に、元と変換後のRender ID、両ZIPの識別子�
 
 候補OSTFPの現行状態を固定5.4へ投影するには `ostf-convert project-candidate CANDIDATE.ostfp OUTPUT` を使う。成功時は出力のManifest版・Score版・バイト識別子と、省略した履歴IDをJSONで返す。埋込証拠を持つ入力では `--max-archived-evidence-bytes N` を指定すると、5.4出力から省略した証拠のパス・役割・識別子も返す。証拠の完全バイトは候補原本から `ostf-convert extract-candidate-evidence CANDIDATE.ostfp MEMBER_PATH OUTPUT` で取り出せる。対応範囲はAPIリファレンスを参照する。
 準備済みセッションを固定0.7へ投影する場合は `project-candidate` に `--prepared-session FILE.json` を指定する。JSONには `participants` と正の整数 `maxDocumentBytes` を指定する。成功報告の `preparedSession` には、0.7スナップショットの識別子と、元のVisitと座標を示す `anchor` が含まれる。
+
+`ostf-validate --audio-take-groups --auto FILE.ostfp` は固定OSTFP 1.4.0と候補OSTFP 2.0.0を判別し、保存時のComp選択とVisit指定を検査する。診断にはProductionのメンバーパス、JSON Pointer、対象IDが含まれる。終了コードは診断なしで0、診断または読取・形式エラーで1、引数またはファイル入力エラーで2となる。

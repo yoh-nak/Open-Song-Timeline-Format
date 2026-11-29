@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## Audio Take Group診断をValidator CLIから取得
+
+両言語のCLIに --audio-take-groups --auto を追加した。固定5.4試験入力で、保存選択の診断と対象位置がSDK出力と一致し、終了コード1になった。WindowsでTypeScript 14試験とPython 12試験に成功した。次は候補OSTFPでの自動判定と新CLIの隔離配布を検証する。
+
+## Comp選択・Render退役を隔離配布で検証
+
+クリーンな ed3e261 で、オフラインnpmパッケージとwheelを再構築・導入し、Comp選択の事前検査、保存、Render退役を含むTypeScript 14試験とPython 12試験を実行した。配布CLI、Audio Model、移行、セッションの既存監査も成功した。記録はローカルの artifacts/sdk-distribution-ByLh8l/verification.json にある。通常実行では既存setuptoolsのメタデータを取得できず、承認済みの実行で再試行した。
+
 ## 固定5.4向けのComp選択事前検査
 
 両SDKの公開APIから、固定版を書き込む前に影響する保存Renderと入力ZIP識別子を取得できるようにした。書込時の参照位置と事前検査結果が一致し、別ZIPに識別子を転用すると拒否された。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。次は配布パッケージを隔離環境に導入し、新APIの導線を検証する。

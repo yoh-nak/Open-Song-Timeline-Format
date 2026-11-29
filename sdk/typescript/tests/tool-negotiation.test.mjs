@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
@@ -875,6 +876,18 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
       assert.deepEqual(report.diagnostics, ["region", "output"].map((subjectId, index) => ({
         code: "managed-region-automation", documentPath: "production.json", pointer: `/automation/${index}/target/audioRegionId`, subjectId,
       })));
+      const inputDir = await mkdtemp(join(tmpdir(), "ostf-take-diagnostic-"));
+      try {
+        const inputPath = join(inputDir, "baseline.ostfp");
+        await writeFile(inputPath, baselineWithAutomation.copyBytes());
+        const cli = spawnSync(process.execPath, [fileURLToPath(sdkModule("../bin/ostf-validate.mjs")),
+          "--audio-take-groups", "--auto", inputPath], { encoding: "utf8" });
+        assert.equal(cli.status, 1, cli.stderr);
+        assert.deepEqual(JSON.parse(cli.stdout), { reportVersion: 1, stage: "audio-take-groups", ...report, error: null });
+      } finally {
+        await rm(join(inputDir, "baseline.ostfp"), { force: true });
+        await rmdir(inputDir);
+      }
       assert.deepEqual((await sdk.validateOstfpAudioTakeGroups(audio.copyBytes(), limits)).diagnostics, []);
       const baselinePin = await audio.identify();
       const cleared = await sdk.writeOstfpAudioCompSelection(audio.copyBytes(), baselinePin, limits, "group", null);
