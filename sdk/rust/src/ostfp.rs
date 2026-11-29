@@ -1,6 +1,6 @@
 use crate::{ByteError, ByteSequence};
 
-const LOCAL_HEADER: u32 = 0x0403_4b50;
+pub(crate) const LOCAL_HEADER: u32 = 0x0403_4b50;
 const MIME: &[u8] = b"application/vnd.ostf-project+zip";
 
 /// Original OSTFP bytes after checking the first two local headers.
@@ -9,11 +9,11 @@ pub struct OstfpPrefixInspection {
     pub original: ByteSequence,
 }
 
-fn local_u16(bytes: &[u8], offset: usize) -> u16 {
+pub(crate) fn local_u16(bytes: &[u8], offset: usize) -> u16 {
     u16::from_le_bytes([bytes[offset], bytes[offset + 1]])
 }
 
-fn local_u32(bytes: &[u8], offset: usize) -> u32 {
+pub(crate) fn local_u32(bytes: &[u8], offset: usize) -> u32 {
     u32::from(local_u16(bytes, offset)) | (u32::from(local_u16(bytes, offset + 2)) << 16)
 }
 

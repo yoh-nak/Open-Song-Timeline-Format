@@ -4,6 +4,8 @@
 
 mod ostfp;
 pub use ostfp::{inspect_ostfp_prefix, OstfpPrefixInspection};
+mod stored_zip;
+pub use stored_zip::{inspect_ostfp_stored_zip, OstfpStoredMember, OstfpStoredZipInspection};
 
 const MAX_SAFE_COUNT: u64 = 9_007_199_254_740_991;
 
