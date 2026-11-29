@@ -382,6 +382,13 @@ jobs:
           invalid_scores["harmony-chord-id-collision"] = {
               **score, "harmony": {"chords": [{**chord, "id": track["id"]}], "scales": []}
           }
+          scale = {"id": "test-harmony-scale", "start": 0, "duration": 1,
+                   "tonic": {"step": "C", "alter": 0}, "intervals": [0, 2, 4], "targets": [{"type": "chord", "id": chord["id"]}]}
+          valid_scale_score = {**score, "harmony": {"chords": [chord], "scales": [scale]}}
+          wrong_target_scale = {**scale, "targets": [{"type": "note", "id": chord["id"]}]}
+          invalid_scores["harmony-scale-target-kind"] = {
+              **score, "harmony": {"chords": [chord], "scales": [wrong_target_scale]}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -431,7 +438,7 @@ jobs:
                           "distinct-key-id": distinct_key_score, "distinct-resource-id": distinct_resource_score,
                           "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
                           "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
-                          "valid-harmony-chord": valid_chord_score,
+                          "valid-harmony-chord": valid_chord_score, "valid-harmony-scale-target": valid_scale_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}

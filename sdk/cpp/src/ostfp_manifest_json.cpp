@@ -855,6 +855,15 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (!entityIds.insert(change.id).second) invalid();
             if (root.contains("harmony")) {
                 const auto& harmony = required(root, "harmony");
+                std::unordered_map<std::string, std::string_view> targetKinds;
+                for (const auto& section : overview.timeline.sections) targetKinds.emplace(section.id, "section");
+                for (const auto& track : overview.tracks) {
+                    targetKinds.emplace(track.id, "track");
+                    for (const auto& clip : track.clips) {
+                        targetKinds.emplace(clip.id, "clip");
+                        for (const auto& note : clip.notes) targetKinds.emplace(note.id, "note");
+                    }
+                }
                 for (const auto* field : {"chords", "scales"}) {
                     const auto& events = required(harmony, field);
                     if (!events.is_array()) invalid();
@@ -863,6 +872,21 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (id.empty() || !entityIds.insert(id).second) invalid();
                         const auto start = integerField(event, "start", 0, maxScoreTick);
                         integerField(event, "duration", 1, maxScoreTick - start);
+                        if (std::string_view(field) == "chords") {
+                            targetKinds.emplace(id, "chord");
+                        } else if (event.contains("targets")) {
+                            const auto& targets = required(event, "targets");
+                            if (!targets.is_array() || targets.empty()) invalid();
+                            std::unordered_set<std::string> seen;
+                            for (const auto& target : targets.array_range()) {
+                                const auto targetId = text(target, "id");
+                                const auto kind = text(target, "type");
+                                const auto found = targetKinds.find(targetId);
+                                if (found == targetKinds.end() || found->second != kind)
+                                    throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                                if (!seen.insert(targetId).second) invalid();
+                            }
+                        }
                     }
                 }
             }
