@@ -318,6 +318,7 @@ async function identifySchemaFiles(directory) {
   return Promise.all(names.map(async filename => ({ filename, ...await identify(join(directory, filename)) })));
 }
 const verification = {
+  distributionReportVersion: 1,
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",

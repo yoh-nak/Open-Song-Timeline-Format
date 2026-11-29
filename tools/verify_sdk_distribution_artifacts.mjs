@@ -20,6 +20,15 @@ async function verify(path, identity) {
 }
 
 const report = JSON.parse(await readFile(join(directory, "verification.json"), "utf8"));
+if (report.distributionReportVersion !== undefined) {
+  assert.equal(report.distributionReportVersion, 1, "Unsupported SDK distribution report version");
+  const candidateChecksPassed = report.installedCandidateSchemaAndSdkChecks === "passed";
+  for (const field of ["candidateSchemaFiles", "candidateConformanceLog", "candidatePublicLayoutCatalog",
+    "candidatePublicLayoutReplay", "candidateRoundTripFixture"]) {
+    if (candidateChecksPassed) assert.ok(report[field], `Missing candidate distribution evidence: ${field}`);
+    else assert.equal(report[field], null, `Unexpected candidate distribution evidence: ${field}`);
+  }
+}
 if (report.sourceCheckout !== undefined) {
   const { started, finished } = report.sourceCheckout;
   for (const observation of [started, finished]) {
