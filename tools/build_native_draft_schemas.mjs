@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer,
+import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer, specificationSourcePath,
   schemaReferences } from "./schema_bundle_references.mjs";
 
 const [directory, mode, extra] = process.argv.slice(2);
@@ -248,7 +248,8 @@ if (mode === "--candidate-public-layout") {
   await mkdir(dirname(join(directory, archivePath)), { recursive: true });
   await writeFile(join(directory, archivePath), baselineArchive, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 3, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 4, namespace: proposal.base,
+    specificationEntryPoint: "normative/" + specificationSourcePath,
     wireVersions: registry.releaseCandidateWireVersions,
     baselineArchive: archivePath,
     inheritedBaseline: { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 },

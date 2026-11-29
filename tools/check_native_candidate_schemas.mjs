@@ -86,7 +86,18 @@ if (stagedSchemas) {
     await cp(publicLayout, fixture, { recursive: true });
     const catalogPath = join(fixture, "public-schema-catalog.json");
     const catalog = JSON.parse(await readFile(catalogPath));
-    if (catalog.catalogVersion === 3) {
+    if (catalog.catalogVersion >= 4) {
+      const redirected = { ...catalog, specificationEntryPoint: catalog.baselineArchive };
+      await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(redirected)), /Specification entry point/u);
+      const masterPath = join(fixture, catalog.specificationEntryPoint);
+      const master = await readFile(masterPath, "utf8");
+      const localPaths = new Set([catalog.baselineArchive, ...catalog.normativeSources.map(item => "normative/" + item.path)]
+        .map(path => resolve(fixture, path)));
+      for (const [, link] of master.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/gu)) {
+        assert.ok(localPaths.has(resolve(masterPath, "..", link)), `Unbundled specification link: ${link}`);
+      }
+    }
+    if (catalog.catalogVersion >= 3) {
       const archivePath = join(fixture, catalog.baselineArchive);
       const original = await readFile(archivePath);
       const changed = Buffer.from(original);
@@ -362,7 +373,7 @@ assert.equal(Object.hasOwn(refusal, "output"), false);
 assert.deepEqual(refusal.losses.map(({ code, pointer, documentPath }) => [code, pointer, documentPath]),
   [["unsupported-field", "/song/subtitle", reportLocations.sourceUri]]);
 let fixedEntries;
-if (python && publishedCatalog?.catalogVersion === 3) {
+if (python && publishedCatalog?.catalogVersion >= 3) {
   const plan = JSON.parse(await readFile(join(publicLayout, "normative/registry/specification-plan.json")));
   const stagedLock = JSON.parse(await readFile(join(publicLayout, "normative/baseline.lock.json")));
   // Read the schema and example JSON directly from the staged ZIP, without extracting or fetching files.

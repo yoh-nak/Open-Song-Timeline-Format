@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { assertPublicCandidateCatalogMembership, normativeSourcePathsForCatalog, proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
+import { assertPublicCandidateCatalogMembership, normativeSourcePathsForCatalog, proposedSchemaId, requireBundlePointer, schemaReferences, specificationSourcePath } from "./schema_bundle_references.mjs";
 
 async function verifyFileMembership(directory, paths) {
   const folders = new Map([["", new Map()]]);
@@ -31,7 +31,7 @@ async function verifyFileMembership(directory, paths) {
 export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchCheckout = false } = {}) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
-  if (matchCheckout) assert.ok([2, 3].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
+  if (matchCheckout) assert.ok([2, 3, 4].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
   const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire,
     companionVersionTransitions: transitions, target } = registry;
@@ -47,13 +47,15 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     assert.equal(catalog.wireVersions, undefined, "Unversioned public catalog wire metadata");
     assert.equal(catalog.inheritedBaseline, undefined, "Unversioned public catalog baseline metadata");
   } else {
-    assert.ok([1, 2, 3].includes(catalog.catalogVersion), "Public catalog version");
+    assert.ok([1, 2, 3, 4].includes(catalog.catalogVersion), "Public catalog version");
     assert.deepEqual(catalog.wireVersions, wire, "Public catalog wire versions");
     assert.deepEqual(catalog.inheritedBaseline,
       { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
   }
   const archivePath = "normative/" + lock.archive;
-  if (catalog.catalogVersion === 3) {
+  assert.equal(catalog.specificationEntryPoint, catalog.catalogVersion === 4 ? "normative/" + specificationSourcePath : undefined,
+    "Specification entry point for this catalog version");
+  if (catalog.catalogVersion >= 3) {
     assert.equal(catalog.baselineArchive, archivePath, "Fixed archive location");
   } else {
     assert.equal(catalog.baselineArchive, undefined, "Unexpected fixed archive location in historical catalog");
@@ -71,9 +73,9 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
       "public-schema-catalog.json",
       ...catalog.files.map(entry => entry.path),
       ...sourcePaths.map(path => `normative/${path}`),
-      ...(catalog.catalogVersion === 3 ? [archivePath] : []),
+      ...(catalog.catalogVersion >= 3 ? [archivePath] : []),
     ]);
-    if (catalog.catalogVersion === 3) {
+    if (catalog.catalogVersion >= 3) {
       const archive = await readFile(join(directory, archivePath));
       assert.equal(archive.length, lock.byteLength, "Fixed archive byte length");
       assert.equal(createHash("sha256").update(archive).digest("hex"), lock.sha256, "Fixed archive SHA-256");
@@ -102,6 +104,19 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
           "Packaged registry companion transitions");
       }
       if (path === "baseline.lock.json") assert.deepEqual(JSON.parse(bytes), lock, "Packaged baseline lock");
+      if (path === "registry/conformance-inventory.json") {
+        const packaged = JSON.parse(bytes);
+        assert.equal(packaged.baselineVersion, lock.sourceRelease, "Family inventory baseline");
+        const expected = JSON.parse(await readFile(new URL("../registry/conformance-inventory.json", import.meta.url)));
+        const normativeMembers = inventory => Object.fromEntries(Object.entries(inventory.families)
+          .map(([key, row]) => [key, row.normativeMembers]));
+        assert.deepEqual(normativeMembers(packaged), normativeMembers(expected), "Packaged inherited normative chapters");
+        const pinned = new Set(lock.members.map(member => member.path));
+        for (const row of Object.values(packaged.families)) {
+          assert.ok(row.normativeMembers.length && row.normativeMembers.every(member => pinned.has(member)),
+            "Every inherited family has a chapter in the fixed archive");
+        }
+      }
       if (path === "registry/specification-plan.json") {
         const plan = JSON.parse(bytes);
         packagedCombinationDefined = plan.native6FamilyCombinationDefined;

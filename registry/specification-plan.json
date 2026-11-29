@@ -508,6 +508,7 @@
     }
   ],
   "documents": [
+    "spec/6.0/SPECIFICATION.md",
     "spec/6.0/CHARTER.md",
     "spec/6.0/ARCHITECTURE.md",
     "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",

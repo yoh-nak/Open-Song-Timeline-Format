@@ -53,12 +53,21 @@ const catalogV2SourcePaths = Object.freeze([
   "spec/6.0/PACKAGE_READER_BOUNDARIES.md",
 ]);
 
-export const candidateNormativeSourcePaths = Object.freeze([
+const catalogV3SourcePaths = Object.freeze([
   ...catalogV2SourcePaths, "baseline.lock.json", "registry/specification-plan.json",
 ].sort());
 
+export const specificationSourcePath = "spec/6.0/SPECIFICATION.md";
+export const candidateNormativeSourcePaths = Object.freeze([
+  ...catalogV3SourcePaths, specificationSourcePath, "registry/conformance-inventory.json",
+  "spec/6.0/INSPECTION_AND_CONVERSION.md", "spec/6.0/OSTF_TOOLS_DRAFT.ja.md",
+].sort());
+
 export function normativeSourcePathsForCatalog(version) {
-  return version === 2 ? catalogV2SourcePaths : candidateNormativeSourcePaths;
+  if (version === 2) return catalogV2SourcePaths;
+  if (version === 3) return catalogV3SourcePaths;
+  if (version === 4) return candidateNormativeSourcePaths;
+  throw new Error(`Unknown normative source catalog version: ${version}`);
 }
 
 export function assertPublicCandidateCatalogMembership(paths, proposal, version) {
