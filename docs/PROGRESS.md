@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限Performance Planの隔離Validatorを3環境で確認
+
+クリーンな7bb5583からのWindows監査 sdk-distribution-L2cwBh と、CI 46252021493のUbuntu・macOS配布で、登録済みnpm・wheel入口が5.4単体Scoreと候補OSTFPの計画を同じ値で返し、欠落した計画を拒否した。CI成果物2件をダウンロードし、配布ZIPのSHA-256、実行コミット、内包ファイルとCLI成功ログを再確認した。Windowsの今回の監査はスキーマ入力なし。次は世代間移行で計画の実現条件と参照を維持する範囲を点検する。
+
 ## 隔離npm・wheelの有限計画Validator試験を追加
 
 配布CLI監査で、5.4単体Scoreと6.0候補OSTFPに対し有限計画の固定期待値を照合し、存在しない計画のJSON診断と終了コードを検査する。計画と入力を固定し、npm・wheelの登録済み実行入口を使用する。JS構文と差分検査を実施。隔離配布監査の実行結果は次回記録する。
