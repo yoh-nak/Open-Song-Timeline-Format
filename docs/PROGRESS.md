@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 未知の補足文書と必須指定の保持
+
+配布目録版6のManifestとSDK RC4の一般読込で、第三者の補足・メタデータ文書を扱えるようにした。Windowsで両SDKが任意・必須文書のバイナリをそのまま取り出し、ZIP原本と必須指定を保持した。既知のLite本文との不一致、予約済み系列を別の役割へ置く入力、対応範囲外の曲名編集を拒否した。15スキーマのコンパイル、版5の既存配布物の再読込、59資料・157参照先の照合が成功。[追加文書の規則](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#任意補足文書)
+
+RC3の[隔離配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46310922639)が成功した。次に5.4の生成・再現性・分散セッションの全構造を新しい6.0プロジェクトに束縛する方法を策定する。
+
 ## 自作のScoreからOSTFPを作成する
 
 SDK RC3に `packageScore` / `package_score` を追加した。ホストが指定するIDと題名でManifestを作成し、Scoreの原本バイトを格納し、ZIPを読み直した結果を返す。固定5.4と6.0に対応する。[空のScore](../examples/sdk/empty-score.ostf)と[両言語の保存手順](../sdk/DEVELOPER_GUIDE.ja.md#自作スコアを新規プロジェクトとして保存する)を追加した。

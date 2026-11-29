@@ -2,6 +2,22 @@
   "kind": "OSTF Development Migration Contract",
   "status": "proposed",
   "draftRevision": 1,
+  "opaqueDocumentRoles": {
+    "roles": ["supplement", "metadata"],
+    "recognizedSupplements": {
+      "OSTF-Generation-Exchange": ["1.0.0", "1.1.0"],
+      "OSTF-Efficient-Exchange": ["1.0.0"],
+      "OSTF-Implementation-Profile": ["1.0.0"],
+      "OSTF-Lite": ["1.0.0"]
+    },
+    "reservedFamilies": [
+      "OSTF", "OSTFP", "OSTF-Production-Session", "OSTF-Musical-Expression", "OSTF-Portable-DSP",
+      "OSTF-Generative-Music", "OSTF-Reproducibility", "OSTF-Prepared-Distributed-Session", "OSTF-Package-Evidence",
+      "OSTF-Draft-Distributed-Session", "OSTF-Draft-Package-Evidence", "OSTF-Authored-DSP-Example",
+      "OSTF-Generation-Exchange", "OSTF-Efficient-Exchange", "OSTF-Implementation-Profile", "OSTF-Lite"
+    ],
+    "distributedFamilyPrefix": "OSTF-Distributed-Session-"
+  },
   "releaseCandidateWireVersions": {
     "score": {"format": "OSTF", "version": "6.0.0"},
     "manifest": {"packageFormat": "OSTFP", "packageVersion": "2.0.0", "scoreVersion": "6.0.0"}

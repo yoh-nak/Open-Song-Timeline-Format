@@ -66,8 +66,18 @@ export const candidateNormativeSourcePaths = Object.freeze([
 export function normativeSourcePathsForCatalog(version) {
   if (version === 2) return catalogV2SourcePaths;
   if (version === 3) return catalogV3SourcePaths;
-  if (version === 4 || version === 5) return candidateNormativeSourcePaths;
+  if ([4, 5, 6].includes(version)) return candidateNormativeSourcePaths;
   throw new Error(`Unknown normative source catalog version: ${version}`);
+}
+
+export function opaqueDocumentRules(contract) {
+  const recognized = Object.entries(contract.recognizedSupplements).map(([family, versions]) => ({ properties: {
+    role: { const: "supplement" }, family: { const: family }, version: { enum: versions },
+  } }));
+  return [...recognized, { properties: {
+    role: { enum: contract.roles },
+    family: { not: { anyOf: [{ enum: contract.reservedFamilies }, { pattern: "^" + contract.distributedFamilyPrefix }] } },
+  } }];
 }
 
 export function assertPublicCandidateCatalogMembership(paths, proposal, version) {

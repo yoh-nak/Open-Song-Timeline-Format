@@ -19,7 +19,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
-  LiteCollapseError, describeCapabilities, inspectCandidateGenerationInput,
+  LiteCollapseError, describeCapabilities, inspectCandidateGenerationInput, openProject,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
   inspectOstfp, inspectOstfpMigrationSource, readOstfpDocumentBytes, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
@@ -86,7 +86,7 @@ if (stagedSchemas) {
     await cp(publicLayout, fixture, { recursive: true });
     const catalogPath = join(fixture, "public-schema-catalog.json");
     const catalog = JSON.parse(await readFile(catalogPath));
-    if (catalog.catalogVersion === 5) {
+    if (catalog.catalogVersion >= 5) {
       const page = catalog.referenceFiles.find(entry => entry.path === catalog.referenceEntryPoint);
       const incomplete = { ...catalog, referenceFiles: catalog.referenceFiles.filter(entry => entry !== page) };
       await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(incomplete)), /Schema reference membership/u);
@@ -2127,7 +2127,7 @@ const editedFormatting = ByteSequence.capture(
 );
 const supplementReserved = new Set(["mimetype", "manifest.json", supplementView.scorePath]);
 for (const [descriptor, data, schemaAccepts, label, expectedCode] of [
-  [{ ...supplement, family: "Example-Unknown-Supplement" }, supplementBytes, false, "Unknown supplement family"],
+  [{ ...supplement, family: "Example-Unknown-Supplement" }, supplementBytes, true, "Unknown supplement requires preservation"],
   [{ ...supplement, required: true }, supplementBytes, false, "Required supplement"],
   [{ ...supplement, sha256: hash(executedExample.copyBytes()) }, executedExample, true, "Invalid authored supplement body"],
   [supplement, editedFormatting, true, "Supplement with stale SHA-256", "SDK.INVALID_MANIFEST"],
@@ -2144,6 +2144,54 @@ for (const [descriptor, data, schemaAccepts, label, expectedCode] of [
   checkPythonCandidate(archive, expectedCode ?? "rejected", label, Boolean(expectedCode));
 }
 console.log("Preserved the authored DSP supplement and rejected incompatible declarations, bodies and digests.");
+const opaquePayload = capture(Uint8Array.of(0xff, 0, 3, 0x80));
+for (const [role, family, required, data, version, expected] of [
+  ["metadata", "org.example.waveform", false, opaquePayload, "3", true],
+  ["supplement", "org.example.waveform", true, opaquePayload, "3", true],
+  ["supplement", "OSTF-Lite", false, capture(liteInput), "1.0.0", true],
+  ["supplement", "OSTF-Lite", false, opaquePayload, "1.0.0", false],
+  ["metadata", "OSTF-Lite", false, capture(liteInput), "1.0.0", false],
+  ["supplement", "OSTF-Prepared-Distributed-Session", false, opaquePayload, "0.1.0", false],
+]) {
+  const descriptor = { ...supplement, role, family, required, version, sha256: hash(data.copyBytes()) };
+  const declaration = { ...originalDspManifest, documents: originalDspManifest.documents.map(
+    row => row.path === supplement.path ? descriptor : row) };
+  check("ostfp-manifest", declaration, expected || (family === "OSTF-Lite" && role === "supplement"),
+    "Opaque descriptor " + role + " " + family);
+  const trailing = supplementView.memberPaths.filter(path => !supplementReserved.has(path)).map(path =>
+    [path, path === supplement.path ? data : supplementView.readMember(path)]);
+  const bytes = writeStoredOstfp(supplementView.scorePath, mime, encode(declaration), supplementView.score.original, trailing, migrationLimits).copyBytes();
+  if (expected) {
+    const opened = await openProject(bytes, migrationLimits);
+    assert.deepEqual(opened.original.copyBytes(), bytes);
+    assert.deepEqual(opened.readMember(supplement.path).copyBytes(), data.copyBytes());
+    assert.ok(opened.opaqueDocumentPaths.includes(supplement.path));
+    assert.equal(opened.requiredOpaqueDocumentPaths.includes(supplement.path), required);
+    await assert.rejects(replaceCandidateScoreTitle(bytes, migrationLimits, "new title"),
+      error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+  } else {
+    await assert.rejects(openProject(bytes, migrationLimits));
+  }
+  if (python) {
+    const observed = spawnSync(python, ["-I", "-c", `
+import sys
+sys.path.insert(0,sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, open_project
+raw = sys.stdin.buffer.read()
+try:
+    project = open_project(raw, OstfpLimits(2000000, 100, 2000000))
+except SdkError:
+    assert sys.argv[2] == "false"
+else:
+    assert sys.argv[2] == "true" and project.original.copy_bytes() == raw
+    path = sys.argv[3]
+    assert path in project.opaque_document_paths and (path in project.required_opaque_document_paths) == (sys.argv[4] == "true")
+    assert project.read_member(path).identify().sha256 == sys.argv[5]
+`, pythonSource, String(expected), supplement.path, String(required), descriptor.sha256], { input: bytes });
+    assert.equal(observed.status, 0, String(observed.stderr ?? observed.error));
+  }
+}
+console.log("Checked edition-reader retention and required semantics for opaque metadata and supplements.");
 for (const { path } of originalDspManifest.assets) {
   assert.deepEqual(projectedDsp.inspection.readMember(path).copyBytes(), candidateDsp.inspection.readMember(path).copyBytes());
 }

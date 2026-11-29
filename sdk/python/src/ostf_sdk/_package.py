@@ -58,6 +58,10 @@ _SUPPLEMENTS = {
     "OSTF-Lite": ("format", "version", ("1.0.0",)),
 }
 _ACTIVE_FAMILIES = {family for family, _, _ in _ACTIVE.values()}
+_RESERVED_SUPPLEMENT_FAMILIES = _ACTIVE_FAMILIES | {
+    "OSTF", "OSTFP", _DRAFT_AUTHORED_DSP_EXAMPLE, "OSTF-Prepared-Distributed-Session",
+    CANDIDATE_PACKAGE_EVIDENCE_FAMILY, "OSTF-Draft-Distributed-Session", PACKAGE_EVIDENCE_FAMILY,
+}
 _RESOURCE_KINDS = {
     "coreResource": {"audio", "midi", "text", "other"},
     "productionAsset": {"pluginState", "renderedAudio", "other", "audioSource"},
@@ -3068,7 +3072,7 @@ def open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspecti
     original = ByteSequence.capture(source, limits.max_archive_bytes)
     if not original.copy_bytes().startswith(b"PK"):
         return _inspect_edition_core(original)
-    return _inspect_ostfp_members(original, read_zip(original, limits), None)
+    return _inspect_ostfp_members(original, read_zip(original, limits), None, allow_opaque_documents=True)
 
 
 def _is_fixed_transfer_history(document: dict) -> bool:
@@ -3676,7 +3680,7 @@ def _inspect_ostfp_members(
     original: ByteSequence, members: dict[str, ByteSequence], score_version: str | None = "5.4.0",
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
-    defer_reproducibility_graph: bool = False,
+    defer_reproducibility_graph: bool = False, allow_opaque_documents: bool = False,
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
@@ -3786,7 +3790,10 @@ def _inspect_ostfp_members(
             seen_roles[role] = sha256
             continue
         draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
-        if native and draft_version is None and not (
+        may_preserve = (candidate and allow_opaque_documents and role in ("supplement", "metadata")
+                        and family not in _RESERVED_SUPPLEMENT_FAMILIES
+                        and not family.startswith("OSTF-Distributed-Session-"))
+        if native and draft_version is None and not may_preserve and not (
             role == "supplement" and family == _DRAFT_AUTHORED_DSP_EXAMPLE and version == "1.0.0"
             and not required and _is_draft_authored_dsp_example(data)
         ):

@@ -44,9 +44,11 @@ This edition incorporates the written OSTF 5.4.0 release and the changes identif
 | 生成・セッションを扱う | 5.4で発行した要求、候補、イベント、観測は元の対象に束縛したまま保持する。新たな準備済みセッションやPackage Evidenceを作成するときは新状態を明示する。継承元の進行中セッション、生成・再現性文書の全意味を新しい証拠文書へ自動移行したと報告してはならない。 |
 | ツールと交換する | 実装宣言で対象の版・操作・制限を選び、ホストが対象プロジェクトと許可範囲を照合する。追加の[OSTF Tools相互運用草案](OSTF_TOOLS_DRAFT.ja.md)は任意の開発中の契約である。 |
 
+6.0のManifestは第三者の補足・メタデータ文書を同梱できる。未解釈の文書は宣言と完全バイトを保持し、必須指定があれば利用側に伝える。配布目録版6にこの記述子の構造を収録する。[追加文書の規則](NATIVE_MIGRATION_DRAFT.md#任意補足文書)
+
 ## オフライン資料
 
-目録版5の `referenceEntryPoint` は `reference/index.html` を指す。配布する15スキーマについて、フィールド・定義・条件分岐をJSON Pointerで検索し、参照先をオフラインで開ける。`referenceFiles` に各ページの長さとSHA-256を記録する。
+目録版5以降の `referenceEntryPoint` は `reference/index.html` を指す。配布する15スキーマについて、フィールド・定義・条件分岐をJSON Pointerで検索し、参照先をオフラインで開ける。`referenceFiles` に各ページの長さとSHA-256を記録する。
 
 版4の配布目録では `specificationEntryPoint` がこの本文を指す。ルートの `public-schema-catalog.json` にはスキーマの配置、識別子、バイト長、SHA-256がある。固定5.4の資料は[原典ZIP](../../baseline/OSTF_5.4.0_GitHub_Release.zip)と[個別ファイルの台帳](../../baseline.lock.json)で照合する。展開したZIPでは以下のパスを開く。
 

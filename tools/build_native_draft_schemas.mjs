@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { buildSchemaReference, referenceEntryPoint } from "./edition_schema_reference.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer, specificationSourcePath,
+import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, identifySchemaReferences, opaqueDocumentRules, parseBundleReference, proposedSchemaId, requireBundlePointer, specificationSourcePath,
   schemaReferences } from "./schema_bundle_references.mjs";
 
 const [directory, mode, extra] = process.argv.slice(2);
@@ -149,6 +149,7 @@ await derive(filenames.manifest, "ostf-package-manifest-1.4.schema.json", "OSTFP
     role: { const: role }, family: { const: family }, version: { const: version },
     ...(role === "supplement" ? { required: { const: false } } : {}),
   } })) }];
+  if (candidate) schema.$defs.document.allOf[0].oneOf.push(...opaqueDocumentRules(registry.opaqueDocumentRoles));
   schema.properties.history = { $ref: "native-migration-history.draft-1.schema.json#/properties/history" };
   schema.properties.migration = { $ref: "native-migration-history.draft-1.schema.json#/properties/migration" };
   schema.dependentRequired = { migration: ["history"] };
@@ -256,7 +257,7 @@ if (mode === "--candidate-public-layout") {
   await mkdir(dirname(join(directory, archivePath)), { recursive: true });
   await writeFile(join(directory, archivePath), baselineArchive, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 5, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 6, namespace: proposal.base,
     specificationEntryPoint: "normative/" + specificationSourcePath,
     referenceEntryPoint, referenceFiles,
     wireVersions: registry.releaseCandidateWireVersions,

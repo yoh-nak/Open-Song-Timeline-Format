@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { assertPublicCandidateCatalogMembership, normativeSourcePathsForCatalog, proposedSchemaId, requireBundlePointer, schemaReferences, specificationSourcePath } from "./schema_bundle_references.mjs";
+import { assertPublicCandidateCatalogMembership, normativeSourcePathsForCatalog, opaqueDocumentRules, proposedSchemaId, requireBundlePointer, schemaReferences, specificationSourcePath } from "./schema_bundle_references.mjs";
 
 async function verifyFileMembership(directory, paths) {
   const folders = new Map([["", new Map()]]);
@@ -32,7 +32,7 @@ async function verifyFileMembership(directory, paths) {
 export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchCheckout = false } = {}) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
-  if (matchCheckout) assert.ok([2, 3, 4, 5].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
+  if (matchCheckout) assert.ok([2, 3, 4, 5, 6].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
   const { publicSchemaNamespaceProposal: proposal, releaseCandidateWireVersions: wire,
     companionVersionTransitions: transitions, target } = registry;
@@ -48,7 +48,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     assert.equal(catalog.wireVersions, undefined, "Unversioned public catalog wire metadata");
     assert.equal(catalog.inheritedBaseline, undefined, "Unversioned public catalog baseline metadata");
   } else {
-    assert.ok([1, 2, 3, 4, 5].includes(catalog.catalogVersion), "Public catalog version");
+    assert.ok([1, 2, 3, 4, 5, 6].includes(catalog.catalogVersion), "Public catalog version");
     assert.deepEqual(catalog.wireVersions, wire, "Public catalog wire versions");
     assert.deepEqual(catalog.inheritedBaseline,
       { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
@@ -56,7 +56,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
   const archivePath = "normative/" + lock.archive;
   assert.equal(catalog.specificationEntryPoint, catalog.catalogVersion >= 4 ? "normative/" + specificationSourcePath : undefined,
     "Specification entry point for this catalog version");
-  const referencePaths = catalog.catalogVersion === 5
+  const referencePaths = catalog.catalogVersion >= 5
     ? [referenceEntryPoint, ...catalog.files.filter(entry => entry.id).map(entry => referencePathForSchema(entry.path))].sort()
     : undefined;
   assert.equal(catalog.referenceEntryPoint, referencePaths ? referenceEntryPoint : undefined, "Reference entry point");
@@ -99,6 +99,8 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
       }
       if (path === "registry/native-migration-draft-1.json") {
         const packagedRegistry = JSON.parse(bytes);
+        assert.deepEqual(packagedRegistry.opaqueDocumentRoles, catalog.catalogVersion >= 6 ? registry.opaqueDocumentRoles : undefined,
+          "Packaged registry opaque document roles and reserved families");
         assert.deepEqual(packagedRegistry.releaseCandidateWireVersions, wire, "Packaged registry wire versions");
         packagedNamespaceStatus = packagedRegistry.publicSchemaNamespaceProposal?.status;
         const historical = packagedNamespaceStatus === "proposed";
@@ -222,6 +224,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     role: { const: role }, family: { const: family }, version: { const: companionVersion },
     ...(role === "supplement" ? { required: { const: false } } : {}),
   } }));
+  if (catalog.catalogVersion >= 6) descriptorRules.push(...opaqueDocumentRules(registry.opaqueDocumentRoles));
   assert.deepEqual(manifest.$defs.document.allOf, [{ oneOf: descriptorRules }], "Candidate Manifest companion descriptors");
   const production = candidateSchema("native-production.candidate.schema.json");
   assert.equal(manifest.$defs.score.properties.format.const, wire.score.format, "Candidate Manifest Score format");

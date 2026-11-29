@@ -57,6 +57,11 @@ const supplements = new Map([
   ["OSTF-Lite", { familyKey: "format", versionKey: "version", versions: ["1.0.0"] }],
 ]);
 
+const reservedSupplementFamilies = new Set([
+  "OSTF", "OSTFP", draftAuthoredDspExample, preparedSessionCandidateFamily, candidatePackageEvidenceFamily,
+  "OSTF-Draft-Distributed-Session", packageEvidenceFamily, ...[...active.values()].map(([family]) => family),
+]);
+
 const resourceKinds = new Map<string, readonly string[]>([
   ["coreResource", ["audio", "midi", "text", "other"]],
   ["productionAsset", ["pluginState", "renderedAudio", "other", "audioSource"]],
@@ -2780,7 +2785,7 @@ export async function openProject(source: Uint8Array, limits: OstfpLimits) {
     if (manifest.packageVersion === "1.4.0") return "5.4.0";
     if (manifest.packageVersion === "2.0.0") return "6.0.0";
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.");
-  });
+  }, { allowOpaqueDocuments: true });
 }
 
 /** Identify native generation, reproducibility and exchange history excluded from a fixed musical snapshot. */
@@ -2905,7 +2910,7 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
       return Object.freeze({ stage, original, manifest, project, diagnostics, error: null });
     }
     stage = "members";
-    project = await inspectOstfpMembers(original, members, "5.4.0", undefined, true);
+    project = await inspectOstfpMembers(original, members, "5.4.0", { deferReproducibilityGraph: true });
     stage = "resources";
     const resources = inspectOstfpResourceStructure(project, value);
     if (resources.length) {
@@ -3059,7 +3064,7 @@ async function validateAudioModel<Scope extends string>(source: Uint8Array, limi
   };
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
   try {
-    await inspectOstfpMembers(original, await readZip(original, limits), version, report);
+    await inspectOstfpMembers(original, await readZip(original, limits), version, { reportAudioAudit: report });
   } catch (error) {
     if (!(error instanceof DraftAudioModelError)) throw error;
     report.diagnostic(error);
@@ -3324,7 +3329,8 @@ async function editDraftMetadataAndReissueEvidence(
 
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
-  reportAudioAudit?: DraftAudioModelAudit, deferReproducibilityGraph = false,
+  { reportAudioAudit, deferReproducibilityGraph = false, allowOpaqueDocuments = false }:
+    { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; allowOpaqueDocuments?: boolean } = {},
 ): Promise<OstfpInspection<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
@@ -3422,7 +3428,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       continue;
     }
     const draftVersion = draftCompanionVersions.get(role);
-    if (native && draftVersion === undefined && !(role === "supplement" && family === draftAuthoredDspExample &&
+    const mayPreserve = candidate && allowOpaqueDocuments && (role === "supplement" || role === "metadata") &&
+      !reservedSupplementFamilies.has(family) && !family.startsWith("OSTF-Distributed-Session-");
+    if (native && draftVersion === undefined && !mayPreserve && !(role === "supplement" && family === draftAuthoredDspExample &&
         version === "1.0.0" && descriptor.required !== true && isDraftAuthoredDspExample(data))) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported draft-1 companion role.");
     }
