@@ -391,9 +391,9 @@ OstfNoteOverview noteOverview(const Json& note, std::int64_t clipStart,
 }
 
 namespace {
-std::vector<std::string> orderedIds(const Json& row, const char* field) {
+std::vector<std::string> orderedIds(const Json& row, const char* field, bool allowEmpty = false) {
     const auto& values = required(row, field);
-    if (!values.is_array() || values.empty()) invalid();
+    if (!values.is_array() || (!allowEmpty && values.empty())) invalid();
     std::vector<std::string> ids;
     std::unordered_set<std::string> seen;
     for (const auto& value : values.array_range()) {
@@ -744,6 +744,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             }
             std::unordered_set<std::string> ids;
             auto entityIds = slots;
+            std::unordered_map<std::string, std::unordered_set<std::string>> drumKits;
+            if (root.contains("drumKits")) {
+                const auto& kits = required(root, "drumKits");
+                if (!kits.is_array()) invalid();
+                for (const auto& kit : kits.array_range()) {
+                    const auto id = text(kit, "id");
+                    if (id.empty() || !entityIds.insert(id).second) invalid();
+                    const auto members = orderedIds(kit, "soundSlotIds", true);
+                    for (const auto& member : members)
+                        if (!slots.count(member)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                    drumKits.emplace(id, std::unordered_set<std::string>(members.begin(), members.end()));
+                }
+            }
             std::unordered_set<std::string> midiBuses;
             if (root.contains("midi")) {
                 const auto& buses = required(root.at("midi"), "buses");
@@ -762,6 +775,12 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 const auto& clips = required(track, "clips");
                 if (id.empty() || !entityIds.insert(id).second || !clips.is_array()) invalid();
                 ids.insert(id);
+                auto kit = drumKits.end();
+                if (const auto kitId = optionalString(track, "drumKitId")) {
+                    kit = drumKits.find(*kitId);
+                    if (kit == drumKits.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                    if (optionalString(track, "trackType") == "melodic") invalid();
+                }
                 std::optional<std::pair<std::int64_t, std::int64_t>> mpeMembers;
                 if (track.contains("midi")) {
                     const auto& routing = required(track, "midi");
@@ -802,6 +821,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (mpeMembers && note.contains("channel"))
                             integerField(note, "channel", mpeMembers->first, mpeMembers->second);
                         if (!entityIds.insert(noteEntry.id).second) invalid();
+                        if (kit != drumKits.end() && noteEntry.soundSlotId &&
+                            !kit->second.count(*noteEntry.soundSlotId)) invalid();
                         noteIds.insert(noteEntry.id);
                         clipEntry.notes.push_back(std::move(noteEntry));
                     }

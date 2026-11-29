@@ -357,6 +357,10 @@ jobs:
           invalid_scores["mpe-note-nonmember-channel"] = {
               **valid_lower_mpe_score, "tracks": [outside_track, *score["tracks"][1:]]
           }
+          kit = {"id": "test-drum-kit", "name": "Test kit", "soundSlotIds": []}
+          valid_kit_score = {**score, "drumKits": [*score.get("drumKits", []), kit]}
+          unresolved_kit = {**kit, "soundSlotIds": ["absent-sound-slot"]}
+          invalid_scores["drum-kit-slot"] = {**score, "drumKits": [*score.get("drumKits", []), unresolved_kit]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -405,7 +409,7 @@ jobs:
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
                           "distinct-key-id": distinct_key_score, "distinct-resource-id": distinct_resource_score,
                           "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
-                          "valid-midi-lower-member": valid_lower_mpe_score,
+                          "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
