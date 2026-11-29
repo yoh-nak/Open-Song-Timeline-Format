@@ -2,6 +2,9 @@
 
 //! Bounded original-byte storage for Open Song Timeline Format.
 
+mod ostfp;
+pub use ostfp::{inspect_ostfp_prefix, OstfpPrefixInspection};
+
 const MAX_SAFE_COUNT: u64 = 9_007_199_254_740_991;
 
 /// Stable diagnostic categories shared with the other SDKs.
@@ -10,6 +13,8 @@ pub enum ByteError {
     InvalidArgument,
     ResourceLimit,
     OutOfBounds,
+    InvalidPackageHeader,
+    UnsupportedFormat,
 }
 
 impl ByteError {
@@ -18,6 +23,8 @@ impl ByteError {
             Self::InvalidArgument => "SDK.INVALID_ARGUMENT",
             Self::ResourceLimit => "SDK.RESOURCE_LIMIT",
             Self::OutOfBounds => "SDK.OUT_OF_BOUNDS",
+            Self::InvalidPackageHeader => "SDK.INVALID_PACKAGE_HEADER",
+            Self::UnsupportedFormat => "SDK.UNSUPPORTED_FORMAT",
         }
     }
 }

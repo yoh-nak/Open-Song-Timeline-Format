@@ -6,4 +6,6 @@ This dependency-free crate provides the original-byte storage needed by readers 
 cargo test --manifest-path sdk/rust/Cargo.toml
 ```
 
-Hashing, OSTF parsing and OSTFP handling remain open. The Rust compiler was unavailable on the development host when these sources were added.
+`inspect_ostfp_prefix(&bytes, max_byte_length)` captures the original bytes and identifies the stored `mimetype` member and following `manifest.json` local header. It checks the leading media type and reports malformed or unsupported headers. Central directory, CRC, Manifest contents, hashing and musical data remain open.
+
+Four tests passed with Rust 1.85.1 and the Windows MSVC linker, using `rustc --edition 2021 --test sdk/rust/src/lib.rs`.
