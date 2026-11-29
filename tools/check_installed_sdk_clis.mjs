@@ -93,10 +93,25 @@ for (const source of [decimalScore, candidateDecimalScore, unboundedDecimalScore
   assert.equal(compare(decimalOffer), "within-limit");
   assert.equal(compare('{"maxDurationSeconds":0.959999999999999999}'), "incompatible");
 }
+withoutDuration.timeline.sections = [
+  { id: "early", start: 0, duration: 480 },
+  { id: "late", start: 960, duration: 480 },
+];
+withoutDuration.timeline.tempoChanges.push({ at: 960, bpm: 125 });
+const visit = withoutDuration.performancePlans[0].visits[0];
+delete visit.sourceRange;
+visit.sourceSectionIds = ["late", "early"];
+const reorderedDecimalScore = JSON.stringify(withoutDuration);
+const compareReordered = offer => compareDraftVisitDurationLimit(
+  Buffer.from(reorderedDecimalScore), Buffer.from(offer), limits.maxExpandedBytes,
+  { performancePlanId: "plan", visitId: "visit", startTick: 240, durationTicks: 720 },
+);
+assert.equal(compareReordered('{"maxDurationSeconds":0.60}'), "within-limit");
+assert.equal(compareReordered('{"maxDurationSeconds":0.599999999999999999}'), "incompatible");
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
-site, score, candidate, unbounded, offer = sys.argv[1:]
+site, score, candidate, unbounded, reordered, offer = sys.argv[1:]
 if site:
     sys.path.insert(0, site)
 from ostf_sdk import compare_draft_visit_duration_limit
@@ -105,7 +120,12 @@ for source in (score, candidate, unbounded):
     assert compare_draft_visit_duration_limit(source.encode(), offer.encode(), 65536, **args) == "within-limit"
     assert compare_draft_visit_duration_limit(source.encode(), b'{"maxDurationSeconds":0.959999999999999999}',
                                              65536, **args) == "incompatible"
-`, pythonSite ? resolve(pythonSite) : "", decimalScore, candidateDecimalScore, unboundedDecimalScore, decimalOffer], { encoding: "utf8", timeout: 30000 });
+range_args = dict(performance_plan_id="plan", visit_id="visit", start_tick=240, duration_ticks=720)
+assert compare_draft_visit_duration_limit(reordered.encode(), b'{"maxDurationSeconds":0.60}',
+                                         65536, **range_args) == "within-limit"
+assert compare_draft_visit_duration_limit(reordered.encode(), b'{"maxDurationSeconds":0.599999999999999999}',
+                                         65536, **range_args) == "incompatible"
+`, pythonSite ? resolve(pythonSite) : "", decimalScore, candidateDecimalScore, unboundedDecimalScore, reorderedDecimalScore, decimalOffer], { encoding: "utf8", timeout: 30000 });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 }
 console.log("Installed draft decimal duration API verified");

@@ -1,4 +1,5 @@
 {
+  "finiteVisitReorderedDurationEvidence": "Windows built TypeScript and source Python verified exact comparison across two reordered source Sections with different tempos. Installed SDK audit vector added; isolated distribution run pending.",
   "finiteVisitDurationOmittedEvidence": "Windows source TypeScript and Python verified omitted timeline duration, exact decimal equality, shorter offer rejection, and rejection of null and undersized declarations. Installed audit coverage added; distribution CI evidence pending.",
   "candidateCiArtifactDownloadEvidence": "CI 46249954906 artifacts 15305840837 (Ubuntu) and 15305552369 (macOS) were downloaded, matched their GitHub ZIP SHA-256 digests, and passed local verifier checks with expected clean commit 20c7de8821f1615c8800f5bb2aa00bdbdf974172.",
   "installedSessionDeliveryEvidence": "CI 46248605108 passed isolated npm and wheel distribution on Ubuntu and macOS, including the simulated reordered lifecycle delivery and verification of the separate checkpoint log.",
