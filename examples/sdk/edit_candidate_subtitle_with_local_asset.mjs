@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { limits, readBounded, writeNew } from "../../sdk/typescript/bin/cli-input.mjs";
+
 
 const [input, expectedSha256, resourceId, subtitle, output, sdkEntry] = process.argv.slice(2);
 if (!input || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? "") || !resourceId || subtitle === undefined ||
@@ -10,7 +10,9 @@ if (!input || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? "") || !resourceId || su
   process.exit(2);
 }
 
-const sdk = await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");
+const sdkUrl = sdkEntry ? pathToFileURL(resolve(sdkEntry)) : new URL("../../sdk/typescript/dist/index.js", import.meta.url);
+const sdk = await import(sdkUrl.href);
+const { limits, readBounded, writeNew } = await import(new URL("../bin/cli-input.mjs", sdkUrl).href);
 const original = await sdk.inspectNativeOstfpCandidate(await readBounded(input), limits);
 const sourceIdentity = await original.original.identify();
 if (sourceIdentity.sha256 !== expectedSha256) {
