@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## OSTFP往復で有限Visit・共有素材・ProductionのScore pinを照合
+
+有限Visitと明示ロール置換を持つScoreを、Production・Expression・CoreとExpressionが共有する素材付きのOSTFPで検証した。5.4 OSTFPから草案と候補を経て5.4へ投影し、経路・Part・素材束縛・ProductionのScoreハッシュを照合した。元の5.4 ZIPは履歴から完全バイトで復元し、両SDKで投影パッケージのSHA-256が一致した。Windowsの候補適合スクリプトが成功。隔離配布CIの追加ケースは未確認。
+
 ## 候補Core移行で有限VisitのPartを完全バイト保持
 
 5.4の対照Scoreを草案、候補6.0、5.4投影へ通した。Visitをordinalの逆順で記載し、同一Trackの明示的なDirection置換と空配列を含めた。Windowsで候補スキーマの受理、TypeScript・Pythonの候補バイト一致、両SDKの経路一致および5.4投影と元バイトの完全一致を確認した。実行は候補適合スクリプトのソースSDK経路。追加ケースは配布CIでも実行する。次は素材やProductionを伴う候補OSTFPで同条件を照合する。

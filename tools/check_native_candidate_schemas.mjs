@@ -1238,6 +1238,61 @@ sys.stdout.buffer.write(candidate)
   assert.deepEqual(result.stdout, Buffer.from(roleCandidate));
 }
 console.log("Preserved finite Visit Part declarations and exact Score bytes through candidate migration and projection.");
+const roleAssetScore = { ...JSON.parse(Buffer.from(roleCandidate)), resources: sharedScore.resources };
+const rolePin = { ...scorePin, sha256: jsonHash(roleAssetScore) };
+const roleProduction = { ...production, score: rolePin };
+const roleExpression = { ...expression, score: rolePin, productionSha256: jsonHash(roleProduction) };
+const roleManifest = { ...sharedManifest, score: { ...manifest.score, sha256: rolePin.sha256 }, documents: [
+  { ...productionDescriptor, sha256: jsonHash(roleProduction) },
+  { ...expressionDescriptor, sha256: jsonHash(roleExpression) },
+] };
+const rolePackage = writeStoredOstfp(manifest.score.path, mime, encode(roleManifest), encode(roleAssetScore), [
+  [productionDescriptor.path, encode(roleProduction)], [expressionDescriptor.path, encode(roleExpression)],
+  [asset.path, capture(assetBytes)],
+], limits);
+const roleBaseline = await projectCandidateOstfpToBaseline(rolePackage.copyBytes(), limits);
+const roleMigrated = await migrateDraftOstfpToCandidate(
+  (await migrateOstfpToNativeDraft(roleBaseline.output.copyBytes(), limits)).output.copyBytes(), limits);
+const roleReprojected = await projectCandidateOstfpToBaseline(roleMigrated.output.copyBytes(), limits);
+const roleHistory = await restoreCandidateMigrationSource(roleMigrated.output.copyBytes(), limits, limits);
+assert.deepEqual(roleHistory.output.copyBytes(), roleBaseline.output.copyBytes());
+const expectedRoleRoute = roleBaseline.inspection.inspectPerformancePlanRoute("role-plan");
+for (const view of [roleBaseline.inspection, roleMigrated.inspection, roleReprojected.inspection]) {
+  assert.deepEqual(view.inspectPerformancePlanRoute("role-plan"), expectedRoleRoute);
+  for (const { documentPath, resourceKind, resourceId } of sharedBindings) {
+    assert.deepEqual(Buffer.from(view.resolveResource(documentPath, resourceKind, resourceId).copyBytes()), assetBytes);
+  }
+  const actualProduction = JSON.parse(Buffer.from(view.readMember(productionDescriptor.path).copyBytes()));
+  assert.equal(actualProduction.score.sha256, (await view.score.original.identify()).sha256);
+}
+if (python) {
+  const result = spawnSync(resolve(python), ["-I", "-c", `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (OstfpLimits, inspect_ostfp, migrate_ostfp_to_native_draft, migrate_draft_ostfp_to_candidate,
+    project_candidate_ostfp_to_baseline, restore_candidate_migration_source)
+source = sys.stdin.buffer.read()
+limits = OstfpLimits(2000000, 16, 2000000)
+baseline = inspect_ostfp(source, limits)
+draft = migrate_ostfp_to_native_draft(source, limits)
+candidate = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+projected = project_candidate_ostfp_to_baseline(candidate.output.copy_bytes(), limits)
+assert restore_candidate_migration_source(candidate.output.copy_bytes(), limits, limits).output.copy_bytes() == source
+for view in (candidate.inspection, projected.inspection):
+    assert view.inspect_performance_plan_route("role-plan") == baseline.inspect_performance_plan_route("role-plan")
+    manifest = json.loads(view.read_member("manifest.json").copy_bytes())
+    assert len(manifest["bindings"]) == 2
+    for binding in manifest["bindings"]:
+        asset = view.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
+        assert asset.identify().sha256 == sys.argv[2]
+    assert json.loads(view.read_member(sys.argv[3]).copy_bytes())["score"]["sha256"] == view.score.original.identify().sha256
+print(projected.output_identity.sha256)
+`, pythonSource, asset.sha256, productionDescriptor.path], { input: Buffer.from(roleBaseline.output.copyBytes()), encoding: "utf8" });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), roleReprojected.outputIdentity.sha256);
+}
+console.log("Preserved finite Visit Parts, shared asset bytes and Production Score pins through OSTFP migration.");
 const draftSessionManifest = { ...manifest, packageVersion: target.manifest.packageVersion,
   score: { ...manifest.score, version: target.score.version, sha256: jsonHash(plannedScore) } };
 const draftSession = writeStoredOstfp(manifest.score.path, mime, encode(draftSessionManifest), encode(plannedScore), [], limits);
