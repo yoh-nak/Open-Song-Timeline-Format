@@ -2089,6 +2089,13 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   analyzed.renders[0].dataInputs.push({ assetId: maskAsset.id, assetSha256: maskAsset.sha256 });
   await inspectNativeOstfpDraft(await maskPackage(), limits);
   const validCandidateMask = await maskPackage(true);
+  const candidateMaskView = await inspectNativeOstfpCandidate(validCandidateMask, limits);
+  const maskManifest = JSON.parse(Buffer.from(candidateMaskView.readMember("manifest.json").copyBytes()));
+  maskManifest.bindings = maskManifest.bindings.filter(binding => binding.resourceId !== maskAsset.id);
+  const maskReservedPaths = new Set(["mimetype", "manifest.json", candidateMaskView.scorePath]);
+  const unboundCandidateMask = writeStoredOstfp(candidateMaskView.scorePath, candidateMaskView.readMember("mimetype"),
+    wrap(JSON.stringify(maskManifest)), candidateMaskView.score.original, candidateMaskView.memberPaths
+      .filter(path => !maskReservedPaths.has(path)).map(path => [path, candidateMaskView.readMember(path)]), limits).copyBytes();
   stft.windowAssetId = maskAsset.id;
   const redundantWindowAsset = await maskPackage();
   const candidateRedundantWindowAsset = await maskPackage(true);
@@ -2097,16 +2104,17 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const contradictoryReadyPlan = await maskPackage();
   const candidateContradictoryReadyPlan = await maskPackage(true);
   delete plan.unresolvedObjectIds;
-  for (const [archive, message, candidate] of [
+  for (const [archive, message, candidate, code = "SDK.INVALID_MANIFEST"] of [
     [redundantWindowAsset, "Audio Model STFT window asset has no role.", false],
     [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
     [validCandidateMask, "", true],
+    [unboundCandidateMask, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
     [candidateRedundantWindowAsset, "Audio Model STFT window asset has no role.", true],
     [candidateContradictoryReadyPlan, "Invalid Audio Model plan state.", true],
   ]) {
     const inspect = candidate ? inspectNativeOstfpCandidate : inspectNativeOstfpDraft;
     if (message) {
-      await assert.rejects(inspect(archive, limits), { message });
+      await assert.rejects(inspect(archive, limits), error => error.diagnostic?.code === code && error.message === message);
     } else {
       const reopened = await inspect(archive, limits);
       assert.deepEqual(reopened.original.copyBytes(), archive);
@@ -2127,14 +2135,14 @@ try:
     reopened = inspect(archive, OstfpLimits(
         max_archive_bytes=max_archive, max_expanded_bytes=max_expanded, max_members=max_members))
 except SdkError as error:
-    assert error.diagnostic.code == "SDK.INVALID_MANIFEST"
+    assert error.diagnostic.code == sys.argv[6]
     assert error.diagnostic.message == sys.argv[3]
 else:
     assert not sys.argv[3], "Invalid Audio Model declaration was accepted"
     assert reopened.original.copy_bytes() == archive
     assert reopened.resolve_resource("production.json", "productionAsset", "mask").copy_bytes().hex() == sys.argv[5]
 `, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]),
-        message, String(candidate), Buffer.from(maskBytes.copyBytes()).toString("hex")],
+        message, String(candidate), Buffer.from(maskBytes.copyBytes()).toString("hex"), code],
       { input: archive, encoding: "utf8", timeout: 30000 });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     }

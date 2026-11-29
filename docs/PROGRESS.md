@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補STFTマスクの明示束縛を検証
+
+ZIP内の素材とハッシュを維持したままProductionのマスク束縛だけを外した候補を、両SDKがSDK.UNRESOLVED_RESOURCEで拒否した。WindowsのAudio Model対象試験は通過。新ケースの隔離配布は未確認。
+
 ## 正常な候補Audio Modelの原本保持を両SDKで照合
 
 同一の候補OSTFPをTypeScript・Pythonで開き、元ZIPと明示束縛されたSTFTマスク素材のバイト一致を確認した。Windowsの対象試験は成功。先行の拒否対照を含むCI 46257331232は両OSの全4ジョブが成功した。新しい正常対照の隔離配布は未確認。
