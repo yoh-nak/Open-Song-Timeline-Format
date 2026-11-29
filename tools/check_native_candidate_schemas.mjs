@@ -1642,11 +1642,15 @@ assert projected.output_identity.sha256 == sys.argv[3]
 }
 const supplementPayload = JSON.parse(Buffer.from(supplementBytes.copyBytes()));
 const executedExample = encode({ ...supplementPayload, executed: true });
+const editedFormatting = ByteSequence.capture(
+  Buffer.concat([Buffer.from(supplementBytes.copyBytes()), Buffer.from("\n")]), migrationLimits.maxExpandedBytes,
+);
 const supplementReserved = new Set(["mimetype", "manifest.json", supplementView.scorePath]);
-for (const [descriptor, data, schemaAccepts, label] of [
+for (const [descriptor, data, schemaAccepts, label, expectedCode] of [
   [{ ...supplement, family: "Example-Unknown-Supplement" }, supplementBytes, false, "Unknown supplement family"],
   [{ ...supplement, required: true }, supplementBytes, false, "Required supplement"],
   [{ ...supplement, sha256: hash(executedExample.copyBytes()) }, executedExample, true, "Invalid authored supplement body"],
+  [supplement, editedFormatting, true, "Supplement with stale SHA-256", "SDK.INVALID_MANIFEST"],
 ]) {
   const declaration = { ...originalDspManifest, documents: originalDspManifest.documents.map(row =>
     row.path === supplement.path ? descriptor : row) };
@@ -1655,10 +1659,11 @@ for (const [descriptor, data, schemaAccepts, label] of [
     .map(path => [path, path === supplement.path ? data : supplementView.readMember(path)]);
   const archive = writeStoredOstfp(supplementView.scorePath, mime, encode(declaration), supplementView.score.original,
     trailing, migrationLimits).copyBytes();
-  await assert.rejects(inspectNativeOstfpCandidate(archive, migrationLimits), { name: "SdkError" }, label);
-  checkPythonCandidate(archive, "rejected", label);
+  await assert.rejects(inspectNativeOstfpCandidate(archive, migrationLimits),
+    error => error.name === "SdkError" && (!expectedCode || error.diagnostic.code === expectedCode), label);
+  checkPythonCandidate(archive, expectedCode ?? "rejected", label, Boolean(expectedCode));
 }
-console.log("Preserved the authored DSP supplement and rejected three incompatible declarations or bodies.");
+console.log("Preserved the authored DSP supplement and rejected incompatible declarations, bodies and digests.");
 for (const { path } of originalDspManifest.assets) {
   assert.deepEqual(projectedDsp.inspection.readMember(path).copyBytes(), candidateDsp.inspection.readMember(path).copyBytes());
 }
