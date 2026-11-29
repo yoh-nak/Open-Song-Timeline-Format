@@ -48,6 +48,14 @@
   "additionalRuntimeEvidence": [
     {
       "platform": "Windows x64",
+      "runtimes": { "node": "22.13.1", "python": "3.11.9" },
+      "sourceCommit": "bf737d5220d30da5c7d584f70be34ed566f9e433",
+      "distribution": "../artifacts/sdk-distribution-Xfoc5I/verification.json",
+      "test": "../tools/check_sdk_distribution.mjs",
+      "verified": ["rebuilt npm and wheel", "isolated CLI and Tool fixture tests", "SQLite exchange and recovery", "draft and candidate schema audits"]
+    },
+    {
+      "platform": "Windows x64",
       "runtimes": { "node": "22.0.0" },
       "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
       "test": "../tools/check_installed_sdk_clis.mjs",

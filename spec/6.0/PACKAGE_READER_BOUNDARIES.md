@@ -36,7 +36,7 @@ Generation Exchange 1.0/1.1、Efficient Exchange 1.0、Implementation Profile 1.
 3. 比較キーを NFC(full-default-case-fold(NFD(path))) とする。CaseFoldingのC/Fを用い、Turkic別規則は適用しない。ディレクトリ項目の末尾の / を比較前に除き、同じキーやファイルを親とするパスを拒否する。
 4. 比較キーはアーカイブ内の衝突検査専用とし、保持する名前、メンバーのバイト列、SHA-256には適用しない。
 
-この案によって assets/Straße.wav と assets/STRASSE.wav は衝突する。日本語のNFC名は保持できる。新規符号位置や別の文字コードを使う資料は保管できるが、現SDKの検査対象外となる。SDKはCPythonのUnicode 15.0.0データから両言語の対応表を生成し、NFC/NFDに同版以降の実行環境を使う。新しいネイティブ識別子やスキーマ変更は導入していない。例の実行観測は未取得。
+この案によって assets/Straße.wav と assets/STRASSE.wav は衝突する。日本語のNFC名は保持できる。新規符号位置や別の文字コードを使う資料は保管できるが、現SDKの検査対象外となる。SDKはCPythonのUnicode 15.0.0データから両言語の対応表を生成し、NFC/NFDに同版以降の実行環境を使う。Python 3.11のUnicode 14環境ではSDKがUnicode 15の結合クラスの追加を補う。Windows x64の隔離配布監査で非ASCII名のZIP入力を確認した。
 
 [Unicode 15.0.0 CaseFolding](https://raw.githubusercontent.com/unicode-org/unicodetools/main/unicodetools/data/ucd/15.0.0/CaseFolding.txt) · [Unicode正規化](https://www.unicode.org/reports/tr15/)
 

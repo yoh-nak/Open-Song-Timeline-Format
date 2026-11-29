@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Node.js 22とPython 3.11で配布監査完走
+
+クリーンな `bf737d5220d30da5c7d584f70be34ed566f9e433` から、Windows x64のNode.js 22.13.1・Python 3.11.9でnpmとwheelを再ビルドし、隔離CLI、OSTF Toolsの試験入力、SQLite、Render、草案・候補スキーマの監査が完走した。`sdk-distribution-Xfoc5I` の配布物とログのハッシュを照合した。新しいwheelを使うPython試験48件と、ハッシュ照合済みUnicode 15.0公式NFC・NFD正規化ベクトル19,074行も通過した。この配布監査ではネイティブVST3を実行していない。次はWindows以外の配布検証と、正式版の規範本文・識別子の確認を進める。
+
 ## 2026-11-29 — Python 3.11でUnicode 15のZIPパスを検査
 
 再監査はRender工程を通過した後、Python 3.11がUnicode 14を内蔵しているため草案スキーマ監査の非ASCII名入力で停止した。Unicode 15で追加された10文字の結合クラスを補い、UTF-8フラグ・NFC・大小文字の衝突判定を維持した。Python 3.11.9で回帰試験1件を実行し、Python 3.13.9の正規化・比較キーと3,004入力で照合した。次は修正後のwheelを作り、配布監査全体を再実行する。
