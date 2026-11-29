@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補STFTの窓係数とマスク係数の範囲を区別
+
+同梱素材・明示束縛・Render pinを正しく揃えた対照を追加した。WindowsのTypeScriptとPythonは負数・1超の有限窓係数を受理し、NaN・正負の無限大をSDK.INVALID_MANIFESTで拒否した。TypeScriptは窓素材の完全バイトを照合した。候補規格に窓係数の有限性とマスク範囲の違いを明記した。隔離配布CIは未確認。
+
 ## Audio Modelの同梱先Production版を生成スキーマで明示
 
 生成済みAudio Modelの説明に残っていたProduction 0.5.0を、台帳の対象版に置き換えた。草案は0.8.0-draft.1、候補は0.8.0。Audio Model自身の1.0.0と構造制約は維持した。説明の差分を継承台帳に記録し、公開予定配置の検査で候補版を照合する。Windowsの草案台帳・TypeScript候補適合試験と15候補スキーマのコンパイルが成功した。

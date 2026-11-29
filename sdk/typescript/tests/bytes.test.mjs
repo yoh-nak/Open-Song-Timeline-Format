@@ -2109,6 +2109,20 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   windowData.writeDoubleLE(1, 8);
   const candidateWindow = await buildWindowPackage(windowData);
   const candidateShortWindow = await buildWindowPackage(windowData.subarray(0, 8));
+  const signedWindowData = Buffer.from(windowData);
+  signedWindowData.writeDoubleLE(-0.5, 0);
+  signedWindowData.writeDoubleLE(1.5, 8);
+  const candidateSignedWindow = await buildWindowPackage(signedWindowData);
+  const candidateNonfiniteWindows = [];
+  for (const coefficient of [NaN, Infinity, -Infinity]) {
+    const nonfinite = Buffer.from(windowData);
+    nonfinite.writeDoubleLE(coefficient, 0);
+    candidateNonfiniteWindows.push(await buildWindowPackage(nonfinite));
+  }
+  for (const [archive, expected] of [[candidateWindow, windowData], [candidateSignedWindow, signedWindowData]]) {
+    const resolved = await inspectNativeOstfpCandidate(archive, limits);
+    assert.deepEqual(Buffer.from(resolved.resolveResource("production.json", "productionAsset", "window").copyBytes()), expected);
+  }
   const candidateUnpinnedWindow = await buildWindowPackage(windowData, { pinRenderInput: false });
   const candidateStaleWindowPin = await buildWindowPackage(windowData, { renderInputDigest: "0".repeat(64) });
   delete stft.windowAssetId;
@@ -2133,6 +2147,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
     [validCandidateMask, "", true],
     [candidateWindow, "", true],
+    [candidateSignedWindow, "", true],
+    ...candidateNonfiniteWindows.map(archive => [archive, "Invalid Audio Model STFT coefficient.", true]),
     [candidateMissingWindow, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
     [candidateShortWindow, "Audio Model STFT payload byte length mismatch.", true],
     [candidateUnpinnedWindow, "Incomplete Audio Model render configuration closure or representation data.", true],
