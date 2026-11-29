@@ -691,6 +691,14 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 
 `parseDraftVelocityChanges(bytes)` / `parse_draft_velocity_changes(bytes)` decodes a bounded JSON array such as `[{"noteId":"n1","before":60,"after":72}]`. Pass the decoded changes to the host's staging or save path along with its existing selection and revision information.
 
+### 共通のツール提案要求
+
+`encodeDraftToolProposalRequest(host, tool, target, features, operation, inputBytes)` / `encode_draft_tool_proposal_request(...)` は、現在の対象と利用可能な機能で合意できた操作をUTF-8 JSON要求にする。入力JSONは呼出側が用意し、そのバイトを保持する。交渉が成立しない場合は `SDK.INVALID_ARGUMENT`、囲みを含む要求が65,536バイトを超える場合は `SDK.RESOURCE_LIMIT` を返す。
+
+`parseDraftToolProposalRequest(bytes)` / `parse_draft_tool_proposal_request(...)` は、改訂、操作ID、対象種別、入力の4フィールドを検査する。操作固有の入力検証、権限確認、編集確定は利用先が扱う。生成したバイトはC++の `readToolProposal` に渡せる。[共通提案搬送の試作仕様](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md#共通提案搬送の設計方針)
+
+### Note split editing
+
 `parseDraftNoteSplits(bytes, selectedNotes)` / `parse_draft_note_splits(...)` checks a draft Note Splitter proposal against host-owned `{noteId,startTick,endTick}` intervals. It checks ordering, non-overlap, bounds and velocities, and leaves empty stroke lists as no-ops. It returns proposal data for the host's revision and edit handling. [Shared example](fixtures/tool-note-split-cases.json)
 
 `stageDraftNoteSplits(bytes, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds)` / `stage_draft_note_splits(...)` verifies the revision and assigns Note IDs. Supply existing and pending IDs in `reservedIds` and exactly one fresh ID for each stroke after the first in a group. The returned plan preserves the source ID on its first stroke and omits no-op groups. The host still validates references and persists the edit.

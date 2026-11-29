@@ -18,9 +18,34 @@ from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, 
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
 from ostf_sdk._zip import _write_stored_ostfp
+from ostf_sdk import encode_draft_tool_proposal_request, parse_draft_tool_proposal_request
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def test_shared_tool_proposal_request(self):
+        path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-negotiation-cases.json"
+        fixture = json.loads(path.read_bytes())
+        host, tool = fixture["host"], fixture["tool"]
+        operation, target = "example.org/quantize-clip-v1", "clip-selection"
+        input_json = b'{"clipId":"clip1", "startTick":1.21e2}'
+        features = ["edit-transaction"]
+        wire = encode_draft_tool_proposal_request(host, tool, target, features, operation, input_json)
+        self.assertEqual(wire, b'{"revision":2,"operation":"example.org/quantize-clip-v1",'
+                         b'"target":"clip-selection","input":' + input_json + b'}')
+        self.assertEqual(parse_draft_tool_proposal_request(wire), {
+            "revision": 2, "operation": operation, "target": target, "input": {"clipId": "clip1", "startTick": 121}})
+        for scope, supplied_features, payload, code in (
+                (target, [], input_json, "SDK.INVALID_ARGUMENT"),
+                ("note-selection", features, input_json, "SDK.INVALID_ARGUMENT"),
+                (target, features, bytes(65536), "SDK.RESOURCE_LIMIT"),
+                (target, features, b'null,"extra":1', "SDK.INVALID_STRUCTURE")):
+            with self.assertRaises(SdkError) as raised:
+                encode_draft_tool_proposal_request(host, tool, scope, supplied_features, operation, payload)
+            self.assertEqual(raised.exception.diagnostic.code, code)
+        with self.assertRaises(SdkError) as raised:
+            parse_draft_tool_proposal_request(b'{"revision":1,"operation":"a","target":"b","input":null,"input":1}')
+        self.assertEqual(raised.exception.diagnostic.code, "SDK.DUPLICATE_KEY")
+
     def test_standalone_note_split_rewrites_only_selected_direct_note(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-velocity-core-cases.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))

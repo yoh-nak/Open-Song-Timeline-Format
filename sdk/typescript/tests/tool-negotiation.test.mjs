@@ -18,6 +18,26 @@ const { writeStoredOstfp } = await import(sdkModule("zip.js"));
 const { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } = sdk;
 const { validateOstfpAudioTakeGroups, parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } = sdk;
 
+test("shared tool requests carry only negotiated operations and preserve input JSON", () => {
+  const { host, tool } = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
+  const { encodeDraftToolProposalRequest: encode, parseDraftToolProposalRequest: parse } = sdk;
+  const operation = "example.org/quantize-clip-v1";
+  const target = "clip-selection";
+  const features = new Set(["edit-transaction"]);
+  const input = Buffer.from('{"clipId":"clip1", "startTick":1.21e2}');
+  const wire = encode(host, tool, target, features, operation, input);
+  assert.equal(Buffer.from(wire).toString(), `{"revision":2,"operation":"${operation}","target":"${target}","input":${input}}`);
+  assert.deepEqual(parse(wire), { revision: 2, operation, target, input: { clipId: "clip1", startTick: 121 } });
+  const hasCode = code => error => error.diagnostic?.code === code;
+  assert.throws(() => encode(host, tool, target, new Set(), operation, input), hasCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => encode(host, tool, "note-selection", features, operation, input), hasCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => encode(host, tool, target, features, operation, Buffer.alloc(65536)), hasCode("SDK.RESOURCE_LIMIT"));
+  assert.throws(() => encode(host, tool, target, features, operation, Buffer.from('null,"extra":1')),
+    hasCode("SDK.INVALID_STRUCTURE"));
+  assert.throws(() => parse(Buffer.from('{"revision":1,"operation":"a","target":"b","input":null,"input":1}')),
+    hasCode("SDK.DUPLICATE_KEY"));
+});
+
 test("standalone Note split rewrites only the selected direct Note", async () => {
   const { source, target } = JSON.parse(readFileSync(new URL("../../fixtures/tool-velocity-core-cases.json", import.meta.url)));
   const bytes = Buffer.from(source);

@@ -308,10 +308,13 @@ from ._conversion import MigratedReproducibilitySubject, author_migrated_reprodu
 
 from ._conversion import RestoredDraftMigrationSource, append_candidate_history_snapshot, restore_candidate_history_snapshot, restore_candidate_migration_source, restore_draft_history_snapshot, restore_draft_migration_source
 
-from ._tool_negotiation import DRAFT_VST3_TOOL_DISCOVERY_ID, ToolAgreement, ToolCapabilities, ToolOperation, negotiate_draft_tool, parse_draft_tool_description
+from ._tool_negotiation import (DRAFT_VST3_TOOL_DISCOVERY_ID, ToolAgreement, ToolCapabilities, ToolOperation,
+                                ToolProposalRequest, encode_draft_tool_proposal_request, negotiate_draft_tool,
+                                parse_draft_tool_description, parse_draft_tool_proposal_request)
 
 __all__ += [
-    "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "negotiate_draft_tool", "parse_draft_tool_description",
+    "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "ToolProposalRequest",
+    "encode_draft_tool_proposal_request", "negotiate_draft_tool", "parse_draft_tool_description", "parse_draft_tool_proposal_request",
 ]
 
 from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities

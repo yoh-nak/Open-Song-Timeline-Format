@@ -1,6 +1,7 @@
 """Host-independent OSTF Tools capability negotiation."""
 
 from collections.abc import Collection, Sequence
+import json
 from typing import TypedDict
 
 from . import MAX_SAFE_INTEGER, SdkError
@@ -23,6 +24,42 @@ class ToolCapabilities(TypedDict):
 class ToolAgreement(TypedDict):
     revision: int
     operations: list[str]
+
+
+class ToolProposalRequest(TypedDict):
+    revision: int
+    operation: str
+    target: str
+    input: object
+
+
+def parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest:
+    """Validate the common request envelope. Operation adapters validate input."""
+    if len(source) > 65536:
+        raise SdkError("SDK.RESOURCE_LIMIT", "OSTF Tools request exceeds 65536 bytes.")
+    value = parse_json(source, require_number_round_trip=True)
+    if (not isinstance(value, dict) or value.keys() != {"revision", "operation", "target", "input"}
+            or type(value["revision"]) not in (int, float) or not 0 < value["revision"] <= MAX_SAFE_INTEGER
+            or value["revision"] != int(value["revision"]) or not isinstance(value["operation"], str)
+            or not value["operation"] or not isinstance(value["target"], str) or not value["target"]):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid OSTF Tools proposal request.")
+    return {"revision": int(value["revision"]), "operation": value["operation"],
+            "target": value["target"], "input": value["input"]}
+
+
+def encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilities, target: str,
+                                      features: Collection[str], operation: str, input_json: bytes) -> bytes:
+    """Encode an agreed operation with the caller's original JSON input bytes."""
+    agreement = negotiate_draft_tool(host, tool, target, features)
+    if agreement is None or operation not in agreement["operations"]:
+        raise SdkError("SDK.INVALID_ARGUMENT", "OSTF Tools operation was not negotiated for this target.")
+    prefix = json.dumps({"revision": agreement["revision"], "operation": operation, "target": target},
+                        ensure_ascii=True, separators=(",", ":"))[:-1].encode() + b',"input":'
+    if len(prefix) + len(input_json) + 1 > 65536:
+        raise SdkError("SDK.RESOURCE_LIMIT", "OSTF Tools request exceeds 65536 bytes.")
+    request = prefix + input_json + b"}"
+    parse_draft_tool_proposal_request(request)
+    return request
 
 
 def parse_draft_tool_description(source: bytes) -> ToolCapabilities:
