@@ -77,6 +77,8 @@ const expression = json({
     adherence: "preferred", priority: 10, interpolation: "step", points: [{ atTick: 0, value: 0.5 }] }],
 });
 const coefficients = bytes(Buffer.from([0, 0, 128, 63, 0, 0, 0, 63]));
+const alternate = bytes(Buffer.alloc(8));
+const alternateHash = (await alternate.identify()).sha256;
 const coefficientHash = (await coefficients.identify()).sha256;
 const dsp = json({
   profile: "OSTF-Portable-DSP", profileVersion: "1.1.0-draft.1", id: "dsp",
@@ -95,12 +97,16 @@ const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+
     { id: "dsp", role: "dsp", path: "dsp.json", family: "OSTF-Portable-DSP",
       version: "1.1.0-draft.1", sha256: (await dsp.identify()).sha256 },
   ],
-  assets: [{ id: "dsp-coefficients", path: "assets/coefficients.bin", purpose: "other",
-    mediaType: "application/octet-stream", sizeBytes: 8, sha256: coefficientHash }],
+  assets: [
+    { id: "dsp-coefficients", path: "assets/coefficients.bin", purpose: "other",
+      mediaType: "application/octet-stream", sizeBytes: 8, sha256: coefficientHash },
+    { id: "alternate-coefficients", path: "assets/alternate.bin", purpose: "other",
+      mediaType: "application/octet-stream", sizeBytes: 8, sha256: alternateHash },
+  ],
   bindings: [{ documentPath: "dsp.json", resourceKind: "dspResource",
     resourceId: "coefficients", assetId: "dsp-coefficients" }],
 }), score, [["production.json", production], ["expression.json", expression], ["dsp.json", dsp],
-  ["assets/coefficients.bin", coefficients]], limits);
+  ["assets/coefficients.bin", coefficients], ["assets/alternate.bin", alternate]], limits);
 const snapshot = await authorDraftSessionSnapshot(base.copyBytes(), limits, {
   sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "visit",
   participants: [{ participantId: "host", kind: "human", assignedTrackIds: [core.tracks[0].id] }],
@@ -120,6 +126,9 @@ for (const [suffix, path, change, checkLookup = false] of [
   [".stale-expression.ostfp", "expression.json", document => { document.score.revisionId = "stale-revision"; }],
   [".stale-production-dependency.ostfp", "expression.json", document => { document.productionSha256 = scoreHash; }],
   [".stale-dsp-resource-length.ostfp", "dsp.json", document => { document.resources[0].byteLength += 1; }],
+  [".wrong-dsp-binding.ostfp", "dsp.json", (_document, manifest) => {
+    manifest.bindings[0].assetId = "alternate-coefficients";
+  }],
   [".missing-dsp-binding.ostfp", "dsp.json", (_document, manifest) => { manifest.bindings = []; },
     true],
   [".stale-dsp-version.ostfp", "dsp.json", document => { document.profileVersion = "1.0.0"; }],

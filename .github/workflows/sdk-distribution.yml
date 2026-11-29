@@ -109,13 +109,14 @@ jobs:
           project = inspect_native_ostfp_candidate(original.read_bytes(), limits)
           coefficients = project.resolve_resource("dsp.json", "dspResource", "coefficients")
           assert coefficients.copy_bytes() == bytes([0, 0, 128, 63, 0, 0, 0, 63])
-          wrong_length = Path(str(original) + ".stale-dsp-resource-length.ostfp")
-          try:
-              inspect_native_ostfp_candidate(wrong_length.read_bytes(), limits)
-          except SdkError as error:
-              assert error.diagnostic.code == "SDK.INVALID_MANIFEST", error
-          else:
-              raise AssertionError("Inconsistent DSP resource length was accepted")
+          for suffix in (".stale-dsp-resource-length.ostfp", ".wrong-dsp-binding.ostfp"):
+              invalid = Path(str(original) + suffix)
+              try:
+                  inspect_native_ostfp_candidate(invalid.read_bytes(), limits)
+              except SdkError as error:
+                  assert error.diagnostic.code == "SDK.INVALID_MANIFEST", error
+              else:
+                  raise AssertionError(f"Inconsistent DSP resource was accepted: {suffix}")
           missing = Path(str(original) + ".missing-dsp-binding.ostfp")
           unbound = inspect_native_ostfp_candidate(missing.read_bytes(), limits)
           assert unbound.read_member("assets/coefficients.bin").copy_bytes() == coefficients.copy_bytes()
@@ -211,12 +212,13 @@ jobs:
               stale = subprocess.run([executable, str(original) + suffix, pin_option],
                                      capture_output=True, text=True)
               assert stale.returncode == 1 and stale.stderr.strip() == "SDK.INVALID_MANIFEST", stale
-          wrong_length = str(original) + ".stale-dsp-resource-length.ostfp"
-          subprocess.run([executable, wrong_length, pin_option], check=True)
-          resource_error = subprocess.run(
-              [executable, wrong_length, "dsp.json", "dspResource", "coefficients"],
-              capture_output=True, text=True)
-          assert resource_error.returncode == 1 and resource_error.stderr.strip() == "SDK.INVALID_MANIFEST"
+          for suffix in (".stale-dsp-resource-length.ostfp", ".wrong-dsp-binding.ostfp"):
+              invalid = str(original) + suffix
+              subprocess.run([executable, invalid, pin_option], check=True)
+              resource_error = subprocess.run(
+                  [executable, invalid, "dsp.json", "dspResource", "coefficients"],
+                  capture_output=True, text=True)
+              assert resource_error.returncode == 1 and resource_error.stderr.strip() == "SDK.INVALID_MANIFEST"
           missing_binding = str(original) + ".missing-dsp-binding.ostfp"
           missing = subprocess.run(
               [executable, missing_binding, "dsp.json", "dspResource", "coefficients"],
