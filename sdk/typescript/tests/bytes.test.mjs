@@ -2088,7 +2088,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   await assert.rejects(inspectNativeOstfpDraft(await maskPackage(), limits), /representation data/);
   analyzed.renders[0].dataInputs.push({ assetId: maskAsset.id, assetSha256: maskAsset.sha256 });
   await inspectNativeOstfpDraft(await maskPackage(), limits);
-  await inspectNativeOstfpCandidate(await maskPackage(true), limits);
+  const validCandidateMask = await maskPackage(true);
   stft.windowAssetId = maskAsset.id;
   const redundantWindowAsset = await maskPackage();
   const candidateRedundantWindowAsset = await maskPackage(true);
@@ -2100,11 +2100,19 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   for (const [archive, message, candidate] of [
     [redundantWindowAsset, "Audio Model STFT window asset has no role.", false],
     [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
+    [validCandidateMask, "", true],
     [candidateRedundantWindowAsset, "Audio Model STFT window asset has no role.", true],
     [candidateContradictoryReadyPlan, "Invalid Audio Model plan state.", true],
   ]) {
     const inspect = candidate ? inspectNativeOstfpCandidate : inspectNativeOstfpDraft;
-    await assert.rejects(inspect(archive, limits), { message });
+    if (message) {
+      await assert.rejects(inspect(archive, limits), { message });
+    } else {
+      const reopened = await inspect(archive, limits);
+      assert.deepEqual(reopened.original.copyBytes(), archive);
+      assert.deepEqual(reopened.resolveResource("production.json", "productionAsset", maskAsset.id).copyBytes(),
+        maskBytes.copyBytes());
+    }
     if (process.env.OSTF_TEST_PYTHON) {
       const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
         fileURLToPath(new URL("../../python/src", import.meta.url));
@@ -2113,16 +2121,20 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_native_ostfp_draft
 max_archive, max_expanded, max_members = json.loads(sys.argv[2])
+archive = sys.stdin.buffer.read()
 try:
     inspect = inspect_native_ostfp_candidate if sys.argv[4] == "true" else inspect_native_ostfp_draft
-    inspect(sys.stdin.buffer.read(), OstfpLimits(
+    reopened = inspect(archive, OstfpLimits(
         max_archive_bytes=max_archive, max_expanded_bytes=max_expanded, max_members=max_members))
 except SdkError as error:
     assert error.diagnostic.code == "SDK.INVALID_MANIFEST"
     assert error.diagnostic.message == sys.argv[3]
 else:
-    raise AssertionError("Invalid Audio Model declaration was accepted")
-`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]), message, String(candidate)],
+    assert not sys.argv[3], "Invalid Audio Model declaration was accepted"
+    assert reopened.original.copy_bytes() == archive
+    assert reopened.resolve_resource("production.json", "productionAsset", "mask").copy_bytes().hex() == sys.argv[5]
+`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]),
+        message, String(candidate), Buffer.from(maskBytes.copyBytes()).toString("hex")],
       { input: archive, encoding: "utf8", timeout: 30000 });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     }

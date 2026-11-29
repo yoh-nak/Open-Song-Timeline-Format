@@ -1,5 +1,5 @@
 {
-  "audioModelCandidateReaderSchemaBoundaryEvidence": "Windows focused TypeScript and Python tests verified the candidate reader rejects both contradictory Audio Model declarations, matching the draft diagnostics.",
+  "audioModelCandidateReaderSchemaBoundaryEvidence": "Windows focused TypeScript and Python tests verified the candidate reader rejects both contradictory Audio Model declarations, matching the draft diagnostics. Isolated npm and wheel CI 46257331232 passed on Ubuntu and macOS. A later Windows test verified both readers preserve a valid candidate archive and resolve the same mask bytes.",
   "audioModelDraftReaderSchemaBoundaryEvidence": "Windows TypeScript and Python draft readers rejected a built-in STFT window with an extraneous window asset and a ready EditPlan with unresolved IDs, using SDK.INVALID_MANIFEST on the same archives.",
   "candidatePublicLayoutCheckoutEvidence": "At 7616c36 on Windows, staged 16 bundle files, compiled 15 schemas offline with Ajv, and verified packaged normative sources match the checkout under the LF convention.",
   "candidateArchivedSupplementProjectionEvidence": "Windows TypeScript and Python draft schema conformance verified that projecting current candidate state to 5.4 omits the archived optional supplement and nested source ZIP and reports the omitted source history ID.",
