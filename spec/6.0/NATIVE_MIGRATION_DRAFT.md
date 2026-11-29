@@ -77,6 +77,20 @@ UTF-8で保存したNFCの `café.json` は同一表記で参照できる。ア�
 
 `tools/check_native_draft_schemas.mjs` は固定ファイルの長さとSHA-256を照合し、生成結果の差分と台帳を検査する。差分台帳は列挙した位置の変更を記録する。位置配下の意味、参照先の一致、素材の完全バイト、履歴の独立した読み込み上限はSDK検査と適合性事例で評価する。
 
+### CoreとManifestの原典対応表
+
+下記の要件IDはD6-106で使う開発上の参照名とする。5.4.0のパスは固定配布ZIP内の相対パスであり、差分の適用先は6.0候補に限定する。
+
+| 要件ID | 固定5.4.0の原典 | 6.0候補で適用する規則 | 判定例 |
+|---|---|---|---|
+| CORE-VERSION | `schema/ostf-5.4.0.schema.json` の `/properties/version/const`、`docs/PACKAGE_AND_MIGRATION.md` §1 | [スキーマ継承](#coreとmanifestのスキーマ継承) の候補版定数を使う。音楽データの構造は継承する。 | 同じScoreデータでも版ごとに対応する構造検査を選ぶ。 |
+| MANIFEST-SCORE | `schema/ostf-package-manifest-1.4.schema.json` のScore宣言、`docs/PACKAGE_AND_MIGRATION.md` §1・§5 | [候補の版結合](#版とスコープ) と、アクティブScoreの完全バイト照合を併用する。 | Manifest 2.0.0が5.4.0のScoreをアクティブ宣言する入力を拒否する。 |
+| MANIFEST-BINDING | `docs/PACKAGE_AND_MIGRATION.md` §3 | [素材の完全性と束縛](#素材の完全性と束縛) に従い、対象文書、リソース種別、リソースIDと素材を照合する。 | 同名の素材が存在しても、明示束縛がなければ関連付けを導かない。 |
+| MANIFEST-SUPPLEMENT | `docs/PACKAGE_AND_MIGRATION.md` §2・§10 | [任意補足文書](#任意補足文書) の適格性と、未対応文書を含む移行時の保持を適用する。 | 未知の必須文書は移行を保留し、原本を回収できる状態に保つ。 |
+| MANIFEST-HISTORY | `docs/PACKAGE_AND_MIGRATION.md` §4・§8・§10 | [Manifestの履歴領域](#manifestの履歴領域) で元ZIPを履歴として格納し、[逆投影](#現在の試作ostfpの54への逆投影) と復元の結果を扱い分ける。 | 編集後の題名は逆投影に反映され、元ZIPの復元では移行前のバイトが戻る。 |
+
+例の実行根拠は候補スキーマ監査、両SDKの適合試験、固定Portable DSP例の移行・投影・復元で追跡する。この対応表は既存の規則への索引であり、スキーマや保存版に変更を加えない。
+
 ## 有限Visitの順序
 
 試作Coreへの移行と5.4への投影は、Visitの配列順と各 `ordinal` を保持する。例えば配列内の序数が `[1, 0]` でも、移行は配列を書き換えない。Generation ExchangeのPerformance Tick範囲を解決する場合、序数が連続しないPlanの範囲は未解決とする。
