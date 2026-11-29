@@ -639,6 +639,35 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
         }
     }
     for (const auto& track : required(root, "tracks").array_range()) {
+        if (track.contains("directions")) {
+            for (const auto& direction : required(track, "directions").array_range()) {
+                if (text(direction, "type") != "vocalFreedom") continue;
+                const auto& parameters = required(direction, "parameters");
+                const auto voice = voices.find(text(parameters, "voiceId"));
+                if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                if (voice->second.second != text(track, "id")) invalid();
+                const auto textPolicy = text(parameters, "textPolicy");
+                const auto melody = text(parameters, "melodyPolicy");
+                const auto adherence = text(parameters, "adherence");
+                if ((textPolicy != "fixed" && textPolicy != "alternatives" && textPolicy != "open") ||
+                    (melody != "fixed" && melody != "ornamentable" && melody != "open") ||
+                    (adherence != "strict" && adherence != "preferred")) invalid();
+                if (const auto kind = optionalString(parameters, "vocalizationKind"))
+                    if (*kind != "lexical" && *kind != "scat" && *kind != "humming" && *kind != "nonLexical") invalid();
+                if (textPolicy != "alternatives") {
+                    if (parameters.contains("candidatePhraseSets")) invalid();
+                    continue;
+                }
+                const auto& sets = required(parameters, "candidatePhraseSets");
+                if (!sets.is_array() || sets.size() < 2) invalid();
+                for (const auto& set : sets.array_range())
+                    for (const auto& id : orderedIds(set, "phraseIds")) {
+                        const auto phrase = phraseDocuments.find(id);
+                        if (phrase == phraseDocuments.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        if (phrase->second != voice->second.first) invalid();
+                    }
+            }
+        }
         for (const auto& clip : required(track, "clips").array_range()) {
             if (!clip.contains("vocalPerformances")) continue;
             const auto& performances = required(clip, "vocalPerformances");

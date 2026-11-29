@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でvocalFreedomのVoiceと歌詞候補を照合
+
+Voiceを同じTrackから解決し、歌詞・メロディ方針、adherence、任意vocalizationKindを検査する。alternativesでのみ候補を要求し、各PhraseをVoiceの歌詞文書に照合する。正しいVoiceと未宣言Voiceの対照試験を追加。差分検査済み、実行結果はCI待ち。
+
 ## C++でphrasing Directionの長さ・密度・motif参照を検査
 
 固定CoreのphrasingDirectionParametersに沿い、adherence、音楽プロパティの存在、長さと密度の数値範囲、motifRefのPhrase Template参照を確認する。長さの上下限が等しい受理例と逆転した拒否例を追加した。輪郭などの列挙値とvocalFreedomの詳細は残る。差分検査済み、CI待ち。

@@ -522,6 +522,14 @@ jobs:
           reversed_phrase = {**phrasing, "parameters": {"adherence": "strict", "phraseLengthTicks": {"min": 2, "max": 1}}}
           reversed_phrase_track = {**track, "directions": [*track.get("directions", []), reversed_phrase]}
           invalid_scores["direction-reversed-phrase-length"] = {**score, "tracks": [reversed_phrase_track, *score["tracks"][1:]]}
+          freedom = {"id": "test-vocal-freedom", "type": "vocalFreedom", "start": 0, "duration": 1,
+                     "parameters": {"voiceId": performances[0]["voiceId"], "textPolicy": "fixed",
+                                    "melodyPolicy": "open", "adherence": "preferred"}}
+          freedom_track = {**track, "directions": [*track.get("directions", []), freedom]}
+          freedom_score = {**score, "tracks": [freedom_track, *score["tracks"][1:]]}
+          missing_voice = {**freedom, "parameters": {**freedom["parameters"], "voiceId": "absent-voice"}}
+          missing_voice_track = {**track, "directions": [*track.get("directions", []), missing_voice]}
+          invalid_scores["vocal-freedom-missing-voice"] = {**score, "tracks": [missing_voice_track, *score["tracks"][1:]]}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -578,7 +586,7 @@ jobs:
                           "valid-improvisation-song-scale": song_direction_score, "valid-explicit-improvisation-scale": explicit_score,
                           "valid-effective-key-direction": effective_direction_score, "valid-direction-tick-boundary": role_boundary_score,
                           "valid-vendor-point": point_direction_score, "valid-single-pitch-range": pitch_range_score,
-                          "valid-phrasing-length": phrasing_score,
+                          "valid-phrasing-length": phrasing_score, "valid-vocal-freedom": freedom_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
