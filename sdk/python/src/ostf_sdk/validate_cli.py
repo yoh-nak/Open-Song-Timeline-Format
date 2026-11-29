@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
-               validate_core_resource_structure, validate_core_song_references, validate_core_take_groups,
+               validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_core_vocal_references,
                validate_ostfp, verify_packaged_pcm_audit)
 from ._json import parse_json
 from ._validation import validate_core_interchange, validate_core_special_track_references
@@ -94,6 +94,8 @@ def _validate_core(source: bytearray) -> tuple[str, list[dict], dict | None]:
         if not diagnostics:
             stage = "special-tracks"
             validate_core_special_track_references(source, _LIMITS.max_archive_bytes)
+            stage = "core-vocal-references"
+            validate_core_vocal_references(source, _LIMITS.max_archive_bytes)
             stage = "interchange"
             interchange = validate_core_interchange(source, _LIMITS.max_archive_bytes)
             diagnostics = [{"memberPath": None, "pointer": pointer, "keyword": "requires-production-context"}

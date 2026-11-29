@@ -2807,7 +2807,7 @@ function inspectOstfpResourceStructure(project: OstfpInspection, manifest: Recor
 /** Run bounded baseline package checks, retaining captured bytes when a stage fails. */
 export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
-  let stage: "zip" | "manifest" | "members" | "resources" | "reproducibility-graph" | "take-groups" | "special-tracks" | "interchange" | "generation-context" = "zip";
+  let stage: "zip" | "manifest" | "members" | "resources" | "reproducibility-graph" | "take-groups" | "special-tracks" | "core-vocal-references" | "interchange" | "generation-context" = "zip";
   let manifest: ByteSequence | null = null;
   let project: OstfpInspection | null = null;
   try {
@@ -2856,6 +2856,10 @@ export async function validateOstfp(source: Uint8Array, limits: OstfpLimits) {
     const score = record(parseJson(project.score.original.copyBytes()));
     stage = "special-tracks";
     inspectCoreSpecialTrackReferences(score);
+    if (score.specialTracks === undefined) {
+      stage = "core-vocal-references";
+      inspectCoreVocalReferences(score);
+    }
     stage = "interchange";
     const lengthOfResource = (id: string) => {
       try {

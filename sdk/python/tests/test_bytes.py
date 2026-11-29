@@ -2397,6 +2397,18 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as package_voice:
             inspect_native_ostfp_candidate(dangling_archive.copy_bytes(), limits)
         self.assertEqual(package_voice.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        legacy_dangling = ByteSequence.capture(json.dumps({**broken, "version": "5.4.0"}).encode(),
+                                               limits.max_expanded_bytes)
+        legacy_manifest = {**dangling_manifest, "packageVersion": "1.4.0",
+                           "score": {**dangling_manifest["score"], "version": "5.4.0",
+                                     "sha256": legacy_dangling.identify().sha256}}
+        legacy_archive = _write_stored_ostfp("score.ostf", mime,
+            ByteSequence.capture(json.dumps(legacy_manifest).encode(), limits.max_expanded_bytes),
+            legacy_dangling, [], limits)
+        legacy_vocal = validate_ostfp(legacy_archive.copy_bytes(), limits)
+        self.assertEqual(legacy_vocal.stage, "core-vocal-references")
+        self.assertEqual(legacy_vocal.error.code, "SDK.UNRESOLVED_RESOURCE")
+        self.assertEqual(legacy_vocal.original.copy_bytes(), legacy_archive.copy_bytes())
         packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated), ("recording.wav", recording)], limits)
         opened = inspect_ostfp(packaged.copy_bytes(), limits)
         self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")

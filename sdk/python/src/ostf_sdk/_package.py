@@ -3114,7 +3114,7 @@ def _inspect_ostfp_resource_structure(project: OstfpInspection, manifest: dict) 
 
 @dataclass(frozen=True, slots=True)
 class OstfpValidationReport:
-    stage: Literal["zip", "manifest", "members", "resources", "reproducibility-graph", "take-groups", "special-tracks", "interchange", "generation-context"]
+    stage: Literal["zip", "manifest", "members", "resources", "reproducibility-graph", "take-groups", "special-tracks", "core-vocal-references", "interchange", "generation-context"]
     original: ByteSequence
     manifest: ByteSequence | None = None
     project: OstfpInspection | None = None
@@ -3127,7 +3127,7 @@ class OstfpValidationReport:
 def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidationReport:
     """Run bounded baseline package checks, retaining captured bytes when a stage fails."""
     original = ByteSequence.capture(source, limits.max_archive_bytes)
-    stage: Literal["zip", "manifest", "members", "resources", "reproducibility-graph", "take-groups", "special-tracks", "interchange", "generation-context"] = "zip"
+    stage: Literal["zip", "manifest", "members", "resources", "reproducibility-graph", "take-groups", "special-tracks", "core-vocal-references", "interchange", "generation-context"] = "zip"
     manifest = project = None
     try:
         members = read_zip(original, limits)
@@ -3175,6 +3175,9 @@ def validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValid
         score = _record(parse_json(project.score.original.copy_bytes()))
         stage = "special-tracks"
         _inspect_core_special_track_references(score)
+        if "specialTracks" not in score:
+            stage = "core-vocal-references"
+            inspect_core_vocal_references(score)
         stage = "interchange"
         def length_of_resource(identifier: str) -> int | None:
             try:

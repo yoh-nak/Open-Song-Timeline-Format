@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
 import { ByteSequence, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
-  validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
+  validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCoreVocalReferences, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 import { readZip } from "../dist/zip.js";
 
@@ -86,6 +86,8 @@ function validateCore(source) {
     if (!diagnostics.length) {
       stage = "special-tracks";
       validateCoreSpecialTrackReferences(source, limits.maxArchiveBytes);
+      stage = "core-vocal-references";
+      validateCoreVocalReferences(source, limits.maxArchiveBytes);
       stage = "interchange";
       diagnostics = validateCoreInterchange(source, limits.maxArchiveBytes).deferredTargets
         .map(pointer => ({ memberPath: null, pointer, keyword: "requires-production-context" }));

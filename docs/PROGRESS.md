@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 固定5.4.0のValidatorでも歌唱参照を検査
+
+TypeScript・Pythonの単体Core CLIと段階的OSTFP Validatorで、Special Tracksがない入力の未解決Voiceを core-vocal-references 段階で報告する。パッケージ診断は入力の完全バイトを保持する。両CLIが試験Scoreを終了コード1で拒否し、両SDKのパッケージ回帰試験が通過した。Windowsの全回帰はTypeScript 59件、Python 49件が通過した。
+
 ## 候補ReaderでSpecial Tracksがない歌唱参照を検査
 
 候補版の単体OSTF・OSTFPを開く通常経路に歌唱参照検査を接続した。Special Tracksがなくても未解決のVoice参照を拒否する。両SDKで単体とパッケージの回帰ケースが通過し、WindowsでTypeScript全59件とPython全49件も通過した。先行コミット e0dc2ae の公開配置監査はGitHub Actions 46234531573でUbuntu・macOSとも成功した。

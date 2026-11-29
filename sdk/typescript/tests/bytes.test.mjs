@@ -1558,6 +1558,15 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   const danglingArchive = writeStoredOstfp("score.ostf", wrap(Buffer.from("application/vnd.ostf-project+zip")),
     wrap(Buffer.from(JSON.stringify(danglingManifest))), danglingScore, [], limits);
   await assert.rejects(sdk.inspectNativeOstfpCandidate(danglingArchive.copyBytes(), limits), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  const legacyDangling = wrap(Buffer.from(JSON.stringify({ ...danglingVoice, version: "5.4.0" })));
+  const legacyManifest = { ...danglingManifest, packageVersion: "1.4.0",
+    score: { ...danglingManifest.score, version: "5.4.0", sha256: (await legacyDangling.identify()).sha256 } };
+  const legacyArchive = writeStoredOstfp("score.ostf", wrap(Buffer.from("application/vnd.ostf-project+zip")),
+    wrap(Buffer.from(JSON.stringify(legacyManifest))), legacyDangling, [], limits);
+  const legacyVocal = await validateOstfp(legacyArchive.copyBytes(), limits);
+  assert.equal(legacyVocal.stage, "core-vocal-references");
+  assert.equal(legacyVocal.error.code, "SDK.UNRESOLVED_RESOURCE");
+  assert.deepEqual(legacyVocal.original.copyBytes(), legacyArchive.copyBytes());
   const unrelated = wrap(Buffer.from("Independent attachment"));
   const pack = async scoreBytes => {
     const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "special-tracks",
