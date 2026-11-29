@@ -78,6 +78,21 @@ preparedセッションを含むNote候補では、対応するScoreの完全バ
 
 同梱の生成・再現性証拠は、Note更新候補で各役割の新規IDを明示した場合に再発行できる。元の証拠文書のパス、役割、版を維持し、更新した音楽状態と依存文書のManifest射影を対象とする。例えば生成と再現性の両方を持つ候補では両方に異なる新規IDが必要であり、再現性の主張はunknownのまま。元の証拠は元プロジェクトに残る。
 
+## 5.4から6.0候補へのスキーマ差分
+
+[移行台帳の `schemaInheritance`](../../registry/native-migration-draft-1.json) は固定版との差分をJSON Pointerで列挙する。候補バンドルの監査では、台帳に記録した差分の範囲に収まることと、固定版に戻した制約が一致することを検査する。
+
+| スキーマ | 6.0候補との構造差分 | 移行への影響 |
+|---|---|---|
+| Core | 識別情報とルートの版。継承する音楽データのフィールド定義は同じ。 | 文書形式を判別して移行し、OSTFPでは同梱Scoreの版とハッシュも更新する。 |
+| Production | ProfileとScore pinの版、Audio Model参照先。候補は固定版の `hostExtensions` 配列制約を復元する。 | 未知のホスト拡張を読み取って保持できる。限定再束縛・逆投影の可否は別途確認する。 |
+| Audio Model | EditPlanとSTFTに試作由来の構造制約がある。 | 固定版の有効なプランすべてが候補で受理されるとは限らない。実行と保存データの検査を区別する。 |
+| Musical Expression | 版とScore pin、非空拡張と一部レポートの制限。 | 候補の限定再束縛に合わない文書は元バイトを保全し、移行レビューの対象とする。 |
+| Portable DSP | 版とScore pin、非空拡張とグラフ・代替Renderの一部制限。 | 範囲外の結果を無条件に再束縛しない。素材と元パッケージを保全する。 |
+| OSTFP Manifest | 版、パス・識別子・サイズ制約、同梱役割と束縛、履歴と移行参照。 | 文書と素材の宣言を照合し、対応外の文書は移行台帳の保全・拒否条件に従う。 |
+
+この表は候補スキーマと固定版の比較を示す。候補で絞られている機能の規範適用と移行対応は、正式化まで引き続き追跡する。
+
 ## 版の検討に使う継承境界
 
 `registry/conformance-inventory.json` の `draftBoundaries` は、固定5.4の規範資料と照合する19系列を対象とする。CoreとManifestは継承した構造への試作差分を参照する。Common、Musical Model、Notation、Interchange、Special Tracksは固定スキーマの参照を維持する。Production、Distributed Session、Audio Model、Expression、Portable DSPは、別途記載した試作範囲を持つ。GenerationとReproducibilityは、固定版の規則に加えて新状態の証拠と履歴の試作規則を持つ。Plugin Context、Generation Exchange、Implementation Profile、Lite、Efficient Exchangeの行は固定版の規範資料と版を参照する。
