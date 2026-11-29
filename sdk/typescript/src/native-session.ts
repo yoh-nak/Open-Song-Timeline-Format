@@ -69,7 +69,7 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
   let checks = 0;
   const spend = () => { if (++checks > 100000) throw new SdkError("SDK.RESOURCE_LIMIT", "Draft session traversal limit exceeded."); };
   const { plan } = finiteVisit(score, performancePlanId, visitId, spend);
-  const { visits, visitSegments } = projectFiniteVisitRoute(score, plan, spend, true);
+  const { visits, visitSegments, planSettings } = projectFiniteVisitRoute(score, plan, spend, true);
   const binding = Object.freeze({
     profile: "OSTF-Draft-Distributed-Session", profileVersion: "0.1.0-draft.1", recordType: "snapshot",
     sessionId, authorityParticipantId, performancePlanId, visitId, documentId: document.id, revisionId: document.revisionId,
@@ -77,7 +77,7 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
     ...(input.participants === undefined ? {} :
       { participants: validateRoster(input.participants, scoreTrackIds(score), authorityParticipantId) }),
   });
-  return { binding, visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments) };
+  return { binding, visits, visitSegments, planSettings };
 }
 
 function projectFiniteVisitRoute(score: Record<string, unknown>, plan: Record<string, unknown>, spend: () => void, sessionIds = false) {
@@ -85,6 +85,7 @@ function projectFiniteVisitRoute(score: Record<string, unknown>, plan: Record<st
   let performanceTick = 0;
   const visits = [];
   const visitSegments = [];
+  const parts = [];
   for (const visit of orderedFiniteVisits(plan, spend)) {
     spend();
     if (typeof visit.id !== "string" || !visit.id || (sessionIds && !identifier(visit.id)) || ids.has(visit.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous Visit ID.");
@@ -98,8 +99,10 @@ function projectFiniteVisitRoute(score: Record<string, unknown>, plan: Record<st
       if (!Number.isSafeInteger(performanceTick)) throw new SdkError("SDK.INVALID_STRUCTURE", "Performance Tick overflow.");
     }
     visitSegments.push(Object.freeze({ visitId: visit.id, segments: Object.freeze(segments) }));
+    parts.push(visit.parts);
   }
-  return { visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments) };
+  return { visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments),
+    planSettings: { defaultRealization: plan.defaultRealization, parts } };
 }
 
 /** Inspect finite Visit timing without a prepared session. */
@@ -121,8 +124,8 @@ export function inspectBoundScorePerformancePlanRoute(source: ByteSequence, plan
       defaultRealization !== "silent" && defaultRealization !== "unspecified")) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an ordered finite plan and valid default realization.");
   }
-  const route = projectFiniteVisitRoute(score, plan, spend);
-  if (!route.visits.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.");
+  const { visits, visitSegments } = projectFiniteVisitRoute(score, plan, spend);
+  if (!visits.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.");
   const tracks = new Map<string, Record<string, unknown>>();
   for (const track of planRows(score.tracks)) {
     spend();
@@ -131,8 +134,8 @@ export function inspectBoundScorePerformancePlanRoute(source: ByteSequence, plan
     tracks.set(id, track);
   }
   const visitParts = orderedFiniteVisits(plan, spend).map((visit, ordinal) =>
-    inspectPlanParts(visit, route.visitSegments[ordinal]!.segments, tracks, spend));
-  return Object.freeze({ planId, defaultRealization, ...route, visitParts: Object.freeze(visitParts) });
+    inspectPlanParts(visit, visitSegments[ordinal]!.segments, tracks, spend));
+  return Object.freeze({ planId, defaultRealization, visits, visitSegments, visitParts: Object.freeze(visitParts) });
 }
 
 function invalidPlanParts() {
@@ -201,9 +204,9 @@ export async function inspectBoundDraftSessionSnapshot(score: ByteSequence, snap
   if (!value || value.profile !== "OSTF-Draft-Distributed-Session" || value.profileVersion !== "0.1.0-draft.1" || value.recordType !== "snapshot") {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a draft session snapshot.");
   }
-  const { binding, visits, visitSegments } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
+  const { binding, visits, visitSegments, planSettings } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
   if (!equalJson(value, binding)) throw new SdkError("SDK.STALE_ARTIFACT", "Draft snapshot does not match the supplied Score and prepared state.");
-  return { binding, visits, visitSegments };
+  return { binding, visits, visitSegments, planSettings };
 }
 
 export const preparedSessionCandidateFamily = "OSTF-Prepared-Distributed-Session";
@@ -231,7 +234,7 @@ export async function rebindPreparedCandidateSession(originalScore: ByteSequence
   snapshot: ByteSequence, limit: number): Promise<ByteSequence> {
   const original = await inspectBoundDraftSessionSnapshot(originalScore, snapshot);
   const candidate = await buildSnapshotForScore(candidateScore, original.binding);
-  if (!equalJson(original.visitSegments, candidate.visitSegments) ||
+  if (!equalJson(original.visitSegments, candidate.visitSegments) || !equalJson(original.planSettings, candidate.planSettings) ||
       original.binding.documentId !== candidate.binding.documentId || original.binding.revisionId !== candidate.binding.revisionId) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate changes the prepared session plan or Score identity fields.");
   }

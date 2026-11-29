@@ -91,6 +91,10 @@ if (process.argv[3]) {
   const changedScore = json(changed);
   await assert.rejects(rebindPreparedCandidateSession(score, changedScore, json(snapshot), 4096),
     error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /prepared session plan/.test(error.message));
+  const changedPart = JSON.parse(Buffer.from(score.copyBytes()).toString("utf8"));
+  changedPart.performancePlans[0].visits[0].parts[0].realization = "silent";
+  await assert.rejects(rebindPreparedCandidateSession(score, json(changedPart), json(snapshot), 4096),
+    error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /prepared session plan/.test(error.message));
   await writeFile(process.argv[3], prepared.copyBytes());
   await writeFile(process.argv[3] + ".visits.json", JSON.stringify({
     visits: verified.visits, visitSegments: verified.visitSegments, visitParts: route.visitParts,

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 準備済みセッションの再束縛でVisit Part変更を拒否
+
+TypeScript・Pythonで、区間に加え、既定の実現方式とVisitのPart宣言を比較する。演奏時間を維持した状態でopenをsilentに変更した候補は拒否し、計画名だけを変えた候補は受理できる。WindowsでTypeScriptビルドと共通入力の拒否ケース、Pythonの拒否・許容ケースを確認。候補CIにもPart変更の対照を追加した。既存の保存形式は変更しない。
+
 ## TypeScript・Pythonの有限経路でTrack Partを検証
 
 単体Scoreと検証済みOSTFPの経路APIで、Visit Partの実現方式、同一Trackのロール、およびソース区間と交差する置換先を検査・投影する。省略と空配列を維持し、関連TrackのplayingRole重複を拒否する。WindowsでTypeScriptをコンパイルし、同じ候補のPart出力がPythonと一致し、両者が区間外の置換を拒否することを確認した。C++との共通CI照合を追加した。再生処理は別工程。

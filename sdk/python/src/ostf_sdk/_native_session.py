@@ -1,6 +1,6 @@
 """Create and verify prepared Distributed Session draft snapshots."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 import json
@@ -35,7 +35,7 @@ def author_draft_session_snapshot(
 
 def _build_snapshot(source, limits, max_document_bytes, session_id, authority_participant_id, performance_plan_id, visit_id, participants):
     project = inspect_native_ostfp_draft(source, limits)
-    binding, visits, _ = _build_snapshot_for_score(project.score.original, session_id, authority_participant_id,
+    binding, visits, _, _ = _build_snapshot_for_score(project.score.original, session_id, authority_participant_id,
                                                performance_plan_id, visit_id, participants)
     ByteSequence.capture(_encode(binding), max_document_bytes)
     return binding, visits
@@ -79,7 +79,7 @@ def _build_snapshot_for_score(score_bytes, session_id, authority_participant_id,
             raise SdkError("SDK.RESOURCE_LIMIT", "Draft session traversal limit exceeded.")
 
     plan, _ = _finite_visit(score, performance_plan_id, visit_id, spend=spend)
-    visits, visit_segments = _project_finite_visit_route(score, plan, spend, session_ids=True)
+    visits, visit_segments, plan_settings = _project_finite_visit_route(score, plan, spend, session_ids=True)
     binding = {
         "profile": "OSTF-Draft-Distributed-Session", "profileVersion": "0.1.0-draft.1", "recordType": "snapshot",
         "sessionId": session_id, "authorityParticipantId": authority_participant_id, "performancePlanId": performance_plan_id,
@@ -88,7 +88,7 @@ def _build_snapshot_for_score(score_bytes, session_id, authority_participant_id,
     }
     if participants is not None:
         binding["participants"] = _validate_roster(participants, {track["id"] for track in score["tracks"]}, authority_participant_id)
-    return binding, tuple(visits), tuple(visit_segments)
+    return binding, visits, visit_segments, plan_settings
 
 
 def _project_finite_visit_route(score, plan, spend, *, session_ids=False):
@@ -96,6 +96,7 @@ def _project_finite_visit_route(score, plan, spend, *, session_ids=False):
     performance_tick = 0
     visits = []
     visit_segments = []
+    parts = []
     for visit in _ordered_finite_visits(plan, spend):
         spend()
         identifier = visit.get("id") if isinstance(visit, dict) else None
@@ -110,9 +111,13 @@ def _project_finite_visit_route(score, plan, spend, *, session_ids=False):
                              "durationTicks": end - start})
             performance_tick += end - start
         visit_segments.append({"visitId": identifier, "segments": tuple(segments)})
+        parts.append({"parts": visit["parts"]} if "parts" in visit else {})
         if performance_tick > MAX_SAFE_INTEGER:
             raise SdkError("SDK.INVALID_STRUCTURE", "Performance Tick overflow.")
-    return tuple(visits), tuple(visit_segments)
+    settings = {"parts": parts}
+    if "defaultRealization" in plan:
+        settings["defaultRealization"] = plan["defaultRealization"]
+    return tuple(visits), tuple(visit_segments), settings
 
 
 def inspect_score_performance_plan_route(source: bytes | bytearray, max_bytes: int, plan_id: str) -> dict[str, object]:
@@ -138,7 +143,7 @@ def _inspect_bound_score_performance_plan_route(source: ByteSequence, plan_id: s
     default_realization = plan.get("defaultRealization")
     if plan.get("mode") != "orderedFinite" or default_realization not in ("fixed", "silent", "unspecified"):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected an ordered finite plan and valid default realization.")
-    visits, segments = _project_finite_visit_route(score, plan, spend)
+    visits, segments, _ = _project_finite_visit_route(score, plan, spend)
     if not visits:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected at least one Visit.")
     tracks = {}
@@ -236,6 +241,7 @@ class DraftSessionSnapshotVerification:
     anchor: dict[str, object]
     visits: tuple[dict[str, object], ...]
     visit_segments: tuple[dict[str, object], ...] = ()
+    _plan_settings: dict[str, object] = field(default_factory=dict, repr=False, compare=False)
 
 
 def verify_draft_session_snapshot(
@@ -251,14 +257,14 @@ def _inspect_bound_draft_session_snapshot(score: ByteSequence, original: ByteSeq
     if (not isinstance(value, dict) or value.get("profile") != "OSTF-Draft-Distributed-Session"
             or value.get("profileVersion") != "0.1.0-draft.1" or value.get("recordType") != "snapshot"):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a draft session snapshot.")
-    binding, visits, visit_segments = _build_snapshot_for_score(
+    binding, visits, visit_segments, plan_settings = _build_snapshot_for_score(
         score, value.get("sessionId"), value.get("authorityParticipantId"),
         value.get("performancePlanId"), value.get("visitId"), value.get("participants"),
     )
     if not _equal_json(value, parse_json(_encode(binding))):
         raise SdkError("SDK.STALE_ARTIFACT", "Draft snapshot does not match the supplied Score and prepared state.")
     anchor = next(visit for visit in visits if visit["visitId"] == binding["visitId"])
-    return DraftSessionSnapshotVerification(original, binding, anchor, visits, visit_segments)
+    return DraftSessionSnapshotVerification(original, binding, anchor, visits, visit_segments, plan_settings)
 
 
 _PREPARED_SESSION_CANDIDATE_FAMILY = "OSTF-Prepared-Distributed-Session"
@@ -270,7 +276,7 @@ def _inspect_bound_candidate_session_snapshot(score, snapshot):
     if (not isinstance(value, dict) or value.get("profile") != _PREPARED_SESSION_CANDIDATE_FAMILY
             or value.get("profileVersion") != _PREPARED_SESSION_CANDIDATE_VERSION):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a candidate prepared session snapshot.")
-    expected, visits, visit_segments = _build_snapshot_for_score(
+    expected, visits, visit_segments, plan_settings = _build_snapshot_for_score(
         score, value.get("sessionId"), value.get("authorityParticipantId"),
         value.get("performancePlanId"), value.get("visitId"), value.get("participants"),
     )
@@ -278,7 +284,7 @@ def _inspect_bound_candidate_session_snapshot(score, snapshot):
     if not _equal_json(value, parse_json(_encode(expected))):
         raise SdkError("SDK.STALE_ARTIFACT", "Candidate snapshot does not match the supplied Score and prepared state.")
     anchor = next(visit for visit in visits if visit["visitId"] == expected["visitId"])
-    return DraftSessionSnapshotVerification(snapshot, expected, anchor, visits, visit_segments)
+    return DraftSessionSnapshotVerification(snapshot, expected, anchor, visits, visit_segments, plan_settings)
 
 
 def _migrate_prepared_session_snapshot(original_score, score, snapshot, limit):
@@ -290,11 +296,12 @@ def _migrate_prepared_session_snapshot(original_score, score, snapshot, limit):
 def _rebind_prepared_candidate_session(original_score, candidate_score, snapshot, limit):
     original = _inspect_bound_draft_session_snapshot(original_score, snapshot)
     binding = original.binding
-    candidate, _, visit_segments = _build_snapshot_for_score(
+    candidate, _, visit_segments, plan_settings = _build_snapshot_for_score(
         candidate_score, binding["sessionId"], binding["authorityParticipantId"],
         binding["performancePlanId"], binding["visitId"], binding.get("participants"),
     )
-    if (original.visit_segments != visit_segments or any(binding[field] != candidate[field] for field in ("documentId", "revisionId"))):
+    if (original.visit_segments != visit_segments or not _equal_json(original._plan_settings, plan_settings)
+            or any(binding[field] != candidate[field] for field in ("documentId", "revisionId"))):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate changes the prepared session plan or Score identity fields.")
     if binding["score"] == candidate["score"]:
         return snapshot

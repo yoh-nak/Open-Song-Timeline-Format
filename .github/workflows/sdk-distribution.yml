@@ -287,6 +287,16 @@ jobs:
               assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "prepared session plan" in str(error)
           else:
               raise AssertionError("Shifted interior Visit segment unexpectedly accepted")
+          changed_part = json.loads(draft_score)
+          changed_part["performancePlans"][0]["visits"][0]["parts"][0]["realization"] = "silent"
+          try:
+              _rebind_prepared_candidate_session(ByteSequence.capture(draft_score, 65536),
+                  ByteSequence.capture(json.dumps(changed_part).encode(), 65536),
+                  ByteSequence.capture(snapshot, 4096), 4096)
+          except SdkError as error:
+              assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "prepared session plan" in str(error)
+          else:
+              raise AssertionError("Changed Visit Part unexpectedly accepted")
           print("C++ candidate overview matched the source Score for stored and Deflate OSTFP.")
           stale = directory / "ostf-candidate-stale-score.ostfp"
           with zipfile.ZipFile(compressed) as source, zipfile.ZipFile(stale, "x") as output:
