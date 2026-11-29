@@ -2915,6 +2915,15 @@ print(baseline.output_identity.sha256)
       assert.equal(blockedReport.eligible, false);
       assert.deepEqual(blockedReport.blockers, report.blockers);
       await assert.rejects(readFile(blockedDraftOutput), { code: "ENOENT" });
+      const existingOutput = Buffer.from("existing output");
+      await writeFile(blockedDraftOutput, existingOutput);
+      try {
+        const blockedWithExistingOutput = run("migrate-draft", cliSource, blockedDraftOutput, "--reissue-audio-renders");
+        assert.equal(blockedWithExistingOutput.status, 1);
+        assert.deepEqual(await readFile(blockedDraftOutput), existingOutput);
+      } finally {
+        await unlink(blockedDraftOutput);
+      }
       assert.deepEqual(new Uint8Array(await readFile(cliSource)), renderWithOpaqueHostData);
     }
     await writeFile(cliSource, baselineCandidate.output.copyBytes());
