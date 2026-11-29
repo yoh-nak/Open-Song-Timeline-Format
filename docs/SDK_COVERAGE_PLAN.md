@@ -111,7 +111,7 @@ Preserving an opaque companion does not establish semantic `read` of that module
 | 単体候補OSTF | 曲名の置換、副題の追加・置換・削除、単体Coreの5.4への投影に対応する。 | SDKの編集では元のSHA-256とバイト長が必要。Converterは入力と出力の識別子を返し、既存出力への上書きを拒否する。投影は固定5.4の対応範囲と再移行の完全一致を要求する。 |
 | 候補OSTFP | パッケージ内Scoreの曲名を置換し、副題を追加・置換・削除する。依存する文書の束縛を更新し、対応する素材や文書を5.4へ投影する。 | 操作ごとの依存文書の条件はAPIリファレンスを参照。保存Render、証拠、準備済みセッションには個別の条件がある。 |
 
-固定Portable DSP例04を用いた配布CLI試験では、同じ候補Scoreへの曲名編集と、副題の追加・置換・削除について、単体OSTFとOSTFPから投影した5.4のScoreを完全バイトで比較する。Studio製品の保存結果は別途受入試験で扱う。
+固定Portable DSP例04を用いた配布CLI試験では、同じ候補Scoreへの曲名編集と、副題の追加・置換・削除について、単体OSTFとOSTFPから投影した5.4のScoreを完全バイトで比較する。
 
 ## 3. Capability record requirements
 
@@ -538,7 +538,7 @@ The OSTFP Note split witness covers Core 5.4.0 with Manifest 1.4.0 and a local a
 
 The shared Core velocity witness verifies byte preservation of an unknown unverified extension with dependency scope none across draft migration, edit and baseline projection in both SDKs.
 
-The Studio acceptance example emits a fixed baseline project, its migrated native draft, the projected baseline, and a report of each selected fallback. Both SDKs were checked against these three archives. Studio import and playback are pending.
+The baseline fallback projection witness emits a fixed baseline project, its migrated native draft, the projected baseline, and a report of each selected fallback. Both SDKs were checked against these three archives. Playback remains unverified.
 
 The draft conformance checker runs baseline examples 09, 10 and 12 through both SDK preflight APIs and checks the exact blocked member path and source bytes. Example 09 also verifies explicit Reproducibility archival migration and exact history restoration. Examples 10 and 12 also verify explicit archival migration of Generation and exact restoration. Both SDK suites use the exact restored example 12 archive to verify fresh request authoring against a migrated historical candidate snapshot. Active Generation outcome evidence reissue remains outside this verified path.
 
