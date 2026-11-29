@@ -43,25 +43,26 @@
       "candidate OSTFP migration, projection and exact restoration on covered inputs",
       "tool capability negotiation, shared proposal request byte parity and scoped edit validation with an independent fixture",
       "candidate OSTFP velocity edits and cross-SDK reopening",
-      "candidate OSTFP Note splits and cross-SDK reopening with exact Score bytes"
+      "candidate OSTFP Note splits and cross-SDK reopening with exact Score bytes",
+      "candidate OSTFP vocal references and bound PCM resource round trip across isolated SDKs"
     ]
   },
   "additionalRuntimeEvidence": [
     {
       "platform": "Ubuntu 24.04",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "bb38ea501a43fd57da8f7979d899b937cf0a67e2",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46231857910/job/141249200564",
+      "sourceCommit": "ca4237c7ad10076a77d0627a703d4dfe95d132a0",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46233608780/job/141254651757",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "macOS 15 arm64",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "bb38ea501a43fd57da8f7979d899b937cf0a67e2",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46231857910/job/141249200702",
+      "sourceCommit": "ca4237c7ad10076a77d0627a703d4dfe95d132a0",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46233608780/job/141254651576",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "Windows x64",
@@ -149,6 +150,7 @@
     "OSTFP local header prefix and original bytes",
     "bounded ZIP32 and ZIP64 with data descriptors / Manifest 1.4.0 / Core 5.4.0 local inventory and explicit bindings",
     "Core 5.4.0 song-to-melody and song-to-lyrics references",
+    "Core 5.4.0, draft 6.0.0-draft.1 and candidate 6.0.0 lyric, Voice and VocalPerformance references independent of Special Tracks",
     "Manifest 1.4.0 closed shapes and recognized supplement discriminator pairs, with Core 5.4.0",
     "ZIP ASCII and UTF-8 NFC paths with pinned Unicode 15.0.0 case-fold comparison",
     "Resource declarations, unbound local resource declarations and Reproducibility resource DAG for current OSTFP",
