@@ -1420,6 +1420,9 @@ const snapshot = await authorDraftSessionSnapshot(draftSession.copyBytes(), limi
 const withSnapshot = await attachDraftSessionSnapshot(draftSession.copyBytes(), limits, encode(snapshot).copyBytes(), 4096,
   "snapshot", "session.json");
 const prepared = await migrateDraftOstfpToCandidate(withSnapshot.copyBytes(), limits);
+const preparedRoute = prepared.inspection.inspectPreparedSessionRoute();
+assert.deepEqual(preparedRoute, { planId: "plan", visitId: "start", anchorIndex: 0,
+  route: prepared.inspection.inspectPerformancePlanRoute("plan") });
 const preparedSnapshot = JSON.parse(Buffer.from(prepared.inspection.readMember("session.json").copyBytes()));
 check("session-snapshot", preparedSnapshot, true, "Candidate prepared session snapshot");
 check("session-snapshot", snapshot, false, "Reject draft session snapshot");
@@ -1433,6 +1436,7 @@ await assert.rejects(projectCandidateOstfpToBaseline(prepared.output.copyBytes()
     error.message.includes("distributed-session-state-projection-required at session.json"));
 const sessionProjection = await projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
   { preparedSession: { participants: [participant], maxDocumentBytes: 4096 } });
+assert.equal(sessionProjection.inspection.inspectPreparedSessionRoute(), null);
 const fixedSnapshot = JSON.parse(Buffer.from(sessionProjection.inspection.readMember("session.json").copyBytes()));
 assert.equal(fixedSnapshot.profile, "OSTF-Distributed-Session-0.7");
 assert.equal(fixedSnapshot.scoreSha256, (await sessionProjection.inspection.score.original.identify()).sha256);
@@ -1462,6 +1466,7 @@ limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_
 import json
 prepared = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits)
 print(prepared.output_identity.sha256)
+assert json.loads(json.dumps(prepared.inspection.inspect_prepared_session_route())) == json.loads(sys.argv[3])
 try:
     project_candidate_ostfp_to_baseline(prepared.output.copy_bytes(), limits)
 except SdkError as error:
@@ -1472,6 +1477,7 @@ else:
 projection = project_candidate_ostfp_to_baseline(prepared.output.copy_bytes(), limits,
     prepared_session=BaselinePreparedSessionProjection(participants=(json.loads(sys.argv[2]),), max_document_bytes=4096))
 print(projection.output_identity.sha256)
+assert projection.inspection.inspect_prepared_session_route() is None
 source = projection.output.copy_bytes()
 preflight = inspect_ostfp_migration_source(source, limits)
 plan = plan_native_ostfp_migration(preflight)
@@ -1490,13 +1496,13 @@ for operation, expected in (
         assert error.diagnostic.code == expected
     else:
         raise AssertionError("The fixed 0.7 migration boundary was not enforced")
-`, pythonSource, JSON.stringify(participant)], { input: Buffer.from(withSnapshot.copyBytes()), encoding: "utf8" });
+`, pythonSource, JSON.stringify(participant), JSON.stringify(preparedRoute)], { input: Buffer.from(withSnapshot.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split(/\r?\n/u), [prepared.outputIdentity.sha256, sessionProjection.outputIdentity.sha256]);
 }
 console.log("Migrated a prepared Distributed Session and projected it to fixed 0.7 with the pinned roster.");
-console.log("Checked Prepared Session projection blocker code and member path.");
+console.log("Checked Prepared Session route agreement, projection blocker code and member path.");
 console.log("Checked fixed Distributed Session 0.7 migration refusal and bounded exact extraction.");
 
 const preparedScore = prepared.inspection.score.original;
