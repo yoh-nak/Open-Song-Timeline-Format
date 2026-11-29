@@ -171,6 +171,15 @@ if (report.candidatePublicLayoutCatalog) {
   console.log(`Verified ${schemas.size} public-layout schemas and their catalog.`);
 }
 
+if (report.candidatePublicLayoutReplay) {
+  assert.deepEqual(report.candidatePublicLayoutReplay, report.candidatePublicLayoutCatalog,
+    "Regenerated candidate catalog identity");
+  const replay = join(directory, "candidate-public-layout-replay");
+  const catalog = await verify(join(replay, "public-schema-catalog.json"), report.candidatePublicLayoutReplay);
+  await verifyPublicSchemaLayout(replay, catalog);
+  console.log("Verified the regenerated candidate layout against the original catalog.");
+}
+
 if (scopePath) {
   const { candidateDistributionEvidence: evidence } = JSON.parse(await readFile(scopePath, "utf8"));
   assert.ok(evidence, "Missing SDK candidate distribution evidence");

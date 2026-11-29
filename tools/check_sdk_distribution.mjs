@@ -153,6 +153,7 @@ console.log("PASS candidate vocal references and PCM round trip against both ins
 let candidateSchemaFiles;
 let candidateRoundTripFixture;
 let candidatePublicLayoutCatalog;
+let candidatePublicLayoutReplay;
 let candidateConformanceLog;
 if (validatedSchemas) {
   console.log(run(process.execPath, [join(root, "tools", "check_native_draft_schemas.mjs"), validatedSchemas,
@@ -179,6 +180,14 @@ if (validatedSchemas) {
     "The public schema layout compiler must report its result");
   console.log(publicLayoutCheck);
   candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
+  const replayLayout = join(work, "candidate-public-layout-replay");
+  run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), replayLayout, "--candidate-public-layout"]);
+  const replayCatalog = await readFile(join(replayLayout, "public-schema-catalog.json"));
+  assert.deepEqual(replayCatalog, await readFile(join(publicLayout, "public-schema-catalog.json")),
+    "Candidate public layout catalog must regenerate with exact bytes");
+  await verifyPublicSchemaLayout(replayLayout, replayCatalog);
+  candidatePublicLayoutReplay = candidatePublicLayoutCatalog;
+  console.log("Verified byte-identical regeneration of the candidate public layout and normative sources.");
   console.log("Checking installed SDK Score and OSTFP round trips...");
   const acceptance = join(work, "candidate-roundtrip-fixture");
   console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_candidate_roundtrip_fixture.mjs"),
@@ -318,6 +327,7 @@ const verification = {
   installedCandidateSchemaAndSdkChecks: validatedSchemas ? "passed" : "not-run",
   candidateSchemaFiles: candidateSchemaFiles ?? null,
   candidatePublicLayoutCatalog: candidatePublicLayoutCatalog ?? null,
+  candidatePublicLayoutReplay: candidatePublicLayoutReplay ?? null,
   candidateConformanceLog: candidateConformanceLog ?? null,
   candidateRoundTripFixture: candidateRoundTripFixture ?? null,
   testedDraftWireVersions: testedDraftWireVersions ?? null,
