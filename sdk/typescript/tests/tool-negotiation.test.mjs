@@ -881,6 +881,14 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           const candidateSplit = await writeOstfpNoteSplits(plannedCandidate.output.copyBytes(), plannedCandidate.outputIdentity, limits,
             target.trackId, target.clipId, ["n2"], splitProposal, ["n2.split"], { candidate: true });
           const candidateAfter = await sdk.inspectNativeOstfpCandidate(candidateSplit.copyBytes(), limits);
+          const beforeAudit = await sdk.validateCandidateAudioTakeGroups(plannedCandidate.output.copyBytes(), limits);
+          assert.equal(beforeAudit.productionPresent, true);
+          assert.deepEqual(beforeAudit.diagnostics, []);
+          assert.deepEqual(await sdk.validateCandidateAudioTakeGroups(candidateSplit.copyBytes(), limits), beforeAudit);
+          for (const id of ["memo", "render"]) {
+            assert.deepEqual(candidateAfter.resolveResource("production.json", "productionAsset", id).copyBytes(),
+              candidateBefore.resolveResource("production.json", "productionAsset", id).copyBytes());
+          }
           const candidateScoreBefore = JSON.parse(Buffer.from(candidateBefore.score.original.copyBytes()));
           const candidateScoreAfter = JSON.parse(Buffer.from(candidateAfter.score.original.copyBytes()));
           assert.deepEqual(candidateScoreAfter.performancePlans, candidateScoreBefore.performancePlans);

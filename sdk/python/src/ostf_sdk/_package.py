@@ -4271,7 +4271,17 @@ def validate_ostfp_audio_take_groups(
     source: bytes | bytearray, limits: OstfpLimits, max_checks: int = 100000,
 ) -> OstfpAudioTakeGroupValidation:
     """Report saved Production Audio Take Group selection diagnostics for an OSTFP package."""
-    inspection = inspect_ostfp(source, limits)
+    return _audio_take_group_diagnostics(inspect_ostfp(source, limits), max_checks)
+
+
+def validate_candidate_audio_take_groups(
+    source: bytes | bytearray, limits: OstfpLimits, max_checks: int = 100000,
+) -> OstfpAudioTakeGroupValidation:
+    """Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package."""
+    return _audio_take_group_diagnostics(inspect_native_ostfp_candidate(source, limits), max_checks)
+
+
+def _audio_take_group_diagnostics(inspection, max_checks):
     playback = inspection.playback
     saved = () if playback is None else playback.selection_diagnostics
     return OstfpAudioTakeGroupValidation(

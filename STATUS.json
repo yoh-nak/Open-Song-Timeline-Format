@@ -1,4 +1,5 @@
 {
+  "candidateAudioTakeGroupAudit": "Windows TypeScript and Python validated candidate Audio Take Groups before and after a scoped Note split. The audit agreed before and after, and source audio and saved Render assets retained exact bytes. The candidate audit does not edit Audio Take Groups.",
   "candidateAudioModelConformanceInventoryLink": "The Audio Model family links the source fixture, installed CLI suite, artifact verifier and examples. Windows inventory verification passed. Both native jobs in CI 46268141732 passed; its distribution jobs were still running at observation.",
   "candidateAudioModelExample": "Candidate Audio Model CLI and TypeScript/Python API examples now document missing STFT bindings and deferred Render reporting. Both extracted API snippets ran on a valid candidate in Windows.",
   "installedAudioModelAuditEvidenceContract": "Distribution reports now retain and hash installed-audio-model.log with a marker for both STFT diagnostics, deferred Render, and source preservation. Windows source tests emitted the marker; verifier controls rejected a missing marker and changed bytes. The new isolated package runs are pending.",

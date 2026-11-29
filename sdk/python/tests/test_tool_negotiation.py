@@ -13,7 +13,7 @@ from ostf_sdk import DRAFT_VST3_TOOL_DISCOVERY_ID, negotiate_draft_tool, parse_d
 from ostf_sdk import inspect_ostfp_production_host_extension, write_draft_core_scale_additions, write_ostfp_scale_additions
 from ostf_sdk import write_draft_core_comp_output_velocities
 from ostf_sdk import DraftOstfpScaleHost, write_ostfp_comp_output_velocities, write_ostfp_note_splits
-from ostf_sdk import validate_ostfp_audio_take_groups, parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
+from ostf_sdk import validate_candidate_audio_take_groups, validate_ostfp_audio_take_groups, parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
 from ostf_sdk import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch, write_ostfp_velocity_batch
 from ostf_sdk import DraftVelocityChange, SdkError, inspect_core, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ostf_sdk import ByteSequence, OstfpLimits, OstfpVelocityEditReviewError, inspect_ostfp, inspect_ostfp_velocity_edit_scope, write_ostfp_note_velocities
@@ -929,6 +929,13 @@ class ToolNegotiationTest(unittest.TestCase):
                         candidate_split = write_ostfp_note_splits(planned_candidate.output.copy_bytes(),
                             planned_candidate.output_identity, limits, *split_args, candidate=True)
                         candidate_after = inspect_native_ostfp_candidate(candidate_split.copy_bytes(), limits)
+                        before_audit = validate_candidate_audio_take_groups(planned_candidate.output.copy_bytes(), limits)
+                        self.assertTrue(before_audit.production_present)
+                        self.assertEqual(before_audit.diagnostics, ())
+                        self.assertEqual(validate_candidate_audio_take_groups(candidate_split.copy_bytes(), limits), before_audit)
+                        for asset_id in ("memo", "render"):
+                            self.assertEqual(candidate_after.resolve_resource("production.json", "productionAsset", asset_id).copy_bytes(),
+                                             candidate_before.resolve_resource("production.json", "productionAsset", asset_id).copy_bytes())
                         for visit in ("first", "second", "third"):
                             self.assertEqual(candidate_after.inspect_visit_playback("linear", visit, 120, 1000).visit,
                                              candidate_before.inspect_visit_playback("linear", visit, 120, 1000).visit)

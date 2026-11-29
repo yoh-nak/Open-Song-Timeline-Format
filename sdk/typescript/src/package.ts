@@ -3874,7 +3874,15 @@ export async function inspectOstfpMigrationSource(source: Uint8Array, limits: Os
 
 /** Report saved Production Audio Take Group selection diagnostics for an OSTFP package. */
 export async function validateOstfpAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks = 100000) {
-  const inspection = await inspectOstfp(source, limits);
+  return inspectAudioTakeGroupDiagnostics(await inspectOstfp(source, limits), maxChecks);
+}
+
+/** Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package. */
+export async function validateCandidateAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks = 100000) {
+  return inspectAudioTakeGroupDiagnostics(await inspectNativeOstfpCandidate(source, limits), maxChecks);
+}
+
+function inspectAudioTakeGroupDiagnostics(inspection: OstfpInspection<CoreReadVersion>, maxChecks: number) {
   const { playback } = inspection;
   return Object.freeze({
     scope: "ostfp-audio-take-group-selection" as const,

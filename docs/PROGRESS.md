@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFPのAudio Takes/Comps検査API
+
+固定5.4と同じ選択・クロップ診断を候補Readerでも利用できるようにした。WindowsのTypeScript焦点試験とPythonツール試験12件が成功した。候補でNote分割後もAudio Takes/Comps診断と元素材・保存Renderの完全バイトが維持された。音声Takeの編集とフレーム精度での編集証拠は後続。
+
 ## Audio Modelの適合性台帳から配布試験とサンプルを参照
 
 Audio Modelの台帳にソース試験、隔離配布監査、証拠の独立検証、利用例の参照を追加した。Windowsで台帳検査が成功した。CI 46268141732のネイティブジョブは両OSで成功し、配布ジョブは確認時点で実行中。次の音声検証はTakes/Comps編集後のフレーム境界、保存Renderの鮮度、元素材の保持。
