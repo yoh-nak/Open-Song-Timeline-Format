@@ -1,5 +1,19 @@
 {
   "baselineVersion": "5.4.0",
+  "companionDiagnosticEvidence": [
+    {
+      "operation": "5.4-to-draft preflight",
+      "testSource": "tools/check_native_draft_schemas.mjs",
+      "codes": ["draft-production-review-required", "draft-companion-review-required", "draft-evidence-reissue-required"],
+      "scope": "Installed TypeScript and Python fixtures for Production, Expression, DSP and historical evidence"
+    },
+    {
+      "operation": "candidate-to-5.4 projection",
+      "testSource": "tools/check_native_candidate_schemas.mjs",
+      "codes": ["generation-subject-reissue-required", "reproducibility-subject-reissue-required", "distributed-session-state-projection-required"],
+      "scope": "Installed TypeScript and Python candidate writer blocker codes and member paths"
+    }
+  ],
   "rustReaderEvidence": [
     {
       "families": ["core", "manifest", "production", "musical-expression", "portable-dsp"],

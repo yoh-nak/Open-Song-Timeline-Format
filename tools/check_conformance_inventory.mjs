@@ -48,6 +48,16 @@ const activeDraftCompanions = new Map([
   ...draft.target.authorableActiveCompanions.map(entry => [entry.role, entry]),
 ]);
 const migrationText = read("spec/6.0/NATIVE_MIGRATION_DRAFT.md").toString("utf8");
+for (const record of audit.companionDiagnosticEvidence) {
+  assert.match(record.testSource, /^tools\/check_native_(draft|candidate)_schemas\.mjs$/u);
+  assert.ok(record.codes.length > 0 && record.scope.trim().length > 0);
+  const source = read(record.testSource).toString("utf8");
+  for (const code of record.codes) {
+    assert.match(code, /^[a-z]+(?:-[a-z]+)+$/u);
+    assert.ok(migrationText.includes("\x60" + code + "\x60"), `Missing diagnostic in migration contract: ${code}`);
+    assert.ok(source.includes(code), `Missing companion diagnostic evidence: ${code}`);
+  }
+}
 const companionRows = [...migrationText.matchAll(
   /^\| `([^\x60]+)` \| `([^\x60]+)` (\S+) \| (\S+) \| (\S+) \| [^|]+ \|$/gmu,
 )];

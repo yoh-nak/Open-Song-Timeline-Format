@@ -1033,7 +1033,9 @@ assert.ok(generation.subject.documents.every(row => row.family !== generation.pr
 await assert.rejects(replaceCandidateScoreTitle(migratedEvidence.output.copyBytes(), migrationLimits, "Restricted edit"),
   error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
 await assert.rejects(projectCandidateOstfpToBaseline(migratedEvidence.output.copyBytes(), migrationLimits),
-  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /generation-subject-reissue-required/u.test(error.message));
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" &&
+    error.message.includes("generation-subject-reissue-required at generation.json") &&
+    error.message.includes("reproducibility-subject-reissue-required at claim.json"));
 const evidenceView = migratedEvidence.inspection;
 for (const role of ["generation", "reproducibility"]) {
   const draftVersion = target.authorableActiveCompanions.find(row => row.role === role).version;
@@ -1102,6 +1104,14 @@ limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_
 source = sys.stdin.buffer.read()
 cap = int(sys.argv[2])
 original = inspect_native_ostfp_candidate(source, limits)
+try:
+    project_candidate_ostfp_to_baseline(source, limits)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    assert "generation-subject-reissue-required at generation.json" in str(error)
+    assert "reproducibility-subject-reissue-required at claim.json" in str(error)
+else:
+    raise AssertionError("Projection accepted evidence without an explicit archival request")
 result = project_candidate_ostfp_to_baseline(source, limits, max_archived_evidence_bytes=cap)
 assert result.original.copy_bytes() == source
 assert sum(entry.bytes.byte_length for entry in result.archived_evidence) == cap
@@ -1121,6 +1131,7 @@ print(result.output_identity.sha256)
   assert.equal(projected.stdout.trim(), evidenceProjection.outputIdentity.sha256);
 }
 console.log("Reissued Generation and Reproducibility evidence and retained its exact bytes during explicit 5.4 projection.");
+console.log("Checked both evidence projection blocker codes and member paths.");
 
 const plannedScore = { ...core, version: target.score.version, document: { id: "song", revisionId: "r1" },
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
@@ -1143,6 +1154,9 @@ for (const profileVersion of [snapshot.profileVersion, transitions.distributedSe
 }
 assert.deepEqual(preparedSnapshot.score, await prepared.inspection.score.original.identify());
 assert.deepEqual(prepared.original.copyBytes(), withSnapshot.copyBytes());
+await assert.rejects(projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits),
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" &&
+    error.message.includes("distributed-session-state-projection-required at session.json"));
 const sessionProjection = await projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
   { preparedSession: { participants: [participant], maxDocumentBytes: 4096 } });
 const fixedSnapshot = JSON.parse(Buffer.from(sessionProjection.inspection.readMember("session.json").copyBytes()));
@@ -1156,11 +1170,18 @@ if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import BaselinePreparedSessionProjection, OstfpLimits, migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline
+from ostf_sdk import BaselinePreparedSessionProjection, OstfpLimits, SdkError, migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 import json
 prepared = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits)
 print(prepared.output_identity.sha256)
+try:
+    project_candidate_ostfp_to_baseline(prepared.output.copy_bytes(), limits)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    assert "distributed-session-state-projection-required at session.json" in str(error)
+else:
+    raise AssertionError("Projection accepted a Prepared Session without projection options")
 projection = project_candidate_ostfp_to_baseline(prepared.output.copy_bytes(), limits,
     prepared_session=BaselinePreparedSessionProjection(participants=(json.loads(sys.argv[2]),), max_document_bytes=4096))
 print(projection.output_identity.sha256)
@@ -1170,6 +1191,7 @@ print(projection.output_identity.sha256)
   assert.deepEqual(result.stdout.trim().split(/\r?\n/u), [prepared.outputIdentity.sha256, sessionProjection.outputIdentity.sha256]);
 }
 console.log("Migrated a prepared Distributed Session and projected it to fixed 0.7 with the pinned roster.");
+console.log("Checked Prepared Session projection blocker code and member path.");
 
 const preparedScore = prepared.inspection.score.original;
 const combinedPin = { formatVersion: wire.score.version, sha256: hash(preparedScore.copyBytes()) };

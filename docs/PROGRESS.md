@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — 役割別の変換診断と配布試験を対応付け
+
+適合性台帳の `companionDiagnosticEvidence` に、固定5.4からの事前検査と候補から5.4への逆投影で確認した診断を登録した。隔離インストール済みTypeScript・Python SDKで候補スキーマ監査を再実行し、Generation・Reproducibility・Prepared Sessionの逆投影を阻む理由と各メンバーパスを確認した。固定0.7文書から草案への未対応診断は役割専用の配布試験が残る。次は固定0.7の変換拒否と履歴保全の確認。
+
 ## 2026-11-29 — 付属文書の変換診断とRust証拠診断の整合
 
 移行契約に役割別の変換阻害理由とWriterの診断を記載した。Rustの候補Package Evidenceは構造不正と実Manifestに対する対象不一致を区別し、後者を `SDK.STALE_ARTIFACT` とする。Windows Rust 1.85.1で単体18件、証拠の有効・古い対象を含む共有統合試験1件が通過した。TypeScript・Pythonの変換APIは変更していない。次は版・診断表に対応する配布試験の証拠を台帳で結び付ける。
