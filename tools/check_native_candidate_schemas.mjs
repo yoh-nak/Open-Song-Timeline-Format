@@ -144,6 +144,9 @@ if (stagedSchemas) {
         [registry => {
           registry.companionVersionTransitions.productionSession.candidateVersion = "0.0.0";
         }, /Packaged registry companion transitions/u],
+        [registry => {
+          registry.companionVersionTransitions.expression.releaseVersion = "1.0.0";
+        }, /Packaged registry companion transitions/u],
       ]) {
         const editedRegistry = JSON.parse(originalRegistry);
         change(editedRegistry);

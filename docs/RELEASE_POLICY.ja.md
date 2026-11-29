@@ -57,7 +57,7 @@ node tools/check_public_schema_layout.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH
 | 候補版から5.4への投影 | [互換性と移行](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#5-後方書き出しの判断表)。 | 現在状態の投影と履歴からの原本復元を別々に検証する。互換条件を満たさない場合は理由を報告する。 |
 | ランタイムと配布 | [適合性と版管理](../spec/6.0/CONFORMANCE_AND_VERSIONING.md)。 | Windows、Ubuntu、macOSの監査は、実測した処理系とコミットに対応する。WindowsのネイティブVST3の結果は、他OSのSDK監査とは別に記録する。 [報告形式1のUbuntu・macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46260206599) |
 
-残っている規範文書の確定、正式な識別子の決定、未対応経路の明示は、上表の試験結果とは別に進める。
+正式識別子の採用後も、SDKが対応する操作と診断を配布試験の結果に結び付け、未対応経路を資料に明記する。
 
 ## 2. 版番号を分ける
 
@@ -150,8 +150,8 @@ Rust SDKでは、候補OSTFPの素材束縛・付属文書参照と、Scoreの�
 
 | 項目 | 現在参照できる証拠 | 残る作業 |
 |---|---|---|
-| 規範本文と版 | Core・Manifestおよびコンパニオン6役割の[原典対応表](../spec/6.0/NATIVE_MIGRATION_DRAFT.md#coreとmanifestの原典対応表)と移行台帳 | 追加系列を含む継承条項と候補差分を確定し、正式な版結合を台帳へ反映する。 |
-| スキーマの識別子と配布目録 | ローカル生成した[候補公開配置と文書版の対応表](../spec/6.0/CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)、継承スキーマの原典ハッシュ、オフライン検証 | 正式識別子を確定し、発行時に承認された配置とローカル成果物を照合する。 |
+| 規範本文と版 | Core・Manifestと6役割の版結合を[移行台帳](../registry/native-migration-draft-1.json)に記録した。 | 19系列の継承条項と差分を配布する規範本文から引けるようにする。 |
+| スキーマの識別子と配布目録 | D6-101で10件の版付き識別子と6役割の版を採用した。継承スキーマと5.4原典ZIPの識別子は保持する。 | 発行時に配備した配置と発行対象のローカル目録を照合する。 |
 | SDK・Validator・Converter | [SDK対応範囲](../sdk/SCOPE.json)に記録した環境と操作。対象例にはCore、OSTFP、素材束縛、逆投影、原本復元を含む。Windowsの隔離npm・wheelでは準備済み分散セッション経路の一致と固定0.7への投影を確認した（8981e2c、sdk-distribution-hJZsOw）。未知Production拡張が残る場合の移行保留と新規出力の防止は、[Ubuntu・macOSの隔離配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46259222972)で確認済み。 | 正式SDKの版、各言語の公開範囲と診断、未対応操作を決め、表明する範囲をクリーンな配布物で検証する。 |
 | 音楽プロファイルと互換性 | [適合性台帳](../registry/conformance-inventory.json)と[互換性・移行](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) | 未実装・未検証の経路を残作業として追跡する。保存・検証・変換の証拠と、レンダーや再生の証拠は対応する契約ごとに確認する。 |
 | 読者向け資料 | [SDKリファレンス](../sdk/API_REFERENCE.md)、[開発者ガイド](../sdk/DEVELOPER_GUIDE.ja.md)、[サンプル](../examples/sdk/) | 版と公開操作が確定した時点で、記述・実行手順・出力例を揃える。 |

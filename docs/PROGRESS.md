@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## D6-101で6.0の文書版とスキーマ識別子を採用
+
+Core `6.0.0` とManifest `2.0.0` の結合、付随6役割の版、新規スキーマ10件のURIを規格側で決定した。候補版を読み書きしている利用先では、採用に伴うデータの再書き出しは不要。固定5.4と初期草案には、それぞれ従来の版結合を適用する。[規格の判断](../spec/6.0/DECISIONS.md#5-d6-101--60-のネイティブ識別子)・[機械可読の版](../registry/native-migration-draft-1.json)
+
+Windowsで採用前後の配布目録を比較し、スキーマ15件とライセンス1件の全記録が一致した。両方の配置でスキーマ15件をオフラインコンパイルした。継承19系列の台帳検査、草案の18スキーマ・外部参照65件の照合、両SDKの候補版結合試験が成功。試験には6役割を同時に使うOSTFP、5.4への投影、元ZIPの復元、採用した付随文書の版を改変した目録の拒否を含む。先行する[DSP](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46301752100)と[SDKの5つのoffer](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46302412589)の配布CIも成功。次は、5.4の19系列の規範と6.0の差分を、オフラインで読める配布物の入口から辿れるようにする。
+
 ## 利用先から照会できるSDKの操作と制限
 
 両SDKのImplementation Profileで、単体Lite変換、ExpressionのSource Tickレーン取得、ノートvelocity提案、Portable DSP直列レンダリング、固定OSTFPの比較観測作成を別々のofferとして照会できる。ホストは系列・版・操作に加え、各claimの制限も読める。Windowsのソース版で両宣言が固定スキーマに適合し、5件のofferと全claim・依存宣言が一致した。[操作の一覧](../sdk/API_REFERENCE.md#describe-this-implementation)

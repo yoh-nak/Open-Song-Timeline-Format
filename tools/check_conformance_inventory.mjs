@@ -15,6 +15,12 @@ const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
 const draft = json(plan.workingContract);
 const releaseCandidate = draft.releaseCandidateWireVersions;
+assert.equal(plan.decisions.find(decision => decision.id === "D6-101")?.status, "adopted-for-6.0");
+assert.equal(plan.native6FamilyCombinationDefined, true);
+assert.equal(draft.publicSchemaNamespaceProposal.status, "adopted-for-6.0");
+for (const [role, transition] of Object.entries(draft.companionVersionTransitions)) {
+  assert.equal(transition.releaseVersion, transition.candidateVersion, `Adopted wire version for ${role}`);
+}
 const conformanceText = read("spec/6.0/CONFORMANCE_AND_VERSIONING.md").toString("utf8");
 const schemaTable = /^\| 文書・Manifestの役割・補助定義 \| 候補スキーマ \| 適用する版と範囲 \|\r?\n((?:\|[^\r\n]+\r?\n)+)/mu.exec(conformanceText);
 assert.ok(schemaTable, "Candidate schema crosswalk table");
@@ -76,6 +82,14 @@ for (const [scoped, recordedStatus] of operationGroups) {
 assert.equal(contractRows.length, 17, "Fixed SDK Contract table");
 assert.deepEqual(recorded.sort(), contractRows.sort(), "Each fixed SDK Contract operation must occur once");
 const candidateCompanions = draft.companionVersionTransitions;
+const plannedVersions = new Map(plan.families.map(family => [family.key, family.proposedNativeVersion]));
+assert.equal(plannedVersions.get("core"), releaseCandidate.score.version);
+assert.equal(plannedVersions.get("manifest"), releaseCandidate.manifest.packageVersion);
+for (const role of draft.target.initialActiveCompanionRoles) {
+  const transition = candidateCompanions[role];
+  assert.equal(plannedVersions.get(transition.baselineFamily), transition.releaseVersion,
+    `Adopted version of the rebound ${transition.baselineFamily} profile`);
+}
 const activeDraftCompanions = new Map([
   ...draft.target.initialActiveCompanionRoles.map(role => [role, draft.target[role]]),
   ...draft.target.authorableActiveCompanions.map(entry => [entry.role, entry]),
@@ -213,13 +227,12 @@ if (generatedDirectory) {
   assert.deepEqual(new Set(Object.keys(transitions)), new Set(active.map(entry => entry.role)), "Companion version transition coverage");
   const baselineFamilies = new Map(plan.families.map(family => [family.key, family]));
   for (const { role, version } of active) {
-    const { baselineFamily, baselineVersion, draftMode, releaseVersion, candidateVersion } = transitions[role];
+    const { baselineFamily, baselineVersion, draftMode, candidateVersion } = transitions[role];
     const family = baselineFamilies.get(baselineFamily);
     assert.ok(family, `Missing baseline family for ${role}`);
     assert.equal(baselineVersion, family.baselineVersion, `Baseline version for ${role}`);
     assert.ok(["scoped-rebind", "author-prepared-snapshot", "retain-history-and-author-evidence"].includes(draftMode),
       `Unrecognized draft transition mode for ${role}`);
-    assert.equal(releaseVersion, null, `The draft catalog cannot declare a release version for ${role}`);
     if (draftMode === "scoped-rebind") {
       assert.match(candidateVersion, /^\d+\.\d+\.\d+$/u, `Candidate version for ${role}`);
       assert.notEqual(candidateVersion, baselineVersion, `Candidate must distinguish the new Score pin for ${role}`);

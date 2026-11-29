@@ -60,6 +60,8 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
   }
   if (catalog.catalogVersion >= 2) {
     const sourcePaths = normativeSourcePathsForCatalog(catalog.catalogVersion);
+    let packagedNamespaceStatus;
+    let packagedCombinationDefined;
     if (catalog.normativeLineEndings !== undefined) {
       assert.equal(catalog.normativeLineEndings, "LF", "Normative source line-ending convention");
     }
@@ -89,20 +91,31 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
       if (path === "registry/native-migration-draft-1.json") {
         const packagedRegistry = JSON.parse(bytes);
         assert.deepEqual(packagedRegistry.releaseCandidateWireVersions, wire, "Packaged registry wire versions");
-        assert.deepEqual(packagedRegistry.publicSchemaNamespaceProposal, proposal,
+        packagedNamespaceStatus = packagedRegistry.publicSchemaNamespaceProposal?.status;
+        const historical = packagedNamespaceStatus === "proposed";
+        const expectedNamespace = historical ? { ...proposal, status: "proposed" } : proposal;
+        const expectedTransitions = historical ? Object.fromEntries(Object.entries(transitions)
+          .map(([role, transition]) => [role, { ...transition, releaseVersion: null }])) : transitions;
+        assert.deepEqual(packagedRegistry.publicSchemaNamespaceProposal, expectedNamespace,
           "Packaged registry namespace and schema membership");
-        assert.deepEqual(packagedRegistry.companionVersionTransitions, transitions,
+        assert.deepEqual(packagedRegistry.companionVersionTransitions, expectedTransitions,
           "Packaged registry companion transitions");
       }
       if (path === "baseline.lock.json") assert.deepEqual(JSON.parse(bytes), lock, "Packaged baseline lock");
       if (path === "registry/specification-plan.json") {
         const plan = JSON.parse(bytes);
+        packagedCombinationDefined = plan.native6FamilyCombinationDefined;
+        assert.equal(plan.decisions.find(decision => decision.id === "D6-101")?.status,
+          packagedCombinationDefined ? "adopted-for-6.0" : "proposed", "Packaged identifier decision");
         const expected = JSON.parse(await readFile(new URL("../registry/specification-plan.json", import.meta.url)));
         assert.deepEqual(plan.fixedExchangeEntryPoints, expected.fixedExchangeEntryPoints, "Packaged fixed exchange entry points");
         assert.deepEqual(plan.baseline, expected.baseline, "Packaged specification baseline");
         const schemas = rows => rows.map(({ key, baselineVersion, baselineSchema }) => ({ key, baselineVersion, baselineSchema }));
         assert.deepEqual(schemas(plan.families), schemas(expected.families), "Packaged fixed family schemas");
       }
+    }
+    if (catalog.catalogVersion >= 3) {
+      assert.equal(packagedCombinationDefined, packagedNamespaceStatus === "adopted-for-6.0", "Packaged identifier adoption");
     }
   } else {
     assert.equal(catalog.normativeSources, undefined, "Unexpected normative sources in historical catalog");

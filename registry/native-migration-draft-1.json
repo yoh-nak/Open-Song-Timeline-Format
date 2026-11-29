@@ -7,7 +7,7 @@
     "manifest": {"packageFormat": "OSTFP", "packageVersion": "2.0.0", "scoreVersion": "6.0.0"}
   },
   "publicSchemaNamespaceProposal": {
-    "status": "proposed",
+    "status": "adopted-for-6.0",
     "base": "https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/",
     "candidateFiles": [
       "audio-model.schema.json", "core.schema.json", "evidence.schema.json", "expression.schema.json",
@@ -94,12 +94,12 @@
     "preservedOptionalSupplements": [{"family": "OSTF-Authored-DSP-Example", "version": "1.0.0"}]
   },
   "companionVersionTransitions": {
-    "productionSession": {"baselineFamily": "production", "baselineVersion": "0.7.0", "draftMode": "scoped-rebind", "releaseVersion": null, "candidateVersion": "0.8.0"},
-    "expression": {"baselineFamily": "musical-expression", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": null, "candidateVersion": "1.1.0"},
-    "dsp": {"baselineFamily": "portable-dsp", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": null, "candidateVersion": "1.1.0"},
-    "distributedSession": {"baselineFamily": "distributed", "baselineVersion": "0.7", "draftMode": "author-prepared-snapshot", "releaseVersion": null, "candidateFamily": "OSTF-Prepared-Distributed-Session", "candidateVersion": "0.1.0"},
-    "generation": {"baselineFamily": "generative-music", "baselineVersion": "1.1.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null, "candidateFamily": "OSTF-Package-Evidence", "candidateVersion": "0.1.0"},
-    "reproducibility": {"baselineFamily": "reproducibility", "baselineVersion": "1.0.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": null, "candidateFamily": "OSTF-Package-Evidence", "candidateVersion": "0.1.0"}
+    "productionSession": {"baselineFamily": "production", "baselineVersion": "0.7.0", "draftMode": "scoped-rebind", "releaseVersion": "0.8.0", "candidateVersion": "0.8.0"},
+    "expression": {"baselineFamily": "musical-expression", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": "1.1.0", "candidateVersion": "1.1.0"},
+    "dsp": {"baselineFamily": "portable-dsp", "baselineVersion": "1.0.0", "draftMode": "scoped-rebind", "releaseVersion": "1.1.0", "candidateVersion": "1.1.0"},
+    "distributedSession": {"baselineFamily": "distributed", "baselineVersion": "0.7", "draftMode": "author-prepared-snapshot", "releaseVersion": "0.1.0", "candidateFamily": "OSTF-Prepared-Distributed-Session", "candidateVersion": "0.1.0"},
+    "generation": {"baselineFamily": "generative-music", "baselineVersion": "1.1.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": "0.1.0", "candidateFamily": "OSTF-Package-Evidence", "candidateVersion": "0.1.0"},
+    "reproducibility": {"baselineFamily": "reproducibility", "baselineVersion": "1.0.0", "draftMode": "retain-history-and-author-evidence", "releaseVersion": "0.1.0", "candidateFamily": "OSTF-Package-Evidence", "candidateVersion": "0.1.0"}
   },
   "companionSchemaFiles": {
     "productionSession": ["native-production.draft-1.schema.json"],

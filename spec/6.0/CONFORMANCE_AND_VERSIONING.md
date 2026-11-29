@@ -338,7 +338,7 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 
 対象の形式は候補Manifest 2.0.0とCore 6.0.0。文書の版、素材束縛、履歴の規則は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。SDKが適合と報告できる操作は、試験した入力の条件と検査範囲で特定する。
 
-候補の公開スキーマ識別子は、[移行台帳](../../registry/native-migration-draft-1.json) の `publicSchemaNamespaceProposal.base` に下表のファイル名を加えたURIです。この名前空間の `6.0.0` は規格の版を表し、各文書が宣言する版は文書の種別ごとに照合します。
+6.0用に採用したスキーマ識別子は、[移行台帳](../../registry/native-migration-draft-1.json) の `publicSchemaNamespaceProposal.base` に下表のファイル名を加えたURIです。この名前空間の `6.0.0` は規格の版を表し、各文書が宣言する版は文書の種別ごとに照合します。
 
 | 文書・Manifestの役割・補助定義 | 候補スキーマ | 適用する版と範囲 |
 |---|---|---|
@@ -353,7 +353,7 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 | Manifestの移行・履歴フィールド | `migration-history.schema.json` | Manifest `2.0.0` の補助定義。独立した文書版なし |
 | 識別子・ハッシュ・バイト識別情報の共通定義 | `evidence.schema.json` | 候補スキーマが参照する補助定義。参照は `$defs` 下の断片に限定し、ルートは文書を受理しない |
 
-この表の補助定義3件を新しいManifestの文書役割として追加しない。候補の埋込証拠文書には `package-evidence.schema.json` を適用する。固定5.4から引き継ぐスキーマは、元の `$id` とバイト列を保持します。候補の配布目録を使って参照先をローカルに解決できます。公開URIと版の組み合わせは候補であり、正式発行の判断は公開方針に従います。
+この表の補助定義3件は、それぞれを参照する文書の中で適用する。埋込証拠文書には `package-evidence.schema.json` を適用する。D6-101で表の版結合と10件の新規スキーマURIを採用した。固定5.4から継承する5件のスキーマは元の `$id` とバイト列を維持する。配布目録によりオフラインで解決できる。
 
 | 検査範囲 | 確認する条件 | 検証記録 |
 |---|---|---|

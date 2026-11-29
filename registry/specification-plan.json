@@ -29,7 +29,7 @@
     "verificationPerformedFor54Release": false
   },
   "native6SchemaIssued": false,
-  "native6FamilyCombinationDefined": false,
+  "native6FamilyCombinationDefined": true,
   "implementationPolicy": {
     "firstNativeReadWriteTarget": "5.4.0",
     "primaryBindings": [
@@ -58,8 +58,8 @@
         "sha256": "0f4bc378481632c322e1c24ebe480d777f1d2b20f9b0c0dcfffb33b5c1ecc9e5"
       },
       "preservedMeaning": "Source timeline, harmony, MIDI/notes, lyrics/Voices, stable entities and existing extension ownership.",
-      "developmentTreatment": "Keep existing owners/clocks. Decide a new discriminator only after an actual native change is specified.",
-      "proposedNativeVersion": null,
+      "developmentTreatment": "Keep existing owners and clocks when binding the Score to a 2.0.0 Manifest.",
+      "proposedNativeVersion": "6.0.0",
       "native6SchemaIssued": false,
       "sdkSupportClaim": false,
       "decisionIds": [
@@ -80,7 +80,7 @@
       },
       "preservedMeaning": "Audio-source assets, regions, routing, devices, automation, Takes/Comps and explicit native/portable renderer selection.",
       "developmentTreatment": "Preserve device order and one selected renderer. No automatic engine or audio-interface implementation.",
-      "proposedNativeVersion": null,
+      "proposedNativeVersion": "0.8.0",
       "native6SchemaIssued": false,
       "sdkSupportClaim": false,
       "decisionIds": [
@@ -100,7 +100,7 @@
         "sha256": "ed31ff7a142583c77e6b8a745170a664469106db67360b904ff84091503755ef"
       },
       "preservedMeaning": "Session authority, revisions, performance commitments and established message/state semantics.",
-      "developmentTreatment": "Transport and SDK adapters cannot replace session authority. New distributed version remains undecided.",
+      "developmentTreatment": "Keep fixed 0.7 session semantics. The separately identified Prepared Distributed Session 0.1.0 binds a new prepared state to the active Score.",
       "proposedNativeVersion": null,
       "native6SchemaIssued": false,
       "sdkSupportClaim": false,
@@ -120,8 +120,8 @@
         "sha256": "fcdaf5bd59f2e11e78a10a8c9d8fc60ac016577ca20622e3b16233a655183546"
       },
       "preservedMeaning": "Exact family combinations, native document roles, member bytes and resource bindings.",
-      "developmentTreatment": "Keep strict native ZIP member/path/binding rules for 5.4. Decide any new combination explicitly.",
-      "proposedNativeVersion": null,
+      "developmentTreatment": "Use 1.4.0 with Core 5.4.0. Use 2.0.0 with Core 6.0.0 and its adopted active role bindings.",
+      "proposedNativeVersion": "2.0.0",
       "native6SchemaIssued": false,
       "sdkSupportClaim": false,
       "decisionIds": [
@@ -326,7 +326,7 @@
       },
       "preservedMeaning": "Declared vocabularies, scales/units, scoped curves, interpretation proposals and conflict handling.",
       "developmentTreatment": "Preserve proposal/adoption distinction and exact vocabulary meaning; no universal emotional measure.",
-      "proposedNativeVersion": null,
+      "proposedNativeVersion": "1.1.0",
       "native6SchemaIssued": false,
       "sdkSupportClaim": false,
       "decisionIds": [
@@ -345,8 +345,8 @@
         "sha256": "f7e041cac1a90f4ac0ef8144ef160f13c8357199b446fa1fc5da26f9af5c3b3a"
       },
       "preservedMeaning": "Fifteen primitives, typed processing graphs, parameters, clock/state/reset, resources and numeric semantics.",
-      "developmentTreatment": "Graph readers and processing engines have separate capabilities; reference engine is later work.",
-      "proposedNativeVersion": null,
+      "developmentTreatment": "Declare graph reading and graph rendering separately. The reference engine renders bounded gain/delay chains.",
+      "proposedNativeVersion": "1.1.0",
       "native6SchemaIssued": false,
       "sdkSupportClaim": false,
       "decisionIds": [
@@ -452,8 +452,8 @@
     },
     {
       "id": "D6-101",
-      "status": "proposed",
-      "subject": "Need and scope of native 6.0 wire changes"
+      "status": "adopted-for-6.0",
+      "subject": "Core and Manifest discriminators, six companion role bindings and versioned schema identifiers"
     },
     {
       "id": "D6-102",

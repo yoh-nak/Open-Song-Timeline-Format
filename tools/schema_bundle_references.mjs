@@ -70,7 +70,7 @@ export function assertPublicCandidateCatalogMembership(paths, proposal, version)
 }
 
 export function proposedSchemaId(filename, proposal) {
-  if (proposal.status !== "proposed") throw new Error("Expected a proposed schema namespace.");
+  if (!["proposed", "adopted-for-6.0"].includes(proposal.status)) throw new Error("Unknown schema namespace decision.");
   const base = new URL(proposal.base);
   if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash ||
       !base.pathname.endsWith("/") || !/^native-[a-z0-9-]+\.(?:draft-1|candidate)\.schema\.json$/u.test(filename)) {
