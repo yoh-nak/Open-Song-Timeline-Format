@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { mkdtemp, readFile, rm, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
 const [npmDirectory, python, pythonSite] = process.argv.slice(2);
@@ -88,7 +90,7 @@ assert.equal((await commitBaselineSessionStateEvent(storage, ...storageArgs, eve
 assert.equal(writes, beforeReplay);
 await checkPersistentHandoff();
 console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted,
-  exactReplay: "passed", sqliteHandoff: "passed" }));
+  exactReplay: "passed", sqliteHandoff: "passed", sqliteCompetingWrites: "passed" }));
 
 async function checkPersistentHandoff() {
   const { SqliteEfficientCheckpointStorage } =
@@ -147,8 +149,58 @@ finally:
       assert.equal(unchanged.revision, "2");
       assert.deepEqual(unchanged.bytes.copyBytes(), committed.bytes.copyBytes());
     });
+    await withStorage(db => checkCompetingWrites(db, path));
   } finally {
     for (const suffix of ["", "-journal", "-shm", "-wal"]) await rm(path + suffix, { force: true });
     await rmdir(directory);
+  }
+}
+
+async function checkCompetingWrites(db, path) {
+  const prepared = ByteSequence.capture(Buffer.from(pythonBytes.prepared, "base64"), cap);
+  const candidate = ByteSequence.capture(accepted, cap);
+  assert.equal((await db.replace("race", undefined, prepared)).revision, "1");
+  const original = await db.read("race");
+  const child = spawn(resolve(python), ["-I", "-c", `
+import base64, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import ByteSequence, SqliteEfficientCheckpointStorage
+db = SqliteEfficientCheckpointStorage(sys.argv[2], 16384)
+try:
+    checkpoint = db.read("race")
+    assert checkpoint.revision == "1"
+    print("ready", flush=True)
+    payload = base64.b64decode(sys.stdin.readline().strip(), validate=True)
+    result = db.replace("race", checkpoint.revision, ByteSequence.capture(payload, 16384))
+    print(result.state, flush=True)
+finally:
+    db.close()
+`, resolve(pythonSite), path], { signal: AbortSignal.timeout(30000) });
+  let errors = "";
+  child.stderr.setEncoding("utf8").on("data", chunk => { errors += chunk; });
+  const closed = once(child, "close").catch(error => [null, error]);
+  const lines = createInterface({ input: child.stdout });
+  try {
+    const outputs = [];
+    let local;
+    for await (const line of lines) {
+      outputs.push(line);
+      if (line === "ready") {
+        child.stdin.end(accepted.toString("base64") + "\n");
+        local = await db.replace("race", original.revision, candidate);
+      }
+    }
+    const [exit, signal] = await closed;
+    assert.equal(exit, 0, `${signal ?? ""} ${errors}`);
+    assert.equal(outputs[0], "ready");
+    assert.equal(outputs.length, 2);
+    assert.deepEqual([local?.state, outputs[1]].sort(), ["conflict", "saved"]);
+    const persisted = await db.read("race");
+    assert.equal(persisted.revision, "2");
+    assert.deepEqual(persisted.bytes.copyBytes(), candidate.copyBytes());
+  } finally {
+    lines.close();
+    if (child.exitCode === null) child.kill();
+    await closed;
   }
 }
