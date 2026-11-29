@@ -886,14 +886,18 @@ mod tests {
         };
         let expression_metadata = metadata("expression", "OSTF-Musical-Expression", "1.1.0");
         let production_metadata = metadata("productionSession", "OSTF-Production-Session", "0.8.0");
-        let older_expression = expression.replace(r#""profileVersion":"1.1.0""#, r#""profileVersion":"1.0.0""#);
-        assert_eq!(
-            check_candidate_score_pins(score, &[
-                (&expression_metadata, older_expression.as_bytes()),
-                (&production_metadata, production.as_bytes()),
-            ]),
-            Err(INVALID),
-        );
+        for incompatible_expression in [
+            expression.replace(r#""profileVersion":"1.1.0""#, r#""profileVersion":"1.0.0""#),
+            expression.replace(r#""formatVersion":"6.0.0""#, r#""formatVersion":"5.4.0""#),
+        ] {
+            assert_eq!(
+                check_candidate_score_pins(score, &[
+                    (&expression_metadata, incompatible_expression.as_bytes()),
+                    (&production_metadata, production.as_bytes()),
+                ]),
+                Err(INVALID),
+            );
+        }
         let expression = (&expression_metadata, expression.as_bytes());
         assert_eq!(check_candidate_score_pins(score, &[expression, (&production_metadata, production.as_bytes())]), Ok(None));
         assert_eq!(check_candidate_score_pins(score, &[expression]), Err(INVALID));

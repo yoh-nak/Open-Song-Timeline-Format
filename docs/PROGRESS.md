@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Rustの候補Expressionに対するScore版の対照を追加
+
+候補Expression本文の版ずれに加え、Scoreハッシュは正しいがScore pinの版だけが5.4.0の入力を追加した。Windowsでrustc 1.85.1によるテスト全体の型検査と警告検査は成功した。リンクと実行はCIで確認する。
+
 ## Rust候補Readerの文書版不一致の対照を追加
 
 候補Expression 1.1.0のManifest宣言に対し、ScoreとProductionのハッシュを保持したまま本文の版だけを1.0.0にした内部検査の回帰ケースを追加した。WindowsのRust単体試験はこのセッションで未実施。Ubuntu・macOSのオフラインCargo試験で確認する。
