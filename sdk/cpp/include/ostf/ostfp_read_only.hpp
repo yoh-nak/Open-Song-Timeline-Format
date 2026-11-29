@@ -22,5 +22,12 @@ struct OstfpReadOnlyInspection final {
 /// An empty overview delegates the declared version pair to the host's reader.
 OstfpReadOnlyInspection inspectOstfpReadOnly(const ByteSequence::Bytes& bytes, const OstfpReadOnlyLimits& limits);
 
+/// Copy an exact byte range into destination, returning false on a short read or an I/O error.
+using ReadOstfpRange = std::function<bool(std::uint64_t offset, std::uint8_t* destination, std::size_t size)>;
+
+/// Read a bounded snapshot from a host stream, without transferring ownership of the stream.
+OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOstfpRange& read,
+    const OstfpReadOnlyLimits& limits);
+
 } // namespace ostf
 #endif

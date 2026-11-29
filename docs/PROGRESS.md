@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Studioの入力ストリームとSDKの接続
+
+Studioの `MainComponent::loadSong` と `songReader_` を確認し、SDKに絶対オフセット指定の上限付き読込APIを追加した。Windows外部CMakeホストで5.4・候補・Studio旧版の読込、短い読込の拒否、上限超過でコールバックを呼ばないことを確認した。Studio側の作業ブランチには対象UIファイルの未コミット編集があり、本体の変更はこの工程では行っていない。次はStudio側の作業に合わせて参照専用表示を接続する。
+
 ## 2026-11-29 — C++ SDKのホスト向け参照専用読込入口
 
 ZIP・Unicode・JSONの組み合わせ、明示的な読込上限、版の振り分けを `inspectOstfpReadOnly` にまとめた。独立例と外部CMakeホストを同APIに切り替え、Windowsで5.4・6.0候補の概要、Studio旧版の既存リーダーへの振り分け、Score版不一致の拒否を確認した。次はStudioアプリでこの入口を呼び、既存UIの表示と版の振り分けを検証する。
