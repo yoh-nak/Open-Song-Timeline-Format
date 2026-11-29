@@ -309,13 +309,13 @@ pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteErr
     Ok(BindingProjection { manifest, assets, documents, bindings })
 }
 
-pub(crate) fn check_source_declaration(
+pub(crate) fn check_source_declaration<'a>(
     bytes: &[u8],
     profile: Option<&CompanionMetadata>,
     score_version: &str,
     binding: &OstfpResourceBinding,
-    asset: &AssetMetadata,
-    declaration: &OstfpMemberDeclaration,
+    include_dependencies: bool,
+    mut resolve: impl FnMut(&str) -> Result<(&'a AssetMetadata, &'a OstfpMemberDeclaration), ByteError>,
 ) -> Result<(), ByteError> {
     let value = parse(bytes)?;
     let root = object(&value)?;
@@ -356,18 +356,23 @@ pub(crate) fn check_source_declaration(
         None => return Err(INVALID),
     };
     let Some(Json::Array(rows)) = root.get(field) else { return Err(INVALID) };
-    let mut ids = std::collections::HashSet::new();
-    let mut found = false;
+    let mut index = std::collections::HashMap::new();
     for row in rows {
         let row = object(row)?;
         let id = string(row, "id")?;
-        if id.is_empty() || !ids.insert(id.clone()) {
+        if id.is_empty() || index.insert(id, row).is_some() {
             return Err(INVALID);
         }
-        if id != binding.resource_id {
-            continue;
-        }
-        found = true;
+    }
+    if kind == "reproducibilityResource" {
+        check_resource_dependencies(rows)?;
+    }
+    let mut pending = vec![binding.resource_id.clone()];
+    let mut seen = std::collections::HashSet::new();
+    while let Some(id) = pending.pop() {
+        if !seen.insert(id.clone()) { continue; }
+        let row = *index.get(&id).ok_or(INVALID)?;
+        let (asset, declaration) = resolve(&id)?;
         if string(row, "uri")?.is_empty() || !allowed.contains(&string(row, type_field)?.as_str())
             || (!matches!(kind, "coreResource") && !row.contains_key("sha256"))
             || (profile.is_some() && kind != "productionAsset"
@@ -379,10 +384,14 @@ pub(crate) fn check_source_declaration(
         {
             return Err(INVALID);
         }
-    }
-    if !found { return Err(INVALID); }
-    if kind == "reproducibilityResource" {
-        check_resource_dependencies(rows)?;
+        if include_dependencies {
+            if let Some(Json::Array(dependencies)) = row.get("dependencies") {
+                for dependency in dependencies.iter().rev() {
+                    let Json::String(target) = dependency else { return Err(INVALID) };
+                    pending.push(target.clone());
+                }
+            }
+        }
     }
     Ok(())
 }

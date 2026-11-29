@@ -14,4 +14,6 @@ cargo test --manifest-path sdk/rust/Cargo.toml
 
 Use `inspect_ostfp_manifest_bindings` for verified local asset lookup by ID or by the exact tuple of document path, resource kind and resource ID. Call `declared_resource` to also check the referenced declaration inside Score, Production Session, Portable DSP, Musical Expression, or the 5.4 Generation and Reproducibility profiles before returning asset bytes. The 5.4 Reproducibility dependency graph is checked for missing IDs, duplicate edges and cycles. This lookup verifies one bound asset. Full document semantics remain open.
 
+Call `reproducibility_resources` for the root and its transitive embedded 5.4 dependencies in depth-first declaration order. Each resource ID appears once. Missing or mismatched dependency bindings fail the lookup.
+
 To exercise the shared fixtures, set `OSTF_TEST_STORED_ZIP` to the stored candidate OSTFP path, `OSTF_TEST_DESCRIPTOR_DIR` to the directory prepared by `sdk/cpp/tests/ostfp_score_binding_fixtures.mjs`, and `OSTF_TEST_BASELINE_EXAMPLES` to the extracted 5.4 examples directory. The Deflate test uses Node as its host backend. Run `cargo test --manifest-path sdk/rust/Cargo.toml -- --ignored`. Windows checks used Rust 1.85.1 and the MSVC linker.

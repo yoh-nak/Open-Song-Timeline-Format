@@ -170,7 +170,7 @@ for (const [role, family, profileVersion, resourceKind, kind, baseline, variant]
   ["expression", "OSTF-Musical-Expression", "1.1.0", "expressionResource", "mapping", false],
   ["generation", "OSTF-Generative-Music", "1.1.0", "generationResource", "evidence", true],
   ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true],
-  ...["chain", "missing", "duplicate", "cycle"].map(variant =>
+  ...["chain", "bound-chain", "missing", "duplicate", "cycle"].map(variant =>
     ["reproducibility", "OSTF-Reproducibility", "1.0.0", "reproducibilityResource", "source", true, variant]),
 ]) {
   const version = baseline ? "5.4.0" : "6.0.0";
@@ -186,7 +186,10 @@ for (const [role, family, profileVersion, resourceKind, kind, baseline, variant]
   const manifest = json({ packageFormat: "OSTFP", packageVersion: baseline ? "1.4.0" : "2.0.0",
     score: { format: "OSTF", version, path: "score.ostf", sha256: sha256(score) },
     documents: [{ path, role, family, version: profileVersion, sha256: sha256(document) }],
-    assets: [descriptor], bindings: [{ documentPath: path, resourceKind, resourceId: "sample", assetId: "asset" }],
+    assets: [descriptor], bindings: [
+      { documentPath: path, resourceKind, resourceId: "sample", assetId: "asset" },
+      ...(variant === "bound-chain" ? [{ documentPath: path, resourceKind, resourceId: "origin", assetId: "asset" }] : []),
+    ],
   });
   const archive = writeStoredOstfp("score.ostf", capture(Buffer.from("application/vnd.ostf-project+zip")),
     capture(manifest), capture(score), [[path, capture(document)], [descriptor.path, capture(asset)]], limits);

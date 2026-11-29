@@ -79,6 +79,39 @@ impl<'a> OstfpVerifiedBindings<'a> {
             return Ok(None);
         };
         let asset = self.assets.get(&binding.asset_id).ok_or(ByteError::InvalidManifest)?;
+        self.check_declarations(binding, false, |_| Ok((&asset.metadata, &asset.declaration)))?;
+        Ok(Some(asset.bytes))
+    }
+
+    /// Look up the root and its transitive 5.4 Reproducibility dependencies.
+    ///
+    /// The root comes first, followed by dependencies in depth-first declaration order.
+    /// A shared dependency appears once. An absent root binding returns `None`.
+    /// A missing or mismatched dependency binding fails the entire lookup.
+    pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str)
+        -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>
+    {
+        let kind = "reproducibilityResource";
+        let Some(binding) = self.find_binding(document_path, kind, resource_id) else {
+            return Ok(None);
+        };
+        let mut resources = Vec::new();
+        self.check_declarations(binding, true, |id| {
+            let dependency = self.find_binding(document_path, kind, id).ok_or(ByteError::InvalidManifest)?;
+            let asset = self.assets.get(&dependency.asset_id).ok_or(ByteError::InvalidManifest)?;
+            resources.push((id.to_owned(), asset.bytes));
+            Ok((&asset.metadata, &asset.declaration))
+        })?;
+        Ok(Some(resources))
+    }
+
+    fn check_declarations<'s>(
+        &'s self,
+        binding: &OstfpResourceBinding,
+        include_dependencies: bool,
+        resolve: impl FnMut(&str) -> Result<(&'s AssetMetadata, &'s OstfpMemberDeclaration), ByteError>,
+    ) -> Result<(), ByteError> {
+        let document_path = binding.document_path.as_str();
         let profile = if document_path == self.score_path {
             None
         } else {
@@ -86,8 +119,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
         };
         let bytes = self.archive.read_member(document_path, self.max_member_bytes)?.ok_or(ByteError::InvalidManifest)?;
         crate::manifest_json::check_source_declaration(bytes, profile, &self.score_version, binding,
-            &asset.metadata, &asset.declaration)?;
-        Ok(Some(asset.bytes))
+            include_dependencies, resolve)
     }
 }
 
@@ -278,6 +310,26 @@ mod tests {
             let result = bindings.declared_resource(&format!("{role}.json"), kind, "sample");
             let expected = if valid { Ok(Some(&b"score resource"[..])) } else { Err(ByteError::InvalidManifest) };
             assert_eq!(result, expected, "{fixture}");
+        }
+    }
+
+    #[test]
+    #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing companion binding fixtures"]
+    fn resolves_reproducibility_dependencies() {
+        let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        for variant in ["bound-chain", "chain", "cycle"] {
+            let bytes = std::fs::read(directory.join(format!("ostfp-binding-reproducibility-{variant}.ostfp"))).unwrap();
+            let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
+            let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
+            let actual = bindings.reproducibility_resources("reproducibility.json", "sample");
+            if variant == "bound-chain" {
+                assert_eq!(actual.unwrap().unwrap(), [
+                    ("sample".to_owned(), &b"score resource"[..]),
+                    ("origin".to_owned(), &b"score resource"[..]),
+                ]);
+            } else {
+                assert_eq!(actual, Err(ByteError::InvalidManifest), "{variant}");
+            }
         }
     }
 }

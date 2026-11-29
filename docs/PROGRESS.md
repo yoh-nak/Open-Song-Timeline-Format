@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのReproducibility依存素材の一括参照
+
+固定5.4 Reproducibility 1.0.0のリソース依存関係とOSTFP 1.4.0の素材束縛を使い、起点と推移的な依存素材の原本バイトをまとめて取得するAPIを追加した。取得順は起点を先頭とする宣言順の深さ優先とした。Windows Rust 1.85.1で単体9件と共有フィクスチャ試験3件が通過し、束縛欠落と循環を拒否した。現工程では実配布例の再実行と全文書の意味検証は未実施。次は5.4 Expressionの素材束縛付き例と依存共有ケースの検証。
+
 ## 2026-11-29 — Rust SDKの固定5.4配布例での素材参照検証
 
 固定5.4 ZIPの `examples/` に含まれる6つのOSTFP原本で、原本バイト保持とManifestのメンバー照合を検証した。`09-reproducibility.ostfp` の2件、`10-generative-portable-project.ostfp` のGeneration・Production Session・Portable DSPの4件は、対応するメンバーと同一のバイトを取得できた。`03-musical-expression.ostfp` で束縛がない照会は空の結果を返した。この配布例にはExpression素材の束縛がないため、5.4 Expressionの束縛付きケースは別途必要。Windows Rust 1.85.1の単体9件と、NodeをDeflateバックエンドにした配布例試験1件が通過した。次は依存素材を含む一括参照。
