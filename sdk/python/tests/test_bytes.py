@@ -2432,6 +2432,26 @@ class ByteContractTests(unittest.TestCase):
         with self.assertRaises(SdkError) as blocked_vocal:
             migrate_ostfp_to_native_draft(legacy_archive.copy_bytes(), limits)
         self.assertEqual(blocked_vocal.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        from ostf_sdk import restore_candidate_migration_source
+
+        corrected = json.loads(review.entries[0].bytes.copy_bytes())
+        corrected["tracks"][0]["clips"][0]["vocalPerformances"][0]["voiceId"] = "voice"
+        corrected_score = ByteSequence.capture(json.dumps(corrected).encode(), limits.max_expanded_bytes)
+        corrected_manifest = {**legacy_manifest, "score": {**legacy_manifest["score"],
+                              "sha256": corrected_score.identify().sha256}}
+        corrected_archive = _write_stored_ostfp("score.ostf", mime,
+            ByteSequence.capture(json.dumps(corrected_manifest).encode(), limits.max_expanded_bytes),
+            corrected_score, [], limits)
+        corrected_plan = plan_native_ostfp_migration(inspect_ostfp_migration_source(corrected_archive.copy_bytes(), limits))
+        self.assertTrue(corrected_plan.eligible)
+        corrected_draft = migrate_ostfp_to_native_draft(corrected_archive.copy_bytes(), limits)
+        corrected_candidate = migrate_draft_ostfp_to_candidate(corrected_draft.output.copy_bytes(), limits)
+        migrated_vocal = validate_core_vocal_references(corrected_candidate.inspection.score.original.copy_bytes(),
+                                                          limits.max_expanded_bytes)
+        self.assertEqual(migrated_vocal.voice_ids, ("voice",))
+        recovered_correction = restore_candidate_migration_source(corrected_candidate.output.copy_bytes(), limits, limits)
+        self.assertEqual(recovered_correction.output.copy_bytes(), corrected_archive.copy_bytes())
+        self.assertEqual(legacy_vocal.original.copy_bytes(), legacy_archive.copy_bytes())
         packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated), ("recording.wav", recording)], limits)
         opened = inspect_ostfp(packaged.copy_bytes(), limits)
         self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")

@@ -1581,6 +1581,22 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
     legacyDangling.byteLength - 1), errorCode("SDK.RESOURCE_LIMIT"));
   assert.equal(vocalBlocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE");
   await assert.rejects(migrateOstfpToNativeDraft(legacyArchive.copyBytes(), limits), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  const corrected = JSON.parse(Buffer.from(review.entries[0].bytes.copyBytes()));
+  corrected.tracks[0].clips[0].vocalPerformances[0].voiceId = "voice";
+  const correctedScore = wrap(Buffer.from(JSON.stringify(corrected)));
+  const correctedManifest = { ...legacyManifest, score: { ...legacyManifest.score,
+    sha256: (await correctedScore.identify()).sha256 } };
+  const correctedArchive = writeStoredOstfp("score.ostf", wrap(Buffer.from("application/vnd.ostf-project+zip")),
+    wrap(Buffer.from(JSON.stringify(correctedManifest))), correctedScore, [], limits);
+  const correctedPlan = planNativeOstfpMigration(await inspectOstfpMigrationSource(correctedArchive.copyBytes(), limits));
+  assert.equal(correctedPlan.eligible, true);
+  const correctedDraft = await migrateOstfpToNativeDraft(correctedArchive.copyBytes(), limits);
+  const correctedCandidate = await sdk.migrateDraftOstfpToCandidate(correctedDraft.output.copyBytes(), limits);
+  const migratedVocal = sdk.validateCoreVocalReferences(correctedCandidate.inspection.score.original.copyBytes(), limits.maxExpandedBytes);
+  assert.deepEqual(migratedVocal.voiceIds, ["voice"]);
+  const recoveredCorrection = await sdk.restoreCandidateMigrationSource(correctedCandidate.output.copyBytes(), limits, limits);
+  assert.deepEqual(recoveredCorrection.output.copyBytes(), correctedArchive.copyBytes());
+  assert.deepEqual(legacyVocal.original.copyBytes(), legacyArchive.copyBytes());
   const unrelated = wrap(Buffer.from("Independent attachment"));
   const pack = async scoreBytes => {
     const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "special-tracks",
