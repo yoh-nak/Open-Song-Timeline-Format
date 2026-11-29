@@ -4,11 +4,14 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
 
-const [directory, option, value, extra] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const requireCurrentReport = args.at(-1) === "--require-current-report";
+if (requireCurrentReport) args.pop();
+const [directory, option, value, extra] = args;
 const commitPattern = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
 if (!directory || (option !== undefined && (!value || extra !== undefined ||
     (option !== "--scope" && (option !== "--source-commit" || !commitPattern.test(value)))))) {
-  console.error("Usage: node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY [--scope SDK_SCOPE_JSON | --source-commit COMMIT]");
+  console.error("Usage: node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY [--scope SDK_SCOPE_JSON | --source-commit COMMIT] [--require-current-report]");
   process.exit(2);
 }
 
@@ -20,7 +23,7 @@ async function verify(path, identity) {
 }
 
 const report = JSON.parse(await readFile(join(directory, "verification.json"), "utf8"));
-if (report.distributionReportVersion !== undefined) {
+if (requireCurrentReport || report.distributionReportVersion !== undefined) {
   assert.equal(report.distributionReportVersion, 1, "Unsupported SDK distribution report version");
   const candidateChecksPassed = report.installedCandidateSchemaAndSdkChecks === "passed";
   for (const field of ["candidateSchemaFiles", "candidateConformanceLog", "candidatePublicLayoutCatalog",

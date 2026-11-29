@@ -48,7 +48,7 @@ jobs:
           set -- artifacts/sdk-distribution-*
           test "$#" -eq 1
           test -f "$1/verification.json"
-          node tools/verify_sdk_distribution_artifacts.mjs "$1" --source-commit "$GITHUB_SHA"
+          node tools/verify_sdk_distribution_artifacts.mjs "$1" --source-commit "$GITHUB_SHA" --require-current-report
           printf 'directory=%s\n' "$1" >> "$GITHUB_OUTPUT"
 
       - name: Retain verified candidate evidence
