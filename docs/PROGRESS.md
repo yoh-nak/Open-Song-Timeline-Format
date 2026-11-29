@@ -1,12 +1,16 @@
 # 開発引き継ぎ記録
 
+## C++の共通宣言ID照合をSectionと歌詞文書へ拡張
+
+既に概要で読むSectionと歌詞文書を主要宣言IDの照合に含めた。TrackとSectionの重複をCI試験に追加した。歌詞文書の照合は主要歌詞またはSpecial Tracksを解決する読取経路に適用する。差分検査済み。追加試験の結果はCI待ち。
+
 ## C++ Score概要の主要な宣言で種類をまたぐID重複を拒否
 
 Rustと同様、Sound Slot・Track・Clip・Noteは同じ宣言ID集合で照合する。参照の解決先は引き続き宣言種別ごとに特定する。TrackとClipに同じIDを置く候補OSTFPの拒否試験を追加した。差分検査済み。実行結果はCI待ち。
 
 ## C++ Score概要でTrackをまたぐClip ID重複を拒否
 
-Clip IDの照合範囲をScore全体へ拡張した。異なるTrackに同じClip IDを置き、追加側のノートを空にした候補OSTFPを回帰試験に追加した。差分検査済み。CIの実行結果は未確認。
+Clip IDの照合範囲をScore全体へ拡張した。異なるTrackに同じClip IDを置き、追加側のノートを空にした候補OSTFPを回帰試験に追加した。差分検査済み。CI 46240352954のUbuntu・macOSネイティブ試験で通過した。
 
 ## C++ Score概要でClipをまたぐNote ID重複を拒否
 

@@ -193,6 +193,10 @@ jobs:
           invalid_scores["clip-track-id-collision"] = {
               **score, "tracks": [{**track, "clips": [*track["clips"], cross_kind_clip]}, *score["tracks"][1:]]
           }
+          section = {"id": track["id"], "name": "Cross-kind ID", "start": 0, "duration": 1}
+          invalid_scores["section-track-id-collision"] = {
+              **score, "timeline": {**score["timeline"], "sections": [section]}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -234,7 +238,7 @@ jobs:
                   assert json.loads(subprocess.check_output([executable, invalid_path])) == expected
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key in ("duplicate-note-id", "duplicate-clip-id", "clip-track-id-collision") or key.startswith("special-id-collision") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key in ("duplicate-note-id", "duplicate-clip-id", "clip-track-id-collision", "section-track-id-collision") or key.startswith("special-id-collision") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, rejected
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
