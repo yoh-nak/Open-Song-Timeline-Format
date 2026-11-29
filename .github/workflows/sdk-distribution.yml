@@ -193,7 +193,9 @@ jobs:
                           segments.append({"sourceStartTick": range_["start"], "performanceStartTick": tick,
                                            "durationTicks": range_["duration"]})
                           tick += range_["duration"]
-                      visits.append({"id": visit["id"], "segments": segments})
+                      part_keys = ("trackId", "realization", "role", "replacesDirectionIds")
+                      parts = [{key: part[key] for key in part_keys if key in part} for part in visit["parts"]]
+                      visits.append({"id": visit["id"], "segments": segments, "parts": parts})
                   plans.append({"id": plan["id"], "defaultRealization": plan["defaultRealization"], "visits": visits})
               if plans:
                   output["performancePlans"] = plans

@@ -230,6 +230,20 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
                     segments.push_back(std::move(item));
                 }
                 visitRow["segments"] = std::move(segments);
+                Json parts(jsoncons::json_array_arg);
+                for (const auto& part : visit.parts) {
+                    Json item(jsoncons::json_object_arg);
+                    item["trackId"] = part.trackId;
+                    item["realization"] = part.realization;
+                    if (part.role) item["role"] = *part.role;
+                    if (part.replacesDirectionIds) {
+                        Json ids(jsoncons::json_array_arg);
+                        for (const auto& id : *part.replacesDirectionIds) ids.push_back(id);
+                        item["replacesDirectionIds"] = std::move(ids);
+                    }
+                    parts.push_back(std::move(item));
+                }
+                visitRow["parts"] = std::move(parts);
                 visits.push_back(std::move(visitRow));
             }
             row["visits"] = std::move(visits);

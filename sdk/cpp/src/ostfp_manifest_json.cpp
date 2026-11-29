@@ -1230,10 +1230,14 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             const auto role = optionalString(part, "role");
                             if (!partTracks.insert(trackId).second || (role && role->empty()) ||
                                 (realization != "fixed" && realization != "open" && realization != "silent")) invalid();
+                            auto& partOverview = visitOverview.parts.emplace_back(
+                                OstfVisitPartOverview{trackId, realization, role, std::nullopt});
                             std::unordered_set<std::string> replacements;
-                            if (part.contains("replacesDirectionIds"))
-                                for (const auto& target : orderedIds(part, "replacesDirectionIds", true))
+                            if (part.contains("replacesDirectionIds")) {
+                                partOverview.replacesDirectionIds = orderedIds(part, "replacesDirectionIds", true);
+                                for (const auto& target : *partOverview.replacesDirectionIds)
                                     replacements.insert(target);
+                            }
                             if (!role && !replacements.empty()) invalid();
                             if (!role) continue;
                             for (const auto& direction : track->second->directions) {

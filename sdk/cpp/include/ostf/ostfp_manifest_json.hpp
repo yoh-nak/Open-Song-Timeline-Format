@@ -203,9 +203,17 @@ struct OstfVisitSegmentOverview final {
     std::uint64_t durationTicks;
 };
 
+struct OstfVisitPartOverview final {
+    std::string trackId;
+    std::string realization;
+    std::optional<std::string> role;
+    std::optional<std::vector<std::string>> replacesDirectionIds;
+};
+
 struct OstfVisitOverview final {
     std::string id;
     std::vector<OstfVisitSegmentOverview> segments;
+    std::vector<OstfVisitPartOverview> parts;
 };
 
 struct OstfPerformancePlanOverview final {
