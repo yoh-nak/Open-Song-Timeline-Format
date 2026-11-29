@@ -15,7 +15,10 @@ const version = "6.0.0-draft.1";
 const score = json({
   ...core, version, document: { id: "session-score", revisionId: "r1" },
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
-    visits: [{ id: "visit", ordinal: 0, parts: [], sourceRange: { start: 0, duration: 960 } }] }],
+    visits: [
+      { id: "intro", ordinal: 0, parts: [], sourceRange: { start: 480, duration: 480 } },
+      { id: "visit", ordinal: 1, parts: [], sourceRange: { start: 0, duration: 480 } },
+    ] }],
 });
 const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), json({
   packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "session", title: "Session",

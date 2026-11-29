@@ -34,6 +34,22 @@ pub(crate) struct OstfpResourceBinding {
 type ResourceBindings = HashMap<String, OstfpResourceBinding>;
 type DocumentBindings = HashMap<String, ResourceBindings>;
 
+/// One prepared Visit in performance order. Positions and duration are in Score ticks.
+#[derive(Debug, Eq, PartialEq)]
+pub struct OstfpPreparedVisit {
+    pub visit_id: String,
+    pub source_tick: u64,
+    pub performance_tick: u64,
+    pub duration_ticks: u64,
+}
+
+/// Verified finite route and the index of the snapshot's anchor Visit.
+#[derive(Debug, Eq, PartialEq)]
+pub struct OstfpPreparedRoute {
+    pub anchor_index: usize,
+    pub visits: Vec<OstfpPreparedVisit>,
+}
+
 /// Local Manifest bindings backed by byte-verified archive members.
 pub struct OstfpVerifiedBindings<'a> {
     archive: &'a OstfpStoredZipInspection,
@@ -128,6 +144,11 @@ impl<'a> OstfpVerifiedBindings<'a> {
     /// Production Session, Expression and DSP documents. For Prepared
     /// Distributed Session, check the Score identity and the plan/Visit reference.
     pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError> {
+        self.candidate_prepared_route().map(|_| ())
+    }
+
+    /// Check candidate companion pins and return the prepared route, if present.
+    pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError> {
         if self.score_version != "6.0.0" {
             return Err(ByteError::UnsupportedFormat);
         }
@@ -431,7 +452,12 @@ mod tests {
         ] {
             assert!(bindings.documents.iter().any(|document| document.role == role && document.path == path));
         }
-        bindings.verify_candidate_companion_score_pins().unwrap();
+        let route = bindings.candidate_prepared_route().unwrap().unwrap();
+        assert_eq!(route.anchor_index, 1);
+        assert_eq!(route.visits, [
+            OstfpPreparedVisit { visit_id: "intro".into(), source_tick: 480, performance_tick: 0, duration_ticks: 480 },
+            OstfpPreparedVisit { visit_id: "visit".into(), source_tick: 0, performance_tick: 480, duration_ticks: 480 },
+        ]);
         bindings.verify_candidate_package_evidence().unwrap();
     }
 }

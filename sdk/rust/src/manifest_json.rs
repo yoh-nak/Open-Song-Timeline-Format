@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::str::Chars;
 
 use crate::{ByteError, OstfpManifestProjection, OstfpMemberDeclaration, MAX_SAFE_COUNT};
-use crate::manifest::OstfpResourceBinding;
+use crate::manifest::{OstfpPreparedRoute, OstfpPreparedVisit, OstfpResourceBinding};
 
 const INVALID: ByteError = ByteError::InvalidManifest;
 
@@ -446,7 +446,7 @@ pub(crate) fn check_candidate_package_evidence<'a>(
 pub(crate) fn check_candidate_score_pins<'a>(
     score_bytes: &[u8],
     companions: &[(&'a CompanionMetadata, &'a [u8])],
-) -> Result<(), ByteError> {
+) -> Result<Option<OstfpPreparedRoute>, ByteError> {
     let score = parse(score_bytes)?;
     let score = object(&score)?;
     if string(score, "format")? != "OSTF" || string(score, "version")? != "6.0.0" {
@@ -457,6 +457,7 @@ pub(crate) fn check_candidate_score_pins<'a>(
     let production_digest = companions.iter()
         .find(|(metadata, _)| metadata.role == "productionSession")
         .map(|(_, bytes)| crate::sha256(bytes)).transpose()?;
+    let mut route = None;
     for &(metadata, bytes) in companions {
         let companion = parse(bytes)?;
         let companion = object(&companion)?;
@@ -483,7 +484,7 @@ pub(crate) fn check_candidate_score_pins<'a>(
             if string(plan, "mode")? != "orderedFinite" {
                 return Err(INVALID);
             }
-            check_prepared_visit_route(score, plan, &string(companion, "visitId")?)?;
+            route = Some(check_prepared_visit_route(score, plan, &string(companion, "visitId")?)?);
             check_prepared_roster(score, companion)?;
             continue;
         }
@@ -501,7 +502,7 @@ pub(crate) fn check_candidate_score_pins<'a>(
             return Err(INVALID);
         }
     }
-    Ok(())
+    Ok(route)
 }
 
 fn visit_count(value: Option<&Json<'_>>) -> Result<u64, ByteError> {
@@ -524,7 +525,7 @@ fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64), ByteErro
 
 fn check_prepared_visit_route(
     score: &HashMap<String, Json<'_>>, plan: &HashMap<String, Json<'_>>, anchor: &str,
-) -> Result<(), ByteError> {
+) -> Result<OstfpPreparedRoute, ByteError> {
     let Some(Json::Array(visits)) = plan.get("visits") else { return Err(INVALID) };
     let mut ids = std::collections::HashSet::new();
     let mut order = vec![None; visits.len()];
@@ -537,10 +538,13 @@ fn check_prepared_visit_route(
             return Err(INVALID);
         }
     }
-    if !ids.contains(anchor) { return Err(INVALID); }
+    let mut result = Vec::with_capacity(order.len());
+    let mut anchor_index = None;
     let mut ticks = 0;
     for visit in order {
         let visit = visit.ok_or(INVALID)?;
+        let visit_id = string(visit, "id")?;
+        if visit_id == anchor { anchor_index = Some(result.len()); }
         let mut ranges = match (visit.get("sourceRange"), visit.get("sourceSectionIds")) {
             (Some(range), None) => vec![visit_range(object(range)?)?],
             (None, Some(Json::Array(references))) if !references.is_empty() => {
@@ -563,6 +567,8 @@ fn check_prepared_visit_route(
             }
             _ => return Err(INVALID),
         };
+        let source_tick = ranges[0].0;
+        let performance_tick = ticks;
         ranges.sort_unstable();
         if ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) { return Err(INVALID); }
         for (start, end) in ranges {
@@ -570,8 +576,10 @@ fn check_prepared_visit_route(
             if duration > MAX_SAFE_COUNT - ticks { return Err(INVALID); }
             ticks += duration;
         }
+        result.push(OstfpPreparedVisit { visit_id, source_tick, performance_tick,
+            duration_ticks: ticks - performance_tick });
     }
-    Ok(())
+    Ok(OstfpPreparedRoute { anchor_index: anchor_index.ok_or(INVALID)?, visits: result })
 }
 
 fn check_prepared_roster(
@@ -780,7 +788,7 @@ mod tests {
             family: "OSTF-Prepared-Distributed-Session".into(), version: "0.1.0".into(),
         };
         let direct = r#"{"id":"v","ordinal":0,"sourceRange":{"start":0,"duration":20}}"#;
-        let section = r#"{"id":"w","ordinal":1e0,"sourceSectionIds":["a","b"]}"#;
+        let section = r#"{"id":"w","ordinal":1e0,"sourceSectionIds":["b","a"]}"#;
         let valid_route = format!("{section},{direct}");
         for (visits, reference, revision, length_delta, expected) in [
             (valid_route.as_str(), "v", "rev", 0, Ok(())),
@@ -804,7 +812,14 @@ mod tests {
                 "score":{{"byteLength":{length},"sha256":"{digest}"}},"recordType":"snapshot","sessionStatus":"prepared",
                 "stateRevision":0,"sessionId":"session","authorityParticipantId":"host",
                 "documentId":"s","revisionId":"{revision}","performancePlanId":"p","visitId":"{reference}"}}"#);
-            assert_eq!(check_candidate_score_pins(score.as_bytes(), &[(&metadata, session.as_bytes())]), expected);
+            let actual = check_candidate_score_pins(score.as_bytes(), &[(&metadata, session.as_bytes())]);
+            assert_eq!(actual.as_ref().map(|_| ()).map_err(|error| *error), expected);
+            if let Ok(Some(route)) = actual {
+                assert_eq!(route.anchor_index, 0);
+                assert_eq!(route.visits[1], OstfpPreparedVisit {
+                    visit_id: "w".into(), source_tick: 20, performance_tick: 20, duration_ticks: 30,
+                });
+            }
         }
     }
 
@@ -839,7 +854,7 @@ mod tests {
         let expression_metadata = metadata("expression", "OSTF-Musical-Expression", "1.1.0");
         let production_metadata = metadata("productionSession", "OSTF-Production-Session", "0.8.0");
         let expression = (&expression_metadata, expression.as_bytes());
-        assert_eq!(check_candidate_score_pins(score, &[expression, (&production_metadata, production.as_bytes())]), Ok(()));
+        assert_eq!(check_candidate_score_pins(score, &[expression, (&production_metadata, production.as_bytes())]), Ok(None));
         assert_eq!(check_candidate_score_pins(score, &[expression]), Err(INVALID));
         let changed = production + "\n";
         assert_eq!(check_candidate_score_pins(score, &[expression, (&production_metadata, changed.as_bytes())]), Err(INVALID));
