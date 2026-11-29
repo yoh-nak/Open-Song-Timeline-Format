@@ -149,6 +149,18 @@ if (stagedSchemas) {
     await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(inheritedCatalog)), /Inherited SHA-256/u);
     await writeFile(inheritedFile, inheritedBytes);
     console.log("Rejected recataloged formatting changes to the pinned 5.4 common schema.");
+    const coreCatalog = structuredClone(catalog);
+    const coreEntry = coreCatalog.files.find(entry => entry.id === publicIds.get("native-core.candidate.schema.json"));
+    const coreFile = join(fixture, coreEntry.path);
+    const originalCore = await readFile(coreFile);
+    const shiftedCore = JSON.parse(originalCore);
+    shiftedCore.properties.notation.$ref = shiftedCore.properties.interchange.$ref;
+    const shiftedCoreBytes = Buffer.from(JSON.stringify(shiftedCore));
+    await writeFile(coreFile, shiftedCoreBytes);
+    coreEntry.byteLength = shiftedCoreBytes.length;
+    coreEntry.sha256 = createHash("sha256").update(shiftedCoreBytes).digest("hex");
+    await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(coreCatalog)), /Candidate Core notation reference/u);
+    await writeFile(coreFile, originalCore);
     const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
     assert.ok(manifestEntry);
     const manifestPath = join(fixture, manifestEntry.path);

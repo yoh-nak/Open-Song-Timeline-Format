@@ -88,6 +88,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
   }
   const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
   const schemas = new Map();
+  const inheritedSchemaIds = new Map();
   const paths = new Set();
   for (const entry of catalog.files) {
     const folder = entry.inherited ? "baseline" : schemaDirectory;
@@ -118,6 +119,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     if (!entry.inherited) assert.equal(entry.id, new URL(name, namespace).href, `Public path for ${entry.path}`);
     assert.ok(!schemas.has(entry.id), `Duplicate schema ID: ${entry.id}`);
     schemas.set(entry.id, { schema, inherited: entry.inherited });
+    if (entry.inherited) inheritedSchemaIds.set(name, entry.id);
   }
   assert.ok(paths.has("baseline/LICENSE.baseline"));
   const candidateSchema = name => schemas.get(proposedSchemaId(name, proposal))?.schema;
@@ -125,6 +127,14 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
   const manifest = candidateSchema("native-ostfp-manifest.candidate.schema.json");
   assert.equal(core?.properties?.format?.const, wire.score.format, "Candidate Core format");
   assert.equal(core?.properties?.version?.const, wire.score.version, "Candidate Core version");
+  for (const [property, filename] of [
+    ["musicalModel", "ostf-musical-model-1.0.schema.json"],
+    ["notation", "ostf-notation-1.0.schema.json"],
+    ["interchange", "ostf-interchange-1.0.schema.json"],
+    ["specialTracks", "ostf-special-tracks-1.0.schema.json"],
+  ]) {
+    assert.equal(core.properties[property]?.$ref, inheritedSchemaIds.get(filename), `Candidate Core ${property} reference`);
+  }
   assert.equal(manifest?.properties?.packageFormat?.const, wire.manifest.packageFormat, "Candidate Manifest format");
   assert.equal(manifest?.properties?.packageVersion?.const, wire.manifest.packageVersion, "Candidate Manifest version");
   assert.equal(manifest?.$defs?.score?.properties?.version?.const, wire.score.version, "Candidate Manifest Score version");
