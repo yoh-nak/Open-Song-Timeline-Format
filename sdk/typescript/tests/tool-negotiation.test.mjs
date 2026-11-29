@@ -19,6 +19,22 @@ const { writeStoredOstfp } = await import(sdkModule("zip.js"));
 const { writeOstfpCompOutputVelocities, writeOstfpNoteSplits } = sdk;
 const { validateOstfpAudioTakeGroups, parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } = sdk;
 
+async function assertAudioTakeGroupsCli(input, report) {
+  const inputDir = await mkdtemp(join(tmpdir(), "ostf-take-diagnostic-"));
+  const inputPath = join(inputDir, "input.ostfp");
+  try {
+    await writeFile(inputPath, input.copyBytes());
+    const cli = spawnSync(process.execPath, [fileURLToPath(sdkModule("../bin/ostf-validate.mjs")),
+      "--audio-take-groups", "--auto", inputPath], { encoding: "utf8" });
+    assert.equal(cli.status, report.diagnostics.length ? 1 : 0, cli.stderr);
+    assert.deepEqual(JSON.parse(cli.stdout), { reportVersion: 1, stage: "audio-take-groups", ...report, error: null });
+    assert.deepEqual(await readFile(inputPath), Buffer.from(input.copyBytes()));
+  } finally {
+    await rm(inputPath, { force: true });
+    await rmdir(inputDir);
+  }
+}
+
 test("shared tool requests carry only negotiated operations and preserve input JSON", () => {
   const { host, tool } = JSON.parse(readFileSync(new URL("../../fixtures/tool-negotiation-cases.json", import.meta.url)));
   const { encodeDraftToolProposalRequest: encode, parseDraftToolProposalRequest: parse } = sdk;
@@ -876,18 +892,7 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
       assert.deepEqual(report.diagnostics, ["region", "output"].map((subjectId, index) => ({
         code: "managed-region-automation", documentPath: "production.json", pointer: `/automation/${index}/target/audioRegionId`, subjectId,
       })));
-      const inputDir = await mkdtemp(join(tmpdir(), "ostf-take-diagnostic-"));
-      try {
-        const inputPath = join(inputDir, "baseline.ostfp");
-        await writeFile(inputPath, baselineWithAutomation.copyBytes());
-        const cli = spawnSync(process.execPath, [fileURLToPath(sdkModule("../bin/ostf-validate.mjs")),
-          "--audio-take-groups", "--auto", inputPath], { encoding: "utf8" });
-        assert.equal(cli.status, 1, cli.stderr);
-        assert.deepEqual(JSON.parse(cli.stdout), { reportVersion: 1, stage: "audio-take-groups", ...report, error: null });
-      } finally {
-        await rm(join(inputDir, "baseline.ostfp"), { force: true });
-        await rmdir(inputDir);
-      }
+      await assertAudioTakeGroupsCli(baselineWithAutomation, report);
       assert.deepEqual((await sdk.validateOstfpAudioTakeGroups(audio.copyBytes(), limits)).diagnostics, []);
       const baselinePin = await audio.identify();
       const cleared = await sdk.writeOstfpAudioCompSelection(audio.copyBytes(), baselinePin, limits, "group", null);
@@ -1089,9 +1094,14 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           invalidAutomation.automation[0].target = { kind: "audioRegion", audioRegionId: "alternate-output", parameter: "mute" };
           const automated = await packageWithProduction(invalidAutomation);
           const automationPointer = "/automation/0/target/audioRegionId";
-          assert.ok((await sdk.validateCandidateAudioTakeGroups(automated.copyBytes(), limits)).diagnostics.some(
+          const automationAudit = await sdk.validateCandidateAudioTakeGroups(automated.copyBytes(), limits);
+          assert.ok(automationAudit.diagnostics.some(
             row => row.code === "managed-region-automation" && row.pointer === automationPointer &&
               row.documentPath === "production.json" && row.subjectId === "alternate-output"));
+          await assertAudioTakeGroupsCli(automated, automationAudit);
+          const cleanAudit = await sdk.validateCandidateAudioTakeGroups(managedPackage.copyBytes(), limits);
+          assert.deepEqual(cleanAudit.diagnostics, []);
+          await assertAudioTakeGroupsCli(managedPackage, cleanAudit);
           await assert.rejects(sdk.inspectCandidateAudioCompSelection(automated.copyBytes(), limits, "group", "alternate-comp"),
             error => error.diagnostic.code === "SDK.INVALID_STRUCTURE" && error.pointer === automationPointer);
           const managedRetired = await sdk.writeCandidateAudioCompSelection(managedPackage.copyBytes(), await managedPackage.identify(),

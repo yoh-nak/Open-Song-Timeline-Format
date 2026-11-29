@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFPのAudio Take Group CLI自動判別を検証
+
+固定版・候補版の両CLIで管理対象Regionの自動化を検出し、診断をSDKと照合した。正常な候補は終了コード0、不整合がある候補は1となり、入力ZIPも保持された。WindowsでTypeScript 14試験、Python 12試験が通過した。次はこのケースを含む隔離配布監査。
+
 ## Audio Take Group診断をValidator CLIから取得
 
 両言語のCLIに --audio-take-groups --auto を追加した。固定5.4試験入力で、保存選択の診断と対象位置がSDK出力と一致し、終了コード1になった。WindowsでTypeScript 14試験とPython 12試験に成功した。次は候補OSTFPでの自動判定と新CLIの隔離配布を検証する。

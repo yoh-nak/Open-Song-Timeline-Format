@@ -24,6 +24,23 @@ from ostf_sdk import encode_draft_tool_proposal_request, parse_draft_tool_propos
 
 
 class ToolNegotiationTest(unittest.TestCase):
+    def assert_audio_take_groups_cli(self, package, report):
+        from ostf_sdk.validate_cli import main as validate_main
+        with TemporaryDirectory() as directory:
+            input_path = Path(directory) / "input.ostfp"
+            original = package.copy_bytes()
+            input_path.write_bytes(original)
+            stdout = StringIO()
+            with redirect_stdout(stdout):
+                self.assertEqual(validate_main(["--audio-take-groups", "--auto", str(input_path)]),
+                                 1 if report.diagnostics else 0)
+            self.assertEqual(json.loads(stdout.getvalue()), {
+                "reportVersion": 1, "stage": "audio-take-groups", "scope": report.scope,
+                "productionPresent": report.production_present, "error": None, "diagnostics": [
+                    {"code": row.code, "documentPath": row.document_path, "pointer": row.pointer, "subjectId": row.subject_id}
+                    for row in report.diagnostics]})
+            self.assertEqual(input_path.read_bytes(), original)
+
     def test_shared_tool_proposal_request(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-negotiation-cases.json"
         fixture = json.loads(path.read_bytes())
@@ -920,18 +937,7 @@ class ToolNegotiationTest(unittest.TestCase):
                 self.assertEqual([(row.code, row.document_path, row.pointer, row.subject_id) for row in report.diagnostics],
                                  [("managed-region-automation", "production.json", f"/automation/{i}/target/audioRegionId", region_id)
                                   for i, region_id in enumerate(("region", "output"))])
-                from ostf_sdk.validate_cli import main as validate_main
-                with TemporaryDirectory() as directory:
-                    input_path = Path(directory) / "baseline.ostfp"
-                    input_path.write_bytes(baseline_with_automation.copy_bytes())
-                    stdout = StringIO()
-                    with redirect_stdout(stdout):
-                        self.assertEqual(validate_main(["--audio-take-groups", "--auto", str(input_path)]), 1)
-                    self.assertEqual(json.loads(stdout.getvalue()), {
-                        "reportVersion": 1, "stage": "audio-take-groups", "scope": report.scope,
-                        "productionPresent": True, "error": None, "diagnostics": [
-                            {"code": row.code, "documentPath": row.document_path, "pointer": row.pointer, "subjectId": row.subject_id}
-                            for row in report.diagnostics]})
+                self.assert_audio_take_groups_cli(baseline_with_automation, report)
                 self.assertEqual(validate_ostfp_audio_take_groups(audio.copy_bytes(), limits).diagnostics, ())
                 from ostf_sdk import (CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection,
                                       inspect_ostfp_audio_comp_selection, write_ostfp_audio_comp_selection)
@@ -1156,9 +1162,14 @@ class ToolNegotiationTest(unittest.TestCase):
                             "kind": "audioRegion", "audioRegionId": "alternate-output", "parameter": "mute"}
                         automated = package_with_production(invalid_automation)
                         automation_pointer = "/automation/0/target/audioRegionId"
+                        automation_audit = validate_candidate_audio_take_groups(automated.copy_bytes(), limits)
                         self.assertTrue(any(row.code == "managed-region-automation" and row.pointer == automation_pointer
                                             and row.document_path == "production.json" and row.subject_id == "alternate-output"
-                                            for row in validate_candidate_audio_take_groups(automated.copy_bytes(), limits).diagnostics))
+                                            for row in automation_audit.diagnostics))
+                        self.assert_audio_take_groups_cli(automated, automation_audit)
+                        clean_audit = validate_candidate_audio_take_groups(managed_package.copy_bytes(), limits)
+                        self.assertEqual(clean_audit.diagnostics, ())
+                        self.assert_audio_take_groups_cli(managed_package, clean_audit)
                         with self.assertRaises(SdkError) as failure:
                             inspect_candidate_audio_comp_selection(automated.copy_bytes(), limits, "group", "alternate-comp")
                         self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
