@@ -1004,6 +1004,41 @@ class ToolNegotiationTest(unittest.TestCase):
                         alternate["audioRegions"][output_index]["mute"] = True
                         alternate["audioRegions"][-1]["mute"] = False
                         self.assertEqual(switched.copy_bytes(), package_with_production(alternate).copy_bytes())
+                        model = alternate["audioModel"]
+                        render_region = alternate["audioRegions"][output_index]
+                        render_asset = next(asset for asset in alternate["assets"] if asset["id"] == "render")
+                        model["sources"].append({"id": "stored", "assetId": "render", "assetSha256": render_asset["sha256"],
+                                                 "role": "rendered", "decoding": "pcm-container",
+                                                 "derivedFromSourceIds": ["recording"]})
+                        model["objects"] = [{"id": "input-object", "kind": "mixture", "provenance": "authored",
+                                             "isolation": "not-separated", "sourceRange": {
+                                                 "sourceId": "recording", "startFrame": 0, "frameCount": 1, "channels": [0]}}]
+                        model["editPlans"] = [{"id": "edit", "inputSourceIds": ["recording"], "analysisIds": [],
+                                               "hypothesisIds": [], "state": "ready", "operations": [{
+                                                   "id": "gain", "kind": "gain", "gainDb": -3, "targetObjectId": "input-object",
+                                                   "coordinateSpace": "original-source-frames"}]}]
+                        render_entry = {"id": "saved-render", "editPlanId": "edit", "scoreSha256": alternate["score"]["sha256"],
+                                        "engine": {"id": "test/render", "version": "1"},
+                                        "inputs": [{"sourceId": "recording", "assetSha256": wave_hash}],
+                                        "coveredAudioRegionIds": ["region"], "outputAudioRegionIds": [render_region["id"]],
+                                        "output": {"sourceId": "stored", "startFrame": 0, "frameCount": render_asset["frameCount"]},
+                                        "mode": "replacement", "stage": "pre-channel-processing",
+                                        "determinism": "stored-output-only"}
+                        model["renders"] = [render_entry]
+                        related = package_with_production(alternate)
+                        with self.assertRaisesRegex(SdkError, "saved Audio Model render participant"):
+                            write_candidate_audio_comp_selection(
+                                related.copy_bytes(), related.identify(), limits, "group", "comp")
+                        alternate["audioRegions"].append(dict(render_region, id="independent-render", startTick=3000))
+                        render_entry["outputAudioRegionIds"] = ["independent-render"]
+                        unrelated = package_with_production(alternate)
+                        preserved = write_candidate_audio_comp_selection(
+                            unrelated.copy_bytes(), unrelated.identify(), limits, "group", "comp")
+                        preserved_project = inspect_native_ostfp_candidate(preserved.copy_bytes(), limits)
+                        self.assertEqual(json.loads(preserved_project.read_member("production.json").copy_bytes())["audioModel"],
+                                         model)
+                        self.assertEqual(preserved_project.resolve_resource("production.json", "productionAsset", "render").copy_bytes(),
+                                         rendered.copy_bytes())
                         invalid_region_document["audioRegions"][output_index]["sourceFrameCount"] += 1
                         invalid_archive = package_with_production(invalid_region_document)
                         invalid_audit = validate_candidate_audio_take_groups(invalid_archive.copy_bytes(), limits)

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## PythonでComp選択と保存Renderの依存を検証
+
+既存Compを有効化する変更で、保存Renderの出力Regionのミュートが変わる場合に書込を拒否した。独立した出力Regionを指す対照では、再読込後のAudio ModelとRender音声の元バイトを照合した。WindowsでPythonのツール試験12件が通過した。次は保存Renderの入力側だけに変更が及ぶ場合を検証する。
+
 ## Audio Comp選択と保存Renderの依存を照合
 
 両SDKで、ミュートを変更するRegionが保存Renderの入力または出力に使われている場合に書込を拒否する。TypeScriptで関連Renderの拒否と独立Renderの保持を確認した。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。Pythonで非空Renderを使う対照試験と関連Renderの再生成は後続。
