@@ -420,7 +420,7 @@ jobs:
           invalid_scores["harmony-chord-voicing-length"] = {
               **score, "harmony": {"chords": [short_voicing], "scales": []}
           }
-          no_velocity_voicing = {**voiced_chord, "voicing": {"pitches": voiced_chord["voicing"]["pitches"]}}
+          no_velocity_voicing = {**voiced_chord, "id": "test-chord-without-velocities", "voicing": {"pitches": voiced_chord["voicing"]["pitches"]}}
           ordered_scope = {**scale, "targets": [
               {"type": "note", "id": clip["notes"][0]["id"]},
               {"type": "chord", "id": chord["id"]},
