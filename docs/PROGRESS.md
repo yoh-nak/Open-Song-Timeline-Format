@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## phrasingとvocalFreedomの対照試験を両OSで確認
+
+Ubuntu・macOSのネイティブ試験で、フレーズ長の逆転（46245115825）、未宣言Voice（46245173810）、別文書の代替Phrase（46245224766）の拒否を確認した。正常例も受理した。列挙値の新規CI 46245289218は実行中。STATUS.jsonとSDK対応表を更新した。
+
 ## C++でphrasingの列挙値を検査
 
 固定Coreのdevelopment、contour、energyShapeを互いに独立した値集合で照合する。contourで有効なascendingをenergyShapeに入れた場合の拒否例を、risingの受理例と対にした。差分検査済み。実行結果はCI待ち。
