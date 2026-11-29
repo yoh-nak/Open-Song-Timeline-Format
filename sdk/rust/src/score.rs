@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{hash_map::Entry, HashMap, HashSet};
 
 use crate::{ByteError, ByteSequence, MAX_SAFE_COUNT, OstfpPreparedSegment, OstfpPreparedVisit};
 use crate::manifest_json::{object, parse, project_finite_visit_route, score_integer, string, visit_count, visit_range, Json};
@@ -65,6 +65,7 @@ fn inspect_visit_parts(
     }
     let Some(Json::Array(visits)) = plan.get("visits") else { return Err(INVALID) };
     let mut result: Vec<Vec<ScoreVisitPart>> = (0..visits.len()).map(|_| Vec::new()).collect();
+    let mut roles_by_track = HashMap::new();
     for visit in visits {
         let visit = object(visit)?;
         let ordinal = usize::try_from(visit_count(visit.get("ordinal"))?).map_err(|_| INVALID)?;
@@ -95,29 +96,57 @@ fn inspect_visit_parts(
             for id in replaces_direction_ids.iter().flatten() {
                 if !replacements.insert(id.as_str()) { return Err(INVALID); }
             }
+            let mut checked_replacements = HashSet::new();
             if let Some(role) = &role {
-                if let Some(directions) = track.get("directions") {
-                    let Json::Array(directions) = directions else { return Err(INVALID) };
-                    for direction in directions {
-                        let direction = object(direction)?;
-                        if string(direction, "type")? != "playingRole" { continue; }
-                        let (start, end) = visit_range(direction)?;
-                        if !segments.iter().any(|segment| start < segment.source_start_tick + segment.duration_ticks &&
-                            segment.source_start_tick < end) { continue; }
-                        let id = string(direction, "id")?;
-                        let params = object(direction.get("parameters").ok_or(INVALID)?)?;
-                        let source_role = string(params, "role")?;
-                        if source_role.is_empty() || (!replacements.remove(id.as_str()) && source_role != *role) {
+                let timed_roles = match roles_by_track.entry(track_id.clone()) {
+                    Entry::Occupied(entry) => entry.into_mut(),
+                    Entry::Vacant(entry) => entry.insert(inspect_timed_playing_roles(track)?),
+                };
+                for segment in segments {
+                    let start = segment.source_start_tick;
+                    let end = start + segment.duration_ticks;
+                    let first = timed_roles.partition_point(|direction| direction.end <= start);
+                    for direction in timed_roles[first..].iter().take_while(|direction| direction.start < end) {
+                        if replacements.contains(direction.id.as_str()) {
+                            checked_replacements.insert(direction.id.as_str());
+                        } else if direction.role != *role {
                             return Err(INVALID);
                         }
                     }
                 }
             }
-            if !replacements.is_empty() { return Err(INVALID); }
+            if checked_replacements.len() != replacements.len() { return Err(INVALID); }
             output.push(ScoreVisitPart { track_id, realization, role, replaces_direction_ids });
         }
     }
     Ok(result)
+}
+
+struct TimedPlayingRole {
+    id: String,
+    role: String,
+    start: u64,
+    end: u64,
+}
+
+fn inspect_timed_playing_roles(track: &HashMap<String, Json<'_>>) -> Result<Vec<TimedPlayingRole>, ByteError> {
+    let Some(directions) = track.get("directions") else { return Ok(Vec::new()) };
+    let Json::Array(directions) = directions else { return Err(INVALID) };
+    let mut ids = HashSet::new();
+    let mut roles = Vec::new();
+    for direction in directions {
+        let direction = object(direction)?;
+        if string(direction, "type")? != "playingRole" { continue; }
+        let (start, end) = visit_range(direction)?;
+        let id = string(direction, "id")?;
+        let params = object(direction.get("parameters").ok_or(INVALID)?)?;
+        let role = string(params, "role")?;
+        if id.is_empty() || role.is_empty() || !ids.insert(id.clone()) { return Err(INVALID); }
+        roles.push(TimedPlayingRole { id, role, start, end });
+    }
+    roles.sort_unstable_by_key(|direction| direction.start);
+    if roles.windows(2).any(|pair| pair[0].end > pair[1].start) { return Err(INVALID); }
+    Ok(roles)
 }
 
 #[derive(Debug, PartialEq)]
@@ -269,6 +298,13 @@ mod tests {
         assert_eq!(inspect(&input.replace(r#"["timed-role"]"#, "[]")), Err(INVALID));
         assert_eq!(inspect(&input.replace(r#""replacesDirectionIds":[]"#, r#""replacesDirectionIds":["timed-role"]"#)),
             Err(INVALID));
+        for (id, start) in [("other-role", 479), ("timed-role", 480)] {
+            let extra = format!(r#",{{"id":"{id}","type":"playingRole","start":{start},"duration":1,"parameters":{{"role":"solo"}}}}]"#);
+            let invalid = input.replace(r#""role":"solo"}}]"#, &format!(r#""role":"solo"}}}}{extra}"#));
+            assert_ne!(invalid, input);
+            assert!(parse(invalid.as_bytes()).is_ok());
+            assert_eq!(inspect(&invalid), Err(INVALID));
+        }
     }
 
     use super::*;

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## RustのVisitロール照合で重複と重複区間を拒否
+
+固定5.4 COMPLETE_MANUALの同一TrackのplayingRole非重複規則に従って、関連Trackのロールを開始Tick順に検査し、ID重複を拒否する。Visitごとに全Directionを走査する代わりに、Track単位で索引を再利用し、ソース区間と交差する範囲を検索する。同じDirectionが複数のソース区間と交差しても置換先は一つとして扱う。Windows Rust 1.85.1の通常19件と候補相互運用1件が成功した。
+
 ## 共通候補OSTFPでRustのVisit Part投影を照合
 
 TypeScriptが生成する共通候補OSTFPに、同一TrackのplayingRoleを置換するVisitと、Direction終了・開始境界で交差せず空の置換を持つVisitを追加した。Rustが実現方式とロール・置換をordinal順に返し、区間経路は準備済みセッションと引き続き一致する。Windows Rust 1.85.1の通常19件と相互運用1件が成功。C++側の共通入力の新ケースはCI待ち。
