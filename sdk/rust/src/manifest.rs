@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::{require_count, ByteError, OstfpStoredZipInspection};
 
@@ -23,6 +23,39 @@ pub struct OstfpManifestProjection {
     pub history: Vec<OstfpMemberDeclaration>,
 }
 
+pub(crate) struct OstfpResourceBinding {
+    pub document_path: String,
+    pub resource_kind: String,
+    pub resource_id: String,
+    pub asset_id: String,
+}
+
+/// Local Manifest bindings backed by byte-verified archive members.
+pub struct OstfpVerifiedBindings<'a> {
+    score: &'a [u8],
+    assets: HashMap<String, &'a [u8]>,
+    bindings: Vec<OstfpResourceBinding>,
+}
+
+impl<'a> OstfpVerifiedBindings<'a> {
+    pub fn score(&self) -> &'a [u8] {
+        self.score
+    }
+
+    pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]> {
+        self.assets.get(id).copied()
+    }
+
+    /// Resolve an exact Manifest binding from a document resource identity.
+    pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]> {
+        let binding = self.bindings.iter().find(|binding| {
+            binding.document_path == document_path && binding.resource_kind == resource_kind &&
+                binding.resource_id == resource_id
+        })?;
+        self.embedded_asset(&binding.asset_id)
+    }
+}
+
 /// Check the supported version pair, local member coverage, lengths and SHA-256.
 ///
 /// The JSON callback must reject malformed input and duplicate JSON keys. Lengths
@@ -31,13 +64,23 @@ pub struct OstfpManifestProjection {
 pub fn verify_ostfp_manifest_members(
     archive: &OstfpStoredZipInspection,
     decode: impl FnOnce(&[u8]) -> Result<OstfpManifestProjection, ByteError>,
-    mut sha256: impl FnMut(&[u8]) -> Result<[u8; 32], ByteError>,
+    sha256: impl FnMut(&[u8]) -> Result<[u8; 32], ByteError>,
     max_manifest_bytes: u64,
     max_member_bytes: u64,
 ) -> Result<&[u8], ByteError> {
     const INVALID: ByteError = ByteError::InvalidManifest;
     require_count(max_member_bytes)?;
     let manifest = decode(archive.read_member("manifest.json", max_manifest_bytes)?.ok_or(INVALID)?)?;
+    verify_projection(archive, &manifest, sha256, max_member_bytes)
+}
+
+fn verify_projection<'a>(
+    archive: &'a OstfpStoredZipInspection,
+    manifest: &OstfpManifestProjection,
+    mut sha256: impl FnMut(&[u8]) -> Result<[u8; 32], ByteError>,
+    max_member_bytes: u64,
+) -> Result<&'a [u8], ByteError> {
+    const INVALID: ByteError = ByteError::InvalidManifest;
     if manifest.package_format != "OSTFP" || manifest.score_format != "OSTF"
         || !matches!((manifest.package_version.as_str(), manifest.score_version.as_str()),
             ("1.4.0", "5.4.0") | ("2.0.0", "6.0.0"))
@@ -80,6 +123,42 @@ pub fn verify_ostfp_manifest_members(
     Ok(score)
 }
 
+/// Verify Manifest members and index explicit local bindings using the bundled decoder and digest.
+///
+/// This API checks Manifest references. The caller is responsible for verifying
+/// resource declarations in the source documents before using their bindings.
+pub fn inspect_ostfp_manifest_bindings(
+    archive: &OstfpStoredZipInspection,
+    max_manifest_bytes: u64,
+    max_member_bytes: u64,
+) -> Result<OstfpVerifiedBindings<'_>, ByteError> {
+    const INVALID: ByteError = ByteError::InvalidManifest;
+    require_count(max_member_bytes)?;
+    let bytes = archive.read_member("manifest.json", max_manifest_bytes)?.ok_or(INVALID)?;
+    let (manifest, asset_ids, bindings) = crate::manifest_json::decode_bindings(bytes)?;
+    let scope: HashSet<_> = std::iter::once(manifest.score.path.as_str())
+        .chain(manifest.documents.iter().map(|item| item.path.as_str())).collect();
+    let mut keys = HashSet::new();
+    let ids: HashSet<_> = asset_ids.iter().map(String::as_str).collect();
+    if ids.len() != asset_ids.len() || ids.contains("") {
+        return Err(INVALID);
+    }
+    for binding in &bindings {
+        let key = (binding.document_path.as_str(), binding.resource_kind.as_str(), binding.resource_id.as_str());
+        if !scope.contains(key.0) || key.1.is_empty() || key.2.is_empty() ||
+            !ids.contains(binding.asset_id.as_str()) || !keys.insert(key)
+        {
+            return Err(INVALID);
+        }
+    }
+    let score = verify_projection(archive, &manifest, crate::sha256, max_member_bytes)?;
+    let mut assets = HashMap::new();
+    for (id, declaration) in asset_ids.into_iter().zip(manifest.assets) {
+        assets.insert(id, archive.read_member(&declaration.path, max_member_bytes)?.ok_or(INVALID)?);
+    }
+    Ok(OstfpVerifiedBindings { score, assets, bindings })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -97,6 +176,15 @@ mod tests {
         };
         let score = verify_ostfp_manifest_members(&archive, decode, crate::sha256, 65536, LIMIT).unwrap();
         assert_eq!(score, archive.read_member(&crate::decode_ostfp_manifest_json(manifest_bytes).unwrap().score.path, LIMIT).unwrap().unwrap());
+        let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, LIMIT).unwrap();
+        assert_eq!(bindings.score(), score);
+        assert_eq!(bindings.bound_resource("production.json", "productionAsset", "source-audio"),
+            archive.read_member("assets/source.wav", LIMIT).unwrap());
+        assert_eq!(bindings.bound_resource("dsp.json", "dspResource", "two-tap-coefficients"),
+            bindings.embedded_asset("package-two-tap-coefficients"));
+        assert!(bindings.embedded_asset("package-two-tap-coefficients").is_some());
+        assert_eq!(bindings.bound_resource("dsp.json", "productionAsset", "two-tap-coefficients"), None);
+        assert_eq!(bindings.embedded_asset("missing"), None);
         for amend in [
             (|m: &mut OstfpManifestProjection| m.assets[0].sha256[0] ^= 1) as fn(&mut OstfpManifestProjection),
             |m| m.assets[0].byte_length = None,

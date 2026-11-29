@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::str::Chars;
 
 use crate::{ByteError, OstfpManifestProjection, OstfpMemberDeclaration, MAX_SAFE_COUNT};
+use crate::manifest::OstfpResourceBinding;
 
 const INVALID: ByteError = ByteError::InvalidManifest;
 
@@ -223,15 +224,17 @@ fn members(root: &HashMap<String, Json<'_>>, field: &str, length: Option<&str>, 
     }
 }
 
-/// Decode the local member projection, rejecting duplicate JSON keys at every depth.
-pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjection, ByteError> {
+fn parse(bytes: &[u8]) -> Result<Json<'_>, ByteError> {
     let mut parser = Parser(std::str::from_utf8(bytes).map_err(|_| INVALID)?.chars());
     let value = parser.value(0)?;
     parser.whitespace();
     if parser.peek().is_some() {
         return Err(INVALID);
     }
-    let root = object(&value)?;
+    Ok(value)
+}
+
+fn project(root: &HashMap<String, Json<'_>>) -> Result<OstfpManifestProjection, ByteError> {
     let score = object(root.get("score").ok_or(INVALID)?)?;
     Ok(OstfpManifestProjection {
         package_format: string(root, "packageFormat")?,
@@ -243,6 +246,32 @@ pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjectio
         assets: members(root, "assets", Some("sizeBytes"), false)?,
         history: members(root, "history", Some("byteLength"), true)?,
     })
+}
+
+/// Decode the local member projection, rejecting duplicate JSON keys at every depth.
+pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjection, ByteError> {
+    project(object(&parse(bytes)?)?)
+}
+
+type BindingProjection = (OstfpManifestProjection, Vec<String>, Vec<OstfpResourceBinding>);
+
+pub(crate) fn decode_bindings(bytes: &[u8]) -> Result<BindingProjection, ByteError> {
+    let value = parse(bytes)?;
+    let root = object(&value)?;
+    let manifest = project(root)?;
+    let Some(Json::Array(assets)) = root.get("assets") else { return Err(INVALID) };
+    let ids = assets.iter().map(|asset| string(object(asset)?, "id")).collect::<Result<Vec<_>, _>>()?;
+    let Some(Json::Array(rows)) = root.get("bindings") else { return Err(INVALID) };
+    let bindings = rows.iter().map(|row| {
+        let row = object(row)?;
+        Ok(OstfpResourceBinding {
+            document_path: string(row, "documentPath")?,
+            resource_kind: string(row, "resourceKind")?,
+            resource_id: string(row, "resourceId")?,
+            asset_id: string(row, "assetId")?,
+        })
+    }).collect::<Result<_, ByteError>>()?;
+    Ok((manifest, ids, bindings))
 }
 
 #[cfg(test)]
