@@ -4,7 +4,8 @@
     "revisions": [1, 2, 3],
     "operations": [
       {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": []},
-      {"operation": "edit-scale", "target": "harmony-range", "requiredHostFeatures": []}
+      {"operation": "edit-scale", "target": "harmony-range", "requiredHostFeatures": []},
+      {"operation": "example.org/quantize-clip-v1", "target": "clip-selection", "requiredHostFeatures": []}
     ]
   },
   "tool": {
@@ -13,7 +14,9 @@
       {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": ["edit-transaction"]},
       {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": []},
       {"operation": "edit-scale", "target": "harmony-range", "requiredHostFeatures": ["edit-transaction"]},
-      {"operation": "process-note-events", "target": "track-event-stream", "requiredHostFeatures": []}
+      {"operation": "process-note-events", "target": "track-event-stream", "requiredHostFeatures": []},
+      {"operation": "example.org/quantize-clip-v1", "target": "clip-selection", "requiredHostFeatures": ["edit-transaction"]},
+      {"operation": "example.org/transpose-clip-v1", "target": "clip-selection", "requiredHostFeatures": ["edit-transaction"]}
     ]
   },
   "cases": [
@@ -21,6 +24,8 @@
     {"target": "harmony-range", "features": ["edit-transaction"], "agreement": {"revision": 2, "operations": ["edit-scale"]}},
     {"target": "harmony-range", "features": [], "agreement": null},
     {"target": "track-event-stream", "features": [], "agreement": null},
+    {"target": "clip-selection", "features": [], "agreement": null},
+    {"target": "clip-selection", "features": ["edit-transaction"], "agreement": {"revision": 2, "operations": ["example.org/quantize-clip-v1"]}},
     {"target": "note-selection", "features": [], "toolRevisions": [4], "agreement": null},
     {"target": "note-selection", "features": [], "toolRevisions": [1, true], "hostRevisions": [1, 2], "agreement": {"revision": 1, "operations": ["edit-note-velocity"]}}
   ]

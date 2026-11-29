@@ -190,7 +190,7 @@ Production SessionとPortable DSPは、編集前の本文に新しいScoreのSHA
 
 同じ操作を配布CLIから呼ぶ場合は `ostf-convert set-candidate-score-title CANDIDATE.ostfp "New title" OUTPUT.ostfp` を使う。成功時のJSONには元ZIPと出力ZIPの長さ・SHA-256、再束縛した文書のパスが含まれる。既存の出力ファイルは `CLI.OUTPUT_EXISTS` で拒否する。
 
-Studioコミット `d37a1d1` の `src/ui/OstfpPreview.cpp` にあるManifest版の分岐を2026-11-29に確認した。このプレビュー経路は1.0.0、1.1.0、1.2.0を受理し、候補2.0.0は版チェックで拒否する。候補対応ビルドでの起動・編集・再保存は未検証。
+Studioコミット `d37a1d1` の既存プレビュー経路はManifest 1.0.0、1.1.0、1.2.0を受理する。後続のWindowsビルドでは、候補の読取専用経路を `--startup-smoke` で確認した。SDKが生成した単体候補・候補OSTFPと、独立したSDKのConverterで曲名を変更した候補OSTFPを開けた。編集済みファイルのバイトはStudioで開いた前後で一致した。Studio本体による候補の編集・再保存は未検証。[実行ファイルと入力の識別子](PROGRESS.md)
 
 Studioの `7e1dbd8f933f86371fea7717df0cacfdaf704675` の `src/ui/OstfpPreview.cpp` にある `readOstfpPreview` をソース上で確認した。
 
