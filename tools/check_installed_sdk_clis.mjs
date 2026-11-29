@@ -303,6 +303,16 @@ try {
     await writeFile(path, contents);
     return path;
   };
+  const liteReference = new URL("../reference/ostf-5.4.0/examples/06-lite-loss-report.json", import.meta.url);
+  const authoredLite = JSON.parse(await readFile(liteReference, "utf8"));
+  const richSource = fileURLToPath(new URL(authoredLite.source.uri, liteReference));
+  const wrapperScore = bytes(JSON.stringify(fixture.core));
+  const wrapperManifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: fixture.wrapper.projectId,
+    title: fixture.core.song.title, score: { path: scorePath, format: "OSTF", version: "5.4.0",
+      sha256: (await wrapperScore.identify()).sha256 }, documents: [], assets: [], bindings: [] };
+  const wrapper = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
+    bytes(JSON.stringify(wrapperManifest)), wrapperScore, [], limits);
+  const liteInput = await store("lite-wrapper.ostfp", wrapper.copyBytes());
   const extension = { operation: "example.org/quantize-clip-v1", target: "clip-selection", requiredHostFeatures: ["edit-transaction"] };
   if (probe && capability.operations.some(entry => entry.operation === extension.operation)) {
     const extensionAgreement = negotiateDraftTool({ revisions: [1], operations: [extension] }, capability,
@@ -1021,6 +1031,33 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       cwd: directory, encoding: "utf8", timeout: 30000,
     });
     const validated = run("ostf-validate", source);
+    const liteOutput = join(directory, label + "-song.ostfl.json");
+    auditFiles.push(liteOutput);
+    const collapseLite = (path, ...options) => run("ostf-convert", "collapse-package-lite", path, liteOutput, ...options);
+    const refusedLite = collapseLite(richSource);
+    assert.equal(refusedLite.status, 1, refusedLite.error?.message ?? refusedLite.stderr);
+    const refusedReport = JSON.parse(refusedLite.stdout);
+    assert.equal(refusedReport.basis, "implementation-report");
+    assert.equal(refusedReport.status, "rejected");
+    assert.equal(Object.hasOwn(refusedReport, "output"), false);
+    assert.deepEqual(refusedReport.source, { ...authoredLite.source, uri: pathToFileURL(richSource).href });
+    for (const expected of authoredLite.losses) {
+      const pointer = expected.code === "identity-change" ? "/projectId" : expected.pointer;
+      assert.ok(refusedReport.losses.some(loss => loss.code === expected.code &&
+        loss.documentPath === expected.documentPath && loss.pointer === pointer));
+    }
+    await assert.rejects(readFile(liteOutput), { code: "ENOENT" });
+    const wrapperArgs = ["--wrapper-project-id", fixture.wrapper.projectId];
+    const acceptedLite = collapseLite(liteInput, ...wrapperArgs);
+    assert.equal(acceptedLite.status, 0, acceptedLite.error?.message ?? acceptedLite.stderr);
+    const acceptedBytes = await readFile(liteOutput);
+    assert.deepEqual(JSON.parse(acceptedBytes), fixture.canonicalLite);
+    assert.deepEqual(JSON.parse(acceptedLite.stdout).output, { uri: pathToFileURL(liteOutput).href,
+      ...await bytes(acceptedBytes).identify(), mediaType: "application/json" });
+    const occupiedLite = collapseLite(liteInput, ...wrapperArgs);
+    assert.equal(occupiedLite.status, 1);
+    assert.match(occupiedLite.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(await readFile(liteOutput), acceptedBytes);
     assert.equal(validated.status, 0, validated.error?.message ?? validated.stderr);
     assert.deepEqual(JSON.parse(validated.stdout), { reportVersion: 1, stage: "interchange", diagnostics: [], error: null });
     for (const { path, content } of cropCases) {

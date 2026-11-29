@@ -109,13 +109,13 @@ def project_core_to_lite(
 
 
 def convert_ostfp_to_lite(
-    source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str, max_output_bytes: int, max_events: int,
+    source: bytes | bytearray, limits: OstfpLimits, wrapper_project_id: str | None, max_output_bytes: int, max_events: int,
     *, locations: LiteConversionLocations | None = None,
 ) -> LiteCoreConversion:
-    """Strictly collapse a Score-only OSTFP with a caller-identified wrapper-only project ID."""
+    """Pass None to retain the project identity, or explicitly identify a dispensable wrapper."""
     _require_count(max_output_bytes, "max_output_bytes")
-    if not isinstance(wrapper_project_id, str) or not wrapper_project_id:
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly identified wrapper-only project ID.")
+    if wrapper_project_id is not None and (not isinstance(wrapper_project_id, str) or not wrapper_project_id):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected None or a nonempty wrapper-only project ID.")
     _require_count(max_events, "max_events")
     package = inspect_ostfp(source, limits)
     manifest = parse_json(package.read_member("manifest.json").copy_bytes())

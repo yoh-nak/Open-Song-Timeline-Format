@@ -4701,6 +4701,12 @@ test("strict OSTFP collapse identifies the archive and reports separate document
   assert.deepEqual(result.original.copyBytes(), raw);
   assert.deepEqual(result.sourceIdentity, await identifyBytes(raw, raw.byteLength));
   assert.equal(result.report.source.mediaType, "application/vnd.ostf-project+zip");
+  await assert.rejects(convertOstfpToLite(raw, limits, null, 4096, 16, locations), error => {
+    assert.ok(error instanceof LiteCollapseError);
+    assert.deepEqual(error.report.losses.map(loss => [loss.documentPath, loss.pointer, loss.code]),
+      [["manifest.json", "/projectId", "identity-change"]]);
+    return true;
+  });
 
   const changed = structuredClone(core);
   changed.tracks[0].clips[0].notes[0].id = wrapper.differentNoteId;

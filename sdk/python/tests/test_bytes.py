@@ -2906,6 +2906,10 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
         self.assertEqual(result.original.copy_bytes(), raw)
         self.assertEqual(result.source_identity, identify_bytes(raw, len(raw)))
         self.assertEqual(result.report["source"]["mediaType"], mime)
+        with self.assertRaises(LiteCollapseError) as retained:
+            convert_ostfp_to_lite(raw, limits, None, 4096, 16, locations=self.locations)
+        self.assertEqual([(loss["documentPath"], loss["pointer"], loss["code"]) for loss in retained.exception.report["losses"]],
+                         [("manifest.json", "/projectId", "identity-change")])
 
         changed = deepcopy(core)
         changed["tracks"][0]["clips"][0]["notes"][0]["id"] = wrapper["differentNoteId"]

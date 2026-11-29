@@ -94,14 +94,14 @@ export async function projectCoreToLite(
     "collapse", "application/json", locations, losses);
 }
 
-/** Strictly collapse a Score-only OSTFP whose project ID the caller identifies as wrapper-only. */
+/** Pass null to retain the project identity, or explicitly identify a dispensable wrapper. */
 export async function convertOstfpToLite(
-  source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string, maxOutputBytes: number, maxEvents: number,
+  source: Uint8Array, limits: OstfpLimits, wrapperProjectId: string | null, maxOutputBytes: number, maxEvents: number,
   locations?: LiteConversionLocations,
 ) {
   requireOutputLimit(maxOutputBytes);
-  if (typeof wrapperProjectId !== "string" || wrapperProjectId.length === 0) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an explicitly identified wrapper-only project ID.");
+  if (wrapperProjectId !== null && (typeof wrapperProjectId !== "string" || wrapperProjectId.length === 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected null or a nonempty wrapper-only project ID.");
   }
   requireEventLimit(maxEvents);
   const pack = await inspectOstfp(source, limits);

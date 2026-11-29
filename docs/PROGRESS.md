@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## プロジェクトIDを保持するOSTFP→Lite変換を両Converterに追加
+
+TypeScriptとPythonのSDKはラッパー専用IDを指定できない場合も変換報告書を返す。`ostf-convert collapse-package-lite` は既定でプロジェクトIDを保持する。Windowsで公式例03を渡した結果、両CLIの報告書は全項目が一致した。固定版の例06にある演奏指示、Expression文書、プロジェクト識別の損失を確認した。最小ラッパーはIDの明示で正規Liteを生成でき、既存出力を指定した再実行では保存済みバイトが維持された。成功・拒否の報告書を固定版の共通定義とLiteスキーマで照合した。[実行例](../examples/sdk/lite-expansion.md)
+
+WindowsでTypeScriptのビルドと両SDKの該当試験が通過した。直前の同梱文書対応 `f5a1828` の配布CIも成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46282894634)
+
+次は、コードが置かれていない小節を含む有効なLiteが、展開と厳密な逆変換を往復できるか確認する。
+
 ## Lite書き出しで失われる同梱文書をManifestの順に特定
 
 両SDKが、固定OSTFPの厳密なLite変換で `manifest.json` の `/documents` に加え、変換できない各文書のパスを返す。固定5.4.0の公式例03で `expression.json`、公式例04で `production.json`、`dsp.json`、`example.json` を確認した。各項目は文書全体を指し、報告書のSHA-256とバイト長は入力ZIPに一致した。補足文書63件と64件の試験で、診断がちょうど上限64件に収まる場合と超過する場合も区別できた。[使用例](../examples/sdk/lite-expansion.md)

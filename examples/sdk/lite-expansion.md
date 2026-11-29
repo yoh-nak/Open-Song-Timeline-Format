@@ -26,6 +26,14 @@ CoreのノートIDだけを変更した場合の拒否例では、LiteCollapseEr
 { "code": "unsupported-companion", "documentPath": "expression.json", "pointer": "", "severity": "not-representable", "description": "Strict Lite collapse: source-member." }
 ```
 
+両言語のConverterで、固定版の公式例と同じ3種類の損失を確認できる。次のコマンドは終了コード1で、演奏指示、Expression文書、プロジェクトIDの位置を含むJSON報告書を標準出力に返す。
+
+```text
+ostf-convert collapse-package-lite reference/ostf-5.4.0/examples/03-musical-expression.ostfp song.ostfl.json
+```
+
+Score単体を包んだ最小パッケージで、作成者がプロジェクトIDを使い捨てのラッパー用と確認できる場合は、末尾に `--wrapper-project-id ID` を指定する。厳密な変換が成立すれば新規ファイルにLiteを書き出し、終了コード0と入出力の識別情報を返す。
+
 変換レポートが必要なら、例えば入力URIに urn:example:lite-source、出力URIに urn:example:core-output を指定する。成功時の report.source と report.output は、返された元バイト列と出力のSHA-256・バイト長に対応する。この例は未実行。
 
 ノートIDとクリップIDを両方変更した場合、再展開後の比較では issues にそれぞれの different-value と原本上の位置が入る。同じ長さの配列内の比較で、複数の変更を独立に確認できる。この例は未実行。

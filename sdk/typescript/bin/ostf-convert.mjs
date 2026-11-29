@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { pathToFileURL } from "node:url";
 import { extractOstfpInterchangeOriginal, extractOstfpMigrationReviewCompanions, inspectDraftAudioRenderProvenance, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfpMigrationSource, migrateOstfpToNativeDraft,
+  convertOstfpToLite, LiteCollapseError,
   migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, planNativeOstfpMigration, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   appendCandidateHistorySnapshot, appendCandidateHistorySnapshotAndReissueEvidence, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource, SdkError,
   ByteSequence, replaceCandidateCoreTitle, setCandidateCoreSubtitle, replaceCandidateScoreTitle, replaceCandidatePackageTitleAndReissueEvidence, setCandidateScoreSubtitle, validateBaselineAudioRenderProjections, validateDraftAudioRenderMigrations, verifyCandidateAudioRenderMigration } from "../dist/index.js";
@@ -8,6 +10,7 @@ import { parseJson } from "../dist/json.js";
 
 const usage = [
   "Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT",
+  "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT [--wrapper-project-id ID]",
   "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT",
   "       ostf-convert restore-source DRAFT.ostfp OUTPUT",
   "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT",
@@ -96,6 +99,8 @@ async function main(args) {
     return 0;
   }
   const [operation, input] = args;
+  const collapsePackage = operation === "collapse-package-lite" &&
+    (args.length === 3 || (args.length === 5 && args[3] === "--wrapper-project-id" && !!args[4]));
   const extractReview = operation === "extract-migration-review" && args.length === 4;
   const restore = operation === "restore-source" && args.length === 3;
   const restoreCandidate = operation === "restore-candidate-source" && args.length === 3;
@@ -130,7 +135,7 @@ async function main(args) {
   const required = planOnly ? 2 : 3;
   const options = (planOnly || migrate) && args.length >= required ? readMigrationOptions(args.slice(required)) : null;
   const migrationCommand = options !== null;
-  if (!extractReview && !restore && !restoreCandidate && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
+  if (!collapsePackage && !extractReview && !restore && !restoreCandidate && !restoreSnapshot && !verifyRenders && !verifyCandidate && !trace &&
       !migrationCommand && !candidate && !appendSnapshot && !reissueSnapshot && !reissueTitle && !editCandidate && !editCandidateCore && !candidateCore && !projectCandidate && replayOptions === null && !extractCandidateEvidence &&
       (args.length !== 4 || operation !== "extract-original")) {
     console.error(usage);
@@ -138,7 +143,13 @@ async function main(args) {
   }
   try {
     const source = await readBounded(input);
-    if (extractReview) {
+    if (collapsePackage) {
+      const output = args[2];
+      const result = await convertOstfpToLite(source, limits, args[4] ?? null, limits.maxExpandedBytes, 250000,
+        { sourceUri: pathToFileURL(input).href, outputUri: pathToFileURL(output).href });
+      await writeNew(output, result.output.copyBytes());
+      console.log(JSON.stringify(result.report));
+    } else if (extractReview) {
       const [, , path, output] = args;
       const report = await extractOstfpMigrationReviewCompanions(source, limits, limits.maxExpandedBytes);
       const entry = report.entries.find(item => item.blocker.path === path);
@@ -269,7 +280,8 @@ async function main(args) {
     }
     return 0;
   } catch (error) {
-    if (error instanceof SdkError) console.error(`${error.diagnostic.code}: ${error.diagnostic.message}`);
+    if (error instanceof LiteCollapseError && error.report) console.log(JSON.stringify(error.report));
+    else if (error instanceof SdkError) console.error(`${error.diagnostic.code}: ${error.diagnostic.message}`);
     else if (error?.code === "EEXIST") console.error("CLI.OUTPUT_EXISTS: Output already exists.");
     else if (typeof error?.code === "string" && error.syscall) console.error("CLI.IO: Could not read input or create output.");
     else throw error;

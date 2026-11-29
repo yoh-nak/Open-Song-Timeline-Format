@@ -26,6 +26,7 @@
     "candidateScoreVersion": "6.0.0",
     "witness": "tools/check_native_candidate_schemas.mjs",
     "baselineMember": "examples/01-song.ostfl.json",
+    "strictPackageCli": "ostf-convert collapse-package-lite FILE.ostfp OUTPUT [--wrapper-project-id ID]",
     "compared": "candidate bytes across bindings and exact fixed Core after projection, strict collapse and re-expansion",
     "refusalCases": {
       "subtitleAfterCandidateEdit": "unsupported-field",

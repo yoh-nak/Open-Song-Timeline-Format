@@ -16,10 +16,12 @@ from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidat
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, replace_candidate_package_title_and_reissue_evidence, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
 from ._cli_input import _LIMITS, _read_bounded
+from ._lite import LiteCollapseError, LiteConversionLocations, convert_ostfp_to_lite
 from ._json import parse_json
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
+          "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT [--wrapper-project-id ID]\n"
           "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT\n"
           "       ostf-convert restore-source DRAFT.ostfp OUTPUT\n"
           "       ostf-convert restore-candidate-source CANDIDATE.ostfp OUTPUT\n"
@@ -167,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     restore = len(args) == 3 and args[0] == "restore-source"
     operation = args[0] if args else None
+    collapse_package = operation == "collapse-package-lite" and (
+        len(args) == 3 or (len(args) == 5 and args[3] == "--wrapper-project-id" and bool(args[4])))
     extract_review = operation == "extract-migration-review" and len(args) == 4
     restore_candidate = operation == "restore-candidate-source" and len(args) == 3
     restore_snapshot = {
@@ -205,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     required = 2 if plan_only else 3
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
-    if (not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
+    if (not collapse_package and not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
             and hop_count is None and not migration_command and not candidate and not append_snapshot and not reissue_snapshot and not reissue_title and not edit_candidate and not edit_candidate_core and not candidate_core
             and not project_candidate and replay_options is None and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
@@ -214,6 +218,14 @@ def main(argv: list[str] | None = None) -> int:
     operation, source = args[:2]
     try:
         data = _read_bounded(Path(source))
+        if collapse_package:
+            output = Path(args[2])
+            locations = LiteConversionLocations(Path(source).absolute().as_uri(), output.absolute().as_uri())
+            result = convert_ostfp_to_lite(data, _LIMITS, args[4] if len(args) == 5 else None,
+                                           _LIMITS.max_expanded_bytes, 250_000, locations=locations)
+            _write_new(output, result.output.copy_bytes())
+            print(json.dumps(result.report))
+            return 0
         if hop_count is not None:
             report, status = _trace_render(data, args[2], hop_count)
             print(json.dumps(report))
@@ -346,7 +358,10 @@ def main(argv: list[str] | None = None) -> int:
             report = {"reportVersion": 1, "operation": operation, "sourceId": source_id,
                       "resourceId": result.resource_id, "mediaType": result.media_type, "identity": result.identity.as_dict()}
     except SdkError as exc:
-        print(f"{exc.diagnostic.code}: {exc.diagnostic.message}", file=sys.stderr)
+        if isinstance(exc, LiteCollapseError) and exc.report is not None:
+            print(json.dumps(exc.report))
+        else:
+            print(f"{exc.diagnostic.code}: {exc.diagnostic.message}", file=sys.stderr)
     except FileExistsError:
         print("CLI.OUTPUT_EXISTS: Output already exists.", file=sys.stderr)
     except OSError:
