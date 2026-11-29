@@ -607,7 +607,15 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                     for (const auto& event : events.array_range()) {
                         const auto eventId = text(event, "id");
                         if (eventId.empty() || !entityIds.insert(eventId).second) invalid();
-                        if (kind == "techniques" || kind == "breathEvents") checkTiming(event);
+                        if (kind == "techniques" || kind == "breathEvents") {
+                            checkTiming(event);
+                            if (event.contains("intensity")) {
+                                const auto& fieldValue = required(event, "intensity");
+                                if (!fieldValue.is_number()) invalid();
+                                const auto intensity = fieldValue.as<double>();
+                                if (!(intensity >= 0 && intensity <= 1)) invalid();
+                            }
+                        }
                         const bool pitch = kind == "pitchCurves";
                         auto gate = pitchGates.end();
                         if (pitch || (kind != "breathEvents" && event.contains("targetNoteId"))) {

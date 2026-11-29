@@ -274,6 +274,12 @@ jobs:
           invalid_scores["vocal-pitch-point-gate"] = {
               **score, "tracks": [{**track, "clips": [gate_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          intense_breath = {"id": "test-invalid-breath-intensity", "start": 0, "duration": 1, "intensity": 1.5}
+          intense_performance = {**performances[0], "breathEvents": [intense_breath]}
+          intense_clip = {**clip, "vocalPerformances": [intense_performance, *performances[1:]]}
+          invalid_scores["vocal-event-intensity"] = {
+              **score, "tracks": [{**track, "clips": [intense_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           duplicate_performance = {**performances[0], "id": "test-duplicate-voice-performance"}
           duplicate_voice_clip = {**clip, "vocalPerformances": [*performances, duplicate_performance]}
           invalid_scores["duplicate-vocal-performance-voice"] = {
@@ -327,7 +333,7 @@ jobs:
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
