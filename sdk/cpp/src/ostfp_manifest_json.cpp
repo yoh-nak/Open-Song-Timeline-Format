@@ -537,19 +537,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (id.empty() || !slots.insert(std::move(id)).second) invalid();
             }
             std::unordered_set<std::string> ids;
-            std::unordered_set<std::string> clipIds;
-            std::unordered_set<std::string> noteIds;
+            auto entityIds = slots;
             overview.tracks.reserve(tracks.size());
             for (const auto& track : tracks.array_range()) {
                 auto id = text(track, "id");
                 const auto& clips = required(track, "clips");
-                if (id.empty() || !ids.insert(id).second || !clips.is_array()) invalid();
+                if (id.empty() || !entityIds.insert(id).second || !clips.is_array()) invalid();
+                ids.insert(id);
                 OstfTrackOverview entry{std::move(id), text(track, "name"), clips.size()};
                 entry.clips.reserve(clips.size());
                 for (const auto& clip : clips.array_range()) {
                     auto clipId = text(clip, "id");
                     const auto& notes = required(clip, "notes");
-                    if (clipId.empty() || !clipIds.insert(clipId).second || !notes.is_array()) invalid();
+                    if (clipId.empty() || !entityIds.insert(clipId).second || !notes.is_array()) invalid();
                     std::optional<std::string> name;
                     if (clip.contains("name")) name = text(clip, "name");
                     const auto start = integerField(clip, "start", 0, maxScoreTick);
@@ -559,7 +559,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     clipEntry.notes.reserve(notes.size());
                     for (const auto& note : notes.array_range()) {
                         auto noteEntry = noteOverview(note, start, slots);
-                        if (!noteIds.insert(noteEntry.id).second) invalid();
+                        if (!entityIds.insert(noteEntry.id).second) invalid();
                         clipEntry.notes.push_back(std::move(noteEntry));
                     }
                     entry.clips.push_back(std::move(clipEntry));
