@@ -13,9 +13,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,12 +37,14 @@ jobs:
         env:
           OSTF_DISTRIBUTION_TIMEOUT_MS: ${{ matrix.os == 'macos-15' && '900000' || '600000' }}
         run: |
-          export npm_execpath="$(npm root -g)/npm/bin/npm-cli.js"
+          if [[ "$RUNNER_OS" != Windows ]]; then
+            export npm_execpath="$(npm root -g)/npm/bin/npm-cli.js"
+          fi
           python tools/bootstrap_baseline.py
           node tools/build_native_draft_schemas.mjs "$RUNNER_TEMP/ostf-draft-schemas"
           node tools/check_sdk_distribution.mjs \
             "$RUNNER_TEMP/ostf-tools/node_modules/typescript/bin/tsc" \
-            "$(command -v python)" "" "$RUNNER_TEMP/ostf-draft-schemas" \
+            "$(python -c 'import sys; print(sys.executable, end="")')" "" "$RUNNER_TEMP/ostf-draft-schemas" \
             "$RUNNER_TEMP/ostf-tools/node_modules/ajv/dist/2020.js"
 
       - name: Verify recorded distribution evidence

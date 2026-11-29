@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 汎用SDKの初回配布候補 0.1.0-rc.1
+
+TypeScriptは `0.1.0-rc.1`、Pythonの配布メタデータは `0.1.0rc1` に進めた。モジュール名、CLI名、公開APIは維持した。npmとwheelの説明にはローカルインストール、能力宣言の取得、単体スコア検証の手順を記載した。npmが出力したロックファイルに固定コンパイラの取得先と完全性ハッシュを記録した。[TypeScript](../sdk/typescript/README.md)・[Python](../sdk/python/README.md)
+
+Windowsのビルド、TypeScript全74試験、Python全64試験、19系列の台帳照合が成功。両SDKの照会で同じSDK版と5件のofferを確認した。ローカルの隔離配布試験は新しいnpmとwheelのインストールと版の照合まで成功し、CLI一括試験で180秒の上限に達した。先行する規格本文の配布CIは[46303808089](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46303808089)で成功した。次にこのSDK候補をクリーンなコミットからWindows、Ubuntu、macOSで照合し、対応範囲と各成果物の識別子を記録する。
+
 ## 配布目録から読める規格本文
 
 目録版4の `specificationEntryPoint` に、6.0の文書版、継承の優先順、19系列の原典、移行・保存・実行の境界をまとめた。元のスキーマと規範章は同梱の5.4原典ZIPから回収できる。検査・変換の文書と任意のOSTF Tools草案もオフライン配置に含めた。日本語・英語のREADMEから同じ入口を開ける。[発行準備版の規格本文](../spec/6.0/SPECIFICATION.md)

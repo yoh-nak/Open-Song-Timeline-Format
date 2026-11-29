@@ -1,41 +1,38 @@
-# OSTF SDK Python development package
+# Open Song Timeline Format SDK for Python
 
-**0.1.0.dev0 — authored bounded inspections and byte primitives, installation/build/test not run.**
+SDK **0.1.0rc1** is the Python distribution of release candidate **0.1.0-rc.1**. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. Runtime operations use the Python standard library. [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop)
 
-This is Python's PEP 440 spelling of SDK development milestone **0.1.0-dev.0**. It is independent of the draft specification target 6.0.0. There is no native OSTF 6.0 parser in this package.
+## Install and inspect the local wheel
 
-`src/ostf_sdk` contains `ByteSequence`, exact-byte SHA-256 identity, local diagnostics and bounded Core and OSTFP prefix inspection. Runtime dependencies are Python's standard library. See [the shared scope](../README.md) and [API reference](../API_REFERENCE.md).
-
-The initial development target is Python 3.11+. The packaging backend is pinned to setuptools 77.0.3. This dependency and any environment compatibility remain unverified in this starter.
-
-From the repository root, future source-level commands are:
+Use a project virtual environment with Python 3.11 or later. Install the wheel built by the distribution audit.
 
 ```sh
-python -m unittest discover -s sdk/python/tests -p "test_*.py"
-python examples/sdk/byte_identity.py
+python -m pip install --no-index ./ostf_sdk_development-0.1.0rc1-py3-none-any.whl
 ```
 
-The tests and example insert the local source directory explicitly, so running them does not require an editable install. Both reference the real source, not a stub or an installed package with a matching name.
+The following example lists the offers declared by the installed binding.
 
-For application integration, use a project virtual environment and an editable install:
+```python
+import json
+from ostf_sdk import SDK_VERSION, describe_capabilities
 
-```sh
-python -m pip install -e sdk/python
+profile = json.loads(describe_capabilities())
+print(SDK_VERSION, [offer["id"] for offer in profile["offers"]])
 ```
 
-No command above was executed for this delivery. There is no upload configuration, token, wheel, source distribution, or automatic PyPI publication workflow. The development package name has not been reserved on PyPI.
+Use `ostf-validate --auto-core song.ostf` to validate a standalone score. The JSON report identifies the executed checks. The SDK also provides `ostf-convert` and `ostf-lite`. Each operation has its own supported inputs, budgets and diagnostics. [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/sdk/API_REFERENCE.md) · [Examples](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop/examples/sdk)
 
-Byte capture accepts `bytes` / `bytearray` only, with an explicit size limit. Returned bytes are immutable. The caller prevents concurrent changes during bytearray capture; streaming and general memoryview/shared-memory exporters require separate future design.
-
-License: MIT, with the complete text in `LICENSE`.
-
-### Lite変換CLI
-
-SDKを利用できる環境で、独立したLite 1.0.0とCore 5.4.0を相互変換できます。モジュール形式は python -m ostf_sdk.lite_cli です。
+### Lite変換
 
 ```text
 ostf-lite expand song.lite.json song.ostf --report expand-report.json
 ostf-lite collapse song.ostf recovered.lite.json --report collapse-report.json
 ```
 
-出力とレポートは新規ファイルに保存します。構造上の逆変換拒否では、指定があれば拒否レポートだけを保存します。出力を保存した後にレポートの書き込みが失敗した場合、出力を保持し、終了コード1で失敗を通知します。上限は --max-input-bytes、--max-output-bytes、--max-events で指定できます。実行は未検証です。
+変換先とレポートには新規ファイル名を指定します。厳密な縮約を実行できない場合は、拒否した項目をレポートで確認できます。利用先が渡す上限は `--max-input-bytes`、`--max-output-bytes`、`--max-events` です。
+
+## Develop from source
+
+At the repository root run `python tools/bootstrap_baseline.py`, then `python -m unittest discover -s sdk/python/tests`. To use the source binding in a virtual environment, run `python -m pip install -e sdk/python`. The build backend is pinned to setuptools 77.0.3.
+
+The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the included notices.

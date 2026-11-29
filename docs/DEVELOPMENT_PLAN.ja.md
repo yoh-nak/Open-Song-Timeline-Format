@@ -163,7 +163,7 @@ C++やRustは、共通契約の需要と、I/O・リアルタイム音声処理�
 リポジトリのルートで次を実行します。使用するコンパイラとPythonの版、隔離インストールの監査手順は[SDKの手順](../sdk/README.md)を参照してください。
 
 ```text
-npm --prefix sdk/typescript install
+npm --prefix sdk/typescript ci
 npm --prefix sdk/typescript run typecheck
 npm --prefix sdk/typescript run build
 npm --prefix sdk/typescript test

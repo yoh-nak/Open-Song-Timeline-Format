@@ -1,30 +1,28 @@
-# OSTF SDK TypeScript development package
+# Open Song Timeline Format SDK for TypeScript and JavaScript
 
-**0.1.0-dev.0 — authored bounded inspections and byte primitives, build/test not run.**
+SDK **0.1.0-rc.1** is a release candidate for Node.js. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop)
 
-`src/index.ts` contains `ByteSequence`, complete-byte SHA-256 identity and local diagnostics. The public entry point also exports bounded Core and OSTFP prefix inspection. See [the SDK scope](../README.md) and [API reference](../API_REFERENCE.md).
+## Install and inspect the local package
 
-The initial development target is Node.js 22+; the compiler is pinned to TypeScript 5.9.3. No dependencies were installed in producing the starter and no lockfile is fabricated. Generate and retain the actual `package-lock.json` on the first permitted dependency installation.
-
-From this directory, future development commands are:
+From your application directory, install the candidate archive built by the distribution audit.
 
 ```sh
-npm install
-npm run typecheck
-npm run build
-npm test
+npm install --offline ./ostf-sdk-development-0.1.0-rc.1.tgz
 ```
 
-`test` loads `dist/index.js` and therefore requires a completed build. It runs real authored test cases rather than a placeholder success command. The shared byte vectors remain at `../fixtures/byte-cases.json`; these repository tests are not an npm package consumer example.
+Run this example as an ES module. It prints the SDK version and the offer IDs declared by the installed binding.
 
-From the repository root after a build:
+```js
+import { SDK_VERSION, describeCapabilities } from "ostf-sdk-development";
 
-```sh
-node examples/sdk/byte_identity.mjs
+const profile = JSON.parse(new TextDecoder().decode(describeCapabilities()));
+console.log(SDK_VERSION, profile.offers.map(offer => offer.id));
 ```
 
-The `dist` directory is build output and is not included in this unbuilt starter. `private: true` prevents npm publication in the initial manifest. The temporary package name does not imply registry reservation. Choose public naming and publication settings when an actual SDK release is requested.
+To validate a standalone score, run `npx --no-install ostf-validate --auto-core song.ostf`. The JSON report identifies the executed checks. Each edit or conversion has its own supported inputs, budgets and diagnostics. The TypeScript declarations are included in the archive. [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/sdk/API_REFERENCE.md) · [Examples](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop/examples/sdk)
 
-The source uses Web Crypto. Environments without a usable `crypto.subtle` receive an explicit local error. Browser support has not been tested or advertised. Full audio sources need a separately implemented streaming/resolver layer; the initial implementation retains complete bounded byte arrays in memory.
+## Build from source
 
-License: MIT, with the complete text in `LICENSE`.
+At the repository root, run `python tools/bootstrap_baseline.py` to prepare the fixed test inputs. In `sdk/typescript`, run `npm ci`, `npm run typecheck`, `npm run build` and `npm test`. The lockfile pins TypeScript 5.9.3. The package targets Node.js 22 and later. The optional SQLite store requires a runtime with `node:sqlite`. Browser execution is unverified.
+
+The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the included notices.

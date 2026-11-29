@@ -1,52 +1,29 @@
-# OSTF SDK — 開発開始用のソース
+# OSTF SDK
 
-**SDK 0.1.0-dev.0 · 開発用 · 検証範囲はSTATUS.json参照**
+**配布候補 0.1.0-rc.1**　Pythonの配布版表記は `0.1.0rc1` です。規格の文書版とSDKの版は独立して管理します。
 
-DAWやOSTF Toolsの開発を始める方は、目的別のサンプルと検証手順を確認できます。 [AI開発ツールでOSTF対応DAW・OSTF Toolsを作る](../docs/AI_DEVELOPMENT_GUIDE.ja.md)
+## 利用を始める
 
-TypeScriptとPythonでCore 5.4.0の曲情報と原本を取得し、OSTFP Manifest 1.4.0のメンバーと明示素材束縛を限定検査できます。範囲と診断は [SDK API](API_REFERENCE.md)、使用手順は [開発者マニュアル](DEVELOPER_GUIDE.ja.md) を参照してください。
+開発用のnpmアーカイブとwheelはローカルでビルド・インストールできます。ライブラリ名とCLI名は初期開発版と共通です。[TypeScriptのインストールと最初の照会](typescript/README.md)・[Pythonのインストールと最初の照会](python/README.md)
 
-仕様の目標は6.0.0、SDKの開発バージョンは0.1.0-dev.0です。Pythonのパッケージメタデータでは同じ開発段階をPEP 440形式の **0.1.0.dev0** で表します。規格の版、SDKの版、対応機能の範囲を別々に管理してください。
+TypeScriptとPythonの両方で `.ostf` と `.ostfp` の読込、原本保持、素材参照の検査、範囲を限定した編集・保存・移行を提供します。アプリは `describeCapabilities` または `describe_capabilities` から具体的なofferと制限を取得できます。Validatorは実際に検査した範囲を、Converterは変換した対象と拒否理由を返します。[APIリファレンス](API_REFERENCE.md)・[開発者ガイド](DEVELOPER_GUIDE.ja.md)・[試験した範囲](SCOPE.json)
 
-[Rust SDK開発プレビュー](rust/README.md)では、原本バイトの保持と上限付き範囲コピーを扱う。
+実装する機能に応じて、固定5.4または6.0の規範本文と使用例を参照してください。[6.0の規格本文](../spec/6.0/SPECIFICATION.md)・[サンプル](../examples/sdk/)・[AI開発ツールでDAW・ツールを作る手順](../docs/AI_DEVELOPMENT_GUIDE.ja.md)
 
-## 1. 現在含まれる実装
+## 対象環境と契約
 
-| 項目 | このスターターで作成した内容 |
-|---|---|
-| TypeScript | 入力を複製して保持する `ByteSequence`、完全バイト列のSHA-256と長さ、上限付き範囲コピー、ローカル診断 |
-| Python | 同じ意味の `ByteSequence`、SHA-256と長さ、上限付き範囲コピー、ローカル診断 |
-| 共通入力 | 空列とASCII `abc` の2個の固定ベクトル |
-| テストソース | 元バッファーの変更、取り出したコピーの変更、JSONの再整形、範囲外アクセス、上限超過などを扱う未実行ケース |
-| 使用例 | 両言語のバイト識別例と、Coreの曲名・PPQの取得および新規ファイルへの原本保存例。[OSTFP曲名編集の参照更新例](../examples/sdk/ostfp-title-rebinding.md)。 |
-| パッケージ設定 | TypeScriptは `private: true`。Pythonは開発版で、公開用の認証・アップロード手順・公開CIを設定していません。 |
-
-バイトの識別は、文書をJSONとして理解すること、OSTFPの構成を検証すること、音楽を保存・編集できることとは別です。この小さな実装を根拠に、Implementation Profileの `basic/read` や `preserve`、他の音楽モジュールへ対応済みと宣言してはいけません。
-
-[SCOPE.json](SCOPE.json) はこのフォルダーの実装範囲を機械可読で記録した開発用メタデータです。OSTFのネイティブImplementation Profileではありません。プロジェクト全体の進捗はルートの `STATUS.json` と `docs/PROGRESS.md` を正本にしてください。
-
-## 2. 5.4のSDK Contractとの関係
-
-最初にルートの手順で基準版を展開し、次を参照します。
-
-- `reference/ostf-5.4.0/docs/SDK_CONTRACT.md`
-- `reference/ostf-5.4.0/docs/IMPLEMENTATION_PROFILES.md`
-- `reference/ostf-5.4.0/docs/PACKAGE_AND_MIGRATION.md`
-
-共通型に加え、M1の `openProject` に向けた部分実装として、Coreの曲情報、OSTFPの物理構造・収録メンバーと明示素材束縛を検査します。完全な `ProjectHandle`、`ResourceResolver`、`AuthorityContext` は今後の作業です。
-
-現在の完全バイト列の識別では、改行、空白、JSONオブジェクトの順序を変更しません。内容を読み取って再出力したJSONと、最初に受け取ったバイト列を混同しないための基礎です。6.0固有のネイティブバージョンを勝手に受け入れたり、5.4ファイルのバージョン文字列を置き換えたりする処理はありません。
+TypeScriptはNode.js向け、Pythonは標準ライブラリを使用します。SDKの17契約で使用できる入力、操作、診断と残作業は[契約別の対応表](../docs/SDK_COVERAGE_PLAN.md)にあります。C++とRustは独立した開発プレビューです。[C++](cpp/)・[Rust](rust/README.md)
 
 ## 3. ツールチェーンの初期選択
 
 | 対象 | 初期選択 | 理由と状態 |
 |---|---|---|
-| JavaScriptランタイム | Node.js 22以上を当面の開発対象とする | Web Cryptoと標準テストランナーを用いる設計。実行互換性は未確認。 |
+| JavaScriptランタイム | Node.js 22以上 | Web Cryptoを使用する。隔離配布CIの固定版は22.13.1。SQLiteを利用するときは `node:sqlite` が必要。 |
 | TypeScript | **5.9.3** を開発依存に固定 | Microsoftが公開した実在する版を選択。最新版を意味しません。 |
-| Python | **3.11以上** を当面の開発対象とする | 実行コード・テストは標準ライブラリを使用。実行互換性は未確認。 |
-| Pythonビルドバックエンド | **setuptools 77.0.3** を固定 | 現行の `[project]` / SPDXライセンス記述を扱う既知の開始点。インストール・ビルド未実施。 |
+| Python | **3.11以上** | 実行コードは標準ライブラリを使用する。隔離配布CIの固定版は3.13.9。 |
+| Pythonビルドバックエンド | **setuptools 77.0.3** | 隔離ビルド時にメタデータの宣言と使用版を照合する。 |
 
-最初の依存インストール時にnpmのロックファイルを生成し、その実際の内容をコミットします。存在しないロックファイルや依存のハッシュを手で作成していません。上の最小バージョンは設計上の対象であり、複数OS・複数ランタイムで動作確認された対応表ではありません。
+TypeScriptコンパイラの取得先と完全性ハッシュは `typescript/package-lock.json` に記録しています。配布試験で使用したランタイムと操作は、各実行の `verification.json` で確認できます。
 
 TypeScriptのライブラリ本体はWeb Cryptoを用い、ファイル・ネットワーク・Node専用のI/Oを呼びません。ただし、ブラウザー向けの配布や対応環境の宣言は別途確認・整備が必要です。SHA-256の提供元が利用できない場合は、明示した診断で失敗します。
 
@@ -57,7 +34,7 @@ TypeScriptのライブラリ本体はWeb Cryptoを用い、ファイル・ネッ
 リポジトリのルートから、TypeScriptの初回セットアップとビルドは次の順序です。
 
 ```sh
-npm --prefix sdk/typescript install
+npm --prefix sdk/typescript ci
 npm --prefix sdk/typescript run typecheck
 npm --prefix sdk/typescript run build
 ```

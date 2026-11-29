@@ -108,10 +108,14 @@ pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
 const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));
 const pythonProfile = run(python, ["-I", "-c", [
-  "import base64,sys", "sys.path.insert(0,sys.argv[1])",
-  "from ostf_sdk import describe_capabilities",
+  "import base64,sys,tomllib", "from pathlib import Path", "from importlib import metadata",
+  "sys.path.insert(0,sys.argv[1])",
+  "from ostf_sdk import __version__, SDK_VERSION, describe_capabilities",
+  "project = tomllib.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+  "assert metadata.version(project['project']['name']) == __version__ == project['project']['version']",
+  "assert SDK_VERSION == project['tool']['ostf-development']['sdk-semantic-version'] == sys.argv[3]",
   "print(base64.b64encode(describe_capabilities()).decode('ascii'))",
-].join("\n"), pythonTarget]);
+].join("\n"), pythonTarget, pythonProject, metadata.version]);
 const implementationProfiles = {};
 const installedDeclarations = [];
 for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python", Buffer.from(pythonProfile, "base64")]]) {

@@ -1,4 +1,5 @@
 {
+  "sdkReleaseCandidateOne": "TypeScript 0.1.0-rc.1 and Python 0.1.0rc1 retain the package names and entry points. The compiled SDKs advertised the same five offer IDs and SDK semantic version. Windows passed 74 TypeScript and 64 Python source tests. The first Windows candidate package audit built and installed both distributions, checked their embedded versions, then timed out in the CLI suite after 180 seconds. A full clean run is required. CI 46303808089 passed for the prior offline specification edition. The SDK packages and specification remain unissued.",
   "offlineSpecificationEntryPoint": "Public layout catalog 4 includes a bilingual entry heading, Japanese implementer instructions, links to the 19-family inheritance records, the exact 5.4 release and the optional Tools draft. All local document links from the entry point resolve in the staged layout. Windows compiled all 15 schemas and passed candidate integration with both source SDKs and the archived baseline. The previous v3 layout remains readable. CI 46303176593 passed for the adopted identifiers. Next prepare independently versioned SDK candidate packages and consumer instructions.",
   "adoptedWireIdentifiers": "D6-101 adopts Core 6.0.0 with Manifest 2.0.0, the six companion role versions and ten schema identifiers. Before and after the decision the complete 16-entry file catalogs (15 schemas and license) were identical. Ajv compiled both layouts offline on Windows. The joint TypeScript/Python integration passed for all six active roles, fixed projections, exact history and evidence reissue. The 19-family inventory and draft schema catalog also passed. No release or deployment was performed. Next consolidate the inherited normative sources and the 6.0 changes into an offline implementer edition.",
   "advertisedBoundedOperations": "The TypeScript and Python bindings emit five self-declared bounded offers covering standalone Lite, two Expression operations, serial DSP and fixed Reproducibility observation authoring. Both source profiles passed the pinned Implementation Profile schema and agreed on all claims, offers and dependencies. Windows passed the TypeScript build, 74 TypeScript and 64 Python tests and the 19-family inventory check. Installed-package parity now runs in the distribution audit. Next settle the release wire bindings and identifiers independently of publication.",
@@ -280,8 +281,8 @@
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
-    "version": "0.1.0-dev.0",
-    "pythonPackageVersion": "0.1.0.dev0",
+    "version": "0.1.0-rc.1",
+    "pythonPackageVersion": "0.1.0rc1",
     "state": "development-selected-checks-verified",
     "authoredPrimitives": [
       "bounded-byte-capture",

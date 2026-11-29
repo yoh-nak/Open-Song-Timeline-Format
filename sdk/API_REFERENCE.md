@@ -1,6 +1,6 @@
 # SDK scaffold API reference
 
-**Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+**SDK release candidate 0.1.0-rc.1** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
 ### Render a serial Portable DSP graph
 
@@ -87,7 +87,7 @@ The result contains the original and validated output archives. Each `reissued` 
 
 | TypeScript | Python | Meaning |
 |---|---|---|
-| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-dev.0`; Python additionally exposes `__version__ = "0.1.0.dev0"`. |
+| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-rc.1`. Python exposes the distribution version as `__version__ = "0.1.0rc1"`. |
 | `ByteSequence.capture(source, maxByteLength)` | `ByteSequence.capture(source, max_byte_length)` | Retain immutable original content after applying an explicit byte limit. |
 | `sequence.byteLength` | `sequence.byte_length` | Complete byte count, independent of text length or audio frame count. |
 | `sequence.copyBytes()` | `sequence.copy_bytes()` | TypeScript returns a fresh mutable byte array; Python returns immutable `bytes`. Neither grants mutable access to stored content. |

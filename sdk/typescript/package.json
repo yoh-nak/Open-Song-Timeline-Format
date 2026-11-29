@@ -1,8 +1,8 @@
 {
   "name": "ostf-sdk-development",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0-rc.1",
   "private": true,
-  "description": "Development OSTF SDK with bounded Core and OSTFP prefix inspection.",
+  "description": "Open Song Timeline Format SDK for scoped reading, editing, validation and exchange.",
   "type": "module",
   "license": "MIT",
   "bin": {

@@ -1,10 +1,5 @@
-/**
- * OSTF SDK 0.1.0-dev.0.
- * Authored source only: no build, runtime, or conformance test was performed.
- * Bounded Core and OSTFP inspection.
- */
-
-export const SDK_VERSION = "0.1.0-dev.0" as const;
+/** SDK semantic version, also reported in this binding's Implementation Profile. */
+export const SDK_VERSION = "0.1.0-rc.1" as const;
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
 export { makeEfficientProposal, makeFullProjectInventory, makeMusicalSnapshotInventory } from "./efficient_exchange.js";

@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ostf-sdk-development"
-version = "0.1.0.dev0"
-description = "Development OSTF SDK with bounded Core and OSTFP prefix inspection"
+version = "0.1.0rc1"
+description = "Open Song Timeline Format SDK for scoped reading, editing, validation and exchange"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "UNICODE-LICENSE"]
 dependencies = []
 classifiers = [
-  "Development Status :: 1 - Planning",
+  "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3",
 ]
 
@@ -31,8 +31,8 @@ where = ["src"]
 ostf_sdk = ["py.typed"]
 
 [tool.ostf-development]
-sdk-semantic-version = "0.1.0-dev.0"
+sdk-semantic-version = "0.1.0-rc.1"
 specification-target = "6.0.0"
-specification-target-status = "draft-not-yet-native-format"
+specification-target-status = "prepublication"
 publication-configured = false
-implementation-status = "authored-unverified-bounded-inspection"
+implementation-status = "scoped-release-candidate"
