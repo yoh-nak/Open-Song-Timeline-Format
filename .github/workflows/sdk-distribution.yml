@@ -180,6 +180,26 @@ jobs:
                                                      for key in ("namespace", "name", "version") if key in entry["parameters"]}
                   else:
                       row.pop("directions", None)
+          def add_performance_overview(output, input_score):
+              plans = []
+              sections = {item["id"]: item for item in input_score["timeline"]["sections"]}
+              for plan in input_score.get("performancePlans", []):
+                  tick, visits = 0, []
+                  for visit in sorted(plan["visits"], key=lambda entry: entry["ordinal"]):
+                      ranges = ([visit["sourceRange"]] if "sourceRange" in visit
+                                else [sections[id] for id in visit["sourceSectionIds"]])
+                      segments = []
+                      for range_ in ranges:
+                          segments.append({"sourceStartTick": range_["start"], "performanceStartTick": tick,
+                                           "durationTicks": range_["duration"]})
+                          tick += range_["duration"]
+                      visits.append({"id": visit["id"], "segments": segments})
+                  plans.append({"id": plan["id"], "defaultRealization": plan["defaultRealization"], "visits": visits})
+              if plans:
+                  output["performancePlans"] = plans
+              else:
+                  output.pop("performancePlans", None)
+          add_performance_overview(expected, score)
           add_harmony_overview(expected, score)
           add_direction_overview(expected, score)
           voices = {voice["id"]: voice for voice in score["lyrics"]["voices"]}
@@ -705,6 +725,7 @@ jobs:
                       expected_variant["tracks"] = [*expected["tracks"], {
                           "id": percussion_track["id"], "name": percussion_track["name"], "clipCount": 1}]
                   add_direction_overview(expected_variant, modified_score)
+                  add_performance_overview(expected_variant, modified_score)
                   actual_variant = json.loads(subprocess.check_output([executable, invalid_path]))
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   if key == "effective-key-scale":

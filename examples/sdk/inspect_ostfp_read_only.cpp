@@ -213,6 +213,30 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
         }
         result[kind] = std::move(rows);
     }
+    if (!overview.performancePlans.empty()) {
+        Json plans(jsoncons::json_array_arg);
+        for (const auto& plan : overview.performancePlans) {
+            Json row(jsoncons::json_object_arg), visits(jsoncons::json_array_arg);
+            row["id"] = plan.id;
+            row["defaultRealization"] = plan.defaultRealization;
+            for (const auto& visit : plan.visits) {
+                Json visitRow(jsoncons::json_object_arg), segments(jsoncons::json_array_arg);
+                visitRow["id"] = visit.id;
+                for (const auto& segment : visit.segments) {
+                    Json item(jsoncons::json_object_arg);
+                    item["sourceStartTick"] = segment.sourceStartTick;
+                    item["performanceStartTick"] = segment.performanceStartTick;
+                    item["durationTicks"] = segment.durationTicks;
+                    segments.push_back(std::move(item));
+                }
+                visitRow["segments"] = std::move(segments);
+                visits.push_back(std::move(visitRow));
+            }
+            row["visits"] = std::move(visits);
+            plans.push_back(std::move(row));
+        }
+        result["performancePlans"] = std::move(plans);
+    }
     if (overview.songScale) {
         const auto& scale = *overview.songScale;
         Json row(jsoncons::json_object_arg), tonic(jsoncons::json_object_arg);

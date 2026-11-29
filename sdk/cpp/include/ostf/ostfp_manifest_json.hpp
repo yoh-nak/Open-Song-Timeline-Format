@@ -197,6 +197,23 @@ struct OstfSongScaleOverview final {
     std::optional<std::string> label;
 };
 
+struct OstfVisitSegmentOverview final {
+    std::uint64_t sourceStartTick;
+    std::uint64_t performanceStartTick;
+    std::uint64_t durationTicks;
+};
+
+struct OstfVisitOverview final {
+    std::string id;
+    std::vector<OstfVisitSegmentOverview> segments;
+};
+
+struct OstfPerformancePlanOverview final {
+    std::string id;
+    std::string defaultRealization;
+    std::vector<OstfVisitOverview> visits;
+};
+
 struct OstfScoreOverview final {
     std::string version;
     std::string title;
@@ -209,6 +226,7 @@ struct OstfScoreOverview final {
     std::vector<OstfHarmonySpan> chords{};
     std::vector<OstfHarmonySpan> scales{};
     std::optional<OstfSongScaleOverview> songScale{};
+    std::vector<OstfPerformancePlanOverview> performancePlans{};
 };
 
 /// Validate the fields needed for a read-only Score overview.

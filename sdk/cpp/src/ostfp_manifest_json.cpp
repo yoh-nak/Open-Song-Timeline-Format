@@ -1186,6 +1186,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     if (!visits.is_array() || visits.empty()) invalid();
                     std::unordered_set<std::int64_t> ordinals;
                     std::uint64_t performanceDuration = 0;
+                    OstfPerformancePlanOverview planOverview{planId, policy, std::vector<OstfVisitOverview>(visits.size())};
                     for (const auto& visit : visits.array_range()) {
                         const auto id = text(visit, "id");
                         const auto ordinal = integerField(visit, "ordinal", 0, visits.size() - 1);
@@ -1206,6 +1207,10 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                                 sourceRanges.emplace_back(span.startTick, span.startTick + span.durationTicks);
                             }
                         }
+                        auto& visitOverview = planOverview.visits[static_cast<std::size_t>(ordinal)];
+                        visitOverview.id = id;
+                        for (const auto& range : sourceRanges)
+                            visitOverview.segments.push_back({range.first, 0, range.second - range.first});
                         std::sort(sourceRanges.begin(), sourceRanges.end());
                         std::uint64_t previousEnd = 0;
                         for (const auto& range : sourceRanges) {
@@ -1244,6 +1249,13 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             if (!replacements.empty()) invalid();
                         }
                     }
+                    std::uint64_t performanceTick = 0;
+                    for (auto& visit : planOverview.visits)
+                        for (auto& segment : visit.segments) {
+                            segment.performanceStartTick = performanceTick;
+                            performanceTick += segment.durationTicks;
+                        }
+                    overview.performancePlans.push_back(std::move(planOverview));
                 }
             }
             if (root.contains("resources")) {
