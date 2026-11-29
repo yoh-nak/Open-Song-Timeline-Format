@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++のSpecial Tracks読取でVoiceと他の宣言とのID重複を拒否
+
+Special Tracksの解決時に読むVoiceを共通ID照合へ追加した。既存のVoice参照先を残し、Trackと同じIDのVoiceを追加する拒否例をCIへ追加した。差分検査済み。新規試験はCI待ち。先行CI 46240419559ではTrackとClipの衝突拒否がUbuntuとmacOSで通過した。
+
 ## C++の共通宣言ID照合をSectionと歌詞文書へ拡張
 
 既に概要で読むSectionと歌詞文書を主要宣言IDの照合に含めた。TrackとSectionの重複、および既存の歌詞参照を維持したままTrackと歌詞文書のIDを重複させる入力をCI試験に追加した。歌詞文書の照合は主要歌詞またはSpecial Tracksを解決する読取経路に適用する。差分検査済み。追加試験の結果はCI待ち。

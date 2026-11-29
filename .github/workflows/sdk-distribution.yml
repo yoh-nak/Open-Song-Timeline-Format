@@ -202,6 +202,10 @@ jobs:
           invalid_scores["lyric-document-track-id-collision"] = {
               **score, "lyrics": {**lyrics, "documents": [*lyrics["documents"], colliding_document]}
           }
+          colliding_voice = {**lyrics["voices"][0], "id": track["id"]}
+          invalid_scores["lyric-voice-track-id-collision"] = {
+              **score, "lyrics": {**lyrics, "voices": [*lyrics["voices"], colliding_voice]}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [

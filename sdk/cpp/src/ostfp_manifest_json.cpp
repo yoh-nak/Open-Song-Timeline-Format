@@ -462,7 +462,8 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
 }
 
 std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& root, const Json& profile, const Json& lyrics,
-    const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks) {
+    const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks,
+    std::unordered_set<std::string>& entityIds) {
     const auto profileId = text(profile, "id");
     if (profileId.empty() || text(profile, "profileVersion") != "1.0.0") invalid();
     std::unordered_map<std::string, std::pair<std::string, std::string>> voices;
@@ -473,7 +474,8 @@ std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& root, con
             const auto id = text(row, "id");
             const auto document = text(row, "documentId");
             const auto track = text(row, "trackId");
-            if (id.empty() || !voices.emplace(id, std::make_pair(document, track)).second) invalid();
+            if (id.empty() || !entityIds.insert(id).second) invalid();
+            voices.emplace(id, std::make_pair(document, track));
             if (!documents.count(document) || !tracks.count(track)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
         }
     }
@@ -585,7 +587,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
                 if (root.contains("specialTracks"))
-                    overview.specialTracks = specialTrackOverview(root, root.at("specialTracks"), lyrics, documentIds, ids);
+                    overview.specialTracks = specialTrackOverview(root, root.at("specialTracks"), lyrics, documentIds, ids, entityIds);
             }
             return overview;
         });
