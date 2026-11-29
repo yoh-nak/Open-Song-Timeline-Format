@@ -276,12 +276,15 @@ std::string identifyOstfScoreVersion(const ByteSequence& score) {
 namespace {
 constexpr std::int64_t maxScoreTick = 9'007'199'254'740'991LL;
 
-std::int64_t integerField(const Json& object, const char* name, std::int64_t minimum, std::int64_t maximum) {
-    const auto& field = required(object, name);
+std::int64_t integerValue(const Json& field, std::int64_t minimum, std::int64_t maximum) {
     if (!field.is_number()) invalid();
     const auto number = field.as<double>();
     if (!(number >= minimum && number <= maximum) || std::floor(number) != number) invalid();
     return static_cast<std::int64_t>(number);
+}
+
+std::int64_t integerField(const Json& object, const char* name, std::int64_t minimum, std::int64_t maximum) {
+    return integerValue(required(object, name), minimum, maximum);
 }
 
 bool enabledField(const Json& object) {
@@ -302,20 +305,42 @@ OstfSpelledPitchClass spelledPitchClass(const Json& pitch) {
     return {step.front(), static_cast<std::int8_t>(integerField(pitch, "alter", -2, 2))};
 }
 
-void checkScalePitch(const Json& scale) {
-    spelledPitchClass(required(scale, "tonic"));
-    const auto& intervals = required(scale, "intervals");
-    if (!intervals.is_array() || intervals.empty() || intervals.size() > 12) invalid();
-    unsigned seen = 0;
+void checkIntervals(const Json& owner, unsigned maximum) {
+    const auto& intervals = required(owner, "intervals");
+    if (!intervals.is_array() || intervals.empty() || intervals.size() > maximum + 1) invalid();
+    std::uint64_t seen = 0;
     for (const auto& interval : intervals.array_range()) {
-        if (!interval.is_number()) invalid();
-        const auto value = interval.as<double>();
-        if (!(value >= 0 && value <= 11) || std::floor(value) != value) invalid();
-        const auto bit = 1u << static_cast<unsigned>(value);
+        const auto bit = std::uint64_t{1} << integerValue(interval, 0, maximum);
         if ((seen & bit) != 0) invalid();
         seen |= bit;
     }
-    if ((seen & 1u) == 0) invalid();
+    if ((seen & 1) == 0) invalid();
+}
+
+void checkScalePitch(const Json& scale) {
+    spelledPitchClass(required(scale, "tonic"));
+    checkIntervals(scale, 11);
+}
+
+void checkChordPitch(const Json& chord) {
+    if (text(chord, "label").empty() || chord.contains("root") != chord.contains("intervals")) invalid();
+    if (chord.contains("root")) {
+        spelledPitchClass(required(chord, "root"));
+        checkIntervals(chord, 35);
+    }
+    if (chord.contains("bass")) spelledPitchClass(required(chord, "bass"));
+    if (chord.contains("voicing")) {
+        const auto& voicing = required(chord, "voicing");
+        const auto& pitches = required(voicing, "pitches");
+        if (!pitches.is_array() || pitches.empty()) invalid();
+        for (const auto& pitch : pitches.array_range()) integerValue(pitch, 0, 127);
+        if (voicing.contains("velocities")) {
+            const auto& velocities = required(voicing, "velocities");
+            if (!velocities.is_array() || velocities.size() != pitches.size()) invalid();
+            for (const auto& velocity : velocities.array_range())
+                if (!velocity.is_null()) integerValue(velocity, 1, 127);
+        }
+    }
 }
 
 OstfKeyOverview keyOverview(const Json& key) {
@@ -899,6 +924,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         integerField(event, "duration", 1, maxScoreTick - start);
                         if (std::string_view(field) == "scales") checkScalePitch(event);
                         if (std::string_view(field) == "chords") {
+                            checkChordPitch(event);
                             targetKinds.emplace(id, "chord");
                         } else if (event.contains("targets")) {
                             const auto& targets = required(event, "targets");

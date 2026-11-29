@@ -400,6 +400,13 @@ jobs:
           invalid_scores["duplicate-song-scale-interval"] = {
               **score, "song": {**score["song"], "scale": {**song_scale, "intervals": [0, 2, 2]}}
           }
+          voiced_chord = {**chord, "root": {"step": "C", "alter": 0}, "intervals": [0, 4, 35],
+                          "voicing": {"pitches": [60, 60, 64], "velocities": [64, None, 72]}}
+          valid_voiced_chord_score = {**score, "harmony": {"chords": [voiced_chord], "scales": []}}
+          short_voicing = {**voiced_chord, "voicing": {**voiced_chord["voicing"], "velocities": [64, None]}}
+          invalid_scores["harmony-chord-voicing-length"] = {
+              **score, "harmony": {"chords": [short_voicing], "scales": []}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -450,7 +457,7 @@ jobs:
                           "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
                           "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
                           "valid-harmony-chord": valid_chord_score, "valid-harmony-scale-target": valid_scale_score,
-                          "valid-song-scale": valid_song_scale_score,
+                          "valid-song-scale": valid_song_scale_score, "valid-voiced-chord": valid_voiced_chord_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
@@ -481,7 +488,7 @@ jobs:
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
