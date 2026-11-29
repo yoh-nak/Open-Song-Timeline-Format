@@ -2882,6 +2882,11 @@ print(baseline.output_identity.sha256)
         assert.match(repeated.stderr, /^CLI\.OUTPUT_EXISTS:/u);
         assert.deepEqual(new Uint8Array(await readFile(productionReviewOutput)), legacyProduction.copyBytes());
         assert.deepEqual(new Uint8Array(await readFile(cliSource)), legacyRender);
+        await unlink(productionReviewOutput);
+        const nonReview = run("extract-migration-review", cliSource, "score.json", productionReviewOutput);
+        assert.equal(nonReview.status, 1);
+        assert.match(nonReview.stderr, /^SDK\.UNRESOLVED_RESOURCE:/u);
+        await assert.rejects(readFile(productionReviewOutput), { code: "ENOENT" });
       } finally {
         await unlink(productionReviewOutput).catch(error => { if (error.code !== "ENOENT") throw error; });
       }
