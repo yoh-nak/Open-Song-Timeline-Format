@@ -775,11 +775,12 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 const auto& clips = required(track, "clips");
                 if (id.empty() || !entityIds.insert(id).second || !clips.is_array()) invalid();
                 ids.insert(id);
+                const auto trackType = optionalString(track, "trackType");
                 auto kit = drumKits.end();
                 if (const auto kitId = optionalString(track, "drumKitId")) {
                     kit = drumKits.find(*kitId);
                     if (kit == drumKits.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                    if (optionalString(track, "trackType") == "melodic") invalid();
+                    if (trackType == "melodic") invalid();
                 }
                 std::optional<std::pair<std::int64_t, std::int64_t>> mpeMembers;
                 if (track.contains("midi")) {
@@ -805,6 +806,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 }
                 OstfTrackOverview entry{std::move(id), text(track, "name"), clips.size()};
                 entry.clips.reserve(clips.size());
+                bool hasPitch = false, hasSlot = false;
                 for (const auto& clip : clips.array_range()) {
                     auto clipId = text(clip, "id");
                     const auto& notes = required(clip, "notes");
@@ -823,6 +825,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (!entityIds.insert(noteEntry.id).second) invalid();
                         if (kit != drumKits.end() && noteEntry.soundSlotId &&
                             !kit->second.count(*noteEntry.soundSlotId)) invalid();
+                        hasPitch |= noteEntry.pitch.has_value();
+                        hasSlot |= noteEntry.soundSlotId.has_value();
                         noteIds.insert(noteEntry.id);
                         clipEntry.notes.push_back(std::move(noteEntry));
                     }
@@ -840,6 +844,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     }
                     entry.clips.push_back(std::move(clipEntry));
                 }
+                if (kit != drumKits.end() && !trackType && hasPitch && !hasSlot) invalid();
                 overview.tracks.push_back(std::move(entry));
             }
             for (const auto& target : midiNoteTargets)

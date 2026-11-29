@@ -372,6 +372,11 @@ jobs:
           invalid_scores["drum-kit-nonmember-note"] = nonmember_score
           member_kit = {**kit, "soundSlotIds": [percussion_slot["id"]]}
           kit_member_score = {**nonmember_score, "drumKits": [*score.get("drumKits", []), member_kit]}
+          inferred_melodic_track = {**track, "drumKitId": kit["id"]}
+          inferred_melodic_track.pop("trackType", None)
+          invalid_scores["drum-kit-inferred-melodic-track"] = {
+              **valid_kit_score, "tracks": [inferred_melodic_track, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -451,7 +456,7 @@ jobs:
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY
