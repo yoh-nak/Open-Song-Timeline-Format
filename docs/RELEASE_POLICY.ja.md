@@ -23,6 +23,14 @@
 
 配布監査の `installed-cli.log` と `verification.json` は、任意のネイティブ試験で使用したVST3モジュールとプローブを長さ・SHA-256で特定する。成果物検証器はログの完全性とネイティブ試験の成功記録を確認する。ネイティブ入力ファイルは監査成果物に同梱せず、記録は再実行時の入力照合に使用する。
 
+現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
+
+```powershell
+node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-OJG6jU --scope sdk/SCOPE.json
+```
+
+この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、Studio製Scale EditorとVelocity Shaperの試験記録を照合する。
+
 ## 2. 版番号を分ける
 
 | 管理対象 | 変更を判断する単位 |

@@ -4,9 +4,9 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
 
-const [directory] = process.argv.slice(2);
-if (!directory || process.argv.length !== 3) {
-  console.error("Usage: node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY");
+const [directory, scopeOption, scopePath] = process.argv.slice(2);
+if (!directory || (scopeOption !== undefined && (scopeOption !== "--scope" || !scopePath || process.argv.length !== 5))) {
+  console.error("Usage: node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY [--scope SDK_SCOPE_JSON]");
   process.exit(2);
 }
 
@@ -166,4 +166,20 @@ if (report.candidatePublicLayoutCatalog) {
   const catalog = await verify(join(layout, "public-schema-catalog.json"), report.candidatePublicLayoutCatalog);
   const schemas = await verifyPublicSchemaLayout(layout, catalog);
   console.log(`Verified ${schemas.size} public-layout schemas and their catalog.`);
+}
+
+if (scopePath) {
+  const { candidateDistributionEvidence: evidence } = JSON.parse(await readFile(scopePath, "utf8"));
+  assert.ok(evidence, "Missing SDK candidate distribution evidence");
+  for (const phase of ["started", "finished"]) {
+    assert.deepEqual(report.sourceCheckout?.[phase], { commit: evidence.sourceCommit, clean: true }, `Scope source checkout (${phase})`);
+  }
+  assert.equal(report.nodeVersion, `v${evidence.runtimes.node}`, "Scope Node runtime");
+  assert.equal(report.pythonVersion, `Python ${evidence.runtimes.python}`, "Scope Python runtime");
+  assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
+  assert.ok(report.candidatePublicLayoutCatalog && report.installedCliLog, "Missing public layout or installed CLI evidence");
+  const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
+  assert.deepEqual(evidence.wireVersions, registry.releaseCandidateWireVersions, "Scope candidate wire versions");
+  assert.ok(report.nativeToolInputs?.studioScale && report.nativeToolInputs?.studioVelocity, "Missing Studio product evidence");
+  console.log("Verified SDK scope against the recorded runtimes, source commit, candidate layout and Studio product audit.");
 }

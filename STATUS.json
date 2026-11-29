@@ -12,7 +12,7 @@
     "nativeFormatDefined": false,
     "nativeSchemaIssued": false,
     "candidateIdentifierDecision": "D6-101 accepted for development: Core 6.0.0, Manifest 2.0.0 and the versioned public-layout candidate namespace. Formal specification issuance remains pending.",
-    "candidateSdkScopeEvidence": "sdk/SCOPE.json records Windows x64 installed SDK observations. The inventory checker aligns the observed wire versions with the candidate migration registry and checks the TypeScript package version.",
+    "candidateSdkScopeEvidence": "sdk/SCOPE.json records Windows x64 installed SDK observations. The inventory checker aligns candidate wire versions and the TypeScript package version. The distribution artifact verifier with --scope checked OJG6jU against its source commit, runtimes, candidate public layout and Studio product evidence.",
     "draftWireVersionCatalogVerified": true,
     "installedSdkDraftWireVersionEvidenceVerified": true,
     "migrationAcceptanceCases": "docs/DEVELOPMENT_PLAN.ja.md",
