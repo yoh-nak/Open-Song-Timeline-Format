@@ -3039,6 +3039,30 @@ def inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspec
     return _inspect_ostfp_members(original, members)
 
 
+def package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, title: str) -> OstfpInspection:
+    """Create and reopen a score-only OSTFP without reserializing its Score."""
+    _identifier(project_id)
+    _string(title)
+    if len(title) > limits.max_expanded_bytes:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Manifest exceeds expanded byte limit.")
+    score = _inspect_edition_core(ByteSequence.capture(source, limits.max_expanded_bytes))
+    package_version = "2.0.0" if score.version == "6.0.0" else "1.4.0"
+    manifest = {
+        "packageFormat": "OSTFP", "packageVersion": package_version, "projectId": project_id, "title": title,
+        "score": {"path": "score.ostf", "format": score.format, "version": score.version,
+                  "sha256": score.original.identify().sha256},
+        "documents": [], "assets": [], "bindings": [],
+    }
+    try:
+        encoded = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise _invalid("Invalid Unicode in the Manifest title.") from error
+    mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
+    descriptor = ByteSequence.capture(encoded, limits.max_expanded_bytes)
+    output = _write_stored_ostfp("score.ostf", mime, descriptor, score.original, [], limits)
+    return _inspect_ostfp_members(output, read_zip(output, limits), score.version)
+
+
 def open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection | OstfpInspection:
     """Open a standalone Score or an OSTFP by its bytes and declared edition."""
     original = ByteSequence.capture(source, limits.max_archive_bytes)

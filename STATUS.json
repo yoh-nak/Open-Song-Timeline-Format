@@ -1,4 +1,5 @@
 {
+  "scoreOnlyProjectAuthoring": "RC3 adds packageScore / package_score for new OSTFP projects from exact 5.4 or 6.0 Score bytes. The checked-in blank 6.0 Score passes both schema layouts. The Windows TypeScript build and 76 tests, 66 Python tests, family inventory and both bindings' candidate integration passed. Archives written independently by each binding matched for both the blank Score and fixed example 02. RC3 clean installation is pending.",
   "adoptedEditionContracts": "D6-102, D6-104 through D6-107, D6-110 and D6-111 are adopted for the prepublication 6.0 text. Inventory auditing compares the complete decision index and the normative rule/example rows. Windows compiled 15 staged schemas, exercised both SDKs against the public layout and resolved links from 59 manuals and examples. RC2 commit 7aac15d passed installed npm and wheel on Windows, Ubuntu and macOS and both native preview jobs in CI 46309115867. The disposition of additional native companion combinations is still open.",
   "audioModelCrossBindingAudit": "The TypeScript fixture generator sends its Audio Model cases to a single isolated Python process. The same Score/asset identity, mask, diagnostic and JSON Pointer assertions passed with both source bindings and both CLIs on Windows. Verification in the three installed RC2 environments is pending.",
   "generalProjectReader": "RC2 adds openProject / open_project for standalone OSTF 5.4.0 and 6.0.0 and OSTFP 1.4.0 and 2.0.0. On Windows the TypeScript build and 75 source tests, Python's 65 source tests and the 19-family inventory passed. Installed RC2 results are pending. For RC1 commit 20decea CI 46307709069 passed both native previews and Windows/Ubuntu distributions, including Ubuntu source archive reproduction. macOS timed out launching Python in the Audio Model parity test.",
@@ -287,8 +288,8 @@
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
-    "version": "0.1.0-rc.2",
-    "pythonPackageVersion": "0.1.0rc2",
+    "version": "0.1.0-rc.3",
+    "pythonPackageVersion": "0.1.0rc3",
     "state": "development-selected-checks-verified",
     "authoredPrimitives": [
       "bounded-byte-capture",

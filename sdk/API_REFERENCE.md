@@ -1,10 +1,12 @@
 # OSTF SDK API reference
 
-**SDK release candidate 0.1.0-rc.2** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+**SDK release candidate 0.1.0-rc.3** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
 ### Open a Score or project
 
 `await openProject(source, limits)` and `open_project(source, limits)` take caller-supplied bytes and OSTFP limits. They return a `CoreInspection` for a standalone Score or an `OstfpInspection` for a package. Both handles retain the complete input in `original`. For a package, read the Score through `score` and resolve resources through the package handle.
+
+`await packageScore(source, limits, projectId, title)` and `package_score(source, limits, project_id, title)` wrap a standalone Score in a new stored ZIP32 project. Supply a Manifest project ID and a nonempty project title, including when the song title is empty. The resulting `OstfpInspection` exposes the complete archive through `original` and the unchanged input bytes through `score.original`. The three members are `mimetype`, `manifest.json` and `score.ostf`. The writer chooses Manifest 1.4.0 for Core 5.4.0 and Manifest 2.0.0 for Core 6.0.0. It reopens the output under the caller's limits. Additional documents, assets and bindings start empty. Score resource references retain their previous meaning, and unbound resources are reported by the package reader. [Blank Score](../examples/sdk/empty-score.ostf)
 
 The byte limit applies before format selection. An input beginning with the two ZIP signature bytes `PK` goes through the bounded ZIP reader. The remaining inputs go through the Core JSON reader. Core 5.4.0 and 6.0.0, and their Manifest 1.4.0 and 2.0.0 combinations, select the existing edition-specific inspections. Malformed content, an unsupported version, missing data or exhausted limits raise the corresponding SDK diagnostic. The explicitly versioned draft readers remain available for experimental files.
 
@@ -93,7 +95,7 @@ The result contains the original and validated output archives. Each `reissued` 
 
 | TypeScript | Python | Meaning |
 |---|---|---|
-| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-rc.2`. Python exposes the distribution version as `__version__ = "0.1.0rc2"`. |
+| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-rc.3`. Python exposes the distribution version as `__version__ = "0.1.0rc3"`. |
 | `ByteSequence.capture(source, maxByteLength)` | `ByteSequence.capture(source, max_byte_length)` | Retain immutable original content after applying an explicit byte limit. |
 | `sequence.byteLength` | `sequence.byte_length` | Complete byte count, independent of text length or audio frame count. |
 | `sequence.copyBytes()` | `sequence.copy_bytes()` | TypeScript returns a fresh mutable byte array; Python returns immutable `bytes`. Neither grants mutable access to stored content. |

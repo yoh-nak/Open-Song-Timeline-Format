@@ -61,6 +61,28 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_package_score_creates_a_fresh_project_with_exact_score_bytes(self):
+        root = Path(__file__).resolve().parents[3]
+        limits = ostf_sdk.OstfpLimits(max_archive_bytes=200000, max_expanded_bytes=200000, max_members=3)
+        empty = (root / "examples/sdk/empty-score.ostf").read_bytes()
+        fixed = (root / "reference/ostf-5.4.0/examples/02-expanded-song.ostf").read_bytes()
+        for source, version in [(empty, "2.0.0"), (fixed, "1.4.0")]:
+            original = bytearray(source)
+            project = ostf_sdk.package_score(original, limits, "p1", "習作 🎵")
+            original[:] = bytes(len(original))
+            manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+            self.assertEqual(manifest["packageVersion"], version)
+            self.assertEqual(manifest["title"], "習作 🎵")
+            self.assertEqual(manifest["score"]["sha256"], project.score.original.identify().sha256)
+            self.assertEqual(ostf_sdk.open_project(project.original.copy_bytes(), limits).score.original.copy_bytes(), source)
+        for project_id, title in [("unsafe/id", "Song"), ("p", "\ud800")]:
+            with self.assertRaises(ostf_sdk.SdkError) as error:
+                ostf_sdk.package_score(empty, limits, project_id, title)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
+        with self.assertRaises(ostf_sdk.SdkError) as error:
+            ostf_sdk.package_score(empty, ostf_sdk.OstfpLimits(200000, 2, 200000), "p", "Song")
+        self.assertEqual(error.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+
     def test_open_project_selects_the_edition_and_preserves_original_bytes(self):
         limits = ostf_sdk.OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=100)
         examples = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"

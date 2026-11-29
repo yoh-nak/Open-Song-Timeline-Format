@@ -2,8 +2,8 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.1.0-rc.2",
-  "pythonPackageVersion": "0.1.0rc2",
+  "sdkVersion": "0.1.0-rc.3",
+  "pythonPackageVersion": "0.1.0rc3",
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
@@ -350,6 +350,7 @@
   ],
   "boundedInspections": [
     "openProject / open_project: byte-dispatched standalone Core 5.4.0 or 6.0.0 and OSTFP 1.4.0 or 2.0.0 with the existing bounded reader checks and exact source retention",
+    "packageScore / package_score: write and reopen a new stored ZIP32 OSTFP containing the exact supplied standalone Score; no synthesized documents, assets, bindings or external retrieval",
     "standalone Core 5.4.0 metadata and original bytes",
     "OSTFP local header prefix and original bytes",
     "bounded ZIP32 and ZIP64 with data descriptors / Manifest 1.4.0 / Core 5.4.0 local inventory and explicit bindings",

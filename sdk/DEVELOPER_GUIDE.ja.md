@@ -20,6 +20,26 @@ title = (opened.score if isinstance(opened, OstfpInspection) else opened).title
 saved_bytes = opened.original.copy_bytes()
 ```
 
+## 自作スコアを新規プロジェクトとして保存する
+
+[空の6.0スコア](../examples/sdk/empty-score.ostf)は960 PPQ、120 BPM、4/4で、音符と素材のない新規プロジェクトに使える。上の例の `limits` と、このファイルを読んだ `scoreBytes` または `score_bytes` を使い、ホストが管理するプロジェクトIDと表示名を指定する。
+
+```typescript
+import { packageScore } from "ostf-sdk-development";
+import { writeFile } from "node:fs/promises";
+const project = await packageScore(scoreBytes, limits, "song-001", "最初の曲");
+await writeFile("song-001.ostfp", project.original.copyBytes(), { flag: "wx" });
+```
+
+```python
+from ostf_sdk import package_score
+project = package_score(score_bytes, limits, "song-001", "最初の曲")
+with open("song-001.ostfp", "xb") as destination:
+    destination.write(project.original.copy_bytes())
+```
+
+Manifestの題名は呼び出し側が指定し、格納されるScoreの題名・完全バイトは元のまま保たれる。5.4のScoreにも同じ手順を使える。追加素材を含んだ既存プロジェクトを保存するときは、そのプロジェクト全体のハンドルを使う。
+
 ## Portable DSPでステレオ音声を遅延させる
 
 サンプルOSTFPを `inspectOstfp` または `inspect_ostfp` で開く。ホストが渡す48 kHzのステレオ入力に対して、グラフは振幅を−2倍し、2フレーム遅延させる。次のPython例は1フレームの入力と2フレームのテールを処理する。[入力プロジェクト](../examples/sdk/serial-delay.ostfp)・[グラフの定義](../examples/sdk/serial-delay.dsp.json)

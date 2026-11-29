@@ -344,6 +344,8 @@ function check(name, value, expected, label) {
 }
 
 const midiTakes = await readRepositoryJson("examples/sdk/midi-take-selection.candidate.ostf");
+check("core", await readRepositoryJson("examples/sdk/empty-score.ostf"), true,
+  "The blank Score for new projects satisfies the edition schema");
 check("core", await readRepositoryJson("examples/sdk/decimal-clocks.candidate.ostf"), true,
   "Candidate decimal Source Tick and reordered Visit example has valid structure");
 check("core", midiTakes, true, "Candidate MIDI Take Group example has valid structure");

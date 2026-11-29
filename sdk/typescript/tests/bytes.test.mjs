@@ -13,6 +13,27 @@ const importSdk = name => installedSdk
   : import(`../dist/${name}`);
 const sdk = await importSdk("index.js");
 
+test("packageScore creates a fresh project around the exact standalone Score", async () => {
+  const limits = { maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 3 };
+  const empty = await readFile(new URL("../../../examples/sdk/empty-score.ostf", import.meta.url));
+  const fixed = await readFile(new URL("../../../reference/ostf-5.4.0/examples/02-expanded-song.ostf", import.meta.url));
+  for (const [source, version] of [[empty, "2.0.0"], [fixed, "1.4.0"]]) {
+    const input = Uint8Array.from(source);
+    const pending = sdk.packageScore(input, limits, "p1", "習作 🎵");
+    input.fill(0);
+    const project = await pending;
+    const manifest = JSON.parse(new TextDecoder().decode(project.readMember("manifest.json").copyBytes()));
+    assert.equal(manifest.packageVersion, version);
+    assert.equal(manifest.title, "習作 🎵");
+    assert.equal(manifest.score.sha256, (await project.score.original.identify()).sha256);
+    assert.deepEqual(project.score.original.copyBytes(), Uint8Array.from(source));
+    assert.deepEqual((await sdk.openProject(project.original.copyBytes(), limits)).score.original.copyBytes(), Uint8Array.from(source));
+  }
+  await assert.rejects(sdk.packageScore(empty, limits, "unsafe/id", "Song"), errorCode("SDK.INVALID_MANIFEST"));
+  await assert.rejects(sdk.packageScore(empty, limits, "p", "\uD800"), errorCode("SDK.INVALID_MANIFEST"));
+  await assert.rejects(sdk.packageScore(empty, { ...limits, maxMembers: 2 }, "p", "Song"), errorCode("SDK.RESOURCE_LIMIT"));
+});
+
 test("openProject reads both editions and retains the exact Score or archive", async () => {
   const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 100 };
   const examples = new URL("../../../reference/ostf-5.4.0/examples/", import.meta.url);

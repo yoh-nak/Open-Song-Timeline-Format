@@ -1,6 +1,6 @@
 /** SDK semantic version, also reported in this binding's Implementation Profile. */
-export const SDK_VERSION = "0.1.0-rc.2" as const;
-export { openProject } from "./package.js";
+export const SDK_VERSION = "0.1.0-rc.3" as const;
+export { openProject, packageScore } from "./package.js";
 export { describeCapabilities, selectOffer } from "./implementation-profile.js";
 export { readOstfpDocumentBytes } from "./package.js";
 export { makeEfficientProposal, makeFullProjectInventory, makeMusicalSnapshotInventory } from "./efficient_exchange.js";

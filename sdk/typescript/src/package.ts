@@ -2750,6 +2750,27 @@ export async function inspectOstfp(source: Uint8Array, limits: OstfpLimits): Pro
   return inspectOstfpMembers(original, members, "5.4.0");
 }
 
+/** Create a three-member OSTFP from a standalone Score, preserving its original bytes. */
+export async function packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: string) {
+  identifier(projectId);
+  requiredString(title);
+  if (/[\uD800-\uDFFF]/u.test(title)) invalid("Invalid Unicode in the Manifest title.");
+  const bounds = { ...limits };
+  if (title.length > bounds.maxExpandedBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Manifest exceeds expanded byte limit.");
+  const score = inspectEditionCore(ByteSequence.capture(source, bounds.maxExpandedBytes));
+  const encoder = new TextEncoder();
+  const packageVersion = score.version === "6.0.0" ? "2.0.0" : "1.4.0";
+  const manifest = {
+    packageFormat: "OSTFP", packageVersion, projectId, title,
+    score: { path: "score.ostf", format: score.format, version: score.version, sha256: (await score.original.identify()).sha256 },
+    documents: [], assets: [], bindings: [],
+  };
+  const mime = ByteSequence.capture(encoder.encode("application/vnd.ostf-project+zip"), bounds.maxExpandedBytes);
+  const descriptor = ByteSequence.capture(encoder.encode(JSON.stringify(manifest)), bounds.maxExpandedBytes);
+  const output = writeStoredOstfp(manifest.score.path, mime, descriptor, score.original, [], bounds);
+  return inspectOstfpMembers(output, await readZip(output, bounds), score.version);
+}
+
 /** Open a standalone Score or an OSTFP by its bytes and declared edition. */
 export async function openProject(source: Uint8Array, limits: OstfpLimits) {
   const original = ByteSequence.capture(source, limits.maxArchiveBytes);
