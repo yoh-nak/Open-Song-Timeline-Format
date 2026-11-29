@@ -325,8 +325,12 @@ jobs:
           in_gate_score = {
               **score, "tracks": [{**track, "clips": [in_gate_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          edge_clip = {**overflow_clip, "start": overflow_clip["start"] - 1}
+          edge_score = {
+              **score, "tracks": [{**track, "clips": [*track["clips"], edge_clip]}, *score["tracks"][1:]]
+          }
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
-                          "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score}
+                          "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
           for key, modified_score in {**invalid_scores, **valid_scores}.items():
               invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"
               score_bytes = json.dumps(modified_score, ensure_ascii=False).encode()
@@ -344,6 +348,9 @@ jobs:
                   expected_variant = dict(expected)
                   if key == "vocal-performance-without-profile":
                       expected_variant.pop("specialTracks")
+                  if key == "clip-end-at-max-tick":
+                      first, *rest = expected["tracks"]
+                      expected_variant["tracks"] = [{**first, "clipCount": first["clipCount"] + 1}, *rest]
                   actual_variant = json.loads(subprocess.check_output([executable, invalid_path]))
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
