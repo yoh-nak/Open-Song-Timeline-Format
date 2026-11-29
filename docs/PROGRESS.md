@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — TypeScript生成候補ZIPとRust SDKの相互運用
+
+TypeScript SDKの作成・添付・移行APIを通して、Prepared Distributed SessionとGeneration・Reproducibility両方のPackage Evidenceを持つ候補ZIPを生成した。TypeScript候補Readerで検査し、Rustで原本ZIPの完全保持、3役割の存在、Score・Visit参照、証拠の対象Manifestを確認した。Windows Rust 1.85.1で単体13件と相互運用試験1件が通過した。Rustでの参加者割当と演奏経路の意味検証は残る。
+
 ## 2026-11-29 — Rust SDKのPackage Evidence数値照合
 
 候補ManifestとPackage Evidenceのsubjectを構造比較し、数値は二進浮動小数点に丸めず10進値として照合する。正規化後の指数が符号付き64ビットの範囲を超える非ゼロ値は、同じ数値トークンの場合のみ一致する。Windows Rust 1.85.1で単体13件と共有統合1件が通過した。ZIP統合試験ではManifestの整数素材長と証拠側の小数表記が一致し、古いsubjectは従来どおり拒否した。次は既存SDK生成のPrepared SessionおよびPackage Evidence候補ZIPとの相互運用試験。
