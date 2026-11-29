@@ -15,7 +15,7 @@
 | Studio・第三者ホスト | SDKと試験ホストで対象経路を検証した。StudioのManifest 1.2.0までの編集経路に加え、後続のソースには候補の読取専用経路がある。Windows版Scale Editorの独立ホストでの候補OSTFP編集も確認した。 | 対応する製品ビルドで対象形式の読込・編集・再読込を記録し、OSTF Toolsの実製品シナリオを検証する。 |
 | GitHubとパッケージ配布 | ソースを公式リポジトリの `develop` で管理し、検査用配布物はローカルに保存している。 | 正式リリースの実行、タグ、公開設定は別途の指示に従う。 |
 
-検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-TeARVU/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
+検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-I3XtxU/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を、製品受入の対象と手順は [Studio連携ガイド](STUDIO_INTEGRATION.ja.md) を参照する。
 
 5.4のアーカイブに含まれる過去の報告書は、その当時の版と作業だけを説明します。6.0の検証結果として転用しません。
 
@@ -26,10 +26,10 @@
 現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
 
 ```powershell
-node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-TeARVU --scope sdk/SCOPE.json
+node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-I3XtxU --scope sdk/SCOPE.json
 ```
 
-この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、Studio製Scale EditorとVelocity Shaperの試験記録を照合する。
+この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、Studio製Scale Editor・Velocity Shaper・Note Splitの試験記録を照合する。
 
 ## 2. 版番号を分ける
 

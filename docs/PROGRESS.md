@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Studio実製品3種を同じ配布監査で検証
+
+初回の監査では並行ビルドがStudio製Note Splitを更新し、入力ハッシュの不一致を検出して停止した。配布対象外の作業用フォルダーにバイナリを固定して、クリーンな `f1da73fa06e4c06fe2461918ae0e55c22b456084` で再実行した。`sdk-distribution-I3XtxU` でScale Editorの状態復元、Velocity Shaperの異言語往復、Note Splitの保存・再読込・競合・Undoを確認し、公開スキーマ15件と配布物を別コマンドで照合した。SDKの対応範囲にも実製品3モジュールのハッシュを記録した。Studio側の既存概要読込試験と、Note Splitの単体Core・OSTFP 1.4ディスク往復試験も通過した。Studio本体の候補編集保存と第三者DAWの相互往復は未検証。
+
 ## 2026-11-29 — Studio製Note Splitの提案を確定・再読込・Undo
 
 配布CLI監査に `OSTF_STUDIO_NOTE_SPLIT_MODULE` を追加した。Windowsの独立プローブが取得した実製品の2ノート・各4発音を使い、隔離TypeScript・Python SDKで5.4と6.0候補のOSTFPを保存して相互に再読込した。候補のScoreバイト、ノートの位置とベロシティ、選択外のノートを照合し、SQLiteで古い選択・競合を拒否して別プロジェクトを維持し、Undo後の再接続で元ZIPの完全一致を確認した。Studio本体と第三者DAWを介した往復は未検証。次は実製品3モジュールの試験をクリーンな配布監査にまとめる。

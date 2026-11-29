@@ -183,5 +183,11 @@ if (scopePath) {
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
   assert.deepEqual(evidence.wireVersions, registry.releaseCandidateWireVersions, "Scope candidate wire versions");
   assert.ok(report.nativeToolInputs?.studioScale && report.nativeToolInputs?.studioVelocity, "Missing Studio product evidence");
+  if (evidence.studioProductSha256 !== undefined) {
+    const identities = Object.fromEntries(Object.entries(report.nativeToolInputs)
+      .filter(([role]) => role.startsWith("studio"))
+      .map(([role, identity]) => [role, identity.sha256]));
+    assert.deepEqual(evidence.studioProductSha256, identities, "SDK scope Studio product identities");
+  }
   console.log("Verified SDK scope against the recorded runtimes, source commit, candidate layout and Studio product audit.");
 }

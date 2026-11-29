@@ -29,20 +29,26 @@
   ],
   "rustPreview": { "path": "rust", "status": "partial-source-verification", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
   "candidateDistributionEvidence": {
-    "sourceCommit": "6a2a6ab433fd6bdce2c9680786113c8264127a3d",
-    "report": "../artifacts/sdk-distribution-TeARVU/verification.json",
+    "sourceCommit": "f1da73fa06e4c06fe2461918ae0e55c22b456084",
+    "report": "../artifacts/sdk-distribution-I3XtxU/verification.json",
     "platform": "Windows x64",
     "runtimes": { "node": "24.19.0", "python": "3.13.9" },
     "wireVersions": {
       "score": { "format": "OSTF", "version": "6.0.0" },
       "manifest": { "packageFormat": "OSTFP", "packageVersion": "2.0.0", "scoreVersion": "6.0.0" }
     },
+    "studioProductSha256": {
+      "studioScale": "79db8c4e6827157423d0dc18a5fb16ff7803ec2759897e18f48bfd3d3dcf85e3",
+      "studioVelocity": "148da0d7ec42cc0e0e46e40775484629101a24e15cd23a0cf70dbf5b3d22f046",
+      "studioNoteSplit": "da4983c14eb345ecd3c629ed13a5027a849a94f6a15eaeefbf8e33b36e77e1c5"
+    },
     "observedOperations": [
       "candidate Core and OSTFP Validator diagnostics",
       "candidate OSTFP scoped Score edits and reopening",
       "candidate OSTFP migration, projection and exact restoration on covered inputs",
       "Studio Scale Editor component state restoration by independent Windows probe",
-      "Studio Velocity Shaper candidate OSTFP edit and cross-SDK reopening"
+      "Studio Velocity Shaper candidate OSTFP edit and cross-SDK reopening",
+      "Studio Note Split baseline and candidate OSTFP save, cross-SDK reopen, conflict and independent host Undo"
     ]
   },
   "additionalRuntimeEvidence": [
