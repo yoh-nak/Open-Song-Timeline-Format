@@ -1038,6 +1038,9 @@ class ToolNegotiationTest(unittest.TestCase):
                         managed_group["visitSelections"][1]["compId"] = None
                         managed["audioRegions"][output_index]["mute"] = False
                         managed["audioRegions"][-1]["mute"] = True
+                        managed["automation"] = [{"id": "alternate-mute", "target": {
+                            "kind": "audioRegion", "audioRegionId": "alternate-output", "parameter": "mute"},
+                            "valueType": "boolean", "interpolation": "step", "points": [{"atTick": 800, "value": False}]}]
                         managed_package = package_with_production(managed)
                         managed_retired = write_candidate_audio_comp_selection(
                             managed_package.copy_bytes(), managed_package.identify(), limits, "group", "alternate-comp",
@@ -1050,7 +1053,17 @@ class ToolNegotiationTest(unittest.TestCase):
                             inspect_candidate_audio_comp_selection(managed_retired.copy_bytes(), limits, "group", "comp")
                         self.assertEqual(failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
                         self.assertEqual(managed_production["audioModel"]["renders"], [])
+                        self.assertEqual(managed_production["automation"], managed["automation"])
                         self.assertEqual(managed_project.read_member("history/comp-review.ostfp").copy_bytes(), managed_package.copy_bytes())
+                        partial = json.loads(json.dumps(managed))
+                        partial["audioRegions"].append(dict(managed["audioRegions"][output_index], id="additional-comp-output"))
+                        partial["audioTakeGroups"][0]["comps"][0]["outputAudioRegionIds"].append("additional-comp-output")
+                        partial_package = package_with_production(partial)
+                        self.assertEqual(validate_candidate_audio_take_groups(partial_package.copy_bytes(), limits).diagnostics, ())
+                        with self.assertRaisesRegex(SdkError, "every output"):
+                            write_candidate_audio_comp_selection(partial_package.copy_bytes(), partial_package.identify(),
+                                limits, "group", "alternate-comp", retire_render_ids=("saved-render",),
+                                retirement_history_id="partial-review")
                         alternate["audioRegions"].append(dict(render_region, id="independent-render", startTick=3000))
                         render_entry["outputAudioRegionIds"] = ["independent-render"]
                         unrelated = package_with_production(alternate)

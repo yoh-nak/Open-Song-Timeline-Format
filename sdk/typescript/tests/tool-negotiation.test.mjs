@@ -988,6 +988,8 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           const relatedProject = await sdk.inspectNativeOstfpCandidate(related.copyBytes(), limits);
           const managed = JSON.parse(Buffer.from(relatedProject.readMember("production.json").copyBytes()));
           managed.audioTakeGroups[0].visitSelections[1].compId = null;
+          managed.automation = [{ id: "alternate-mute", target: { kind: "audioRegion", audioRegionId: "alternate-output", parameter: "mute" },
+            valueType: "boolean", interpolation: "step", points: [{ atTick: 800, value: false }] }];
           const managedPackage = await packageWithProduction(managed);
           const managedRetired = await sdk.writeCandidateAudioCompSelection(managedPackage.copyBytes(), await managedPackage.identify(),
             limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
@@ -998,7 +1000,15 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           await assert.rejects(sdk.inspectCandidateAudioCompSelection(managedRetired.copyBytes(), limits, "group", "comp"),
             error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
           assert.deepEqual(managedProduction.audioModel.renders, []);
+          assert.deepEqual(managedProduction.automation, managed.automation);
           assert.deepEqual(managedProject.readMember("history/comp-review.ostfp").copyBytes(), managedPackage.copyBytes());
+          const partial = structuredClone(managed);
+          partial.audioRegions.push({ ...renderOutput, id: "additional-comp-output" });
+          partial.audioTakeGroups[0].comps[0].outputAudioRegionIds.push("additional-comp-output");
+          const partialPackage = await packageWithProduction(partial);
+          assert.deepEqual((await sdk.validateCandidateAudioTakeGroups(partialPackage.copyBytes(), limits)).diagnostics, []);
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(partialPackage.copyBytes(), await partialPackage.identify(),
+            limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "partial-review" }), /every output/);
           const retired = await sdk.writeCandidateAudioCompSelection(affectedInput.copyBytes(), await affectedInput.identify(),
             limits, "group", "alternate-comp", { renderIds: ["saved-render"], historyId: "comp-review" });
           const retiredProject = await sdk.inspectNativeOstfpCandidate(retired.copyBytes(), limits);
