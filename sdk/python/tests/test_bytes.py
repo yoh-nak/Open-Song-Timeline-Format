@@ -2555,6 +2555,16 @@ class ByteContractTests(unittest.TestCase):
 
 
 class LiteConversionTests(unittest.TestCase):
+    def test_unicode_15_zip_path_combining_and_casefold(self):
+        from ostf_sdk._zip_path import decode_zip_path, zip_path_key
+
+        canonical = "\u00c0\U00011f41/\u1100\u1161\u11a8"
+        nfc = "\u00c0\U00011f41/\uac01"
+        self.assertEqual(decode_zip_path(nfc.encode(), 0x800), nfc)
+        self.assertEqual(zip_path_key(canonical), "\u00e0\U00011f41/\uac01")
+        with self.assertRaises(SdkError):
+            decode_zip_path("a\u0300\U00011f41".encode(), 0x800)
+
     def test_shared_numeric_unicode_and_byte_boundary_expectations(self):
         cases = json.loads(
             (Path(__file__).resolve().parents[2] / "fixtures" / "lite-cases.json").read_text(encoding="utf-8")
