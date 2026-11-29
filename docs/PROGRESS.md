@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## SDK間の候補OSTFP試験に古いExpression改訂参照を追加
+
+TypeScript生成の対照ZIPで、ExpressionのScore改訂参照だけを変更し、Manifestの文書SHA-256を更新した。TypeScriptがSDK.INVALID_MANIFESTで拒否した。Rustでは同じZIPのメンバー照合に通った後、コンパニオン照合APIで拒否する試験を追加した。Windowsの生成・TypeScript実行とRust型検査が成功。Rust実行はCI待ち。
+
 ## 別SDK生成の候補にProductionとExpressionの依存を追加
 
 TypeScriptで作る共通候補OSTFPにProductionとExpressionを追加し、Scoreの文書ID・改訂ID、ExpressionのProduction SHA-256を実ファイルに束縛した。Windowsで草案と候補の生成・TypeScript再読込が成功。Rust相互運用試験に両役割と候補pinの検査を追加した。Rust実行はCIで確認する。

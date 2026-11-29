@@ -489,6 +489,12 @@ mod tests {
             assert!(bindings.documents.iter().any(|document| document.role == role && document.path == path));
         }
         bindings.verify_candidate_companion_score_pins().unwrap();
+        let mut stale_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
+        stale_path.push(".stale-expression.ostfp");
+        let stale_bytes = std::fs::read(stale_path).unwrap();
+        let stale_archive = inspect_ostfp_stored_zip(&stale_bytes, 65536, 16, 65536).unwrap();
+        let stale_bindings = inspect_ostfp_manifest_bindings(&stale_archive, 65536, 65536).unwrap();
+        assert_eq!(stale_bindings.verify_candidate_companion_score_pins(), Err(ByteError::InvalidManifest));
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         let details = bindings.candidate_prepared_route_details().unwrap().unwrap();
         assert_eq!(details.route, route);
