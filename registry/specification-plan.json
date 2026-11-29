@@ -482,7 +482,7 @@
     {
       "id": "D6-109",
       "status": "deferred",
-      "subject": "C++/Rust bindings and actual Studio integration",
+      "subject": "C++/Rust bindings and independent host interoperability",
       "optionalToolsDraft": "spec/6.0/OSTF_TOOLS_DRAFT.ja.md"
     },
     {

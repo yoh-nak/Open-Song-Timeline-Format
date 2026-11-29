@@ -1,7 +1,7 @@
 {
   "crossPlatformSdkDistributionEvidence": "GitHub Actions 46231857910 passed isolated SDK distribution and candidate schema conformance on Ubuntu 24.04 and macOS 15 from bb38ea5, using Node 22.13.1 and Python 3.13.9.",
   "coreVocalReferenceValidation": "Focused TypeScript and Python tests passed for scoped Core 5.4.0, 6.0.0-draft.1 and candidate 6.0.0 lyric and vocal references independent of Special Tracks. Candidate OSTFP title-edit round trips also preserved lyrics, unrelated attachment bytes, and explicitly bound Core resources in both SDKs. A Windows TypeScript-to-Python-to-TypeScript round trip verified cross-SDK save and reopen, including 48 kHz mono signed-16-bit PCM sample recovery.",
-  "sdkProductNeutrality": "Product-specific Studio integration guides, adapter scripts and installed product test branches removed. Public SDK APIs and shared OSTF Tools contracts remain product-neutral.",
+  "sdkProductNeutrality": "Product-specific Studio integration guides, adapter scripts and installed product test branches removed. Current distribution verification recognizes only independent native fixture roles. Public SDK APIs and shared OSTF Tools contracts remain product-neutral.",
   "kind": "OSTF-Codex-Development-Status",
   "formatVersion": 1,
   "starterVersion": "0.1.0",

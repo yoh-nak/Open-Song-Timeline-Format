@@ -16,7 +16,7 @@ node tools/build_native_draft_schemas.mjs native-draft-schemas
 | Production、Expression、Portable DSP | 5.4側の構造を継承し、版とScore pinを変更する。 | 限定移行と静的な座標・依存検査。一部のレポート・拡張、Audio Model、リアルタイム処理や音響比較は残る。 |
 | Distributed Session、生成・再現性 | 追加した試作文書のスキーマを同梱する。 | スナップショット、Visit切替、生成要求・結果・採用、限定束縛の機能がある。5.4の全イベント、生成・観測記録のアクティブ移行は未完了。 |
 | Lite、Generation Exchange、Efficient Exchange | 5.4の独立版を基準とする。 | 5.4側の処理は個別に実装中。新しいCoreと併用する契約は未完了。 |
-| プラグイン、C++、Rust、Studio | Plugin Context、SDK Contract、実際のStudio利用要件を参照する。 | 共通インターフェースと実環境での統合、正式リリースに必要な検証が残る。 |
+| プラグイン、C++、Rust、ホスト連携 | Plugin Context、SDK Contract、独立したホストの相互運用要件を参照する。 | 共通インターフェースと実環境での統合、正式リリースに必要な検証が残る。 |
 
 Manifestスキーマの役割・版制約は生成時点の試作レジストリに従う。`companionSchemaFiles` が役割とファイル名を対応付け、バンドル監査で各ファイルの `profile` と `profileVersion` を照合する。Distributed Sessionのイベント用スキーマも同系列として目録に載る。ManifestにアクティブなDistributed Sessionとして格納する文書はスナップショットである。GenerationとReproducibilityは同じ証拠スキーマを使う。試作の6つのアクティブな役割は各1件を上限とする。適合性検査では全役割ごとに、正しい記述子、異なる系列・版、重複役割をAjvで検査する。版の異なる記述子を含むZIPは両SDKのリーダーでも拒否を確認する。草案リーダーはアクティブ役割の重複を、各コンパニオンの内容を解釈する前にManifestの違反として診断する。ID・パスが異なっていても同じ役割の2件は拒否する。対応する文書本体の版も別途照合する。埋込証拠では系列・版の不一致を構造の不備とし、対応する証拠の対象が一致しない場合と区別する。束縛種別は coreResource、productionAsset、expressionResource、dspResource を許可する。後者3種は対応する文書の存在を要求する。例えば生成証拠に generationResource を指定すると試作スキーマは拒否する。試作証拠はManifest射影を対象とし、5.4の独立した生成・再現性素材レジストリは継承した5.4 Readerで扱う。宣言パスと実際の所有文書、素材の対応はReaderで照合する。構造上許容されるコンパニオンでも、SDKの移行・再編集では別の前提条件がある。SDKの実装状況は `docs/SDK_COVERAGE_PLAN.md` を参照する。
 

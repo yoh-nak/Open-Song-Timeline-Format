@@ -17,7 +17,7 @@
 | Semantic adapters | ID/reference/time/ownership rules for supported exact families | Core, manifest and bounded Production/companion resolution | Unsupported required content remains visible and preserved |
 | Project/edit model | Frozen project view, separately owned draft edits and atomic coherent result | One bounded edit after dependable read/preserve | Internal convenience objects do not silently become a new wire format |
 | Optional operations | Lite conversion, expression interpretation, exchange, generation adapters, DSP execution | Add one declared action at a time | Input, plan, result and measured observation remain different records |
-| Host integration | User/project authority, storage policy, execution environment, UI, playback and model/plugin availability | Adapter boundary and actual Studio requirements | A prompt or capability document cannot manufacture authority |
+| Host integration | User/project authority, storage policy, execution environment, UI, playback and model/plugin availability | Adapter boundary and independent host requirements | A prompt or capability document cannot manufacture authority |
 
 An implementation can use any internal class structure. The same observable meanings, versioned data and error categories must survive both language bindings. The baseline SDK contract is conceptual rather than a fixed ABI.
 
@@ -97,7 +97,7 @@ The optional [OSTF Tools draft](OSTF_TOOLS_DRAFT.ja.md) uses the capability nego
 
 Use `spec/6.0/` for authored decisions and new text, `registry/` for development metadata, `sdk/` for language implementations, and `reference/ostf-5.4.0/` only for generated read-only baseline extraction. Keep tests/examples tied to their declared source version. Do not edit generated baseline files to fix an SDK failure.
 
-Independent package versions allow later SDK extraction into a separate repository. Nothing in this architecture requires a new remote repository, a separate account, a specific IDE or a Studio rewrite.
+Independent package versions allow later SDK extraction into a separate repository. Nothing in this architecture requires a new remote repository, a separate account, a specific IDE or a rewrite of any consuming application.
 
 ## 9. First architecture decision checkpoint
 

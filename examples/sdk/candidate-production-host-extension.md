@@ -34,7 +34,7 @@ saved = inspect_ostfp_production_host_extension(output.copy_bytes(), limits, nam
 
 削除する場合は、`removeCandidateProductionHostExtension` / `remove_candidate_production_host_extension` に同じパッケージ・識別子・名前空間・版を渡します。保存済みレンダー、埋込証拠、Productionハッシュを参照するExpressionやDSPがある場合は別途レビューが必要です。
 
-[APIリファレンス](../../sdk/API_REFERENCE.md) · [Studio連携草案](../../spec/6.0/STUDIO_INTEROPERABILITY.ja.md)
+[APIリファレンス](../../sdk/API_REFERENCE.md)
 
 ## 固定5.4のホスト拡張を移行前に確認する
 
@@ -46,7 +46,7 @@ saved = inspect_ostfp_production_host_extension(output.copy_bytes(), limits, nam
 const migrated = await transferReviewedProductionHostExtension(
   currentBaselineBytes, reviewedBaselineIdentity,
   currentCandidateBytes, reviewedCandidateIdentity,
-  limits, "org.ostf.studio", "1.0", reviewedPayload,
+  limits, "org.example.host", "1.0", reviewedPayload,
 );
 ```
 
@@ -54,7 +54,7 @@ const migrated = await transferReviewedProductionHostExtension(
 migrated = transfer_reviewed_production_host_extension(
     current_baseline_bytes, reviewed_baseline_identity,
     current_candidate_bytes, reviewed_candidate_identity,
-    limits, "org.ostf.studio", "1.0", reviewed_payload,
+    limits, "org.example.host", "1.0", reviewed_payload,
 )
 ```
 

@@ -44,7 +44,7 @@ if (report.installedCliLog !== undefined) {
   const log = (await verify(join(directory, "installed-cli.log"), report.installedCliLog)).toString("utf8");
   const nativeInputs = Object.entries(report.nativeToolInputs);
   for (const [role, { byteLength, sha256 }] of nativeInputs) {
-    assert.ok(["probe", "fixture", "studioScale", "studioVelocity", "studioNoteSplit"].includes(role));
+    assert.ok(["probe", "fixture"].includes(role));
     assert.ok(Number.isSafeInteger(byteLength) && byteLength > 0);
     assert.match(sha256, /^[a-f0-9]{64}$/u);
   }
@@ -53,12 +53,6 @@ if (report.installedCliLog !== undefined) {
   if (nativeInputs.length > 0) {
     assert.ok(report.nativeToolInputs.probe && report.nativeToolInputs.fixture);
   }
-  assert.equal(log.includes("Studio Scale Editor component restored its saved state and returned the same public proposal"),
-    Boolean(report.nativeToolInputs.studioScale), "Studio Scale state evidence");
-  assert.equal(log.includes("Installed SDKs reopened each other's candidate OSTFP edits from the Studio Velocity Shaper"),
-    Boolean(report.nativeToolInputs.studioVelocity), "Studio Velocity cross-SDK evidence");
-  assert.equal(log.includes("Studio Note Split product proposal passed cross-SDK save, reopen, conflict and Undo checks"),
-    Boolean(report.nativeToolInputs.studioNoteSplit), "Studio Note Split cross-SDK evidence");
   console.log("Verified installed CLI log identity and native test input records.");
 }
 
@@ -110,10 +104,10 @@ if (report.candidateConformanceLog !== undefined) {
   }
 }
 
-const candidateFixture = report.candidateRoundTripFixture ?? report.studioCandidateFixture;
+const candidateFixture = report.candidateRoundTripFixture;
 if (candidateFixture) {
   assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
-  const fixture = join(directory, report.candidateRoundTripFixture ? "candidate-roundtrip-fixture" : "studio-candidate-fixture");
+  const fixture = join(directory, "candidate-roundtrip-fixture");
   const filename = "portable-dsp.candidate.ostfp";
   await verify(join(fixture, filename), candidateFixture.archive);
   const expected = JSON.parse(await verify(join(fixture, "expected.json"), candidateFixture.expected));

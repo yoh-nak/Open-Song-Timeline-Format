@@ -2,7 +2,7 @@
 
 ## D6-110 · 提案
 
-5.4 の `docs/SDK_CONTRACT.md` §2–4・§8–9 と `docs/IMPLEMENTATION_PROFILES.md` §3・§7・§9 は、原本と解析値、能力と根拠、変換と損失を区別する。M1では、曲名を表示するだけのクライアントから同じ SDK を使う Validator／Converter／Studio まで、どの段階の結果を受け取ったか判別できるようにする。
+5.4 の `docs/SDK_CONTRACT.md` §2–4・§8–9 と `docs/IMPLEMENTATION_PROFILES.md` §3・§7・§9 は、原本と解析値、能力と根拠、変換と損失を区別する。M1では、曲名を表示するだけのクライアントから同じ SDK を使う Validator／Converter／DAW まで、どの段階の結果を受け取ったか判別できるようにする。
 
 | 処理 | 提案する結果の意味 |
 |---|---|

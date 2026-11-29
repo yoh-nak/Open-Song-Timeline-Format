@@ -618,7 +618,7 @@ const sharedArchive = writeStoredOstfp(manifest.score.path, mime, encode(sharedM
 ], limits).copyBytes();
 const opaqueHostData = { globalTools: [{ name: "Fixture", enabled: false, state: "opaque" }] };
 const withHostExtension = { ...production,
-  hostExtensions: [{ namespace: "org.ostf.studio", version: "1.0", data: opaqueHostData }] };
+  hostExtensions: [{ namespace: "org.example.host", version: "1.0", data: opaqueHostData }] };
 check("production", withHostExtension, true, "Candidate Production opaque host extension");
 check("production", { ...withHostExtension, hostExtensions: [{ namespace: "invalid", data: opaqueHostData }] },
   false, "Candidate Production invalid host extension namespace");
@@ -636,13 +636,13 @@ const hostPackage = writeStoredOstfp(manifest.score.path, mime, encode(hostManif
 ], limits);
 await checkPackage(hostPackage);
 const hostExtension = await inspectOstfpProductionHostExtension(hostPackage.copyBytes(), limits,
-  "org.ostf.studio", "1.0", { candidate: true });
+  "org.example.host", "1.0", { candidate: true });
 assert.deepEqual(hostExtension.data, opaqueHostData);
 assert.deepEqual(hostExtension.production.copyBytes(), encode(withHostExtension).copyBytes());
 assert.deepEqual(hostExtension.original.copyBytes(), hostPackage.copyBytes());
 await assert.rejects(projectCandidateOstfpToBaseline(hostPackage.copyBytes(), limits), /host extensions require separate projection review/u);
 await assert.rejects(replaceCandidateProductionHostExtension(hostPackage.copyBytes(), await hostPackage.identify(),
-  limits, "org.ostf.studio", "1.0", Buffer.from('{"globalTools":[]}')),
+  limits, "org.example.host", "1.0", Buffer.from('{"globalTools":[]}')),
   error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /Production dependencies/u.test(error.message));
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
@@ -655,7 +655,7 @@ from ostf_sdk import (OstfpLimits, SdkError, inspect_ostfp_production_host_exten
 
 source = sys.stdin.buffer.read()
 limits = OstfpLimits(max_archive_bytes=int(sys.argv[2]), max_expanded_bytes=int(sys.argv[3]), max_members=int(sys.argv[4]))
-result = inspect_ostfp_production_host_extension(source, limits, "org.ostf.studio", "1.0", candidate=True)
+result = inspect_ostfp_production_host_extension(source, limits, "org.example.host", "1.0", candidate=True)
 assert result.data == json.loads(sys.argv[5])
 assert result.original.copy_bytes() == source
 assert result.production.identify().sha256 == sys.argv[6]
@@ -668,7 +668,7 @@ else:
     raise AssertionError("Projection accepted an unreviewed host extension")
 try:
     replace_candidate_production_host_extension(source, result.original.identify(), limits,
-                                                "org.ostf.studio", "1.0", b'{"globalTools":[]}')
+                                                "org.example.host", "1.0", b'{"globalTools":[]}')
 except SdkError as error:
     assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
     assert "Production dependencies" in str(error)
@@ -1388,7 +1388,7 @@ const candidateDsp = await migrateDraftOstfpToCandidate(draftDsp.output.copyByte
 const unchangedTitle = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, candidateDsp.inspection.score.title);
 assert.deepEqual(unchangedTitle.output.copyBytes(), candidateDsp.output.copyBytes());
 assert.deepEqual(unchangedTitle.rebound, []);
-const editedDsp = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, "Studio accept title");
+const editedDsp = await replaceCandidateScoreTitle(candidateDsp.output.copyBytes(), migrationLimits, "Interoperability test title");
 const reopenedDsp = await inspectNativeOstfpCandidate(editedDsp.output.copyBytes(), migrationLimits);
 const subtitleValues = ["補足 🎼", "Revised subtitle", null];
 const subtitleDigests = [];
@@ -1458,9 +1458,9 @@ print(json.dumps(digests))
 console.log("Checked candidate subtitle addition, replacement and removal.");
 const projectedDsp = await projectCandidateOstfpToBaseline(editedDsp.output.copyBytes(), migrationLimits);
 assert.equal(projectedDsp.inspection.score.version, "5.4.0");
-assert.equal(projectedDsp.inspection.score.title, "Studio accept title");
+assert.equal(projectedDsp.inspection.score.title, "Interoperability test title");
 assert.deepEqual(projectedDsp.original.copyBytes(), editedDsp.output.copyBytes());
-assert.equal(reopenedDsp.score.title, "Studio accept title");
+assert.equal(reopenedDsp.score.title, "Interoperability test title");
 assert.deepEqual(editedDsp.original.copyBytes(), candidateDsp.output.copyBytes());
 const restoredDsp = await restoreCandidateMigrationSource(editedDsp.output.copyBytes(), migrationLimits, migrationLimits);
 assert.equal(restoredDsp.historyId, "source");
@@ -1512,10 +1512,10 @@ import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, project_candidate_ostfp_to_baseline, replace_candidate_score_title, restore_candidate_migration_source
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-result = replace_candidate_score_title(sys.stdin.buffer.read(), limits, "Studio accept title")
+result = replace_candidate_score_title(sys.stdin.buffer.read(), limits, "Interoperability test title")
 print(result["output"].identify().sha256)
 projected = project_candidate_ostfp_to_baseline(result["output"].copy_bytes(), limits)
-assert projected.inspection.score.title == "Studio accept title"
+assert projected.inspection.score.title == "Interoperability test title"
 restored = restore_candidate_migration_source(result["output"].copy_bytes(), limits, limits)
 assert restored.history_id == "source"
 assert restored.output_identity.sha256 == sys.argv[2]
