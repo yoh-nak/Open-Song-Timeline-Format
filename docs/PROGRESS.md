@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## ZIP内に存在する素材の暗黙解決を検査
+
+DSP係数の素材・宣言・ハッシュを保持し、Manifestの明示束縛だけを除いた共有対照を追加した。WindowsでTypeScriptとPythonはパッケージを開き素材を直接読めたが、文書参照の解決は拒否した。C++の宣言素材取得はSDK.ASSET_NOT_FOUNDを返した。RustとOS別の追加試験はCI待ち。
+
 ## Pythonでも共有候補のDSP素材を照合
 
 WindowsでPython SDKが共有候補の明示束縛から係数全8バイトを取得し、文書側の長さが異なる候補をSDK.INVALID_MANIFESTで拒否した。同じ試験をUbuntu・macOSのCIに追加した。WindowsのC++読込例ではDeflate再格納版でも係数のSHA-256が一致した。

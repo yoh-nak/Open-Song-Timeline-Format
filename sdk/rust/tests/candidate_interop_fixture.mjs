@@ -116,10 +116,12 @@ const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), l
 assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
-for (const [suffix, path, change] of [
+for (const [suffix, path, change, checkLookup = false] of [
   [".stale-expression.ostfp", "expression.json", document => { document.score.revisionId = "stale-revision"; }],
   [".stale-production-dependency.ostfp", "expression.json", document => { document.productionSha256 = scoreHash; }],
   [".stale-dsp-resource-length.ostfp", "dsp.json", document => { document.resources[0].byteLength += 1; }],
+  [".missing-dsp-binding.ostfp", "dsp.json", (_document, manifest) => { manifest.bindings = []; },
+    true],
   [".stale-dsp-version.ostfp", "dsp.json", document => { document.profileVersion = "1.0.0"; }],
 ]) {
   const manifest = JSON.parse(Buffer.from(opened.readMember("manifest.json").copyBytes()));
@@ -127,15 +129,22 @@ for (const [suffix, path, change] of [
   manifest.documents = manifest.documents.filter(document =>
     document.role !== "generation" && document.role !== "reproducibility");
   const companion = JSON.parse(Buffer.from(opened.readMember(path).copyBytes()));
-  change(companion);
+  change(companion, manifest);
   const companionBytes = json(companion);
   manifest.documents.find(document => document.path === path).sha256 =
     (await companionBytes.identify()).sha256;
   const archive = writeStoredOstfp(opened.scorePath, opened.readMember("mimetype"), json(manifest),
     opened.score.original, opened.memberPaths.filter(path => !reserved.has(path))
       .map(member => [member, member === path ? companionBytes : opened.readMember(member)]), limits);
-  await assert.rejects(inspectNativeOstfpCandidate(archive.copyBytes(), limits),
-    error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
+  const inspection = inspectNativeOstfpCandidate(archive.copyBytes(), limits);
+  if (checkLookup) {
+    const project = await inspection;
+    assert.deepEqual(project.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
+    assert.throws(() => project.resolveResource("dsp.json", "dspResource", "coefficients"),
+      error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+  } else {
+    await assert.rejects(inspection, error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
+  }
   await writeFile(output + suffix, archive.copyBytes());
 }
 if (process.argv[3]) {

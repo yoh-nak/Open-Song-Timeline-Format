@@ -116,6 +116,15 @@ jobs:
               assert error.diagnostic.code == "SDK.INVALID_MANIFEST", error
           else:
               raise AssertionError("Inconsistent DSP resource length was accepted")
+          missing = Path(str(original) + ".missing-dsp-binding.ostfp")
+          unbound = inspect_native_ostfp_candidate(missing.read_bytes(), limits)
+          assert unbound.read_member("assets/coefficients.bin").copy_bytes() == coefficients.copy_bytes()
+          try:
+              unbound.resolve_resource("dsp.json", "dspResource", "coefficients")
+          except SdkError as error:
+              assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", error
+          else:
+              raise AssertionError("Unbound DSP resource was resolved")
           PY
 
       - name: Test the Rust preview and cross-SDK candidate reader
@@ -208,6 +217,11 @@ jobs:
               [executable, wrong_length, "dsp.json", "dspResource", "coefficients"],
               capture_output=True, text=True)
           assert resource_error.returncode == 1 and resource_error.stderr.strip() == "SDK.INVALID_MANIFEST"
+          missing_binding = str(original) + ".missing-dsp-binding.ostfp"
+          missing = subprocess.run(
+              [executable, missing_binding, "dsp.json", "dspResource", "coefficients"],
+              capture_output=True, text=True)
+          assert missing.returncode == 1 and missing.stderr.strip() == "SDK.ASSET_NOT_FOUND"
           expected = {
               "status": "read-only-overview",
               "packageVersion": manifest["packageVersion"],
