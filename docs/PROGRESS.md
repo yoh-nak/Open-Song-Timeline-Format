@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 独立交換形式の版とスキーマを6.0候補に結合
+
+Plugin Context、Generation Exchange、Implementation Profile、Lite、Efficient Exchangeについて、5.4の固定スキーマを適用する識別子と版を規定し、機械可読な台帳に収録した。変換報告書とTransfer Inventoryを含む7種類の文書を、それぞれのルートまたは定義へ結び付けた。例08・13はカタログから個別メッセージを取り出し、インベントリ2件は元バイトのハッシュと長さを検査した。[規範と対応表](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#独立して交換する固定版文書の識別)
+
+Windowsで原本照合した10スキーマをオフラインで登録し、文書・メッセージ60件を構造検証した。それぞれの版を `6.0.0` に置き換えた対照と、Plugin Contextで対象Scoreだけを6.0.0に変えた対照は拒否された。候補スキーマのTypeScript・Python試験、19系列・89メンバーの台帳検査も成功。先行のコード反復修正はUbuntu・macOSの配布CIで成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46284094661)
+
+次は、ステージングする候補配布物からもこの機械可読台帳と固定版の原典・スキーマを参照できるようにする。正式版のアクティブ文書の結合と公開SDKの操作範囲は継続課題。
+
 ## コードのない小節を含むLiteを厳密に往復
 
 展開元が `["C","G",null,null]` の4小節でも、旧SDKは誤って `["C","G"]` を反復候補に選び、再展開時の不一致で変換を拒否していた。両SDKで、小節を候補周期だけずらしたときにすべてのコードが同じ位置関係・ラベルで現れることを確認するよう修正した。有効な入力を固定仕様どおりに戻せる。[使用例と規則](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#厳密なlite書き出しの拒否)

@@ -77,6 +77,24 @@ Manifest 1.4 はこの表に示す組み合わせを保持している。Compani
 
 たとえばLiteの正規化でJSONの空白が変わることがある。原本の同一性が必要な場合は入力バイトを保存する。往復で楽曲内容を照合する場合は、戻したLiteを再展開して固定Coreの内容を比較する。固定版の `examples/01-song.ostfl.json` には、日本語の歌詞と分数時刻のノートが含まれる。[固定版の入手と展開](../../baseline/README.md)
 
+### 独立して交換する固定版文書の識別
+
+6.0候補と併用する以下の文書には、固定5.4.0配布物の規範本文、スキーマの原本、各文書の版を適用する。受信側はルートの識別子と版を組にして照合する。ファイル名やホストの対応Score版からは判定しない。実装用の対応表は [規格台帳の `fixedExchangeEntryPoints`](../../registry/specification-plan.json) にある。各行の `family` に対応する `baselineSchema.id` と `fragment` の連結が検査の入口になる。
+
+| 識別フィールドと値 | 版フィールドと値 | 適用する固定スキーマの箇所 |
+|---|---|---|
+| `protocol = OSTF-Plugin-Context` | `protocolVersion = 1.4.0` | Plugin Contextのルート。参照Scoreの版は4.3.0、5.0.0、5.1.0、5.2.0、5.3.0、5.4.0。 |
+| `protocol = OSTF-Generation-Exchange` | `protocolVersion = 1.1.0` | Generation Exchangeのルート。依頼と候補の参照には固定版のGenerative Musicの条件を適用する。 |
+| `profile = OSTF-Implementation-Profile` | `profileVersion = 1.0.0` | Implementation Profileのルート。ClaimとOfferが扱う対象版は文書内で宣言する。 |
+| `format = OSTF-Lite` | `version = 1.0.0` | Liteのルート。展開先はCore 5.4.0。 |
+| `format = OSTF-Lite-Conversion-Report` | `version = 1.0.0` | Liteの `#/$defs/ConversionReport`。成功・拒否、作成例・実行結果を文書内で区別する。 |
+| `protocol = OSTF-Efficient-Exchange` | `protocolVersion = 1.0.0` | Efficient Exchangeのルート。メッセージごとの操作とペイロードを検査する。 |
+| `format = OSTF-Transfer-Inventory` | `version = 1.0.0` | Efficient Exchangeの `#/$defs/Inventory`。内包するManifestは固定版の参照先に従う。 |
+
+たとえばPlugin Context 1.4.0の `score.version` に `6.0.0` を書いた文書は、そのままでは受理できない。固定版を扱う相手には、対応する投影を済ませたScoreとそのバイトの識別情報を渡す。固定版Generation Exchangeで受け取った候補を採用するには、対象と基準状態を照合し、採用操作を実行する必要がある。文書を構造検証する工程では楽曲を変更しない。
+
+オフラインで検査する場合は、固定ZIPの `schema/` から各ファイルを読み、元の `$id` で登録する。相対参照は参照元の `$id` を基準に解決する。固定例08と13は複数シナリオの説明用カタログである。検査対象は `scenarios[].messages[]` の個々のメッセージで、例08のインベントリ原本は `artifacts[]` の長さ・SHA-256を照合してから該当する定義で検査する。
+
 ### 厳密なLite書き出しの拒否
 
 Lite 1.0.0の正規コード列は、全小節の和音ラベルとコードのない位置をともに再現する最短の反復を選ぶ（固定版 `docs/OSTF_LITE.md` §§5, 9）。4小節の `["C","G",null,null]` は4要素のまま保持する。`[null,"G",null,"G"]` は `[null,"G"]` に縮められる。連続して同じラベルが現れる場合も、再展開時には小節ごとに独立したイベントを復元する。

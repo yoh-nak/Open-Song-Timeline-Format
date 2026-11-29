@@ -101,6 +101,10 @@ for (const record of audit.rustReaderEvidence) {
   }
 }
 assert.deepEqual(new Set(Object.keys(audit.draftBoundaries)), familyKeys, "Draft boundary family coverage");
+const fixedExchangeFamilies = Object.entries(audit.draftBoundaries)
+  .filter(([, boundary]) => boundary.treatment === "baseline-only").map(([family]) => family);
+assert.deepEqual(new Set(plan.fixedExchangeEntryPoints.map(entry => entry.family)), new Set(fixedExchangeFamilies),
+  "Fixed exchange entry points cover the independently versioned families");
 const compatibilityGuide = read(plan.familyCompatibilityGuide).toString("utf8");
 const familyTable = /^\| 系列キー \| 5\.4での版 \| 候補で使う版 \| 保存・交換の扱い \|\r?\n((?:\|[^\r\n]+\r?\n)+)/mu.exec(compatibilityGuide);
 assert.ok(familyTable, "Compatibility guide family table");

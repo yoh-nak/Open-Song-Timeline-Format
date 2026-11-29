@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { identifySchemaReferences, proposedSchemaId, schemaDifferences } from "./schema_bundle_references.mjs";
 
 import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
+import { checkFixedExchangeSchemas } from "./check_fixed_exchange_schemas.mjs";
 
 const [directory, ajvPath, python, npmDirectory, pythonSite, publicLayout] = process.argv.slice(2);
 if (!directory || !ajvPath || process.argv.length > 8 || Boolean(npmDirectory) !== Boolean(pythonSite)) {
@@ -332,11 +333,8 @@ assert.equal(refusal.source.uri, reportLocations.sourceUri);
 assert.equal(Object.hasOwn(refusal, "output"), false);
 assert.deepEqual(refusal.losses.map(({ code, pointer, documentPath }) => [code, pointer, documentPath]),
   [["unsupported-field", "/song/subtitle", reportLocations.sourceUri]]);
-const fixedLiteSchema = await readRepositoryJson(lock.extractTo + "/schema/ostf-lite-1.0.schema.json");
-const fixedCommonSchema = await readRepositoryJson(lock.extractTo + "/schema/ostf-common-1.0.schema.json");
-const liteValidator = new Ajv2020({ strict: false, validateFormats: false });
-liteValidator.addSchema([fixedCommonSchema, fixedLiteSchema]);
-const validateLiteReport = liteValidator.getSchema(fixedLiteSchema.$id + "#/$defs/ConversionReport");
+const fixedEntries = await checkFixedExchangeSchemas(Ajv2020, await readRepositoryJson("registry/specification-plan.json"), lock);
+const { check: validateLiteReport } = fixedEntries.get("OSTF-Lite-Conversion-Report");
 assert.ok(validateLiteReport(refusal), JSON.stringify(validateLiteReport.errors));
 assert.deepEqual(projectedEdit.original.copyBytes(), editedLiteCandidate.copyBytes());
 if (python) {

@@ -367,7 +367,7 @@
         "sdk/typescript/tests/bytes.test.mjs",
         "sdk/python/tests/test_bytes.py"
       ],
-      "nextWitness": "Check the independent Lite 1.0.0 document and ConversionReport entry points against the fixed schema and their referenced common definitions in an offline schema resolver."
+      "nextWitness": "Resolve both the Lite song and ConversionReport from a staged candidate distribution using its included fixed baseline."
     },
     "efficient-exchange": {
       "normativeMembers": [

@@ -4,6 +4,15 @@
   "purpose": "Development plan and fixed 5.4.0 family inventory for OSTF 6.0. Candidate wire versions and migration roles are tracked in the working contract.",
   "workingContract": "registry/native-migration-draft-1.json",
   "familyCompatibilityGuide": "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",
+  "fixedExchangeEntryPoints": [
+    { "family": "plugin-context", "field": "protocol", "name": "OSTF-Plugin-Context", "versionField": "protocolVersion", "fragment": "" },
+    { "family": "generation-exchange", "field": "protocol", "name": "OSTF-Generation-Exchange", "versionField": "protocolVersion", "fragment": "" },
+    { "family": "implementation-profile", "field": "profile", "name": "OSTF-Implementation-Profile", "versionField": "profileVersion", "fragment": "" },
+    { "family": "lite", "field": "format", "name": "OSTF-Lite", "versionField": "version", "fragment": "" },
+    { "family": "lite", "field": "format", "name": "OSTF-Lite-Conversion-Report", "versionField": "version", "fragment": "#/$defs/ConversionReport" },
+    { "family": "efficient-exchange", "field": "protocol", "name": "OSTF-Efficient-Exchange", "versionField": "protocolVersion", "fragment": "" },
+    { "family": "efficient-exchange", "field": "format", "name": "OSTF-Transfer-Inventory", "versionField": "version", "fragment": "#/$defs/Inventory" }
+  ],
   "date": "2026-11-27",
   "starterVersion": "0.1.0",
   "specificationName": "Open Song Timeline Format",
