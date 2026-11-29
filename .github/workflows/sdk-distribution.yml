@@ -433,7 +433,11 @@ jobs:
           dorian_key = {"state": "tonal", "tonic": {"step": "D", "alter": -1}, "mode": "dorian"}
           key_score = {**score, "song": {**score["song"], "key": major_key}, "timeline": {
               **score["timeline"], "keyChanges": [{"id": "test-dorian", "at": 24, "key": dorian_key},
-                                                {"id": "test-atonal", "at": 48, "key": {"state": "atonal"}}]}}
+                                                {"id": "test-atonal", "at": 48, "key": {"state": "atonal"}},
+                                                {"id": "test-custom-mode", "at": 60, "key": {**major_key, "mode": "custom"}},
+                                                {"id": "test-same-tick-a", "at": 72, "key": major_key},
+                                                {"id": "test-same-tick-b", "at": 72, "key": dorian_key},
+                                                {"id": "test-recovered-key", "at": 96, "key": major_key}]}}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -520,6 +524,10 @@ jobs:
                           23: {"tonic": major_key["tonic"], "intervals": [0, 2, 4, 5, 7, 9, 11]},
                           24: {"tonic": dorian_key["tonic"], "intervals": [0, 2, 3, 5, 7, 9, 10]},
                           48: None,
+                          60: None,
+                          72: None,
+                          95: None,
+                          96: {"tonic": major_key["tonic"], "intervals": [0, 2, 4, 5, 7, 9, 11]},
                       }
                       for tick, expected_scale in key_expectations.items():
                           result = json.loads(subprocess.check_output([executable, invalid_path, str(tick)]))
