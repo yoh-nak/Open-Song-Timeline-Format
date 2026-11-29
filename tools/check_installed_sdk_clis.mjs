@@ -530,6 +530,19 @@ sys.stdout.buffer.write(request)
     Buffer.from(JSON.stringify(snapshot)), sessionOptions.maxDocumentBytes, "prepared", "session.json");
   const sessionCandidate = await migrateDraftOstfpToCandidate(sessionDraft.copyBytes(), candidateLimits);
   const sessionCandidatePath = await store("candidate-session.ostfp", sessionCandidate.output.copyBytes());
+  const sessionView = sessionCandidate.inspection;
+  const invalidSessionManifest = JSON.parse(Buffer.from(sessionView.readMember("manifest.json").copyBytes()));
+  const sessionRecord = JSON.parse(Buffer.from(sessionView.readMember("session.json").copyBytes()));
+  sessionRecord.score.byteLength += 1;
+  const invalidSessionBytes = bytes(JSON.stringify(sessionRecord));
+  invalidSessionManifest.documents.find(document => document.role === "distributedSession").sha256 =
+    (await invalidSessionBytes.identify()).sha256;
+  const sessionReserved = new Set(["mimetype", "manifest.json", sessionView.scorePath]);
+  const invalidSessionMembers = sessionView.memberPaths.filter(path => !sessionReserved.has(path))
+    .map(path => [path, path === "session.json" ? invalidSessionBytes : sessionView.readMember(path)]);
+  const invalidSession = writeStoredOstfp(sessionView.scorePath, sessionView.readMember("mimetype"),
+    bytes(JSON.stringify(invalidSessionManifest)), sessionView.score.original, invalidSessionMembers, candidateLimits);
+  const invalidSessionPath = await store("candidate-invalid-session.ostfp", invalidSession.copyBytes());
   const sessionOptionsPath = await store("session-options.json", JSON.stringify(sessionOptions));
   const expectedSessionProjection = await projectCandidateOstfpToBaseline(sessionCandidate.output.copyBytes(), candidateLimits,
     { preparedSession: sessionOptions });
@@ -986,6 +999,13 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         reportVersion: 1, stage: "prepared-session-route", diagnostics: [], error: null, preparedSessionRoute,
       });
     }
+    const invalidPrepared = run("ostf-validate", "--prepared-session-route", "--auto", invalidSessionPath);
+    assert.equal(invalidPrepared.status, 1, invalidPrepared.error?.message ?? invalidPrepared.stderr);
+    assert.deepEqual(JSON.parse(invalidPrepared.stdout), {
+      reportVersion: 1, stage: "prepared-session-route", diagnostics: [],
+      error: { code: "SDK.STALE_ARTIFACT", message: "Candidate snapshot does not match the supplied Score and prepared state." },
+    });
+    assert.deepEqual(new Uint8Array(await readFile(invalidSessionPath)), invalidSession.copyBytes());
     for (const { path, expectedStage, expectedCode } of autoCases) {
       const automatic = run("ostf-validate", "--auto", path);
       assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);

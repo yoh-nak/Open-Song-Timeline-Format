@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 配布Validatorの不正な準備済みセッション拒否を試験
+
+スナップショット内のScore長だけを変更し、Manifestの文書SHA-256を更新した候補を隔離配布CLI試験に追加した。WindowsのソースCLIで同じSDK.STALE_ARTIFACT、終了コード1、入力ZIPの完全保持を確認した。隔離配布の実行結果はCI待ち。
+
 ## Validator CLIから準備済み経路を取得
 
 TypeScriptとPythonのValidatorに--prepared-session-route --autoを追加した。Windowsでは正常候補、セッションなし、不正なスナップショットのJSONと終了コードが両CLIで一致した。隔離npm・wheelのCLI試験に受理ケースを追加した。
