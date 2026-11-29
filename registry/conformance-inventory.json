@@ -41,9 +41,15 @@
     },
     {
       "families": ["core", "distributed", "special-tracks"],
-      "scope": "TypeScript-generated candidate read-only projection, Prepared Session route and Special Tracks references",
+      "scope": "TypeScript-generated candidate read-only projection, all Prepared Session Visit segments in authored order, and Special Tracks references",
       "testSource": "sdk/rust/src/manifest.rs",
       "tests": ["reads_typescript_prepared_session_and_evidence"]
+    },
+    {
+      "families": ["core", "distributed"],
+      "scope": "Candidate Prepared Session rejects invalid source bounds, overlapping Sections and cumulative performance Tick overflow",
+      "testSource": "sdk/rust/src/manifest_json.rs",
+      "tests": ["checks_prepared_snapshot_score_and_visit_reference"]
     }
   ],
   "draftBoundaries": {
@@ -181,10 +187,12 @@
         "docs/COMPLETE_MANUAL.md"
       ],
       "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "tools/check_native_draft_schemas.mjs",
-        "sdk/fixtures/baseline-session-checkpoint.json", "tools/check_installed_session_checkpoint.mjs"],
+        "sdk/fixtures/baseline-session-checkpoint.json", "tools/check_installed_session_checkpoint.mjs",
+        "sdk/rust/tests/candidate_interop_fixture.mjs", ".github/workflows/sdk-distribution.yml"],
       "verifiedWitness": "Installed TypeScript and Python re-opened the same ordered fixed 0.7 history, preserved accepted event bytes through retransmission and rejected stale order. Both isolated distributions exchanged and extended saved checkpoints, produced identical bytes and replayed an accepted event without a write.",
       "storageWitness": "Installed TypeScript and Python reopened one local SQLite database sequentially, preserving checkpoint bytes and rejecting a stale write. Exact replay preserved the revision, and two processes updating from the same revision produced one saved result and one conflict.",
-      "nextWitness": "Verify recovery under product host storage and declared clock and transport boundaries. Local SQLite tests already cover competing writes and simulated lost acknowledgement after commit."
+      "candidateRouteWitness": "Candidate CI on Ubuntu and macOS verified each source and performance segment for a discontiguous Visit with reversed Section references. TypeScript, Python and C++ outputs agreed, and Rust matched the fixed route expectation. TypeScript and Python rejected rebinding after moving only an interior segment.",
+      "nextWitness": "Verify recovery through an independent host across the declared clock and transport boundaries. Local SQLite tests already cover competing writes and simulated lost acknowledgement after commit."
     },
     "manifest": {
       "normativeMembers": [
