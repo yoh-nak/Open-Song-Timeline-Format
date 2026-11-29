@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Score概要でClipをまたぐNote ID重複を拒否
+
+Score内のNote IDを照合し、Clipが別でも同じIDをSDK.INVALID_STRUCTUREで拒否する。別のClip IDで同じノートを含む候補OSTFPの回帰試験を追加した。差分検査済み。ネイティブの実行結果はCI待ち。先行CI 46239773895はUbuntu・macOSのネイティブとnpm・wheel配布の全4ジョブが通過した。
+
 ## C++でSpecial Tracksと追加のCore宣言を照合
 
 Rust概要と比較し、Provenance記録、Presentationロール、Phrase Library、Generationプロセス、Clip Choiceグループと候補を追加した。Clip Choice候補のIDを再利用した入力をC++ CIの拒否例に追加し、同じ構造でIDだけが異なる読取成功例と対にした。この入力は概要のID検査用で、完全なスキーマ適合例ではない。CI 46240003804のUbuntu・macOSネイティブジョブで両ケースが通過した。
