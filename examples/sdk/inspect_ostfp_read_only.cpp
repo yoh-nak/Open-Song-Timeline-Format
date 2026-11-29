@@ -1,6 +1,4 @@
-#include "ostf/ostfp_deflate_zlib.hpp"
-#include "ostf/ostfp_manifest_json.hpp"
-#include "ostf/ostfp_unicode15.hpp"
+#include "ostf/ostfp_read_only.hpp"
 
 #include <jsoncons/json.hpp>
 #include <fstream>
@@ -26,18 +24,16 @@ ostf::ByteSequence::Bytes readArchive(const char* path) {
 
 jsoncons::json inspect(const char* path) {
     using Json = jsoncons::json;
-    const auto archive = ostf::inspectOstfpZip(readArchive(path), archiveLimit, 1024, expandedLimit,
-        ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
-    const auto versions = ostf::identifyOstfpDeclaredVersions(archive, manifestLimit);
+    const auto inspection = ostf::inspectOstfpReadOnly(readArchive(path),
+        {archiveLimit, 1024, expandedLimit, manifestLimit, memberLimit});
     Json result(jsoncons::json_object_arg);
-    result["packageVersion"] = versions.packageVersion;
-    result["scoreVersion"] = versions.scoreVersion;
-    if (ostf::classifyOstfpVersions(versions.packageVersion, versions.scoreVersion) == ostf::OstfpVersionFamily::unsupported) {
+    result["packageVersion"] = inspection.versions.packageVersion;
+    result["scoreVersion"] = inspection.versions.scoreVersion;
+    if (!inspection.overview) {
         result["status"] = "requires-host-reader";
         return result;
     }
-    const auto verified = ostf::prepareOstfpReadOnlyScore(archive, manifestLimit, memberLimit);
-    const auto overview = ostf::inspectOstfScoreOverview(verified.score);
+    const auto& overview = *inspection.overview;
     result["status"] = "read-only-overview";
     result["title"] = overview.title;
     result["ppq"] = overview.ppq;

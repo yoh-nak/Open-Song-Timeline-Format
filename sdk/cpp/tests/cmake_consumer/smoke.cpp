@@ -1,6 +1,4 @@
-#include "ostf/ostfp_deflate_zlib.hpp"
-#include "ostf/ostfp_manifest_json.hpp"
-#include "ostf/ostfp_unicode15.hpp"
+#include "ostf/ostfp_read_only.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -15,16 +13,11 @@ int main(int argc, char** argv) {
     file.seekg(0);
     if (!file.read(reinterpret_cast<char*>(bytes.data()), length)) return 2;
     try {
-        const auto archive = ostf::inspectOstfpZip(bytes, limit, 100, limit,
-            ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
-        const auto versions = ostf::identifyOstfpDeclaredVersions(archive, 65536);
-        if (versions.packageVersion != argv[2] || versions.scoreVersion != argv[3]) return 1;
-        const auto family = ostf::classifyOstfpVersions(versions.packageVersion, versions.scoreVersion);
-        if (family == ostf::OstfpVersionFamily::unsupported)
+        const auto result = ostf::inspectOstfpReadOnly(bytes, {limit, 100, limit, 65536, limit});
+        if (result.versions.packageVersion != argv[2] || result.versions.scoreVersion != argv[3]) return 1;
+        if (!result.overview)
             return std::string_view(argv[4]) == "host-reader" ? 0 : 1;
-        const auto verified = ostf::prepareOstfpReadOnlyScore(archive, 65536, limit);
-        const auto overview = ostf::inspectOstfScoreOverview(verified.score);
-        return overview.title == argv[4] ? 0 : 1;
+        return result.overview->title == argv[4] ? 0 : 1;
     } catch (const ostf::ByteError& error) {
         std::cerr << error.code() << '\n';
         return 1;

@@ -25,6 +25,7 @@ if(OSTF_CPP_BUILD_PACKAGE_READER OR OSTF_CPP_BUILD_READ_ONLY_EXAMPLE)
         src/ostfp_manifest_json.cpp
         src/ostfp_manifest_members.cpp
         src/ostfp_member_identity.cpp
+        src/ostfp_read_only.cpp
     )
     add_library(ostf::package ALIAS ostf_cpp_package)
     target_include_directories(ostf_cpp_package SYSTEM PRIVATE "${OSTF_CPP_JSONCONS_INCLUDE_DIR}")

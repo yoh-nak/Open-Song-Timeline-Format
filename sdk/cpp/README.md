@@ -100,7 +100,7 @@ For host routing, identifyOstfpDeclaredVersions reads the Manifest package and S
 
 After building the TypeScript SDK, generate sample-frame vectors with `node sdk/cpp/tests/ostf_sample_frame_vectors.mjs artifacts/ostf-sample-frame-vectors.txt`. Pass the vector file as the fifth argument to the Windows Manifest test executable, after the Studio demo-song directory. This compares C++ fractions with the TypeScript SDK's BigInt arithmetic inside the tested C++ bounds.
 
-The [read-only OSTFP host example](../../examples/sdk/inspect_ostfp_read_only.cpp) uses the same SDK source files and dependencies as the Manifest test. Replace the test source with the example when building, then pass one OSTFP filename. It prints JSON on success and an SDK diagnostic on failure. A `requires-host-reader` result carries declared versions for the host to evaluate with its own legacy policy.
+The [read-only OSTFP host example](../../examples/sdk/inspect_ostfp_read_only.cpp) calls `inspectOstfpReadOnly` with an explicit `OstfpReadOnlyLimits`. Build it with the CMake option below, then pass one OSTFP filename. It prints JSON on success and an SDK diagnostic on failure. A `requires-host-reader` result carries declared versions for the host to evaluate with its own legacy policy.
 
 ## CMake targets
 
