@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## OSTF 6.0.0 and SDK 0.1.0 · prepared for release
+
+- Core 6.0.0 pairs with OSTFP Manifest 2.0.0. The edition incorporates the pinned 5.4.0 written release, documents 19 families and defines nine active companion combinations across six roles. The offline catalog contains 18 schemas and a field reference.
+- The TypeScript and Python packages open standalone Scores and projects, retain original bytes, resolve declared assets, create Score-only projects and implement bounded edits, validation and migration. The operation reference and implementation profiles identify the supported scope. C++ and Rust have separate preview bindings.
+- Generative Music 1.2.0 targets a history-free musical snapshot. Reproducibility 1.1.0 and Distributed Session 0.8 retain the inherited report, authority and event structures for new 6.0 data. Older observations and events retain their original subjects.
+- Source archives include a pinned baseline, source commit, edition and independent SDK version, member list and checksums. The npm archive and Python wheel can be installed locally. Formal publication is pending.
+
+[Specification](spec/6.0/SPECIFICATION.md) · [Supported SDK operations](sdk/API_REFERENCE.md) · [Migration and loss](spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+## Development history
 
 - Prepare and hash-match the local OSTF 5.4.0 reference tree.
 - Add bounded Core 5.4.0 metadata/original-byte inspection, OSTFP local-prefix inspection, and Core preservation examples in both SDKs.

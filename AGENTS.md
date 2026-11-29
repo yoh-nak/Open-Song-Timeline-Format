@@ -2,7 +2,7 @@
 
 ## Purpose and source of truth
 
-This repository starts OSTF 6 development from the exact OSTF 5.4.0 written release. It contains a draft architecture and a small SDK scaffold, not a completed 6.0 native format or complete SDK. Keep the name **Open Song Timeline Format**. Reply to the project owner in Japanese unless requested otherwise.
+This repository starts OSTF 6 development from the exact OSTF 5.4.0 written release. The 6.0 prepublication edition incorporates that baseline and its adopted changes. Use the current specification, implementation scope and release evidence for ongoing development. Keep the name **Open Song Timeline Format**. Reply to the project owner in Japanese unless requested otherwise.
 
 Read `START_HERE.ja.md`, `STATUS.json`, `docs/PROGRESS.md` and the relevant milestone in `docs/DEVELOPMENT_PLAN.ja.md`. The machine-readable specification plan is `registry/specification-plan.json`. SDK coverage is documented in `docs/SDK_COVERAGE_PLAN.md`.
 
@@ -34,7 +34,7 @@ Use explicit clocks, units, rational values, stable IDs, scope and freshness. Ne
 
 ## Specification changes
 
-Keep accepted goals, proposed choices, implementation observations and adopted normative changes distinct. All 6.0 documents are draft until explicitly promoted. Do not change a music file from 5.4 to 6.0 by replacing version strings. No public 6.0 schema identifier or new profile version is finalized in this starter.
+Keep accepted goals, proposed choices, implementation observations and adopted normative changes distinct. All 6.0 documents are draft until explicitly promoted. Do not change a music file from 5.4 to 6.0 by replacing version strings. The adopted 6.0 identifiers and profile bindings are recorded in D6-101 and D6-103. Publication requires the owner’s separate instruction.
 
 For each proposed change record the motivation, exact old behavior, new behavior, compatibility impact, migration/loss treatment, schema change, SDK impact, example and current evidence. Prefer retaining working meanings over cosmetic renaming. Development-tool changes alone are not a reason to break the format. Documentation of a contradiction is useful evidence even when runtime verification is excluded.
 

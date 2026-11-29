@@ -4,7 +4,7 @@
 
 [![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・仕様提案・不具合報告](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
-**OSTF 6.0の規格を策定中です。API・SDKも並行して開発しています。**
+**OSTF 6.0規格とTypeScript・Python SDKの正式リリースを準備しています。**
 
 Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
 
@@ -14,8 +14,8 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 | 対象 | 現在の状況 |
 |---|---|
-| OSTF 6.0規格 | 固定したOSTF 5.4.0を基準に、継承規則、試作形式、移行、適合性を策定中です。6.0の正式リリースは準備中です。 |
-| TypeScript / Python SDK | CoreとOSTFPの読み込み・原本保持、素材と参照の検査、対応範囲を限定した編集・保存・移行を実装し、検証を進めています。 |
+| OSTF 6.0規格 | 発行準備版でCore 6.0.0、Manifest 2.0.0、全19系列の継承・移行規則、オフラインのスキーマ目録を定めています。 |
+| TypeScript / Python SDK | SDK 0.1.0でCoreとOSTFPの読込・原本保持、素材解決、対応範囲を限定した編集・保存・移行を提供します。配布物はローカルで導入できます。 |
 | Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
 | OSTF Tools | DAWとツール間の任意の相互運用契約を策定中です。最小Windowsホストと試験用モジュールでVST3の発見を検証済みです。 |
 

@@ -17,8 +17,8 @@
   "starterVersion": "0.1.0",
   "specificationName": "Open Song Timeline Format",
   "targetSpecificationVersion": "6.0.0",
-  "targetStatus": "working-draft",
-  "sdkDevelopmentVersion": "0.1.0-rc.4",
+  "targetStatus": "prepublication",
+  "sdkDevelopmentVersion": "0.1.0",
   "baseline": {
     "version": "5.4.0",
     "archivePath": "baseline/OSTF_5.4.0_GitHub_Release.zip",

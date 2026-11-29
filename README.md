@@ -4,7 +4,7 @@
 
 [![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact, propose changes, or report a bug on GitHub](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
-**The OSTF 6.0 specification, APIs, and SDKs are in active development.**
+**OSTF 6.0 and the TypeScript and Python SDKs are in release preparation.**
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
@@ -14,8 +14,8 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 
 | Area | Current status |
 |---|---|
-| OSTF 6.0 specification | Format drafts, inherited rules, migration, and conformance are being developed against the pinned OSTF 5.4.0 baseline. The 6.0 release is in preparation. |
-| TypeScript and Python SDKs | Support is being implemented and verified for Core and OSTFP reading, preservation of original bytes, asset and reference checks, and scoped editing, saving, and migration. |
+| OSTF 6.0 specification | Core 6.0.0, Manifest 2.0.0, inheritance across 19 format families and the offline schema catalog are defined in the prepublication edition. |
+| TypeScript and Python SDKs | SDK 0.1.0 provides Core and OSTFP reading, byte preservation, asset resolution, and scoped editing, saving and migration. The packages can be installed locally. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
 

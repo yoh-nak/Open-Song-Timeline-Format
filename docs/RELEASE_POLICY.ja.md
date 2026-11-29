@@ -6,6 +6,17 @@
 
 ## 1. 現在の状態
 
+発行準備対象はOSTF Core 6.0.0、OSTFP Manifest 2.0.0、TypeScript・Python SDK 0.1.0。規格は19系列の継承と差分を固定し、配布目録版7で18スキーマと全フィールドの参照先を提供する。SDKの対象は両言語のAPI、Validator、Converter、ローカル導入用npmアーカイブとwheel。以下の操作・制限は公開時にも引き継ぐ。[変更履歴](../CHANGELOG.md)・[対応範囲](../sdk/SCOPE.json)
+
+| 確認対象 | 照合方法 |
+|---|---|
+| 規格の完全性 | 固定5.4原典ZIPの89ファイル、19系列の採用条項、18スキーマの参照解決、各アクティブ役割と旧版投影の受入・拒否例を照合する。 |
+| 公開API | 公開名を宣言元に結び付けた索引、具体的な操作のリファレンス、入力条件・対応範囲を照合する。コンテキスト読込・編集・実行・観測を操作ごとに表明する。 |
+| 配布物 | 同じソースコミットからTypeScriptの型とnpm、Pythonのwheelを作り、Windows・Ubuntu・macOSで隔離導入する。SDKの版、CLI出力、適合試験結果、配布物のバイト長・SHA-256を記録する。 |
+| 将来の拡張 | 任意のOSTF Tools、追加のDSPプリミティブ、音響エンジン、C++・Rustの拡張、実製品を使う相互運用は、各実装が対応する版と操作について個別に検証する。 |
+
+### 過去の配布候補と開発時点の記録
+
 TypeScript `0.1.0-rc.1` とPython `0.1.0rc1` の隔離配布試験は、Windows Server 2022、Ubuntu 24.04、macOS 15で成功した。各環境でnpmとwheelを導入し、版、操作宣言、CLI、固定5.4と6.0候補の往復および記録した成果物を照合した。C++・Rustの候補版試験はUbuntuとmacOSで成功した。[配布候補の5ジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46306323780)
 
 規格と開発者資料をまとめて受け取るには、ソースツリーで `python tools/package_source.py --edition` を実行する。出力先にはコミット識別子付きのZIPと受領用の `source-package-receipt.json` がある。ZIPを展開して `python tools/bootstrap_baseline.py` を実行すると、5.4の原典・全例を含めて相対リンクを読める。`FILE_INDEX.md` から規格、SDKマニュアル、使用例を開ける。各ファイルの照合値はZIP内の `SHA256SUMS.txt` にある。

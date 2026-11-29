@@ -3369,7 +3369,7 @@ function checkEditionCompanion(role: string, doc: RecordValue, scoreHash: string
   const ids = contexts.map(row => identifier(row.id));
   const context = contexts.find(row => row.id === activeId);
   if (new Set(ids).size !== ids.length || !context || context.scoreSha256 !== scoreHash ||
-      context.productionSha256 !== doc.productionSha256) invalid("Invalid active Generation context or pin.");
+      (doc.productionSha256 !== undefined && context.productionSha256 !== doc.productionSha256)) invalid("Invalid active Generation context or pin.");
   const resourceId = identifier(context.projectResourceId);
   const resource = records(doc.resources).find(row => row.id === resourceId);
   if (resource?.kind !== "snapshot-project" || resource.mediaType !== "application/vnd.ostf-project+zip") {

@@ -670,19 +670,29 @@ for label, valid, encoded in json.load(sys.stdin):
   const changedScore = { ...sourceScore, song: { ...sourceScore.song, title: "A different snapshot" } };
   const changedSnapshot = writeStoredOstfp(project.scorePath, mime, encode({ ...declaration, bindings: [],
     assets: [], documents: [], score: { ...declaration.score, sha256: jsonHash(changedScore) } }), encode(changedScore), [], limits);
-  const changedIdentity = await changedSnapshot.identify();
   const auditCases = [{ label: "complete", bytes: generated.stdout, diagnostics: [] }];
   for (const [label, diagnostic] of [
+    ["active-production", null],
     ["changed-snapshot", { memberPath: "generation.json", pointer: "/contexts/0/projectResourceId", keyword: "SDK.STALE_ARTIFACT" }],
     ["dangling-observation", { memberPath: "reproducibility.json", pointer: "/observations/0/claimId", keyword: "SDK.UNRESOLVED_RESOURCE" }],
   ]) {
     const next = structuredClone(declaration);
     const changed = structuredClone(bodies);
     let storedAsset = project.readMember(asset.path);
-    if (label === "changed-snapshot") {
+    if (label === "active-production" || label === "changed-snapshot") {
       storedAsset = changedSnapshot;
-      Object.assign(next.assets[0], { sha256: changedIdentity.sha256, sizeBytes: changedIdentity.byteLength });
-      for (const role of ["generation", "reproducibility"]) Object.assign(changed[role].resources[0], changedIdentity);
+      if (label === "active-production") {
+        const owner = { ...production, score: { formatVersion: "6.0.0", sha256: declaration.score.sha256 } };
+        const row = { ...productionDescriptor, sha256: jsonHash(owner) };
+        storedAsset = writeStoredOstfp(project.scorePath, mime, encode({ ...declaration, assets: [], bindings: [],
+          documents: [row] }), project.score.original, [[row.path, encode(owner)]], limits);
+        next.documents.push(row);
+        changed.productionSession = owner;
+        changed.generation.contexts[0].productionSha256 = row.sha256;
+      }
+      const identity = await storedAsset.identify();
+      Object.assign(next.assets[0], { sha256: identity.sha256, sizeBytes: identity.byteLength });
+      for (const role of ["generation", "reproducibility"]) Object.assign(changed[role].resources[0], identity);
     } else {
       changed.reproducibility.observations = [{ id: "readback", claimId: "absent", status: "not-run",
         basis: "authored-fixture", details: "The referenced claim is missing." }];
@@ -694,7 +704,7 @@ for label, valid, encoded in json.load(sys.stdin):
     });
     const bytes = writeStoredOstfp(project.scorePath, mime, encode(next), project.score.original,
       [...members, [asset.path, storedAsset]], limits).copyBytes();
-    auditCases.push({ label, bytes, diagnostics: [diagnostic] });
+    auditCases.push({ label, bytes, diagnostics: diagnostic ? [diagnostic] : [] });
   }
   const auditDirectory = await mkdtemp(join(tmpdir(), "ostf-companion-audit-"));
   try {

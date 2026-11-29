@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 発行準備対象のSDK 0.1.0と公開API索引
+
+SDKの配布版を0.1.0にそろえ、版に合う導入例と変更履歴を用意した。[公開API索引](../sdk/PUBLIC_API_INDEX.md)はTypeScriptの公開宣言376件、SQLiteの追加入口1件、Pythonの公開名473件を各定義に結び付ける。配布試験が索引をソースと照合する。生成文書で外側のProduction pinを省略した場合も、有効なコンテキストのProduction pinを内側の実文書と照合する。
+
+RC5の[3環境の隔離配布・ネイティブ試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46313275334)が成功した。Windowsの0.1.0でTypeScriptの76試験、Pythonの66試験、18スキーマと両CLIの試験、61資料から226参照先へのリンク照合が成功した。新規に検査した公開名と宣言元も一致した。Validator変更後の[RC5配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46313873041)も成功した。0.1.0の正確な配布ファイルとクリーン環境での実測は次の工程で記録する。
+
 ## Validatorで入れ子の生成スナップショットと再現性グラフを検査
 
 両言語に版を指定したOSTFP読込と生成コンテキスト検査を追加した。独立した上限で内側のOSTFPを開き、親の音楽状態と比較する。両Validatorが新しい形式を自動判別し、再現性1.1.0の主張・観測・資源・処理の参照を調べる。[APIと戻り値](../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot)

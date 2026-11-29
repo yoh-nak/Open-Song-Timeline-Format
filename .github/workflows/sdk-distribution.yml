@@ -41,6 +41,7 @@ jobs:
             export npm_execpath="$(npm root -g)/npm/bin/npm-cli.js"
           fi
           python tools/bootstrap_baseline.py
+          node tools/check_public_api_index.mjs "$RUNNER_TEMP/ostf-tools/node_modules/typescript/lib/typescript.js" "$(python -c 'import sys; print(sys.executable, end="")')"
           node tools/build_native_draft_schemas.mjs "$RUNNER_TEMP/ostf-draft-schemas"
           node tools/check_sdk_distribution.mjs \
             "$RUNNER_TEMP/ostf-tools/node_modules/typescript/bin/tsc" \

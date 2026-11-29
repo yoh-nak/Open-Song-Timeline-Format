@@ -3715,7 +3715,7 @@ def _check_edition_companion(role: str, doc: dict, score_sha: str) -> None:
     ids = [_identifier(row.get("id")) for row in contexts]
     context = next((row for row in contexts if row["id"] == active_id), None)
     if (len(set(ids)) != len(ids) or context is None or context.get("scoreSha256") != score_sha
-            or context.get("productionSha256") != doc.get("productionSha256")):
+            or ("productionSha256" in doc and context.get("productionSha256") != doc["productionSha256"])):
         raise _invalid("Invalid active Generation context or pin.")
     resource_id = _identifier(context.get("projectResourceId"))
     resource = next((row for row in _records(doc["resources"]) if row.get("id") == resource_id), None)

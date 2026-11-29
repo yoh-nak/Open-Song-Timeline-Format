@@ -1,6 +1,12 @@
 # OSTF SDK API reference
 
-**SDK release candidate 0.1.0-rc.5** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+**SDK 0.1.0 · prepublication** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+
+[Alphabetical index of all public names and source declarations](PUBLIC_API_INDEX.md)
+
+### Standalone Core migration and transaction receipts
+
+`inspectNativeCoreCandidate` / `inspect_native_core_candidate` read a standalone 6.0 Score under a byte limit. `migrateDraftCoreToCandidate` / `migrate_draft_core_to_candidate` convert a supported first-draft Score and retain the original bytes. For a transaction with an existing commit request, `makeEfficientCommitResult` / `make_efficient_commit_result` write a bounded receipt. `inspectEfficientCommitResult` / `inspect_efficient_commit_result` verify its correlation, outcome and expected inventory identity. The host supplies the outcome of the actual commit.
 
 ### Inspect the active generation snapshot
 
@@ -105,7 +111,7 @@ The result contains the original and validated output archives. Each `reissued` 
 
 | TypeScript | Python | Meaning |
 |---|---|---|
-| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-rc.5`. Python exposes the distribution version as `__version__ = "0.1.0rc5"`. |
+| `SDK_VERSION` | `SDK_VERSION` | `0.1.0`. Python exposes the distribution version as `__version__ = "0.1.0"`. |
 | `ByteSequence.capture(source, maxByteLength)` | `ByteSequence.capture(source, max_byte_length)` | Retain immutable original content after applying an explicit byte limit. |
 | `sequence.byteLength` | `sequence.byte_length` | Complete byte count, independent of text length or audio frame count. |
 | `sequence.copyBytes()` | `sequence.copy_bytes()` | TypeScript returns a fresh mutable byte array; Python returns immutable `bytes`. Neither grants mutable access to stored content. |

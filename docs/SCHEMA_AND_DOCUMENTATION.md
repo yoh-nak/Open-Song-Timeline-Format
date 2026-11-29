@@ -4,6 +4,10 @@
 
 The 5.4 archive contains 44 schemas, 19 of which form the current reference set. `baseline.lock.json` pins the actual files. Their identifiers and declared combinations remain the authority for implementing 5.4. Decision D6-101 adopts the identifiers for the 6.0 edition.
 
+## SDK API declarations
+
+The [public API index](../sdk/PUBLIC_API_INDEX.md) links each root TypeScript export, the SQLite subpath and every Python `__all__` entry to its declaration. To update it, run `node tools/check_public_api_index.mjs PATH_TO_TYPESCRIPT_JS PYTHON --write` with the repository's pinned TypeScript compiler. Running the command without `--write` compares the published index with the source. [Operation semantics and examples](../sdk/API_REFERENCE.md)
+
 ## Offline field reference
 
 For the complete source edition, run `python tools/package_source.py --edition` in a Git checkout. The ZIP contains the specification, SDK sources, API guides, examples, tests, license notices and pinned 5.4 archive from one commit. Open `FILE_INDEX.md` in the extracted directory. Run `python tools/bootstrap_baseline.py` there to read links into the original 5.4 manuals and examples.
