@@ -504,14 +504,17 @@ try {
         parseDraftToolDescription(Buffer.from(descriptor)), scaleOperation.target,
         new Set(scaleOperation.requiredHostFeatures)), { revision: 1, operations: [scaleOperation.operation] });
       const productRequest = await store("studio-scale-context.json", candidateRequest);
-      const response = spawnSync(resolve(probe), [modulePath, "--class-id", cid, "--scale-context", productRequest],
+      const capturedState = await store("studio-scale-captured-state.bin", Buffer.alloc(0));
+      const response = spawnSync(resolve(probe), [modulePath, "--class-id", cid, "--scale-context", productRequest,
+        "--capture-state", capturedState],
         { encoding: "utf8", timeout: 30000 });
       assert.equal(response.status, 0, response.error?.message ?? response.stderr);
       const result = /^OSTF Tools scale proposal: (.+)$/mu.exec(response.stdout)?.[1];
       assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
       const changes = Buffer.from(result);
       if (python) studioScalePaths.push(await store("studio-scale-proposal.json", changes));
-      const state = bytes(Uint8Array.of(0, 255, 42));
+      const state = bytes(await readFile(capturedState));
+      assert.ok(state.byteLength > 0 && state.byteLength <= 65536);
       const stateHash = (await state.identify()).sha256;
       const productionPath = "scale-production.json";
       const statePath = "scale-state.bin";
@@ -564,6 +567,18 @@ try {
         assert.deepEqual(chain.map(slot => slot.bypass), [true, false]);
         assert.equal(chain[0].onUnavailable, "preserveAndBypass");
         assert.deepEqual(chain[0].stateBytes.copyBytes(), state.copyBytes());
+        if (variant.candidate) {
+          const savedState = await store("studio-scale-reopened-state.bin", chain[0].stateBytes.copyBytes());
+          const readback = await store("studio-scale-restored-state.bin", Buffer.alloc(0));
+          const restored = spawnSync(resolve(probe), [modulePath, "--class-id", chain[0].plugin.pluginId,
+            "--state", savedState, "--capture-state", readback, "--scale-context", productRequest],
+          { encoding: "utf8", timeout: 30000 });
+          assert.equal(restored.status, 0, restored.error?.message ?? restored.stderr);
+          assert.match(restored.stdout, /^VST3 component state applied\r?$/mu);
+          assert.deepEqual(await readFile(readback), Buffer.from(state.copyBytes()));
+          assert.equal(/^OSTF Tools scale proposal: (.+)$/mu.exec(restored.stdout)?.[1], result);
+          console.log("Studio Scale Editor component restored its saved state and returned the same public proposal");
+        }
         assert.throws(() => productHost.commit(competing), /base revision has changed/u);
         assert.deepEqual(productHost.undo().archive.copyBytes(), variant.source);
         if (python) {

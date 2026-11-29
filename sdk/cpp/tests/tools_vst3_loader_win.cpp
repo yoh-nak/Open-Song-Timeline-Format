@@ -13,9 +13,14 @@ using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
 
 namespace {
-class StateInput final : public IBStream {
+constexpr std::size_t stateLimit = 65536;
+
+class StateStream final : public IBStream {
 public:
-    explicit StateInput(std::string bytes) : bytes_(std::move(bytes)) {}
+    explicit StateStream(std::string bytes, bool writable = false)
+        : bytes_(std::move(bytes)), writable_(writable) {}
+    const std::string& bytes() const { return bytes_; }
+    bool writeFailed() const { return writeFailed_; }
     tresult PLUGIN_API queryInterface(const TUID id, void** out) override {
         if (!out) return kInvalidArgument;
         *out = nullptr;
@@ -41,9 +46,20 @@ public:
         if (readCount) *readCount = copied;
         return kResultOk;
     }
-    tresult PLUGIN_API write(void*, int32, int32* written) override {
+    tresult PLUGIN_API write(void* buffer, int32 count, int32* written) override {
         if (written) *written = 0;
-        return kNotImplemented;
+        if (!writable_) return kNotImplemented;
+        const auto start = static_cast<std::size_t>(position_);
+        if (count < 0 || (count && !buffer) || static_cast<std::size_t>(count) > stateLimit - start) {
+            writeFailed_ = true;
+            return kInvalidArgument;
+        }
+        const auto end = start + static_cast<std::size_t>(count);
+        if (end > bytes_.size()) bytes_.resize(end);
+        if (count) std::memcpy(bytes_.data() + start, buffer, count);
+        position_ = static_cast<int64>(end);
+        if (written) *written = count;
+        return kResultOk;
     }
     tresult PLUGIN_API seek(int64 offset, int32 mode, int64* result) override {
         const auto size = static_cast<int64>(bytes_.size());
@@ -63,6 +79,8 @@ public:
     }
 private:
     std::string bytes_;
+    bool writable_;
+    bool writeFailed_ = false;
     int64 position_ = 0;
     uint32 refs_ = 1;
 };
@@ -88,8 +106,9 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* scaleContextPath = nullptr;
     std::string selected;
     const wchar_t* statePath = nullptr;
+    const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--class-id HEX [--state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -111,6 +130,8 @@ int wmain(int argc, wchar_t** argv) {
             }
         } else if (option == L"--state" && !statePath && index + 1 < argc) {
             statePath = argv[++index];
+        } else if (option == L"--capture-state" && !captureStatePath && index + 1 < argc) {
+            captureStatePath = argv[++index];
         } else return usage();
     }
     const auto readBoundedFile = [](const wchar_t* path, std::string& output) {
@@ -122,6 +143,7 @@ int wmain(int argc, wchar_t** argv) {
     };
     std::string state, scaleContext;
     if (statePath && (selected.empty() || !readBoundedFile(statePath, state))) return usage();
+    if (captureStatePath && selected.empty()) return usage();
     if (scaleContextPath && !readBoundedFile(scaleContextPath, scaleContext)) return usage();
     HMODULE module = LoadLibraryW(argv[1]);
     if (!module) {
@@ -179,7 +201,7 @@ int wmain(int argc, wchar_t** argv) {
             continue;
         }
         if (statePath) {
-            auto* stream = new StateInput(state);
+            auto* stream = new StateStream(state);
             const auto restored = component->setState(stream);
             stream->release();
             if (restored == kResultOk) std::cout << "VST3 component state applied\n";
@@ -187,6 +209,20 @@ int wmain(int argc, wchar_t** argv) {
                 ++probeErrors;
                 std::cerr << "VST3 component rejected saved state\n";
             }
+        }
+        if (captureStatePath) {
+            auto* stream = new StateStream({}, true);
+            const auto captured = component->getState(stream);
+            if (captured != kResultOk || stream->writeFailed() || stream->bytes().empty()) {
+                ++probeErrors;
+                std::cerr << "VST3 component did not provide bounded state\n";
+            } else {
+                std::ofstream output(std::filesystem::path(captureStatePath), std::ios::binary);
+                output.write(stream->bytes().data(), static_cast<std::streamsize>(stream->bytes().size()));
+                output.close();
+                if (!output) ++probeErrors;
+            }
+            stream->release();
         }
         std::string description;
         draft::DiscoveryStage stage{};

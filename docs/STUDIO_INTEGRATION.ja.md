@@ -217,7 +217,7 @@ node examples/sdk/studio_ostfp_acceptance.mjs artifacts/studio-acceptance-run
 
 ## Scale Editor製品の公開IIDでの受入
 
-Production Session付きの5.4・6.0候補OSTFPでも、両言語の隔離SDKで実製品提案を確定し、Scoreと構成を照合した。ツールと音源の順序、バイパス、利用不能時の方針、束縛された試験用状態バイトを保持できた。実製品への状態の再適用は未検証。
+Production Session付きの5.4・6.0候補OSTFPでも、両言語の隔離SDKで実製品提案を確定し、Scoreと構成を照合した。ツールと音源の順序、バイパス、利用不能時の方針、束縛された試験用状態バイトを保持できた。Windows Synth版の既定コンポーネント状態は、候補OSTFPから別インスタンスへ再適用し、再取得バイトと公開提案の一致を確認した。既定値以外の設定とコントローラー側の状態は未検証。
 
 隔離配布の製品試験では、同じ提案を両SDKで確定する。5.4と6.0候補で、再読込後のScoreのバイト一致、競合拒否、Undoによる元のZIPの復元を確認した。Studioアプリと第三者DAWの往復では、候補の編集保存およびツール構成の復元が残る。
 
