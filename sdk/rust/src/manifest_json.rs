@@ -2,7 +2,8 @@ use std::collections::HashMap;
 use std::str::Chars;
 
 use crate::{ByteError, OstfpManifestProjection, OstfpMemberDeclaration, MAX_SAFE_COUNT};
-use crate::manifest::{OstfpPreparedRoute, OstfpPreparedVisit, OstfpResourceBinding};
+use crate::manifest::{OstfpPreparedRoute, OstfpPreparedRouteDetails, OstfpPreparedSegment,
+    OstfpPreparedVisit, OstfpResourceBinding};
 
 const INVALID: ByteError = ByteError::InvalidManifest;
 
@@ -448,7 +449,7 @@ pub(crate) fn check_candidate_package_evidence<'a>(
 pub(crate) fn check_candidate_score_pins<'a>(
     score_bytes: &[u8],
     companions: &[(&'a CompanionMetadata, &'a [u8])],
-) -> Result<Option<OstfpPreparedRoute>, ByteError> {
+) -> Result<Option<OstfpPreparedRouteDetails>, ByteError> {
     let score = parse(score_bytes)?;
     let score = object(&score)?;
     if string(score, "format")? != "OSTF" || string(score, "version")? != "6.0.0" {
@@ -531,7 +532,7 @@ pub(crate) fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64
 
 fn check_prepared_visit_route(
     score: &HashMap<String, Json<'_>>, plan: &HashMap<String, Json<'_>>, anchor: &str,
-) -> Result<OstfpPreparedRoute, ByteError> {
+) -> Result<OstfpPreparedRouteDetails, ByteError> {
     let Some(Json::Array(visits)) = plan.get("visits") else { return Err(INVALID) };
     let mut ids = std::collections::HashSet::new();
     let mut order = vec![None; visits.len()];
@@ -548,13 +549,14 @@ fn check_prepared_visit_route(
         .and_then(|timeline| timeline.get("duration"))
         .map(|value| visit_count(Some(value))).transpose()?;
     let mut result = Vec::with_capacity(order.len());
+    let mut visit_segments = Vec::with_capacity(order.len());
     let mut anchor_index = None;
     let mut ticks = 0;
     for visit in order {
         let visit = visit.ok_or(INVALID)?;
         let visit_id = string(visit, "id")?;
         if visit_id == anchor { anchor_index = Some(result.len()); }
-        let mut ranges = match (visit.get("sourceRange"), visit.get("sourceSectionIds")) {
+        let ranges = match (visit.get("sourceRange"), visit.get("sourceSectionIds")) {
             (Some(range), None) => vec![visit_range(object(range)?)?],
             (None, Some(Json::Array(references))) if !references.is_empty() => {
                 if sections.is_none() {
@@ -578,18 +580,25 @@ fn check_prepared_visit_route(
         };
         let source_tick = ranges[0].0;
         let performance_tick = ticks;
-        ranges.sort_unstable();
-        if ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) { return Err(INVALID); }
+        let mut sorted_ranges = ranges.clone();
+        sorted_ranges.sort_unstable();
+        if sorted_ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) { return Err(INVALID); }
+        let mut segments = Vec::with_capacity(ranges.len());
         for (start, end) in ranges {
             if timeline_end.is_some_and(|limit| end > limit) { return Err(INVALID); }
             let duration = end - start;
             if duration > MAX_SAFE_COUNT - ticks { return Err(INVALID); }
+            segments.push(OstfpPreparedSegment {
+                source_start_tick: start, performance_start_tick: ticks, duration_ticks: duration,
+            });
             ticks += duration;
         }
+        visit_segments.push(segments);
         result.push(OstfpPreparedVisit { visit_id, source_tick, performance_tick,
             duration_ticks: ticks - performance_tick });
     }
-    Ok(OstfpPreparedRoute { anchor_index: anchor_index.ok_or(INVALID)?, visits: result })
+    let route = OstfpPreparedRoute { anchor_index: anchor_index.ok_or(INVALID)?, visits: result };
+    Ok(OstfpPreparedRouteDetails { route, visit_segments })
 }
 
 fn check_prepared_roster(
@@ -826,7 +835,8 @@ mod tests {
                 "documentId":"s","revisionId":"{revision}","performancePlanId":"p","visitId":"{reference}"}}"#);
             let actual = check_candidate_score_pins(score.as_bytes(), &[(&metadata, session.as_bytes())]);
             assert_eq!(actual.as_ref().map(|_| ()).map_err(|error| *error), expected);
-            if let Ok(Some(route)) = actual {
+            if let Ok(Some(details)) = actual {
+                let route = details.route;
                 assert_eq!(route.anchor_index, 0);
                 assert_eq!(route.visits[1], OstfpPreparedVisit {
                     visit_id: "w".into(), source_tick: 20, performance_tick: 20, duration_ticks: 30,

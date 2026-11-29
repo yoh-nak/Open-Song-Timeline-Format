@@ -50,6 +50,21 @@ pub struct OstfpPreparedRoute {
     pub visits: Vec<OstfpPreparedVisit>,
 }
 
+/// One source interval projected into the finite performance clock.
+#[derive(Debug, Eq, PartialEq)]
+pub struct OstfpPreparedSegment {
+    pub source_start_tick: u64,
+    pub performance_start_tick: u64,
+    pub duration_ticks: u64,
+}
+
+/// Verified route with one segment list per Visit, in playback order.
+#[derive(Debug, Eq, PartialEq)]
+pub struct OstfpPreparedRouteDetails {
+    pub route: OstfpPreparedRoute,
+    pub visit_segments: Vec<Vec<OstfpPreparedSegment>>,
+}
+
 /// Local Manifest bindings backed by byte-verified archive members.
 pub struct OstfpVerifiedBindings<'a> {
     archive: &'a OstfpStoredZipInspection,
@@ -156,6 +171,11 @@ impl<'a> OstfpVerifiedBindings<'a> {
 
     /// Check candidate companion pins and return the prepared route, if present.
     pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError> {
+        self.candidate_prepared_route_details().map(|details| details.map(|details| details.route))
+    }
+
+    /// Check candidate companion pins and project all source intervals in playback order.
+    pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError> {
         if self.score_version != "6.0.0" {
             return Err(ByteError::UnsupportedFormat);
         }
@@ -460,6 +480,15 @@ mod tests {
             assert!(bindings.documents.iter().any(|document| document.role == role && document.path == path));
         }
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
+        let details = bindings.candidate_prepared_route_details().unwrap().unwrap();
+        assert_eq!(details.route, route);
+        assert_eq!(details.visit_segments, vec![
+            vec![
+                OstfpPreparedSegment { source_start_tick: 480, performance_start_tick: 0, duration_ticks: 240 },
+                OstfpPreparedSegment { source_start_tick: 240, performance_start_tick: 240, duration_ticks: 240 },
+            ],
+            vec![OstfpPreparedSegment { source_start_tick: 0, performance_start_tick: 480, duration_ticks: 480 }],
+        ]);
         let score = bindings.score_overview().unwrap();
         assert_eq!(score.initial_key.unwrap().state, crate::ScoreKeyState::Tonal {
             step: 'F', alter: 1, mode: "dorian".into(),

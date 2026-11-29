@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Rustで準備済みVisitの全区間を取得
+
+候補OSTFPの準備済み経路に全区間を取得する追加APIを設けた。既存の経路型とAPIを維持し、検証は共通化した。逆順Sectionの共通試験入力で3区間のSource・Performance開始Tickと長さを照合する。差分検査済み、Rust実行はCI待ち。
+
 ## 有限Visitの全区間をセッション検証から取得
 
 TypeScriptとPythonの検証結果に全区間のSource・Performance開始Tickと長さを追加した。候補再束縛時に先頭位置だけでなく同一の全区間を要求する。既存のanchorとwire形式を維持する。逆順Sectionの共通入力でC++との全区間照合をCIに追加。構文・差分検査済み、実行はCI待ち。次はRustの全区間投影。
