@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でphrasingの列挙値を検査
+
+固定Coreのdevelopment、contour、energyShapeを互いに独立した値集合で照合する。contourで有効なascendingをenergyShapeに入れた場合の拒否例を、risingの受理例と対にした。差分検査済み。実行結果はCI待ち。
+
 ## vocalFreedomの候補Phrase文書所属を対照試験に追加
 
 Voiceの歌詞文書から二つの候補を参照する受理例と、一つのPhraseを別の既存文書に移した拒否例を追加した。Phrase IDの存在確認とVoiceの文書への所属を区別する。差分検査済み、実行結果はCI待ち。

@@ -516,7 +516,8 @@ jobs:
           reversed_track = {**track, "directions": [*track.get("directions", []), reversed_range]}
           invalid_scores["direction-reversed-pitch-range"] = {**score, "tracks": [reversed_track, *score["tracks"][1:]]}
           phrasing = {"id": "test-phrasing-range", "type": "phrasing", "start": 0, "duration": 1,
-                      "parameters": {"adherence": "strict", "phraseLengthTicks": {"min": 2, "max": 2}}}
+                      "parameters": {"adherence": "strict", "phraseLengthTicks": {"min": 2, "max": 2},
+                                     "development": "sequence", "contour": "ascending", "energyShape": "rising"}}
           phrasing_track = {**track, "directions": [*track.get("directions", []), phrasing]}
           phrasing_score = {**score, "tracks": [phrasing_track, *score["tracks"][1:]]}
           reversed_phrase = {**phrasing, "parameters": {"adherence": "strict", "phraseLengthTicks": {"min": 2, "max": 1}}}
@@ -543,6 +544,11 @@ jobs:
           invalid_scores["vocal-freedom-foreign-phrase"] = {**alternative_score, "lyrics": {**lyrics,
               "documents": [*lyrics["documents"], foreign_document],
               "phrases": [*lyrics["phrases"], alternatives[0], foreign_phrase]}}
+          invalid_energy = {**phrasing, "parameters": {**phrasing["parameters"], "energyShape": "ascending"}}
+          invalid_energy_track = {**track, "directions": [*track.get("directions", []), invalid_energy]}
+          invalid_scores["direction-invalid-phrasing-enum"] = {
+              **score, "tracks": [invalid_energy_track, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -648,7 +654,7 @@ jobs:
                           assert result["effectiveKeyScale"] == expected_scale, (tick, result)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales", "direction-tick-overflow", "direction-mixed-point-range", "direction-reversed-pitch-range", "direction-reversed-phrase-length", "vocal-freedom-foreign-phrase") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length", "overlapping-improvisation-scales", "direction-tick-overflow", "direction-mixed-point-range", "direction-reversed-pitch-range", "direction-reversed-phrase-length", "vocal-freedom-foreign-phrase", "direction-invalid-phrasing-enum") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY

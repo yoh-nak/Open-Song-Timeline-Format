@@ -3,6 +3,7 @@
 #include <jsoncons/json.hpp>
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 #include <iterator>
 #include <limits>
 #include <numeric>
@@ -1064,6 +1065,13 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             const auto minimum = low.as<double>(), maximum = high.as<double>();
                             if (!(minimum >= 0 && maximum <= 128 && minimum <= maximum)) invalid();
                         }
+                        const auto checkOption = [&phrase](const char* name, std::initializer_list<std::string_view> values) {
+                            const auto value = optionalString(phrase, name);
+                            if (value && std::find(values.begin(), values.end(), *value) == values.end()) invalid();
+                        };
+                        checkOption("development", {"repetition", "motivicVariation", "sequence", "contrast", "free"});
+                        checkOption("contour", {"ascending", "descending", "arch", "valley", "stable", "free"});
+                        checkOption("energyShape", {"rising", "falling", "arch", "valley", "stable", "free"});
                         if (const auto motif = optionalString(phrase, "motifRef"))
                             if (!phraseTemplates.count(*motif)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
                     }
