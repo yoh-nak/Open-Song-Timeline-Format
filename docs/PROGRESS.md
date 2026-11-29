@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++とRustの候補読込の検査境界を明確化
+
+C++の読取実装を確認し、ManifestとScoreメンバーの照合と、Expression自身のScore改訂参照やProduction依存の照合を区別した。Rust READMEに共有ZIPと古い改訂参照の対照を生成・配置する手順を追記した。文書変更のみで、追加の実行試験は行っていない。
+
 ## SDK間の候補OSTFP試験に古いExpression改訂参照を追加
 
 TypeScript生成の対照ZIPで、ExpressionのScore改訂参照だけを変更し、Manifestの文書SHA-256を更新した。TypeScriptがSDK.INVALID_MANIFESTで拒否した。Rustでは同じZIPのメンバー照合に通った後、コンパニオン照合APIで拒否する試験を追加した。Windowsの生成・TypeScript実行とRust型検査が成功。Rust実行はCI待ち。
