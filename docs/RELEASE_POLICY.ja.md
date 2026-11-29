@@ -35,6 +35,17 @@ node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-wlL0
 
 この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。
 
+### 公開予定スキーマをローカルで再検証する
+
+リポジトリのルートから、未作成の出力ディレクトリと固定バージョンのAjv 8.17.1の `dist/2020.js` を指定する。
+
+```text
+node tools/build_native_draft_schemas.mjs NEW_DIRECTORY --candidate-public-layout
+node tools/check_public_schema_layout.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH
+```
+
+候補名のURI、旧版から継承したスキーマの原本、目録に記録した版結合とハッシュ、バンドル内参照を確認し、ネットワークなしでスキーマをコンパイルする。規範資料の内容を現在の作業ツリーとバイト照合する検査は、配布監査の再生成工程で行う。公開パスに実際に配置されたファイルの可用性や、SDKの全操作の適合を示す記録は別途必要となる。
+
 ### 候補版の対応表を読むときの基準
 
 | 確認する範囲 | 規範本文・台帳 | SDKの証拠 |
