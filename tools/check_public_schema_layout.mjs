@@ -175,6 +175,10 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     assert.deepEqual(identityDefinitions.not, {}, "Candidate identity schema has no root instances");
     assert.equal(identityDefinitions.properties, undefined, "Candidate identity schema must not expose draft evidence");
   }
+  if (matchCheckout) {
+    const draftEvidence = JSON.parse(await readFile(new URL("../spec/6.0/native-evidence.draft-1.schema.json", import.meta.url)));
+    assert.deepEqual(identityDefinitions.$defs, draftEvidence.$defs, "Candidate identity definitions match source");
+  }
   const pinnedReferences = [
     [manifest.properties.score, "#/$defs/score", "Manifest Score descriptor"],
     [manifest.properties.history, "migration-history.schema.json#/properties/history", "Manifest history"],

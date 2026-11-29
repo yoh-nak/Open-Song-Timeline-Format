@@ -173,6 +173,19 @@ if (stagedSchemas) {
     audioEntry.sha256 = createHash("sha256").update(shiftedAudioBytes).digest("hex");
     await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(audioCatalog)), /Candidate Audio Model STFT window asset reference/u);
     await writeFile(audioFile, originalAudio);
+    const identityCatalog = structuredClone(catalog);
+    const identityEntry = identityCatalog.files.find(entry => entry.path.endsWith("/evidence.schema.json"));
+    const identityFile = join(fixture, identityEntry.path);
+    const originalIdentity = await readFile(identityFile);
+    const weakenedIdentity = JSON.parse(originalIdentity);
+    weakenedIdentity.$defs.sha256.pattern = "^[0-9a-f]{32}$";
+    const weakenedIdentityBytes = Buffer.from(JSON.stringify(weakenedIdentity));
+    await writeFile(identityFile, weakenedIdentityBytes);
+    identityEntry.byteLength = weakenedIdentityBytes.length;
+    identityEntry.sha256 = createHash("sha256").update(weakenedIdentityBytes).digest("hex");
+    await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(identityCatalog), { matchCheckout: true }),
+      /Candidate identity definitions match source/u);
+    await writeFile(identityFile, originalIdentity);
     const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
     assert.ok(manifestEntry);
     const manifestPath = join(fixture, manifestEntry.path);
