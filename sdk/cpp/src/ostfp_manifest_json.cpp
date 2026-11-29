@@ -527,6 +527,28 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
     }
 }
 
+OstfVendorDirectionOverview vendorDirectionOverview(const Json& direction) {
+    const auto& parameters = required(direction, "parameters");
+    OstfVendorDirectionOverview result{text(parameters, "namespace"), text(parameters, "name"),
+        optionalString(parameters, "version")};
+    const auto& name = result.namespaceId;
+    if (name == "org.ostf" || name.rfind("org.ostf.", 0) == 0 || result.name.empty() ||
+        (result.version && result.version->empty()) || !required(parameters, "data").is_object()) invalid();
+    unsigned segments = 0;
+    bool first = true;
+    for (const auto ch : name) {
+        const bool letter = ch >= 'a' && ch <= 'z';
+        if (first) {
+            if (!letter) invalid();
+            ++segments;
+            first = false;
+        } else if (ch == '.') first = true;
+        else if (!letter && !(ch >= '0' && ch <= '9') && ch != '-') invalid();
+    }
+    if (first || segments < 3) invalid();
+    return result;
+}
+
 void checkMidiEventValues(const Json& event) {
     if (event.contains("order")) integerField(event, "order", -maxScoreTick, maxScoreTick);
     const auto type = text(event, "type");
@@ -1046,11 +1068,13 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto at = integerField(direction, "at", 0, maxScoreTick);
                         projected.push_back({id, directionType, static_cast<std::uint64_t>(at), {},
                             optionalString(direction, "label")});
+                        projected.back().vendor = vendorDirectionOverview(direction);
                         continue;
                     }
                     const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
                     const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
                     projected.push_back({id, directionType, start, end - start, optionalString(direction, "label")});
+                    if (directionType == "vendor") projected.back().vendor = vendorDirectionOverview(direction);
                     if (directionType == "pitchRange") {
                         const auto& range = required(direction, "parameters");
                         const auto low = integerField(range, "lowPitch", 0, 127);

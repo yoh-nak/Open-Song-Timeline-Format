@@ -82,6 +82,12 @@ struct OstfVocalFreedomOverview final {
     std::vector<std::vector<std::string>> candidatePhraseSets;
 };
 
+struct OstfVendorDirectionOverview final {
+    std::string namespaceId;
+    std::string name;
+    std::optional<std::string> version;
+};
+
 struct OstfDirectionOverview final {
     std::string id;
     std::string type;
@@ -93,6 +99,7 @@ struct OstfDirectionOverview final {
     std::optional<OstfImprovisationOverview> improvisation{};
     std::optional<OstfPhrasingOverview> phrasing{};
     std::optional<OstfVocalFreedomOverview> vocalFreedom{};
+    std::optional<OstfVendorDirectionOverview> vendor{};
 };
 
 struct OstfTrackOverview final {

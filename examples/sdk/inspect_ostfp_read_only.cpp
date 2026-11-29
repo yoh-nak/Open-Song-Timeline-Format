@@ -145,6 +145,13 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
                     }
                     item["parameters"] = std::move(parameters);
                 }
+                if (direction.vendor) {
+                    Json identity(jsoncons::json_object_arg);
+                    identity["namespace"] = direction.vendor->namespaceId;
+                    identity["name"] = direction.vendor->name;
+                    if (direction.vendor->version) identity["version"] = *direction.vendor->version;
+                    item["vendor"] = std::move(identity);
+                }
                 directions.push_back(std::move(item));
             }
             row["directions"] = std::move(directions);
