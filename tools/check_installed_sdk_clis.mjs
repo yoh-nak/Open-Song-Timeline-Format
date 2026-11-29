@@ -31,11 +31,7 @@ let toolClassId = "fixture-utility";
 let instrumentClassId = "fixture-instrument";
 const {
   OSTF_VST3_PROBE: probe, OSTF_VST3_FIXTURE: module,
-  OSTF_STUDIO_VELOCITY_MODULE: studioVelocity, OSTF_STUDIO_SCALE_MODULE: studioScale,
-  OSTF_STUDIO_NOTE_SPLIT_MODULE: studioNoteSplit,
 } = process.env;
-if (studioVelocity || studioScale || studioNoteSplit) assert.ok(probe, "Set OSTF_VST3_PROBE for the Studio product check");
-if (studioNoteSplit) assert.ok(python, "Set the Python runtime for Studio Note Split cross-SDK verification");
 if (probe || module) {
   assert.ok(probe && module, "Set both OSTF_VST3_PROBE and OSTF_VST3_FIXTURE");
   const result = spawnSync(resolve(probe), [resolve(module), "--fixture"], { encoding: "utf8", timeout: 30000 });
@@ -444,7 +440,7 @@ sys.stdout.buffer.write(request)
   const candidateDraftPath = await store("candidate-draft.ostfp", candidateDraft.output.copyBytes());
   const candidateCliOutput = join(directory, "candidate-cli.ostfp");
   auditFiles.push(candidateCliOutput);
-  const candidateTitle = "Studio acceptance title";
+  const candidateTitle = "Candidate acceptance title";
   const candidateEdit = await replaceCandidateScoreTitle(candidate.output.copyBytes(), candidateLimits, candidateTitle);
   const expectedProjection = await projectCandidateOstfpToBaseline(candidateEdit.output.copyBytes(), candidateLimits);
   const projectedCandidatePath = join(directory, "candidate-projected.ostfp");
@@ -541,121 +537,6 @@ sys.stdout.buffer.write(request)
     assert.deepEqual(candidateHarmony.scales, reopened.scales);
     assert.throws(() => candidateScaleHost.commit(competingCandidateEdit), /base revision has changed/u);
     assert.deepEqual(candidateScaleHost.undo().archive.copyBytes(), candidateScaleSource);
-    const studioScalePaths = [];
-    if (studioScale) {
-      const modulePath = resolve(studioScale);
-      const product = spawnSync(resolve(probe), [modulePath], { encoding: "utf8", timeout: 30000 });
-      assert.equal(product.status, 0, product.error?.message ?? product.stderr);
-      const cid = /^OSTF Tools class ID: ([0-9A-F]{32})\r?$/mu.exec(product.stdout)?.[1];
-      const descriptor = /^OSTF Tools descriptor: (.+)$/mu.exec(product.stdout)?.[1];
-      assert.ok(cid && descriptor, "Studio Scale Editor must expose its public discovery IID");
-      assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [scaleOperation] },
-        parseDraftToolDescription(Buffer.from(descriptor)), scaleOperation.target,
-        new Set(scaleOperation.requiredHostFeatures)), { revision: 1, operations: [scaleOperation.operation] });
-      const productRequest = await store("studio-scale-context.json", candidateRequest);
-      const capturedState = await store("studio-scale-captured-state.bin", Buffer.alloc(0));
-      const response = spawnSync(resolve(probe), [modulePath, "--class-id", cid, "--scale-context", productRequest,
-        "--capture-state", capturedState],
-        { encoding: "utf8", timeout: 30000 });
-      assert.equal(response.status, 0, response.error?.message ?? response.stderr);
-      const result = /^OSTF Tools scale proposal: (.+)$/mu.exec(response.stdout)?.[1];
-      assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
-      const changes = Buffer.from(result);
-      if (python) studioScalePaths.push(await store("studio-scale-proposal.json", changes));
-      const defaultState = await readFile(capturedState);
-      assert.ok(defaultState.byteLength > 0 && defaultState.byteLength <= 65536);
-      // The Studio product fixture changes a same-width editor setting in its
-      // JUCE component payload without shifting the VST3 state trailer.
-      const defaultWidth = Buffer.from('editorWidth="1120"');
-      const changedWidth = Buffer.from('editorWidth="1320"');
-      const widthOffset = defaultState.indexOf(defaultWidth);
-      assert.ok(widthOffset >= 0, "Studio Scale Editor default width is missing");
-      const configuredState = Buffer.from(defaultState);
-      changedWidth.copy(configuredState, widthOffset);
-      const configuredStatePath = await store("studio-scale-configured-state.bin", configuredState);
-      const savedProductState = await store("studio-scale-product-state.bin", Buffer.alloc(0));
-      const configure = spawnSync(resolve(probe), [modulePath, "--class-id", cid,
-        "--state", configuredStatePath, "--capture-state", savedProductState], { encoding: "utf8", timeout: 30000 });
-      assert.equal(configure.status, 0, configure.error?.message ?? configure.stderr);
-      assert.match(configure.stdout, /^VST3 component state applied\r?$/mu);
-      const actualProductState = await readFile(savedProductState);
-      assert.ok(actualProductState.includes(changedWidth));
-      assert.notDeepEqual(actualProductState, defaultState);
-      const state = bytes(actualProductState);
-      const stateHash = (await state.identify()).sha256;
-      const productionPath = "scale-production.json";
-      const statePath = "scale-state.bin";
-      const scaleManifest = parse(manifest);
-      const production = bytes(JSON.stringify({
-        profile: "OSTF-Production-Session", profileVersion: "0.7.0",
-        score: { formatVersion: "5.4.0", sha256: scaleManifest.score.sha256 },
-        channels: [
-          { id: "track", kind: "track", trackId: velocity.target.trackId, outputChannelId: "master", deviceIds: ["scale", "instrument"] },
-          { id: "master", kind: "master", deviceIds: [] },
-        ].map(channel => ({ audioChannels: 2, gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false, ...channel })),
-        devices: [
-          { id: "scale", role: "utility", enabled: true, bypass: true, onUnavailable: "preserveAndBypass", stateAssetId: "state",
-            plugin: { format: "vst3", pluginId: cid, name: "OSTF Scale Editor" } },
-          { id: "instrument", role: "instrument", enabled: true, bypass: false,
-            plugin: { format: "vst3", pluginId: instrumentClassId, name: "Fixture instrument" } },
-        ],
-        assets: [{ id: "state", purpose: "pluginState", uri: statePath, sha256: stateHash, byteLength: state.byteLength }],
-      }));
-      scaleManifest.documents.push({ id: "production", path: productionPath, role: "productionSession",
-        family: "OSTF-Production-Session", version: "0.7.0", sha256: (await production.identify()).sha256 });
-      scaleManifest.assets.push({ id: "local-state", path: statePath, purpose: "pluginState",
-        mediaType: "application/octet-stream", sha256: stateHash, sizeBytes: state.byteLength });
-      scaleManifest.bindings.push({ documentPath: productionPath, resourceKind: "productionAsset", resourceId: "state", assetId: "local-state" });
-      const configuredArchive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
-        bytes(JSON.stringify(scaleManifest)), score, [[productionPath, production], [statePath, state]], limits);
-      const configuredDraft = await migrateOstfpToNativeDraft(configuredArchive.copyBytes(), limits);
-      const configuredCandidate = await migrateDraftOstfpToCandidate(configuredDraft.output.copyBytes(), limits);
-      for (const variant of [
-        { source: configuredArchive.copyBytes(), inspect: inspectOstfp, candidate: false },
-        { source: configuredCandidate.output.copyBytes(), inspect: inspectNativeOstfpCandidate, candidate: true },
-      ]) {
-        const productHost = new DraftOstfpScaleHost(variant.source, limits, { candidate: variant.candidate });
-        const selection = await productHost.select(480, 960);
-        assert.deepEqual(encodeDraftScaleContext(selection), candidateRequest);
-        const sourceProject = await variant.inspect(variant.source, limits);
-        const sourceScore = sourceProject.score.original;
-        const standalone = await writeDraftCoreScaleAdditions(sourceScore.copyBytes(), await sourceScore.identify(),
-          limits.maxExpandedBytes, 480, 960, changes);
-        const transaction = await productHost.stage(selection, changes);
-        const competing = await productHost.stage(selection, changes);
-        const committed = productHost.commit(transaction);
-        const reopened = await variant.inspect(committed.archive.copyBytes(), limits);
-        assert.deepEqual(reopened.score.original.copyBytes(), standalone.output.copyBytes());
-        const harmony = readDraftScaleContext(reopened.score.original.copyBytes(), limits.maxExpandedBytes, 480, 960);
-        assert.deepEqual(harmony.chords, [chord]);
-        assert.ok(harmony.scales.length > 0);
-        const chain = reopened.inspectProductionDeviceChain("track");
-        assert.deepEqual(chain.map(slot => slot.plugin.pluginId), [cid, instrumentClassId]);
-        assert.deepEqual(chain.map(slot => slot.bypass), [true, false]);
-        assert.equal(chain[0].onUnavailable, "preserveAndBypass");
-        assert.deepEqual(chain[0].stateBytes.copyBytes(), state.copyBytes());
-        if (variant.candidate) {
-          const savedState = await store("studio-scale-reopened-state.bin", chain[0].stateBytes.copyBytes());
-          const readback = await store("studio-scale-restored-state.bin", Buffer.alloc(0));
-          const restored = spawnSync(resolve(probe), [modulePath, "--class-id", chain[0].plugin.pluginId,
-            "--state", savedState, "--capture-state", readback, "--scale-context", productRequest],
-          { encoding: "utf8", timeout: 30000 });
-          assert.equal(restored.status, 0, restored.error?.message ?? restored.stderr);
-          assert.match(restored.stdout, /^VST3 component state applied\r?$/mu);
-          assert.deepEqual(await readFile(readback), Buffer.from(state.copyBytes()));
-          assert.equal(/^OSTF Tools scale proposal: (.+)$/mu.exec(restored.stdout)?.[1], result);
-          console.log("Studio Scale Editor component restored its saved state and returned the same public proposal");
-        }
-        assert.throws(() => productHost.commit(competing), /base revision has changed/u);
-        assert.deepEqual(productHost.undo().archive.copyBytes(), variant.source);
-        if (python) {
-          const version = variant.candidate ? "candidate" : "baseline";
-          studioScalePaths.push(await store(`studio-scale-${version}-original.ostfp`, variant.source));
-          studioScalePaths.push(await store(`studio-scale-${version}-edited.ostfp`, committed.archive.copyBytes()));
-        }
-      }
-      console.log("Studio Scale Editor module proposal committed, reopened and undone in baseline and candidate OSTFP");
-    }
     if (python) {
       const originalPath = await store("scale-original.ostfp", archive.copyBytes());
       const proposalPath = await store("native-scale-proposal.json", payload);
@@ -712,11 +593,8 @@ for offset in range(0, len(round_trips), 5):
     check_round_trip(False, baseline, baseline_saved, proposal)
     check_round_trip(True, candidate, candidate_saved, proposal)
 `, pythonSite ? resolve(pythonSite) : "", proposalPath, originalPath, savedPath, candidateSourcePath, candidateSavedPath,
-      ...studioScalePaths], { encoding: "utf8", timeout: 30000 });
+      ], { encoding: "utf8", timeout: 30000 });
       assert.equal(pythonResult.status, 0, pythonResult.error?.message ?? pythonResult.stderr);
-      if (studioScalePaths.length > 0) {
-        console.log("Installed Python host matched Studio Scale Editor Score bytes, conflict rejection and Undo in both formats");
-      }
     }
     console.log("Native VST3 Scale proposal committed, reopened and undone in baseline and candidate OSTFP");
   }
@@ -767,100 +645,6 @@ for offset in range(0, len(round_trips), 5):
   };
   checkSavedChain(await inspectOstfp(velocityArchive.copyBytes(), limits));
   const editScope = await inspectOstfpVelocityEditScope(velocityArchive.copyBytes(), limits);
-  if (studioVelocity) {
-    const modulePath = resolve(studioVelocity);
-    const product = spawnSync(resolve(probe), [modulePath], { encoding: "utf8", timeout: 30000 });
-    assert.equal(product.status, 0, product.error?.message ?? product.stderr);
-    const cid = /^OSTF Tools class ID: ([0-9A-F]{32})\r?$/mu.exec(product.stdout)?.[1];
-    assert.ok(cid);
-    const xml = Buffer.from('<BeatVelocity><PARAM id="selection-offset" value="10.0"/></BeatVelocity>');
-    const header = Buffer.alloc(8);
-    header.writeUInt32LE(0x21324356);
-    header.writeUInt32LE(xml.length, 4);
-    const productState = bytes(Buffer.concat([header, xml, Buffer.alloc(1)]));
-    const productStateHash = (await productState.identify()).sha256;
-    const configuration = parse(productionForEdit);
-    configuration.devices.find(device => device.id === "tool").plugin.pluginId = cid;
-    Object.assign(configuration.assets[0], { sha256: productStateHash, byteLength: productState.byteLength });
-    const configBytes = bytes(JSON.stringify(configuration));
-    const productManifest = parse(velocityManifest);
-    productManifest.documents[0].sha256 = (await configBytes.identify()).sha256;
-    Object.assign(productManifest.assets[0], { sha256: productStateHash, sizeBytes: productState.byteLength });
-    const productBundle = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
-      bytes(JSON.stringify(productManifest)), originalScore, [[productionPath, configBytes], ["state.bin", productState]], limits);
-    const opened = await inspectOstfp(productBundle.copyBytes(), limits);
-    const slot = opened.inspectProductionDeviceChain("track")[0];
-    const statePath = await store("studio-velocity-state.bin", slot.stateBytes.copyBytes());
-    const requested = spawnSync(resolve(probe), [modulePath, "--class-id", slot.plugin.pluginId, "--state", statePath,
-      "--velocity-proposal"], { encoding: "utf8", timeout: 30000 });
-    assert.equal(requested.status, 0, requested.error?.message ?? requested.stderr);
-    const descriptor = /^OSTF Tools descriptor: (.+)$/mu.exec(requested.stdout)?.[1];
-    const proposal = /^OSTF Tools proposal: (.+)$/mu.exec(requested.stdout)?.[1];
-    assert.ok(descriptor && proposal);
-    assert.deepEqual(negotiateDraftTool(host, parseDraftToolDescription(Buffer.from(descriptor)), operation.target,
-      new Set(operation.requiredHostFeatures)), { revision: 1, operations: [operation.operation] });
-    const productChanges = parseDraftVelocityChanges(Buffer.from(proposal));
-    assert.deepEqual(productChanges, [{ noteId: "n1", before: 60, after: 70 }]);
-    const productSaved = await writeOstfpNoteVelocities(productBundle.copyBytes(), await productBundle.identify(), limits,
-      velocity.target, velocity.selection, productChanges);
-    const productResult = await inspectOstfp(productSaved.copyBytes(), limits);
-    const readScore = parse(productResult.score.original);
-    const sourceScore = parse(originalScore);
-    const notes = score => score.tracks.find(track => track.id === velocity.target.trackId)
-      .clips.find(clip => clip.id === velocity.target.clipId).notes;
-    assert.deepEqual(notes(readScore), notes(sourceScore).map(note => note.id === "n1" ? { ...note, velocity: 70 } : note));
-    assert.deepEqual(productResult.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
-    const productDraft = await migrateOstfpToNativeDraft(productBundle.copyBytes(), limits);
-    const productCandidate = await migrateDraftOstfpToCandidate(productDraft.output.copyBytes(), limits);
-    const candidateSaved = await writeOstfpNoteVelocities(
-      productCandidate.output.copyBytes(), productCandidate.outputIdentity, limits,
-      velocity.target, velocity.selection, productChanges, { candidate: true });
-    const candidateProductResult = await inspectNativeOstfpCandidate(candidateSaved.copyBytes(), limits);
-    assert.deepEqual(notes(parse(candidateProductResult.score.original)), notes(readScore));
-    assert.deepEqual(candidateProductResult.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
-    await assert.rejects(writeOstfpNoteVelocities(candidateSaved.copyBytes(), productCandidate.outputIdentity, limits,
-      velocity.target, velocity.selection, productChanges, { candidate: true }),
-    error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
-    if (python) {
-      const sourcePath = await store("studio-velocity-candidate-input.ostfp", productCandidate.output.copyBytes());
-      const tsPath = await store("studio-velocity-candidate-ts.ostfp", candidateSaved.copyBytes());
-      const runPython = spawnSync(resolve(python), ["-I", "-c", `
-import base64, json, sys
-from pathlib import Path
-site, source_path, target_json, selected_json, proposal, ts_path = sys.argv[1:]
-if site:
-    sys.path.insert(0, site)
-from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, inspect_native_ostfp_candidate,
-                      parse_draft_velocity_changes, write_ostfp_note_velocities)
-limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
-source = Path(source_path).read_bytes()
-identity = ByteSequence.capture(source, limits.max_archive_bytes).identify()
-target = json.loads(target_json)
-args = dict(track_id=target["trackId"], clip_id=target["clipId"],
-            selected_note_ids=json.loads(selected_json), changes=parse_draft_velocity_changes(proposal.encode()),
-            candidate=True)
-output = write_ostfp_note_velocities(source, identity, limits, **args)
-own = inspect_native_ostfp_candidate(output.copy_bytes(), limits)
-other = inspect_native_ostfp_candidate(Path(ts_path).read_bytes(), limits)
-assert own.score.original.copy_bytes() == other.score.original.copy_bytes()
-try:
-    write_ostfp_note_velocities(output.copy_bytes(), identity, limits, **args)
-except SdkError as error:
-    assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
-else:
-    raise AssertionError("Accepted stale candidate Velocity Shaper edit")
-print(base64.b64encode(output.copy_bytes()).decode("ascii"))
-`,
-        pythonSite ? resolve(pythonSite) : "", sourcePath, JSON.stringify(velocity.target),
-        JSON.stringify(velocity.selection), proposal, tsPath], { encoding: "utf8", timeout: 30000 });
-      assert.equal(runPython.status, 0, runPython.error?.message ?? runPython.stderr);
-      const pythonView = await inspectNativeOstfpCandidate(Buffer.from(runPython.stdout.trim(), "base64"), limits);
-      assert.deepEqual(pythonView.score.original.copyBytes(), candidateProductResult.score.original.copyBytes());
-      assert.deepEqual(pythonView.inspectProductionDeviceChain("track")[0].stateBytes.copyBytes(), productState.copyBytes());
-      console.log("Installed SDKs reopened each other's candidate OSTFP edits from the Studio Velocity Shaper");
-    }
-    console.log("Studio Velocity Shaper product proposal applied and reopened in baseline and candidate OSTFP");
-  }
   const editedArchive = await writeOstfpNoteVelocities(velocityArchive.copyBytes(), editScope.archiveIdentity, limits,
     velocity.target, velocity.selection, changes);
   const editedArchivePath = await store("edited-velocity.ostfp", editedArchive.copyBytes());
@@ -906,19 +690,11 @@ print(base64.b64encode(output.copy_bytes()).decode("ascii"))
     ] }]));
     let splitNoteIds = ["n2"];
     let splitNewIds = ["n2.split"];
-    const nativeSplit = studioNoteSplit || (probe && capability.operations.some(entry => entry.operation === "split-notes"));
+    const nativeSplit = probe && capability.operations.some(entry => entry.operation === "split-notes");
     if (nativeSplit) {
-      const splitModule = resolve(studioNoteSplit || module);
-      let splitCapability = capability;
-      let splitClass = toolClassId;
-      if (studioNoteSplit) {
-        const product = spawnSync(resolve(probe), [splitModule], { encoding: "utf8", timeout: 30000 });
-        assert.equal(product.status, 0, product.error?.message ?? product.stderr);
-        splitClass = /^OSTF Tools class ID: ([0-9A-F]{32})\r?$/mu.exec(product.stdout)?.[1];
-        const description = /^OSTF Tools descriptor: (.+)$/mu.exec(product.stdout)?.[1];
-        assert.ok(splitClass && description, "Studio Note Split must expose its public discovery IID");
-        splitCapability = parseDraftToolDescription(Buffer.from(description));
-      }
+      const splitModule = resolve(module);
+      const splitCapability = capability;
+      const splitClass = toolClassId;
       const splitOperation = { operation: "split-notes", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
       assert.deepEqual(negotiateDraftTool({ revisions: [1], operations: [splitOperation] }, splitCapability,
         splitOperation.target, new Set(splitOperation.requiredHostFeatures)), { revision: 1, operations: ["split-notes"] });
@@ -931,8 +707,7 @@ print(base64.b64encode(output.copy_bytes()).decode("ascii"))
       assert.ok(payload, "Native Note Splitter must return a proposal");
       splitProposal = Buffer.from(payload);
       const parsed = parseDraftNoteSplits(splitProposal, vector.selection);
-      if (studioNoteSplit) assert.deepEqual(parsed.map(group => group.strokes.length), [4, 4]);
-      else assert.deepEqual(parsed, vector.proposal);
+      assert.deepEqual(parsed, vector.proposal);
       splitNoteIds = vector.selection.map(note => note.noteId);
       splitNewIds = parsed.flatMap(group => group.strokes.slice(1).map((_, index) => `${group.noteId}.split.${index + 1}`));
     }
@@ -1061,7 +836,6 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         reopenedStore.close();
       }
       console.log("Native Note Splitter host rejected a stale commit and restored the exact candidate OSTFP after reopening its checkpoint");
-      if (studioNoteSplit) console.log("Studio Note Split product proposal passed cross-SDK save, reopen, conflict and Undo checks");
     }
     console.log("Installed TypeScript and Python hosts reopened each other's OSTF and OSTFP velocity edits");
     console.log("Installed SDKs reopened each other's baseline and candidate OSTFP Note splits with identical Score bytes");

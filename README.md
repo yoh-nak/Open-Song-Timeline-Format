@@ -17,7 +17,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 | OSTF 6.0 specification | Format drafts, inherited rules, migration, and conformance are being developed against the pinned OSTF 5.4.0 baseline. The 6.0 release is in preparation. |
 | TypeScript and Python SDKs | Support is being implemented and verified for Core and OSTFP reading, preservation of original bytes, asset and reference checks, and scoped editing, saving, and migration. |
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
-| OSTF Studio and OSTF Tools | The Studio interoperability guide and the optional DAW-to-tool contract are in development. The C++ VST3 discovery ABI has been verified with a test module in a minimal Windows host. |
+| OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
 
 The specification and SDK versions are managed independently. Check the supported format, operation, and verification scope before relying on a draft format or API. [Project status](STATUS.json) · [Development and verification log](docs/PROGRESS.md) · [SDK coverage](docs/SDK_COVERAGE_PLAN.md)
 
@@ -26,7 +26,7 @@ The specification and SDK versions are managed independently. Check the supporte
 - [OSTF 6.0 architecture and draft specification](spec/6.0/ARCHITECTURE.md) · [Draft format and migration from 5.4](spec/6.0/NATIVE_MIGRATION_DRAFT.md) · [Compatibility and conversion routes (Japanese)](spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [Design decisions](spec/6.0/DECISIONS.md)
 - [SDK overview](sdk/README.md) · [API reference](sdk/API_REFERENCE.md) · [Developer guide (Japanese)](sdk/DEVELOPER_GUIDE.ja.md) · [SDK examples](examples/sdk/)
 - [Build OSTF DAWs and tools with AI coding assistants (Japanese)](docs/AI_DEVELOPMENT_GUIDE.ja.md)
-- [OSTF Studio interoperability guide (Japanese)](spec/6.0/STUDIO_INTEROPERABILITY.ja.md) · [OSTF Tools draft (Japanese)](spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [OSTF Studio repository](https://github.com/yoh-nak/OSTF-Studio)
+- [OSTF Tools interoperability draft (Japanese)](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [OSTF 5.4.0 baseline](baseline/) · [Inherited schemas and reference index](docs/SCHEMA_AND_DOCUMENTATION.md#comprehensive-inherited-materials)
 - [Development plan (Japanese)](docs/DEVELOPMENT_PLAN.ja.md) · [Repository instructions](AGENTS.md)
 

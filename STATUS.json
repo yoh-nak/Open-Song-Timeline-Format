@@ -1,4 +1,5 @@
 {
+  "sdkProductNeutrality": "Product-specific Studio integration guides, adapter scripts and installed product test branches removed. Public SDK APIs and shared OSTF Tools contracts remain product-neutral.",
   "kind": "OSTF-Codex-Development-Status",
   "formatVersion": 1,
   "starterVersion": "0.1.0",
@@ -559,7 +560,6 @@
     "candidateCoreVelocityEvidence": "Standalone Core 6.0.0 candidate Chord/Section resolution and scoped velocity write verified in source TypeScript and Python tool tests. Candidate OSTFP velocity commit and Studio product round trip remain unverified by this change.",
     "optionalOstfToolsDraft": "M6 includes the optional OSTF Tools contract. TypeScript prototype capability selection passed an independent in-memory IID mock check. Direct third-party DAW tests with Studio Scale Editor and Velocity Shaper on non-Studio OSTF/OSTFP projects remain unverified, separately from native anonymous VST3 fixture tests.",
     "draftToolVelocityTransaction": "TypeScript in-memory single-Take host stages scoped velocity changes, commits once and supports one undo unit per batch. Focused tests passed scope, project instance, stale revision, discard and velocity deviation checks.",
-    "studioInteroperabilityGuide": "spec/6.0/STUDIO_INTEROPERABILITY.ja.md",
     "draftToolNegotiationParity": "TypeScript and Python passed the same six negotiation cases, including unique operation IDs and the shared revision boundary.",
     "draftToolVst3CppDiscovery": "Draft C++ discovery ABI and bounded host reader compiled and passed a Studio-independent C++ mock using Steinberg headers. Loading a native VST3 module remains unverified.",
     "draftToolWindowsNativeDiscovery": "A standalone Windows loader opened a separate test VST3 module and discovered one of two component classes using the shared IID. Real DAW bundle discovery and edit operations remain unverified.",

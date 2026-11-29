@@ -108,8 +108,6 @@ pip(["install", "--no-index", "--no-deps", "--target", pythonTarget, wheel]);
 const installed = join(npmTarget, "node_modules", metadata.name);
 const nativeInputs = Object.entries({
   probe: env.OSTF_VST3_PROBE, fixture: env.OSTF_VST3_FIXTURE,
-  studioScale: env.OSTF_STUDIO_SCALE_MODULE, studioVelocity: env.OSTF_STUDIO_VELOCITY_MODULE,
-  studioNoteSplit: env.OSTF_STUDIO_NOTE_SPLIT_MODULE,
 }).filter(([, path]) => path);
 const identifyNativeInputs = async () =>
   Object.fromEntries(await Promise.all(nativeInputs.map(async ([role, path]) => [role, await identify(resolve(path))])));

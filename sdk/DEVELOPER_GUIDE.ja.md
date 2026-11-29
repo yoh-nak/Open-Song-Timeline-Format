@@ -17,9 +17,9 @@ Core の取得結果で UI に曲名や PPQ を表示できます。エラー時
 
 OSTFP には `inspectOstfpPrefix` / `inspect_ostfp_prefix` を使用します。結果のスコープは `local-header-prefix` です。Manifest と明示素材束縛の検査には以下のパッケージAPIを使います。
 
-Studio などでは、解析や I/O を非リアルタイム側で行い、入力サイズの制限と出力先の決定をホストに置きます。保存操作では元の `ByteSequence` を使い、将来の編集処理では変更後の新しい原本を扱います。
+DAWやプラグインでは、解析や I/O を非リアルタイム側で行い、入力サイズの制限と出力先の決定をホストに置きます。保存操作では元の `ByteSequence` を使い、将来の編集処理では変更後の新しい原本を扱います。
 
-[API と診断一覧](API_REFERENCE.md) · [Studio 統合](../docs/STUDIO_INTEGRATION.ja.md)
+[API と診断一覧](API_REFERENCE.md) · [OSTF Tools相互運用草案](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 
 ## OSTFPを検査し、原本を保存する
 
