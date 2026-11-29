@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 隔離npm・wheelの有限計画Validator試験を追加
+
+配布CLI監査で、5.4単体Scoreと6.0候補OSTFPに対し有限計画の固定期待値を照合し、存在しない計画のJSON診断と終了コードを検査する。計画と入力を固定し、npm・wheelの登録済み実行入口を使用する。JS構文と差分検査を実施。隔離配布監査の実行結果は次回記録する。
+
 ## 有限Performance PlanのValidator CLIを追加
 
 TypeScript・Python両CLIに --performance-plan PLAN_ID を追加。既存の版判別とScore・OSTFPの計画検証を再利用し、成功時は区間とPart、失敗時はJSON診断を返す。Windowsで候補単体・候補OSTFPを両CLIで検査し全出力が一致、欠落計画は全組み合わせで終了1・SDK.INVALID_STRUCTUREを確認した。同じ候補OSTFPの成功ケースを候補CIへ追加した。通常のValidator経路は既存のまま。

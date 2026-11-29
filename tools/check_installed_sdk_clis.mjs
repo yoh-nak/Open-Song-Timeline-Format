@@ -334,6 +334,7 @@ sys.stdout.buffer.write(request)
   const mime = bytes("application/vnd.ostf-project+zip");
   const unboundArchive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify(resourceManifest)), unboundScore, [], candidateLimits);
   const unboundPath = await store("candidate-unbound.ostfp", unboundArchive.copyBytes());
+  const finiteBaselinePath = await store("finite-baseline.ostf", decimalScore);
   const memoBinding = { documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "unbound-memo", assetId: "memo" };
   const memoDescriptor = { id: "memo", path: "memo.txt", purpose: "other", mediaType: "text/plain",
     sha256: memoIdentity.sha256, sizeBytes: memoIdentity.byteLength };
@@ -908,6 +909,27 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       assert.equal(automatic.status, 0, automatic.error?.message ?? automatic.stderr);
       assert.deepEqual(JSON.parse(automatic.stdout), expected);
     }
+    const performancePlan = {
+      planId: "plan", defaultRealization: "fixed",
+      visits: [{ visitId: "visit", sourceTick: 0, performanceTick: 0 }],
+      visitSegments: [{ visitId: "visit", segments: [
+        { sourceStartTick: 0, performanceStartTick: 0, durationTicks: 960 },
+      ] }],
+      visitParts: [[]],
+    };
+    for (const [mode, path] of [["--auto-core", finiteBaselinePath], ["--auto", unboundPath]]) {
+      const plan = run("ostf-validate", "--performance-plan", "plan", mode, path);
+      assert.equal(plan.status, 0, plan.error?.message ?? plan.stderr);
+      assert.deepEqual(JSON.parse(plan.stdout),
+        { reportVersion: 1, stage: "performance-plan", diagnostics: [], error: null, performancePlan });
+      const absent = run("ostf-validate", "--performance-plan", "absent-plan", mode, path);
+      assert.equal(absent.status, 1, absent.error?.message ?? absent.stderr);
+      const rejected = JSON.parse(absent.stdout);
+      assert.equal(rejected.stage, "performance-plan");
+      assert.equal(rejected.error.code, "SDK.INVALID_STRUCTURE");
+      assert.equal(rejected.performancePlan, undefined);
+    }
+    console.log(`${label}: finite Performance Plan validation verified for baseline Score and candidate OSTFP`);
     for (const { path, expectedStage, expectedCode } of autoCases) {
       const automatic = run("ostf-validate", "--auto", path);
       assert.equal(automatic.status, 1, automatic.error?.message ?? automatic.stderr);
