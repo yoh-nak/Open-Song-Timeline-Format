@@ -50,6 +50,12 @@
       "scope": "Candidate Prepared Session rejects invalid source bounds, overlapping Sections and cumulative performance Tick overflow",
       "testSource": "sdk/rust/src/manifest_json.rs",
       "tests": ["checks_prepared_snapshot_score_and_visit_reference"]
+    },
+    {
+      "families": ["core", "manifest", "production", "musical-expression"],
+      "scope": "Candidate Expression profile and Score pin versions, plus Production SHA-256 checked against the complete member bytes independent of descriptor order",
+      "testSource": "sdk/rust/src/manifest_json.rs",
+      "tests": ["checks_production_pin_against_complete_bytes_independent_of_order"]
     }
   ],
   "draftBoundaries": {
