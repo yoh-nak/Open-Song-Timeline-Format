@@ -1312,6 +1312,9 @@ for (const [label, family, required, payload, expectedBlocker] of [
     throw new Error(`TypeScript supplement review bytes: ${label}`);
   }
   if (family !== exampleFamily && !required) {
+    await assert.rejects(migrateOstfpToNativeDraft(input, limits,
+      { archiveOptionalSupplementPath: supplementPath.toUpperCase() }),
+    error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
     const archived = await migrateOstfpToNativeDraft(input, limits, { archiveOptionalSupplementPath: supplementPath });
     if (archived.inspection.memberPaths.includes(supplementPath) ||
         !Buffer.from(archived.inspection.readMember("history/source.ostfp").copyBytes()).equals(input)) {
@@ -1371,6 +1374,12 @@ if blocker in ("draft-companion-unsupported", "required-opaque-document"):
         assert blocker == "required-opaque-document" and error.diagnostic.code == "SDK.INVALID_ARGUMENT"
     else:
         assert blocker == "draft-companion-unsupported"
+        try:
+            migrate_ostfp_to_native_draft(source_bytes, limits, archive_optional_supplement_path=path.upper())
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.INVALID_ARGUMENT"
+        else:
+            raise AssertionError("An incorrectly cased supplement path was accepted")
         assert path not in archived.inspection.member_paths
         assert archived.inspection.read_member("history/source.ostfp").copy_bytes() == source_bytes
         from ostf_sdk import migrate_draft_ostfp_to_candidate, restore_candidate_migration_source
