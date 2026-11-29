@@ -1,9 +1,11 @@
+import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import {
   ByteSequence, attachDraftPackageEvidence, attachDraftSessionSnapshot,
   authorDraftSessionSnapshot, inspectNativeOstfpCandidate, migrateDraftOstfpToCandidate, verifyDraftSessionSnapshot,
 } from "../../typescript/dist/index.js";
 import { writeStoredOstfp } from "../../typescript/dist/zip.js";
+import { rebindPreparedCandidateSession } from "../../typescript/dist/native-session.js";
 
 const output = process.argv[2];
 if (!output) throw new Error("Pass an output OSTFP path");
@@ -71,6 +73,11 @@ await writeFile(output, candidate.output.copyBytes());
 if (process.argv[3]) {
   const snapshotBytes = json(snapshot).copyBytes();
   const verified = await verifyDraftSessionSnapshot(base.copyBytes(), limits, snapshotBytes, 4096);
+  const changed = JSON.parse(Buffer.from(score.copyBytes()).toString("utf8"));
+  changed.timeline.sections.find(section => section.id === "intro-early").start -= 1;
+  const changedScore = json(changed);
+  await assert.rejects(rebindPreparedCandidateSession(score, changedScore, json(snapshot), 4096),
+    error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /prepared session plan/.test(error.message));
   await writeFile(process.argv[3], prepared.copyBytes());
   await writeFile(process.argv[3] + ".visits.json", JSON.stringify({ visits: verified.visits, visitSegments: verified.visitSegments }));
 }

@@ -221,11 +221,13 @@ jobs:
               actual = json.loads(subprocess.check_output([executable, path]))
               assert actual == expected, actual
           sys.path.insert(0, str(Path("sdk/python/src").resolve()))
-          from ostf_sdk import OstfpLimits, verify_draft_session_snapshot
+          from ostf_sdk import ByteSequence, OstfpLimits, SdkError, verify_draft_session_snapshot
+          from ostf_sdk._native_session import _rebind_prepared_candidate_session
 
           draft = directory / "ostf-session-draft.ostfp"
           with zipfile.ZipFile(draft) as archive:
               snapshot = archive.read("session.json")
+              draft_score = archive.read("score.ostf")
           verified = verify_draft_session_snapshot(draft.read_bytes(), OstfpLimits(65536, 16, 65536), snapshot, 4096)
           typescript_visits = json.loads(draft.with_suffix(".ostfp.visits.json").read_text())
           cpp_visits = [
@@ -237,6 +239,16 @@ jobs:
           cpp_segments = [{"visitId": visit["id"], "segments": visit["segments"]}
                           for visit in actual["performancePlans"][0]["visits"]]
           assert json.loads(json.dumps(verified.visit_segments)) == typescript_visits["visitSegments"] == cpp_segments
+          changed_score = json.loads(draft_score)
+          next(section for section in changed_score["timeline"]["sections"] if section["id"] == "intro-early")["start"] -= 1
+          try:
+              _rebind_prepared_candidate_session(ByteSequence.capture(draft_score, 65536),
+                  ByteSequence.capture(json.dumps(changed_score).encode(), 65536),
+                  ByteSequence.capture(snapshot, 4096), 4096)
+          except SdkError as error:
+              assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "prepared session plan" in str(error)
+          else:
+              raise AssertionError("Shifted interior Visit segment unexpectedly accepted")
           print("C++ candidate overview matched the source Score for stored and Deflate OSTFP.")
           stale = directory / "ostf-candidate-stale-score.ostfp"
           with zipfile.ZipFile(compressed) as source, zipfile.ZipFile(stale, "x") as output:

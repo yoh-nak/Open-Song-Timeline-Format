@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Visitの後続区間だけを移動した候補の再束縛を拒否
+
+CI 46247748415のUbuntu・macOS候補ジョブでTypeScript・Python・C++の全区間一致を確認した。追加試験は先頭ソースTick、各Visit開始Tick、演奏長を維持して、後続区間のソース位置だけを1 Tick移動する。TypeScriptとPythonが再束縛時にSDK.UNSUPPORTED_FORMATを返すことを照合する。構文・差分検査済み。追加ケースとRust全区間の最終CI結果は未確認。
+
 ## Rustで準備済みVisitの全区間を取得
 
 候補OSTFPの準備済み経路に全区間を取得する追加APIを設けた。既存の経路型とAPIを維持し、検証は共通化した。逆順Sectionの共通試験入力で3区間のSource・Performance開始Tickと長さを照合する。差分検査済み、Rust実行はCI待ち。
