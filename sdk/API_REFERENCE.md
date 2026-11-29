@@ -441,7 +441,7 @@ For Score title or subtitle edits with eligible stored renders, explicitly pass 
 
 The [draft adoption example](../examples/sdk/draft-adoption.md) creates a checkpoint with TypeScript and replays the same adoption from Python using the emitted ZIP and JSON bytes.
 
-`authorDraftSessionSnapshot` / `author_draft_session_snapshot` authors a prepared revision-zero snapshot from a draft OSTFP, an authority participant ID, a finite Performance Plan and a selected Visit. `verifyDraftSessionSnapshot` / `verify_draft_session_snapshot` validates the Score and Visit bindings and retains the received snapshot bytes. The APIs do not start playback or authenticate participants.
+`authorDraftSessionSnapshot` / `author_draft_session_snapshot` authors a prepared revision-zero snapshot from a draft OSTFP, an authority participant ID, a finite Performance Plan and a selected Visit. `verifyDraftSessionSnapshot` / `verify_draft_session_snapshot` validates the Score and Visit bindings and retains the received snapshot bytes. The verification result includes visitSegments (Python: visit_segments), ordered by Visit ordinal. Each row lists the Visit ID and all source and performance start ticks and segment durations, in authored source order. Snapshot and event wire fields are unchanged. The APIs do not start playback or authenticate participants.
 
 `attachDraftSessionSnapshot` / `attach_draft_session_snapshot` appends one prepared snapshot descriptor and exact snapshot member to a draft OSTFP. Supply a new document ID and unused ZIP path such as `session/prepared.json`. The function returns the revised ZIP after reopening it and revalidating the embedded snapshot.
 

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限Visitの全区間をセッション検証から取得
+
+TypeScriptとPythonの検証結果に全区間のSource・Performance開始Tickと長さを追加した。候補再束縛時に先頭位置だけでなく同一の全区間を要求する。既存のanchorとwire形式を維持する。逆順Sectionの共通入力でC++との全区間照合をCIに追加。構文・差分検査済み、実行はCI待ち。次はRustの全区間投影。
+
 ## 有限VisitのTimeline終端対照がUbuntu・macOSで通過
 
 16971e1のCI 46247527801で、TypeScript・Python公開API試験の終端一致と1 Tick超過、およびRust候補試験の終端対照・null・総演奏長超過が含まれるステップの成功を両OSで確認した。確認時点ではC++候補全体と配布監査が実行中。次工程は複数Sectionの区間投影を言語間で照合する。

@@ -72,5 +72,5 @@ if (process.argv[3]) {
   const snapshotBytes = json(snapshot).copyBytes();
   const verified = await verifyDraftSessionSnapshot(base.copyBytes(), limits, snapshotBytes, 4096);
   await writeFile(process.argv[3], prepared.copyBytes());
-  await writeFile(process.argv[3] + ".visits.json", JSON.stringify(verified.visits));
+  await writeFile(process.argv[3] + ".visits.json", JSON.stringify({ visits: verified.visits, visitSegments: verified.visitSegments }));
 }

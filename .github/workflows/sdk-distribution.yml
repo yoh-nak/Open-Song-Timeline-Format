@@ -233,7 +233,10 @@ jobs:
                "performanceTick": visit["segments"][0]["performanceStartTick"]}
               for visit in actual["performancePlans"][0]["visits"]
           ]
-          assert list(verified.visits) == typescript_visits == cpp_visits
+          assert list(verified.visits) == typescript_visits["visits"] == cpp_visits
+          cpp_segments = [{"visitId": visit["id"], "segments": visit["segments"]}
+                          for visit in actual["performancePlans"][0]["visits"]]
+          assert json.loads(json.dumps(verified.visit_segments)) == typescript_visits["visitSegments"] == cpp_segments
           print("C++ candidate overview matched the source Score for stored and Deflate OSTFP.")
           stale = directory / "ostf-candidate-stale-score.ostfp"
           with zipfile.ZipFile(compressed) as source, zipfile.ZipFile(stale, "x") as output:

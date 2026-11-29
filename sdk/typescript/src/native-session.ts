@@ -72,16 +72,20 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
   const ids = new Set<string>();
   let performanceTick = 0;
   const visits = [];
+  const visitSegments = [];
   for (const visit of orderedFiniteVisits(plan, spend)) {
     spend();
     if (!identifier(visit?.id) || ids.has(visit.id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or ambiguous Visit ID.");
     ids.add(visit.id);
     const ranges = visitSourceRanges(score, visit, spend);
     visits.push(Object.freeze({ visitId: visit.id, sourceTick: ranges[0]![0], performanceTick }));
+    const segments = [];
     for (const [start, end] of ranges) {
+      segments.push(Object.freeze({ sourceStartTick: start, performanceStartTick: performanceTick, durationTicks: end - start }));
       performanceTick += end - start;
       if (!Number.isSafeInteger(performanceTick)) throw new SdkError("SDK.INVALID_STRUCTURE", "Performance Tick overflow.");
     }
+    visitSegments.push(Object.freeze({ visitId: visit.id, segments: Object.freeze(segments) }));
   }
   const binding = Object.freeze({
     profile: "OSTF-Draft-Distributed-Session", profileVersion: "0.1.0-draft.1", recordType: "snapshot",
@@ -90,7 +94,7 @@ async function buildSnapshotForScore(scoreBytes: ByteSequence, input: DraftSessi
     ...(input.participants === undefined ? {} :
       { participants: validateRoster(input.participants, scoreTrackIds(score), authorityParticipantId) }),
   });
-  return { binding, visits: Object.freeze(visits) };
+  return { binding, visits: Object.freeze(visits), visitSegments: Object.freeze(visitSegments) };
 }
 
 export async function inspectBoundDraftSessionSnapshot(score: ByteSequence, snapshot: ByteSequence) {
@@ -98,9 +102,9 @@ export async function inspectBoundDraftSessionSnapshot(score: ByteSequence, snap
   if (!value || value.profile !== "OSTF-Draft-Distributed-Session" || value.profileVersion !== "0.1.0-draft.1" || value.recordType !== "snapshot") {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a draft session snapshot.");
   }
-  const { binding, visits } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
+  const { binding, visits, visitSegments } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
   if (!equalJson(value, binding)) throw new SdkError("SDK.STALE_ARTIFACT", "Draft snapshot does not match the supplied Score and prepared state.");
-  return { binding, visits };
+  return { binding, visits, visitSegments };
 }
 
 export const preparedSessionCandidateFamily = "OSTF-Prepared-Distributed-Session";
@@ -111,10 +115,10 @@ export async function inspectBoundCandidateSessionSnapshot(score: ByteSequence, 
   if (!value || value.profile !== preparedSessionCandidateFamily || value.profileVersion !== preparedSessionCandidateVersion) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a candidate prepared session snapshot.");
   }
-  const { binding, visits } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
+  const { binding, visits, visitSegments } = await buildSnapshotForScore(score, value as unknown as DraftSessionInput);
   const expected = { ...binding, profile: preparedSessionCandidateFamily, profileVersion: preparedSessionCandidateVersion };
   if (!equalJson(value, expected)) throw new SdkError("SDK.STALE_ARTIFACT", "Candidate snapshot does not match the supplied Score and prepared state.");
-  return { binding: expected, visits };
+  return { binding: expected, visits, visitSegments };
 }
 
 export async function migratePreparedSessionSnapshot(originalScore: ByteSequence, score: ByteSequence,
@@ -128,7 +132,7 @@ export async function rebindPreparedCandidateSession(originalScore: ByteSequence
   snapshot: ByteSequence, limit: number): Promise<ByteSequence> {
   const original = await inspectBoundDraftSessionSnapshot(originalScore, snapshot);
   const candidate = await buildSnapshotForScore(candidateScore, original.binding);
-  if (!equalJson(original.visits, candidate.visits) ||
+  if (!equalJson(original.visitSegments, candidate.visitSegments) ||
       original.binding.documentId !== candidate.binding.documentId || original.binding.revisionId !== candidate.binding.revisionId) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Candidate changes the prepared session plan or Score identity fields.");
   }
@@ -139,8 +143,8 @@ export async function rebindPreparedCandidateSession(originalScore: ByteSequence
 export async function verifyDraftSessionSnapshot(source: Uint8Array, limits: OstfpLimits, snapshot: Uint8Array, maxDocumentBytes: number) {
   const original = ByteSequence.capture(snapshot, maxDocumentBytes);
   const project = await inspectNativeOstfpDraft(source, limits);
-  const { binding, visits } = await inspectBoundDraftSessionSnapshot(project.score.original, original);
-  return Object.freeze({ original, binding, visits, anchor: visits.find(visit => visit.visitId === binding.visitId)! });
+  const { binding, visits, visitSegments } = await inspectBoundDraftSessionSnapshot(project.score.original, original);
+  return Object.freeze({ original, binding, visits, visitSegments, anchor: visits.find(visit => visit.visitId === binding.visitId)! });
 }
 
 /** Attach one prepared snapshot without changing the Score, sources or history members. */
