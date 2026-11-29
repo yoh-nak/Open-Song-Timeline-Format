@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で準備済みセッションのVisit参照を照合
+
+Score概要の有限Performance Planを使い、セッションが指定したVisitの所属を検査する。Windowsで正常候補を受理し、Score・Manifestの整合を保ったまま不明なVisitに差し替えた候補を拒否した。TypeScriptも同じ候補を拒否した。RustとOS別CIの追加試験は未確認。次は参加者と担当Trackの照合。
+
 ## C++で準備済み分散セッションのScore参照を照合
 
 候補Prepared Distributed Session 0.1.0の版・状態・文書と改訂ID・ScoreのSHA-256と長さを照合する。Windowsで正常候補を受理し、Manifestの文書ハッシュを再計算してもScore長が異なる候補を拒否した。TypeScriptも同じ対照を拒否した。RustとOS別CIは未確認。C++のVisit経路・参加者の照合は後続作業。

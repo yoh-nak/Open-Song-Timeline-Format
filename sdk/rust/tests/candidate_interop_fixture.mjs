@@ -123,6 +123,7 @@ assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coeff
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
 for (const [suffix, path, change, checkLookup = false] of [
+  [".missing-session-visit.ostfp", "session.json", document => { document.visitId = "missing-visit"; }],
   [".stale-session-score-length.ostfp", "session.json", document => { document.score.byteLength += 1; }],
   [".stale-expression.ostfp", "expression.json", document => { document.score.revisionId = "stale-revision"; }],
   [".stale-production-dependency.ostfp", "expression.json", document => { document.productionSha256 = scoreHash; }],
@@ -153,7 +154,8 @@ for (const [suffix, path, change, checkLookup = false] of [
     assert.throws(() => project.resolveResource("dsp.json", "dspResource", "coefficients"),
       error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
   } else {
-    await assert.rejects(inspection, error => error.diagnostic?.code === (path === "session.json" ? "SDK.STALE_ARTIFACT" : "SDK.INVALID_MANIFEST"));
+    await assert.rejects(inspection, error => error.diagnostic?.code === (suffix === ".missing-session-visit.ostfp" ? "SDK.INVALID_STRUCTURE" :
+        path === "session.json" ? "SDK.STALE_ARTIFACT" : "SDK.INVALID_MANIFEST"));
   }
   await writeFile(output + suffix, archive.copyBytes());
 }

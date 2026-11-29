@@ -1466,6 +1466,14 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
                     text(session, "revisionId") != text(identity, "revisionId") ||
                     text(pin, "sha256") != manifest.score.sha256 ||
                     !length.is_uint64() || length.as<std::uint64_t>() != score.byteLength()) invalid();
+                const auto planId = text(session, "performancePlanId");
+                const auto visitId = text(session, "visitId");
+                const auto overview = inspectOstfScoreOverview(score);
+                const auto plan = std::find_if(overview.performancePlans.begin(), overview.performancePlans.end(),
+                    [&](const auto& entry) { return entry.id == planId; });
+                if (plan == overview.performancePlans.end() ||
+                    std::none_of(plan->visits.begin(), plan->visits.end(),
+                        [&](const auto& visit) { return visit.id == visitId; })) invalid();
                 return true;
             });
             continue;

@@ -208,7 +208,7 @@ jobs:
           pin_option = "--verify-candidate-companion-pins"
           subprocess.run([executable, original, pin_option], check=True)
           for suffix in (".stale-expression.ostfp", ".stale-production-dependency.ostfp",
-                         ".stale-dsp-version.ostfp", ".stale-session-score-length.ostfp"):
+                         ".stale-dsp-version.ostfp", ".stale-session-score-length.ostfp", ".missing-session-visit.ostfp"):
               stale = subprocess.run([executable, str(original) + suffix, pin_option],
                                      capture_output=True, text=True)
               assert stale.returncode == 1 and stale.stderr.strip() == "SDK.INVALID_MANIFEST", stale
