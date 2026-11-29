@@ -537,6 +537,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (id.empty() || !slots.insert(std::move(id)).second) invalid();
             }
             std::unordered_set<std::string> ids;
+            std::unordered_set<std::string> clipIds;
             std::unordered_set<std::string> noteIds;
             overview.tracks.reserve(tracks.size());
             for (const auto& track : tracks.array_range()) {
@@ -545,7 +546,6 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (id.empty() || !ids.insert(id).second || !clips.is_array()) invalid();
                 OstfTrackOverview entry{std::move(id), text(track, "name"), clips.size()};
                 entry.clips.reserve(clips.size());
-                std::unordered_set<std::string> clipIds;
                 for (const auto& clip : clips.array_range()) {
                     auto clipId = text(clip, "id");
                     const auto& notes = required(clip, "notes");

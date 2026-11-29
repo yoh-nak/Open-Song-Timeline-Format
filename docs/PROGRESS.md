@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Score概要でTrackをまたぐClip ID重複を拒否
+
+Clip IDの照合範囲をScore全体へ拡張した。異なるTrackに同じClip IDを置き、追加側のノートを空にした候補OSTFPを回帰試験に追加した。差分検査済み。CIの実行結果は未確認。
+
 ## C++ Score概要でClipをまたぐNote ID重複を拒否
 
 Score内のNote IDを照合し、Clipが別でも同じIDをSDK.INVALID_STRUCTUREで拒否する。別のClip IDで同じノートを含む候補OSTFPの回帰試験を追加した。差分検査済み。CI 46240211757のUbuntu・macOSネイティブ試験で合格した。先行CI 46239773895はUbuntu・macOSのネイティブとnpm・wheel配布の全4ジョブが通過した。
