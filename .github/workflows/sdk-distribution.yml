@@ -339,6 +339,14 @@ jobs:
           invalid_scores["midi-note-channel"] = {
               **score, "tracks": [{**track, "clips": [bad_channel_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          mpe_member_clip = {**clip, "notes": [{**clip["notes"][0], "channel": 15}, *clip["notes"][1:]]}
+          member_track = {**mpe_track, "clips": [mpe_member_clip, *track["clips"][1:]]}
+          valid_member_score = {**valid_mpe_score, "tracks": [member_track, *score["tracks"][1:]]}
+          master_clip = {**mpe_member_clip, "notes": [{**clip["notes"][0], "channel": 16}, *clip["notes"][1:]]}
+          master_track = {**member_track, "clips": [master_clip, *track["clips"][1:]]}
+          invalid_scores["mpe-note-master-channel"] = {
+              **valid_member_score, "tracks": [master_track, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -386,7 +394,7 @@ jobs:
           }
           valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
                           "distinct-key-id": distinct_key_score, "distinct-resource-id": distinct_resource_score,
-                          "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score,
+                          "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}
@@ -414,7 +422,7 @@ jobs:
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
-              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel") else "SDK.UNRESOLVED_RESOURCE"
+              expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel") else "SDK.UNRESOLVED_RESOURCE"
               assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY

@@ -762,6 +762,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 const auto& clips = required(track, "clips");
                 if (id.empty() || !entityIds.insert(id).second || !clips.is_array()) invalid();
                 ids.insert(id);
+                std::optional<std::pair<std::int64_t, std::int64_t>> mpeMembers;
                 if (track.contains("midi")) {
                     const auto& routing = required(track, "midi");
                     if (!routing.is_object()) invalid();
@@ -776,7 +777,9 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto& mpe = required(routing, "mpe");
                         const auto zone = text(mpe, "zone");
                         if (zone != "lower" && zone != "upper") invalid();
-                        integerField(mpe, "memberChannelCount", 1, 15);
+                        const auto count = integerField(mpe, "memberChannelCount", 1, 15);
+                        mpeMembers = zone == "lower" ? std::make_pair(std::int64_t{2}, 1 + count)
+                                                     : std::make_pair(16 - count, std::int64_t{15});
                     } else invalid();
                     const auto bus = optionalString(routing, "busId");
                     if (bus && !midiBuses.count(*bus)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
@@ -796,6 +799,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     clipEntry.notes.reserve(notes.size());
                     for (const auto& note : notes.array_range()) {
                         auto noteEntry = noteOverview(note, start, slots);
+                        if (mpeMembers && note.contains("channel"))
+                            integerField(note, "channel", mpeMembers->first, mpeMembers->second);
                         if (!entityIds.insert(noteEntry.id).second) invalid();
                         noteIds.insert(noteEntry.id);
                         clipEntry.notes.push_back(std::move(noteEntry));
