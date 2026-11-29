@@ -1047,8 +1047,12 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto high = integerField(range, "highPitch", 0, 127);
                         const auto constraint = text(range, "constraint");
                         if (low > high || (constraint != "strict" && constraint != "preferred")) invalid();
+                        projected.back().pitchRange = OstfPitchRangeDirectionOverview{
+                            static_cast<std::uint8_t>(low), static_cast<std::uint8_t>(high), constraint};
                     } else if (directionType == "playingRole") {
-                        if (text(required(direction, "parameters"), "role").empty()) invalid();
+                        auto role = text(required(direction, "parameters"), "role");
+                        if (role.empty()) invalid();
+                        projected.back().playingRole = std::move(role);
                     }
                     if (directionType == "phrasing") {
                         const auto& phrase = required(direction, "parameters");

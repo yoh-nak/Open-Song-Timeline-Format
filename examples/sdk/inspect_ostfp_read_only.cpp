@@ -70,6 +70,18 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
                     item["duration"] = *direction.durationTicks;
                 } else item["at"] = direction.startTick;
                 if (direction.label) item["label"] = *direction.label;
+                if (direction.playingRole) {
+                    Json parameters(jsoncons::json_object_arg);
+                    parameters["role"] = *direction.playingRole;
+                    item["parameters"] = std::move(parameters);
+                }
+                if (direction.pitchRange) {
+                    Json parameters(jsoncons::json_object_arg);
+                    parameters["lowPitch"] = static_cast<unsigned>(direction.pitchRange->lowPitch);
+                    parameters["highPitch"] = static_cast<unsigned>(direction.pitchRange->highPitch);
+                    parameters["constraint"] = direction.pitchRange->constraint;
+                    item["parameters"] = std::move(parameters);
+                }
                 directions.push_back(std::move(item));
             }
             row["directions"] = std::move(directions);

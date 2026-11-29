@@ -43,12 +43,20 @@ struct OstfClipOverview final {
     std::vector<OstfNoteOverview> notes{};
 };
 
+struct OstfPitchRangeDirectionOverview final {
+    std::uint8_t lowPitch;
+    std::uint8_t highPitch;
+    std::string constraint;
+};
+
 struct OstfDirectionOverview final {
     std::string id;
     std::string type;
     std::uint64_t startTick;
     std::optional<std::uint64_t> durationTicks;
     std::optional<std::string> label;
+    std::optional<std::string> playingRole{};
+    std::optional<OstfPitchRangeDirectionOverview> pitchRange{};
 };
 
 struct OstfTrackOverview final {
