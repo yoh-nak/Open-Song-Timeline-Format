@@ -59,6 +59,21 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
         row["id"] = track.id;
         row["name"] = track.name;
         row["clipCount"] = track.clipCount;
+        if (!track.directions.empty()) {
+            Json directions(jsoncons::json_array_arg);
+            for (const auto& direction : track.directions) {
+                Json item(jsoncons::json_object_arg);
+                item["id"] = direction.id;
+                item["type"] = direction.type;
+                if (direction.durationTicks) {
+                    item["start"] = direction.startTick;
+                    item["duration"] = *direction.durationTicks;
+                } else item["at"] = direction.startTick;
+                if (direction.label) item["label"] = *direction.label;
+                directions.push_back(std::move(item));
+            }
+            row["directions"] = std::move(directions);
+        }
         tracks.push_back(std::move(row));
     }
     result["tracks"] = std::move(tracks);

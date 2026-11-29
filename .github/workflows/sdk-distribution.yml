@@ -164,7 +164,18 @@ jobs:
                                        for span in spans]
                   else:
                       output.pop(field, None)
+          def add_direction_overview(output, input_score):
+              rows = {row["id"]: row for row in input_score["tracks"]}
+              output["tracks"] = [dict(row) for row in output["tracks"]]
+              for row in output["tracks"]:
+                  directions = rows[row["id"]].get("directions", [])
+                  if directions:
+                      row["directions"] = [{key: entry[key] for key in ("id", "type", "at", "start", "duration", "label")
+                                            if key in entry} for entry in directions]
+                  else:
+                      row.pop("directions", None)
           add_harmony_overview(expected, score)
+          add_direction_overview(expected, score)
           voices = {voice["id"]: voice for voice in score["lyrics"]["voices"]}
           expected["specialTracks"] = []
           for row in score["specialTracks"]["tracks"]:
@@ -635,6 +646,7 @@ jobs:
                   if key == "valid-drum-kit-note":
                       expected_variant["tracks"] = [*expected["tracks"], {
                           "id": percussion_track["id"], "name": percussion_track["name"], "clipCount": 1}]
+                  add_direction_overview(expected_variant, modified_score)
                   actual_variant = json.loads(subprocess.check_output([executable, invalid_path]))
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   if key == "effective-key-scale":

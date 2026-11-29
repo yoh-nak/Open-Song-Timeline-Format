@@ -43,11 +43,20 @@ struct OstfClipOverview final {
     std::vector<OstfNoteOverview> notes{};
 };
 
+struct OstfDirectionOverview final {
+    std::string id;
+    std::string type;
+    std::uint64_t startTick;
+    std::optional<std::uint64_t> durationTicks;
+    std::optional<std::string> label;
+};
+
 struct OstfTrackOverview final {
     std::string id;
     std::string name;
     std::size_t clipCount;
     std::vector<OstfClipOverview> clips{};
+    std::vector<OstfDirectionOverview> directions{};
 };
 
 struct OstfTempoOverview final {

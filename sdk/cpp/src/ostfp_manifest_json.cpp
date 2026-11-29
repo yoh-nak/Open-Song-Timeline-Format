@@ -1020,7 +1020,9 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             }
             std::unordered_map<std::string_view, const OstfHarmonySpan*> scalesById;
             for (const auto& scale : overview.scales) scalesById.emplace(scale.id, &scale);
+            std::size_t trackIndex = 0;
             for (const auto& track : tracks.array_range()) {
+                auto& projected = overview.tracks[trackIndex++].directions;
                 if (!track.contains("directions")) continue;
                 const auto& directions = required(track, "directions");
                 if (!directions.is_array()) invalid();
@@ -1031,11 +1033,14 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     if (direction.contains("at")) {
                         if (directionType != "vendor" || direction.contains("start") ||
                             direction.contains("duration")) invalid();
-                        integerField(direction, "at", 0, maxScoreTick);
+                        const auto at = integerField(direction, "at", 0, maxScoreTick);
+                        projected.push_back({id, directionType, static_cast<std::uint64_t>(at), {},
+                            optionalString(direction, "label")});
                         continue;
                     }
                     const auto start = static_cast<std::uint64_t>(integerField(direction, "start", 0, maxScoreTick));
                     const auto end = start + integerField(direction, "duration", 1, maxScoreTick - start);
+                    projected.push_back({id, directionType, start, end - start, optionalString(direction, "label")});
                     if (directionType == "pitchRange") {
                         const auto& range = required(direction, "parameters");
                         const auto low = integerField(range, "lowPitch", 0, 127);
