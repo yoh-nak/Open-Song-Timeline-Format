@@ -51,18 +51,18 @@
     {
       "platform": "Ubuntu 24.04",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "a577b5ae469e72ad587ad8d5c6058dfb273d3d08",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46235513567/job/141260539740",
+      "sourceCommit": "d75ea2040d06eaf0e45f6bbcb860ab9dabfbec92",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46236144103/job/141262495275",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "baseline Converter vocal migration refusal with exact input preservation", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "macOS 15 arm64",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "a577b5ae469e72ad587ad8d5c6058dfb273d3d08",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46235513567/job/141260540006",
+      "sourceCommit": "d75ea2040d06eaf0e45f6bbcb860ab9dabfbec92",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46236144103/job/141262495145",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "baseline Converter vocal migration refusal with exact input preservation", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "Windows x64",

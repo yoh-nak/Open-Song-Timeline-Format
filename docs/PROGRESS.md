@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 隔離Converterで歌唱参照の移行拒否を検証
+
+5.4.0 OSTFPの未解決Voiceを使い、両Converterのplan-migrationとmigrate-draftが同じ素材識別・Scoreパス・診断コードを返し、出力を作らず入力を維持するケースを配布監査に追加した。WindowsのCLI確認と、隔離SDKを使うUbuntu・macOSのCI 46236144103が通過した。
+
 ## 未解決の歌唱参照を5.4移行前に診断
 
 Special Tracksがない5.4.0のCoreとOSTFPを、Validatorと同じ参照検査で移行前に判定する。未解決参照は vocal-references-unverified として報告し、OSTFPではScoreパスと診断を保持する。TypeScriptビルドと対象試験、Python全49件が通過した。両SDKでパッケージ変換が保留されることを確認した。
