@@ -49,6 +49,8 @@ pub struct ScoreTrackOverview {
 #[derive(Debug, Eq, PartialEq)]
 pub struct ScoreClipOverview {
     pub id: String,
+    pub name: Option<String>,
+    pub enabled: bool,
     pub start_tick: u64,
     pub duration_ticks: u64,
     pub note_count: usize,
@@ -96,7 +98,7 @@ mod tests {
             "timeline":{"tempoChanges":[{"at":0,"bpm":120}],"meterChanges":[{"at":0,"numerator":7,"denominator":8,"beatGroups":[2,2,3]}],
             "sections":[{"id":"s","name":"Intro","start":0,"duration":480}],"duration":480,"barOrigin":0},
             "soundSlots":[{"id":"kick"}],
-            "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","start":40,"duration":120,"notes":[
+            "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","name":"Pickup","enabled":false,"start":40,"duration":120,"notes":[
               {"id":"n","start":-10,"duration":20,"soundSlotId":"kick","velocity":100,"enabled":false}
             ]}]}]}"#;
         let original = ByteSequence::capture(data.as_bytes(), 4096).unwrap();
@@ -107,6 +109,8 @@ mod tests {
         assert_eq!(overview.duration_ticks, Some(480));
         assert_eq!(overview.bar_origin_tick, Some(0));
         assert_eq!(overview.tracks[0].clips[0].start_tick, 40);
+        assert_eq!(overview.tracks[0].clips[0].name.as_deref(), Some("Pickup"));
+        assert!(!overview.tracks[0].clips[0].enabled);
         let note = &overview.tracks[0].clips[0].notes[0];
         assert_eq!(note.start_tick, 30);
         assert_eq!(note.target, ScoreNoteTarget::SoundSlot("kick".into()));
@@ -114,6 +118,11 @@ mod tests {
         assert!(!note.enabled);
         assert_eq!(inspect_score_bytes(data.replace("\"soundSlotId\":\"kick\"", "\"soundSlotId\":\"missing\"").as_bytes()),
             Err(ByteError::UnresolvedResource));
+        let duplicate = data.replace("]}]}]}", r#"]},{"id":"c2","start":0,"duration":80,
+            "notes":[{"id":"n","start":0,"duration":20,"pitch":64}]}]}]}"#);
+        assert_ne!(duplicate, data);
+        assert!(inspect_score_bytes(duplicate.replacen("\"id\":\"n\"", "\"id\":\"n2\"", 1).as_bytes()).is_ok());
+        assert_eq!(inspect_score_bytes(duplicate.as_bytes()), Err(INVALID));
         assert_eq!(original.as_bytes(), data.as_bytes());
         for (from, to) in [("\"at\":0", "\"at\":1"), ("\"duration\":120", "\"duration\":0"),
             ("\"denominator\":8", "\"denominator\":3"), ("[2,2,3]", "[2,3]"),
@@ -157,6 +166,8 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
         if id.is_empty() || !slot_ids.insert(id) { return Err(INVALID); }
     }
     let mut track_ids = HashSet::new();
+    let mut clip_ids = HashSet::new();
+    let mut note_ids = HashSet::new();
     let mut tracks = Vec::with_capacity(rows.len());
     for row in rows {
         let row = object(row)?;
@@ -164,17 +175,22 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
         if id.is_empty() || !track_ids.insert(id.clone()) { return Err(INVALID); }
         let name = string(row, "name")?;
         let Some(Json::Array(clip_rows)) = row.get("clips") else { return Err(INVALID) };
-        let mut clip_ids = HashSet::new();
         let mut clips = Vec::with_capacity(clip_rows.len());
         for clip in clip_rows {
             let clip = object(clip)?;
             let id = string(clip, "id")?;
             if id.is_empty() || !clip_ids.insert(id.clone()) { return Err(INVALID); }
+            let name = clip.contains_key("name").then(|| string(clip, "name")).transpose()?;
+            let enabled = enabled_field(clip)?;
             let (start_tick, end) = visit_range(clip)?;
             let Some(Json::Array(notes)) = clip.get("notes") else { return Err(INVALID) };
             let notes = notes.iter().map(|note| note_overview(object(note)?, start_tick, &slot_ids))
                 .collect::<Result<Vec<_>, _>>()?;
-            clips.push(ScoreClipOverview { id, start_tick, duration_ticks: end - start_tick, note_count: notes.len(), notes });
+            for note in &notes {
+                if !note_ids.insert(note.id.clone()) { return Err(INVALID); }
+            }
+            clips.push(ScoreClipOverview { id, name, enabled, start_tick, duration_ticks: end - start_tick,
+                note_count: notes.len(), notes });
         }
         tracks.push(ScoreTrackOverview { id, name, clips });
     }
@@ -200,12 +216,16 @@ fn note_overview(
         _ => return Err(INVALID),
     };
     let velocity = note.get("velocity").map(|value| midi_value(value, 1)).transpose()?;
-    let enabled = match note.get("enabled") {
-        None => true,
-        Some(Json::Bool(value)) => *value,
-        _ => return Err(INVALID),
-    };
+    let enabled = enabled_field(note)?;
     Ok(ScoreNoteOverview { id, relative_start_tick, start_tick, duration_ticks, target, velocity, enabled })
+}
+
+fn enabled_field(fields: &HashMap<String, Json<'_>>) -> Result<bool, ByteError> {
+    match fields.get("enabled") {
+        None => Ok(true),
+        Some(Json::Bool(value)) => Ok(*value),
+        _ => Err(INVALID),
+    }
 }
 
 fn midi_value(value: &Json<'_>, minimum: u64) -> Result<u8, ByteError> {
