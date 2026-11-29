@@ -296,7 +296,7 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
 
 int main(int argc, char** argv) {
     if (argc != 2 && argc != 3 && argc != 5) {
-        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins|DOCUMENT_PATH RESOURCE_KIND RESOURCE_ID]\n";
+        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins|--prepared-session-route|DOCUMENT_PATH RESOURCE_KIND RESOURCE_ID]\n";
         return 2;
     }
     try {
@@ -311,10 +311,23 @@ int main(int argc, char** argv) {
         std::optional<std::uint64_t> keyTick;
         if (argc == 3) {
             std::string_view input(argv[2]);
-            if (input == "--verify-candidate-companion-pins") {
+            if (input == "--verify-candidate-companion-pins" || input == "--prepared-session-route") {
                 const auto archive = ostf::inspectOstfpZip(readArchive(argv[1]), archiveLimit, 1024, expandedLimit,
                     ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
-                ostf::verifyCandidateCompanionScorePins(archive, manifestLimit, memberLimit);
+                if (input == "--verify-candidate-companion-pins") {
+                    ostf::verifyCandidateCompanionScorePins(archive, manifestLimit, memberLimit);
+                } else {
+                    const auto route = ostf::inspectCandidatePreparedSessionRoute(archive, manifestLimit, memberLimit);
+                    if (route) {
+                        jsoncons::json result(jsoncons::json_object_arg);
+                        result["planId"] = route->plan.id;
+                        result["anchorIndex"] = route->anchorIndex;
+                        result["visitId"] = route->plan.visits.at(route->anchorIndex).id;
+                        std::cout << result << '\n';
+                    } else {
+                        std::cout << "null\n";
+                    }
+                }
                 return 0;
             }
             std::uint64_t value = 0;

@@ -341,6 +341,10 @@ jobs:
               for visit in actual["performancePlans"][0]["visits"]
           ]
           assert list(verified.visits) == typescript_visits["visits"] == cpp_visits
+          for package in (original, compressed, str(original) + ".session-without-roster.ostfp"):
+              prepared_anchor = json.loads(subprocess.check_output(
+                  [executable, package, "--prepared-session-route"], text=True))
+              assert prepared_anchor == {"planId": "plan", "anchorIndex": 1, "visitId": "visit"}
           cpp_segments = [{"visitId": visit["id"], "segments": visit["segments"]}
                           for visit in actual["performancePlans"][0]["visits"]]
           expected_segments = [

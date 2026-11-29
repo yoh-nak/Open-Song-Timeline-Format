@@ -1469,7 +1469,7 @@ void verifyPreparedSessionRoster(const Json& session, const OstfScoreOverview& o
 }
 } // namespace
 
-void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
+std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
     OstfpManifestProjection manifest;
     const auto score = verifyOstfpManifestMembers(archive, [&](const ByteSequence& bytes) {
@@ -1488,12 +1488,13 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
     });
     const auto production = std::find_if(manifest.documents.begin(), manifest.documents.end(),
         [](const auto& document) { return document.role == "productionSession"; });
+    std::optional<OstfpPreparedSessionRoute> route;
     std::unordered_set<std::string_view> roles;
     for (const auto& document : manifest.documents) {
         if (document.role == "distributedSession") {
             if (!roles.insert(document.role).second || document.family != "OSTF-Prepared-Distributed-Session" ||
                 document.version != "0.1.0") invalid();
-            readManifestJson(archive.readMember(document.path, maxMemberBytes), [&](const Json& session) {
+            route = readManifestJson(archive.readMember(document.path, maxMemberBytes), [&](const Json& session) {
                 const auto& pin = required(session, "score");
                 const auto& length = required(pin, "byteLength");
                 const auto& revision = required(session, "stateRevision");
@@ -1510,14 +1511,16 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
                 const auto planId = text(session, "performancePlanId");
                 const auto visitId = text(session, "visitId");
                 if (!validPreparedSessionId(planId) || !validPreparedSessionId(visitId)) invalid();
-                const auto overview = inspectOstfScoreOverview(score);
+                auto overview = inspectOstfScoreOverview(score);
                 const auto plan = std::find_if(overview.performancePlans.begin(), overview.performancePlans.end(),
                     [&](const auto& entry) { return entry.id == planId; });
-                if (plan == overview.performancePlans.end() ||
-                    std::none_of(plan->visits.begin(), plan->visits.end(),
-                        [&](const auto& visit) { return visit.id == visitId; })) invalid();
+                if (plan == overview.performancePlans.end()) invalid();
+                const auto anchor = std::find_if(plan->visits.begin(), plan->visits.end(),
+                    [&](const auto& visit) { return visit.id == visitId; });
+                if (anchor == plan->visits.end()) invalid();
                 verifyPreparedSessionRoster(session, overview);
-                return true;
+                const auto anchorIndex = static_cast<std::size_t>(anchor - plan->visits.begin());
+                return OstfpPreparedSessionRoute{std::move(*plan), anchorIndex};
             });
             continue;
         }
@@ -1540,6 +1543,12 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
             return true;
         });
     }
+    return route;
+}
+
+void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
+    std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
+    (void)inspectCandidatePreparedSessionRoute(archive, maxManifestBytes, maxMemberBytes);
 }
 
 ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std::string_view assetId,

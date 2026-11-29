@@ -261,6 +261,15 @@ struct OstfSampleFrameFraction final {
 OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score,
     std::uint64_t startTick, std::uint64_t endTick, std::uint32_t sampleRateHz);
 
+struct OstfpPreparedSessionRoute final {
+    OstfPerformancePlanOverview plan;
+    std::size_t anchorIndex;
+};
+
+/// Verify candidate companion pins and return the selected session route, if present.
+std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute(
+    const OstfpStoredZipInspection& archive, std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
+
 /// Verify candidate Production, Expression, DSP and Prepared Distributed Session Score pins.
 void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes);
