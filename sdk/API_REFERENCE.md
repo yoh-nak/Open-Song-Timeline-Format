@@ -255,6 +255,8 @@ EfficientCommitHost checkpoint and restore bundle the retained transactions, rec
 
 `saveEfficientCheckpoint` / `save_efficient_checkpoint` conditionally publish one joint checkpoint by namespace and previous storage revision. On uncertain acknowledgement they re-read once and accept only a new revision with the exact proposed bytes. Otherwise they report unknown without retrying. A concrete SQLite adapter is available as the optional Node subpath `./storage/sqlite` and as Python `SqliteEfficientCheckpointStorage`.
 
+On the Node.js 22.x line, the default invocation of this optional adapter requires 22.13.0 or later with `node:sqlite` enabled. The Python adapter requires a Python build with `sqlite3`. The documented package runtime targets and the exact runtimes exercised by distribution checks are recorded in [SDK scope](SCOPE.json). [Node.js SQLite module history](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
+
 ### Optional OSTF Tools discovery draft
 
 `draftVst3ToolDiscoveryId` / `DRAFT_VST3_TOOL_DISCOVERY_ID` identifies the experimental discovery interface. `negotiateDraftTool` / `negotiate_draft_tool` accepts decoded capability declarations and returns the highest shared revision with unique usable operation IDs, or `null` / `None` when either intersection is empty. The adapter supplies the decoded declaration after interface discovery. Native VST3 discovery requires further implementation. [Tools draft](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)

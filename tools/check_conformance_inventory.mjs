@@ -18,7 +18,14 @@ const releaseCandidate = draft.releaseCandidateWireVersions;
 const scope = json("sdk/SCOPE.json");
 assert.equal(scope.specificationTarget, plan.targetSpecificationVersion, "SDK specification target");
 assert.deepEqual(scope.candidateDistributionEvidence.wireVersions, releaseCandidate, "SDK evidence wire versions");
-assert.equal(scope.sdkVersion, json("sdk/typescript/package.json").version, "TypeScript SDK version");
+const npm = json("sdk/typescript/package.json");
+const python = /^\[project\]\s*\n([^[]+)/mu.exec(read("sdk/python/pyproject.toml").toString("utf8"))?.[1] ?? "";
+assert.equal(scope.sdkVersion, npm.version, "TypeScript SDK version");
+assert.equal(scope.pythonPackageVersion, /^version = "([^"]+)"$/mu.exec(python)?.[1], "Python SDK version");
+assert.equal(scope.bindings.find(binding => binding.name === "typescript")?.runtimeTarget,
+  `Node.js ${npm.engines.node}`, "TypeScript package runtime target");
+assert.equal(scope.bindings.find(binding => binding.name === "python")?.runtimeTarget,
+  `Python ${/^requires-python = "([^"]+)"$/mu.exec(python)?.[1]}`, "Python package runtime target");
 assert.equal(releaseCandidate.score.version, plan.targetSpecificationVersion, "Candidate Score version");
 assert.equal(releaseCandidate.score.format, draft.target.score.format, "Candidate Score format");
 assert.equal(draft.target.score.version, `${releaseCandidate.score.version}-draft.${draft.draftRevision}`,

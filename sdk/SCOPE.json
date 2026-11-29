@@ -16,12 +16,14 @@
       "name": "typescript",
       "path": "typescript",
       "runtimeTarget": "Node.js >=22",
+      "optionalSqliteRuntime": "Node.js 22.13+ on the 22.x line with node:sqlite enabled",
       "compilerPin": "typescript@5.9.3"
     },
     {
       "name": "python",
       "path": "python",
       "runtimeTarget": "Python >=3.11",
+      "optionalSqliteRuntime": "Python build with sqlite3 available",
       "buildBackendPin": "setuptools==77.0.3"
     }
   ],
@@ -43,6 +45,15 @@
       "Studio Velocity Shaper candidate OSTFP edit and cross-SDK reopening"
     ]
   },
+  "additionalRuntimeEvidence": [
+    {
+      "platform": "Windows x64",
+      "runtimes": { "node": "24.22.3", "python": "3.13.9" },
+      "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
+      "test": "../tools/check_installed_session_checkpoint.mjs",
+      "verified": ["exactReplay", "sqliteHandoff", "sqliteCompetingWrites", "sqliteLostAcknowledgement"]
+    }
+  ],
   "authoredPrimitives": [
     "bounded-byte-capture",
     "original-byte-sha256-and-length",
