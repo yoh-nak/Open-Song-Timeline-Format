@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++でSpecial Tracksと追加のCore宣言を照合
+
+Rust概要と比較し、Provenance記録、Presentationロール、Phrase Library、Generationプロセス、Clip Choiceグループと候補を追加した。Clip Choice候補のIDを再利用した入力をC++ CIの拒否例に追加した。この入力は概要のID検査用で、完全なスキーマ適合例ではない。差分検査済み。実行結果はCI待ち。
+
 ## 製品非依存の配布監査をUbuntu・macOSで確認
 
 0c7b444のCI 46239525070で隔離npm・wheelの配布ジョブ、ネイティブ候補ジョブが両OSで通過した。SDK対応表の冒頭を現行監査へ更新した。未知メタデータのC++回帰試験を含む別のCI 46239773895は確認時点で実行中。正式版の全適合性は引き続き未確認。

@@ -430,6 +430,22 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
         checkArray(harmony, "scales");
     }
     if (root.contains("midi")) checkArray(root.at("midi"), "buses");
+    if (root.contains("provenance")) checkArray(root.at("provenance"), "records");
+    if (root.contains("presentation")) checkArray(root.at("presentation"), "roleDefinitions");
+    if (root.contains("phraseLibrary")) {
+        const auto& library = root.at("phraseLibrary");
+        checkArray(library, "templates");
+        checkArray(library, "instances");
+    }
+    if (root.contains("generation")) checkArray(root.at("generation"), "processes");
+    if (root.contains("clipChoices")) {
+        const auto& groups = required(root.at("clipChoices"), "groups");
+        if (!groups.is_array()) invalid();
+        for (const auto& group : groups.array_range()) {
+            check(group);
+            checkArray(group, "candidates");
+        }
+    }
     if (root.contains("performancePlans"))
         for (const auto& plan : root.at("performancePlans").array_range()) checkArray(plan, "visits");
     for (const auto& track : required(root, "tracks").array_range()) {
