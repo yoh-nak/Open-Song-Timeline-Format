@@ -8,7 +8,7 @@ Windowsのエクスプローラーで、受け取った `OSTF6_Codex_Starter_0.1
 
 展開後、`AGENTS.md`、`README.md`、`START_HERE.ja.md`、`sdk`、`spec` が直接入っている **OSTF6_Codex_Starter** フォルダーを開発対象にしてください。中の `baseline` だけや、ZIPを開いたままの仮想フォルダーを対象にしないでください。
 
-既存のOSTF Studioのフォルダーへ上書きする必要はありません。別の作業フォルダーで始めます。
+利用側のアプリケーションとは別のフォルダーで開発します。
 
 ## 2. Codexの作業対象にする
 

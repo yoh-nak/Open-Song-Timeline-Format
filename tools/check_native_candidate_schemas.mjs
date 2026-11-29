@@ -719,7 +719,7 @@ const sharedArchive = writeStoredOstfp(manifest.score.path, mime, encode(sharedM
   [productionDescriptor.path, encode(sharedProduction)], [expressionDescriptor.path, encode(sharedExpression)],
   [dspDescriptor.path, encode(sharedDsp)], [asset.path, capture(assetBytes)],
 ], limits).copyBytes();
-const opaqueHostData = { globalTools: [{ name: "Fixture", enabled: false, state: "opaque" }] };
+const opaqueHostData = { fixtureEntries: [{ name: "Fixture", enabled: false, state: "opaque" }] };
 const withHostExtension = { ...production,
   hostExtensions: [{ namespace: "org.example.host", version: "1.0", data: opaqueHostData }] };
 check("production", withHostExtension, true, "Candidate Production opaque host extension");
@@ -745,7 +745,7 @@ assert.deepEqual(hostExtension.production.copyBytes(), encode(withHostExtension)
 assert.deepEqual(hostExtension.original.copyBytes(), hostPackage.copyBytes());
 await assert.rejects(projectCandidateOstfpToBaseline(hostPackage.copyBytes(), limits), /host extensions require separate projection review/u);
 await assert.rejects(replaceCandidateProductionHostExtension(hostPackage.copyBytes(), await hostPackage.identify(),
-  limits, "org.example.host", "1.0", Buffer.from('{"globalTools":[]}')),
+  limits, "org.example.host", "1.0", Buffer.from('{"fixtureEntries":[]}')),
   error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /Production dependencies/u.test(error.message));
 if (python) {
   const result = spawnSync(resolve(python), ["-I", "-c", `
@@ -771,7 +771,7 @@ else:
     raise AssertionError("Projection accepted an unreviewed host extension")
 try:
     replace_candidate_production_host_extension(source, result.original.identify(), limits,
-                                                "org.example.host", "1.0", b'{"globalTools":[]}')
+                                                "org.example.host", "1.0", b'{"fixtureEntries":[]}')
 except SdkError as error:
     assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
     assert "Production dependencies" in str(error)
