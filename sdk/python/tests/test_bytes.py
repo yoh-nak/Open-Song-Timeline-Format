@@ -147,6 +147,41 @@ class ByteContractTests(unittest.TestCase):
                     expected["value"] = case["value"]
                 self.assertEqual(report["evaluations"], [expected])
 
+    def test_render_portable_dsp_serial(self):
+        root = Path(__file__).resolve().parents[3]
+        source = (root / "examples/sdk/serial-delay.ostfp").read_bytes()
+        limits = OstfpLimits(max_archive_bytes=1000000, max_expanded_bytes=1000000, max_members=25)
+        fixed = inspect_ostfp(source, limits)
+        draft = migrate_ostfp_to_native_draft(source, limits)
+        candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+        options = dict(channels=2, sampleRateHz=48000, includeTail=True, maxFrames=5, maxNodeSamples=20, maxDelaySamples=4)
+        samples = struct.pack("<6d", 1, -0.5, 0.25, -1, -0.0, float.fromhex("0x0.0000000000001p-1022"))
+        expected = struct.pack("<10d", 0, 0, 0, 0, -2, 1, -0.5, 2, 0, 0)
+        for project in (fixed, ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)):
+            def render(data, **changes):
+                return ostf_sdk.render_portable_dsp_serial(project, "delayed-inversion", data, {**options, **changes})
+            result = render(samples)
+            self.assertEqual(result["status"], "complete")
+            self.assertEqual(result["completedFrames"], 5)
+            self.assertEqual(result["compensationFrames"], 1)
+            self.assertEqual(result["archiveIdentity"], project.original.identify().as_dict())
+            self.assertEqual(result["inputIdentity"], ByteSequence.capture(samples, len(samples)).identify().as_dict())
+            self.assertEqual(result["output"].copy_bytes(), expected)
+            self.assertEqual(render(samples, includeTail=False)["output"].copy_bytes(), expected[:48])
+            for changes in (dict(maxNodeSamples=19), dict(maxDelaySamples=3), dict(maxFrames=4), dict(sampleRateHz=44100)):
+                with self.assertRaises(SdkError) as failure:
+                    render(samples, **changes)
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_ARGUMENT" if "sampleRateHz" in changes else "SDK.RESOURCE_LIMIT")
+            for bad, node in ((float("inf"), None), (sys.float_info.max, "level")):
+                partial = render(struct.pack("<4d", 1, 0, 0.25, bad))
+                self.assertEqual(partial["status"], "partial")
+                self.assertEqual(partial["failure"], dict(frame=1, channel=1, nodeId=node))
+                self.assertEqual(partial["output"].copy_bytes(), struct.pack("<2d", 0, 0))
+        other = inspect_ostfp((root / "reference/ostf-5.4.0/examples/04-portable-dsp.ostfp").read_bytes(), limits)
+        with self.assertRaises(SdkError) as failure:
+            ostf_sdk.render_portable_dsp_serial(other, "portable-chain", samples, options)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_record_equality_observation(self):
         from datetime import datetime
         import platform

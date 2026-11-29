@@ -1,5 +1,9 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## Portable DSPの音声出力
+
+両SDKで固定・候補の直列ゲイン・遅延グラフを初期状態から実行できる。既知のステレオ信号によるサンプル単位の比較、2フレームのテールと補正量、非有限入力・乗算オーバーフローで中断した際の出力範囲を検査する。固定例04の楽器・複合エフェクト、Production全体の発音・ミックス、パラメーターストリームの実現は残作業。[SDKの実行条件](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 ## 再現性の観測記録
 
 固定Reproducibility 1.0.0での観測作成は、ローカル素材の保存バイトとJSON値の比較に対応する。条件付きの主張、プロセス再実行、候補版Package Evidenceへの観測再発行は別の経路として追跡する。[観測作成API](../sdk/API_REFERENCE.md#record-a-packaged-equality-observation)

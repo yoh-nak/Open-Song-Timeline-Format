@@ -154,6 +154,45 @@ async function rebindExpression(fixed, doc, limits) {
   return sdk.inspectOstfp(zip.copyBytes(), limits);
 }
 
+test("serial Portable DSP renders stereo gains, reset delays, tail and partial output", async () => {
+  const source = await readFile(new URL("../../../examples/sdk/serial-delay.ostfp", import.meta.url));
+  const limits = {maxArchiveBytes: 1000000, maxExpandedBytes: 1000000, maxMembers: 25};
+  const fixed = await sdk.inspectOstfp(source, limits);
+  const draft = await sdk.migrateOstfpToNativeDraft(source, limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  function f64(values) {
+    const bytes = Buffer.alloc(8 * values.length);
+    values.forEach((v, i) => bytes.writeDoubleLE(v, 8 * i));
+    return bytes;
+  }
+  const input = f64([1, -0.5, 0.25, -1, -0, Number.MIN_VALUE]);
+  const expected = f64([0, 0, 0, 0, -2, 1, -0.5, 2, 0, 0]);
+  const options = {channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 5, maxNodeSamples: 20, maxDelaySamples: 4};
+  for (const project of [fixed, await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits)]) {
+    const render = (bytes, change) => sdk.renderPortableDspSerial(project, "delayed-inversion", bytes, {...options, ...change});
+    const result = await render(input);
+    assert.equal(result.status, "complete");
+    assert.equal(result.completedFrames, 5);
+    assert.equal(result.compensationFrames, 1);
+    assert.deepEqual(result.archiveIdentity, await project.original.identify());
+    assert.deepEqual(result.inputIdentity, await identifyBytes(input, input.length));
+    assert.deepEqual(Buffer.from(result.output.copyBytes()), expected);
+    assert.deepEqual(Buffer.from((await render(input, {includeTail: false})).output.copyBytes()), expected.subarray(0, 48));
+    for (const change of [{maxNodeSamples: 19}, {maxDelaySamples: 3}, {maxFrames: 4}]) {
+      await assert.rejects(render(input, change), errorCode("SDK.RESOURCE_LIMIT"));
+    }
+    await assert.rejects(render(input, {sampleRateHz: 44100}), errorCode("SDK.INVALID_ARGUMENT"));
+    for (const [bad, nodeId] of [[Infinity, null],[Number.MAX_VALUE, "level"]]) {
+      const partial = await render(f64([1, 0, 0.25, bad]));
+      assert.equal(partial.status, "partial");
+      assert.deepEqual(partial.failure, {frame: 1, channel: 1, nodeId});
+      assert.deepEqual(Buffer.from(partial.output.copyBytes()), f64([0, 0]));
+    }
+  }
+  const other = await sdk.inspectOstfp(await readFile(new URL("../../../reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", import.meta.url)), limits);
+  await assert.rejects(sdk.renderPortableDspSerial(other, "portable-chain", input, options), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("bound equality claims yield fresh measured Reproducibility observations", async () => {
   const cases = JSON.parse(await readFile(new URL("../../fixtures/reproducibility-equality.json", import.meta.url)));
   const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + cases.project, import.meta.url));

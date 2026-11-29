@@ -10,6 +10,7 @@ export { readOstfpDocumentBytes } from "./package.js";
 export { makeEfficientProposal, makeFullProjectInventory, makeMusicalSnapshotInventory } from "./efficient_exchange.js";
 export { sampleExpressionSourceLane, interpretExpressionVelocity, type ExpressionVelocityReview } from "./expression.js";
 export { recordPackagedEqualityObservation, type EqualityObserver } from "./implementation-profile.js";
+export { renderPortableDspSerial, type SerialDspInvocation } from "./dsp-render.js";
 export { projectOstfpMusicalSnapshot } from "./musical-snapshot.js";
 
 import { SdkError } from "./errors.js";

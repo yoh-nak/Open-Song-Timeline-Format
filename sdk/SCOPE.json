@@ -7,6 +7,14 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "serialPortableDsp": {
+    "versions": ["1.0.0", "1.1.0"],
+    "primitives": ["gain", "delay"],
+    "input": "one required main port, float64le at the graph rate, one or two channels",
+    "scope": "serial-effect-or-utility-from-reset",
+    "maxBufferSamples": 8388608,
+    "example": "examples/sdk/serial-delay.ostfp"
+  },
   "recordEqualityObservation": {
     "family": "OSTF-Reproducibility",
     "version": "1.0.0",
@@ -314,9 +322,7 @@
   ],
   "nativeModuleConformanceClaims": [],
   "implementedContractOperations": [],
-  "unimplementedContractOperations": [
-    "renderPortableDsp"
-  ],
+  "unimplementedContractOperations": [],
   "previewBindings": [
     "cpp",
     "rust"
@@ -334,7 +340,7 @@
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
     "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
-    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "submitGeneration", "recordObservation"
+    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "renderPortableDsp", "submitGeneration", "recordObservation"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

@@ -1,5 +1,20 @@
 # OSTF SDK 開発者マニュアル
 
+## Portable DSPでステレオ音声を遅延させる
+
+サンプルOSTFPを `inspectOstfp` または `inspect_ostfp` で開く。ホストが渡す48 kHzのステレオ入力に対して、グラフは振幅を−2倍し、2フレーム遅延させる。次のPython例は1フレームの入力と2フレームのテールを処理する。[入力プロジェクト](../examples/sdk/serial-delay.ostfp)・[グラフの定義](../examples/sdk/serial-delay.dsp.json)
+
+```python
+import struct
+options = dict(sampleRateHz=48000, channels=2, includeTail=True,
+               maxFrames=3, maxNodeSamples=12, maxDelaySamples=4)
+result = render_portable_dsp_serial(project, "delayed-inversion", struct.pack("<2d", 1, -0.5), options)
+if result["status"] == "complete":
+    print(struct.unpack("<6d", result["output"].copy_bytes()))  # (0, 0, 0, 0, -2, 1)
+```
+
+TypeScriptでは `await renderPortableDspSerial(project, "delayed-inversion", inputF64le, options)` を使う。入力と出力はともにリトルエンディアンで、フレーム内のチャンネル順を維持する。サンプルの `compensationFrames` は1なので、ホストが曲に配置するときは生出力フレームの位置から1を引く。非有限値が発生したときは `failure` の位置と `completedFrames` を確認する。
+
 ## 保存したJSONをバイト単位と値単位で比較する
 
 基準資料を展開し、TypeScriptをビルドした後、次のいずれかをリポジトリのルートから実行する。

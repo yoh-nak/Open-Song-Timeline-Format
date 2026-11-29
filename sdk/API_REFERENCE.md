@@ -2,6 +2,12 @@
 
 **Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Render a serial Portable DSP graph
+
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The supported effect/utility has one required main input and a single serial path of static gain and integer delay nodes. No public parameters are consumed. The caller supplies actual decoded input frames.
+
+`maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × nodes. `maxDelaySamples` bounds the combined delay rings. Input, output and total delay storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../examples/sdk/serial-delay.ostfp) and [readable graph](../examples/sdk/serial-delay.dsp.json)
+
 ### Record a packaged equality observation
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (async) and `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` measure an active Reproducibility 1.0.0 claim in a fixed OSTFP. Supply fresh `observationId` and `environmentId`, the actual `observer`, `operatingSystem` and `architecture` in `actor`. The SDK records the current UTC time, its own name and version, the boolean measurement, and the IDs of the inspected resources. The byte budget covers the complete distinct local operands and required resources before selector application.
@@ -234,7 +240,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | `expandLite` | Exact timing/default/ID expansion for the selected Lite/Core versions. |
 | `collapseToLite` | Explicit projection and loss reports for data beyond the Lite subset. |
 | `interpretExpression` | Evaluates one note-velocity mapping on the Score clock. Returns an implementation report bound to the evaluated project, including contributing lanes and unresolved conflicts. |
-| `renderPortableDsp` | Supported graph execution, state/precision/timing rules and real audio results. |
+| `renderPortableDsp` | Executes static gain and integer delay on a serial mono/stereo graph from reset, using the supplied float64le frames and the graph's rate. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
 | `recordObservation` | Authors native measured byte-preservation and JSON-equivalence observations for unconditional fixed 1.0.0 claims with local resource bindings. |
 

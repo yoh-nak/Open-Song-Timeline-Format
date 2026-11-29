@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## Portable DSPのゲインと整数遅延から音声を出力
+
+48 kHz・ステレオの3フレームに、逆相の2倍ゲインと2フレームの遅延を適用した。テール込みの5フレームが固定版・移行した候補版ともに期待バイトと一致した。出力補正量は1、サブノーマルは正のゼロ。入力が非有限の場合と乗算オーバーフローでは、失敗したフレーム・チャンネルを報告し、それ以前に完了したフレームだけを返した。固定例04の複合グラフは対応範囲外として拒否した。[入力グラフ](../examples/sdk/serial-delay.dsp.json)・[両SDKの呼出規約](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+WindowsでTypeScriptビルド・全74試験、Python全64試験、固定資料と契約台帳の照合、サンプルDSPの固定スキーマ検査が成功。固定版の17契約すべてに限定した実装経路がある。モジュール全体の適合、Productionのミックス、楽器や他のDSPノードは別途検証する。次は、測定した操作と制限をSDKのImplementation Profileから利用先が読み取れるようにする。観測作成工程の配布CIは成功した。[配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46301049029)
+
 ## 保存結果の比較から新規Observationを作成
 
 固定例09で、25バイトの素材が宣言どおり保持されていること、参照の36バイトとは一致しないこと、両方のJSON値が等しいことをTypeScript・Pythonで測定した。新規Observationには実行時刻、観測者、環境、比較した素材IDと真偽値を記録した。合計61バイトの上限を60に下げた比較は両SDKが拒否した。原本に収録された3件の `not-run` を維持し、実行結果1件を加えた両サンプルの出力が固定スキーマに通った。[TypeScript/Nodeの例](../examples/sdk/observe_equality.mjs)・[Pythonの例](../examples/sdk/observe_equality.py)

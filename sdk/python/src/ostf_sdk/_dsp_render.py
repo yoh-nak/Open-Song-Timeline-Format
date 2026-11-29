@@ -1,0 +1,191 @@
+"""Render an explicitly selected serial Portable DSP graph from its reset state."""
+
+import math
+import re
+import struct
+from array import array
+from sys import float_info
+
+from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
+from ._json import parse_json
+from ._ostfp_host_inventory import inspect_ostfp_host_inventory
+
+_BUFFER_SAMPLES = 8 * 1024 * 1024
+
+
+def _invalid(message):
+    raise SdkError("SDK.INVALID_STRUCTURE", message)
+
+
+def _unsupported(message):
+    raise SdkError("SDK.UNSUPPORTED_FORMAT", message)
+
+
+def _count(v):
+    return type(v) in (int, float) and 0 <= v <= MAX_SAFE_INTEGER and int(v) == v
+
+
+def _row(value):
+    if not isinstance(value, dict):
+        _invalid("Expected a Portable DSP object.")
+    return value
+
+
+def _list(value):
+    if not isinstance(value, list):
+        _invalid("Expected a Portable DSP array.")
+    return [_row(item) for item in value]
+
+
+def _id(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", value):
+        _invalid("Invalid Portable DSP ID.")
+    return value
+
+
+def _fields_only(value, allowed):
+    if set(value).difference(allowed):
+        _unsupported("Unrecognized fields on an executed DSP object.")
+
+
+def _order_stages(graph, channels, main_id, max_delay_samples):
+    stages, delay_samples = {}, 0
+    for node in _list(graph.get("nodes")):
+        key = _id(node.get("id"))
+        if key in stages or not _count(node.get("channels")) or node["channels"] != channels:
+            _invalid("Duplicate DSP node or channel mismatch.")
+        if node.get("kind") == "gain":
+            _fields_only(node, ("id", "kind", "channels", "gain"))
+            gain = node.get("gain")
+            if type(gain) not in (int, float) or not math.isfinite(gain) or abs(gain) > 64:
+                _invalid("Invalid DSP gain.")
+            stages[key] = (key, gain, 0)
+        elif node.get("kind") == "delay":
+            _fields_only(node, ("id", "kind", "channels", "delayFrames"))
+            frames = node.get("delayFrames")
+            if not _count(frames) or not 1 <= frames <= 16777216:
+                _invalid("Invalid DSP delay length.")
+            length = int(frames) * channels
+            if length > max_delay_samples - delay_samples:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Delay storage exceeds the sample budget.")
+            delay_samples += length
+            stages[key] = (key, None, length)
+        else:
+            _unsupported("Only static gain and delay nodes are supported.")
+    if not stages:
+        _invalid("A graph requires at least one node.")
+    incoming = {}
+    for edge in _list(graph.get("connections")):
+        target, source = _row(edge.get("to")), _row(edge.get("from"))
+        _fields_only(edge, ("from", "to"))
+        _fields_only(source, ("kind", "id"))
+        _fields_only(target, ("kind",) if target.get("kind") == "output" else ("kind", "id", "port"))
+        if target.get("kind") != "output" and (target.get("kind") != "node" or target.get("port") != "in"):
+            _unsupported("Expected one audio path without control connections.")
+        key = "" if target.get("kind") == "output" else _id(target.get("id"))
+        if key in incoming or key and key not in stages:
+            _invalid("Duplicate or missing DSP target.")
+        incoming[key] = source
+    ordered, seen, key = [], set(), ""
+    while True:
+        source = incoming.get(key)
+        if source is None:
+            _invalid("Disconnected DSP input.")
+        if source.get("kind") == "input" and source.get("id") == main_id:
+            break
+        if source.get("kind") != "node":
+            _invalid("Unknown DSP source port.")
+        key = _id(source.get("id"))
+        if key not in stages or key in seen:
+            _invalid("Unresolved or cyclic serial DSP path.")
+        ordered.append(stages[key])
+        seen.add(key)
+    if len(ordered) != len(stages):
+        _unsupported("All graph nodes must belong to the selected serial path.")
+    ordered.reverse()
+    return ordered
+
+
+def render_portable_dsp_serial(project, graph_id, input_f64le, options):
+    """Render raw interleaved float64le frames and retain complete frames on a numerical failure."""
+    if not isinstance(options, dict) or not isinstance(graph_id, str) or not graph_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a graph ID and a DSP invocation.")
+    rate, channels = options.get("sampleRateHz"), options.get("channels")
+    tail, maximum = options.get("includeTail"), options.get("maxFrames")
+    max_work, max_delay = options.get("maxNodeSamples"), options.get("maxDelaySamples")
+    if (not _count(rate) or not 1 <= rate <= 768000 or type(channels) is not int or channels not in (1, 2)
+            or type(tail) is not bool or not all(_count(v) for v in (maximum, max_work, max_delay))
+            or not _count(maximum * channels * 8)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.")
+    source = ByteSequence.capture(input_f64le, min(_BUFFER_SAMPLES, int(maximum) * channels) * 8)
+    input_frames, leftover = divmod(source.byte_length, channels * 8)
+    if leftover:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.")
+    inventory = inspect_ostfp_host_inventory(project)
+    member = next((d for d in inventory["documents"] if d["role"] == "dsp"), None)
+    if member is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "No bound Portable DSP document.")
+    if member["family"] != "OSTF-Portable-DSP" or member["version"] not in ("1.0.0", "1.1.0"):
+        _unsupported("Unsupported Portable DSP version.")
+    document = _row(parse_json(project.read_member(member["path"]).copy_bytes()))
+    graphs = [g for g in _list(document.get("graphs")) if g.get("id") == graph_id]
+    if not graphs:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Graph ID not found.")
+    if len(graphs) != 1:
+        _invalid("Ambiguous DSP graph.")
+    graph = graphs[0]
+    _fields_only(graph, ("id", "name", "role", "sampleRateHz", "channels", "arithmetic", "initialization", "compensationFrames",
+                         "tailFrames", "inputs", "nodes", "connections", "parameters", "description", "extensions", "voicePolicy"))
+    _id(graph.get("id"))
+    if not isinstance(graph.get("name"), str) or not graph["name"]:
+        _invalid("Missing DSP graph name.")
+    if (any(_row(g.get("extensions", {})) for g in (document, graph)) or graph.get("arithmetic") != "float64-ordered"
+            or graph.get("initialization") != "node-defined-reset" or graph.get("role") not in ("effect", "utility")
+            or "voicePolicy" in graph or _list(graph.get("parameters"))):
+        _unsupported("Expected an unautomated effect or utility with the defined reset and arithmetic.")
+    ports = _list(graph.get("inputs"))
+    if len(ports) != 1 or ports[0].get("binding") != "main" or ports[0].get("required") is not True:
+        _unsupported("Expected one required main audio input.")
+    _fields_only(ports[0], ("id", "binding", "channels", "required", "description"))
+    if (not all(_count(v) for v in (graph.get("channels"), ports[0].get("channels"), graph.get("sampleRateHz")))
+            or graph["channels"] != channels or ports[0]["channels"] != channels or graph["sampleRateHz"] != rate):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.")
+    if not _count(graph.get("compensationFrames")) or not _count(graph.get("tailFrames")):
+        _invalid("Invalid raw output alignment or tail.")
+    frames = input_frames + (int(graph["tailFrames"]) if tail else 0)
+    stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES))
+    if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * len(stages) > max_work:
+        raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")
+    samples = source.copy_bytes()
+    output = bytearray(frames * channels * 8)
+    chain = [(key, gain, array("d", [0.0]) * length) for key, gain, length in stages]
+    completed, failure = 0, None
+    for frame in range(frames):
+        for channel in range(channels):
+            sample_index = frame * channels + channel
+            offset = sample_index * 8
+            value = struct.unpack_from("<d", samples, offset)[0] if frame < input_frames else 0.0
+            if not math.isfinite(value):
+                failure = dict(frame=frame, channel=channel, nodeId=None)
+                break
+            for key, gain, ring in chain:
+                if gain is not None:
+                    value *= gain
+                else:
+                    cursor = sample_index % len(ring)
+                    value, ring[cursor] = ring[cursor], value
+                if not math.isfinite(value):
+                    failure = dict(frame=frame, channel=channel, nodeId=key)
+                    break
+                if abs(value) < float_info.min:
+                    value = 0.0
+            if failure is not None:
+                break
+            struct.pack_into("<d", output, offset, value)
+        if failure is not None:
+            break
+        completed += 1
+    return dict(status="partial" if failure else "complete", failure=failure, archiveIdentity=inventory["identity"],
+                dspSha256=member["sha256"], graphId=graph_id, inputIdentity=source.identify().as_dict(), sampleRateHz=rate,
+                channels=channels, inputFrames=input_frames, requestedFrames=frames, completedFrames=completed,
+                compensationFrames=int(graph["compensationFrames"]), output=ByteSequence.capture(output[:completed * channels * 8], len(output)))

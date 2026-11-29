@@ -1,0 +1,157 @@
+import { ByteSequence } from "./index.js";
+import { SdkError } from "./errors.js";
+import { parseJson } from "./json.js";
+import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
+import type { CoreReadVersion } from "./core.js";
+import type { OstfpInspection } from "./package.js";
+
+type Row = Record<string, unknown>;
+const bufferSamples = 8 * 1024 * 1024;
+function invalid(message: string): never { throw new SdkError("SDK.INVALID_STRUCTURE", message); }
+function unsupported(message: string): never { throw new SdkError("SDK.UNSUPPORTED_FORMAT", message); }
+function count(v: unknown): v is number { return typeof v === "number" && Number.isSafeInteger(v) && v >= 0; }
+function object(v: unknown): Row {
+  if (!v || typeof v !== "object" || Array.isArray(v)) invalid("Expected a Portable DSP object.");
+  return v as Row;
+}
+function list(v: unknown): Row[] {
+  if (!Array.isArray(v)) invalid("Expected a Portable DSP array.");
+  return v.map(object);
+}
+function id(v: unknown): string {
+  if (typeof v !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$(?![\s\S])/u.test(v)) invalid("Invalid Portable DSP ID.");
+  return v;
+}
+function fieldsOnly(value: Row, fields: string[]) {
+  if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
+}
+type Stage = {id: string; gain: number} | {id: string; delaySamples: number};
+
+function orderStages(graph: Row, channels: number, mainId: string, maxDelaySamples: number): Stage[] {
+  const stages = new Map<string, Stage>();
+  let delaySamples = 0;
+  for (const node of list(graph.nodes)) {
+    const key = id(node.id);
+    if (stages.has(key) || node.channels !== channels) invalid("Duplicate DSP node or channel mismatch.");
+    if (node.kind === "gain") {
+      fieldsOnly(node, ["id","kind","channels","gain"]);
+      if (typeof node.gain !== "number" || !Number.isFinite(node.gain) || Math.abs(node.gain) > 64) invalid("Invalid DSP gain.");
+      stages.set(key, {id: key, gain: node.gain});
+    } else if (node.kind === "delay") {
+      fieldsOnly(node, ["id","kind","channels","delayFrames"]);
+      if (!count(node.delayFrames) || node.delayFrames < 1 || node.delayFrames > 16777216) invalid("Invalid DSP delay length.");
+      const length = node.delayFrames * channels;
+      if (length > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "Delay storage exceeds the sample budget.");
+      delaySamples += length;
+      stages.set(key, {id: key, delaySamples: length});
+    } else unsupported("Only static gain and delay nodes are supported.");
+  }
+  if (!stages.size) invalid("A graph requires at least one node.");
+  const incoming = new Map<string, Row>();
+  for (const edge of list(graph.connections)) {
+    const to = object(edge.to), from = object(edge.from);
+    fieldsOnly(edge, ["from","to"]);
+    fieldsOnly(from, ["kind","id"]);
+    fieldsOnly(to, to.kind === "output" ? ["kind"] : ["kind","id","port"]);
+    if (to.kind !== "output" && (to.kind !== "node" || to.port !== "in")) unsupported("Expected one audio path without control connections.");
+    const target = to.kind === "output" ? "" : id(to.id);
+    if (incoming.has(target) || target && !stages.has(target)) invalid("Duplicate or missing DSP target.");
+    incoming.set(target, from);
+  }
+  const result: Stage[] = [], seen = new Set<string>();
+  let target = "";
+  while (true) {
+    const from = incoming.get(target);
+    if (!from) invalid("Disconnected DSP input.");
+    if (from.kind === "input" && from.id === mainId) break;
+    if (from.kind !== "node") invalid("Unknown DSP source port.");
+    const key = id(from.id), stage = stages.get(key);
+    if (!stage || seen.has(key)) invalid("Unresolved or cyclic serial DSP path.");
+    seen.add(key);
+    result.push(stage);
+    target = key;
+  }
+  if (result.length !== stages.size) unsupported("All graph nodes must belong to the selected serial path.");
+  return result.reverse();
+}
+
+export interface SerialDspInvocation {
+  readonly sampleRateHz: number;
+  readonly channels: 1 | 2;
+  readonly includeTail: boolean;
+  readonly maxFrames: number;
+  readonly maxNodeSamples: number;
+  readonly maxDelaySamples: number;
+}
+
+/** Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input. */
+export async function renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string,
+  inputF64le: Uint8Array, options: SerialDspInvocation) {
+  if (!options || typeof options !== "object" || typeof graphId !== "string" || !graphId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a graph ID and a DSP invocation.");
+  }
+  const {sampleRateHz, channels, includeTail, maxFrames, maxNodeSamples, maxDelaySamples} = options;
+  if (!count(sampleRateHz) || !sampleRateHz || sampleRateHz > 768000 || ![1, 2].includes(channels) || typeof includeTail !== "boolean" ||
+      !count(maxFrames) || !count(maxFrames * channels * 8) || !count(maxNodeSamples) || !count(maxDelaySamples)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid DSP invocation clock, width or limits.");
+  }
+  const input = ByteSequence.capture(inputF64le, Math.min(bufferSamples, maxFrames * channels) * 8);
+  const inputFrames = input.byteLength / (8 * channels);
+  if (!count(inputFrames)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.");
+  const inventory = await inspectOstfpHostInventory(project), member = inventory.documents.find(d => d.role === "dsp");
+  if (!member) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No bound Portable DSP document.");
+  if (member.family !== "OSTF-Portable-DSP" || !["1.0.0","1.1.0"].includes(member.version)) unsupported("Unsupported Portable DSP version.");
+  const document = object(parseJson(project.readMember(member.path).copyBytes()));
+  const graphs = list(document.graphs).filter(g => g.id === graphId);
+  if (!graphs.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Graph ID not found.");
+  if (graphs.length !== 1) invalid("Ambiguous DSP graph.");
+  const graph = graphs[0]!;
+  fieldsOnly(graph, ["id","name","role","sampleRateHz","channels","arithmetic","initialization","compensationFrames",
+    "tailFrames","inputs","nodes","connections","parameters","description","extensions","voicePolicy"]);
+  id(graph.id);
+  if (typeof graph.name !== "string" || !graph.name) invalid("Missing DSP graph name.");
+  if ([document, graph].some(g => g.extensions !== undefined && Object.keys(object(g.extensions)).length) ||
+      graph.arithmetic !== "float64-ordered" || graph.initialization !== "node-defined-reset" ||
+      (graph.role !== "effect" && graph.role !== "utility") || "voicePolicy" in graph || list(graph.parameters).length) {
+    unsupported("Expected an unautomated effect or utility with the defined reset and arithmetic.");
+  }
+  const ports = list(graph.inputs), main = ports[0];
+  if (ports.length !== 1 || main?.binding !== "main" || main.required !== true) unsupported("Expected one required main audio input.");
+  fieldsOnly(main, ["id","binding","channels","required","description"]);
+  if (graph.channels !== channels || main.channels !== channels || graph.sampleRateHz !== sampleRateHz) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.");
+  }
+  if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
+  const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
+  const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples));
+  if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / stages.length)) {
+    throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");
+  }
+  const samples = new DataView(input.copyBytes().buffer);
+  const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
+  const chain = stages.map(s => "gain" in s ? s : {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0});
+  let completedFrames = 0;
+  let failure: {frame: number; channel: number; nodeId: string | null} | null = null;
+  render: for (; completedFrames < frames; completedFrames++) {
+    for (let channel = 0; channel < channels; channel++) {
+      const offset = (completedFrames * channels + channel) * 8;
+      let value = completedFrames < inputFrames ? samples.getFloat64(offset, true) : 0;
+      if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: null}; break render; }
+      for (const stage of chain) {
+        if ("gain" in stage) value *= stage.gain;
+        else {
+          const old = stage.ring[stage.cursor]!;
+          stage.ring[stage.cursor] = value;
+          stage.cursor = (stage.cursor + 1) % stage.ring.length;
+          value = old;
+        }
+        if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: stage.id}; break render; }
+        if (Math.abs(value) < 2 ** -1022) value = 0;
+      }
+      view.setFloat64(offset, value, true);
+    }
+  }
+  return {status: failure ? "partial" as const : "complete" as const, failure, archiveIdentity: inventory.identity, dspSha256: member.sha256,
+    graphId, inputIdentity: await input.identify(), sampleRateHz, channels, inputFrames, requestedFrames: frames, completedFrames,
+    compensationFrames: graph.compensationFrames, output: ByteSequence.capture(output.subarray(0, completedFrames * channels * 8), output.byteLength)};
+}
