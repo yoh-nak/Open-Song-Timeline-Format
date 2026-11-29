@@ -57,6 +57,10 @@ Manifest 1.4 はこの表に示す組み合わせを保持している。Compani
 
 ### 5.4の各系列を6.0候補と併用する場合
 
+候補のExpression 1.1.0は、固定版の解釈レポートと `evidenceResourceIds` を引き継ぐ。`implementation-report` の発行者は実行した解釈と証拠を元の入力に結び付ける。別のScoreへ移行した後も、その旧レポートを参照できるように原本を保持する。新しい入力について実行結果を記録するには、その入力で解釈を実行する。
+
+候補のPortable DSP 1.1.0では、代替音源に固定版の `relationship`（`unassessed` または `approximation`）と `basis`（`author-declaration` または `authored-fixture`）を記録できる。これらは作者による関連付けを表し、再生するリージョンはProductionの選択に従う。実測した音響比較はReproducibility文書に記録する。SDKの限定変換に入らない宣言も、同梱文書取得APIで原本を保存できる。
+
 左の版は固定5.4.0配布物の系列版を表す。候補欄の「固定版」は独立した入力や交換プロトコルとしてその版を使うことを示す。組み込み定義では定義元の版、コンパニオンでは右欄の処理で得られる文書の版を示す。各操作の実装範囲は [SDK対応表](../../sdk/SCOPE.json)、候補スキーマのファイル名は [適合性と版管理](CONFORMANCE_AND_VERSIONING.md) を参照。
 
 | 系列キー | 5.4での版 | 候補で使う版 | 保存・交換の扱い |

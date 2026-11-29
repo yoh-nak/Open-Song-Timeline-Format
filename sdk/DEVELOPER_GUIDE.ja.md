@@ -1,5 +1,9 @@
 # OSTF SDK 開発者マニュアル
 
+## 保存された代替音源の申告を表示する
+
+5.4の代替音源について作者がどのように申告したかを表示するには、`inspectOstfp` が返す `storedRenderers.alternatives` を使います。Pythonの `stored_renderers.alternatives` でも、各要素の `relationship` と `basis` に同じ値が入ります。たとえば `approximation` と `author-declaration` を「作者が近似と申告」と表示できます。実際に再生対象になっているリージョンは `savedRegionIds`（Pythonでは `saved_region_ids`）で確認します。
+
 ## 未知の拡張を含む同梱文書を取り出す
 
 ホストが受け取ったOSTFPのバイト列と読込上限を渡し、Manifestの `documents[].path` を指定します。次の例は `expression.json` が宣言されたパッケージ用です。返されたバイト列には、元の改行、空白、未知の拡張が含まれます。

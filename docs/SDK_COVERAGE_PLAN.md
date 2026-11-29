@@ -2,6 +2,8 @@
 
 ## 固定版交換形式と6.0候補の境界
 
+候補Expression／DSPは解釈レポートの根拠と代替音源の関係・根拠について固定版の構造を継承する。固定5.4の保存済み代替音源を開くと、両SDKは作者の申告とProductionの選択を個別に返す。実装レポートの再発行と音響比較には各対象に対する実行証拠が必要になる。[継承規則](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#54の各系列を60候補と併用する場合)
+
 TypeScriptとPythonは固定・第1草案・候補のOSTFPから、一意に宣言されたScoreまたは同梱文書のバイト列をSHA-256で照合して取得できる。候補ExpressionとPortable DSPで未知の名前空間付き拡張がある場合は、この操作で元文書を取得し、Scoreの変更は別途依存関係の確認を要する。[文書取得API](../sdk/API_REFERENCE.md#read-a-declared-ostfp-document)
 
 配布レポート形式版2では、npmとwheelから取得した宣言を個別のJSONとして保存する。この宣言と対応する監査の見つけ方は[開発版配布物の検証手順](RELEASE_POLICY.ja.md)を参照。

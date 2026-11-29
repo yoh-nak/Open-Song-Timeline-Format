@@ -171,6 +171,8 @@ export interface OstfpNativeStateInspection {
 
 export interface OstfpRenderAlternativeInspection {
   readonly id: string;
+  readonly relationship?: "unassessed" | "approximation";
+  readonly basis?: "author-declaration" | "authored-fixture";
   readonly deviceId: string;
   readonly graphId: string;
   readonly assetId: string;
@@ -1244,6 +1246,9 @@ function inspectStoredRenderers(
   const regions = new Map(playback.regions.map((region) => [region.id, region] as const));
   for (const alternative of records(dsp === undefined || dsp.renderAlternatives === undefined ? [] : dsp.renderAlternatives)) {
     const id = requiredString(alternative.id);
+    const { relationship, basis } = alternative;
+    if (relationship !== "unassessed" && relationship !== "approximation" ||
+        basis !== "author-declaration" && basis !== "authored-fixture") invalid("Unknown DSP render alternative relationship or basis.");
     if (ids.has(id)) invalid("Duplicate Portable DSP render alternative ID.");
     ids.add(id);
     const deviceId = requiredString(alternative.deviceId);
@@ -1276,7 +1281,7 @@ function inspectStoredRenderers(
       else if (region.selection === "ordinary" || region.selection === "selected-comp") savedRegionIds.push(regionId);
     }
     alternatives.push(Object.freeze({
-      id, deviceId, graphId, assetId,
+      id, relationship, basis, deviceId, graphId, assetId,
       assetStatus: storedAssetStatus(assets.get(assetId), "audioSource", isBound(assetId)),
       regionIds: Object.freeze(regionIds), savedRegionIds: Object.freeze(savedRegionIds), issues: Object.freeze(issues),
     }));

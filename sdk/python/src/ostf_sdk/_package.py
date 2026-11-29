@@ -225,6 +225,8 @@ class OstfpRenderAlternativeInspection:
     region_ids: tuple[str, ...]
     saved_region_ids: tuple[str, ...]
     issues: tuple[str, ...]
+    relationship: Literal["unassessed", "approximation"] | None = None
+    basis: Literal["author-declaration", "authored-fixture"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1502,6 +1504,9 @@ def _inspect_stored_renderers(
     regions = {region.id: region for region in playback.regions}
     for alternative in _records(dsp.get("renderAlternatives", []) if dsp is not None else []):
         identifier = _string(alternative.get("id"))
+        relationship, basis = alternative.get("relationship"), alternative.get("basis")
+        if relationship not in ("unassessed", "approximation") or basis not in ("author-declaration", "authored-fixture"):
+            raise _invalid("Unknown DSP render alternative relationship or basis.")
         if identifier in ids:
             raise _invalid("Duplicate Portable DSP render alternative ID.")
         ids.add(identifier)
@@ -1544,7 +1549,7 @@ def _inspect_stored_renderers(
         alternatives.append(OstfpRenderAlternativeInspection(
             identifier, device_id, graph_id, asset_id,
             _stored_asset_status(assets.get(asset_id), "audioSource", is_bound(asset_id)),
-            tuple(region_ids), tuple(saved_region_ids), tuple(issues),
+            tuple(region_ids), tuple(saved_region_ids), tuple(issues), relationship, basis,
         ))
     return OstfpStoredRenderersInspection(tuple(native_states), tuple(alternatives))
 

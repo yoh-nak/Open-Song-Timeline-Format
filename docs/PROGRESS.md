@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 解釈レポートと代替音源の申告を継承
+
+Expressionの解釈レポートと証拠素材ID、Portable DSPの代替音源の関係・根拠を候補スキーマで固定5.4と同じ構造に戻した。5.4の保存済み代替音源を両SDKで開くと、作者が申告した関係と根拠を取得できる。例05の関係を近似、根拠を作者申告とした入力で、両SDKは同じ申告と元と同じ選択リージョンを返した。[規格](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md#54の各系列を60候補と併用する場合)・[SDKの表示例](../sdk/DEVELOPER_GUIDE.ja.md#保存された代替音源の申告を表示する)
+
+WindowsでTypeScriptビルド・40試験、Pythonの36試験、候補スキーマとSDKの統合試験が成功した。未知のレポート根拠、重複した証拠ID、未定義の音響等価性の値はスキーマが拒否した。実装レポートの構造には試験入力を使い、音響測定は行っていない。第1草案の再生成物19ファイルは先行版とバイト一致した。次は生成要求で利用する候補OSTFPのアクティブなコンテキストと入力の識別を扱う。
+
 ## ExpressionとPortable DSPの未知の拡張を原本で受け渡す
 
 候補スキーマに5.4の文書ルートおよびDSPグラフの名前空間付き拡張を復元した。TypeScriptの `readOstfpDocumentBytes` とPythonの `read_ostfp_document_bytes` は、Manifestに宣言された正確なパスとSHA-256を照合し、文書とパッケージの原本を返す。適用版は固定5.4・第1草案・6.0候補の3組。[スキーマの差分](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)・[両SDKの使用例](../sdk/DEVELOPER_GUIDE.ja.md#未知の拡張を含む同梱文書を取り出す)

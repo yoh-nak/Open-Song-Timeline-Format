@@ -21,7 +21,7 @@ const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, ins
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
   LiteCollapseError, describeCapabilities,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
-  inspectOstfpMigrationSource, readOstfpDocumentBytes, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
+  inspectOstfp, inspectOstfpMigrationSource, readOstfpDocumentBytes, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -1344,6 +1344,56 @@ for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallb
   const role = fixture === "03-musical-expression" ? "expression" : "dsp";
   const descriptor = candidateManifest.documents.find(row => row.role === role);
   const payload = JSON.parse(Buffer.from(candidate.inspection.readMember(descriptor.path).copyBytes()));
+  if (role === "expression") {
+    const reports = structuredClone(payload.reports);
+    reports[0].basis = "implementation-report";
+    reports[0].evidenceResourceIds = ["recorded-input"];
+    check("expression", { ...payload, reports }, true, "Stored implementation report structure");
+    check("expression", { ...payload, reports: [{ ...reports[0], basis: "measured-audio" }] },
+      false, "Unknown Expression report basis");
+    check("expression", { ...payload, reports: [{ ...reports[0], evidenceResourceIds: ["same", "same"] }] },
+      false, "Evidence references within a report must be unique");
+    await checkCompanionPayloadRejection(candidate.inspection, migrationLimits, role, "expression", { reports }, true);
+  }
+  if (fixture === "05-dsp-fallback") {
+    const alternatives = structuredClone(payload.renderAlternatives);
+    const alternative = alternatives[0];
+    alternative.relationship = "approximation";
+    alternative.basis = "author-declaration";
+    await checkCompanionPayloadRejection(candidate.inspection, migrationLimits, role, "portable-dsp",
+      { renderAlternatives: alternatives }, true);
+    for (const fields of [{ relationship: "equivalent" }, { basis: "measured" }]) {
+      check("portable-dsp", { ...payload, renderAlternatives: [{ ...alternative, ...fields }] },
+        false, "DSP declaration cannot claim a measurement");
+    }
+    const fixed = await inspectOstfp(baseline, migrationLimits);
+    const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
+    const fixedDescriptor = manifest.documents.find(row => row.role === role);
+    const fixedDsp = JSON.parse(Buffer.from(fixed.readMember(fixedDescriptor.path).copyBytes()));
+    Object.assign(fixedDsp.renderAlternatives[0], { relationship: alternative.relationship, basis: alternative.basis });
+    const changed = encode(fixedDsp);
+    fixedDescriptor.sha256 = hash(changed.copyBytes());
+    const reserved = new Set(["mimetype", "manifest.json", fixed.scorePath]);
+    const members = fixed.memberPaths.filter(path => !reserved.has(path)).map(path =>
+      [path, path === fixedDescriptor.path ? changed : fixed.readMember(path)]);
+    const archive = writeStoredOstfp(fixed.scorePath, mime, encode(manifest), fixed.score.original, members, migrationLimits).copyBytes();
+    const inspected = (await inspectOstfp(archive, migrationLimits)).storedRenderers.alternatives[0];
+    assert.equal(inspected.relationship, "approximation");
+    assert.equal(inspected.basis, "author-declaration");
+    assert.deepEqual(inspected.savedRegionIds, fixed.storedRenderers.alternatives[0].savedRegionIds);
+    if (python) {
+      const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, inspect_ostfp
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
+row = inspect_ostfp(sys.stdin.buffer.read(), limits).stored_renderers.alternatives[0]
+assert (row.relationship, row.basis) == ("approximation", "author-declaration")
+assert list(row.saved_region_ids) == sys.argv[2:]
+`, pythonSource, ...inspected.savedRegionIds], { input: archive, encoding: "utf8" });
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    }
+  }
   const extensionOwner = fixture === "05-dsp-fallback" ? payload.graphs[0] : payload;
   const schemaName = role === "expression" ? role : "portable-dsp";
   extensionOwner.extensions = { example: { version: "1", data: {} } };

@@ -49,7 +49,7 @@
     {
       "baselinePath": "schema/ostf-musical-expression-1.0.schema.json",
       "draftFile": "native-expression.draft-1.schema.json",
-      "candidateRestoresBaseline": ["/properties/extensions"],
+      "candidateRestoresBaseline": ["/properties/extensions", "/properties/reports/items"],
       "differences": {
         "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/profileVersion", "/properties/score/$ref"],
         "draftSubset": ["/properties/extensions", "/properties/reports/items"]
@@ -58,7 +58,7 @@
     {
       "baselinePath": "schema/ostf-portable-dsp-1.0.schema.json",
       "draftFile": "native-portable-dsp.draft-1.schema.json",
-      "candidateRestoresBaseline": ["/properties/extensions", "/properties/graphs/items"],
+      "candidateRestoresBaseline": ["/properties/extensions", "/properties/graphs/items", "/properties/renderAlternatives/items"],
       "differences": {
         "draftIdentity": ["/$comment", "/$id", "/description", "/title", "/properties/profileVersion", "/properties/score/$ref"],
         "draftSubset": ["/properties/extensions", "/properties/graphs/items", "/properties/renderAlternatives/items"]

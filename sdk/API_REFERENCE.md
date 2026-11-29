@@ -2,6 +2,10 @@
 
 **Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Read a retained DSP alternative
+
+For a fixed 5.4 package with Production, `inspectOstfp` / `inspect_ostfp` also exposes the saved `relationship` and `basis` on each inspected Portable DSP render alternative. For example, `approximation` with `author-declaration` describes the author's association between the graph and retained audio. The same row's `savedRegionIds` / `saved_region_ids` comes from the saved playback selection. An unknown relationship or basis yields `SDK.INVALID_MANIFEST`.
+
 ### Read a declared OSTFP document
 
 `readOstfpDocumentBytes(source, limits, path)` and `read_ostfp_document_bytes(source, limits, path)` return the immutable archive (`original`), the exact selected document bytes (`member`), its Manifest `declaration`, the package and Score versions, and scope `declared-document-bytes`. The path must match a Score or document declaration exactly. The ZIP reader enforces its normal limits, header consistency and CRC checks. The extractor checks the selected declaration's SHA-256. This operation supports Manifest/Score pairs 1.4.0/5.4.0, 2.0.0-draft.1/6.0.0-draft.1 and candidate 2.0.0/6.0.0.
