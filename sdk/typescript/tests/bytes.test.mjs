@@ -13,6 +13,23 @@ const importSdk = name => installedSdk
   : import(`../dist/${name}`);
 const sdk = await importSdk("index.js");
 
+test("candidate MIDI Take Group diagnostics preserve the Score and enforce the work budget", async () => {
+  const input = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
+  const validate = source => sdk.validateCandidateCoreTakeGroups(source, 10000, 1000);
+  const clean = validate(input);
+  assert.deepEqual(clean.diagnostics, []);
+  assert.deepEqual(Buffer.from(clean.core.original.copyBytes()), input);
+  const changed = JSON.parse(input);
+  changed.takeGroups[0].activeCompId = "absent";
+  const invalid = Buffer.from(JSON.stringify(changed));
+  assert.deepEqual(validate(invalid).diagnostics, [{ code: "unresolved-active-comp", pointer: "/takeGroups/0/activeCompId" }]);
+  assert.throws(() => sdk.validateCandidateCoreTakeGroups(input, 10000, 0),
+    error => error.diagnostic.code === "SDK.RESOURCE_LIMIT");
+  changed.version = "5.4.0";
+  assert.throws(() => validate(Buffer.from(JSON.stringify(changed))),
+    error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
+});
+
 const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } = sdk;
 
 const { writeStoredOstfp } = await importSdk("zip.js");

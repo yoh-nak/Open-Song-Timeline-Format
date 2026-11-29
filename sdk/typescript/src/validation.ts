@@ -1348,7 +1348,12 @@ export function validateCoreTakeGroups(source: Uint8Array, maxByteLength: number
   return inspectCoreTakeGroups(core, maxChecks);
 }
 
-export function inspectCoreTakeGroups(core: CoreInspection, maxChecks: number) {
+/** Validate inherited Take Group and Clip Choice semantics in a candidate Core Score. */
+export function validateCandidateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxChecks: number) {
+  return inspectCoreTakeGroups(inspectNativeCoreCandidate(source, maxByteLength), maxChecks);
+}
+
+export function inspectCoreTakeGroups<Version extends CoreReadVersion>(core: CoreInspection<Version>, maxChecks: number) {
   const root = object(parseJson(core.original.copyBytes()));
   return Object.freeze({ scope: "core-take-group-identities" as const, core, diagnostics: auditCoreTakeGroups(root, maxChecks) });
 }

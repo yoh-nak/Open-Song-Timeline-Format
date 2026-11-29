@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { ByteSequence, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, inspectScorePerformancePlanRoute, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+import { ByteSequence, validateCandidateCoreTakeGroups, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, inspectScorePerformancePlanRoute, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCoreVocalReferences, validateCandidateAudioModel, validateOstfpAudioModel, validateCandidateAudioTakeGroups, validateOstfpAudioTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 import { readZip } from "../dist/zip.js";
+import { inspectCoreTakeGroups } from "../dist/validation.js";
 
 const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\n"
   + "       ostf-validate --auto FILE.ostfp\n"
@@ -224,18 +225,21 @@ export async function main(args) {
     const report = { reportVersion: 1, stage: candidateCore ? "candidate-core" : "candidate-package", diagnostics: [] };
     try {
       if (candidateCore) {
-        const score = inspectNativeCoreCandidate(source, limits.maxArchiveBytes);
+        const { core: score, diagnostics } = validateCandidateCoreTakeGroups(source, limits.maxArchiveBytes, 100000);
+        report.diagnostics = diagnostics.map(({ code, pointer }) => ({ memberPath: null, pointer, keyword: code }));
         console.log(JSON.stringify({ ...report, error: null, candidateCore: {
           version: score.version, ...await score.original.identify(),
         } }));
-        return 0;
+        return report.diagnostics.length ? 1 : 0;
       }
       const project = await inspectNativeOstfpCandidate(source, limits);
+      report.diagnostics = inspectCoreTakeGroups(project.score, 100000).diagnostics
+        .map(({ code, pointer }) => ({ memberPath: project.scorePath, pointer, keyword: code }));
       const candidatePackage = { packageVersion: "2.0.0", archive: await project.original.identify(),
         score: { path: project.scorePath, version: project.score.version, ...await project.score.original.identify() } };
       const inventory = candidateInventory ? await inspectOstfpHostInventory(project) : undefined;
       console.log(JSON.stringify({ ...report, error: null, candidatePackage, inventory }));
-      return 0;
+      return report.diagnostics.length ? 1 : 0;
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;
       console.log(JSON.stringify({ ...report, error: error.diagnostic }));

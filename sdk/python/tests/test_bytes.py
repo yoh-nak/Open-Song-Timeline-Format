@@ -54,6 +54,25 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_candidate_midi_take_selection(self):
+        from ostf_sdk import validate_candidate_core_take_groups
+        source = (Path(__file__).resolve().parents[3] / "examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
+        clean = validate_candidate_core_take_groups(source, 10000, 1000)
+        self.assertEqual(clean.diagnostics, ())
+        self.assertEqual(clean.core.original.copy_bytes(), source)
+        changed = json.loads(source)
+        changed["takeGroups"][0]["activeCompId"] = "absent"
+        report = validate_candidate_core_take_groups(json.dumps(changed).encode(), 10000, 1000)
+        self.assertEqual([(d.code, d.pointer) for d in report.diagnostics],
+                         [("unresolved-active-comp", "/takeGroups/0/activeCompId")])
+        with self.assertRaises(SdkError) as failure:
+            validate_candidate_core_take_groups(source, 10000, 0)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        changed["version"] = "5.4.0"
+        with self.assertRaises(SdkError) as failure:
+            validate_candidate_core_take_groups(json.dumps(changed).encode(), 10000, 1000)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_core_resource_structure_preserves_bytes_and_reports_pointers(self):
         fixture = Path(__file__).resolve().parents[2] / "fixtures" / "lite-collapse-cases.json"
         core = json.loads(fixture.read_text(encoding="utf-8"))["core"]

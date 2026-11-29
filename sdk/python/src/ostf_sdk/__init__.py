@@ -178,12 +178,12 @@ from ._conversion import (
     migrate_ostfp_to_native_draft,
     plan_native_ostfp_migration, project_ostfp_to_score,
 )
-from ._validation import inspect_native_core_candidate, inspect_native_core_draft
+from ._validation import inspect_native_core_candidate, inspect_native_core_draft, validate_candidate_core_take_groups
 from ._conversion import (CandidateAudioRenderMigrationVerification, CandidateOstfpMigration, migrate_draft_core_to_candidate,
                           migrate_draft_ostfp_to_candidate, project_candidate_core_to_baseline, project_candidate_ostfp_to_baseline,
                           verify_candidate_audio_render_migration)
 
-__all__ += ("inspect_native_core_candidate", "migrate_draft_core_to_candidate", "CandidateOstfpMigration", "migrate_draft_ostfp_to_candidate")
+__all__ += ("inspect_native_core_candidate", "validate_candidate_core_take_groups", "migrate_draft_core_to_candidate", "CandidateOstfpMigration", "migrate_draft_ostfp_to_candidate")
 __all__ += ("CandidateAudioRenderMigrationVerification", "verify_candidate_audio_render_migration")
 __all__ += ("project_candidate_core_to_baseline", "project_candidate_ostfp_to_baseline")
 from ._native_history import NativeHistoryEntry, NativeHistoryValidation, validate_native_ostfp_history

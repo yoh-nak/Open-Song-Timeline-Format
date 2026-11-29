@@ -5,12 +5,12 @@ import json
 from pathlib import Path
 import sys
 
-from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
+from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, validate_candidate_core_take_groups, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
                validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_core_vocal_references,
                validate_candidate_audio_model, validate_ostfp_audio_model, validate_candidate_audio_take_groups,
                validate_ostfp_audio_take_groups, validate_ostfp, verify_packaged_pcm_audit, inspect_score_performance_plan_route)
 from ._json import parse_json
-from ._validation import validate_core_interchange, validate_core_special_track_references
+from ._validation import _inspect_core_take_groups, validate_core_interchange, validate_core_special_track_references
 from ._zip import read_zip
 
 
@@ -238,10 +238,14 @@ def main(argv: list[str] | None = None) -> int:
             stage, diagnostics = ("candidate-core" if candidate_core else "candidate-package"), []
             try:
                 if candidate_core:
-                    score = inspect_native_core_candidate(source, _LIMITS.max_archive_bytes)
+                    take_groups = validate_candidate_core_take_groups(source, _LIMITS.max_archive_bytes, 100000)
+                    score = take_groups.core
+                    member_path = None
                     availability["candidateCore"] = {"version": score.version, **score.original.identify().as_dict()}
                 else:
                     project = inspect_native_ostfp_candidate(source, _LIMITS)
+                    take_groups = _inspect_core_take_groups(project.score, 100000)
+                    member_path = project.score_path
                     availability["candidatePackage"] = {
                         "packageVersion": "2.0.0", "archive": project.original.identify().as_dict(),
                         "score": {"path": project.score_path, "version": project.score.version,
@@ -249,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
                     }
                     if candidate_inventory:
                         availability["inventory"] = inspect_ostfp_host_inventory(project)
+                diagnostics = [{"memberPath": member_path, "pointer": item.pointer, "keyword": item.code}
+                               for item in take_groups.diagnostics]
                 error = None
             except SdkError as exc:
                 error = asdict(exc.diagnostic)

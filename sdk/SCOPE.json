@@ -7,6 +7,13 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "candidateMidiTakeGroupValidation": {
+    "scoreVersion": "6.0.0",
+    "typescript": "validateCandidateCoreTakeGroups",
+    "python": "validate_candidate_core_take_groups",
+    "scope": "core-take-group-identities",
+    "example": "../examples/sdk/midi-take-selection.candidate.ostf"
+  },
   "canonicalProgressFiles": [
     "../STATUS.json",
     "../docs/PROGRESS.md"

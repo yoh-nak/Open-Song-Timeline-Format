@@ -289,6 +289,12 @@ function check(name, value, expected, label) {
   }
 }
 
+const midiTakes = await readRepositoryJson("examples/sdk/midi-take-selection.candidate.ostf");
+check("core", midiTakes, true, "Candidate MIDI Take Group example has valid structure");
+const danglingComp = structuredClone(midiTakes);
+danglingComp.takeGroups[0].activeCompId = "absent";
+check("core", danglingComp, true, "A dangling Comp ID requires semantic validation");
+
 const evidenceDefinitions = "native-evidence.draft-1.schema.json";
 const draftEvidence = await readRepositoryJson("spec/6.0/" + evidenceDefinitions);
 assert.deepEqual(bundle.get(evidenceDefinitions).$defs, draftEvidence.$defs, "Shared identity definitions are preserved");

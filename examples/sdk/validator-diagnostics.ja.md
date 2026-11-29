@@ -65,6 +65,10 @@ flowchart TD
 
 候補単体ScoreのInterchange Sourceで `SDK.UNRESOLVED_RESOURCE` が出たら、`interchange.sources[].resourceId` に対応するIDが `resources` にあるか確認します。`SDK.STALE_ARTIFACT` が出たら、Sourceと資源宣言の `sha256` を照合します。素材自体のSHA-256検査には、素材を束縛したOSTFPを検証します。
 
+## MIDIテイクの選択を確認する
+
+`ostf-validate --auto-core examples/sdk/midi-take-selection.candidate.ostf` で、録音したクリップを保持しつつ、無音のCompを選んだScoreを検査できます。サンプルをコピーして `activeCompId` を `"absent"` に変えると、Validatorは終了コード1と `unresolved-active-comp` を返します。JSON Pointerは `/takeGroups/0/activeCompId` です。同じScoreを格納したOSTFPを `--auto` で検査すると、診断の `memberPath` にはManifestで指定したScoreのパスが入ります。[候補Score](midi-take-selection.candidate.ostf)
+
 ## 音声Compの端数フレームを確認する
 
 `ostf-validate --audio-take-groups --auto project.ostfp` で、保存した出力Regionと元のTakeを比較できます。例えば100フレームの素材を3 Tickに割り当て、中央の1 Tickだけを使う場合、理想的な開始位置は100/3、終了位置は200/3フレームです。開始を33、長さを34フレームとして保存すると、ゲインとフェードが一致していても、保存区間 [33, 67) と理想区間の間に差が生じます。

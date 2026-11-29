@@ -4,6 +4,12 @@
 
 This reference covers byte ownership and the bounded Core and OSTFP inspection APIs. It does not declare an OSTF 6.0 serialization or completion of the 17 conceptual SDK Contract operations. Public names and signatures may change before SDK 1.0.
 
+## Candidate MIDI Take Group validation
+
+`validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)` (TypeScript) and `validate_candidate_core_take_groups(source, max_byte_length, max_checks)` (Python) inspect a candidate Core 6.0.0 Score. The result contains the captured Core bytes, scope `core-take-group-identities` and the same Take Group and Clip Choice diagnostics as the fixed 5.4 validator. Each finding carries a code and JSON Pointer. Check-limit exhaustion raises `SDK.RESOURCE_LIMIT`; inputs declaring a different version raise `SDK.UNSUPPORTED_FORMAT`.
+
+For example, an `activeCompId` that names no Comp in its group produces `unresolved-active-comp` at that field. The candidate Validator CLI runs the check on standalone Scores and on the Score identified by an OSTFP Manifest. Its JSON includes the Score's member path for packaged input and `null` for standalone input. [Candidate Score example](../examples/sdk/midi-take-selection.candidate.ostf)
+
 ## Candidate OSTFP history snapshot
 
 `restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)` / `restore_candidate_history_snapshot(source, limits, history_id, history_limits)` validates the outer candidate archive and reopens the chosen candidate ZIP under independent history limits. It returns the original outer bytes, the selected history ID, the exact stored ZIP, and its byte identity.

@@ -1556,6 +1556,11 @@ def validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, m
     return _inspect_core_take_groups(core, max_checks)
 
 
+def validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_checks: int) -> CoreTakeGroupInspection:
+    """Validate inherited Take Group and Clip Choice semantics in a candidate Core Score."""
+    return _inspect_core_take_groups(inspect_native_core_candidate(source, max_byte_length), max_checks)
+
+
 def _inspect_core_take_groups(core: CoreInspection, max_checks: int) -> CoreTakeGroupInspection:
     root = _object(parse_json(core.original.copy_bytes()))
     return CoreTakeGroupInspection(core, _audit_core_take_groups(root, max_checks))

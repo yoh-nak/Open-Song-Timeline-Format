@@ -334,6 +334,8 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 
 単体Scoreに対する `--auto-core FILE.ostf` は、読み取ったJSONの `format` と `version` を使い、Core `5.4.0` を `--core` 相当、Core `6.0.0` を `--candidate-core` 相当に送る。試作版 `6.0.0-draft.1` など対応外の宣言は `format-detection` で拒否する。判別後に本文の検証が失敗した場合は、選択したValidatorからの診断を返す。
 
+候補Coreは固定5.4.0の `midiTakeGroup51` の選択規則を継承する。`activeCompId` が文字列なら同じグループ内のCompを一意に指す必要がある。単体ScoreとManifestが指すScoreに同じ検査を適用する。未解決の参照を保存した例はスキーマの型検査を通過し得る。Validatorは `unresolved-active-comp` と対象フィールドのJSON Pointerを返し、OSTFPでは実際のScoreメンバー名も返す。明示的なnullと選択中の無音Compは区別して保持する。[適合例](../../examples/sdk/midi-take-selection.candidate.ostf)
+
 対象の形式は候補Manifest 2.0.0とCore 6.0.0。文書の版、素材束縛、履歴の規則は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) を適用する。SDKが適合と報告できる操作は、試験した入力の条件と検査範囲で特定する。
 
 候補の公開スキーマ識別子は、[移行台帳](../../registry/native-migration-draft-1.json) の `publicSchemaNamespaceProposal.base` に下表のファイル名を加えたURIです。この名前空間の `6.0.0` は規格の版を表し、各文書が宣言する版は文書の種別ごとに照合します。

@@ -382,6 +382,19 @@ sys.stdout.buffer.write(request)
   const unboundArchive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify(resourceManifest)), unboundScore, [], candidateLimits);
   const unboundPath = await store("candidate-unbound.ostfp", unboundArchive.copyBytes());
   const finiteBaselinePath = await store("finite-baseline.ostf", decimalScore);
+  const takeScoreCases = [];
+  const takeScore = JSON.parse(await readFile(new URL("../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url)));
+  const takeMember = "arrangement/melody.ostf";
+  for (const selection of ["silent-comp", "absent"]) {
+    takeScore.takeGroups[0].activeCompId = selection;
+    const score = bytes(JSON.stringify(takeScore));
+    const manifest = { packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "takes", title: "MIDI takes",
+      score: { path: takeMember, format: "OSTF", version: "6.0.0", sha256: (await score.identify()).sha256 },
+      documents: [], bindings: [], assets: [] };
+    const archive = writeStoredOstfp(takeMember, mime, bytes(JSON.stringify(manifest)), score, [], limits);
+    takeScoreCases.push({ selection, corePath: await store(`midi-${selection}.ostf`, score.copyBytes()),
+      packagePath: await store(`midi-${selection}.ostfp`, archive.copyBytes()) });
+  }
   const cropCases = [];
   const cropAudio = bytes(wave(Array(100).fill(0), 48000, 1));
   const cropAudioHash = (await cropAudio.identify()).sha256;
@@ -1015,6 +1028,21 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       assert.deepEqual(await readFile(path), content);
     }
     console.log(`${label}: fractional Audio Comp frame ranges verified on fixed and candidate packages`);
+    for (const { selection, corePath, packagePath } of takeScoreCases) {
+      for (const [flag, path, memberPath] of [["--auto-core", corePath, null], ["--auto", packagePath, takeMember]]) {
+        const before = await readFile(path);
+        const result = run("ostf-validate", flag, path);
+        assert.equal(result.status, selection === "absent" ? 1 : 0, result.error?.message ?? result.stderr);
+        const report = JSON.parse(result.stdout);
+        assert.equal(report.stage, memberPath === null ? "candidate-core" : "candidate-package");
+        assert.equal(report.error, null);
+        assert.deepEqual(report.diagnostics, selection === "absent" ? [
+          { memberPath, keyword: "unresolved-active-comp", pointer: "/takeGroups/0/activeCompId" },
+        ] : []);
+        assert.deepEqual(await readFile(path), before);
+      }
+    }
+    console.log(`${label}: candidate MIDI Take Group selection verified for Core and packaged Score`);
     const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
     assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
     assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);

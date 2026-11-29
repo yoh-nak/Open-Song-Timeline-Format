@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補ScoreのMIDI Take Group検査を両SDK・Validatorに接続
+
+固定5.4.0の `midiTakeGroup51` から継承した選択・参照・Clip Choiceの検査を、候補版の公開APIに接続した。単体とOSTFP内のScoreに同じ診断コードとJSON Pointerを返す。資料とサンプルは `examples/sdk/midi-take-selection.candidate.ostf` を共用する。WindowsでTypeScriptビルド、`bytes.test.mjs` 37件、Pythonの `test_bytes.py` 33件が通過した。選択した無音Comp、参照切れ、原本保持、検査量の上限、入力版の拒否を確認した。次はクリーンなコミットからnpmとwheelを再構築し、単体とパッケージのCLIを検証する。
+
 ## 固定版と候補版の配布CLIで分数フレームの診断を照合
 
 継承Take／Comp §8の `fit` の式を使い、100フレームを3 Tickに割り当てた入力を追加した。中央1 Tickを整数区間 [33, 67) で保存すると、両CLIとも元の理想区間を [100/3, 200/3) と報告し、出力Regionを指した。ゲイン・フェードは一致、終了コードは1、検査後のZIPはバイト一致。Windowsで19bf89bから隔離導入したnpmとwheelを使い、`tools/check_installed_sdk_clis.mjs` が完走した。検証対象は固定OSTFP 1.4.0と候補2.0.0。次は候補CoreのMIDI Take Group診断を単体Scoreとパッケージで揃える。
