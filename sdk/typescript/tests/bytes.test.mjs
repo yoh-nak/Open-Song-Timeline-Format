@@ -2650,7 +2650,8 @@ print(baseline.output_identity.sha256)
   const cliDir = await mkdtemp(join(tmpdir(), "ostf-render-migration-"));
   const cliSource = join(cliDir, "legacy.ostfp"), cliOutput = join(cliDir, "draft.ostfp");
   const cliCandidate = join(cliDir, "candidate.ostfp");
-  const cliCommand = process.features.typescript === "transform"
+  const cliCommand = installedSdk ? [join(installedSdk, "bin", "ostf-convert.mjs")]
+    : process.features.typescript === "transform"
     ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--converter"]
     : [fileURLToPath(new URL("../bin/ostf-convert.mjs", import.meta.url))];
   const runCli = (...args) => spawnSync(process.execPath, [...cliCommand, ...args], { encoding: "utf8" });
