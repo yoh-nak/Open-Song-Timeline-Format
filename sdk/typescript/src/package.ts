@@ -2750,6 +2750,12 @@ export async function inspectOstfp(source: Uint8Array, limits: OstfpLimits): Pro
   return inspectOstfpMembers(original, members, "5.4.0");
 }
 
+/** Identify native generation, reproducibility and exchange history excluded from a fixed musical snapshot. */
+export function isFixedTransferHistory(document: { role?: unknown; family?: unknown }) {
+  return document.role === "generation" || document.role === "reproducibility" ||
+    document.family === "OSTF-Generation-Exchange" || document.family === "OSTF-Efficient-Exchange";
+}
+
 /** Check the supported musical owners and their complete local resource closure. */
 export function closedMusicalSnapshotDocuments(project: OstfpInspection) {
   const manifest = record(parseJson(project.readMember("manifest.json").copyBytes()));

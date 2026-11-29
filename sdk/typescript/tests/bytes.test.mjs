@@ -34,6 +34,57 @@ const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollap
 
 const { writeStoredOstfp } = await importSdk("zip.js");
 
+test("musical projections preserve shared bytes and omit only identified history", async () => {
+  const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
+  const vectors = JSON.parse(await readFile(new URL("../../fixtures/musical-snapshot-projection.json", import.meta.url)));
+  const load = name => readFile(new URL("../../../reference/ostf-5.4.0/examples/" + name + ".ostfp", import.meta.url));
+  const project = bytes => sdk.projectOstfpMusicalSnapshot(bytes, limits);
+  const json = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limits.maxExpandedBytes);
+  for (const vector of vectors) {
+    const source = await load(vector.source);
+    const parent = await sdk.inspectOstfp(source, limits);
+    const result = await project(source);
+    const snapshot = result.snapshot;
+    assert.deepEqual(Buffer.from(result.original.copyBytes()), source);
+    assert.deepEqual(result.omittedMemberPaths, vector.omitted);
+    assert.equal((await snapshot.original.identify()).sha256, vector.outputSha256);
+    assert.deepEqual([...snapshot.memberPaths].sort(), parent.memberPaths.filter(p => !vector.omitted.includes(p)).sort());
+    for (const path of snapshot.memberPaths.filter(p => p !== "manifest.json")) {
+      assert.deepEqual(snapshot.readMember(path).copyBytes(), parent.readMember(path).copyBytes());
+    }
+    const inventory = await sdk.makeMusicalSnapshotInventory(snapshot.original.copyBytes(), limits, 100000, 300000);
+    assert.equal(inventory.inventory.kind, "musical-snapshot");
+    if (vector.source !== "10-generative-portable-project") continue;
+    const manifest = JSON.parse(Buffer.from(parent.readMember("manifest.json").copyBytes()));
+    const history = manifest.documents.find(row => row.role === "generation");
+    const doc = JSON.parse(Buffer.from(parent.readMember(history.path).copyBytes()));
+    const asset = manifest.assets.find(row => row.path === "resources/two-tap.f64le");
+    doc.resources.push({ id: "history-coefficients", kind: "other", uri: asset.path,
+      sha256: asset.sha256, byteLength: asset.sizeBytes, mediaType: asset.mediaType });
+    const changed = json(doc);
+    history.sha256 = (await changed.identify()).sha256;
+    manifest.bindings.push({ documentPath: history.path, resourceId: "history-coefficients",
+      resourceKind: "generationResource", assetId: asset.id });
+    const transferPath = "exchange/request.json";
+    const transfer = json({ protocol: "OSTF-Efficient-Exchange", protocolVersion: "1.0.0", operation: "inventoryRequest",
+      messageId: "request-inventory", payload: { projectId: manifest.projectId } });
+    manifest.documents.push({ id: "transfer", role: "supplement", path: transferPath, family: "OSTF-Efficient-Exchange",
+      version: "1.0.0", required: false, sha256: (await transfer.identify()).sha256 });
+    const replacements = new Map([[history.path, changed], [transferPath, transfer]]);
+    const repack = () => writeStoredOstfp(parent.scorePath, parent.readMember("mimetype"), json(manifest), parent.score.original,
+      [...manifest.documents, ...manifest.assets].map(row => [row.path, replacements.get(row.path) ?? parent.readMember(row.path)]), limits);
+    const shared = await project(repack().copyBytes());
+    assert.ok(shared.omittedMemberPaths.includes(transferPath));
+    assert.deepEqual(shared.snapshot.resolveResource("dsp.json", "dspResource", "two-tap-coefficients").copyBytes(),
+      parent.readMember(asset.path).copyBytes());
+    assert.equal(JSON.parse(Buffer.from(shared.snapshot.readMember("manifest.json").copyBytes())).bindings
+      .filter(row => row.assetId === asset.id).length, 1);
+    manifest.extensions = { "org.example.history": { assetId: "request-bytes" } };
+    await assert.rejects(project(repack().copyBytes()), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  }
+  await assert.rejects(project(await load("04-portable-dsp")), errorCode("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("history-free snapshot inventories bind every active musical owner", async () => {
   const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
   const parent = await readFile(new URL("../../../reference/ostf-5.4.0/examples/10-generative-portable-project.ostfp", import.meta.url));

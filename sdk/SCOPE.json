@@ -13,6 +13,15 @@
     "kind": "musical-snapshot",
     "scope": "History-free fixed 5.4 OSTFP, with all assets bound to Score, Production, Expression or DSP."
   },
+  "musicalSnapshotProjection": {
+    "typescript": "projectOstfpMusicalSnapshot",
+    "python": "project_ostfp_musical_snapshot",
+    "sourceManifest": "1.4.0",
+    "sourceScore": "5.4.0",
+    "retainedOwners": ["score", "productionSession", "expression", "dsp"],
+    "history": ["generation", "reproducibility", "OSTF-Generation-Exchange", "OSTF-Efficient-Exchange"],
+    "fixture": "fixtures/musical-snapshot-projection.json"
+  },
   "fullProjectInventory": {
     "typescript": "makeFullProjectInventory",
     "python": "make_full_project_inventory",

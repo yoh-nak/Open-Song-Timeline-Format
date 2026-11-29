@@ -3038,6 +3038,11 @@ def inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspec
     return _inspect_ostfp_members(original, members)
 
 
+def _is_fixed_transfer_history(document: dict) -> bool:
+    return (document.get("role") in ("generation", "reproducibility") or
+            document.get("family") in ("OSTF-Generation-Exchange", "OSTF-Efficient-Exchange"))
+
+
 def _closed_musical_snapshot_documents(project: OstfpInspection) -> list:
     manifest = parse_json(project.read_member("manifest.json").copy_bytes())
     documents = manifest["documents"]

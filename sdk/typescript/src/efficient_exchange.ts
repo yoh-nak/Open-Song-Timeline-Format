@@ -1,6 +1,6 @@
 import { ByteSequence, SdkError } from "./index.js";
 import { equalJson, jsonMemberByteLength, parseJson, resolvePointer } from "./json.js";
-import { closedMusicalSnapshotDocuments, inspectDeclaredResourceRegistry, inspectOstfp, matchesAssetDeclaration } from "./package.js";
+import { closedMusicalSnapshotDocuments, inspectDeclaredResourceRegistry, inspectOstfp, isFixedTransferHistory, matchesAssetDeclaration } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { decodeZipPath, zipPathKey } from "./zip-path.js";
 import { writeStoredOstfp } from "./zip.js";
@@ -272,8 +272,7 @@ async function inspectInventoryRecord(
   for (const input of array(manifest.documents, "/value/manifest/documents")) {
     const entry = object(input, "/value/manifest/documents");
     requireMember(entry, "/value/manifest/documents");
-    if (kind === "musical-snapshot" && (entry.role === "generation" || entry.role === "reproducibility" ||
-        entry.family === "OSTF-Generation-Exchange" || entry.family === "OSTF-Efficient-Exchange")) {
+    if (kind === "musical-snapshot" && isFixedTransferHistory(entry)) {
       invalid("/value/manifest/documents");
     }
   }

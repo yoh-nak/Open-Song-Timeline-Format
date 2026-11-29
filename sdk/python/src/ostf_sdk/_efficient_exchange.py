@@ -11,7 +11,8 @@ from typing import Callable, Literal, Mapping, NoReturn
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
 from ._json import _equal_json, _resolve_pointer, json_member_byte_length, parse_json
 from ._package import (
-    OstfpInspection, _closed_musical_snapshot_documents, _inspect_declared_resource_registry, _matches_asset_declaration, inspect_ostfp,
+    OstfpInspection, _closed_musical_snapshot_documents, _inspect_declared_resource_registry,
+    _is_fixed_transfer_history, _matches_asset_declaration, inspect_ostfp,
 )
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import decode_zip_path, zip_path_key
@@ -341,8 +342,7 @@ def _inspect_inventory_record(
     require_member(manifest.get("score"), "/value/manifest/score")
     for entry in _array(manifest.get("documents"), "/value/manifest/documents"):
         require_member(entry, "/value/manifest/documents")
-        if kind == "musical-snapshot" and (entry.get("role") in ("generation", "reproducibility") or
-                entry.get("family") in ("OSTF-Generation-Exchange", "OSTF-Efficient-Exchange")):
+        if kind == "musical-snapshot" and _is_fixed_transfer_history(entry):
             _invalid("/value/manifest/documents")
     document_paths = declared - {"manifest.json", "mimetype"}
     asset_ids: dict[str, dict] = {}

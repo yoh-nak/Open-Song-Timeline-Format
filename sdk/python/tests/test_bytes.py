@@ -3122,6 +3122,68 @@ class EfficientInventoryResponseTests(unittest.TestCase):
 
 
 class EfficientBlobTests(unittest.TestCase):
+    def test_musical_snapshot_projection(self):
+        from ostf_sdk import make_musical_snapshot_inventory, project_ostfp_musical_snapshot
+        limits = OstfpLimits(max_archive_bytes=2000000, max_members=100, max_expanded_bytes=2000000)
+        root = Path(__file__).resolve().parents[3]
+        examples = root / "reference/ostf-5.4.0/examples"
+        vectors = json.loads((root / "sdk/fixtures/musical-snapshot-projection.json").read_text())
+        for vector in vectors:
+            source = (examples / (vector["source"] + ".ostfp")).read_bytes()
+            parent = inspect_ostfp(source, limits)
+            result = project_ostfp_musical_snapshot(source, limits)
+            snapshot = result.snapshot
+            self.assertEqual(result.original.copy_bytes(), source)
+            self.assertEqual(result.omitted_member_paths, tuple(vector["omitted"]))
+            self.assertEqual(snapshot.original.identify().sha256, vector["outputSha256"])
+            self.assertEqual(set(snapshot.member_paths), set(parent.member_paths) - set(vector["omitted"]))
+            for path in set(snapshot.member_paths) - {"manifest.json"}:
+                self.assertEqual(snapshot.read_member(path).copy_bytes(), parent.read_member(path).copy_bytes())
+            self.assertEqual(make_musical_snapshot_inventory(snapshot.original.copy_bytes(), limits, 100000, 300000).inventory.kind,
+                             "musical-snapshot")
+            if vector["source"] != "10-generative-portable-project":
+                continue
+            manifest = json.loads(parent.read_member("manifest.json").copy_bytes())
+            history = next(doc for doc in manifest["documents"] if doc["role"] == "generation")
+            doc = json.loads(parent.read_member(history["path"]).copy_bytes())
+            asset = next(row for row in manifest["assets"] if row["path"] == "resources/two-tap.f64le")
+            doc["resources"].append(dict(id="history-coefficients", kind="other", uri=asset["path"],
+                                         sha256=asset["sha256"], byteLength=asset["sizeBytes"], mediaType=asset["mediaType"]))
+            changed = ByteSequence.capture(json.dumps(doc).encode(), limits.max_expanded_bytes)
+            history["sha256"] = changed.identify().sha256
+            manifest["bindings"].append(dict(documentPath=history["path"], resourceId="history-coefficients",
+                                             resourceKind="generationResource", assetId=asset["id"]))
+            transfer_path = "exchange/request.json"
+            message = dict(protocol="OSTF-Efficient-Exchange", protocolVersion="1.0.0", operation="inventoryRequest",
+                           messageId="request-inventory", payload=dict(projectId=manifest["projectId"]))
+            transfer = ByteSequence.capture(json.dumps(message).encode(), limits.max_expanded_bytes)
+            manifest["documents"].append(dict(id="transfer", role="supplement", path=transfer_path,
+                                              family="OSTF-Efficient-Exchange", version="1.0.0", required=False,
+                                              sha256=transfer.identify().sha256))
+            replacements = {history["path"]: changed, transfer_path: transfer}
+
+            def repack():
+                members = [(row["path"], replacements[row["path"]] if row["path"] in replacements else parent.read_member(row["path"]))
+                           for row in manifest["documents"] + manifest["assets"]]
+                return _write_stored_ostfp(parent.score_path, parent.read_member("mimetype"),
+                                           ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes),
+                                           parent.score.original, members, limits).copy_bytes()
+
+            projection = project_ostfp_musical_snapshot(repack(), limits)
+            self.assertIn(transfer_path, projection.omitted_member_paths)
+            shared = projection.snapshot
+            self.assertEqual(shared.resolve_resource("dsp.json", "dspResource", "two-tap-coefficients").copy_bytes(),
+                             parent.read_member(asset["path"]).copy_bytes())
+            bindings = json.loads(shared.read_member("manifest.json").copy_bytes())["bindings"]
+            self.assertEqual(sum(b["assetId"] == asset["id"] for b in bindings), 1)
+            manifest["extensions"] = {"org.example.history": {"assetId": "request-bytes"}}
+            with self.assertRaises(SdkError) as failure:
+                project_ostfp_musical_snapshot(repack(), limits)
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        with self.assertRaises(SdkError) as failure:
+            project_ostfp_musical_snapshot((examples / "04-portable-dsp.ostfp").read_bytes(), limits)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_musical_snapshot_inventory(self):
         from ostf_sdk import EfficientCommitHost, inspect_bound_inventory, make_full_project_inventory, make_musical_snapshot_inventory
         limits = OstfpLimits(max_archive_bytes=2000000, max_members=100, max_expanded_bytes=2000000)

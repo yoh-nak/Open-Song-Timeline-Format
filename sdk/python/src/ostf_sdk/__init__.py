@@ -42,6 +42,7 @@ __all__ = [
     "CandidateGenerationInput", "inspect_candidate_generation_input",
     "read_blob_range",
     "FullProjectInventory", "ProjectTransferInventory", "make_full_project_inventory", "make_musical_snapshot_inventory",
+    "MusicalSnapshotProjection", "project_ostfp_musical_snapshot",
     "author_draft_evidence", "verify_draft_evidence", "DraftEvidenceVerification",
     "DraftHistoryProjectInspection", "inspect_draft_history_project",
     "DraftHistorySnapshotInspection", "inspect_draft_history_snapshot",
@@ -228,6 +229,7 @@ from ._validation import (CoreSpecialTrackReferenceInspection, CoreVocalReferenc
                           validate_core_special_track_references, validate_core_vocal_references)
 
 from ._lite import LiteCollapseError, LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteCoreConversion, LiteExpansion, LiteOmittedSongField, collapse_to_lite, convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, expand_lite, expand_lite_bytes, project_core_to_lite
+from ._musical_snapshot import MusicalSnapshotProjection, project_ostfp_musical_snapshot
 from ._efficient_exchange import (
     read_blob_range,
     FullProjectInventory, ProjectTransferInventory, make_full_project_inventory, make_musical_snapshot_inventory,

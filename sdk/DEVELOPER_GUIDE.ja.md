@@ -36,6 +36,20 @@ host = EfficientCommitHost(snapshot.inventory, 32)
 
 例10の親プロジェクトには生成履歴があるため、親のZIPをこの関数に渡すと `SDK.UNSUPPORTED_FORMAT` になります。
 
+親の現在の演奏状態から編集を始める場合は、まず親を投影します。以前保存した生成コンテキストと現在の演奏状態は別々に扱えます。
+
+```js
+const result = await projectOstfpMusicalSnapshot(parentBytes, limits);
+const { inventory } = await makeMusicalSnapshotInventory(result.snapshot.original.copyBytes(), limits, 100000, 300000);
+```
+
+```python
+result = project_ostfp_musical_snapshot(parent_bytes, limits)
+inventory = make_musical_snapshot_inventory(result.snapshot.original.copy_bytes(), limits, 100000, 300000).inventory
+```
+
+投影で除いたパスを `omittedMemberPaths`／`omitted_member_paths` で確認できます。元ZIPは `result.original` に残ります。リポジトリのルートで `node examples/sdk/musical_snapshot.mjs` を実行すると、固定例10の親、生成したZIP、編集に使う目録の3つの識別子を確認できます。[実行サンプル](../examples/sdk/musical_snapshot.mjs)
+
 ## 許可した素材の一部を返す
 
 素材を要求した利用者が読める範囲を、ホスト側で先に決めます。以下の `allowedBlobs` と `allowed_blobs` は、この依頼者に共有を許可した素材だけを含む辞書です。値には完全な素材を保持するSDKの `ByteSequence` を格納します。
