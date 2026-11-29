@@ -313,7 +313,7 @@ Special Tracksを含むScoreは、試作移行の入力時と5.4への逆投影�
 | `generation` | 5.4への逆投影で、候補証拠の元バイトを別途保持する指定がない | `generation-subject-reissue-required` |
 | `reproducibility` | 5.4への逆投影で、候補証拠の元バイトを別途保持する指定がない | `reproducibility-subject-reissue-required` |
 
-例として、Manifest上の証拠メンバーのハッシュが正しく、証拠の `subject` が以前のManifestを指す場合は `SDK.STALE_ARTIFACT` を返す。現在の対象に対する再発行が必要になる。上表の阻害理由はTypeScriptとPythonの変換事前検査に対応し、Rustの読取APIは候補証拠の対象不一致を同じ診断で報告する。 保存Renderで `draft-production-review-required` を返した場合、レビュー抽出は対象Production文書の完全バイトと元ZIPの識別子を返す。抽出では再発行を行わず、抽出上限は要求した文書の完全バイトに適用する。
+例として、Manifest上の証拠メンバーのハッシュが正しく、証拠の `subject` が以前のManifestを指す場合は `SDK.STALE_ARTIFACT` を返す。現在の対象に対する再発行が必要になる。上表の阻害理由はTypeScriptとPythonの変換事前検査に対応し、Rustの読取APIは候補証拠の対象不一致を同じ診断で報告する。 保存Renderで `draft-production-review-required` を返した場合、レビュー抽出は対象Production文書の完全バイトと元ZIPの識別子を返す。抽出では再発行を行わず、抽出上限は要求した文書の完全バイトに適用する。 Renderの明示再発行が許可するのは、対応する保存出力の再束縛までとする。未知のProductionホスト拡張が併存する場合は独立のレビュー条件を適用し、同じProductionパスで保留する。
 
 固定0.7の実行イベントを持つ5.4パッケージでは、レビュー用の抽出結果に、固定Scoreを含む元ZIPとイベント文書の完全バイトを保持する。例えば `sessionStarted` のUTCアンカーや状態改訂を読み替えて、6.0候補の準備済みスナップショットとして採用することはできない。固定イベントの再生や複数時点のイベント列の再構成を行う場合は、固定0.7側の契約と元のイベント履歴に従う。
 
