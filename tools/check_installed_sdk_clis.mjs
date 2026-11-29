@@ -366,6 +366,22 @@ sys.stdout.buffer.write(request)
       package: await store(`special-${name}.ostfp`, archive.copyBytes()),
     });
   }
+  const { core: vocalScore } = JSON.parse(await readFile(new URL("../sdk/fixtures/lite-collapse-cases.json", import.meta.url)));
+  const vocalClip = vocalScore.tracks[0].clips[0];
+  vocalClip.vocalPerformances = [{ id: "vocal-performance", voiceId: "missing-voice", noteIds: [vocalClip.notes[0].id] }];
+  const vocalCases = [];
+  for (const [scoreVersion, packageVersion] of [["5.4.0", "1.4.0"], ["6.0.0", "2.0.0"]]) {
+    const score = bytes(JSON.stringify({ ...vocalScore, version: scoreVersion }));
+    const manifest = { packageFormat: "OSTFP", packageVersion, projectId: "vocal-references",
+      title: "Vocal references", score: { path: "score.ostf", format: "OSTF", version: scoreVersion,
+        sha256: (await score.identify()).sha256 }, documents: [], assets: [], bindings: [] };
+    const archive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify(manifest)), score, [], candidateLimits);
+    vocalCases.push({
+      candidate: scoreVersion === "6.0.0",
+      core: await store(`vocal-${scoreVersion}.ostf`, score.copyBytes()),
+      package: await store(`vocal-${scoreVersion}.ostfp`, archive.copyBytes()),
+    });
+  }
   const candidateScore = JSON.parse(Buffer.from(candidateMembers.score.original.copyBytes()));
   const zero = { numerator: 0, denominator: 1 };
   const one = { numerator: 1, denominator: 1 };
@@ -1063,6 +1079,21 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       }
     }
     console.log(`${label}: candidate Special Tracks, Musical Model and Notation reference diagnostics verified for Core and OSTFP`);
+    for (const fixture of vocalCases) {
+      const coreArgs = fixture.candidate ? ["--candidate-core", fixture.core] : ["--core", fixture.core];
+      const packageArgs = fixture.candidate ? ["--candidate", fixture.package] : [fixture.package];
+      for (const [args, stage] of [
+        [coreArgs, fixture.candidate ? "candidate-core" : "core-vocal-references"],
+        [packageArgs, fixture.candidate ? "candidate-package" : "core-vocal-references"],
+      ]) {
+        const invalid = run("ostf-validate", ...args);
+        assert.equal(invalid.status, 1, invalid.error?.message ?? invalid.stderr);
+        const report = JSON.parse(invalid.stdout);
+        assert.equal(report.stage, stage);
+        assert.equal(report.error?.code, "SDK.UNRESOLVED_RESOURCE");
+      }
+    }
+    console.log(`${label}: baseline and candidate Validators rejected dangling Voices without Special Tracks`);
     for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
       [malformedCandidateCorePath, "--candidate-core", 1]]) {
       const explicit = run("ostf-validate", mode, path);
