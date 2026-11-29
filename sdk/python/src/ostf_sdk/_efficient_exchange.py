@@ -10,7 +10,7 @@ from typing import Callable, Literal, Mapping, NoReturn
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _require_count
 from ._json import _equal_json, _resolve_pointer, json_member_byte_length, parse_json
-from ._package import _inspect_declared_resource_registry, _matches_asset_declaration, inspect_ostfp
+from ._package import OstfpInspection, _inspect_declared_resource_registry, _matches_asset_declaration, inspect_ostfp
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import decode_zip_path, zip_path_key
 
@@ -153,6 +153,65 @@ def _array(value: object, pointer: str) -> list:
         _invalid(pointer)
     return value
 
+
+
+@dataclass(frozen=True, slots=True)
+class FullProjectInventory:
+    project: OstfpInspection
+    inventory: BoundInventoryInspection
+
+
+def make_full_project_inventory(
+    source: bytes | bytearray, limits: OstfpLimits, max_inventory_bytes: int, max_record_bytes: int,
+) -> FullProjectInventory:
+    """Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP."""
+    _require_count(max_inventory_bytes, "max_inventory_bytes")
+    _require_count(max_record_bytes, "max_record_bytes")
+    project = inspect_ostfp(source, limits)
+    if project.required_opaque_document_paths:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Required opaque documents need dependency review.")
+    if (project.unresolved_external_asset_ids or project.unbound_resources or
+            any(use.status != "bound" for use in project.resource_uses)):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Full-project inventory requires closed local dependencies.")
+    manifest_bytes = project.read_member("manifest.json")
+    if manifest_bytes.byte_length > max_inventory_bytes:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Manifest exceeds the inventory limit.")
+    raw = manifest_bytes.copy_bytes()
+    manifest = parse_json(raw, require_number_round_trip=True)
+    media = {asset["path"]: asset["mediaType"] for asset in manifest["assets"]}
+    media["mimetype"] = "text/plain"
+    media.update((path, "application/octet-stream") for path in project.opaque_document_paths)
+
+    def compact(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+    prefix = compact({"format": "OSTF-Transfer-Inventory", "version": "1.0.0", "projectId": manifest["projectId"],
+                      "kind": "full-project", "closure": "closed", "manifestPath": "manifest.json"})[:-1] + b',"manifest":'
+    member_prefix = b',"members":['
+    size = len(prefix) + len(raw) + len(member_prefix) + 2
+    rows = []
+    members = {}
+    for path in project.member_paths:
+        member = project.read_member(path)
+        row = compact({"path": path, "blob": member.identify().as_dict(), "mediaType": media.get(path, "application/json")})
+        size += len(row) + (1 if rows else 0)
+        if size > max_inventory_bytes:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Inventory exceeds its byte limit.")
+        rows.append(row)
+        members[path] = member
+    value = b"".join((prefix, raw, member_prefix, b",".join(rows), b"]}"))
+    identity = ByteSequence.capture(value, max_inventory_bytes).identify()
+    header = compact(identity.as_dict())[:-1] + b',"dataBase64":"'
+    middle = b'","value":'
+    if len(header) + 4 * ((len(value) + 2) // 3) + len(middle) + len(value) + 1 > max_record_bytes:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Bound inventory exceeds its record byte limit.")
+    record = b"".join((header, b64encode(value), middle, value, b"}"))
+    inspected = inspect_bound_inventory(record, max_record_bytes, max_inventory_bytes, members)
+    if any(row.status != "verified" for row in inspected.availability):
+        _invalid("/value/members")
+    if any(row.status != "matched-declaration" for row in inspected.binding_evidence):
+        _invalid("/value/manifest/bindings")
+    return FullProjectInventory(project, inspected)
 
 
 def inspect_bound_inventory(

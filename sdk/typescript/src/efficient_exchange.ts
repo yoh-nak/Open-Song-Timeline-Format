@@ -106,6 +106,61 @@ function array(value: unknown, pointer: string): readonly unknown[] {
 /** Verify a standalone BoundInventory record and inspect its declared file closure. */
 export type InventoryMemberAvailability = "missing" | "verified" | "identity-mismatch" | "manifest-view-mismatch";
 
+/** Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP. */
+export async function makeFullProjectInventory(
+  source: Uint8Array, limits: OstfpLimits, maxInventoryBytes: number, maxRecordBytes: number,
+) {
+  if (![maxInventoryBytes, maxRecordBytes].every(n => Number.isSafeInteger(n) && n >= 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonnegative inventory and record byte limits.");
+  }
+  const project = await inspectOstfp(source, limits);
+  if (project.requiredOpaqueDocumentPaths.length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Required opaque documents need dependency review.");
+  }
+  if (project.unresolvedExternalAssetIds.length || project.unboundResources.length ||
+      project.resourceUses.some(use => use.status !== "bound")) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Full-project inventory requires closed local dependencies.");
+  }
+  const manifestBytes = project.readMember("manifest.json");
+  if (manifestBytes.byteLength > maxInventoryBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Manifest exceeds the inventory limit.");
+  const raw = manifestBytes.copyBytes();
+  const manifest = parseJson(raw, "round-trip") as {
+    projectId: string; assets: { path: string; mediaType: string }[];
+  };
+  const media = new Map(manifest.assets.map(asset => [asset.path, asset.mediaType]));
+  media.set("mimetype", "text/plain");
+  for (const path of project.opaqueDocumentPaths) media.set(path, "application/octet-stream");
+  const prefix = JSON.stringify({ format: "OSTF-Transfer-Inventory", version: "1.0.0", projectId: manifest.projectId,
+    kind: "full-project", closure: "closed", manifestPath: "manifest.json" }).slice(0, -1) + ',"manifest":';
+  const memberPrefix = ',"members":[';
+  const encoder = new TextEncoder();
+  let size = encoder.encode(prefix).length + raw.length + memberPrefix.length + 2;
+  const rows: string[] = [];
+  const members = new Map<string, ByteSequence>();
+  for (const path of project.memberPaths) {
+    const member = project.readMember(path);
+    const { sha256, byteLength } = await member.identify();
+    const row = JSON.stringify({ path, blob: { sha256, byteLength }, mediaType: media.get(path) ?? "application/json" });
+    size += encoder.encode(row).length + (rows.length ? 1 : 0);
+    if (size > maxInventoryBytes) throw new SdkError("SDK.RESOURCE_LIMIT", "Inventory exceeds its byte limit.");
+    rows.push(row);
+    members.set(path, member);
+  }
+  const value = prefix + new TextDecoder("utf-8", { fatal: true }).decode(raw) + memberPrefix + rows.join(",") + "]}";
+  const inventory = ByteSequence.capture(encoder.encode(value), maxInventoryBytes);
+  const { sha256, byteLength } = await inventory.identify();
+  const header = JSON.stringify({ sha256, byteLength }).slice(0, -1) + ',"dataBase64":"';
+  const middle = '","value":';
+  if (header.length + 4 * Math.ceil(byteLength / 3) + middle.length + byteLength + 1 > maxRecordBytes) {
+    throw new SdkError("SDK.RESOURCE_LIMIT", "Bound inventory exceeds its record byte limit.");
+  }
+  const record = encoder.encode(header + encodeBase64(inventory.copyBytes()) + middle + value + "}");
+  const inspected = await inspectBoundInventory(record, maxRecordBytes, maxInventoryBytes, members);
+  if (inspected.availability.some(row => row.status !== "verified")) invalid("/value/members");
+  if (inspected.bindingEvidence.some(row => row.status !== "matched-declaration")) invalid("/value/manifest/bindings");
+  return Object.freeze({ project, inventory: inspected });
+}
+
 export async function inspectBoundInventory(
   source: Uint8Array, maxRecordBytes: number, maxInventoryBytes: number,
   localMembers?: ReadonlyMap<string, ByteSequence>,
@@ -394,6 +449,14 @@ export async function assembleEfficientBlob(
   return result;
 }
 
+function encodeBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 4096) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 4096));
+  }
+  return btoa(binary);
+}
+
 function blobChunkBytes(messageId: string, inReplyTo: string, range: ReturnType<typeof blobRange>, chunkSha256: string, dataBase64: string) {
   const { blob, offset, byteLength } = range;
   const response = { protocol: "OSTF-Efficient-Exchange", protocolVersion: "1.0.0", operation: "blobChunk",
@@ -450,11 +513,7 @@ export async function makeEfficientBlobChunk(
   const bytes = original.copyRange(range.offset, range.byteLength, maxChunkBytes);
   const chunk = ByteSequence.capture(bytes, maxChunkBytes);
   const { sha256: chunkSha256 } = await chunk.identify();
-  let binary = "";
-  for (let offset = 0; offset < bytes.length; offset += 4096) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 4096));
-  }
-  return ByteSequence.capture(blobChunkBytes(messageId, request.messageId, range, chunkSha256, btoa(binary)), maxMessageBytes);
+  return ByteSequence.capture(blobChunkBytes(messageId, request.messageId, range, chunkSha256, encodeBase64(bytes)), maxMessageBytes);
 }
 
 /** Inspect selector syntax and bounds without resolving documents or entities. */

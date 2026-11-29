@@ -165,13 +165,15 @@ const installedTests = ["strict Lite collapse reports actual output and bounded 
   "strict OSTFP collapse identifies the archive and reports separate document findings",
   "SDK declares its bounded standalone Lite offer in a fresh profile",
   "offer selection keeps features, dependencies and actions inside a coherent offer",
-  "authorized blob range replies reproduce fixed Efficient Exchange transfers"];
+  "authorized blob range replies reproduce fixed Efficient Exchange transfers",
+  "closed full-project inventories retain every member and its original identity"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
 for (const name of installedTests) assert.ok(installedLog.includes(name), "Missing installed SDK test: " + name);
 run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_describe_sdk_capabilities", "ByteContractTests.test_selects_only_one_coherent_offer",
   "EfficientBlobTests.test_authorized_blob_range",
+  "EfficientBlobTests.test_full_project_inventory",
   "LiteCollapseReportTests.test_strict_report_and_bounded_refusals",
   "LiteWrapperAndProjectionTests.test_wrapper_reports_archive_identity_and_separate_document_findings"]);
 console.log("PASS strict Core and OSTFP Lite refusal reports against isolated npm and wheel");

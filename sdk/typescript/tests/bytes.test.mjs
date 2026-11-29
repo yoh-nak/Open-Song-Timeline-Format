@@ -34,6 +34,53 @@ const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollap
 
 const { writeStoredOstfp } = await importSdk("zip.js");
 
+test("closed full-project inventories retain every member and its original identity", async () => {
+  const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 100 };
+  const example = name => readFile(new URL("../../../reference/ostf-5.4.0/examples/" + name + ".ostfp", import.meta.url));
+  const make = (source, inner = 100000, outer = 300000) => sdk.makeFullProjectInventory(source, limits, inner, outer);
+  for (const name of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback", "09-reproducibility",
+    "10-generative-portable-project", "12-generation-candidate"]) {
+    const source = await example(name);
+    const { inventory, project } = await make(source);
+    assert.deepEqual(Buffer.from(project.original.copyBytes()), source);
+    assert.equal(inventory.kind, "full-project");
+    const record = JSON.parse(Buffer.from(inventory.original.copyBytes()));
+    assert.deepEqual(Buffer.from(record.dataBase64, "base64"), Buffer.from(inventory.inventoryBytes.copyBytes()));
+    assert.deepEqual(record.value.manifest, JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes())));
+    assert.deepEqual(inventory.members.map(row => row.path).sort(), [...project.memberPaths].sort());
+    assert.ok(inventory.availability.every(row => row.status === "verified"));
+    assert.ok(inventory.bindingEvidence.every(row => row.status === "matched-declaration"));
+    for (const { path, sha256, byteLength } of inventory.members) {
+      assert.deepEqual(await project.readMember(path).identify(), { sha256, byteLength });
+    }
+    if (name !== "04-portable-dsp") continue;
+    assert.equal(inventory.inventoryIdentity.sha256, "45a9d567c3ce771e40b074c7ca61d53d1a1520ef46fd4c2545c582ca8aad36c0");
+    const inner = inventory.inventoryBytes.byteLength, outer = inventory.original.byteLength;
+    assert.deepEqual((await make(source, inner, outer)).inventory.original.copyBytes(), inventory.original.copyBytes());
+    await assert.rejects(make(source, inner - 1, outer), errorCode("SDK.RESOURCE_LIMIT"));
+    await assert.rejects(make(source, inner, outer - 1), errorCode("SDK.RESOURCE_LIMIT"));
+    const manifest = record.value.manifest;
+    const bytes = data => ByteSequence.capture(Buffer.from(data), 100000);
+    const opaque = bytes([0xf0, 0x00, 0x43]);
+    const path = "extras/opaque.bin";
+    const descriptor = { id: "extra", path, family: "example.opaque", version: "1.0.0", role: "supplement",
+      required: false, sha256: (await opaque.identify()).sha256 };
+    manifest.documents.push(descriptor);
+    const repack = () => writeStoredOstfp(project.scorePath, project.readMember("mimetype"), bytes(JSON.stringify(manifest)),
+      project.score.original, [...manifest.documents, ...manifest.assets].map(row =>
+        [row.path, row.path === path ? opaque : project.readMember(row.path)]), limits).copyBytes();
+    const extra = await make(repack());
+    assert.equal(extra.inventory.members.find(row => row.path === path).mediaType, "application/octet-stream");
+    assert.deepEqual(extra.project.readMember(path).copyBytes(), opaque.copyBytes());
+    descriptor.required = true;
+    await assert.rejects(make(repack()), errorCode("SDK.UNSUPPORTED_FORMAT"));
+    descriptor.required = false;
+    manifest.externalAssets = [{ id: "remote", uri: "https://example.invalid/media", purpose: "other",
+      onMissing: "warn", authorizationRequired: true }];
+    await assert.rejects(make(repack()), errorCode("SDK.UNRESOLVED_RESOURCE"));
+  }
+});
+
 test("MIDI Comp migration requires a resolvable saved selection in Core and OSTFP", async () => {
   const candidate = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
   const limits = { maxArchiveBytes: 50000, maxExpandedBytes: 50000, maxMembers: 10 };

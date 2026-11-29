@@ -1,5 +1,23 @@
 # OSTF SDK 開発者マニュアル
 
+## OSTFP全体を転送する目録を作る
+
+固定5.4のパッケージを読み、各メンバーのパス、長さ、SHA-256を取得できます。生成履歴や元の音声も転送対象に含まれます。固定例 `04-portable-dsp.ostfp` では、8メンバーと2件の素材束縛が照合されます。
+
+```js
+const { project, inventory } = await makeFullProjectInventory(packageBytes, limits, 100000, 300000);
+const record = inventory.original.copyBytes(); // 送信するBoundInventory
+const score = project.readMember(project.scorePath); // 要求に応じて渡す原本
+```
+
+```python
+result = make_full_project_inventory(package_bytes, limits, 100000, 300000)
+record = result.inventory.original.copy_bytes()
+score = result.project.read_member(result.project.score_path)
+```
+
+最後の2引数は順に、目録本体とBase64を含む送信用レコードの最大バイト数です。目録を後で指定する際は `inventory.inventoryIdentity`／`inventory.inventory_identity` を使います。元のZIPの識別子は `project.original.identify()` で取得できます。参照が未解決の場合や未知の必須文書がある場合は、その原因を解決してから再度作成します。
+
 ## 許可した素材の一部を返す
 
 素材を要求した利用者が読める範囲を、ホスト側で先に決めます。以下の `allowedBlobs` と `allowed_blobs` は、この依頼者に共有を許可した素材だけを含む辞書です。値には完全な素材を保持するSDKの `ByteSequence` を格納します。

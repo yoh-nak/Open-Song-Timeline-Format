@@ -7,6 +7,15 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "fullProjectInventory": {
+    "typescript": "makeFullProjectInventory",
+    "python": "make_full_project_inventory",
+    "kind": "full-project",
+    "inventoryVersion": "1.0.0",
+    "manifestVersion": "1.4.0",
+    "scoreVersion": "5.4.0",
+    "scope": "Closed local project, including all history and optional opaque members."
+  },
   "blobRangeResolver": {
     "typescript": "readBlobRange",
     "python": "read_blob_range",
@@ -236,7 +245,6 @@
   ],
   "nativeModuleConformanceClaims": [],
   "unimplementedContractOperations": [
-    "makeInventory",
     "readFragment",
     "makeProposal",
     "stageProposal",
@@ -264,7 +272,7 @@
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
-    "openProject", "describeCapabilities", "selectOffer", "readBlobRange", "expandLite", "collapseToLite"
+    "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "expandLite", "collapseToLite"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

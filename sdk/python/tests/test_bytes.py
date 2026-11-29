@@ -3122,6 +3122,65 @@ class EfficientInventoryResponseTests(unittest.TestCase):
 
 
 class EfficientBlobTests(unittest.TestCase):
+    def test_full_project_inventory(self):
+        from ostf_sdk import make_full_project_inventory
+        limits = OstfpLimits(max_archive_bytes=2000000, max_members=100, max_expanded_bytes=2000000)
+        examples = Path(__file__).resolve().parents[3] / "reference/ostf-5.4.0/examples"
+        for path in sorted(examples.glob("*.ostfp")):
+            with self.subTest(example=path.name):
+                source = path.read_bytes()
+                result = make_full_project_inventory(source, limits, 100000, 300000)
+                project, inventory = result.project, result.inventory
+                record = json.loads(inventory.original.copy_bytes())
+                self.assertEqual(project.original.copy_bytes(), source)
+                self.assertEqual(inventory.kind, "full-project")
+                self.assertEqual(b64decode(record["dataBase64"], validate=True), inventory.inventory_bytes.copy_bytes())
+                self.assertEqual(record["value"]["manifest"], json.loads(project.read_member("manifest.json").copy_bytes()))
+                self.assertCountEqual([row.path for row in inventory.members], project.member_paths)
+                self.assertTrue(all(row.status == "verified" for row in inventory.availability))
+                self.assertTrue(all(row.status == "matched-declaration" for row in inventory.binding_evidence))
+                for row in inventory.members:
+                    self.assertEqual(project.read_member(row.path).identify().as_dict(),
+                                     {"sha256": row.sha256, "byteLength": row.byte_length})
+        source = (examples / "04-portable-dsp.ostfp").read_bytes()
+        result = make_full_project_inventory(source, limits, 100000, 300000)
+        project, inventory = result.project, result.inventory
+        self.assertEqual(inventory.inventory_identity.sha256, "45a9d567c3ce771e40b074c7ca61d53d1a1520ef46fd4c2545c582ca8aad36c0")
+        inner, outer = inventory.inventory_bytes.byte_length, inventory.original.byte_length
+        exact = make_full_project_inventory(source, limits, inner, outer)
+        self.assertEqual(exact.inventory.original.copy_bytes(), inventory.original.copy_bytes())
+        for cap, record_cap in ((inner - 1, outer), (inner, outer - 1)):
+            with self.assertRaises(SdkError) as failure:
+                make_full_project_inventory(source, limits, cap, record_cap)
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        opaque = ByteSequence.capture(bytes([0xf0, 0, 0x43]), 3)
+        path = "extras/opaque.bin"
+        descriptor = {"id": "extra", "path": path, "family": "example.opaque", "version": "1.0.0", "role": "supplement",
+                      "required": False, "sha256": opaque.identify().sha256}
+        manifest["documents"].append(descriptor)
+
+        def repack():
+            members = [(row["path"], opaque if row["path"] == path else project.read_member(row["path"]))
+                       for row in manifest["documents"] + manifest["assets"]]
+            return _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                                       ByteSequence.capture(json.dumps(manifest).encode(), 100000),
+                                       project.score.original, members, limits).copy_bytes()
+
+        extra = make_full_project_inventory(repack(), limits, 100000, 300000)
+        self.assertEqual(next(row.media_type for row in extra.inventory.members if row.path == path), "application/octet-stream")
+        self.assertEqual(extra.project.read_member(path).copy_bytes(), opaque.copy_bytes())
+        descriptor["required"] = True
+        with self.assertRaises(SdkError) as failure:
+            make_full_project_inventory(repack(), limits, 100000, 300000)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        descriptor["required"] = False
+        manifest["externalAssets"] = [{"id": "remote", "uri": "https://example.invalid/media", "purpose": "other",
+                                      "onMissing": "warn", "authorizationRequired": True}]
+        with self.assertRaises(SdkError) as failure:
+            make_full_project_inventory(repack(), limits, 100000, 300000)
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+
     def test_authorized_blob_range(self):
         from ostf_sdk import read_blob_range
         fixture = json.loads((Path(__file__).resolve().parents[3] / "reference/ostf-5.4.0/examples/08-efficient-exchange.json").read_bytes())

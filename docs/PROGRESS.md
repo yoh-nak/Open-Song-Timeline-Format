@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 固定5.4の全プロジェクトから転送目録を作成
+
+両SDKが固定版の6つのOSTFP例から全メンバーを識別し、Efficient Exchange 1.0.0のBoundInventoryを作成した。例04では、元のZIPとは別に、目録本体3,540バイトと送信用レコード8,380バイトを得た。両言語の目録のSHA-256は一致した。任意の未知文書の原本保持、未知の必須文書・外部素材・サイズ超過の拒否も検査した。[APIと使用例](../sdk/DEVELOPER_GUIDE.ja.md#ostfp全体を転送する目録を作る)
+
+WindowsでTypeScriptビルド・42試験、Pythonの38試験、19系列・89ファイルの参照検査が成功した。配布パッケージの試験対象にも追加した。先行する素材範囲応答のCIは成功した。次の工程は、履歴を含まない音楽スナップショットについて、Score・Production・Expression・DSPと素材の所属を検査して転送目録を作成すること。[素材範囲応答のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46291995063)
+
 ## 許可された素材からEfficient Exchangeの範囲要求に応答
 
 両SDKに `readBlobRange`／`read_blob_range` を実装した。ホストが依頼者に対するアクセス権を判断し、SDKが完全な素材の識別子、半開区間、チャンクのSHA-256を確認して返信する。応答のJSONとBase64を含むサイズを事前に計算し、上限超過時は素材の取得前に拒否する。[利用例](../sdk/DEVELOPER_GUIDE.ja.md#許可した素材の一部を返す)
