@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの歌詞内部とVoiceの参照検査
+
+固定5.4の `lyricPhrase`、`lyricUnit`、`lyricAlignment`、`lyricVoice` 定義に従い、歌詞内の参照先、Note・Trackへのリンク、Voiceを指定したAlignmentでの歌詞文書とTrackの所属を照合する。Voice指定のないAlignmentは存在確認を行う。Windows Rust 1.85.1で単体15件と候補ZIP回帰試験1件が通過した。歌詞リンクの正負例は単体試験で確認した。次は歌詞付き候補ZIP、Vocal Performanceへの参照と、未対応のCore領域の検査。
+
 ## 2026-11-29 — Rust SDKの主歌詞文書参照と歌詞・素材ID
 
 固定5.4の `schema/ostf-5.4.0.schema.json` とPython SDKのSong参照に合わせ、`primaryLyricDocumentId` が歌詞文書を指すことを検査して概要に返す。歌詞文書・Phrase・Unit・Alignment・Voiceと素材宣言のIDを既存のCore概要のID索引に加える。Windows Rust 1.85.1で単体15件とTypeScript生成候補ZIPの統合1件が通過した。次は歌詞内部のリンクとNote・Trackへの参照を解決する。

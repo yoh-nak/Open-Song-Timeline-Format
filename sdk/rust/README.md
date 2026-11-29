@@ -20,3 +20,4 @@ To exercise the shared fixtures, set `OSTF_TEST_STORED_ZIP` to the stored candid
 
 After building the TypeScript SDK, run `node sdk/rust/tests/candidate_interop_fixture.mjs output.ostfp` from the repository root. Set `OSTF_TEST_SDK_CANDIDATE` to that path and run the ignored `reads_typescript_prepared_session_and_evidence` Rust test.
 `inspect_score_overview` reads title, melody track and primary lyric document references, PPQ, tempo and meter events, sections, optional duration and bar origin, tracks, clip names, enabled state and spans, and note previews with pitch or resolved Sound Slot IDs, velocity and enabled state from a bounded 5.4 or candidate 6.0 Score. Use `score_overview` on verified package bindings to also check the Manifest Score version.
+The overview checks lyric links among documents, phrases, units, alignments and voices, including note and track ownership when an alignment names a voice.
