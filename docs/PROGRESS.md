@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 有限VisitのTimeline終端対照がUbuntu・macOSで通過
+
+16971e1のCI 46247527801で、TypeScript・Python公開API試験の終端一致と1 Tick超過、およびRust候補試験の終端対照・null・総演奏長超過が含まれるステップの成功を両OSで確認した。確認時点ではC++候補全体と配布監査が実行中。次工程は複数Sectionの区間投影を言語間で照合する。
+
 ## 有限Visitの候補CIに固定5.4資料の展開を追加
 
 CI 46247346906のUbuntu・macOS候補ジョブで終端テスト手順が失敗。Ubuntuログでは、公開セッション試験が使用する固定5.4の10-generative-portable-project.ostfpが未展開で、テスト本体へ到達していなかった。候補CIで既存のbootstrap_baseline.pyを実行してから試験するよう修正した。差分検査済み。次は修正後CIでTypeScript・Python・Rustの実行結果を確認する。
