@@ -853,6 +853,19 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 if (!entityIds.insert(section.id).second) invalid();
             for (const auto& change : overview.timeline.keyChanges)
                 if (!entityIds.insert(change.id).second) invalid();
+            if (root.contains("harmony")) {
+                const auto& harmony = required(root, "harmony");
+                for (const auto* field : {"chords", "scales"}) {
+                    const auto& events = required(harmony, field);
+                    if (!events.is_array()) invalid();
+                    for (const auto& event : events.array_range()) {
+                        const auto id = text(event, "id");
+                        if (id.empty() || !entityIds.insert(id).second) invalid();
+                        const auto start = integerField(event, "start", 0, maxScoreTick);
+                        integerField(event, "duration", 1, maxScoreTick - start);
+                    }
+                }
+            }
             if (root.contains("resources")) {
                 const auto& resources = required(root, "resources");
                 if (!resources.is_array()) invalid();
