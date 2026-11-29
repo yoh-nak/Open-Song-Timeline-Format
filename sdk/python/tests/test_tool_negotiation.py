@@ -982,6 +982,9 @@ class ToolNegotiationTest(unittest.TestCase):
                             candidate_split.copy_bytes())
                         alternate = json.loads(candidate_after.read_member("production.json").copy_bytes())
                         group = alternate["audioTakeGroups"][0]
+                        alternate["audioModel"] = {"id": "audio-model", "profileVersion": "1.0.0", "sources": [
+                            {"id": "recording", "assetId": "memo", "assetSha256": wave_hash,
+                             "role": "original", "decoding": "pcm-container"}]}
                         group["comps"].append(dict(group["comps"][0], id="alternate-comp",
                                                    outputAudioRegionIds=["alternate-output"],
                                                    compRegions=[dict(row, id=row["id"] + "-alternate")

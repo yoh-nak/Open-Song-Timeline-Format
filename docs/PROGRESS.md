@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 素材のみを記述するAudio ModelでComp選択を保存
+
+候補OSTFPでAudio Modelの素材宣言を検査・保持し、2つのComp間を切り替えて再読込した。既定を継承するVisitのみが切り替わり、出力ZIPは期待値と完全一致した。WindowsでTypeScriptビルドと14試験、Python 12試験が通過した。Renderを持つAudio Modelの変更は引き続き要レビュー。次は保存Renderの適用範囲と、選択変更による古いRenderの判定を試験する。
+
 ## 複数Audio Comp間の切替と有限Visitを検証
 
 同じ候補OSTFPの素材を参照する2つの保存済みComp間で選択を変更した。再読込後、既定を継承するVisitだけが新しい選択に切り替わり、無音指定と元のCompの明示指定は保持された。出力ミュートと再計算したManifestを含む期待ZIPと完全一致した。WindowsでTypeScript 14件、Python 12件が通過した。次はAudio Modelを含むパッケージで保存選択を変更した場合のRender依存と鮮度の扱いを確認する。

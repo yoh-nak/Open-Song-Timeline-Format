@@ -916,6 +916,9 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           assert.deepEqual(cleared.copyBytes(), consistent.copyBytes());
           const alternate = structuredClone(invalidRegionDocument);
           const group = alternate.audioTakeGroups[0];
+          alternate.audioModel = { id: "audio-model", profileVersion: "1.0.0", sources: [{
+            id: "recording", assetId: "memo", assetSha256: waveHash, role: "original", decoding: "pcm-container",
+          }] };
           group.comps.push({ ...group.comps[0], id: "alternate-comp", outputAudioRegionIds: ["alternate-output"],
             compRegions: group.comps[0].compRegions.map(region => ({ ...region, id: region.id + "-alternate" })) });
           alternate.audioRegions.push({ ...alternate.audioRegions[outputIndex], id: "alternate-output", mute: true });
@@ -931,6 +934,10 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
           alternate.audioRegions[outputIndex].mute = true;
           alternate.audioRegions.at(-1).mute = false;
           assert.deepEqual(switched.copyBytes(), (await packageWithProduction(alternate)).copyBytes());
+          alternate.audioModel.renders = [];
+          const requiresReview = await packageWithProduction(alternate);
+          await assert.rejects(sdk.writeCandidateAudioCompSelection(requiresReview.copyBytes(), await requiresReview.identify(),
+            limits, "group", "comp"), error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
           await assert.rejects(sdk.writeCandidateAudioCompSelection(cleared.copyBytes(), pin, limits, "group", null),
             error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
           invalidRegionDocument.audioRegions[outputIndex].sourceFrameCount += 1;

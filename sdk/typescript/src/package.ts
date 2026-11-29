@@ -5185,7 +5185,9 @@ export async function writeCandidateAudioCompSelection(
     throw new SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.");
   }
   if (group.activeCompId === compId) return project.original;
-  if (manifestNeedsScoreReview(manifestValue) || value.audioModel !== undefined ||
+  const audioModel = record(value.audioModel ?? {});
+  const audioModelNeedsReview = Object.keys(audioModel).some(key => !["id", "profileVersion", "sources"].includes(key));
+  if (manifestNeedsScoreReview(manifestValue) || audioModelNeedsReview ||
       records(value.hostExtensions ?? []).length || documents.some(doc => doc.role !== "productionSession")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.");
   }

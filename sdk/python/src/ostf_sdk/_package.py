@@ -5717,7 +5717,8 @@ def write_candidate_audio_comp_selection(
         raise SdkError("SDK.INVALID_STRUCTURE", "Original Audio Take Group selection has diagnostics.")
     if group["activeCompId"] == comp_id:
         return project.original
-    if (_manifest_needs_score_review(manifest_value) or "audioModel" in value or value.get("hostExtensions")
+    audio_model_needs_review = bool(_record(value.get("audioModel", {})).keys() - {"id", "profileVersion", "sources"})
+    if (_manifest_needs_score_review(manifest_value) or audio_model_needs_review or value.get("hostExtensions")
             or any(doc.get("role") != "productionSession" for doc in documents)):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production dependents require separate Audio Comp selection review.")
     mutes = {region_id: comp["id"] != comp_id for comp in comps for region_id in comp["outputAudioRegionIds"]}

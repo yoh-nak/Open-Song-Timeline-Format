@@ -497,4 +497,4 @@ Efficient Exchange §10 の提案事前検査では、供給された基準・�
 
 ## 候補OSTFPの保存済みAudio Compを選択する
 
-対応SDKは元のZIPのSHA-256とバイト長を照合し、指定したAudio Take Group内の既存Compを選択する。null（PythonではNone）は選択解除を表す。activeCompIdと各Comp出力Regionのmuteを一度の保存で更新する。録音候補、明示的なVisit別指定、Score、素材は保持する。同一選択の入力は元のZIPを返す。更新時はProductionのManifestハッシュを更新し、再読込で保存選択を検査する。Audio Model、ホスト拡張、付随文書、要レビューのManifestメタデータを持つパッケージへの変更は別の書込経路を要する。
+対応SDKは元のZIPのSHA-256とバイト長を照合し、指定したAudio Take Group内の既存Compを選択する。null（PythonではNone）は選択解除を表す。activeCompIdと各Comp出力Regionのmuteを一度の保存で更新する。録音候補、明示的なVisit別指定、Score、素材は保持する。同一選択の入力は元のZIPを返す。更新時はProductionのManifestハッシュを更新し、再読込で保存選択を検査する。素材の宣言だけを持つAudio Modelは、束縛とハッシュを検査して元の記述を保持する。Renderや拡張などを宣言するAudio Model、ホスト拡張、付随文書、要レビューのManifestメタデータを持つパッケージへの変更は別の書込経路を要する。
