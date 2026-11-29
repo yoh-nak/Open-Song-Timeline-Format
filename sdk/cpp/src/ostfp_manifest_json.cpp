@@ -464,6 +464,22 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
 std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& root, const Json& lyrics,
     const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks,
     std::unordered_set<std::string>& entityIds) {
+    std::unordered_set<std::string> phraseIds;
+    for (const auto* field : {"phrases", "units"}) {
+        if (!lyrics.contains(field)) continue;
+        const auto& rows = required(lyrics, field);
+        if (!rows.is_array()) invalid();
+        for (const auto& row : rows.array_range()) {
+            const auto id = text(row, "id");
+            if (id.empty() || !entityIds.insert(id).second) invalid();
+            if (std::string_view(field) == "phrases") {
+                if (!documents.count(text(row, "documentId"))) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                phraseIds.insert(id);
+            } else if (!phraseIds.count(text(row, "phraseId"))) {
+                throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            }
+        }
+    }
     std::unordered_map<std::string, std::pair<std::string, std::string>> voices;
     if (lyrics.contains("voices")) {
         const auto& voiceRows = required(lyrics, "voices");

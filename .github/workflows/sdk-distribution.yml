@@ -198,6 +198,14 @@ jobs:
               **score, "timeline": {**score["timeline"], "sections": [section]}
           }
           lyrics = score["lyrics"]
+          bad_phrase = {"id": "test-unresolved-phrase", "text": "test", "documentId": "absent-document"}
+          invalid_scores["lyric-phrase-document"] = {
+              **score, "lyrics": {**lyrics, "phrases": [*lyrics["phrases"], bad_phrase]}
+          }
+          bad_unit = {"id": "test-unresolved-unit", "text": "test", "phraseId": "absent-phrase"}
+          invalid_scores["lyric-unit-phrase"] = {
+              **score, "lyrics": {**lyrics, "units": [*lyrics["units"], bad_unit]}
+          }
           colliding_document = {**lyrics["documents"][0], "id": track["id"]}
           invalid_scores["lyric-document-track-id-collision"] = {
               **score, "lyrics": {**lyrics, "documents": [*lyrics["documents"], colliding_document]}

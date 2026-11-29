@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Score概要で歌詞Phrase・Unitの親参照を確認
+
+Phraseから歌詞文書、UnitからPhraseへの参照を解決し、両宣言のIDも共通集合に登録する。不明な親を指定した候補OSTFPをCIの拒否試験に追加した。アラインメントは未対応。差分検査済み、実行結果はCI待ち。先行CI 46240807751ではClip内のVoice重複を両OSで拒否した。
+
 ## Special Tracksなしの歌唱付きScoreを受理する対照試験
 
 Special Tracksだけを省いた正しい参照の候補OSTFPを追加した。同構成の不明Noteを拒否する既存試験と対にし、正常な歌唱参照がある場合はSpecial Tracks一覧が空の概要を読み取れることを検査する。差分検査済み。追加試験はCI待ち。先行CI 46240737614ではSpecial Tracks付き候補の不明Note拒否がUbuntu・macOSで通過した。
