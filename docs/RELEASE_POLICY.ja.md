@@ -15,7 +15,7 @@
 | OSTF Tools | SDKと独立試験ホストで能力交渉と限定編集を検証した。 | 対応を表明する操作を製品非依存の試験入力で検証する。個別製品の相互運用結果は任意の統合記録として追跡する。 |
 | GitHubとパッケージ配布 | ソースを公式リポジトリの `develop` で管理し、検査用配布物はローカルに保存している。 | 正式リリースの実行、タグ、公開設定は別途の指示に従う。 |
 
-検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-wlL0vm/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を参照する。
+検証に使った開発版配布物とスキーマ目録は、ローカルの `artifacts/sdk-distribution-DeQL93/verification.json` に記録している。npm、wheel、`schema-audit.json`、草案バンドル19ファイル、候補バンドル16ファイルを再照合した。候補形式の編集操作別の実測範囲は [候補Score・Production編集の検証範囲](SDK_COVERAGE_PLAN.md#候補scoreproduction編集の検証範囲) に記載する。規格とSDKの検証結果は [開発状況](../STATUS.json) と [SDK対応表](SDK_COVERAGE_PLAN.md) を参照する。
 
 5.4のアーカイブに含まれる過去の報告書は、その当時の版と作業だけを説明します。6.0の検証結果として転用しません。
 
@@ -30,7 +30,7 @@ GitHub Actionsの配布監査が成功すると、再検証に必要な候補ス
 現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
 
 ```powershell
-node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-wlL0vm --scope sdk/SCOPE.json
+node tools/verify_sdk_distribution_artifacts.mjs artifacts/sdk-distribution-DeQL93 --scope sdk/SCOPE.json
 ```
 
 この検査では、記録されたソースコミットとランタイム、候補の公開スキーマ、隔離インストール後のCLIログを照合する。 配布監査の報告形式1で候補適合試験が成功した場合は、候補スキーマ一覧、適合ログ、公開配置と再生成の目録、往復試験の記録が必須となる。候補適合試験を実行しなかった報告では、同じ証拠欄を明示的に `null` とする。形式版が未対応の場合や、候補適合の実行状態と証拠欄が一致しない場合はエラーを返す。版フィールドのない既存報告も、その時点で記録した検証範囲で照合できる。現行CIでは `--require-current-report` を指定して、生成した報告に現在の形式版が明記されていることを要求する。製品を使った任意の相互運用試験は、該当する別の配布記録で管理する。

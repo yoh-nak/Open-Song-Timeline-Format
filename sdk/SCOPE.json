@@ -63,8 +63,8 @@
     }
   },
   "candidateDistributionEvidence": {
-    "sourceCommit": "e225cdf5d6effb906df121cfda34424e83a92c42",
-    "report": "../artifacts/sdk-distribution-wlL0vm/verification.json",
+    "sourceCommit": "b30cd831ff5bf8edbca5c28f615713de0f4a28bf",
+    "report": "../artifacts/sdk-distribution-DeQL93/verification.json",
     "platform": "Windows x64",
     "runtimes": { "node": "24.19.0", "python": "3.13.9" },
     "wireVersions": {
@@ -81,7 +81,10 @@
       "candidate OSTFP vocal references and bound PCM resource round trip across isolated SDKs",
       "simulated reordered Distributed Session delivery and byte-exact SQLite reopening",
       "offline compilation and byte-identical regeneration of the public candidate layout",
-      "packaged normative source comparison with the generating checkout"
+      "packaged normative source comparison with the generating checkout",
+      "fixed-to-candidate STFT window and EditPlan validation and candidate mask preservation",
+      "saved Render Production review extraction and blocked migration output protection",
+      "candidate optional DSP supplement digest verification and source history restoration"
     ]
   },
   "additionalRuntimeEvidence": [
