@@ -27,6 +27,7 @@ __all__ = [
     "verify_baseline_session_state_history",
     "commit_baseline_session_state_event", "initialize_baseline_session_history", "read_baseline_session_history",
     "CoreSpecialTrackReferenceInspection", "validate_core_special_track_references",
+    "CoreVocalReferenceInspection", "validate_core_vocal_references",
     "DraftTimeMapEvaluation", "evaluate_draft_core_time_map", "evaluate_draft_ostfp_time_map",
     "attach_draft_package_evidence", "append_candidate_history_snapshot_and_reissue_evidence", "replace_candidate_package_title_and_reissue_evidence", "replace_draft_package_title_and_reissue_evidence", "replace_draft_score_title_and_reissue_evidence",
     "set_draft_score_subtitle_and_reissue_evidence",
@@ -217,7 +218,8 @@ from ._package import (
     replace_draft_score_title_and_reissue_evidence, set_draft_score_subtitle_and_reissue_evidence,
 )
 from ._validation import CoreResourceStructureDiagnostic, CoreResourceStructureInspection, validate_core_resource_structure, CoreSongReferenceInspection, CoreTakeGroupDiagnostic, CoreTakeGroupInspection, validate_core_song_references, validate_core_take_groups
-from ._validation import CoreSpecialTrackReferenceInspection, validate_core_special_track_references
+from ._validation import (CoreSpecialTrackReferenceInspection, CoreVocalReferenceInspection,
+                          validate_core_special_track_references, validate_core_vocal_references)
 
 from ._lite import LiteCollapseError, LiteCollapseIssue, LiteCollapseReason, LiteConversionLocations, LiteCoreConversion, LiteExpansion, LiteOmittedSongField, collapse_to_lite, convert_core_to_lite, convert_lite_to_core, convert_ostfp_to_lite, expand_lite, expand_lite_bytes, project_core_to_lite
 from ._efficient_exchange import (

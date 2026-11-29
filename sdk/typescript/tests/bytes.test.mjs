@@ -1523,6 +1523,17 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   clip.vocalPerformances = [{ id: "phrase-performance", voiceId: "voice", noteIds: [clip.notes[0].id] }];
   core.lyrics = { ...core.lyrics, documents: [{ id: "words" }, { id: "other" }],
     voices: [{ id: "voice", documentId: "words", trackId: track.id }] };
+  for (const version of ["5.4.0", "6.0.0-draft.1", "6.0.0"]) {
+    const input = Buffer.from(JSON.stringify({ ...core, version }));
+    const report = sdk.validateCoreVocalReferences(input, 262144);
+    assert.deepEqual(report.documentIds, ["words", "other"]);
+    assert.deepEqual(report.voiceIds, ["voice"]);
+    assert.deepEqual(Buffer.from(report.core.original.copyBytes()), input);
+    const broken = JSON.parse(input.toString());
+    broken.tracks[0].clips[0].vocalPerformances[0].voiceId = "absent";
+    assert.throws(() => sdk.validateCoreVocalReferences(Buffer.from(JSON.stringify(broken)), 262144),
+      errorCode("SDK.UNRESOLVED_RESOURCE"));
+  }
   core.specialTracks = { profileVersion: "1.0.0", id: "parts", tracks: [
     { id: "group", name: "", kind: "chorus", memberTrackIds: ["vocal"] },
     { id: "text", name: "", kind: "lyrics", documentId: "words", voiceIds: ["voice"] },

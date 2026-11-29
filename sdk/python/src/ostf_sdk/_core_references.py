@@ -62,14 +62,14 @@ def _pitched(note):
 
 
 def inspect_core_vocal_references(score: dict[str, object], *, check_midi: bool = False):
-    track_rows = _rows(score["tracks"], "/tracks")
+    track_rows = _rows(score.get("tracks"), "/tracks")
     tracks = _keyed(track_rows, "/tracks")
     midi = _object(score.get("midi", {"buses": []}) if check_midi else {"buses": []}, "/midi")
     buses = _keyed(_rows(midi.get("buses"), "/midi/buses"), "/midi/buses")
-    lyrics = _object(score["lyrics"], "/lyrics")
-    documents = _keyed(_rows(lyrics["documents"], "/lyrics/documents"), "/lyrics/documents")
-    phrases = _keyed(_rows(lyrics["phrases"], "/lyrics/phrases"), "/lyrics/phrases")
-    units = _keyed(_rows(lyrics["units"], "/lyrics/units"), "/lyrics/units")
+    lyrics = _object(score.get("lyrics"), "/lyrics")
+    documents = _keyed(_rows(lyrics.get("documents"), "/lyrics/documents"), "/lyrics/documents")
+    phrases = _keyed(_rows(lyrics.get("phrases"), "/lyrics/phrases"), "/lyrics/phrases")
+    units = _keyed(_rows(lyrics.get("units"), "/lyrics/units"), "/lyrics/units")
     voices = _keyed(_rows(lyrics.get("voices", []), "/lyrics/voices"), "/lyrics/voices")
     for phrase in phrases.values():
         _resolve(documents, phrase.get("documentId"), "/lyrics/phrases/documentId")
@@ -85,7 +85,7 @@ def inspect_core_vocal_references(score: dict[str, object], *, check_midi: bool 
             settings = _object(track["midi"], f"/tracks/{ti}/midi")
             if "busId" in settings:
                 _resolve(buses, settings["busId"], f"/tracks/{ti}/midi/busId")
-        for ci, clip in enumerate(_rows(track["clips"], f"/tracks/{ti}/clips")):
+        for ci, clip in enumerate(_rows(track.get("clips"), f"/tracks/{ti}/clips")):
             path = f"/tracks/{ti}/clips/{ci}"
             events = _keyed(_rows(clip.get("midiEvents", []) if check_midi else [], f"{path}/midiEvents"), f"{path}/midiEvents")
             for event in events.values():
@@ -94,12 +94,12 @@ def inspect_core_vocal_references(score: dict[str, object], *, check_midi: bool 
                         or not 0 <= clip["start"] + start <= MAX_SAFE_INTEGER or event.get("type") not in
                         ("controlChange", "channelMode", "programChange", "pitchBend", "channelPressure", "polyPressure")):
                     raise _malformed(f"{path}/midiEvents")
-            local = _keyed(_rows(clip["notes"], f"{path}/notes"), f"{path}/notes")
+            local = _keyed(_rows(clip.get("notes"), f"{path}/notes"), f"{path}/notes")
             for key, note in local.items():
                 notes[key] = None if key in notes else (track, note)
             clips.append((track, clip, local, path))
     aligned = {}
-    for index, row in enumerate(_rows(lyrics["alignments"], "/lyrics/alignments")):
+    for index, row in enumerate(_rows(lyrics.get("alignments"), "/lyrics/alignments")):
         path = f"/lyrics/alignments/{index}"
         voice = _resolve(voices, row["voiceId"], f"{path}/voiceId") if "voiceId" in row else None
         for key in _ids(row.get("unitIds"), f"{path}/unitIds"):

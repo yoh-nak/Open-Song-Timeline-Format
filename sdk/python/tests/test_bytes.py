@@ -2341,6 +2341,19 @@ class ByteContractTests(unittest.TestCase):
         clip["vocalPerformances"] = [{"id": "phrase-performance", "voiceId": "voice", "noteIds": [clip["notes"][0]["id"]]}]
         core["lyrics"].update(documents=[{"id": "words"}, {"id": "other"}],
                               voices=[{"id": "voice", "documentId": "words", "trackId": track["id"]}])
+        from ostf_sdk import validate_core_vocal_references
+
+        for version in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
+            source = json.dumps({**core, "version": version}).encode()
+            vocal = validate_core_vocal_references(source, 262144)
+            self.assertEqual(vocal.document_ids, ("words", "other"))
+            self.assertEqual(vocal.voice_ids, ("voice",))
+            self.assertEqual(vocal.core.original.copy_bytes(), source)
+            broken = json.loads(source)
+            broken["tracks"][0]["clips"][0]["vocalPerformances"][0]["voiceId"] = "absent"
+            with self.assertRaises(SdkError) as rejected:
+                validate_core_vocal_references(json.dumps(broken).encode(), 262144)
+            self.assertEqual(rejected.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         tracks = [{"id": "group", "name": "", "kind": "chorus", "memberTrackIds": ["vocal"]},
                   {"id": "text", "name": "", "kind": "lyrics", "documentId": "words", "voiceIds": ["voice"]},
                   {"id": "vocal", "name": "", "kind": "vocal", "voiceId": "voice"}]

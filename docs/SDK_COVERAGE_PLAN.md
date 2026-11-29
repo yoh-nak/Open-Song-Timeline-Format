@@ -529,3 +529,7 @@ The shared Core velocity witness verifies byte preservation of an unknown unveri
 The Studio acceptance example emits a fixed baseline project, its migrated native draft, the projected baseline, and a report of each selected fallback. Both SDKs were checked against these three archives. Studio import and playback are pending.
 
 The draft conformance checker runs baseline examples 09, 10 and 12 through both SDK preflight APIs and checks the exact blocked member path and source bytes. Example 09 also verifies explicit Reproducibility archival migration and exact history restoration. Examples 10 and 12 also verify explicit archival migration of Generation and exact restoration. Both SDK suites use the exact restored example 12 archive to verify fresh request authoring against a migrated historical candidate snapshot. Active Generation outcome evidence reissue remains outside this verified path.
+
+## Core歌詞・歌唱参照
+
+TypeScript・PythonのCore参照検査は5.4.0、6.0.0-draft.1、候補6.0.0のローカル歌詞・Voice・VocalPerformanceを対象にする。Special Tracksを持たない入力でも宣言順の文書・Voice IDと原本を返す。歌詞内容の変換や歌唱合成は別操作とする。 [APIリファレンス](../sdk/API_REFERENCE.md)

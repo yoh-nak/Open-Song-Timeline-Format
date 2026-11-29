@@ -69,6 +69,26 @@ def validate_core_song_references(source: bytes | bytearray, max_byte_length: in
 
 
 @dataclass(frozen=True, slots=True)
+class CoreVocalReferenceInspection:
+    core: CoreInspection
+    document_ids: tuple[str, ...]
+    voice_ids: tuple[str, ...]
+    scope: str = field(default="core-vocal-references", init=False)
+
+
+def validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) -> CoreVocalReferenceInspection:
+    """Validate Core lyric and voice references independently of Special Tracks."""
+    original = ByteSequence.capture(source, max_byte_length)
+    root = _object(parse_json(original.copy_bytes()))
+    version = root.get("version")
+    if version not in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 5.4.0, 6.0.0-draft.1 or 6.0.0.")
+    core = _inspect_core_value(original, root, version)
+    documents, voices = inspect_core_vocal_references(root)
+    return CoreVocalReferenceInspection(core, tuple(documents), tuple(voices))
+
+
+@dataclass(frozen=True, slots=True)
 class CoreSpecialTrackReferenceInspection:
     core: CoreInspection
     scope: str = field(default="core-special-track-references", init=False)

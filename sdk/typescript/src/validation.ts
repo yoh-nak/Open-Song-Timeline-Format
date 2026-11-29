@@ -50,6 +50,20 @@ export function validateCoreSongReferences(source: Uint8Array, maxByteLength: nu
   return Object.freeze({ scope: "core-song-references" as const, core });
 }
 
+/** Validate Core lyric and voice references independently of Special Tracks. */
+export function validateCoreVocalReferences(source: Uint8Array, maxByteLength: number) {
+  const original = ByteSequence.capture(source, maxByteLength);
+  const root = object(parseJson(original.copyBytes()));
+  const version = root.version;
+  if (version !== "5.4.0" && version !== "6.0.0-draft.1" && version !== "6.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 5.4.0, 6.0.0-draft.1 or 6.0.0.");
+  }
+  const core = inspectCoreVersion(original, root, version);
+  const { documents, voices } = inspectCoreVocalReferences(root);
+  return Object.freeze({ scope: "core-vocal-references" as const, core,
+    documentIds: Object.freeze([...documents.keys()]), voiceIds: Object.freeze([...voices.keys()]) });
+}
+
 /** Validate the local targets of Special Tracks declarations in a baseline Core. */
 export function validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number) {
   const core = inspectCore(source, maxByteLength);
