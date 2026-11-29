@@ -48,6 +48,27 @@
   "additionalRuntimeEvidence": [
     {
       "platform": "Windows x64",
+      "runtimes": { "node": "22.0.0" },
+      "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
+      "test": "../tools/check_installed_sdk_clis.mjs",
+      "verified": ["installed npm core and package CLI smoke without SQLite or native VST3"]
+    },
+    {
+      "platform": "Windows x64",
+      "runtimes": { "node": "22.13.1", "python": "3.11.9" },
+      "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
+      "test": "../tools/check_installed_sdk_clis.mjs",
+      "verified": ["installed npm and wheel CLI smoke", "cross-SDK velocity and Note Splitter edits"]
+    },
+    {
+      "platform": "Windows x64",
+      "runtimes": { "node": "22.13.1", "python": "3.11.9" },
+      "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
+      "test": "../tools/check_installed_session_checkpoint.mjs",
+      "verified": ["exactReplay", "sqliteHandoff", "sqliteCompetingWrites", "sqliteLostAcknowledgement"]
+    },
+    {
+      "platform": "Windows x64",
       "runtimes": { "node": "24.22.3", "python": "3.13.9" },
       "distribution": "../artifacts/sdk-distribution-OJG6jU/verification.json",
       "test": "../tools/check_installed_session_checkpoint.mjs",
