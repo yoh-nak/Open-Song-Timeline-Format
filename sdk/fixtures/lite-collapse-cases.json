@@ -44,6 +44,10 @@
       ["score.ostf", "/tracks/0/clips/0/notes/0/id"]
     ]
   },
+  "fixedPackageCompanions": [
+    { "archive": "03-musical-expression.ostfp", "projectId": "example.expression54", "paths": ["expression.json"] },
+    { "archive": "04-portable-dsp.ostfp", "projectId": "dsp-processing-fixture", "paths": ["production.json", "dsp.json", "example.json"] }
+  ],
   "additionalTrack": { "id": "countermelody", "name": "Countermelody", "trackType": "melodic", "clips": [] },
   "writtenPerformance": {
     "notation": {

@@ -20,6 +20,12 @@ CoreのノートIDだけを変更した場合の拒否例では、LiteCollapseEr
 
 最小OSTFPに同じCoreを格納した場合は、Manifestの曲名がScoreと一致し、同梱文書・素材・バインディング・メタデータ・拡張がないことを確認する。projectIdがラッパー専用と分かっている場合、その値を convertOstfpToLite または convert_ostfp_to_lite に渡せる。変換元の識別子はScore単体でなくアーカイブ全体に対応する。この例は未実行。
 
+5.4の公式例 `03-musical-expression.ostfp` を同じAPIに渡し、入出力のURIを指定すると、拒否報告書の `losses` に次の項目が入る。空の `pointer` はExpression文書全体を指す。`04-portable-dsp.ostfp` では `production.json`、`dsp.json`、補足文書 `example.json` がこの順で返る。どちらも変換元ZIPのSHA-256とバイト長を報告書から取得できる。
+
+```json
+{ "code": "unsupported-companion", "documentPath": "expression.json", "pointer": "", "severity": "not-representable", "description": "Strict Lite collapse: source-member." }
+```
+
 変換レポートが必要なら、例えば入力URIに urn:example:lite-source、出力URIに urn:example:core-output を指定する。成功時の report.source と report.output は、返された元バイト列と出力のSHA-256・バイト長に対応する。この例は未実行。
 
 ノートIDとクリップIDを両方変更した場合、再展開後の比較では issues にそれぞれの different-value と原本上の位置が入る。同じ長さの配列内の比較で、複数の変更を独立に確認できる。この例は未実行。

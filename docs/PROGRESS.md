@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## Lite書き出しで失われる同梱文書をManifestの順に特定
+
+両SDKが、固定OSTFPの厳密なLite変換で `manifest.json` の `/documents` に加え、変換できない各文書のパスを返す。固定5.4.0の公式例03で `expression.json`、公式例04で `production.json`、`dsp.json`、`example.json` を確認した。各項目は文書全体を指し、報告書のSHA-256とバイト長は入力ZIPに一致した。補足文書63件と64件の試験で、診断がちょうど上限64件に収まる場合と超過する場合も区別できた。[使用例](../examples/sdk/lite-expansion.md)
+
+WindowsでTypeScriptをビルドし、`bytes.test.mjs` 38件とPythonの `test_bytes.py` 34件が成功した。一つ前の記譜・MIDI損失対応はUbuntu 24.04とmacOS 15の配布・ネイティブ候補の4ジョブが成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46282177317)
+
+次に、呼び出し元が元プロジェクトの識別情報を維持する場合を扱い、公式例06が示す演奏指示・Expression文書・プロジェクト識別の3種類の損失を同じ入力で照合する。
+
 ## 記譜とMIDI制御イベントをLite損失として個別に報告
 
 同じノートを保持できても、Liteには楽譜のパート・譜表やサステインペダルのCC64を記録できない。両SDKが `/notation` に `notation-data`、`/tracks/0/clips/0/midiEvents` に `midi-expression` を返すよう修正した。Windowsで両言語の単体・パッケージ厳密変換試験が通過した。入力例は公開移行APIを経て候補Coreとなり、ローカル配置・公開予定配置の15スキーマを用いる検査も完走した。[共通試験入力](../sdk/fixtures/lite-collapse-cases.json)

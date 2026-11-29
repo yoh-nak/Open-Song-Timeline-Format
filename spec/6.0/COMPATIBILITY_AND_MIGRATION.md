@@ -87,6 +87,8 @@ Scoreに記譜プロファイルがある場合は `/notation` に `notation-dat
 
 固定OSTFPを直接Liteへ書き出す場合、拒否報告書の `source` は入力ZIP全体を識別する。ManifestのタイトルとScoreの曲名が異なるとき、Liteは単一の曲名しか保持できないため、`manifest.json` の `/title` を `unsupported-field` として報告する。Score側にも損失がある場合は、Manifestが指定したScoreメンバー名を各損失の `documentPath` に設定する。
 
+固定版の `examples/06-lite-loss-report.json` に従い、Liteに収録できない同梱文書は、Manifestの `documents[].path` を `documentPath`、文書全体を表す空文字列を `pointer`、損失分類を `unsupported-companion` とする。任意の補足文書にも同じ規則を適用する。SDKは従来のManifest・Scoreの診断に続けてManifestの宣言順に文書を列挙する。診断全体の上限64件を超えた場合は省略があることを報告する。この変更は固定版の報告形式で表現できる。
+
 ## 3. 最初に実装する移行前の経路
 
 最初は「5.4 を 5.4 として読み込み、変更しない内容を保持する」経路を完成させる。SDK の内部クラスへ変換できたことを、形式の移行完了と呼ばない。未編集なら原文書と資産のバイト列を保持し、意図的に書き直す場合だけ新しいハッシュと参照を生成する。

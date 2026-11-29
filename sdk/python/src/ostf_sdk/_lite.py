@@ -146,6 +146,11 @@ def convert_ostfp_to_lite(
     except SdkError:
         if not findings:
             raise
+    for descriptor in manifest["documents"]:
+        if len(findings) >= _MAX_COLLAPSE_ISSUES:
+            truncated = True
+            break
+        findings.append(LiteCollapseIssue("", "source-member", descriptor["path"]))
     if findings:
         first = findings[0]
         refusal = LiteCollapseError(first.pointer, first.reason, first.document_path,
@@ -194,6 +199,8 @@ def _attach_refusal(
 
 def _refusal_loss_code(issue: "LiteCollapseIssue", path: str | None) -> str:
     pointer, reason = issue.pointer, issue.reason
+    if reason == "source-member" and path is not None and pointer == "":
+        return "unsupported-companion"
     if path == "manifest.json" and pointer == "/documents":
         return "unsupported-companion"
     if path == "manifest.json" and pointer == "/projectId":

@@ -4676,18 +4676,23 @@ test("strict Lite collapse reports actual output and bounded source-only refusal
 test("strict OSTFP collapse identifies the archive and reports separate document findings", async () => {
   const { core, canonicalLite, wrapper, sourceUri, outputUri } = collapseVectors;
   const encoder = new TextEncoder();
-  const limits = { maxArchiveBytes: 16384, maxExpandedBytes: 16384, maxMembers: 8 };
+  const limits = { maxArchiveBytes: 262144, maxExpandedBytes: 262144, maxMembers: 80 };
   const locations = { sourceUri, outputUri };
   const bytes = (text) => ByteSequence.capture(encoder.encode(text), limits.maxExpandedBytes);
-  async function packageBytes(score, title, scorePath = wrapper.scorePath) {
+  async function packageBytes(score, title, scorePath = wrapper.scorePath, supplementCount = 0) {
     const scoreBytes = bytes(JSON.stringify(score));
+    const supplement = bytes("{}");
+    const { sha256 } = await supplement.identify();
+    const documents = Array.from({ length: supplementCount }, (_, i) => ({
+      id: "extra." + i, path: "extra/" + i + ".json", role: "supplement", family: "Example-Supplement", version: "1.0.0", sha256,
+    }));
     const manifest = {
       packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: wrapper.projectId, title,
       score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await scoreBytes.identify()).sha256 },
-      documents: [], assets: [], bindings: [],
+      documents, assets: [], bindings: [],
     };
     return writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
-      bytes(JSON.stringify(manifest)), scoreBytes, [], limits).copyBytes();
+      bytes(JSON.stringify(manifest)), scoreBytes, documents.map(doc => [doc.path, supplement]), limits).copyBytes();
   }
   const convert = (raw) => convertOstfpToLite(raw, limits, wrapper.projectId, 4096, 16, locations);
   const raw = await packageBytes(core, core.song.title);
@@ -4716,6 +4721,30 @@ test("strict OSTFP collapse identifies the archive and reports separate document
       assert.equal(Object.hasOwn(error.report, "output"), false);
       assert.deepEqual(error.report.losses.map(({ documentPath, pointer, code }) => [documentPath, pointer, code]),
         [["manifest.json", "/title", "unsupported-field"], ...scoreLosses.map(loss => [scorePath, ...loss])]);
+      return true;
+    });
+  }
+  for (const count of [63, 64]) {
+    const source = await packageBytes(core, core.song.title, wrapper.scorePath, count);
+    await assert.rejects(convert(source), error => {
+      assert.ok(error instanceof LiteCollapseError);
+      assert.equal(error.truncated, count === 64);
+      assert.equal(error.report.losses.length, 64);
+      assert.equal(error.report.losses.at(-1).documentPath, "extra/62.json");
+      return true;
+    });
+  }
+  for (const { archive, paths, projectId } of collapseVectors.fixedPackageCompanions) {
+    const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + archive, import.meta.url));
+    const identity = await identifyBytes(source, source.byteLength);
+    await assert.rejects(convertOstfpToLite(source, limits, projectId, 4096, 10000, locations), error => {
+      assert.ok(error instanceof LiteCollapseError);
+      assert.equal(error.truncated, false);
+      assert.deepEqual(error.report.source, { uri: sourceUri, ...identity, mediaType: "application/vnd.ostf-project+zip" });
+      assert.equal(Object.hasOwn(error.report, "output"), false);
+      const omitted = error.report.losses.filter(loss => loss.code === "unsupported-companion");
+      assert.deepEqual(omitted.map(loss => [loss.documentPath, loss.pointer]),
+        [["manifest.json", "/documents"], ...paths.map(path => [path, ""])]);
       return true;
     });
   }

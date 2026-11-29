@@ -106,7 +106,9 @@ export async function convertOstfpToLite(
   requireEventLimit(maxEvents);
   const pack = await inspectOstfp(source, limits);
   const issues: LiteCollapseIssue[] = [];
-  const manifest = parseJson(pack.readMember("manifest.json").copyBytes()) as Record<string, unknown>;
+  const manifest = parseJson(pack.readMember("manifest.json").copyBytes()) as Record<string, unknown> & {
+    documents: readonly { path: string }[];
+  };
   if (manifest.projectId !== wrapperProjectId) issues.push({ pointer: "/projectId", reason: "outside-subset" });
   if (manifest.title !== pack.score.title) issues.push({ pointer: "/title", reason: "different-value" });
   for (const key of ["documents", "assets", "bindings", "externalAssets"] as const) {
@@ -134,6 +136,13 @@ export async function convertOstfpToLite(
     } else if (findings.length === 0 || !(error instanceof SdkError)) {
       throw error;
     }
+  }
+  for (const descriptor of manifest.documents) {
+    if (findings.length >= maxCollapseIssues) {
+      truncated = true;
+      break;
+    }
+    findings.push({ documentPath: descriptor.path, pointer: "", reason: "source-member" });
   }
   if (findings.length) {
     const first = findings[0]!;
@@ -180,6 +189,7 @@ async function attachRefusal(
 }
 
 function refusalLossCode(pointer: string, reason: LiteCollapseReason, path?: string): string {
+  if (reason === "source-member" && path !== undefined && pointer === "") return "unsupported-companion";
   if (path === "manifest.json" && pointer === "/documents") return "unsupported-companion";
   if (path === "manifest.json" && pointer === "/projectId") return "identity-change";
   if (path === "manifest.json" && pointer === "/title" && reason === "different-value") return "unsupported-field";

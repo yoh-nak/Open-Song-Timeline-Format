@@ -33,7 +33,8 @@
       "parallelLyrics": "lyrics-structure",
       "differentManifestTitle": "unsupported-field",
       "scoreNotation": "notation-data",
-      "clipMidiEvents": "midi-expression"
+      "clipMidiEvents": "midi-expression",
+      "manifestDocumentRoot": "unsupported-companion"
     }
   },
   "bindings": [

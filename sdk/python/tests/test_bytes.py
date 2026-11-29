@@ -2872,22 +2872,29 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
 
     def test_wrapper_reports_archive_identity_and_separate_document_findings(self):
         core, wrapper = self.vectors["core"], self.vectors["wrapper"]
-        limits = OstfpLimits(16384, 8, 16384)
+        limits = OstfpLimits(262144, 80, 262144)
         mime = "application/vnd.ostf-project+zip"
 
-        def package_bytes(score, title, score_path=wrapper["scorePath"]):
+        def package_bytes(score, title, score_path=wrapper["scorePath"], supplement_count=0):
             score_bytes = json.dumps(score, ensure_ascii=False).encode("utf-8")
+            supplement = b"{}"
+            sha256 = identify_bytes(supplement, len(supplement)).sha256
+            documents = [{"id": f"extra.{i}", "path": f"extra/{i}.json", "role": "supplement",
+                          "family": "Example-Supplement", "version": "1.0.0", "sha256": sha256}
+                         for i in range(supplement_count)]
             manifest = {
                 "packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": wrapper["projectId"], "title": title,
                 "score": {"path": score_path, "format": "OSTF", "version": "5.4.0",
                           "sha256": identify_bytes(score_bytes, len(score_bytes)).sha256},
-                "documents": [], "assets": [], "bindings": [],
+                "documents": documents, "assets": [], "bindings": [],
             }
             stream = BytesIO()
             with ZipFile(stream, "w", compression=ZIP_STORED) as archive:
                 archive.writestr("mimetype", mime)
                 archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
                 archive.writestr(score_path, score_bytes)
+                for doc in documents:
+                    archive.writestr(doc["path"], supplement)
             return stream.getvalue()
 
         def convert(raw):
@@ -2921,6 +2928,28 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
             self.assertEqual([(item["documentPath"], item["pointer"], item["code"]) for item in report["losses"]],
                              [("manifest.json", "/title", "unsupported-field"),
                               *((score_path, ptr, code) for ptr, code in score_losses)])
+
+        for count in (63, 64):
+            with self.subTest(supplement_count=count), self.assertRaises(LiteCollapseError) as rejected:
+                convert(package_bytes(core, core["song"]["title"], supplement_count=count))
+            self.assertEqual(rejected.exception.truncated, count == 64)
+            losses = rejected.exception.report["losses"]
+            self.assertEqual(len(losses), 64)
+            self.assertEqual(losses[-1]["documentPath"], "extra/62.json")
+        examples = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples"
+        for case in self.vectors["fixedPackageCompanions"]:
+            with self.subTest(archive=case["archive"]):
+                source = (examples / case["archive"]).read_bytes()
+                with self.assertRaises(LiteCollapseError) as rejected:
+                    convert_ostfp_to_lite(source, limits, case["projectId"], 4096, 10000, locations=self.locations)
+                self.assertFalse(rejected.exception.truncated)
+                report = rejected.exception.report
+                self.assertEqual(report["source"], {"uri": self.locations.source_uri, "mediaType": mime,
+                                                    **identify_bytes(source, len(source)).as_dict()})
+                self.assertNotIn("output", report)
+                omitted = [loss for loss in report["losses"] if loss["code"] == "unsupported-companion"]
+                self.assertEqual([(loss["documentPath"], loss["pointer"]) for loss in omitted],
+                                 [("manifest.json", "/documents"), *((path, "") for path in case["paths"])])
 
     def test_explicit_metadata_projection_reports_each_loss_and_preserves_source(self):
         changed = deepcopy(self.vectors["core"])
