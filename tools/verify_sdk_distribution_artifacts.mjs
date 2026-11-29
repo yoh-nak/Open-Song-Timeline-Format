@@ -4,9 +4,11 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { verifyPublicSchemaLayout } from "./check_public_schema_layout.mjs";
 
-const [directory, scopeOption, scopePath] = process.argv.slice(2);
-if (!directory || (scopeOption !== undefined && (scopeOption !== "--scope" || !scopePath || process.argv.length !== 5))) {
-  console.error("Usage: node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY [--scope SDK_SCOPE_JSON]");
+const [directory, option, value, extra] = process.argv.slice(2);
+const commitPattern = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
+if (!directory || (option !== undefined && (!value || extra !== undefined ||
+    (option !== "--scope" && (option !== "--source-commit" || !commitPattern.test(value)))))) {
+  console.error("Usage: node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY [--scope SDK_SCOPE_JSON | --source-commit COMMIT]");
   process.exit(2);
 }
 
@@ -22,7 +24,7 @@ if (report.sourceCheckout !== undefined) {
   const { started, finished } = report.sourceCheckout;
   for (const observation of [started, finished]) {
     if (observation === null) continue;
-    assert.match(observation?.commit ?? "", /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u, "Observed source commit");
+    assert.match(observation?.commit ?? "", commitPattern, "Observed source commit");
     assert.equal(typeof observation.clean, "boolean", "Observed worktree cleanliness");
   }
   if (started?.clean && finished?.clean && started.commit === finished.commit) {
@@ -31,6 +33,12 @@ if (report.sourceCheckout !== undefined) {
     console.log("Source commit attribution is incomplete or the checkout was observed to differ.");
   }
 }
+function verifyRecordedCheckout(commit) {
+  for (const phase of ["started", "finished"]) {
+    assert.deepEqual(report.sourceCheckout?.[phase], { commit, clean: true }, `Source checkout (${phase})`);
+  }
+}
+if (option === "--source-commit") verifyRecordedCheckout(value);
 const artifacts = await readdir(directory);
 for (const [extension, identity] of [[".tgz", report.npmArchive], [".whl", report.pythonWheel]]) {
   const names = artifacts.filter(name => name.endsWith(extension));
@@ -184,12 +192,10 @@ if (report.candidatePublicLayoutReplay) {
   console.log("Verified the regenerated candidate layout against the original catalog.");
 }
 
-if (scopePath) {
-  const { candidateDistributionEvidence: evidence } = JSON.parse(await readFile(scopePath, "utf8"));
+if (option === "--scope") {
+  const { candidateDistributionEvidence: evidence } = JSON.parse(await readFile(value, "utf8"));
   assert.ok(evidence, "Missing SDK candidate distribution evidence");
-  for (const phase of ["started", "finished"]) {
-    assert.deepEqual(report.sourceCheckout?.[phase], { commit: evidence.sourceCommit, clean: true }, `Scope source checkout (${phase})`);
-  }
+  verifyRecordedCheckout(evidence.sourceCommit);
   assert.equal(report.nodeVersion, `v${evidence.runtimes.node}`, "Scope Node runtime");
   assert.equal(report.pythonVersion, `Python ${evidence.runtimes.python}`, "Scope Python runtime");
   assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
