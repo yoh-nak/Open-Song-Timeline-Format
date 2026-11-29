@@ -461,6 +461,11 @@ mod tests {
         }
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         let score = bindings.score_overview().unwrap();
+        assert_eq!(score.initial_key.unwrap().state, crate::ScoreKeyState::Tonal {
+            step: 'F', alter: 1, mode: "dorian".into(),
+        });
+        assert_eq!(score.key_changes[0].at_tick, 480);
+        assert_eq!(score.key_changes[0].key.state, crate::ScoreKeyState::Atonal);
         assert_eq!(score.primary_lyric_document_id.as_deref(), Some("lyric-doc"));
         assert_eq!(score.special_tracks[0].target, crate::ScoreSpecialTrackTarget::Chorus {
             member_track_ids: vec!["vocal-track".into()],

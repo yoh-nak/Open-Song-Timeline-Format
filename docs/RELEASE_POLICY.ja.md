@@ -99,3 +99,7 @@ Implementation Profileを実際に生成する場合は、規範で定められ�
 この時点の詳細はSTATUS.json、SDK_COVERAGE_PLAN.md、最新のPROGRESS.mdに記録する。外部公開は別途指示に従う。
 
 共通の試作移行・逆投影・代替Render採用ケースを sdk/fixtures/draft-interop-cases.json に固定した。個別入力は2,000,000バイトと100メンバーの範囲で、固定例03〜05と小型のPCMケースを扱う。5.4への逆投影ZIPは保持された元ZIPと個別に識別する。Nodeのソース実行を確認済みであり、Python実行、TypeScriptの正式ビルド、AJV全スキーマ検証は未取得。
+
+## 2026-11-29の正式版準備の再点検
+
+Rust SDKでは、候補OSTFPの素材束縛・付属文書参照と、Scoreの参照用概要を段階的に検証した。TypeScript SDKが生成した候補ZIPを使った試験実績は進捗記録にある。規範本文と正式識別子の確定、対応を表明する全操作の適合性、対象環境ごとの配布・インストールの確認は残る。

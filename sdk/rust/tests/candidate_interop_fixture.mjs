@@ -17,7 +17,9 @@ const [clip] = melody.clips;
 const [note] = clip.notes;
 const score = json({
   ...core, version, document: { id: "session-score", revisionId: "r1" },
-  song: { ...core.song, primaryLyricDocumentId: "lyric-doc" },
+  song: { ...core.song, primaryLyricDocumentId: "lyric-doc",
+    key: { state: "tonal", tonic: { step: "F", alter: 1 }, mode: "dorian" } },
+  timeline: { ...core.timeline, keyChanges: [{ id: "key-change", at: 480, key: { state: "atonal" } }] },
   specialTracks: { profileVersion: "1.0.0", id: "special-tracks", tracks: [
     { id: "chorus", name: "Chorus", kind: "chorus", memberTrackIds: ["vocal-track"] },
     { id: "vocal-track", name: "Vocal", kind: "vocal", voiceId: "voice" },

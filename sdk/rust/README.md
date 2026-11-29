@@ -25,3 +25,4 @@ Vocal Performance checks cover Voice/Track ownership and explicit local Note lis
 Vocal curve and event checks include Voice-owned Note targets and phoneme Unit document ownership. The overview also checks same-tick phoneme order, event bounds, curve point ordering and pitch Note gates. Rendering remains outside this check.
 The overview exposes Special Tracks 1.0 Lyrics, Vocal and Chorus declarations in author order. Chorus membership resolves to Vocal declarations and preserves member order.
 Special Tracks IDs are also compared against Core declarations outside the overview. Vocal checks include curve interpolation, units and value ranges.
+Score key inspection preserves the authored tonal mode and spelling, and distinguishes atonal and unspecified keys.

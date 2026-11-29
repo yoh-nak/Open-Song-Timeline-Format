@@ -15,9 +15,32 @@ pub struct ScoreOverview {
     pub tempos: Vec<ScoreTempoOverview>,
     pub meters: Vec<ScoreMeterOverview>,
     pub sections: Vec<ScoreSectionOverview>,
+    pub initial_key: Option<ScoreKeyOverview>,
+    pub key_changes: Vec<ScoreKeyChangeOverview>,
     pub duration_ticks: Option<u64>,
     pub bar_origin_tick: Option<u64>,
     pub tracks: Vec<ScoreTrackOverview>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum ScoreKeyState {
+    Tonal { step: char, alter: i8, mode: String },
+    Atonal,
+    Unspecified,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct ScoreKeyOverview {
+    pub state: ScoreKeyState,
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct ScoreKeyChangeOverview {
+    pub id: String,
+    pub at_tick: u64,
+    pub key: ScoreKeyOverview,
+    pub label: Option<String>,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -109,6 +132,20 @@ pub(crate) fn inspect_score_bytes(bytes: &[u8]) -> Result<ScoreOverview, ByteErr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preserves_authored_key_modes_and_rejects_mixed_states() {
+        let key = parse(br#"{"state":"tonal","tonic":{"step":"G","alter":-1},"mode":"authored-mode"}"#).unwrap();
+        assert_eq!(key_overview(&key).unwrap().state, ScoreKeyState::Tonal {
+            step: 'G', alter: -1, mode: "authored-mode".into(),
+        });
+        for value in [
+            r#"{"state":"atonal","mode":"minor"}"#,
+            r#"{"state":"tonal","tonic":{"step":"G","alter":3},"mode":"major"}"#,
+        ] {
+            assert_eq!(key_overview(&parse(value.as_bytes()).unwrap()), Err(INVALID));
+        }
+    }
 
     #[test]
     fn checks_vocal_event_order_and_curve_gate() {
@@ -298,6 +335,17 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     for section in &sections {
         if !entity_ids.insert(section.id.clone()) { return Err(INVALID); }
     }
+    let initial_key = song.get("key").map(key_overview).transpose()?;
+    let mut key_changes = Vec::new();
+    for change in collection(timeline.get("keyChanges"))? {
+        let change = object(change)?;
+        let id = string(change, "id")?;
+        let at_tick = visit_count(change.get("at"))?;
+        if id.is_empty() || !entity_ids.insert(id.clone()) || at_tick == 0 { return Err(INVALID); }
+        let key = key_overview(change.get("key").ok_or(INVALID)?)?;
+        let label = change.contains_key("label").then(|| string(change, "label")).transpose()?;
+        key_changes.push(ScoreKeyChangeOverview { id, at_tick, key, label });
+    }
     let (primary_lyric_document_id, special_tracks) = check_lyrics(root, song, &mut entity_ids, &tracks, &note_tracks)?;
     for id in collection_ids(root.get("resources"))? {
         if !entity_ids.insert(id) { return Err(INVALID); }
@@ -324,8 +372,36 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     }).transpose()?;
     let optional_tick = |key| timeline.get(key).map(|value| visit_count(Some(value))).transpose();
     Ok(ScoreOverview { version, title, primary_melody_track_id, melody_track_ids, primary_lyric_document_id, special_tracks,
-        ppq: ppq as u32, tempos, meters, sections,
+        ppq: ppq as u32, tempos, meters, sections, initial_key, key_changes,
         duration_ticks: optional_tick("duration")?, bar_origin_tick: optional_tick("barOrigin")?, tracks })
+}
+
+fn key_overview(value: &Json<'_>) -> Result<ScoreKeyOverview, ByteError> {
+    let key = object(value)?;
+    let state = match string(key, "state")?.as_str() {
+        "tonal" => {
+            let tonic = object(key.get("tonic").ok_or(INVALID)?)?;
+            let step = string(tonic, "step")?;
+            let alter = score_integer(tonic.get("alter"))?;
+            let mode = string(key, "mode")?;
+            if step.len() != 1 || !matches!(step.as_bytes()[0], b'A'..=b'G') ||
+                !(-2..=2).contains(&alter) || mode.is_empty()
+            {
+                return Err(INVALID);
+            }
+            ScoreKeyState::Tonal { step: step.as_bytes()[0] as char, alter: alter as i8, mode }
+        }
+        value @ ("atonal" | "unspecified") if !key.contains_key("tonic") && !key.contains_key("mode") => {
+            if value == "atonal" {
+                ScoreKeyState::Atonal
+            } else {
+                ScoreKeyState::Unspecified
+            }
+        }
+        _ => return Err(INVALID),
+    };
+    let label = key.contains_key("label").then(|| string(key, "label")).transpose()?;
+    Ok(ScoreKeyOverview { state, label })
 }
 
 fn check_lyrics(

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの調性読取とリリース条件再点検
+
+固定5.4のCore `key`・`keyChange` 定義に従い、初期調性と調性変更、主音の綴り、未登録のモード名、無調・未指定の区別を保持する。Windows Rust 1.85.1で単体18件とTypeScript生成候補ZIPの統合1件が通過した。公開方針の残条件を確認し、正式識別子と規範本文の確定、対応宣言全体の適合性、対象環境ごとの配布検証が引き続き必要と記録した。次は適合性台帳と候補スキーマの確認を更新する。
+
 ## 2026-11-29 — Rust SDKのSpecial Tracks ID衝突とボーカル値域
 
 Python SDKのSpecial Tracks参照検査に合わせ、和声・MIDI・来歴・Take Group等の概要未投影の宣言とSpecial Tracks IDの衝突を検査する。ボーカルカーブの補間、単位・パラメーター、有限値と正規化値域、Technique・Breath Eventの強度を合わせて検査する。Windows Rust 1.85.1で単体17件とTypeScript生成候補ZIPの統合1件が通過した。次は残るCore参照検証とリリース条件の再点検。
