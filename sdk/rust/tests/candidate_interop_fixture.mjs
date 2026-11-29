@@ -125,6 +125,9 @@ const noSession = await migrateDraftOstfpToCandidate(base.copyBytes(), limits);
 const noSessionBytes = noSession.output.copyBytes();
 const noSessionProject = await inspectNativeOstfpCandidate(noSessionBytes, limits);
 assert.deepEqual(noSessionProject.inspectPerformancePlanRoute("plan"), opened.inspectPerformancePlanRoute("plan"));
+assert.equal(noSessionProject.inspectPreparedSessionRoute(), null);
+assert.deepEqual(opened.inspectPreparedSessionRoute(), { planId: "plan", visitId: "visit", anchorIndex: 1,
+  route: opened.inspectPerformancePlanRoute("plan") });
 await writeFile(output + ".without-session.ostfp", noSessionBytes);
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
 for (const [suffix, path, change, check = "SDK.INVALID_MANIFEST"] of [

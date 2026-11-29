@@ -542,6 +542,16 @@ class OstfpInspection:
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
 
+    _prepared_anchor: tuple[str, str, int] | None = field(default=None, repr=False)
+
+    def inspect_prepared_session_route(self) -> dict[str, object] | None:
+        """Return the verified snapshot anchor and finite Score route, if present."""
+        if self._prepared_anchor is None:
+            return None
+        plan_id, visit_id, anchor_index = self._prepared_anchor
+        return {"planId": plan_id, "visitId": visit_id, "anchorIndex": anchor_index,
+                "route": self.inspect_performance_plan_route(plan_id)}
+
     def inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]:
         """Inspect the finite route of the verified Score member."""
         from ._native_session import _inspect_bound_score_performance_plan_route
@@ -3640,6 +3650,7 @@ def _inspect_ostfp_members(
     opaque = []
     required_opaque = []
     seen_roles: dict[str, str] = {}
+    prepared_anchor: tuple[str, str, int] | None = None
     dependency_documents: list[tuple[str, str, dict[str, object]]] = []
     production_path = None
     production_document = None
@@ -3686,7 +3697,11 @@ def _inspect_ostfp_members(
             if role in seen_roles or family != expected_family or version != expected_version:
                 raise _invalid("Invalid prepared Distributed Session descriptor.")
             inspect_snapshot = _inspect_bound_candidate_session_snapshot if candidate else _inspect_bound_draft_session_snapshot
-            inspect_snapshot(score_data, data)
+            snapshot = inspect_snapshot(score_data, data)
+            plan_id = snapshot.binding["performancePlanId"]
+            visit_id = snapshot.binding["visitId"]
+            anchor_index = next(index for index, visit in enumerate(snapshot.visits) if visit["visitId"] == visit_id)
+            prepared_anchor = (plan_id, visit_id, anchor_index)
             seen_roles[role] = sha256
             continue
         draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
@@ -4137,6 +4152,7 @@ def _inspect_ostfp_members(
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain, history=history,
+        _prepared_anchor=prepared_anchor,
     )
 
 

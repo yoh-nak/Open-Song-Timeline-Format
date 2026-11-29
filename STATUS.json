@@ -1,4 +1,5 @@
 {
+  "preparedSessionManagedRouteApi": "TypeScript and Python package inspections expose the verified prepared snapshot anchor and selected finite Score route. Windows TypeScript build and shared candidate tests confirmed anchor index 1 and absent snapshots returning null or None. Cross-platform CI is pending.",
   "candidateWithoutSessionRoute": "Windows C++ returned no prepared route and an identical Score overview for the shared candidate without a session. Windows TypeScript and Python preserved the finite Score route. Rust checks the unchanged Score bytes and absent prepared route in CI.",
   "cppPreparedSessionRouteDetails": "Windows C++ returned identical full finite plan JSON through prepared session inspection and Score overview, for a stored candidate, its Deflate repack and a candidate without a roster. The equivalent cross-platform comparison is in CI.",
   "cppPreparedSessionRouteApi": "Windows C++ verified the selected plan and ordinal anchor index for candidates with and without a roster. The API also exposes the existing Score overview Visit segments. Cross-platform route CLI checks are pending.",

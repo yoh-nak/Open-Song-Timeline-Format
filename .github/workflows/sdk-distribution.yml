@@ -128,7 +128,11 @@ jobs:
               raise AssertionError("Unbound DSP resource was resolved")
           without_session = Path(str(original) + ".without-session.ostfp")
           score_only = inspect_native_ostfp_candidate(without_session.read_bytes(), limits)
-          assert score_only.inspect_performance_plan_route("plan") == project.inspect_performance_plan_route("plan")
+          assert score_only.inspect_prepared_session_route() is None
+          route = score_only.inspect_performance_plan_route("plan")
+          assert project.inspect_prepared_session_route() == {
+              "planId": "plan", "visitId": "visit", "anchorIndex": 1, "route": route,
+          }
           no_roster = Path(str(original) + ".session-without-roster.ostfp")
           inspect_native_ostfp_candidate(no_roster.read_bytes(), limits)
           for suffix, diagnostic in (

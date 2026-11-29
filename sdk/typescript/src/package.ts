@@ -374,6 +374,8 @@ export interface OstfpVisitPlaybackInspection {
 }
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
+  inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number;
+    route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null;
   inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
   inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[];
   inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[];
@@ -3292,6 +3294,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   const opaque: string[] = [];
   const requiredOpaque: string[] = [];
   const seenRoles = new Map<string, string>();
+  let preparedAnchor: { planId: string; visitId: string; anchorIndex: number } | undefined;
   const dependencyDocuments: { path: string; role: string; document: RecordValue }[] = [];
   let productionPath: string | null = null;
   let productionDocument: RecordValue | undefined;
@@ -3331,7 +3334,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       if (seenRoles.has(role) || family !== (candidate ? preparedSessionCandidateFamily : "OSTF-Draft-Distributed-Session") ||
           version !== (candidate ? preparedSessionCandidateVersion : "0.1.0-draft.1")) invalid("Invalid prepared Distributed Session descriptor.");
       const inspectSnapshot = candidate ? inspectBoundCandidateSessionSnapshot : inspectBoundDraftSessionSnapshot;
-      await inspectSnapshot(scoreMember.data, data);
+      const snapshot = await inspectSnapshot(scoreMember.data, data);
+      const { performancePlanId: planId, visitId } = snapshot.binding;
+      preparedAnchor = { planId, visitId, anchorIndex: snapshot.visits.findIndex(visit => visit.visitId === visitId) };
       seenRoles.set(role, sha256);
       continue;
     }
@@ -3646,6 +3651,10 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
         }
       }
       return Object.freeze(diagnostics);
+    },
+    inspectPreparedSessionRoute() {
+      if (!preparedAnchor) return null;
+      return Object.freeze({ ...preparedAnchor, route: inspectBoundScorePerformancePlanRoute(score.original, preparedAnchor.planId) });
     },
     inspectPerformancePlanRoute(planId: string) {
       return inspectBoundScorePerformancePlanRoute(score.original, planId);

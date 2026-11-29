@@ -97,6 +97,7 @@ The ZIP prefix inspection starts at offset zero and supports a stored mimetype w
 | TypeScript | Python | Result |
 |---|---|---|
 | `await inspectOstfp(source, limits)` | `inspect_ostfp(source, limits)` | Scope `manifest-member-bindings` for Manifest 1.4.0 with active Core 5.4.0. |
+| `inspection.inspectPreparedSessionRoute()` | `inspection.inspect_prepared_session_route()` | Returns the verified prepared snapshot’s plan ID, Visit ID, zero-based anchor index, and finite Score route. Returns null or None when the package has no supported prepared snapshot. |
 | `inspection.readMember(path)` | `inspection.read_member(path)` | Immutable exact bytes of a verified file member, including `mimetype` or `manifest.json`. |
 | `inspection.resolveResource(documentPath, resourceKind, resourceId)` | `inspection.resolve_resource(document_path, resource_kind, resource_id)` | Exact local asset bytes for an explicit binding. A missing member or binding raises `SDK.UNRESOLVED_RESOURCE`. |
 

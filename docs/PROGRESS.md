@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## TypeScript・Pythonの準備済み経路API
+
+読込時に検証したスナップショットから計画ID・Visit ID・開始添字を保持し、呼出し時に既存のScore経路を返す。WindowsでTypeScriptをビルドし、両SDKで開始添字1、経路の一致、セッションなしの戻り値を確認した。OS別CIは未確認。
+
 ## 分散セッションがない候補でもScore経路を保持
 
 同じScoreを持つセッションなしの候補を共有試験に追加した。WindowsのC++は準備済み経路なしを返し、Score概要はセッションありの場合と完全一致した。TypeScriptとPythonもScoreから得る有限経路の一致を確認した。RustとOS別CIは未確認。
