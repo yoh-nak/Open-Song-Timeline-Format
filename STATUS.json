@@ -1,4 +1,5 @@
 {
+  "candidateStftWindowAssetEvidence": "Windows TypeScript and Python candidate readers accepted two float64le window coefficients for FFT size 2, rejected a missing window binding as SDK.UNRESOLVED_RESOURCE, and rejected one coefficient as SDK.INVALID_MANIFEST.",
   "candidateStftMissingBindingEvidence": "Windows focused TypeScript and Python tests reject a candidate STFT mask with its archive member still present but its explicit Production binding removed, using SDK.UNRESOLVED_RESOURCE.",
   "audioModelCandidateReaderSchemaBoundaryEvidence": "Windows focused TypeScript and Python tests verified the candidate reader rejects both contradictory Audio Model declarations, matching the draft diagnostics. Isolated npm and wheel CI 46257331232 passed on Ubuntu and macOS. A later Windows test verified both readers preserve a valid candidate archive and resolve the same mask bytes.",
   "audioModelDraftReaderSchemaBoundaryEvidence": "Windows TypeScript and Python draft readers rejected a built-in STFT window with an extraneous window asset and a ready EditPlan with unresolved IDs, using SDK.INVALID_MANIFEST on the same archives.",

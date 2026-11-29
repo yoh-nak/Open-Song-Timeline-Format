@@ -2078,8 +2078,8 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const maskBytes = wrap(maskData);
   const maskAsset = { id: "mask", purpose: "other", uri: "mask.f32", mediaType: "application/octet-stream",
     byteLength: maskBytes.byteLength, sha256: (await maskBytes.identify()).sha256 };
-  const maskPackage = (candidate = false) => make(analyzed, true, audioRegions,
-    [{ asset: maskAsset, bytes: maskBytes, path: maskAsset.uri }], false, {}, score, candidate);
+  const maskPackage = (candidate = false, extraMaterials = []) => make(analyzed, true, audioRegions,
+    [{ asset: maskAsset, bytes: maskBytes, path: maskAsset.uri }, ...extraMaterials], false, {}, score, candidate);
   analyzed.representations.push({ id: "curve", objectId: "object-1", kind: "curve", curve },
     { id: "mask", objectId: "object-1", kind: "stft-mask", assetId: maskAsset.id, stft });
   plan.operations = [{ ...operation, id: "pitch", kind: "pitch-curve", curveRepresentationId: "curve" },
@@ -2089,6 +2089,26 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   analyzed.renders[0].dataInputs.push({ assetId: maskAsset.id, assetSha256: maskAsset.sha256 });
   await inspectNativeOstfpDraft(await maskPackage(), limits);
   const validCandidateMask = await maskPackage(true);
+  stft.window = "asset";
+  stft.windowAssetId = "window";
+  const candidateMissingWindow = await maskPackage(true);
+  const buildWindowPackage = async data => {
+    const bytes = wrap(data);
+    const windowAsset = { ...maskAsset, id: "window", uri: "window.f64", byteLength: bytes.byteLength,
+      sha256: (await bytes.identify()).sha256 };
+    analyzed.renders[0].dataInputs.push({ assetId: windowAsset.id, assetSha256: windowAsset.sha256 });
+    try {
+      return await maskPackage(true, [{ asset: windowAsset, bytes, path: windowAsset.uri }]);
+    } finally {
+      analyzed.renders[0].dataInputs.pop();
+    }
+  };
+  const windowData = Buffer.alloc(16);
+  windowData.writeDoubleLE(1, 8);
+  const candidateWindow = await buildWindowPackage(windowData);
+  const candidateShortWindow = await buildWindowPackage(windowData.subarray(0, 8));
+  delete stft.windowAssetId;
+  stft.window = "rectangular";
   const candidateMaskView = await inspectNativeOstfpCandidate(validCandidateMask, limits);
   const maskManifest = JSON.parse(Buffer.from(candidateMaskView.readMember("manifest.json").copyBytes()));
   maskManifest.bindings = maskManifest.bindings.filter(binding => binding.resourceId !== maskAsset.id);
@@ -2108,6 +2128,9 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
     [redundantWindowAsset, "Audio Model STFT window asset has no role.", false],
     [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
     [validCandidateMask, "", true],
+    [candidateWindow, "", true],
+    [candidateMissingWindow, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
+    [candidateShortWindow, "Audio Model STFT payload byte length mismatch.", true],
     [unboundCandidateMask, "Missing Audio Model STFT payload.", true, "SDK.UNRESOLVED_RESOURCE"],
     [candidateRedundantWindowAsset, "Audio Model STFT window asset has no role.", true],
     [candidateContradictoryReadyPlan, "Invalid Audio Model plan state.", true],
