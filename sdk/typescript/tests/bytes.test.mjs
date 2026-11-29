@@ -1651,7 +1651,8 @@ sys.stdout.buffer.write(edited["output"].copy_bytes())
   assert.deepEqual(standalonePreflight.specialTrackDiagnostic, staged.error);
   const cliDir = await mkdtemp(join(tmpdir(), "ostf-special-track-plan-"));
   const cliSource = join(cliDir, "collision.ostfp"), cliOutput = join(cliDir, "draft.ostfp");
-  const cliCommand = process.features.typescript === "transform"
+  const cliCommand = installedSdk ? [join(installedSdk, "bin", "ostf-convert.mjs")]
+    : process.features.typescript === "transform"
     ? ["--experimental-transform-types", fileURLToPath(new URL("../../../tools/check_typescript_sdk_source.mjs", import.meta.url)), "--converter"]
     : [fileURLToPath(new URL("../bin/ostf-convert.mjs", import.meta.url))];
   try {
