@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFPのProduction依存の対照試験
+
+ExpressionのProduction SHA-256だけを変更し、ManifestのExpressionハッシュを再計算した対照を追加した。負例からPackage Evidence文書を除き、派生するEvidence不一致と切り分けた。WindowsでTypeScript候補ReaderとC++同梱文書照合が、古いScore改訂とProduction依存不一致の両方をSDK.INVALID_MANIFESTで拒否した。RustとOS別の実行はCIで確認する。次はPortable DSP固有の対照を追加する。
+
 ## 候補OSTFPのC++同梱文書照合
 
 C++の明示検証APIで、候補OSTFPのProduction Session、Musical Expression、Portable DSPの版とScore参照を照合し、宣言のあるProduction依存も検査する。WindowsでTypeScript生成の正常例を受理し、Manifestのハッシュを更新してもExpressionの参照改訂が古い例を拒否した。Ubuntu・macOSのCIとPortable DSP固有の対照は未確認。次はProduction依存不一致とPortable DSPの対照を共有試験に追加する。

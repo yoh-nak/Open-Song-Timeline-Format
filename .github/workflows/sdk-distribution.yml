@@ -171,9 +171,10 @@ jobs:
           executable = directory / "ostf-cpp-build" / "inspect_ostfp_read_only"
           pin_option = "--verify-candidate-companion-pins"
           subprocess.run([executable, original, pin_option], check=True)
-          stale = subprocess.run([executable, str(original) + ".stale-expression.ostfp", pin_option],
-                                 capture_output=True, text=True)
-          assert stale.returncode == 1 and stale.stderr.strip() == "SDK.INVALID_MANIFEST", stale
+          for suffix in (".stale-expression.ostfp", ".stale-production-dependency.ostfp"):
+              stale = subprocess.run([executable, str(original) + suffix, pin_option],
+                                     capture_output=True, text=True)
+              assert stale.returncode == 1 and stale.stderr.strip() == "SDK.INVALID_MANIFEST", stale
           expected = {
               "status": "read-only-overview",
               "packageVersion": manifest["packageVersion"],

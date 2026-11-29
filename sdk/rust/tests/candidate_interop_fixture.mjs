@@ -99,19 +99,27 @@ const bothRoles = await attachDraftPackageEvidence(evidence.copyBytes(), limits,
 const candidate = await migrateDraftOstfpToCandidate(bothRoles.copyBytes(), limits);
 const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
 await writeFile(output, candidate.output.copyBytes());
-const staleManifest = JSON.parse(Buffer.from(opened.readMember("manifest.json").copyBytes()));
-const staleExpression = JSON.parse(Buffer.from(opened.readMember("expression.json").copyBytes()));
-staleExpression.score.revisionId = "stale-revision";
-const staleExpressionBytes = json(staleExpression);
-staleManifest.documents.find(document => document.role === "expression").sha256 =
-  (await staleExpressionBytes.identify()).sha256;
-const reserved = new Set(["mimetype", "manifest.json", opened.scorePath]);
-const staleArchive = writeStoredOstfp(opened.scorePath, opened.readMember("mimetype"), json(staleManifest),
-  opened.score.original, opened.memberPaths.filter(path => !reserved.has(path))
-    .map(path => [path, path === "expression.json" ? staleExpressionBytes : opened.readMember(path)]), limits);
-await assert.rejects(inspectNativeOstfpCandidate(staleArchive.copyBytes(), limits),
-  error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
-await writeFile(output + ".stale-expression.ostfp", staleArchive.copyBytes());
+const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
+for (const [suffix, change] of [
+  [".stale-expression.ostfp", document => { document.score.revisionId = "stale-revision"; }],
+  [".stale-production-dependency.ostfp", document => { document.productionSha256 = scoreHash; }],
+]) {
+  const manifest = JSON.parse(Buffer.from(opened.readMember("manifest.json").copyBytes()));
+  // Evidence binds the whole active subject. Isolate the companion assertion.
+  manifest.documents = manifest.documents.filter(document =>
+    document.role !== "generation" && document.role !== "reproducibility");
+  const expression = JSON.parse(Buffer.from(opened.readMember("expression.json").copyBytes()));
+  change(expression);
+  const expressionBytes = json(expression);
+  manifest.documents.find(document => document.role === "expression").sha256 =
+    (await expressionBytes.identify()).sha256;
+  const archive = writeStoredOstfp(opened.scorePath, opened.readMember("mimetype"), json(manifest),
+    opened.score.original, opened.memberPaths.filter(path => !reserved.has(path))
+      .map(path => [path, path === "expression.json" ? expressionBytes : opened.readMember(path)]), limits);
+  await assert.rejects(inspectNativeOstfpCandidate(archive.copyBytes(), limits),
+    error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
+  await writeFile(output + suffix, archive.copyBytes());
+}
 if (process.argv[3]) {
   const snapshotBytes = json(snapshot).copyBytes();
   const verified = await verifyDraftSessionSnapshot(base.copyBytes(), limits, snapshotBytes, 4096);
