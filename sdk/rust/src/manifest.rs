@@ -84,68 +84,8 @@ pub fn verify_ostfp_manifest_members(
 mod tests {
     use super::*;
     use crate::inspect_ostfp_stored_zip;
-    use std::io::Write;
-    use std::process::{Command, Stdio};
-
-    fn run_node(script: &str, bytes: &[u8]) -> String {
-        let mut child = Command::new("node").args(["-e", script])
-            .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
-        child.stdin.take().unwrap().write_all(bytes).unwrap();
-        let result = child.wait_with_output().unwrap();
-        assert!(result.status.success());
-        String::from_utf8(result.stdout).unwrap()
-    }
-
-    fn digest(hex: &str) -> [u8; 32] {
-        assert_eq!(hex.len(), 64);
-        std::array::from_fn(|index| u8::from_str_radix(&hex[index * 2..index * 2 + 2], 16).unwrap())
-    }
-
-    fn sample_projection(bytes: &[u8]) -> OstfpManifestProjection {
-        // This parser is only an adapter for the fixed, known fixture.
-        let script = r#"
-            const m = JSON.parse(require('node:fs').readFileSync(0));
-            console.log([m.packageFormat,m.packageVersion,m.score.format,m.score.version].join('\t'));
-            const row=(type, {path,sha256}, length='-') => console.log([type,path,sha256,length].join('\t'));
-            row('score', m.score);
-            for (const x of m.documents) row('document', x);
-            for (const x of m.assets) row('asset', x, x.sizeBytes);
-            for (const x of m.history ?? []) row('history', x, x.byteLength);
-        "#;
-        let projection = run_node(script, bytes);
-        let mut lines = projection.lines();
-        let mut header = lines.next().unwrap().split('\t').map(str::to_owned);
-        let mut rows = lines.map(|line| {
-            let mut fields = line.split('\t');
-            let kind = fields.next().unwrap();
-            let path = fields.next().unwrap().to_owned();
-            let sha256 = digest(fields.next().unwrap());
-            let byte_length = fields.next().unwrap().parse().ok();
-            (kind, OstfpMemberDeclaration { path, sha256, byte_length })
-        });
-        let mut result = OstfpManifestProjection {
-            package_format: header.next().unwrap(),
-            package_version: header.next().unwrap(),
-            score_format: header.next().unwrap(),
-            score_version: header.next().unwrap(),
-            score: rows.next().unwrap().1,
-            documents: vec![],
-            assets: vec![],
-            history: vec![],
-        };
-        for (kind, member) in rows {
-            match kind {
-                "document" => result.documents.push(member),
-                "asset" => result.assets.push(member),
-                "history" => result.history.push(member),
-                _ => panic!("Unexpected declaration"),
-            }
-        }
-        result
-    }
-
     #[test]
-    #[ignore = "requires Node and OSTF_TEST_STORED_ZIP pointing to the stored candidate OSTFP"]
+    #[ignore = "requires OSTF_TEST_STORED_ZIP pointing to the stored candidate OSTFP"]
     fn verifies_manifest_member_identities() {
         const LIMIT: u64 = 2_000_000;
         let bytes = std::fs::read(std::env::var_os("OSTF_TEST_STORED_ZIP").unwrap()).unwrap();
@@ -153,10 +93,10 @@ mod tests {
         let manifest_bytes = archive.read_member("manifest.json", 65536).unwrap().unwrap();
         let decode = |manifest: &[u8]| {
             assert_eq!(manifest, manifest_bytes);
-            Ok(sample_projection(manifest))
+            crate::decode_ostfp_manifest_json(manifest)
         };
         let score = verify_ostfp_manifest_members(&archive, decode, crate::sha256, 65536, LIMIT).unwrap();
-        assert_eq!(score, archive.read_member(&sample_projection(manifest_bytes).score.path, LIMIT).unwrap().unwrap());
+        assert_eq!(score, archive.read_member(&crate::decode_ostfp_manifest_json(manifest_bytes).unwrap().score.path, LIMIT).unwrap().unwrap());
         for amend in [
             (|m: &mut OstfpManifestProjection| m.assets[0].sha256[0] ^= 1) as fn(&mut OstfpManifestProjection),
             |m| m.assets[0].byte_length = None,

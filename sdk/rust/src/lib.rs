@@ -6,6 +6,8 @@ mod ostfp;
 pub use ostfp::{inspect_ostfp_prefix, OstfpPrefixInspection};
 mod manifest;
 pub use manifest::{verify_ostfp_manifest_members, OstfpManifestProjection, OstfpMemberDeclaration};
+mod manifest_json;
+pub use manifest_json::decode_ostfp_manifest_json;
 mod sha256;
 pub use sha256::sha256;
 mod stored_zip;
