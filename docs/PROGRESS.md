@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で分散セッションの参加者と担当Trackを検査
+
+準備済み候補の参加者ID・種別、権限担当者の所属、担当Trackの存在と重複を検査する。WindowsでC++とTypeScriptは正常候補を受理し、存在しないTrackへの割当を拒否した。RustとOS別CIの追加試験は未確認。イベント再生は今回の対象外。
+
 ## C++で準備済みセッションのVisit参照を照合
 
 Score概要の有限Performance Planを使い、セッションが指定したVisitの所属を検査する。Windowsで正常候補を受理し、Score・Manifestの整合を保ったまま不明なVisitに差し替えた候補を拒否した。TypeScriptも同じ候補を拒否した。RustとOS別CIの追加試験は未確認。次は参加者と担当Trackの照合。

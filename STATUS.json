@@ -1,4 +1,5 @@
 {
+  "cppPreparedSessionRoster": "Windows C++ accepted the shared roster and rejected an assignment to a nonexistent Score Track. TypeScript rejected the same archive. Rust and cross-platform CI results are pending. Event replay is outside this C++ check.",
   "cppPreparedSessionVisitAnchor": "Windows C++ validated the prepared snapshot against the finite Score overview and rejected an unknown Visit ID. TypeScript rejected the same fixture as SDK.INVALID_STRUCTURE. Rust and cross-platform CI results are pending.",
   "cppPreparedSessionScorePin": "Windows C++ accepted the shared prepared snapshot and rejected a mismatched Score byte length after Manifest rehash. TypeScript rejected it as SDK.STALE_ARTIFACT. C++ route and roster checks remain open.",
   "candidateDspMissingBindingCi": "Ubuntu and macOS native jobs in CI 46263123489 passed the unbound DSP coefficient control. Windows TypeScript, Python and C++ rejected a binding to a different valid coefficient asset. Cross-platform CI 46263297835 for the wrong-binding control was pending at observation.",

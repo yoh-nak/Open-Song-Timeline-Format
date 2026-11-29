@@ -1431,6 +1431,43 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
     return {classifyOstfpVersions(versions.packageVersion, versions.scoreVersion), std::move(score)};
 }
 
+namespace {
+bool validPreparedSessionId(std::string_view id) {
+    const auto alphanumeric = [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+    };
+    return !id.empty() && id.size() <= 128 && alphanumeric(id.front()) &&
+        std::all_of(id.begin(), id.end(), [&](char c) {
+            return alphanumeric(c) || c == '.' || c == '_' || c == ':' || c == '-';
+        });
+}
+
+void verifyPreparedSessionRoster(const Json& session, const OstfScoreOverview& overview) {
+    const auto authority = text(session, "authorityParticipantId");
+    if (!validPreparedSessionId(authority) || !validPreparedSessionId(text(session, "sessionId"))) invalid();
+    if (!session.contains("participants")) return;
+    const auto& participants = required(session, "participants");
+    if (!participants.is_array()) invalid();
+    std::unordered_set<std::string_view> tracks;
+    for (const auto& track : overview.tracks) tracks.insert(track.id);
+    std::unordered_set<std::string> participantsSeen;
+    for (const auto& participant : participants.array_range()) {
+        const auto id = text(participant, "participantId");
+        const auto kind = text(participant, "kind");
+        const auto& assigned = required(participant, "assignedTrackIds");
+        if (participant.size() != 3 || !validPreparedSessionId(id) || !participantsSeen.insert(id).second ||
+            (kind != "human" && kind != "softwareAgent" && kind != "physicalRobot") || !assigned.is_array()) invalid();
+        std::unordered_set<std::string> assignedSeen;
+        for (const auto& track : assigned.array_range()) {
+            if (!track.is_string()) invalid();
+            auto trackId = track.as<std::string>();
+            if (!tracks.count(trackId) || !assignedSeen.insert(std::move(trackId)).second) invalid();
+        }
+    }
+    if (!participantsSeen.count(authority)) invalid();
+}
+} // namespace
+
 void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
     std::uint64_t maxManifestBytes, std::uint64_t maxMemberBytes) {
     OstfpManifestProjection manifest;
@@ -1474,6 +1511,7 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive,
                 if (plan == overview.performancePlans.end() ||
                     std::none_of(plan->visits.begin(), plan->visits.end(),
                         [&](const auto& visit) { return visit.id == visitId; })) invalid();
+                verifyPreparedSessionRoster(session, overview);
                 return true;
             });
             continue;
