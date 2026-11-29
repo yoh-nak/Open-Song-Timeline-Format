@@ -2,7 +2,7 @@
 
 ## C++でSpecial Tracksと追加のCore宣言を照合
 
-Rust概要と比較し、Provenance記録、Presentationロール、Phrase Library、Generationプロセス、Clip Choiceグループと候補を追加した。Clip Choice候補のIDを再利用した入力をC++ CIの拒否例に追加し、同じ構造でIDだけが異なる読取成功例と対にした。この入力は概要のID検査用で、完全なスキーマ適合例ではない。差分検査済み。実行結果はCI待ち。
+Rust概要と比較し、Provenance記録、Presentationロール、Phrase Library、Generationプロセス、Clip Choiceグループと候補を追加した。Clip Choice候補のIDを再利用した入力をC++ CIの拒否例に追加し、同じ構造でIDだけが異なる読取成功例と対にした。この入力は概要のID検査用で、完全なスキーマ適合例ではない。CI 46240003804のUbuntu・macOSネイティブジョブで両ケースが通過した。
 
 ## 製品非依存の配布監査をUbuntu・macOSで確認
 
