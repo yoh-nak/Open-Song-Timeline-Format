@@ -2086,6 +2086,38 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   await assert.rejects(inspectNativeOstfpDraft(await maskPackage(), limits), /representation data/);
   analyzed.renders[0].dataInputs.push({ assetId: maskAsset.id, assetSha256: maskAsset.sha256 });
   await inspectNativeOstfpDraft(await maskPackage(), limits);
+  stft.windowAssetId = maskAsset.id;
+  const redundantWindowAsset = await maskPackage();
+  delete stft.windowAssetId;
+  plan.unresolvedObjectIds = ["lost-object"];
+  const contradictoryReadyPlan = await maskPackage();
+  delete plan.unresolvedObjectIds;
+  for (const [archive, message] of [
+    [redundantWindowAsset, "Audio Model STFT window asset has no role."],
+    [contradictoryReadyPlan, "Invalid Audio Model plan state."],
+  ]) {
+    await assert.rejects(inspectNativeOstfpDraft(archive, limits), { message });
+    if (process.env.OSTF_TEST_PYTHON) {
+      const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
+        fileURLToPath(new URL("../../python/src", import.meta.url));
+      const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_draft
+max_archive, max_expanded, max_members = json.loads(sys.argv[2])
+try:
+    inspect_native_ostfp_draft(sys.stdin.buffer.read(), OstfpLimits(
+        max_archive_bytes=max_archive, max_expanded_bytes=max_expanded, max_members=max_members))
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.INVALID_MANIFEST"
+    assert error.diagnostic.message == sys.argv[3]
+else:
+    raise AssertionError("Invalid Audio Model declaration was accepted")
+`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]), message],
+      { input: archive, encoding: "utf8", timeout: 30000 });
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    }
+  }
   curve.unit = "decibels";
   await assert.rejects(inspectNativeOstfpDraft(await maskPackage(), limits), /curve has incompatible source or unit/);
   curve.unit = "hertz";

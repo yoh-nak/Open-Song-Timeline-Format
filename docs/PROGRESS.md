@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Audio Modelのスキーマ対照を両SDKの読込で確認
+
+組み込みSTFT窓と素材IDの併記、およびready編集プランと未解決IDの併記を、同じ草案OSTFP入力で両SDKが拒否する回帰試験を追加した。WindowsのAudio Model対象試験は成功。候補版Readerの同じ入力、隔離配布、処理エンジンの実行は今回未確認。
+
 ## Audio ModelのEditPlan状態の構造差分を対照
 
 固定5.4スキーマが許すreadyと未解決IDの併記を、候補のローカルと公開予定IDで拒否する回帰試験を追加した。readyの正常形と、未解決IDを持つunresolvedの保存形を確認した。WindowsのTypeScript候補適合試験が成功。Python、隔離配布とAudio Modelの実行は今回未実施。
