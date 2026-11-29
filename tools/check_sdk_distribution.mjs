@@ -112,6 +112,7 @@ const nativeInputs = Object.entries({
 const identifyNativeInputs = async () =>
   Object.fromEntries(await Promise.all(nativeInputs.map(async ([role, path]) => [role, await identify(resolve(path))])));
 const nativeToolInputs = await identifyNativeInputs();
+console.log("Checking isolated npm and wheel CLI entry points...");
 const result = run(process.execPath, [join(root, "tools", "check_installed_sdk_clis.mjs"), installed, python, pythonTarget]);
 assert.deepEqual(await identifyNativeInputs(), nativeToolInputs, "Native tool test inputs changed during verification");
 const cliLogName = "installed-cli.log";
@@ -164,6 +165,7 @@ if (validatedSchemas) {
   candidateSchemaFiles = await identifySchemaFiles(candidateSchemas);
   const publicLayout = join(work, "candidate-public-layout");
   console.log(run(process.execPath, [join(root, "tools", "build_native_draft_schemas.mjs"), publicLayout, "--candidate-public-layout"]));
+  console.log("Checking candidate schemas and packaged normative sources...");
   const candidateOutput = run(process.execPath, [join(root, "tools", "check_native_candidate_schemas.mjs"), candidateSchemas,
     resolve(ajv), python, installed, pythonTarget, publicLayout]);
   console.log(candidateOutput);
@@ -177,6 +179,7 @@ if (validatedSchemas) {
     "The public schema layout compiler must report its result");
   console.log(publicLayoutCheck);
   candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
+  console.log("Checking installed SDK Score and OSTFP round trips...");
   const acceptance = join(work, "candidate-roundtrip-fixture");
   console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_candidate_roundtrip_fixture.mjs"),
     acceptance, join(installed, "dist", "index.js")]));
