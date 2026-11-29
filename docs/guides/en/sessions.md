@@ -6,7 +6,7 @@ Playing together, committing concurrent edits and adopting an AI result require 
 
 When a song already exists, collaborators need to agree where to play and which take to keep. When all you have is a mood, a composing engine can return a first version for the group. Choose the part your app will handle below.
 
-[![Score & vocals](../../images/nav/score-en.svg)](score.md) [![Audio editing](../../images/nav/audio-en.svg)](audio.md)
+[![Score & vocals](../../images/nav/score-en.svg)](score.md) [![Audio editing](../../images/nav/audio-en.svg)](audio.md) [![Listening lab](../../images/nav/lab-en.svg)](workshop.md#exchange)
 
 ## Choose a task
 
@@ -34,6 +34,8 @@ A player who reconnects can recover the song, visit and playback position the gr
 **Implementation**　Keep a session namespace per project, the pinned Score, roster, authority and clock anchor. Use `open_project` to read the Distributed Session 0.8 companion of a 6.0 project. `verifyBaselineSessionStateHistory` checks the supported fixed 0.7 history. The host transports events, synchronizes clocks and buffers playback. On reconnect, compare the checkpoint and event sequence before resuming.
 
 ![Host supplies Score identity and authority + Returning player supplies last confirmed event → Replay later events against the same revision → Join on the next agreed beat using the host clock](../../images/implementation/en/session.svg)
+
+[Replay a resent event locally](workshop.md#exchange)
 
 ### Try it · Python
 
@@ -74,6 +76,8 @@ A bassist and an arranger can audition alternatives for the same bar while keepi
 
 ![Both musicians propose edits against S0 → Host checks scope and current revision → On match, commit and store undo and receipt / On conflict, compare again against the new take](../../images/implementation/en/coedit.svg)
 
+[Listen to the base and alternate takes](workshop.md#song)
+
 [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
@@ -90,6 +94,8 @@ A browser can show a song outline immediately and fetch the audio for a take whe
 
 ![Select a take in the browser → Server checks access and asset identity → Fetch only the missing byte ranges → Verify total length and SHA-256 before playback](../../images/implementation/en/cloud.svg)
 
+[Retrieve the selected package in two parts](workshop.md#exchange)
+
 [efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
@@ -105,6 +111,8 @@ A live host can audition a new melodic answer on each pass through a progression
 **Implementation**　Give an external rule engine or model the chord, beat window, key, register and target track. Check returned pitches, starts and lengths against that window. Audition from a temporary buffer. If the deadline passes, play the original. Turn the notes into an edit proposal against the pinned base only when the player asks to keep the fill.
 
 ![SDK reads G and the available beats in bar four → Generator proposes five notes inside the window → On time, play from the preview buffer / On timeout, play the original accompaniment](../../images/implementation/en/adlib.svg)
+
+[Hear a bass fill in context](workshop.md#song)
 
 ### Try a fill in the fourth bar
 
@@ -151,6 +159,8 @@ The brief can be as simple as “make the second half bounce” while protecting
 
 ![Pinned chorus bass and written instruction + Protected vocals, other tracks and notes outside the window → Compare the AI candidate with the base Score → Audition in-scope changes and commit the chosen take](../../images/implementation/en/arrange.svg)
 
+[Compare both takes of the fourth bar](workshop.md#song)
+
 [generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
@@ -166,6 +176,8 @@ A listener might supply only “a quiet piano piece at dawn”. An app with a wh
 **Implementation**　Wrap an empty Score with `packageScore` / `package_score`, retain its identity and prepare a whole-project request. The engine may return a Score with sections, harmony and melody, or an audio asset. Offer audio-only results as recordings. Check the candidate's base and output, then let the listener accept a new project.
 
 ![One mood description and a blank Score → Host requests a song from an external composer → Score output allows edits to form, chords and melody / Audition and adopt audio output as an asset](../../images/implementation/en/compose.svg)
+
+[Open the full candidate for the dawn brief](workshop.md#song)
 
 [empty-score.ostf](../../../examples/sdk/empty-score.ostf) · [full_companions.py](../../../examples/sdk/full_companions.py)
 

@@ -6,7 +6,7 @@ Un teclado puede leer una progresión Lite de cuatro compases. Un editor de cant
 
 Un visor de acordes puede leer solo las etiquetas de Lite. Un editor de pronunciación puede limitarse a resolver notas y sílabas. Ninguno de los dos necesita audio grabado.
 
-[![Sesiones e IA](../../images/nav/sessions-es.svg)](sessions.md) [![Editar audio](../../images/nav/audio-es.svg)](audio.md)
+[![Sesiones e IA](../../images/nav/sessions-es.svg)](sessions.md) [![Editar audio](../../images/nav/audio-es.svg)](audio.md) [![Taller de escucha](../../images/nav/lab-es.svg)](workshop.md#song)
 
 ## Elegir una tarea
 
@@ -47,6 +47,8 @@ Para ensayar basta con enviar el título, el compás y los cuatro acordes en un 
 **Implementación**　Lee `sections[0].chords`. Si necesitas posiciones, llama a `expandLite` / `expand_lite` con un límite de eventos. Lite 1.0.0 se expande a Core 5.4.0. La migración a 6.0 es un paso explícito. Al reducir a Lite, consulta el informe de pérdidas.
 
 ![Cuatro compases Lite → sections\[\].chords → Mostrar las etiquetas en el lector / Expandir a eventos Core con el SDK](../../images/implementation/es/lite.svg)
+
+[Abrir seis compases en Lite y en Core](workshop.md#song)
 
 ### Probar · JavaScript / Python
 
@@ -110,6 +112,8 @@ Cada instrumento puede acompañar la misma melodía a su manera y cambiar de aco
 
 ![Armonía y secciones de Core → Leer posición e ID del acorde → La guitarra elige la digitación / Enviar notas para una inversión concreta](../../images/implementation/es/harmony.svg)
 
+[Escuchar la progresión en piano y bajo](workshop.md#song)
+
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
 <a name="handoff"></a>
@@ -125,6 +129,8 @@ En el ejemplo la voz entra en el segundo compás con tres vocales. El editor rec
 **Implementación**　Abre la partitura con `openProject` / `open_project`. Resuelve `unitIds` y `noteIds` de `lyrics.alignments`. Comprueba la pista y el documento de letra de cada `voiceId`. Transfiere el texto, alfabeto fonético, altura, duración y posición absoluta. Conserva las asociaciones múltiples de los melismas.
 
 ![Unidad u1 y fonema AFI a + Nota n1 e inicio del clip → alignment1 enlaza ambos ID → Entregar fonema, altura e inicio al editor vocal](../../images/implementation/es/handoff.svg)
+
+[Comparar tres sílabas con su partitura](workshop.md#voice)
 
 ### Probar · Python
 

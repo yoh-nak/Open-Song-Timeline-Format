@@ -13,13 +13,15 @@
     "topics": [
       "score",
       "sessions",
-      "audio"
+      "audio",
+      "workshop"
     ],
-    "illustrations": 17,
+    "illustrations": 20,
     "examples": [
       "examples/sdk/four-bars.ostfl.json",
       "examples/sdk/three-vowels.ostf",
-      "examples/sdk/anchored_sustain.py"
+      "examples/sdk/anchored_sustain.py",
+      "examples/sdk/workshop/"
     ],
     "verification": "Executed the guide snippets with released SDK 0.1.0, including Lite offer selection, a five-note fill and its unsupported-chord case, timed vocal handoff, session reading and serial DSP. Checked both Validators and the guide schema fragments. Recreated both synthetic WAVs byte-for-byte and verified frame counts, cycles, attack and release PCM. Rendered the new SVG artwork. Checked all 60 localized implementation images and topic links.",
     "externalEngines": "The six advanced audio recipes and generative music workflows describe integration with separately supplied engines. Engine output quality, real-time transport and end-to-end product interoperability were not measured in this documentation change.",
@@ -33,6 +35,14 @@
       "sourceFrames": 24000,
       "extendedFrames": 36000,
       "unchangedPrefixAndSuffixFramesEach": 12000
+    },
+    "workshop": {
+      "manual": "docs/guides/ja/workshop.md",
+      "figures": "docs/images/workshop/",
+      "source": "examples/sdk/workshop/",
+      "listeningFiles": 10,
+      "sampleRateHz": 12000,
+      "verification": "Rebuilt ten WAVs, the standalone Score, the selected OSTFP and three data figures identically. Compared 180000-frame takes outside the half-open [90000,120000) bass window, repaired the controlled 480-frame dropout exactly, confirmed consonant-only change in the first 1020 of 22500 voice frames, and exercised all five controls. Replayed one Distributed Session 0.7 event twice and restored the selected package from two out-of-order ranges. Both SDK 0.1.0 validators checked the Scores and package; the JavaScript chart reader returned the same sections and chords for both files."
     }
   },
   "releasePreparation": {

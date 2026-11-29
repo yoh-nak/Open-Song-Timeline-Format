@@ -6,7 +6,7 @@
 
 たとえばドラムだけを小さくできる練習アプリなら、「ステムを推定する」の入力・解析・試聴を実装すれば始められます。歌声合成やピッチ編集を一緒に搭載する必要はありません。各図の後には、その機能を組み込む開発者向けの処理図があります。
 
-[![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md)
+[![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#sound)
 
 ## 目的を選ぶ
 
@@ -43,6 +43,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ![多音解析で和音からE4の候補を選ぶ → 分離波形またはマスクに100セントの移調 → 等音量で隣のC4・G4とアタックを聴き比べる / 分離できない場合は原音を保持](../../images/implementation/ja/pitch.svg)
 
+[和音の移調前後を聴く](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -69,6 +71,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ![消したいクリックの範囲を選ぶ + 残す子音と前後の残響を聴く → 修復器が選択区間の波形を推定 → 別素材で差し替え、境界と歌声を試聴](../../images/implementation/ja/repair.svg)
 
+[欠損と修復結果を聴く](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -94,6 +98,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 **実装**　分離器へ原音を渡し、Audio Modelの解析タスク `source-separation` に対応付けます。各出力にオブジェクトID、`kind: stem`、推定の来歴と仮説、対応する波形素材を割り当てます。漏れを確認し、各ステムのフレーム位置をそろえて再合成を試聴します。別録りトラックとして扱うには、その根拠が別途必要です。
 
 ![原音のミックスと開始フレーム → 分離器が同じ長さの候補を返す → ドラムの推定ステムを単独で試聴 / 他のステムと同位置で重ねて漏れを確認](../../images/implementation/ja/stems.svg)
+
+[推定した中央音と残りの音を個別に聴く](workshop.md#sound)
 
 `$defs/Object`
 
@@ -126,6 +132,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 **実装**　対応エンジンで有声・無声の区間、倍音や包絡、ブレスを推定します。音高は `pitch-curve`、フォルマントは `formant-shift` を使えます。個別の倍音操作やブレス制御はエンジンの機能ID・パラメーターと一緒に `engine-operation` として記録します。対応機能がない受け手には確定済み音声を渡します。
 
 ![子音・母音・ブレスの区間と声の解析 → 対応エンジンで区間ごとの制御を選ぶ → 母音のF0・倍音・フォルマントを調整 / 子音・息の量を調整して元の発音と比較](../../images/implementation/ja/timbre.svg)
+
+[5つの制御から1つ選んで試す](workshop.md#voice)
 
 | 制御したい要素 | エンジンに渡す対象 | 一つだけ動かしたときに聴く箇所 |
 |---|---|---|
@@ -215,6 +223,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 **実装**　声部、音符、歌詞の対応を解決し、テンポでTickを実時間へ変換します。音素体系とエンジンの辞書を突き合わせ、対応する発音・強弱・表情を音声モデルに渡します。生成された音声と使った声・設定・元Scoreを関連付け、言葉の明瞭さや息継ぎを試聴します。自然な歌声の生成は外部エンジンの役目です。
 
 ![歌詞・音素・ノートの対応 + テンポと対応する強弱・歌唱表現 → 歌唱エンジンで辞書を照合して合成 → 歌声を元Scoreと結び、発音と息継ぎを試聴](../../images/implementation/ja/singing.svg)
+
+[歌詞・音符付きScoreから合成した3音を聴く](workshop.md#voice)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

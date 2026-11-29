@@ -6,7 +6,7 @@
 
 コード譜ビューアならLiteのコード名まで、発音エディターなら歌詞とノートの対応までで始められます。この2つの用途に録音素材を用意する必要はありません。
 
-[![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md)
+[![セッション・AI](../../images/nav/sessions-ja.svg)](sessions.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#song)
 
 ## 目的を選ぶ
 
@@ -47,6 +47,8 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 **実装**　例の `sections[0].chords` を読みます。時刻付きのデータが要るときは `expandLite`／`expand_lite` に展開上限を渡します。Lite 1.0.0の展開先はCore 5.4.0です。6.0への変換は別の明示的な移行操作です。逆変換で表現しきれない内容は損失報告で確認します。
 
 ![4小節のLite譜 → sections\[\].chords → コード譜アプリでそのまま表示 / SDKで時刻付きCoreへ展開](../../images/implementation/ja/lite.svg)
+
+[6小節のLiteと変換後の曲譜を開く](workshop.md#song)
 
 ### 試す · JavaScript / Python
 
@@ -110,6 +112,8 @@ SDK 0.1.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します
 
 ![Coreの和声とセクション → 小節位置とコードIDを読む → ギターは独自の押さえ方を選ぶ / 指定した転回形は実音のノートで渡す](../../images/implementation/ja/harmony.svg)
 
+[同じ進行をピアノとベースで聴く](workshop.md#song)
+
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
 <a name="handoff"></a>
@@ -125,6 +129,8 @@ SDK 0.1.0では `lite 1.0.0 ['lite.expand', 'lite.collapse']` と表示します
 **実装**　`openProject`／`open_project` でScoreを開き、`lyrics.alignments` の `unitIds` と `noteIds` をそれぞれ解決します。`voiceId` がある場合は声部のトラックと歌詞文書も照合します。入力先には歌詞・音素体系・MIDI音高・長さ・曲頭からの時刻を渡します。複数音にまたがる歌詞を配列の添字で1対1に変換するとメリスマが失われます。
 
 ![歌詞単位 u1 と IPA の a + ノート n1 とクリップ開始Tick → alignment1 が両方のIDを結ぶ → 歌声エディターへ音素・音高・発音時刻を渡す](../../images/implementation/ja/handoff.svg)
+
+[「さ・い・う」のScoreと試聴音を比べる](workshop.md#voice)
 
 ### 試す · Python
 

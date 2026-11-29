@@ -6,7 +6,7 @@
 
 和弦查看器只需读取 Lite 的和弦名称；发音编辑器可只读取歌词与音符的对应关系。这两种用途都不需要录音素材。
 
-[![协作与 AI](../../images/nav/sessions-zh.svg)](sessions.md) [![音频编辑](../../images/nav/audio-zh.svg)](audio.md)
+[![协作与 AI](../../images/nav/sessions-zh.svg)](sessions.md) [![音频编辑](../../images/nav/audio-zh.svg)](audio.md) [![动手试听](../../images/nav/lab-zh.svg)](workshop.md#song)
 
 ## 选择用途
 
@@ -47,6 +47,8 @@ python -m pip install --no-index ./ostf_sdk_development-0.1.0-py3-none-any.whl
 **实现**　可直接读取 `sections[0].chords`。需要精确位置时，调用 `expandLite` / `expand_lite` 并设置事件上限。Lite 1.0.0 展开为 Core 5.4.0。如果接收方需要 6.0，再显式迁移。反向转换时查看损失报告。
 
 ![四小节 Lite 和弦谱 → sections\[\].chords → 和弦谱应用直接显示名称 / 用 SDK 展开为带时间的 Core 事件](../../images/implementation/zh/lite.svg)
+
+[打开六小节的 Lite 和展开后的曲谱](workshop.md#song)
 
 ### 动手试一试 · JavaScript / Python
 
@@ -110,6 +112,8 @@ SDK 0.1.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声
 
 ![Core 和声与段落 → 读取小节位置与和弦 ID → 吉他选择自己的指法 / 用实际音符传递指定转位](../../images/implementation/zh/harmony.svg)
 
+[听钢琴和贝斯如何共享和弦进行](workshop.md#song)
+
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
 <a name="handoff"></a>
@@ -125,6 +129,8 @@ SDK 0.1.0 的输出为 `lite 1.0.0 ['lite.expand', 'lite.collapse']`。这项声
 **实现**　用 `openProject` / `open_project` 打开 Score，并解析 `lyrics.alignments` 中的 `unitIds` 和 `noteIds`。有 `voiceId` 时检查其轨道和歌词文档。交付文字、音标体系、音高、时值和相对曲首的位置。一字多音应保留多对多关联。
 
 ![歌词单元 u1 与国际音标 a + 音符 n1 与片段起始 tick → alignment1 连接两个 ID → 向歌声编辑器传入音素、音高和起音时间](../../images/implementation/zh/handoff.svg)
+
+[对比三个音节的曲谱和试听音频](workshop.md#voice)
 
 ### 动手试一试 · Python
 

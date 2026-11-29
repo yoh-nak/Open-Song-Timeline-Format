@@ -16,7 +16,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 [コード譜だけ渡す](docs/guides/ja/score.md#lite) · [遠隔で同じ位置に戻る](docs/guides/ja/sessions.md#session) · [AIに1パートを頼む](docs/guides/ja/sessions.md#arrange) · [一言から全曲案を作る](docs/guides/ja/sessions.md#compose)
 
-[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/API_REFERENCE.md)
+[![楽譜・歌声](docs/images/nav/score-ja.svg)](docs/guides/ja/score.md) [![セッション・AI](docs/images/nav/sessions-ja.svg)](docs/guides/ja/sessions.md) [![音声編集](docs/images/nav/audio-ja.svg)](docs/guides/ja/audio.md) [![API 索引](docs/images/nav/api-ja.svg)](sdk/API_REFERENCE.md) [![音で試す](docs/images/nav/lab-ja.svg)](docs/guides/ja/workshop.md)
 
 [![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・提案](docs/images/nav/contact-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 

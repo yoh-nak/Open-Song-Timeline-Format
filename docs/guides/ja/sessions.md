@@ -6,7 +6,7 @@
 
 曲の原案があるときは、演奏者の位置をそろえ、同じサビを編集した人にどのテイクを採用するか返します。原案がまだないときは、作曲エンジンへ曲のイメージを渡して候補を受け取れます。下から担当する仕事を一つ選んでください。
 
-[![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md)
+[![楽譜・歌声](../../images/nav/score-ja.svg)](score.md) [![音声編集](../../images/nav/audio-ja.svg)](audio.md) [![音で試す](../../images/nav/lab-ja.svg)](workshop.md#exchange)
 
 ## 目的を選ぶ
 
@@ -34,6 +34,8 @@ SDK 0.1.0のnpmアーカイブまたはwheelを導入し、このリポジトリ
 **実装**　ホストはプロジェクトごとにセッションを分け、Scoreのハッシュ、参加者、権限者、クロックの基準点を保存します。6.0のDistributed Session 0.8は `open_project` で付随文書を読み原本を取り出せます。固定0.7の履歴検査には `verifyBaselineSessionStateHistory` を使えます。通信・時計同期・遅延補償はホストが実装します。再接続時は前回の確定点と順序を照合してから再生を再開します。
 
 ![ホストが現在のScoreと権限者を通知 + 再接続側が最後の確定イベントを提示 → 同じ曲・同じ版で後続イベントを再生 → ホストの時計に合わせて次の拍で合流](../../images/implementation/ja/session.svg)
+
+[イベントの再送をローカルで試す](workshop.md#exchange)
 
 ### 試す · Python
 
@@ -74,6 +76,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 ![2人がS0から編集案を作る → ホストが対象範囲と現行版を照合 → 一致なら確定・Undo・受領記録を保存 / 版が進んでいれば再比較して選び直す](../../images/implementation/ja/coedit.svg)
 
+[元のテイクと共同制作用の別テイクを聴く](workshop.md#song)
+
 [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
@@ -90,6 +94,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 ![ブラウザーでテイクを選ぶ → サーバーで権限と素材IDを確認 → 不足するバイト範囲だけ取得 → 全長とSHA-256を照合して試聴](../../images/implementation/ja/cloud.svg)
 
+[選んだプロジェクトを2分割で取得する](workshop.md#exchange)
+
 [efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
@@ -105,6 +111,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 **実装**　ホストはコード・キー・拍位置・音域・対象トラックをエンジンに渡します。返った音高と開始Tick・長さが対象窓に収まるかを検査し、一時バッファで試聴します。期限を過ぎたら元のフレーズを演奏します。録音を選んだ場合だけ、固定した元状態に対するノート候補を提案し確定します。
 
 ![SDKで第4小節のGと残り拍数を読む → 生成器が指定範囲に5音を提案 → 間に合えば一時バッファで演奏 / 締切を過ぎれば元の伴奏を演奏](../../images/implementation/ja/adlib.svg)
+
+[ベースのフィルを前後の小節と一緒に聴く](workshop.md#song)
 
 ### 4小節目でフィルを試す
 
@@ -151,6 +159,8 @@ print(preview)
 
 ![固定したサビのベースと指示 + 保護する歌・他トラック・範囲外のノート → 外部AIの候補と元のScoreを比較 → 範囲内の変更だけ試聴し、選んだ案を確定](../../images/implementation/ja/arrange.svg)
 
+[第4小節だけ変えたベースを聴き比べる](workshop.md#song)
+
 [generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
@@ -166,6 +176,8 @@ print(preview)
 **実装**　ホストは空のScoreを `packageScore`／`package_score` で包み、指示と全曲を対象にする依頼を準備します。対応するエンジンが構成・和声・メロディーを持つScore、または音声素材を返します。音声のみの場合は音声成果物として表示します。元コンテキストと出力を照合し、利用者が採用した候補を新規プロジェクトとして保存します。
 
 ![利用者の一言と空のScore → ホストが依頼し外部作曲エンジンが生成 → Scoreなら構成・和声・旋律を編集 / 音声なら素材として試聴・採用](../../images/implementation/ja/compose.svg)
+
+[「夜明け」の依頼に対応する全曲案を開く](workshop.md#song)
 
 [empty-score.ostf](../../../examples/sdk/empty-score.ostf) · [full_companions.py](../../../examples/sdk/full_companions.py)
 

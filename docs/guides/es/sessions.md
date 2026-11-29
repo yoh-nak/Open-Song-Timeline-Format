@@ -6,7 +6,7 @@ Tocar en grupo, confirmar cambios simultáneos y aceptar una propuesta de IA req
 
 Cuando la canción ya existe, el grupo necesita acordar el punto de entrada y la toma que va a conservar. Si solo hay una idea, un motor de composición puede devolver una primera versión. Elige la tarea de tu aplicación.
 
-[![Partitura y voz](../../images/nav/score-es.svg)](score.md) [![Editar audio](../../images/nav/audio-es.svg)](audio.md)
+[![Partitura y voz](../../images/nav/score-es.svg)](score.md) [![Editar audio](../../images/nav/audio-es.svg)](audio.md) [![Taller de escucha](../../images/nav/lab-es.svg)](workshop.md#exchange)
 
 ## Elegir una tarea
 
@@ -34,6 +34,8 @@ Al reconectarse, un músico puede recuperar la canción y el punto de reproducci
 **Implementación**　Separa proyectos, fija la identidad del Score y conserva participantes, autoridad y ancla de reloj. `open_project` lee el documento Distributed Session 0.8 en OSTFP 6.0. Para el historial 0.7 compatible existe `verifyBaselineSessionStateHistory`. El anfitrión gestiona transporte, sincronización y búferes. Comprueba la secuencia desde el último punto confirmado.
 
 ![El anfitrión indica el Score y la autoridad + El músico indica su último evento confirmado → Reproducir los eventos de la misma revisión → Entrar en el pulso acordado con el reloj del anfitrión](../../images/implementation/es/session.svg)
+
+[Reproducir localmente un evento reenviado](workshop.md#exchange)
 
 ### Probar · Python
 
@@ -74,6 +76,8 @@ Bajista y arreglista pueden escuchar dos ideas para el mismo compás y conservar
 
 ![Ambos músicos proponen cambios sobre S0 → El anfitrión compara alcance y revisión → Si coinciden, guardar edición, deshacer y recibo / Si hay conflicto, comparar con la toma actual](../../images/implementation/es/coedit.svg)
 
+[Escuchar la toma inicial y la alternativa](workshop.md#song)
+
 [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
@@ -90,6 +94,8 @@ El navegador puede mostrar primero la estructura de la canción y descargar una 
 
 ![Elegir una toma en el navegador → Comprobar acceso e identidad en el servidor → Descargar los intervalos de bytes que faltan → Verificar longitud y SHA-256 antes de escuchar](../../images/implementation/es/cloud.svg)
 
+[Recuperar el proyecto en dos partes](workshop.md#exchange)
+
 [efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
@@ -105,6 +111,8 @@ El intérprete puede probar una respuesta diferente en cada vuelta y quedarse co
 **Implementación**　Entrega acorde, tonalidad, registro, pista y ventana de pulsos a un motor de reglas o modelo externo. Comprueba altura, inicio y duración de las notas. Escucha en un búfer temporal y conserva la frase original si vence el plazo. Crea una propuesta sobre la base fijada cuando el músico decida guardar la frase.
 
 ![Leer el acorde G y los pulsos del compás 4 → El generador propone cinco notas en ese intervalo → A tiempo, tocar desde el búfer de prueba / Fuera de plazo, tocar el acompañamiento original](../../images/implementation/es/adlib.svg)
+
+[Escuchar el adorno de bajo en contexto](workshop.md#song)
 
 ### Probar un adorno en el cuarto compás
 
@@ -151,6 +159,8 @@ La instrucción puede ser «dale más movimiento al final» manteniendo la melod
 
 ![Bajo del estribillo e instrucción sobre una versión fija + Voz, otras pistas y notas protegidas → Comparar el candidato de IA con el Score de origen → Escuchar cambios permitidos y confirmar la toma elegida](../../images/implementation/es/arrange.svg)
 
+[Comparar las dos tomas del cuarto compás](workshop.md#song)
+
 [generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
@@ -166,6 +176,8 @@ La persona puede empezar con «un piano tranquilo al amanecer». La aplicación 
 **Implementación**　Envuelve una partitura vacía con `packageScore` / `package_score` y prepara una petición para todo el proyecto vinculada a esa base. El motor devuelve un Score con estructura, armonía y melodía, o una grabación. Presenta los resultados de solo audio como grabaciones. Comprueba el candidato y guarda el proyecto elegido.
 
 ![Una idea y un Score vacío → El anfitrión encarga la pieza al motor de composición → Con un Score se editan estructura, acordes y melodía / Escuchar y adoptar el audio como recurso](../../images/implementation/es/compose.svg)
+
+[Abrir la propuesta completa para el amanecer](workshop.md#song)
 
 [empty-score.ostf](../../../examples/sdk/empty-score.ostf) · [full_companions.py](../../../examples/sdk/full_companions.py)
 

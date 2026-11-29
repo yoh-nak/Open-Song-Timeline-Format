@@ -6,7 +6,7 @@ Use a four-bar Lite chart for a keyboard app, or a Score with explicit phoneme a
 
 A chord viewer can stop at the Lite chord labels. A pronunciation editor can stop after resolving notes and syllables. Both can work without recorded audio.
 
-[![Sessions & AI](../../images/nav/sessions-en.svg)](sessions.md) [![Audio editing](../../images/nav/audio-en.svg)](audio.md)
+[![Sessions & AI](../../images/nav/sessions-en.svg)](sessions.md) [![Audio editing](../../images/nav/audio-en.svg)](audio.md) [![Listening lab](../../images/nav/lab-en.svg)](workshop.md#song)
 
 ## Choose a task
 
@@ -47,6 +47,8 @@ For rehearsal, a bandmate only needs the four bars. A Lite file can carry their 
 **Implementation**　Read `sections[0].chords` directly, or call `expandLite` / `expand_lite` with an event budget for timed events. Lite 1.0.0 expands to Core 5.4.0. Migrate explicitly if a consumer requires 6.0. On the way back to Lite, inspect the conversion loss report.
 
 ![Four-bar Lite chart → sections\[\].chords → Show the labels in a chart reader / Expand to timed Core events with the SDK](../../images/implementation/en/lite.svg)
+
+[Open the six-bar Lite chart and its expanded Score](workshop.md#song)
 
 ### Try it · JavaScript / Python
 
@@ -110,6 +112,8 @@ A guitarist can read Am while a piano app voices the same chord under a melody. 
 
 ![Core harmony and sections → Read bar positions and chord IDs → Guitar chooses its own fingering / Send notes for an exact inversion](../../images/implementation/en/harmony.svg)
 
+[Hear piano and bass share a progression](workshop.md#song)
+
 [four-bars.ostfl.json](../../../examples/sdk/four-bars.ostfl.json)
 
 <a name="handoff"></a>
@@ -125,6 +129,8 @@ In the example, the singer enters in bar two on three vowels. A vocal editor can
 **Implementation**　Open the Score with `openProject` / `open_project`. Resolve both `unitIds` and `noteIds` in each `lyrics.alignments` entry. Where `voiceId` is present, check the voice's track and lyric document. Send the target app its text, phonetic alphabet, pitch, duration and song-relative time. Preserve many-to-many links for melismas.
 
 ![Lyric unit u1 and IPA a + Note n1 and clip start tick → alignment1 joins the two IDs → Pass phoneme, pitch and onset to the vocal editor](../../images/implementation/en/handoff.svg)
+
+[Compare the sung syllables with their source Score](workshop.md#voice)
 
 ### Try it · Python
 

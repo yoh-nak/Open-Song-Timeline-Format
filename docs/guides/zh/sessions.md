@@ -6,7 +6,7 @@
 
 已有歌曲时，合作者要约定从哪一拍进入、保留哪一版录音。只有一个意境时，作曲引擎可以为大家提供第一个候选版本。请从下面选择应用要负责的部分。
 
-[![乐谱与歌声](../../images/nav/score-zh.svg)](score.md) [![音频编辑](../../images/nav/audio-zh.svg)](audio.md)
+[![乐谱与歌声](../../images/nav/score-zh.svg)](score.md) [![音频编辑](../../images/nav/audio-zh.svg)](audio.md) [![动手试听](../../images/nav/lab-zh.svg)](workshop.md#exchange)
 
 ## 选择用途
 
@@ -34,6 +34,8 @@
 **实现**　按项目隔离会话，记录 Score 哈希、成员、控制权和时钟锚点。用 `open_project` 读取 6.0 项目的 Distributed Session 0.8 附属文档。`verifyBaselineSessionStateHistory` 可检查其支持的固定 0.7 历史。主机负责传输、时钟同步与播放缓冲。恢复时先核对检查点与事件顺序。
 
 ![主机提供乐谱标识与控制权归属 + 重连者提供最后确认的事件 → 在同一版本上重放后续事件 → 按主机时钟在约定的下一拍加入](../../images/implementation/zh/session.svg)
+
+[在本地重放重复发送的事件](workshop.md#exchange)
 
 ### 动手试一试 · Python
 
@@ -74,6 +76,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 ![两位音乐人都基于 S0 提交编辑 → 主机核对编辑范围和当前版本 → 匹配时提交并保存撤销信息与回执 / 版本冲突时对照新录音重新选择](../../images/implementation/zh/coedit.svg)
 
+[试听原版和合作编曲版](workshop.md#song)
+
 [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md) · [SDK Contract](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
 <a name="cloud"></a>
@@ -90,6 +94,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 ![在浏览器中选择录音 → 服务器检查权限与素材标识 → 只获取缺失的字节范围 → 核对总长度与 SHA-256 后试听](../../images/implementation/zh/cloud.svg)
 
+[分两次取回选中的工程](workshop.md#exchange)
+
 [efficient-blob-cases.json](../../../sdk/fixtures/efficient-blob-cases.json) · [efficient-inventory-request.md](../../../examples/sdk/efficient-inventory-request.md)
 
 <a name="adlib"></a>
@@ -105,6 +111,8 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 **实现**　将和弦、调性、音域、节拍窗口和目标轨道传给外部规则引擎或模型。检查返回音符的音高、起点和时长，在临时缓冲区试听。错过演奏时限就播放原句；用户选择保留时，再向已固定的原状态提交音符提案。
 
 ![SDK 读取第 4 小节的 G 和可用拍数 → 生成器在选区内提出五个音 → 及时返回时从试听缓冲区演奏 / 超时时播放原伴奏](../../images/implementation/zh/adlib.svg)
+
+[在原曲中听贝斯的加花](workshop.md#song)
 
 ### 试奏第 4 小节的加花
 
@@ -151,6 +159,8 @@ print(preview)
 
 ![固定副歌贝斯的版本与指令 + 保护人声、其他轨道和选区外的音符 → 将外部 AI 候选与原乐谱比较 → 试听范围内的修改并采纳选中的版本](../../images/implementation/zh/arrange.svg)
 
+[对比只改第四小节的两个版本](workshop.md#song)
+
 [generation_from_history.mjs](../../../examples/sdk/generation_from_history.mjs) · [draft-note-candidate-adoption.md](../../../examples/sdk/draft-note-candidate-adoption.md)
 
 <a name="compose"></a>
@@ -166,6 +176,8 @@ print(preview)
 **实现**　用 `packageScore` / `package_score` 封装空白 Score，固定原状态，准备以整个项目为目标的请求。引擎可返回含曲式、和声、旋律的 Score，或音频素材。只返回音频时，把它作为录音呈现。验证候选的来源与输出，让用户采纳后另存项目。
 
 ![一句风格描述与空乐谱 → 主机向外部作曲引擎请求整曲 → 乐谱输出可编辑结构、和声与旋律 / 音频输出可作为素材试听和采纳](../../images/implementation/zh/compose.svg)
+
+[打开“黎明”主题的整首候选曲](workshop.md#song)
 
 [empty-score.ostf](../../../examples/sdk/empty-score.ostf) · [full_companions.py](../../../examples/sdk/full_companions.py)
 

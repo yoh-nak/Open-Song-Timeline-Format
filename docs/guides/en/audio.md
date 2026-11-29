@@ -6,7 +6,7 @@ These six designs pair OSTF with external audio engines. The waveforms are schem
 
 A practice app that turns down the drums can implement just the stem workflow and its audition step. Vocal synthesis and pitch editing are independent choices. Each musical illustration is followed by a diagram for the developer integrating that operation.
 
-[![Score & vocals](../../images/nav/score-en.svg)](score.md) [![Sessions & AI](../../images/nav/sessions-en.svg)](sessions.md)
+[![Score & vocals](../../images/nav/score-en.svg)](score.md) [![Sessions & AI](../../images/nav/sessions-en.svg)](sessions.md) [![Listening lab](../../images/nav/lab-en.svg)](workshop.md#sound)
 
 ## Choose a task
 
@@ -43,6 +43,8 @@ Correcting the middle note of a recorded chord depends on how well an engine can
 
 ![Select the estimated E4 in the chord → Shift the isolated waveform or masked component by 100 cents → At equal level compare C4, G4 and the attack / Keep the source when isolation is inadequate](../../images/implementation/en/pitch.svg)
 
+[Hear the chord before and after retuning](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -69,6 +71,8 @@ A click behind a singer can overlap a consonant you want to keep. Audition the t
 
 ![Mark the unwanted click + Listen to consonant and ambience on both sides → Repair engine estimates the selected interval → Bind the patch and audition its edges and the vocal](../../images/implementation/en/repair.svg)
 
+[Hear the dropout and its repair](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -94,6 +98,8 @@ A practice app can offer a quieter drum part by exposing stems for audition.
 **Implementation**　Send the mix to a separation engine and record the `source-separation` analysis. Give each output a `kind: stem` object, estimated provenance, hypothesis and bound waveform. Align the source frames, inspect bleed and audition the recombined stems. Recorded isolation requires its own recording evidence.
 
 ![Source mix and starting frame → Separator returns aligned estimates → Audition the estimated drum stem alone / Recombine stems and listen for bleed](../../images/implementation/en/stems.svg)
+
+[Solo the estimated middle tone and the residual](workshop.md#sound)
 
 `$defs/Object`
 
@@ -126,6 +132,8 @@ A vocal editor can brighten a vowel while preserving the leading consonant and t
 **Implementation**　An analysis engine estimates voiced and unvoiced regions, harmonic envelopes and breath. Use `pitch-curve` for pitch and `formant-shift` for formants when supported. Carry specialized harmonic and breath controls as an `engine-operation` with its namespaced feature and parameters. Supply an accepted render to consumers lacking the feature.
 
 ![Voice analysis and consonant, vowel and breath regions → Choose controls supported by the engine for each region → Adjust vowel F0, harmonics and formants / Adjust consonant or breath level and compare diction](../../images/implementation/en/timbre.svg)
+
+[Try each of the five voice controls](workshop.md#voice)
 
 | Control | Input to the engine | Listen for this when changing only that control |
 |---|---|---|
@@ -215,6 +223,8 @@ Keep the melody and try different phrasing or voices without re-entering the lyr
 **Implementation**　Resolve the voice, notes and lyric alignments. Convert ticks using the tempo map, map phonemes to the engine's dictionary, and pass supported dynamics and expression. Bind the generated audio to its source Score and retain voice and configuration provenance. Audition diction, timing and breaths. Naturalness depends on the external singing engine.
 
 ![Linked lyrics, phonemes and notes + Tempo, supported dynamics and expression → Map the dictionary and synthesize in the singing engine → Bind voice audio to the Score and audition diction and breaths](../../images/implementation/en/singing.svg)
+
+[Listen to three syllables rendered from their Score](workshop.md#voice)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

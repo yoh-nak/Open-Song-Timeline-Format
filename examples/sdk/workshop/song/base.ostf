@@ -1,0 +1,294 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 960,
+  "song": {
+    "title": "Daybreak",
+    "key": {
+      "state": "tonal",
+      "tonic": {
+        "step": "A",
+        "alter": 0
+      },
+      "mode": "minor",
+      "label": "Am"
+    },
+    "primaryMelodyTrackId": "lite.melody",
+    "melodyTrackIds": [
+      "lite.melody"
+    ]
+  },
+  "timeline": {
+    "sections": [
+      {
+        "id": "lite.section.1",
+        "name": "A",
+        "start": 0,
+        "duration": 5760
+      },
+      {
+        "id": "lite.section.2",
+        "name": "B",
+        "start": 5760,
+        "duration": 5760
+      },
+      {
+        "id": "lite.section.3",
+        "name": "A′",
+        "start": 11520,
+        "duration": 5760
+      }
+    ],
+    "tempoChanges": [
+      {
+        "at": 0,
+        "bpm": 72
+      }
+    ],
+    "meterChanges": [
+      {
+        "at": 0,
+        "numerator": 6,
+        "denominator": 8
+      }
+    ],
+    "duration": 17280,
+    "barOrigin": 0
+  },
+  "harmony": {
+    "chords": [
+      {
+        "id": "lite.chord.1.1",
+        "start": 0,
+        "duration": 2880,
+        "label": "Am"
+      },
+      {
+        "id": "lite.chord.1.2",
+        "start": 2880,
+        "duration": 2880,
+        "label": "F"
+      },
+      {
+        "id": "lite.chord.2.1",
+        "start": 5760,
+        "duration": 2880,
+        "label": "C"
+      },
+      {
+        "id": "lite.chord.2.2",
+        "start": 8640,
+        "duration": 2880,
+        "label": "G"
+      },
+      {
+        "id": "lite.chord.3.1",
+        "start": 11520,
+        "duration": 2880,
+        "label": "F"
+      },
+      {
+        "id": "lite.chord.3.2",
+        "start": 14400,
+        "duration": 2880,
+        "label": "Am"
+      }
+    ],
+    "scales": []
+  },
+  "tracks": [
+    {
+      "id": "lite.melody",
+      "name": "Piano",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "lite.clip.1",
+          "start": 0,
+          "duration": 5760,
+          "notes": [
+            {
+              "id": "lite.note.1.1",
+              "start": 0,
+              "duration": 1440,
+              "pitch": 64
+            },
+            {
+              "id": "lite.note.1.2",
+              "start": 1440,
+              "duration": 1440,
+              "pitch": 69
+            },
+            {
+              "id": "lite.note.1.3",
+              "start": 2880,
+              "duration": 960,
+              "pitch": 65
+            },
+            {
+              "id": "lite.note.1.4",
+              "start": 3840,
+              "duration": 480,
+              "pitch": 64
+            },
+            {
+              "id": "lite.note.1.5",
+              "start": 4320,
+              "duration": 1440,
+              "pitch": 60
+            }
+          ]
+        },
+        {
+          "id": "lite.clip.2",
+          "start": 5760,
+          "duration": 5760,
+          "notes": [
+            {
+              "id": "lite.note.2.1",
+              "start": 0,
+              "duration": 1440,
+              "pitch": 67
+            },
+            {
+              "id": "lite.note.2.2",
+              "start": 1440,
+              "duration": 1440,
+              "pitch": 72
+            },
+            {
+              "id": "lite.note.2.3",
+              "start": 2880,
+              "duration": 1440,
+              "pitch": 71
+            },
+            {
+              "id": "lite.note.2.4",
+              "start": 4320,
+              "duration": 1440,
+              "pitch": 67
+            }
+          ]
+        },
+        {
+          "id": "lite.clip.3",
+          "start": 11520,
+          "duration": 5760,
+          "notes": [
+            {
+              "id": "lite.note.3.1",
+              "start": 0,
+              "duration": 1440,
+              "pitch": 65
+            },
+            {
+              "id": "lite.note.3.2",
+              "start": 1440,
+              "duration": 1440,
+              "pitch": 64
+            },
+            {
+              "id": "lite.note.3.3",
+              "start": 2880,
+              "duration": 2880,
+              "pitch": 69
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bass",
+      "name": "Bass",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "bass-bar-1",
+          "start": 0,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "bass-1-root",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 45
+            }
+          ]
+        },
+        {
+          "id": "bass-bar-2",
+          "start": 2880,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "bass-2-root",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 41
+            }
+          ]
+        },
+        {
+          "id": "bass-bar-3",
+          "start": 5760,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "bass-3-root",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 48
+            }
+          ]
+        },
+        {
+          "id": "bass-bar-4",
+          "start": 8640,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "bass-4-root",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 43
+            }
+          ]
+        },
+        {
+          "id": "bass-bar-5",
+          "start": 11520,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "bass-5-root",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 41
+            }
+          ]
+        },
+        {
+          "id": "bass-bar-6",
+          "start": 14400,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "bass-6-root",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 45
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": {
+    "documents": [],
+    "phrases": [],
+    "units": [],
+    "alignments": []
+  },
+  "resources": []
+}

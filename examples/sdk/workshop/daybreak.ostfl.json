@@ -1,0 +1,33 @@
+{
+  "format": "OSTF-Lite",
+  "version": "1.0.0",
+  "title": "Daybreak",
+  "tempo": 72,
+  "meter": "6/8",
+  "key": "Am",
+  "melodyName": "Piano",
+  "sections": [
+    {
+      "name": "A", "bars": 2, "chords": ["Am", "F"],
+      "notes": [
+        {"at": 0, "duration": 1.5, "pitch": 64}, {"at": 1.5, "duration": 1.5, "pitch": 69},
+        {"at": 3, "duration": 1, "pitch": 65}, {"at": 4, "duration": 0.5, "pitch": 64},
+        {"at": 4.5, "duration": 1.5, "pitch": 60}
+      ]
+    },
+    {
+      "name": "B", "bars": 2, "chords": ["C", "G"],
+      "notes": [
+        {"at": 0, "duration": 1.5, "pitch": 67}, {"at": 1.5, "duration": 1.5, "pitch": 72},
+        {"at": 3, "duration": 1.5, "pitch": 71}, {"at": 4.5, "duration": 1.5, "pitch": 67}
+      ]
+    },
+    {
+      "name": "A′", "bars": 2, "chords": ["F", "Am"],
+      "notes": [
+        {"at": 0, "duration": 1.5, "pitch": 65}, {"at": 1.5, "duration": 1.5, "pitch": 64},
+        {"at": 3, "duration": 3, "pitch": 69}
+      ]
+    }
+  ]
+}

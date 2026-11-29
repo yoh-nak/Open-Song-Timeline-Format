@@ -16,7 +16,7 @@ Una compositora envía cuatro compases de Am, F, C y G. Un cantante graba una to
 
 [Enviar solo los acordes](../guides/es/score.md#lite) · [Volver al mismo punto](../guides/es/sessions.md#session) · [Pedir una parte a la IA](../guides/es/sessions.md#arrange) · [Componer desde una idea](../guides/es/sessions.md#compose)
 
-[![Partitura y voz](../images/nav/score-es.svg)](../guides/es/score.md) [![Sesiones e IA](../images/nav/sessions-es.svg)](../guides/es/sessions.md) [![Editar audio](../images/nav/audio-es.svg)](../guides/es/audio.md) [![Índice de API](../images/nav/api-es.svg)](../../sdk/API_REFERENCE.md)
+[![Partitura y voz](../images/nav/score-es.svg)](../guides/es/score.md) [![Sesiones e IA](../images/nav/sessions-es.svg)](../guides/es/sessions.md) [![Editar audio](../images/nav/audio-es.svg)](../guides/es/audio.md) [![Índice de API](../images/nav/api-es.svg)](../../sdk/API_REFERENCE.md) [![Taller de escucha](../images/nav/lab-es.svg)](../guides/es/workshop.md)
 
 [![Apoyar el proyecto en Buy Me a Coffee](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contacto y sugerencias](../images/nav/contact-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 

@@ -6,7 +6,7 @@
 
 例如，只想调低鼓声的练习应用可以单独实现分轨估计和试听。人声合成与音高编辑都可独立选择。每幅音乐示意图之后都有相应的开发流程图。
 
-[![乐谱与歌声](../../images/nav/score-zh.svg)](score.md) [![协作与 AI](../../images/nav/sessions-zh.svg)](sessions.md)
+[![乐谱与歌声](../../images/nav/score-zh.svg)](score.md) [![协作与 AI](../../images/nav/sessions-zh.svg)](sessions.md) [![动手试听](../../images/nav/lab-zh.svg)](workshop.md#sound)
 
 ## 选择用途
 
@@ -43,6 +43,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ![在和弦中选出估计的 E4 → 对已分离波形或掩膜分量升高 100 音分 → 等响度对比 C4、G4 和起音 / 无法可靠分离时保留原音](../../images/implementation/zh/pitch.svg)
 
+[试听和弦移调前后的区别](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -69,6 +71,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ![标记要移除的咔嗒声 + 试听需保留的辅音与前后混响 → 修复器估计选区内的波形 → 绑定补片并试听边界和人声](../../images/implementation/zh/repair.svg)
 
+[试听缺口及修复效果](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -94,6 +98,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 **实现**　调用分离器，记录 `source-separation` 分析。为各输出建立 `kind: stem` 对象，标明估计来源、假设和绑定的波形素材。对齐源帧，检查串音，再合成试听。独立录制的分轨需要相应的录制依据。
 
 ![原混音与起始帧 → 分离器返回时间对齐的估计分轨 → 单独试听估计的鼓轨 / 按原位置合成并检查串音](../../images/implementation/zh/stems.svg)
+
+[分别试听估计出的中间音和其余部分](workshop.md#sound)
 
 `$defs/Object`
 
@@ -126,6 +132,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 **实现**　由分析引擎估计有声、无声区间、泛音包络和气声。支持时使用 `pitch-curve` 和 `formant-shift`；特定的泛音或气声操作用 `engine-operation` 记录功能标识与参数。向缺少相应功能的接收方提供已采纳的渲染音频。
 
 ![分析人声并标记辅音、元音与呼吸区间 → 为各区间选择引擎支持的控制项 → 调整元音基频、泛音和共振峰 / 调整辅音或气声并对照原发音](../../images/implementation/zh/timbre.svg)
+
+[逐一试用五种歌声控制](workshop.md#voice)
 
 | 控制项 | 传给引擎的对象 | 仅调整此项时的试听重点 |
 |---|---|---|
@@ -215,6 +223,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 **实现**　解析声部、音符和歌词关联，按速度图将 tick 转为时间。将音标映射至引擎词典，并传入它支持的力度和表情。绑定生成音频与原 Score，记录声线和配置，试听咬字、换气与乐句。自然度由外部歌声引擎决定。
 
 ![已关联的歌词、音素和音符 + 速度及支持的力度与演唱表情 → 匹配引擎词典并合成人声 → 将音频与乐谱关联，试听咬字和换气](../../images/implementation/zh/singing.svg)
+
+[试听由曲谱合成的三个音节](workshop.md#voice)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

@@ -6,7 +6,7 @@ Estos seis diseños utilizan motores de audio externos. Las formas de onda son e
 
 Una aplicación de práctica que baja la batería puede implementar solo la separación de pistas y la escucha. La síntesis vocal y la edición de altura son independientes. Tras cada ilustración encontrarás el diagrama de integración de esa operación.
 
-[![Partitura y voz](../../images/nav/score-es.svg)](score.md) [![Sesiones e IA](../../images/nav/sessions-es.svg)](sessions.md)
+[![Partitura y voz](../../images/nav/score-es.svg)](score.md) [![Sesiones e IA](../../images/nav/sessions-es.svg)](sessions.md) [![Taller de escucha](../../images/nav/lab-es.svg)](workshop.md#sound)
 
 ## Elegir una tarea
 
@@ -43,6 +43,8 @@ La conservación del timbre depende del material y de la separación que consiga
 
 ![Seleccionar el E4 estimado en el acorde → Transportar 100 cents el componente separado → Comparar C4, G4 y ataque al mismo nivel / Conservar el original si falla el aislamiento](../../images/implementation/es/pitch.svg)
 
+[Escuchar el acorde antes y después](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -69,6 +71,8 @@ Un clic detrás de una voz puede coincidir con una consonante que interesa conse
 
 ![Marcar el clic que se quiere quitar + Escuchar la consonante y el ambiente a ambos lados → El reparador estima la onda del intervalo → Vincular el parche y escuchar bordes y voz](../../images/implementation/es/repair.svg)
 
+[Escuchar el hueco y su reparación](workshop.md#sound)
+
 `$defs/Operation`
 
 ```json
@@ -94,6 +98,8 @@ Una aplicación de práctica puede ofrecer una batería más baja sin disponer d
 **Implementación**　Registra el análisis `source-separation`. Asigna a cada salida un objeto `kind: stem`, procedencia estimada, hipótesis y recurso de audio vinculado. Alinea los frames, comprueba las filtraciones y escucha la recombinación. La procedencia de una toma aislada requiere evidencia de grabación.
 
 ![Mezcla original y frame inicial → El separador devuelve estimaciones alineadas → Escuchar solo la percusión estimada / Recombinar las pistas y comprobar filtraciones](../../images/implementation/es/stems.svg)
+
+[Escuchar por separado el tono central y el residuo](workshop.md#sound)
 
 `$defs/Object`
 
@@ -126,6 +132,8 @@ Se puede aclarar una vocal y conservar la consonante inicial y la respiración f
 **Implementación**　Un motor estima regiones, envolvente armónica y respiración. Usa `pitch-curve` y `formant-shift` cuando estén disponibles. Describe controles especializados de armónicos y aire con `engine-operation`, su identificador de función y sus parámetros. Entrega también el audio aceptado a los lectores que carezcan del motor.
 
 ![Análisis vocal y regiones de consonante, vocal y aire → Elegir controles por región admitidos por el motor → Ajustar F0, armónicos y formantes de la vocal / Ajustar consonante o aire y comparar la dicción](../../images/implementation/es/timbre.svg)
+
+[Probar los cinco controles de voz](workshop.md#voice)
 
 | Control | Entrada al motor | Qué escuchar al modificar solo ese control |
 |---|---|---|
@@ -215,6 +223,8 @@ La misma melodía puede probarse con distintas voces o intenciones.
 **Implementación**　Resuelve voz, notas y unidades de letra; convierte ticks a tiempo con el mapa de tempo. Relaciona el alfabeto fonético con el diccionario del motor y envía las dinámicas admitidas. Vincula el audio generado al Score y registra voz y configuración. Escucha dicción, respiraciones y fraseo. La naturalidad depende del sintetizador externo.
 
 ![Letra, fonemas y notas enlazados + Tempo, dinámica y expresión admitidas → Adaptar el diccionario y sintetizar con el motor vocal → Vincular al Score y escuchar dicción y respiraciones](../../images/implementation/es/singing.svg)
+
+[Escuchar tres sílabas a partir de su partitura](workshop.md#voice)
 
 [three-vowels.ostf](../../../examples/sdk/three-vowels.ostf) · [ostfp-audio-model.md](../../../examples/sdk/ostfp-audio-model.md)
 

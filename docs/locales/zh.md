@@ -16,7 +16,7 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 [只发送和弦谱](../guides/zh/score.md#lite) · [在同一拍重新加入](../guides/zh/sessions.md#session) · [让 AI 只改一轨](../guides/zh/sessions.md#arrange) · [从一句描述开始作曲](../guides/zh/sessions.md#compose)
 
-[![乐谱与歌声](../images/nav/score-zh.svg)](../guides/zh/score.md) [![协作与 AI](../images/nav/sessions-zh.svg)](../guides/zh/sessions.md) [![音频编辑](../images/nav/audio-zh.svg)](../guides/zh/audio.md) [![API 索引](../images/nav/api-zh.svg)](../../sdk/API_REFERENCE.md)
+[![乐谱与歌声](../images/nav/score-zh.svg)](../guides/zh/score.md) [![协作与 AI](../images/nav/sessions-zh.svg)](../guides/zh/sessions.md) [![音频编辑](../images/nav/audio-zh.svg)](../guides/zh/audio.md) [![API 索引](../images/nav/api-zh.svg)](../../sdk/API_REFERENCE.md) [![动手试听](../images/nav/lab-zh.svg)](../guides/zh/workshop.md)
 
 [![在 Buy Me a Coffee 支持开发](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![联系与反馈](../images/nav/contact-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
