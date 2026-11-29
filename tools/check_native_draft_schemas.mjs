@@ -1432,6 +1432,7 @@ const generationParent = await inspectOstfp(await readFile(new URL(
 const submitTemplate = await readRepositoryJson("reference/ostf-5.4.0/examples/11-generation-submit.json");
 const discoveryTemplate = (await readRepositoryJson("reference/ostf-5.4.0/examples/13-generation-exchange.json")).scenarios[0].messages;
 const generationJson = path => JSON.parse(Buffer.from(generationParent.readMember(path).copyBytes()).toString("utf8"));
+const pythonGenerationCases = [];
 for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLimit = 0.0001, tempoCase, decimalExpected] of [
   ["contiguous ordinal anchor", 1, "resolved", 0, 0, "start"],
   ["missing ordinal anchor", 2, "unresolved", 0, 0, "start"],
@@ -1533,7 +1534,19 @@ for (const [label, ordinal, expected, startTick, durationTicks, visitId, offerLi
     }
   }
   if (python) {
-    const result = spawnSync(python, ["-I", "-c", `
+    pythonGenerationCases.push({
+      label, expected, message: Buffer.from(message).toString("base64"),
+      archive: Buffer.from(archive.copyBytes()).toString("base64"),
+      discovery: durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : [],
+      decimal: decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq),
+        String(root.timeline.tempoChanges[0].bpm), String(startTick), visitId,
+        Buffer.from(wrap(reply.payload.capabilities[0].offers[0]).copyBytes()).toString("base64")] : null,
+    });
+  }
+  console.log(`PASS Generation Exchange ${label}: ${expected}`);
+}
+if (python) {
+  const result = spawnSync(python, ["-I", "-c", `
 import base64
 import json
 import sys
@@ -1541,42 +1554,45 @@ from fractions import Fraction
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, compare_draft_visit_duration_limit, correlate_generation_offer, inspect_generation_capabilities, inspect_generation_submit_binding
 from ostf_sdk._generation_exchange import _compare_draft_decimal_intervals
-message = base64.b64decode(sys.argv[2])
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100)
-result = inspect_generation_submit_binding(message, 100000, 100000, sys.stdin.buffer.read(), limits, "resources/request.json")
-findings = result.scope_anchors
-discovery = json.loads(sys.argv[4])
-if discovery:
-    query, reply = [base64.b64decode(value) for value in discovery]
-    correlation = correlate_generation_offer(inspect_generation_capabilities(query, reply, 100000), result)
-    findings = [item for item in correlation.findings if item.pointer == "/scope/target"]
-expected = sys.argv[3]
-if (bool(findings) if expected == "within-limit" else len(findings) != 1 or findings[0].status != expected):
-    raise RuntimeError("Python Generation Exchange returned an unexpected status")
-if len(sys.argv) > 5:
-    expected_decimal, ticks, ppq, bpm, start, visit_id, selected_offer = sys.argv[5:]
-    response = json.loads(reply, parse_float=Fraction)
-    offer = response["payload"]["capabilities"][0]["offers"][0]
-    elapsed = Fraction(60 * int(ticks), int(ppq)) / Fraction(bpm)
-    decimal_status = "incompatible" if elapsed > offer["maxDurationSeconds"] else "within-limit"
-    if decimal_status != expected_decimal:
-        raise RuntimeError("Unexpected exact decimal Offer comparison")
-    score = result.base_context.read_member(result.base_context.score_path).copy_bytes()
-    if _compare_draft_decimal_intervals(score, [(0, int(ticks))], reply,
-            ("payload", "capabilities", 0, "offers", 0, "maxDurationSeconds")) != decimal_status:
-        raise RuntimeError("Python exact duration differs from the decimal oracle")
-    if compare_draft_visit_duration_limit(score, base64.b64decode(selected_offer), 100000,
-            performance_plan_id="plan", visit_id=visit_id, start_tick=int(start), duration_ticks=int(ticks)) != decimal_status:
-        raise RuntimeError("Python public draft duration differs from the decimal oracle")
-`, pythonSdkPath, Buffer.from(message).toString("base64"), expected,
-    JSON.stringify(durationTicks ? [query, reply].map(value => Buffer.from(wrap(value).copyBytes()).toString("base64")) : []),
-    ...(decimalExpected ? [decimalExpected, String(durationTicks), String(root.ppq), String(root.timeline.tempoChanges[0].bpm),
-      String(startTick), visitId, Buffer.from(wrap(reply.payload.capabilities[0].offers[0]).copyBytes()).toString("base64")] : [])],
-    { input: archive.copyBytes(), encoding: "utf8" });
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw new Error(`Python Submit anchor check failed: ${result.stderr}`);
-  }
-  console.log(`PASS Generation Exchange ${label}: ${expected}${python && decimalExpected ? ` (decimal: ${decimalExpected})` : ""}`);
+
+def check(case):
+    message = base64.b64decode(case["message"])
+    result = inspect_generation_submit_binding(message, 100000, 100000, base64.b64decode(case["archive"]), limits, "resources/request.json")
+    findings = result.scope_anchors
+    discovery = case["discovery"]
+    if discovery:
+        query, reply = [base64.b64decode(value) for value in discovery]
+        correlation = correlate_generation_offer(inspect_generation_capabilities(query, reply, 100000), result)
+        findings = [item for item in correlation.findings if item.pointer == "/scope/target"]
+    expected = case["expected"]
+    if (bool(findings) if expected == "within-limit" else len(findings) != 1 or findings[0].status != expected):
+        raise RuntimeError("Python Generation Exchange returned an unexpected status")
+    if case["decimal"]:
+        expected_decimal, ticks, ppq, bpm, start, visit_id, selected_offer = case["decimal"]
+        response = json.loads(reply, parse_float=Fraction)
+        offer = response["payload"]["capabilities"][0]["offers"][0]
+        elapsed = Fraction(60 * int(ticks), int(ppq)) / Fraction(bpm)
+        decimal_status = "incompatible" if elapsed > offer["maxDurationSeconds"] else "within-limit"
+        if decimal_status != expected_decimal:
+            raise RuntimeError("Unexpected exact decimal Offer comparison")
+        score = result.base_context.read_member(result.base_context.score_path).copy_bytes()
+        if _compare_draft_decimal_intervals(score, [(0, int(ticks))], reply,
+                ("payload", "capabilities", 0, "offers", 0, "maxDurationSeconds")) != decimal_status:
+            raise RuntimeError("Python exact duration differs from the decimal oracle")
+        if compare_draft_visit_duration_limit(score, base64.b64decode(selected_offer), 100000,
+                performance_plan_id="plan", visit_id=visit_id, start_tick=int(start), duration_ticks=int(ticks)) != decimal_status:
+            raise RuntimeError("Python public draft duration differs from the decimal oracle")
+
+for case in json.load(sys.stdin):
+    try:
+        check(case)
+    except Exception as error:
+        raise RuntimeError(f"Failed Generation Exchange case: {case['label']}") from error
+`, pythonSdkPath], { input: JSON.stringify(pythonGenerationCases), encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Python Submit anchor check failed: ${result.stderr}`);
+  console.log(`PASS ${pythonGenerationCases.length} Python Generation Exchange cases in one process`);
 }
 const migratedSessionScore = await migrateCoreToNativeDraft(baselineSessionScore, limits.maxExpandedBytes);
 const projectedSessionScore = await projectDraftCoreToBaseline(migratedSessionScore.output.copyBytes(), limits.maxExpandedBytes);
