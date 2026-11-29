@@ -76,9 +76,13 @@ const expression = json({
       range: { kind: "source-ticks", startTick: 0, durationTicks: 480 } },
     adherence: "preferred", priority: 10, interpolation: "step", points: [{ atTick: 0, value: 0.5 }] }],
 });
+const coefficients = bytes(Buffer.from([0, 0, 128, 63, 0, 0, 0, 63]));
+const coefficientHash = (await coefficients.identify()).sha256;
 const dsp = json({
   profile: "OSTF-Portable-DSP", profileVersion: "1.1.0-draft.1", id: "dsp",
-  score: scorePin, productionSha256: productionHash, graphs: [], resources: [],
+  score: scorePin, productionSha256: productionHash, graphs: [],
+  resources: [{ id: "coefficients", kind: "coefficients", uri: "assets/coefficients.bin",
+    mediaType: "application/octet-stream", byteLength: 8, sha256: coefficientHash }],
 });
 const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), json({
   packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "session", title: "Session",
@@ -90,8 +94,13 @@ const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+
       version: "1.1.0-draft.1", sha256: (await expression.identify()).sha256 },
     { id: "dsp", role: "dsp", path: "dsp.json", family: "OSTF-Portable-DSP",
       version: "1.1.0-draft.1", sha256: (await dsp.identify()).sha256 },
-  ], assets: [], bindings: [],
-}), score, [["production.json", production], ["expression.json", expression], ["dsp.json", dsp]], limits);
+  ],
+  assets: [{ id: "dsp-coefficients", path: "assets/coefficients.bin", purpose: "other",
+    mediaType: "application/octet-stream", sizeBytes: 8, sha256: coefficientHash }],
+  bindings: [{ documentPath: "dsp.json", resourceKind: "dspResource",
+    resourceId: "coefficients", assetId: "dsp-coefficients" }],
+}), score, [["production.json", production], ["expression.json", expression], ["dsp.json", dsp],
+  ["assets/coefficients.bin", coefficients]], limits);
 const snapshot = await authorDraftSessionSnapshot(base.copyBytes(), limits, {
   sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "visit",
   participants: [{ participantId: "host", kind: "human", assignedTrackIds: [core.tracks[0].id] }],
@@ -104,6 +113,7 @@ const bothRoles = await attachDraftPackageEvidence(evidence.copyBytes(), limits,
   "reproducibility-evidence", "reproducibility.json", limits.maxExpandedBytes);
 const candidate = await migrateDraftOstfpToCandidate(bothRoles.copyBytes(), limits);
 const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+assert.deepEqual(opened.readMember("assets/coefficients.bin").copyBytes(), coefficients.copyBytes());
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
 for (const [suffix, path, change] of [

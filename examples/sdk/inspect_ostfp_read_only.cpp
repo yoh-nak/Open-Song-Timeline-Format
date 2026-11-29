@@ -295,11 +295,19 @@ jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2 && argc != 3) {
-        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins]\n";
+    if (argc != 2 && argc != 3 && argc != 5) {
+        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK|--verify-candidate-companion-pins|DOCUMENT_PATH RESOURCE_KIND RESOURCE_ID]\n";
         return 2;
     }
     try {
+        if (argc == 5) {
+            const auto archive = ostf::inspectOstfpZip(readArchive(argv[1]), archiveLimit, 1024, expandedLimit,
+                ostf::inflateOstfpWithZlib, ostf::ostfpUnicode15PathKey);
+            const auto resource = ostf::readOstfpDeclaredResource(archive, argv[2], argv[3], argv[4],
+                manifestLimit, memberLimit);
+            std::cout << resource.identify().sha256 << '\n';
+            return 0;
+        }
         std::optional<std::uint64_t> keyTick;
         if (argc == 3) {
             std::string_view input(argv[2]);

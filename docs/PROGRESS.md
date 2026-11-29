@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補Portable DSPの宣言素材をSDK間で照合
+
+共有候補に8バイトの係数素材と明示束縛を追加した。WindowsのTypeScriptで移行前後の素材バイトが一致し、C++の例で文書側の素材宣言と束縛を検証して得たSHA-256が期待値と一致した。Rustの試験には完全バイト照合を追加した。前回のCI 46262537957は確認時点で実行中。DSPグラフの解釈と実行は今回の検証対象外。
+
 ## 候補OSTFPのPortable DSP本文版を照合
 
 共有候補にProduction参照を持つPortable DSP文書を追加した。対照では本文の版だけを旧版に戻し、Manifestの文書SHA-256を再計算した。WindowsでTypeScriptとC++が正常候補を受理し、本文版が不一致の候補をSDK.INVALID_MANIFESTで拒否した。RustとOS別CIは未確認。次は候補のDSPグラフや素材を含む読込の対応範囲を確認する。
