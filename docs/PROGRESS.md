@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 保存RenderのSTFT窓入力欠落を検証
+
+候補OSTFPで正しい長さの窓素材とProduction束縛を維持し、RenderのdataInputsから窓だけを外した入力を両SDKがSDK.INVALID_MANIFESTで拒否することを確認した。WindowsのAudio Model対象試験が通過。隔離配布と音響処理は未確認。
+
 ## STFT素材窓のバイト形式と診断を仕様に追記
 
 係数形式と長さ、所有Productionへの明示束縛、保存Renderのデータ入力に必要なハッシュを明記した。Windowsで検証した正常例と2種類の診断を根拠とする文書変更。隔離配布CI 46258004416は記録時点で実行中。次はマスク・窓素材を持つ保存Renderで、データ入力の欠落を独立して検証する。
