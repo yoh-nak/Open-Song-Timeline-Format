@@ -1,4 +1,5 @@
 {
+  "renderMigrationReviewCliEvidence": "Windows TypeScript and Python Converter entry points returned identical exact Production extraction reports for a fixed 5.4 saved Render, preserved the source and refused overwriting the output.",
   "candidateStftWindowRenderInputEvidence": "Windows TypeScript and Python candidate readers rejected a bound and correctly sized STFT window omitted from saved Render dataInputs as SDK.INVALID_MANIFEST. Both readers also rejected an otherwise valid window whose Render dataInputs recorded a different digest.",
   "candidateStftWindowAssetEvidence": "Windows TypeScript and Python candidate readers accepted two float64le window coefficients for FFT size 2, rejected a missing window binding as SDK.UNRESOLVED_RESOURCE, and rejected one coefficient as SDK.INVALID_MANIFEST. CI 46258004416 passed the corresponding isolated npm and wheel tests on Ubuntu 24.04 and macOS 15.",
   "candidateStftMissingBindingEvidence": "Windows focused TypeScript and Python tests reject a candidate STFT mask with its archive member still present but its explicit Production binding removed, using SDK.UNRESOLVED_RESOURCE.",

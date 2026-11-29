@@ -2867,6 +2867,25 @@ print(baseline.output_identity.sha256)
       candidateCommands.push((...args) => spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c",
         entry, installedPython ?? fileURLToPath(new URL("../../python/src", import.meta.url)), ...args], { encoding: "utf8" }));
     }
+    const productionReviewOutput = join(cliDir, "production-review.json");
+    const productionReviewReport = { reportVersion: 1, operation: "extract-migration-review",
+      path: "production.json", code: "draft-production-review-required",
+      sourceIdentity: await extractedRender.original.identify(), identity: await legacyProduction.identify() };
+    for (const run of candidateCommands) {
+      const args = ["extract-migration-review", cliSource, "production.json", productionReviewOutput];
+      try {
+        const review = run(...args);
+        assert.equal(review.status, 0, review.stderr);
+        assert.deepEqual(JSON.parse(review.stdout), productionReviewReport);
+        const repeated = run(...args);
+        assert.equal(repeated.status, 1);
+        assert.match(repeated.stderr, /^CLI\.OUTPUT_EXISTS:/u);
+        assert.deepEqual(new Uint8Array(await readFile(productionReviewOutput)), legacyProduction.copyBytes());
+        assert.deepEqual(new Uint8Array(await readFile(cliSource)), legacyRender);
+      } finally {
+        await unlink(productionReviewOutput).catch(error => { if (error.code !== "ENOENT") throw error; });
+      }
+    }
     await writeFile(cliSource, baselineCandidate.output.copyBytes());
     const projectionCommand = "verify-candidate-render-projection";
     const refusedOutput = join(cliDir, "refused-subtitle.ostfp");

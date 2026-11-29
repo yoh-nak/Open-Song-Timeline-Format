@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Converterで保存Renderの移行レビューを照合
+
+固定5.4の保存Renderが移行保留のとき、両ConverterがProduction原本を取り出し、同じ診断・パス・元ZIPと出力の識別子を返すことを確認した。再実行による上書きを拒否し、元ZIPも保持した。Windows対象試験が通過。隔離配布の追加ケースは未確認。
+
 ## 保存Renderの移行レビューでProduction原本を抽出
 
 固定5.4の保存Renderを通常移行が保留するケースで、両SDKが対象パス、診断、元Productionと元ZIPの完全バイトを返すことを確認した。抽出上限が元文書より1バイト少ない場合はSDK.RESOURCE_LIMITで拒否。Windows対象試験が通過し、隔離配布は未確認。
