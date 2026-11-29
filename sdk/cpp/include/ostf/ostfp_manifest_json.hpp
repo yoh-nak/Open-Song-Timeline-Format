@@ -110,6 +110,13 @@ struct OstfSpecialTrackOverview final {
     std::vector<std::string> memberTrackIds{};
 };
 
+struct OstfHarmonySpan final {
+    std::string id;
+    std::uint64_t startTick;
+    std::uint64_t durationTicks;
+    std::optional<std::string> label;
+};
+
 struct OstfScoreOverview final {
     std::string version;
     std::string title;
@@ -119,6 +126,8 @@ struct OstfScoreOverview final {
     std::optional<std::string> primaryMelodyTrackId{};
     std::optional<std::string> primaryLyricDocumentId{};
     std::vector<OstfSpecialTrackOverview> specialTracks{};
+    std::vector<OstfHarmonySpan> chords{};
+    std::vector<OstfHarmonySpan> scales{};
 };
 
 /// Validate the fields needed for a read-only Score overview.

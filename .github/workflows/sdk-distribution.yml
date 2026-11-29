@@ -152,6 +152,15 @@ jobs:
           for key in ("primaryMelodyTrackId", "primaryLyricDocumentId"):
               if key in score["song"]:
                   expected[key] = score["song"][key]
+          def add_harmony_overview(output, input_score):
+              for field in ("chords", "scales"):
+                  spans = input_score.get("harmony", {}).get(field, [])
+                  if spans:
+                      output[field] = [{key: span[key] for key in ("id", "start", "duration", "label") if key in span}
+                                       for span in spans]
+                  else:
+                      output.pop(field, None)
+          add_harmony_overview(expected, score)
           voices = {voice["id"]: voice for voice in score["lyrics"]["voices"]}
           expected["specialTracks"] = []
           for row in score["specialTracks"]["tracks"]:
@@ -476,6 +485,7 @@ jobs:
                       output.writestr(member.filename, data, compress_type=member.compress_type)
               if key in valid_scores:
                   expected_variant = dict(expected)
+                  add_harmony_overview(expected_variant, modified_score)
                   if key == "vocal-performance-without-profile":
                       expected_variant.pop("specialTracks")
                   if key == "clip-end-at-max-tick":

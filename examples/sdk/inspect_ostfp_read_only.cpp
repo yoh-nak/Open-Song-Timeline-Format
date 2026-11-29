@@ -48,6 +48,20 @@ jsoncons::json inspect(const char* path) {
         tracks.push_back(std::move(row));
     }
     result["tracks"] = std::move(tracks);
+    for (const auto* kind : {"chords", "scales"}) {
+        const auto& spans = std::string_view(kind) == "chords" ? overview.chords : overview.scales;
+        if (spans.empty()) continue;
+        Json rows(jsoncons::json_array_arg);
+        for (const auto& span : spans) {
+            Json row(jsoncons::json_object_arg);
+            row["id"] = span.id;
+            row["start"] = span.startTick;
+            row["duration"] = span.durationTicks;
+            if (span.label) row["label"] = *span.label;
+            rows.push_back(std::move(row));
+        }
+        result[kind] = std::move(rows);
+    }
     if (!overview.specialTracks.empty()) {
         Json specialTracks(jsoncons::json_array_arg);
         for (const auto& track : overview.specialTracks) {

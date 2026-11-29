@@ -921,7 +921,10 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         const auto id = text(event, "id");
                         if (id.empty() || !entityIds.insert(id).second) invalid();
                         const auto start = integerField(event, "start", 0, maxScoreTick);
-                        integerField(event, "duration", 1, maxScoreTick - start);
+                        const auto duration = integerField(event, "duration", 1, maxScoreTick - start);
+                        auto& spans = std::string_view(field) == "chords" ? overview.chords : overview.scales;
+                        spans.push_back({id, static_cast<std::uint64_t>(start), static_cast<std::uint64_t>(duration),
+                            optionalString(event, "label")});
                         if (std::string_view(field) == "scales") checkScalePitch(event);
                         if (std::string_view(field) == "chords") {
                             checkChordPitch(event);
