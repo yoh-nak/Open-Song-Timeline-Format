@@ -735,7 +735,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                     if (clip.contains("name")) name = text(clip, "name");
                     const auto start = integerField(clip, "start", 0, maxScoreTick);
                     OstfClipOverview clipEntry{std::move(clipId), std::move(name), static_cast<std::uint64_t>(start),
-                        static_cast<std::uint64_t>(integerField(clip, "duration", 1, maxScoreTick)),
+                        static_cast<std::uint64_t>(integerField(clip, "duration", 1, maxScoreTick - start)),
                         enabledField(clip), notes.size()};
                     clipEntry.notes.reserve(notes.size());
                     for (const auto& note : notes.array_range()) {
