@@ -6,6 +6,7 @@ use crate::manifest::OstfpResourceBinding;
 
 const INVALID: ByteError = ByteError::InvalidManifest;
 
+#[derive(PartialEq)]
 enum Json<'a> {
     Object(HashMap<String, Json<'a>>),
     Array(Vec<Json<'a>>),
@@ -358,6 +359,50 @@ fn candidate_companion(role: &str) -> Result<(&'static str, &'static str, Option
         "supplement" => ("OSTF-Authored-DSP-Example", "1.0.0", None),
         _ => return Err(ByteError::UnsupportedFormat),
     })
+}
+
+pub(crate) fn check_candidate_package_evidence<'a>(
+    manifest_bytes: &[u8],
+    mut read_member: impl FnMut(&str) -> Result<&'a [u8], ByteError>,
+) -> Result<(), ByteError> {
+    const FAMILY: &str = "OSTF-Package-Evidence";
+    let mut manifest = parse(manifest_bytes)?;
+    let Json::Object(root) = &mut manifest else { return Err(INVALID) };
+    if string(root, "packageVersion")? != "2.0.0" {
+        return Err(ByteError::UnsupportedFormat);
+    }
+    let Some(Json::Array(documents)) = root.get_mut("documents") else { return Err(INVALID) };
+    let mut subject_documents = Vec::with_capacity(documents.len());
+    let mut evidence = Vec::new();
+    for document in std::mem::take(documents) {
+        let fields = object(&document)?;
+        if string(fields, "family")? == FAMILY {
+            evidence.push((string(fields, "role")?, string(fields, "id")?, string(fields, "path")?));
+        } else {
+            subject_documents.push(document);
+        }
+    }
+    *documents = subject_documents;
+    for (role, id, path) in evidence {
+        let (kind, assertion) = match role.as_str() {
+            "generation" => ("generation-context", false),
+            "reproducibility" => ("reproducibility-claim", true),
+            _ => return Err(INVALID),
+        };
+        let bytes = read_member(&path)?;
+        let value = parse(bytes)?;
+        let fields = object(&value)?;
+        if fields.len() != 5 + usize::from(assertion) ||
+            string(fields, "profile")? != FAMILY ||
+            string(fields, "profileVersion")? != "0.1.0" ||
+            string(fields, "kind")? != kind || string(fields, "id")? != id ||
+            (assertion && string(fields, "assertion")? != "unknown") ||
+            fields.get("subject") != Some(&manifest)
+        {
+            return Err(INVALID);
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn check_candidate_score_pins<'a>(

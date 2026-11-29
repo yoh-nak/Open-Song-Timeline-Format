@@ -209,3 +209,26 @@ for (const [role, family, profileVersion, resourceKind, kind, baseline, variant]
   const name = variant ? `${role}-${variant}` : role;
   writeFileSync(join(output, `ostfp-binding-${name}.ostfp`), archive.copyBytes());
 }
+
+for (const stale of [false, true]) {
+  const score = json({ format: "OSTF", version: "6.0.0", resources: [] });
+  const subject = { packageFormat: "OSTFP", packageVersion: "2.0.0",
+    score: { format: "OSTF", version: "6.0.0", path: "score.ostf", sha256: sha256(score) },
+    documents: [], assets: [], bindings: [] };
+  const family = "OSTF-Package-Evidence";
+  const documents = [];
+  const members = [];
+  for (const [role, kind] of [["generation", "generation-context"], ["reproducibility", "reproducibility-claim"]]) {
+    const path = `${role}.json`;
+    const evidence = json({ profile: family, profileVersion: "0.1.0", kind, id: role,
+      subject: stale && role === "reproducibility" ? { ...subject, packageFormat: "stale" } : subject,
+      ...(role === "reproducibility" ? { assertion: "unknown" } : {}),
+    });
+    documents.push({ id: role, path, role, family, version: "0.1.0", sha256: sha256(evidence) });
+    members.push([path, capture(evidence)]);
+  }
+  const manifest = json({ ...subject, documents });
+  const archive = writeStoredOstfp("score.ostf", capture(Buffer.from("application/vnd.ostf-project+zip")),
+    capture(manifest), capture(score), members, limits);
+  writeFileSync(join(output, `ostfp-evidence-${stale ? "stale" : "valid"}.ostfp`), archive.copyBytes());
+}

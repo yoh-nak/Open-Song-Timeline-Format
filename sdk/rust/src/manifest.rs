@@ -37,6 +37,7 @@ type DocumentBindings = HashMap<String, ResourceBindings>;
 /// Local Manifest bindings backed by byte-verified archive members.
 pub struct OstfpVerifiedBindings<'a> {
     archive: &'a OstfpStoredZipInspection,
+    max_manifest_bytes: u64,
     max_member_bytes: u64,
     score: &'a [u8],
     score_version: String,
@@ -139,6 +140,16 @@ impl<'a> OstfpVerifiedBindings<'a> {
             }
         }
         crate::manifest_json::check_candidate_score_pins(self.score, &companions)
+    }
+
+    /// Check both candidate Package Evidence roles against the active Manifest projection.
+    /// JSON object order is ignored. Number tokens must use the Manifest's spelling.
+    pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError> {
+        let manifest = self.archive.read_member("manifest.json", self.max_manifest_bytes)?
+            .ok_or(ByteError::InvalidManifest)?;
+        crate::manifest_json::check_candidate_package_evidence(manifest, |path| {
+            self.archive.read_member(path, self.max_member_bytes)?.ok_or(ByteError::InvalidManifest)
+        })
     }
 
     fn check_declarations<'s>(
@@ -266,7 +277,7 @@ pub fn inspect_ostfp_manifest_bindings(
         let bytes = archive.read_member(&declaration.path, max_member_bytes)?.ok_or(INVALID)?;
         assets.insert(metadata.id.clone(), VerifiedAsset { bytes, metadata, declaration });
     }
-    Ok(OstfpVerifiedBindings { archive, max_member_bytes, score, score_version: manifest.score_version,
+    Ok(OstfpVerifiedBindings { archive, max_manifest_bytes, max_member_bytes, score, score_version: manifest.score_version,
         score_path: manifest.score.path, assets, documents, bindings: indexed })
 }
 
@@ -390,6 +401,18 @@ mod tests {
             } else {
                 assert_eq!(actual, Err(ByteError::InvalidManifest), "{variant}");
             }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing package evidence fixtures"]
+    fn verifies_candidate_package_evidence_subjects() {
+        let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        for (variant, expected) in [("valid", Ok(())), ("stale", Err(ByteError::InvalidManifest))] {
+            let bytes = std::fs::read(directory.join(format!("ostfp-evidence-{variant}.ostfp"))).unwrap();
+            let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
+            let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
+            assert_eq!(bindings.verify_candidate_package_evidence(), expected, "{variant}");
         }
     }
 }

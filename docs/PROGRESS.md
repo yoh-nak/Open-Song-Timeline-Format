@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKの候補Package Evidence対象照合
+
+候補仕様とPythonの `_package_evidence.py` に従い、両証拠文書の記述子を除いたManifestを、GenerationとReproducibilityの `subject` と照合する。証拠のID・種類・版とReproducibilityの `assertion` も検査する。JSONオブジェクトのキー順は無視するが、数値の表記は現段階で一致を要求する。Windows Rust 1.85.1で単体12件と共有統合2件が通過し、証拠文書自体のハッシュが有効でも古い対象を拒否した。次は数値照合の差分解消と、SDKが生成した証拠・Prepared Sessionの候補ZIP試験。
+
 ## 2026-11-29 — Rust SDKのPrepared Distributed Session参照検査
 
 `spec/6.0/native-session-snapshot.draft-1.schema.json` の候補系列とPython候補Readerを参照し、Prepared Distributed Session 0.1.0のScore完全バイト識別、文書ID・リビジョンID、有限の演奏プランとVisitの一意な参照を検査する。Windows Rust 1.85.1で単体12件と統合2件が通過。スナップショット試験は単体で、候補ZIPでのスナップショット照合、参加者表・演奏経路の意味検証は未実施。次はPackage Evidenceのアクティブ主体照合。
