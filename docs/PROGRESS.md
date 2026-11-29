@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 固定5.4の管理対象Region診断を検証
+
+OSTFP 1.4.0／Core 5.4.0の試験入力でTake候補とComp出力に別々の自動化レーンを設定し、両方の位置を報告することを確認した。元のZIPとProductionのバイトは保持され、レーンを持たない対照に診断はなかった。WindowsでTypeScript 14試験、Python 12試験が通過した。次は固定5.4の既存Comp選択を保存できるよう、候補と共用する範囲を確認する。
+
 ## 管理対象Regionの自動化を保存前に検出
 
 Audio Take GroupのValidatorに管理対象Regionの自動化診断を追加し、Comp保存の事前検査でも対象レーンのJSON Pointerを返すようにした。入力は読取・保持できる。WindowsでTypeScriptのビルドとバイト・ツール50試験、Pythonのツール12試験が通過した。次は同じ診断を固定5.4の適合例でも確認する。

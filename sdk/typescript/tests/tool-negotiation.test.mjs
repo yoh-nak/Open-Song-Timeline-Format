@@ -857,6 +857,26 @@ test("OSTFP scoped tool edits round-trip with Score pins and unrelated asset byt
     }
     const audio = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"), wrap(JSON.stringify(audioManifest)),
       savedScore, [["production.json", bytes], ["source.wav", wave], ...(outputGain >= 9 ? [["render.wav", rendered]] : [])], limits);
+    if (outputGain === 10) {
+      const automation = ["region", "output"].map(id => ({
+        id: `mute-${id}`, target: { kind: "audioRegion", audioRegionId: id, parameter: "mute" },
+        valueType: "boolean", interpolation: "step", points: [{ atTick: 800, value: true }],
+      }));
+      const changedProduction = wrap(JSON.stringify({ ...document, automation }));
+      const changedManifest = structuredClone(audioManifest);
+      changedManifest.documents[0].sha256 = (await changedProduction.identify()).sha256;
+      const baselineWithAutomation = writeStoredOstfp("score.ostf", wrap("application/vnd.ostf-project+zip"),
+        wrap(JSON.stringify(changedManifest)), savedScore,
+        [["production.json", changedProduction], ["source.wav", wave], ["render.wav", rendered]], limits);
+      const preserved = await inspectOstfp(baselineWithAutomation.copyBytes(), limits);
+      assert.deepEqual(preserved.original.copyBytes(), baselineWithAutomation.copyBytes());
+      assert.deepEqual(preserved.readMember("production.json").copyBytes(), changedProduction.copyBytes());
+      const report = await sdk.validateOstfpAudioTakeGroups(baselineWithAutomation.copyBytes(), limits);
+      assert.deepEqual(report.diagnostics, ["region", "output"].map((subjectId, index) => ({
+        code: "managed-region-automation", documentPath: "production.json", pointer: `/automation/${index}/target/audioRegionId`, subjectId,
+      })));
+      assert.deepEqual((await sdk.validateOstfpAudioTakeGroups(audio.copyBytes(), limits)).diagnostics, []);
+    }
     if (outputGain >= 10) {
       const save = writeOstfpNoteVelocities(audio.copyBytes(), await audio.identify(), limits, target, selection, changes);
       if (outputGain === 11) await assert.rejects(save, /unresolved-finite-visit/u);

@@ -899,6 +899,26 @@ class ToolNegotiationTest(unittest.TestCase):
             audio = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
                 ByteSequence.capture(json.dumps(audio_manifest).encode(), 100000), saved_score,
                 members, limits)
+            if output_gain == 10:
+                automation = [{"id": f"mute-{region_id}", "target": {
+                    "kind": "audioRegion", "audioRegionId": region_id, "parameter": "mute"},
+                    "valueType": "boolean", "interpolation": "step", "points": [{"atTick": 800, "value": True}]}
+                    for region_id in ("region", "output")]
+                changed_production = ByteSequence.capture(json.dumps(dict(document, automation=automation)).encode(), 100000)
+                changed_manifest = dict(audio_manifest, documents=[
+                    dict(audio_manifest["documents"][0], sha256=changed_production.identify().sha256)])
+                baseline_with_automation = _write_stored_ostfp(
+                    "score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", 100000),
+                    ByteSequence.capture(json.dumps(changed_manifest).encode(), 100000), saved_score,
+                    [("production.json", changed_production), *members[1:]], limits)
+                preserved = inspect_ostfp(baseline_with_automation.copy_bytes(), limits)
+                self.assertEqual(preserved.original.copy_bytes(), baseline_with_automation.copy_bytes())
+                self.assertEqual(preserved.read_member("production.json").copy_bytes(), changed_production.copy_bytes())
+                report = validate_ostfp_audio_take_groups(baseline_with_automation.copy_bytes(), limits)
+                self.assertEqual([(row.code, row.document_path, row.pointer, row.subject_id) for row in report.diagnostics],
+                                 [("managed-region-automation", "production.json", f"/automation/{i}/target/audioRegionId", region_id)
+                                  for i, region_id in enumerate(("region", "output"))])
+                self.assertEqual(validate_ostfp_audio_take_groups(audio.copy_bytes(), limits).diagnostics, ())
             if output_gain is not None and output_gain >= 10:
                 if output_gain == 11:
                     with self.assertRaisesRegex(SdkError, "unresolved-finite-visit"):
