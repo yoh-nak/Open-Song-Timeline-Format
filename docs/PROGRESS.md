@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で歌唱カーブ・技法の対象Noteを照合
+
+Pitch Curveの対象はVocal Performanceに属する有音程Noteとし、同一NoteへのPitch Curveの重複を拒否する。Expression CurveとTechniqueは対象が明示された場合に所属を確認する。Breath Eventを含む各イベントのIDも照合する。不明Pitch Curve対象の回帰試験を追加。差分検査済み、追加試験はCI待ち。時刻・制御点と値の検査は残る。
+
 ## C++で音素イベントの歌詞UnitとNote所属を検査
 
 音素イベントのUnitをVoiceの歌詞文書と照合する。明示Note一覧がなければVoice付きアラインメントとClip内Noteの積集合を使い、音素の任意Note参照を照合する。不明Noteの拒否試験を追加した。音素の時刻・値や他の歌唱イベントは今後の対象。差分検査済み。追加試験はCI待ち。対照試験の修正後、CI 46241157184のUbuntuネイティブジョブは通過した。

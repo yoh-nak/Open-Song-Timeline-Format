@@ -534,7 +534,12 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             const auto& performances = required(clip, "vocalPerformances");
             if (!performances.is_array()) invalid();
             std::unordered_set<std::string> noteIds;
-            for (const auto& note : required(clip, "notes").array_range()) noteIds.insert(text(note, "id"));
+            std::unordered_set<std::string> pitchedNotes;
+            for (const auto& note : required(clip, "notes").array_range()) {
+                const auto noteId = text(note, "id");
+                noteIds.insert(noteId);
+                if (note.contains("pitch")) pitchedNotes.insert(noteId);
+            }
             std::unordered_set<std::string> clipVoices;
             for (const auto& performance : performances.array_range()) {
                 const auto id = text(performance, "id");
@@ -569,6 +574,22 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                         if (unit->second != voice->second.first) invalid();
                         if (event.contains("noteId") && !ownedNotes.count(text(event, "noteId")))
                             throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                    }
+                }
+                std::unordered_set<std::string> pitchTargets;
+                for (const auto* field : {"pitchCurves", "expressionCurves", "techniques", "breathEvents"}) {
+                    if (!performance.contains(field)) continue;
+                    const auto& events = required(performance, field);
+                    if (!events.is_array()) invalid();
+                    const std::string_view kind(field);
+                    for (const auto& event : events.array_range()) {
+                        const auto eventId = text(event, "id");
+                        if (eventId.empty() || !entityIds.insert(eventId).second) invalid();
+                        const bool pitch = kind == "pitchCurves";
+                        if (!pitch && (kind == "breathEvents" || !event.contains("targetNoteId"))) continue;
+                        const auto target = text(event, "targetNoteId");
+                        if (!ownedNotes.count(target)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                        if (pitch && (!pitchedNotes.count(target) || !pitchTargets.insert(target).second)) invalid();
                     }
                 }
             }
