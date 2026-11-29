@@ -1534,6 +1534,10 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
     assert.throws(() => sdk.validateCoreVocalReferences(Buffer.from(JSON.stringify(broken)), 262144),
       errorCode("SDK.UNRESOLVED_RESOURCE"));
   }
+  const danglingVoice = structuredClone({ ...core, version: "6.0.0" });
+  danglingVoice.tracks[0].clips[0].vocalPerformances[0].voiceId = "absent";
+  assert.throws(() => sdk.inspectNativeCoreCandidate(Buffer.from(JSON.stringify(danglingVoice)), 262144),
+    errorCode("SDK.UNRESOLVED_RESOURCE"));
   core.specialTracks = { profileVersion: "1.0.0", id: "parts", tracks: [
     { id: "group", name: "", kind: "chorus", memberTrackIds: ["vocal"] },
     { id: "text", name: "", kind: "lyrics", documentId: "words", voiceIds: ["voice"] },
@@ -1547,6 +1551,13 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   const limits = { maxArchiveBytes: 262144, maxExpandedBytes: 262144, maxMembers: 10 };
   const wrap = data => ByteSequence.capture(data, limits.maxExpandedBytes);
   const score = wrap(bytes);
+  const danglingScore = wrap(Buffer.from(JSON.stringify(danglingVoice)));
+  const danglingManifest = { packageFormat: "OSTFP", packageVersion: "2.0.0", projectId: "dangling-voice",
+    title: "Dangling voice", score: { path: "score.ostf", format: "OSTF", version: "6.0.0",
+      sha256: (await danglingScore.identify()).sha256 }, documents: [], assets: [], bindings: [] };
+  const danglingArchive = writeStoredOstfp("score.ostf", wrap(Buffer.from("application/vnd.ostf-project+zip")),
+    wrap(Buffer.from(JSON.stringify(danglingManifest))), danglingScore, [], limits);
+  await assert.rejects(sdk.inspectNativeOstfpCandidate(danglingArchive.copyBytes(), limits), errorCode("SDK.UNRESOLVED_RESOURCE"));
   const unrelated = wrap(Buffer.from("Independent attachment"));
   const pack = async scoreBytes => {
     const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "special-tracks",

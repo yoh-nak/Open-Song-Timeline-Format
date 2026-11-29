@@ -169,7 +169,8 @@ function inspectNativeCoreVersion<Version extends CoreReadVersion>(source: Uint8
   const inspection = inspectCoreVersion(original, root, version);
   validateSongReferenceValue(root);
   if (version === "6.0.0") {
-    inspectCoreSpecialTrackReferences(root);
+    if (root.specialTracks === undefined) inspectCoreVocalReferences(root);
+    else inspectCoreSpecialTrackReferences(root);
     inspectInterchange(root);
     inspectDraftEntityRefs(root);
     if (root.notation !== undefined) inspectNotation(root);

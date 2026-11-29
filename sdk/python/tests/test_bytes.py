@@ -2354,6 +2354,11 @@ class ByteContractTests(unittest.TestCase):
             with self.assertRaises(SdkError) as rejected:
                 validate_core_vocal_references(json.dumps(broken).encode(), 262144)
             self.assertEqual(rejected.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        from ostf_sdk import inspect_native_core_candidate
+
+        with self.assertRaises(SdkError) as candidate_voice:
+            inspect_native_core_candidate(json.dumps(broken).encode(), 262144)
+        self.assertEqual(candidate_voice.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         tracks = [{"id": "group", "name": "", "kind": "chorus", "memberTrackIds": ["vocal"]},
                   {"id": "text", "name": "", "kind": "lyrics", "documentId": "words", "voiceIds": ["voice"]},
                   {"id": "vocal", "name": "", "kind": "vocal", "voiceId": "voice"}]
@@ -2379,13 +2384,26 @@ class ByteContractTests(unittest.TestCase):
                                 "sha256": identity.sha256, "sizeBytes": identity.byte_length}]}
         mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", limits.max_expanded_bytes)
         manifest_bytes = ByteSequence.capture(json.dumps(manifest).encode(), limits.max_expanded_bytes)
+        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, replace_candidate_score_title
+
+        dangling_score = ByteSequence.capture(json.dumps(broken).encode(), limits.max_expanded_bytes)
+        dangling_manifest = {"packageFormat": "OSTFP", "packageVersion": "2.0.0", "projectId": "dangling-voice",
+                             "title": "Dangling voice", "score": {"path": "score.ostf", "format": "OSTF",
+                             "version": "6.0.0", "sha256": dangling_score.identify().sha256},
+                             "documents": [], "assets": [], "bindings": []}
+        dangling_archive = _write_stored_ostfp("score.ostf", mime,
+            ByteSequence.capture(json.dumps(dangling_manifest).encode(), limits.max_expanded_bytes),
+            dangling_score, [], limits)
+        with self.assertRaises(SdkError) as package_voice:
+            inspect_native_ostfp_candidate(dangling_archive.copy_bytes(), limits)
+        self.assertEqual(package_voice.exception.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated), ("recording.wav", recording)], limits)
         opened = inspect_ostfp(packaged.copy_bytes(), limits)
         self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")
         extracted = validate_core_special_track_references(opened.score.original.copy_bytes(), limits.max_expanded_bytes)
         self.assertEqual(extracted.core.original.copy_bytes(), original)
         migrated = migrate_ostfp_to_native_draft(packaged.copy_bytes(), limits)
-        from ostf_sdk import inspect_native_ostfp_candidate, migrate_draft_ostfp_to_candidate, replace_candidate_score_title
+
 
         candidate = migrate_draft_ostfp_to_candidate(migrated.output.copy_bytes(), limits)
         edited = replace_candidate_score_title(candidate.output.copy_bytes(), limits, "Updated vocal score")

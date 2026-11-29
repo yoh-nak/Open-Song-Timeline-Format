@@ -20,7 +20,7 @@ from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PAC
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
 from ._core import _inspect_core_value, _require_candidate_metadata_extension_review
-from ._core_references import _inspect_notation, _create_draft_entity_resolver, inspect_draft_entity_refs, inspect_interchange, inspect_interchange_targets
+from ._core_references import _inspect_notation, _create_draft_entity_resolver, inspect_core_vocal_references, inspect_draft_entity_refs, inspect_interchange, inspect_interchange_targets
 from ._native_history import NativeHistoryValidation, validate_native_ostfp_history
 from ._validation import (
     CoreResourceStructureDiagnostic, _inspect_core_resource_structure, _inspect_manifest_asset_structure, _inspect_manifest_structure,
@@ -3597,7 +3597,10 @@ def _inspect_ostfp_members(
     score_root = _record(parse_json(score_data.copy_bytes()))
     score = _inspect_core_value(score_data, score_root, score_version)
     if candidate:
-        _inspect_core_special_track_references(score_root)
+        if "specialTracks" in score_root:
+            _inspect_core_special_track_references(score_root)
+        else:
+            inspect_core_vocal_references(score_root)
         if "notation" in score_root:
             _inspect_notation(score_root)
     score_document = _record(score_root.get("document", {}))
