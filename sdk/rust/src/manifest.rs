@@ -144,11 +144,6 @@ mod tests {
         result
     }
 
-    fn sha256_from_node(bytes: &[u8]) -> Result<[u8; 32], ByteError> {
-        let script = "process.stdout.write(require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(0)).digest('hex'));";
-        Ok(digest(&run_node(script, bytes)))
-    }
-
     #[test]
     #[ignore = "requires Node and OSTF_TEST_STORED_ZIP pointing to the stored candidate OSTFP"]
     fn verifies_manifest_member_identities() {
@@ -160,7 +155,7 @@ mod tests {
             assert_eq!(manifest, manifest_bytes);
             Ok(sample_projection(manifest))
         };
-        let score = verify_ostfp_manifest_members(&archive, decode, sha256_from_node, 65536, LIMIT).unwrap();
+        let score = verify_ostfp_manifest_members(&archive, decode, crate::sha256, 65536, LIMIT).unwrap();
         assert_eq!(score, archive.read_member(&sample_projection(manifest_bytes).score.path, LIMIT).unwrap().unwrap());
         for amend in [
             (|m: &mut OstfpManifestProjection| m.assets[0].sha256[0] ^= 1) as fn(&mut OstfpManifestProjection),
@@ -172,7 +167,7 @@ mod tests {
                 amend(&mut manifest);
                 Ok(manifest)
             };
-            assert_eq!(verify_ostfp_manifest_members(&archive, invalid, sha256_from_node, 65536, LIMIT),
+            assert_eq!(verify_ostfp_manifest_members(&archive, invalid, crate::sha256, 65536, LIMIT),
                 Err(ByteError::InvalidManifest));
         }
     }
