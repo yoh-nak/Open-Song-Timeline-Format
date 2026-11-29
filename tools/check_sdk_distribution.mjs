@@ -150,7 +150,7 @@ console.log(run(process.execPath, ["--test",
 console.log("PASS candidate vocal references and PCM round trip against both installed SDKs");
 
 let candidateSchemaFiles;
-let studioCandidateFixture;
+let candidateRoundTripFixture;
 let candidatePublicLayoutCatalog;
 let candidateConformanceLog;
 if (validatedSchemas) {
@@ -177,8 +177,8 @@ if (validatedSchemas) {
     "The public schema layout compiler must report its result");
   console.log(publicLayoutCheck);
   candidatePublicLayoutCatalog = await identify(join(publicLayout, "public-schema-catalog.json"));
-  const acceptance = join(work, "studio-candidate-fixture");
-  console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_studio_candidate_fixture.mjs"),
+  const acceptance = join(work, "candidate-roundtrip-fixture");
+  console.log(run(process.execPath, [join(root, "examples", "sdk", "prepare_candidate_roundtrip_fixture.mjs"),
     acceptance, join(installed, "dist", "index.js")]));
   const expected = JSON.parse(await readFile(join(acceptance, "expected.json"), "utf8"));
   const archive = await identify(join(acceptance, "portable-dsp.candidate.ostfp"));
@@ -187,10 +187,10 @@ if (validatedSchemas) {
   assert.deepEqual(expected.standaloneScore, { filename: "portable-dsp.candidate.ostf", ...standaloneScore });
   const expectedPath = join(acceptance, "expected.json");
   const converter = join(installed, "bin", "ostf-convert.mjs");
-  const checker = join(root, "examples", "sdk", "check_studio_candidate_roundtrip.mjs");
-  const title = "Studio acceptance SDK control";
-  const editedPackage = join(work, "studio-control.ostfp");
-  const editedScore = join(work, "studio-control.ostf");
+  const checker = join(root, "examples", "sdk", "check_candidate_score_roundtrip.mjs");
+  const title = "Candidate SDK round-trip control";
+  const editedPackage = join(work, "candidate-control.ostfp");
+  const editedScore = join(work, "candidate-control.ostf");
   run(process.execPath, [converter, "set-candidate-score-title", join(acceptance, expected.candidate.filename), title, editedPackage]);
   run(process.execPath, [converter, "set-candidate-core-title", join(acceptance, expected.standaloneScore.filename), title, editedScore]);
   const sdkEntry = join(installed, "dist", "index.js");
@@ -199,8 +199,8 @@ if (validatedSchemas) {
   assert.deepEqual(packageCheck.restoredSource, expected.restoredSource);
   assert.deepEqual(packageCheck.score, scoreCheck.saved);
   const subtitle = "受入確認の副題";
-  const subtitledPackage = join(work, "studio-control-subtitle.ostfp");
-  const subtitledScore = join(work, "studio-control-subtitle.ostf");
+  const subtitledPackage = join(work, "candidate-control-subtitle.ostfp");
+  const subtitledScore = join(work, "candidate-control-subtitle.ostf");
   run(process.execPath, [converter, "set-candidate-score-subtitle", editedPackage, subtitle, subtitledPackage]);
   run(process.execPath, [converter, "set-candidate-core-subtitle", editedScore, subtitle, subtitledScore]);
   const checkSubtitle = path => JSON.parse(run(process.execPath,
@@ -211,8 +211,8 @@ if (validatedSchemas) {
   assert.equal(scoreSubtitleCheck.subtitle, subtitle);
   assert.deepEqual(packageSubtitleCheck.restoredSource, expected.restoredSource);
   assert.deepEqual(packageSubtitleCheck.score, scoreSubtitleCheck.saved);
-  const subtitleOnlyPackage = join(work, "studio-control-subtitle-only.ostfp");
-  const subtitleOnlyScore = join(work, "studio-control-subtitle-only.ostf");
+  const subtitleOnlyPackage = join(work, "candidate-control-subtitle-only.ostfp");
+  const subtitleOnlyScore = join(work, "candidate-control-subtitle-only.ostf");
   const originalScore = join(acceptance, expected.standaloneScore.filename);
   const originalTitle = JSON.parse(await readFile(originalScore, "utf8")).song.title;
   run(process.execPath, [converter, "set-candidate-score-subtitle", join(acceptance, expected.candidate.filename), subtitle, subtitleOnlyPackage]);
@@ -280,15 +280,15 @@ if (validatedSchemas) {
     const trailing = edited.memberPaths.filter(path => !corePaths.has(path)).map(path => [path, members.get(path) ?? edited.readMember(path)]);
     const invalidEdit = writeStoredOstfp(edited.scorePath, edited.readMember("mimetype"), encode(manifest), edited.score.original, trailing, limits);
     await inspectNativeOstfpCandidate(invalidEdit.copyBytes(), limits);
-    const path = join(work, `studio-rejected-${name}.ostfp`);
+    const path = join(work, `candidate-rejected-${name}.ostfp`);
     await writeFile(path, invalidEdit.copyBytes(), { flag: "wx" });
     const rejected = spawnSync(process.execPath, [checker, expectedPath, path, title, sdkEntry],
       { cwd: root, env, encoding: "utf8", timeout: processTimeoutMs });
     assert.equal(rejected.status, 1, rejected.error?.message ?? rejected.stderr);
     assert.match(rejected.stderr, diagnostic);
   }
-  console.log("PASS Studio acceptance checker on SDK-generated standalone and packaged Scores");
-  studioCandidateFixture = { archive, standaloneScore, expected: await identify(expectedPath),
+  console.log("PASS Candidate round-trip checker on SDK-generated standalone and packaged Scores");
+  candidateRoundTripFixture = { archive, standaloneScore, expected: await identify(expectedPath),
     sdkControlChecks: "passed", sdkSubtitleControlChecks: "passed", sdkSubtitleOnlyControlChecks: "passed",
     sdkUnexpectedChangesRejected: "passed", publicSchemaChecks: "passed" };
 }
@@ -316,7 +316,7 @@ const verification = {
   candidateSchemaFiles: candidateSchemaFiles ?? null,
   candidatePublicLayoutCatalog: candidatePublicLayoutCatalog ?? null,
   candidateConformanceLog: candidateConformanceLog ?? null,
-  studioCandidateFixture: studioCandidateFixture ?? null,
+  candidateRoundTripFixture: candidateRoundTripFixture ?? null,
   testedDraftWireVersions: testedDraftWireVersions ?? null,
   draftSchemaCatalog: schemaCatalog ? { filename: "schema-audit.json", ...await identify(schemaCatalog) } : null,
 };

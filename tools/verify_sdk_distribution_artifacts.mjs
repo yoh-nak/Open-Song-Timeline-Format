@@ -110,56 +110,57 @@ if (report.candidateConformanceLog !== undefined) {
   }
 }
 
-if (report.studioCandidateFixture) {
+const candidateFixture = report.candidateRoundTripFixture ?? report.studioCandidateFixture;
+if (candidateFixture) {
   assert.equal(report.installedCandidateSchemaAndSdkChecks, "passed");
-  const fixture = join(directory, "studio-candidate-fixture");
+  const fixture = join(directory, report.candidateRoundTripFixture ? "candidate-roundtrip-fixture" : "studio-candidate-fixture");
   const filename = "portable-dsp.candidate.ostfp";
-  await verify(join(fixture, filename), report.studioCandidateFixture.archive);
-  const expected = JSON.parse(await verify(join(fixture, "expected.json"), report.studioCandidateFixture.expected));
-  assert.deepEqual(expected.candidate, { filename, ...report.studioCandidateFixture.archive }, "Studio candidate fixture identity");
+  await verify(join(fixture, filename), candidateFixture.archive);
+  const expected = JSON.parse(await verify(join(fixture, "expected.json"), candidateFixture.expected));
+  assert.deepEqual(expected.candidate, { filename, ...candidateFixture.archive }, "Candidate round-trip fixture identity");
   if (expected.standaloneScore) {
     const scoreFilename = "portable-dsp.candidate.ostf";
-    const identity = report.studioCandidateFixture.standaloneScore;
-    assert.deepEqual(expected.standaloneScore, { filename: scoreFilename, ...identity }, "Studio standalone Score identity");
-    assert.deepEqual(identity, { sha256: expected.score.sha256, byteLength: expected.score.byteLength }, "Studio OSTFP Score identity");
+    const identity = candidateFixture.standaloneScore;
+    assert.deepEqual(expected.standaloneScore, { filename: scoreFilename, ...identity }, "Candidate standalone Score identity");
+    assert.deepEqual(identity, { sha256: expected.score.sha256, byteLength: expected.score.byteLength }, "Candidate OSTFP Score identity");
     await verify(join(fixture, scoreFilename), identity);
   } else {
-    assert.equal(report.studioCandidateFixture.standaloneScore, undefined);
+    assert.equal(candidateFixture.standaloneScore, undefined);
   }
-  if (report.studioCandidateFixture.sdkControlChecks !== undefined) {
-    assert.equal(report.studioCandidateFixture.sdkControlChecks, "passed", "Studio SDK control check status");
-    assert.ok(expected.standaloneScore && expected.restoredSource, "Missing Studio SDK control expectations");
+  if (candidateFixture.sdkControlChecks !== undefined) {
+    assert.equal(candidateFixture.sdkControlChecks, "passed", "Candidate SDK control check status");
+    assert.ok(expected.standaloneScore && expected.restoredSource, "Missing Candidate SDK control expectations");
   }
-  if (report.studioCandidateFixture.sdkSubtitleControlChecks !== undefined) {
-    assert.equal(report.studioCandidateFixture.sdkSubtitleControlChecks, "passed", "Studio SDK subtitle control check status");
-    assert.equal(report.studioCandidateFixture.sdkControlChecks, "passed", "Missing Studio SDK title control check");
+  if (candidateFixture.sdkSubtitleControlChecks !== undefined) {
+    assert.equal(candidateFixture.sdkSubtitleControlChecks, "passed", "Candidate SDK subtitle control check status");
+    assert.equal(candidateFixture.sdkControlChecks, "passed", "Missing Candidate SDK title control check");
   }
-  if (report.studioCandidateFixture.publicSchemaChecks !== undefined) {
-    assert.equal(report.studioCandidateFixture.publicSchemaChecks, "passed", "Studio fixture public schema checks");
-    assert.equal(report.studioCandidateFixture.sdkSubtitleControlChecks, "passed", "Missing subtitle control fixture");
+  if (candidateFixture.publicSchemaChecks !== undefined) {
+    assert.equal(candidateFixture.publicSchemaChecks, "passed", "Candidate fixture public schema checks");
+    assert.equal(candidateFixture.sdkSubtitleControlChecks, "passed", "Missing subtitle control fixture");
     assert.ok(report.candidatePublicLayoutCatalog, "Missing public schema catalog");
   }
-  if (report.studioCandidateFixture.sdkSubtitleOnlyControlChecks !== undefined) {
-    assert.equal(report.studioCandidateFixture.sdkSubtitleOnlyControlChecks, "passed", "Studio SDK subtitle-only control check status");
-    assert.equal(report.studioCandidateFixture.sdkSubtitleControlChecks, "passed", "Missing Studio SDK combined metadata control check");
+  if (candidateFixture.sdkSubtitleOnlyControlChecks !== undefined) {
+    assert.equal(candidateFixture.sdkSubtitleOnlyControlChecks, "passed", "Candidate SDK subtitle-only control check status");
+    assert.equal(candidateFixture.sdkSubtitleControlChecks, "passed", "Missing Candidate SDK combined metadata control check");
   }
-  if (report.studioCandidateFixture.sdkUnexpectedChangesRejected !== undefined) {
-    assert.equal(report.studioCandidateFixture.sdkUnexpectedChangesRejected, "passed", "Studio SDK unexpected-change control status");
-    assert.equal(report.studioCandidateFixture.sdkControlChecks, "passed", "Missing positive Studio SDK control check");
+  if (candidateFixture.sdkUnexpectedChangesRejected !== undefined) {
+    assert.equal(candidateFixture.sdkUnexpectedChangesRejected, "passed", "Candidate SDK unexpected-change control status");
+    assert.equal(candidateFixture.sdkControlChecks, "passed", "Missing positive Candidate SDK control check");
   }
   if (expected.restoredSource !== undefined) {
-    assert.equal(expected.sourceFixture, "04-portable-dsp.ostfp", "Studio source fixture");
+    assert.equal(expected.sourceFixture, "04-portable-dsp.ostfp", "Candidate source fixture");
     const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url), "utf8"));
     const pinned = lock.members.find(member => member.path === "examples/04-portable-dsp.ostfp");
     const entry = expected.history.find(row => row.id === expected.restoredSource.historyId);
-    assert.equal(entry?.kind, "project", "Studio source history kind");
-    assert.equal(entry.formatVersion, "1.4.0", "Studio source history version");
+    assert.equal(entry?.kind, "project", "Candidate source history kind");
+    assert.equal(entry.formatVersion, "1.4.0", "Candidate source history version");
     assert.deepEqual(expected.restoredSource.identity, { sha256: entry.sha256, byteLength: entry.byteLength },
-      "Studio source history identity");
+      "Candidate source history identity");
     assert.deepEqual(expected.restoredSource.identity, { sha256: pinned.sha256, byteLength: pinned.byteLength },
-      "Studio source pinned baseline identity");
+      "Candidate source pinned baseline identity");
   }
-  console.log("Verified Studio candidate fixture and expected results.");
+  console.log("Verified Candidate round-trip fixture and expected results.");
 }
 
 if (report.candidatePublicLayoutCatalog) {

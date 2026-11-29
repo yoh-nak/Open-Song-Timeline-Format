@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 const [directory, sdkEntry] = process.argv.slice(2);
 if (!directory || process.argv.length > 4) {
-  throw new Error("Usage: node examples/sdk/prepare_studio_candidate_fixture.mjs NEW_DIRECTORY [SDK_ENTRY]");
+  throw new Error("Usage: node examples/sdk/prepare_candidate_roundtrip_fixture.mjs NEW_DIRECTORY [SDK_ENTRY]");
 }
 const { migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, restoreCandidateMigrationSource } =
   await import(sdkEntry ? pathToFileURL(resolve(sdkEntry)).href : "../../sdk/typescript/dist/index.js");

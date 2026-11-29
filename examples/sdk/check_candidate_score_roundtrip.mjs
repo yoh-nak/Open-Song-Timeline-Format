@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { limits, readBounded } from "../../sdk/typescript/bin/cli-input.mjs";
 
 const args = process.argv.slice(2);
-const usage = "Usage: node examples/sdk/check_studio_candidate_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY] [--subtitle EXPECTED_SUBTITLE] [--product-build BUILD_FILE]";
+const usage = "Usage: node examples/sdk/check_candidate_score_roundtrip.mjs EXPECTED_JSON SAVED_OSTF_OR_OSTFP EXPECTED_TITLE [SDK_ENTRY] [--subtitle EXPECTED_SUBTITLE] [--product-build BUILD_FILE]";
 const [expectedPath, savedPath, title, ...options] = args;
 const sdkEntry = options[0] !== undefined && !options[0].startsWith("--") ? options.shift() : undefined;
 const flags = new Map();
