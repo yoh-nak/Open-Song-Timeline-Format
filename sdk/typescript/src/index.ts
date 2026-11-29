@@ -121,7 +121,7 @@ export async function identifyBytes(
 export { addCoreSubtitle, inspectCore, previewCoreSubtitleAddition, previewCoreSubtitleEdit, previewCoreSubtitleRemoval, previewCoreTitleEdit, removeCoreSubtitle, replaceCandidateCoreTitle, replaceCoreSubtitle, replaceCoreTitle, setCandidateCoreSubtitle } from "./core.js";
 export type { CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
 export { inspectOstfpPrefix } from "./ostfp.js";
-export { attachBaselineGenerationContext, authorBaselineGenerationContext, GenerationSubmissionLedger, correlateGenerationCandidate, correlateGenerationOffer, inspectGenerationCancellationReply, inspectGenerationCandidateBinding, inspectGenerationCapabilities, inspectGenerationClientJob, inspectGenerationDiagnostic, inspectGenerationJobHistory, inspectGenerationJobState, inspectGenerationProjectArtifact, inspectGenerationStatusReply, inspectGenerationSubmission, inspectGenerationSubmitBinding, validateBaselineActiveGenerationContext, validateGenerationCandidate, verifyGenerationRequestMember } from "./generation_exchange.js";
+export { attachBaselineGenerationContext, authorBaselineGenerationContext, GenerationSubmissionLedger, correlateGenerationCandidate, correlateGenerationOffer, inspectGenerationCancellationReply, inspectGenerationCandidateBinding, inspectGenerationCapabilities, inspectGenerationClientJob, inspectGenerationDiagnostic, inspectGenerationJobHistory, inspectGenerationJobState, inspectGenerationProjectArtifact, inspectGenerationStatusReply, inspectGenerationSubmission, inspectGenerationSubmitBinding, validateBaselineActiveGenerationContext, inspectEditionGenerationContext, validateGenerationCandidate, verifyGenerationRequestMember } from "./generation_exchange.js";
 export type { GenerationCandidateDiagnostic, GenerationProjectArtifactInspection } from "./generation_exchange.js";
 export { commitGenerationProviderCandidate, commitGenerationProviderJobState, commitGenerationProviderSubmit, respondGenerationProviderJob, restoreGenerationProviderCheckpoint, saveGenerationProviderCheckpoint } from "./generation_exchange.js";
 export type { GenerationProviderJob } from "./generation_exchange.js";
@@ -137,7 +137,7 @@ export { inspectCoreMigrationSource, inspectNativeCoreCandidate, inspectNativeCo
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCandidateCoreTakeGroups, validateCoreVocalReferences } from "./validation.js";
 export { migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   verifyCandidateAudioRenderMigration } from "./conversion.js";
-export { inspectNativeOstfpCandidate, replaceCandidateScoreTitle, setCandidateScoreSubtitle } from "./package.js";
+export { inspectEditionOstfp, inspectNativeOstfpCandidate, replaceCandidateScoreTitle, setCandidateScoreSubtitle } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
 export { extractOstfpInterchangeOriginal } from "./package.js";

@@ -14,6 +14,8 @@ snapshot = project.resolve_resource("generation.json", "generationResource", "ba
 assert open_project(snapshot.copy_bytes(), limits).score.original.copy_bytes() == project.score.original.copy_bytes()
 ```
 
+上例のZIPに `ostf-validate --auto exercise.ostfp` を実行すると、生成スナップショットの実バイトと所有者別の資源を照合し、再現性文書の参照グラフも検査する。スナップショットのScoreが別の曲に差し替わると、外側の全SHA-256が再計算されていても `generation.json` の `/contexts/0/projectResourceId` に診断を返す。
+
 TypeScriptでは同じ入力に `openProject` と `resolveResource("generation.json", "generationResource", "base")` を使う。上例は元のScoreバイトが一致することを確認する。音源の実行、セッションの権限移譲、生成候補の採用には、それぞれ対応する操作が必要となる。
 
 ## 単体スコアとプロジェクトを同じ入口で開く

@@ -2,6 +2,10 @@
 
 **SDK release candidate 0.1.0-rc.5** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Inspect the active generation snapshot
+
+Pass an OSTFP 2.0.0 handle from `inspectEditionOstfp` / `inspect_edition_ostfp` and independent limits for the nested ZIP to `inspectEditionGenerationContext` / `inspect_edition_generation_context`. The result reports `match`, `absent`, or `invalid`. A match identifies the snapshot ZIP and compares the actual Score, Production, Expression, DSP and owned resource bindings. Unsupported required semantics or a stale snapshot return diagnostics with the member path and JSON Pointer. Reproducibility graph inspection accepts 1.0.0 and 1.1.0.
+
 ### Edition companion resources
 
 The package returned by `openProject` or `open_project` can read Distributed Session 0.8 snapshots and events, Generative Music 1.2.0 and Reproducibility 1.1.0. Pass the owning member path, resource kind and local ID to `resolveResource` or `resolve_resource`. Use `readMember` or `read_member` for the exact source document. The general reader checks Manifest ownership and pins. Operations with narrower editing support return `SDK.UNSUPPORTED_FORMAT` for these profiles. [Runnable multi-owner example](../examples/sdk/full_companions.py)

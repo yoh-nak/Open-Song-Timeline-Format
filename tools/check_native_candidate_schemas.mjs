@@ -666,6 +666,60 @@ for label, valid, encoded in json.load(sys.stdin):
         raise AssertionError("unsupported edit")
 `, pythonSource], { input: JSON.stringify(cases.map(({ label, valid, bytes }) => [label, valid, Buffer.from(bytes).toString("base64")])) });
   assert.equal(result.status, 0, String(result.stderr ?? result.error));
+  const sourceScore = readJson(project.scorePath);
+  const changedScore = { ...sourceScore, song: { ...sourceScore.song, title: "A different snapshot" } };
+  const changedSnapshot = writeStoredOstfp(project.scorePath, mime, encode({ ...declaration, bindings: [],
+    assets: [], documents: [], score: { ...declaration.score, sha256: jsonHash(changedScore) } }), encode(changedScore), [], limits);
+  const changedIdentity = await changedSnapshot.identify();
+  const auditCases = [{ label: "complete", bytes: generated.stdout, diagnostics: [] }];
+  for (const [label, diagnostic] of [
+    ["changed-snapshot", { memberPath: "generation.json", pointer: "/contexts/0/projectResourceId", keyword: "SDK.STALE_ARTIFACT" }],
+    ["dangling-observation", { memberPath: "reproducibility.json", pointer: "/observations/0/claimId", keyword: "SDK.UNRESOLVED_RESOURCE" }],
+  ]) {
+    const next = structuredClone(declaration);
+    const changed = structuredClone(bodies);
+    let storedAsset = project.readMember(asset.path);
+    if (label === "changed-snapshot") {
+      storedAsset = changedSnapshot;
+      Object.assign(next.assets[0], { sha256: changedIdentity.sha256, sizeBytes: changedIdentity.byteLength });
+      for (const role of ["generation", "reproducibility"]) Object.assign(changed[role].resources[0], changedIdentity);
+    } else {
+      changed.reproducibility.observations = [{ id: "readback", claimId: "absent", status: "not-run",
+        basis: "authored-fixture", details: "The referenced claim is missing." }];
+      check("reproducibility", changed.reproducibility, true, "A dangling claim requires semantic validation");
+    }
+    const members = next.documents.map(row => {
+      row.sha256 = jsonHash(changed[row.role]);
+      return [row.path, encode(changed[row.role])];
+    });
+    const bytes = writeStoredOstfp(project.scorePath, mime, encode(next), project.score.original,
+      [...members, [asset.path, storedAsset]], limits).copyBytes();
+    auditCases.push({ label, bytes, diagnostics: [diagnostic] });
+  }
+  const auditDirectory = await mkdtemp(join(tmpdir(), "ostf-companion-audit-"));
+  try {
+    const cli = npmDirectory ? join(npmDirectory, "bin", "ostf-validate.mjs")
+      : fileURLToPath(new URL("../sdk/typescript/bin/ostf-validate.mjs", import.meta.url));
+    for (const { label, bytes, diagnostics } of auditCases) {
+      const path = join(auditDirectory, label + ".ostfp");
+      await writeFile(path, bytes);
+      const runs = [
+        spawnSync(process.execPath, [cli, "--auto", path]),
+        spawnSync(python, ["-I", "-c", 'import sys; sys.path.insert(0, sys.argv.pop(1)); from ostf_sdk.validate_cli import main; sys.exit(main(sys.argv[1:]))', pythonSource, "--auto", path]),
+      ];
+      for (const run of runs) {
+        assert.equal(run.status, diagnostics.length ? 1 : 0, String(run.stderr ?? run.error));
+        const report = JSON.parse(run.stdout);
+        assert.equal(report.stage, "candidate-package");
+        assert.equal(report.error, null);
+        assert.deepEqual(report.diagnostics, diagnostics, label);
+      }
+      assert.deepEqual(await readFile(path), Buffer.from(bytes));
+    }
+  } finally {
+    for (const { label } of auditCases) await rm(join(auditDirectory, label + ".ostfp"), { force: true });
+    await rmdir(auditDirectory);
+  }
   console.log("Checked full edition profiles, independent ZIP authoring and scoped bindings in both SDKs.");
 }
 

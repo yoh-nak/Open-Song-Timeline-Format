@@ -56,7 +56,7 @@ __all__ = [
     "DraftAudioRenderProvenanceInspection", "inspect_draft_audio_render_provenance",
     "NativeCoreMigration", "migrate_core_to_native_draft", "DraftCoreBaselineProjection", "project_draft_core_to_baseline", "DraftOstfpBaselineProjection", "BaselinePreparedSessionProjection", "BaselinePreparedSessionProjectionVerification", "verify_baseline_prepared_session_projection", "BaselineProjectionProvenance", "author_baseline_projection_provenance", "DraftOstfpBaselineCompanionBlocker", "DraftOstfpBaselineCompanionInspection", "DraftOstfpBlockedCompanion", "DraftOstfpBlockedCompanionExtraction", "extract_draft_ostfp_baseline_blocked_companions", "extract_ostfp_migration_review_companions", "inspect_draft_ostfp_baseline_companions", "project_draft_ostfp_to_baseline", "inspect_native_core_draft",
     "NativeOstfpMigration", "migrate_ostfp_to_native_draft",
-    "inspect_native_ostfp_candidate", "inspect_native_ostfp_draft", "replace_candidate_score_title", "set_candidate_score_subtitle",
+    "inspect_edition_ostfp", "inspect_native_ostfp_candidate", "inspect_native_ostfp_draft", "replace_candidate_score_title", "set_candidate_score_subtitle",
     "AudioModelPlaybackError", "DraftAudioModelDeferredRender", "DraftAudioModelDiagnostic", "DraftAudioModelValidation", "validate_candidate_audio_model", "validate_draft_audio_model", "validate_ostfp_audio_model",
     "NativeHistoryEntry", "NativeHistoryValidation", "validate_native_ostfp_history",
     "NativeOstfpMigrationPlan", "plan_native_ostfp_migration", "extract_ostfp_migration_evidence", "plan_ostfp_generation_reissue", "author_migrated_generation_context", "author_migrated_reproducibility_subject", "append_candidate_history_snapshot", "restore_candidate_history_snapshot", "restore_candidate_migration_source", "restore_draft_migration_source", "restore_draft_history_snapshot", "RestoredDraftMigrationSource", "MigratedReproducibilitySubject", "author_migrated_generation_request", "MigratedGenerationRequest", "inspect_migrated_generation_lineage", "MigratedGenerationContext", "OstfpGenerationReissuePlan", "HistoricalGenerationContext", "HistoricalGenerationRequest", "HistoricalGenerationCandidate", "OstfpMigrationEvidence", "OstfpMigrationEvidenceBinding", "OstfpMigrationEvidenceResource", "OstfpMigrationEvidenceExtraction", "matches_migration_history_member",
@@ -221,7 +221,7 @@ from ._native_generation import (
     verify_draft_generation_package_scope,
 )
 from ._package import (
-    attach_draft_package_evidence, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, set_candidate_score_subtitle,
+    attach_draft_package_evidence, inspect_edition_ostfp, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, set_candidate_score_subtitle,
     append_candidate_history_snapshot_and_reissue_evidence,
     replace_candidate_package_title_and_reissue_evidence,
     replace_draft_package_title_and_reissue_evidence,
@@ -247,7 +247,7 @@ from ._efficient_checkpoint_sqlite import SqliteEfficientCheckpointStorage
 
 from ._generation_exchange import (
     BaselineGenerationContext, author_baseline_generation_context,
-    BaselineActiveGenerationContextDiagnostic, BaselineActiveGenerationContextValidation, validate_baseline_active_generation_context,
+    BaselineActiveGenerationContextDiagnostic, BaselineActiveGenerationContextValidation, validate_baseline_active_generation_context, inspect_edition_generation_context,
     BaselineGenerationContextAttachment, attach_baseline_generation_context,
     GenerationProjectArtifactInspection, inspect_generation_project_artifact, verify_generation_request_member,
     GenerationSubmitBinding, inspect_generation_submit_binding,
@@ -275,7 +275,7 @@ from ._validation import CoreMigrationSource, inspect_core_migration_source
 __all__ += [
     "OstfpDocumentBytes", "OstfpMigrationSource", "inspect_ostfp_migration_source", "read_ostfp_document_bytes",
     "CoreMigrationSource", "inspect_core_migration_source",
-    "GenerationProjectArtifactInspection", "inspect_generation_project_artifact", "BaselineGenerationContext", "author_baseline_generation_context", "BaselineActiveGenerationContextDiagnostic", "BaselineActiveGenerationContextValidation", "validate_baseline_active_generation_context", "BaselineGenerationContextAttachment", "attach_baseline_generation_context", "verify_generation_request_member",
+    "GenerationProjectArtifactInspection", "inspect_generation_project_artifact", "BaselineGenerationContext", "author_baseline_generation_context", "BaselineActiveGenerationContextDiagnostic", "BaselineActiveGenerationContextValidation", "validate_baseline_active_generation_context", "inspect_edition_generation_context", "BaselineGenerationContextAttachment", "attach_baseline_generation_context", "verify_generation_request_member",
     "GenerationSubmitBinding", "inspect_generation_submit_binding",
     "GenerationCandidateBinding", "inspect_generation_candidate_binding",
     "GenerationCandidateDiagnostic", "validate_generation_candidate",

@@ -2,7 +2,7 @@ import { ByteSequence } from "./index.js";
 import type { ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
 import { appendValidatedRootArrayMember, equalJson, parseJson, resolvePointer, scopedDecimalRatio, scopedDecimalReader } from "./json.js";
-import { bpmFraction, closedMusicalSnapshotDocuments, frameFraction, inspectNativeOstfpCandidate, inspectOstfp, sourceTempos } from "./package.js";
+import { bpmFraction, closedMusicalSnapshotDocuments, frameFraction, inspectEditionOstfp, inspectNativeOstfpCandidate, inspectOstfp, sourceTempos } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -225,6 +225,13 @@ async function resolveContext(
 
 export async function inspectContext(bytes: ByteSequence, context: Record<string, unknown>, limits: OstfpLimits) {
   const snapshot = await inspectOstfp(bytes.copyBytes(), limits);
+  await checkContextPins(snapshot, context);
+  return snapshot;
+}
+
+type MusicalProject = OstfpInspection<"5.4.0" | "6.0.0">;
+
+async function checkContextPins(snapshot: MusicalProject, context: Record<string, unknown>) {
   const manifest = object(parseJson(snapshot.readMember("manifest.json").copyBytes()));
   const documents = Array.isArray(manifest.documents) ? manifest.documents.map(object) : [];
   const production = documents.find(document => document.role === "productionSession");
@@ -239,7 +246,6 @@ export async function inspectContext(bytes: ByteSequence, context: Record<string
       snapshot.resourceUses.some(use => use.status !== "bound")) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Context contains an unsupported or unresolved musical dependency.");
   }
-  return snapshot;
 }
 
 export interface BaselineGenerationContextInput {
@@ -331,14 +337,27 @@ export async function validateBaselineActiveGenerationContext(source: Uint8Array
 }
 
 export async function inspectBaselineActiveGenerationContext(project: OstfpInspection, snapshotLimits: OstfpLimits) {
+  return inspectActiveGenerationContext(project, snapshotLimits, "baseline-active-generation-context");
+}
+
+export async function inspectEditionGenerationContext(project: OstfpInspection<"6.0.0">, snapshotLimits: OstfpLimits) {
+  if (project.score.version !== "6.0.0") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP 2.0.0.");
+  return inspectActiveGenerationContext(project, snapshotLimits, "edition-active-generation-context");
+}
+
+async function inspectActiveGenerationContext<Scope extends "baseline-active-generation-context" | "edition-active-generation-context">(
+  project: MusicalProject, snapshotLimits: OstfpLimits, scope: Scope,
+) {
   const manifest = object(parseJson(project.readMember("manifest.json").copyBytes()));
   const descriptor = (manifest.documents as unknown[]).map(object).find(row => row.role === "generation");
-  const scope = "baseline-active-generation-context" as const;
   if (descriptor === undefined) return Object.freeze({ scope, status: "absent" as const, diagnostics: Object.freeze([]) });
   const documentPath = descriptor.path as string;
   const document = object(parseJson(project.readMember(documentPath).copyBytes()));
   let pointer = "/activeContextId";
   try {
+    if (scope === "edition-active-generation-context" && (descriptor.family !== "OSTF-Generative-Music" || descriptor.version !== "1.2.0")) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Active snapshot validation requires Generative Music 1.2.0.");
+    }
     const context = uniqueRecord(document.contexts, "id", document.activeContextId);
     const index = (document.contexts as unknown[]).findIndex(value => object(value).id === context.id);
     pointer = `/contexts/${index}/projectResourceId`;
@@ -347,7 +366,10 @@ export async function inspectBaselineActiveGenerationContext(project: OstfpInspe
       throw new SdkError("SDK.INVALID_STRUCTURE", "Active context must reference a snapshot-project ZIP.");
     }
     const bytes = project.resolveResource(documentPath, "generationResource", context.projectResourceId as string);
-    const snapshot = await inspectContext(bytes, context, snapshotLimits);
+    const snapshot = scope === "edition-active-generation-context"
+      ? await inspectEditionOstfp(bytes.copyBytes(), snapshotLimits) : await inspectOstfp(bytes.copyBytes(), snapshotLimits);
+    await checkContextPins(snapshot, context);
+    if (snapshot.history?.entries.length) throw new SdkError("SDK.INVALID_STRUCTURE", "Musical snapshots must be history-free.");
     const snapshotManifest = object(parseJson(snapshot.readMember("manifest.json").copyBytes()));
     if ((snapshotManifest.documents as unknown[]).map(object).some(row =>
       !["productionSession", "expression", "dsp"].includes(row.role as string))) {
@@ -370,7 +392,7 @@ export async function inspectBaselineActiveGenerationContext(project: OstfpInspe
   }
 }
 
-function requireMatchingGenerationContext(parent: OstfpInspection, snapshot: OstfpInspection): void {
+function requireMatchingGenerationContext(parent: MusicalProject, snapshot: MusicalProject): void {
   const state = compareActiveContext(parent, snapshot);
   if (state !== "match") {
     throw new SdkError(state === "unsupported" ? "SDK.UNRESOLVED_RESOURCE" : "SDK.STALE_ARTIFACT",
@@ -378,7 +400,7 @@ function requireMatchingGenerationContext(parent: OstfpInspection, snapshot: Ost
   }
 }
 
-function musicalProjection(snapshot: OstfpInspection, requireClosedManifest = true) {
+function musicalProjection(snapshot: MusicalProject, requireClosedManifest = true) {
   const manifest = object(parseJson(snapshot.readMember("manifest.json").copyBytes()));
   const rows = (value: unknown) => Array.isArray(value) ? value.map(object) : [];
   const owners = new Map<unknown, string>([[snapshot.scorePath, "score"]]);
@@ -406,7 +428,7 @@ function musicalProjection(snapshot: OstfpInspection, requireClosedManifest = tr
   return { documents, bindings, supported };
 }
 
-function compareActiveContext(parent: OstfpInspection, snapshot: OstfpInspection) {
+function compareActiveContext(parent: MusicalProject, snapshot: MusicalProject) {
   // External descriptors have no owner. Musical owners still require bound internal bytes.
   const left = musicalProjection(parent, false);
   const right = musicalProjection(snapshot);

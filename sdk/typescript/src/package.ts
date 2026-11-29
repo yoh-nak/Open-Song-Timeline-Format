@@ -3012,6 +3012,12 @@ export async function inspectNativeOstfpCandidate(source: Uint8Array, limits: Os
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0");
 }
 
+/** Open an edition package for read-only inspection, including all supported companion forms. */
+export async function inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits) {
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", { generalEditionReader: true });
+}
+
 export interface DraftAudioModelDiagnostic extends Diagnostic {
   readonly documentPath: string;
   readonly pointer: string;

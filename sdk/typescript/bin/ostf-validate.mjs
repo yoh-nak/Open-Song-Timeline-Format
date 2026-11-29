@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
-import { ByteSequence, validateCandidateCoreTakeGroups, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, inspectScorePerformancePlanRoute, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
+import { ByteSequence, validateCandidateCoreTakeGroups, inspectEditionOstfp, inspectEditionGenerationContext, validateReproducibilityGraph, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, inspectScorePerformancePlanRoute, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
   validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCoreVocalReferences, validateCandidateAudioModel, validateOstfpAudioModel, validateCandidateAudioTakeGroups, validateOstfpAudioTakeGroups, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 import { readZip } from "../dist/zip.js";
@@ -212,7 +212,7 @@ export async function main(args) {
     const report = { reportVersion: 1, stage: "performance-plan", diagnostics: [] };
     try {
       const performancePlan = autoCore ? inspectScorePerformancePlanRoute(source, limits.maxArchiveBytes, planId)
-        : (await (candidate ? inspectNativeOstfpCandidate : inspectOstfp)(source, limits)).inspectPerformancePlanRoute(planId);
+        : (await (candidate ? inspectEditionOstfp : inspectOstfp)(source, limits)).inspectPerformancePlanRoute(planId);
       console.log(JSON.stringify({ ...report, error: null, performancePlan }));
       return 0;
     } catch (error) {
@@ -232,11 +232,23 @@ export async function main(args) {
         } }));
         return report.diagnostics.length ? 1 : 0;
       }
-      const project = await inspectNativeOstfpCandidate(source, limits);
+      const project = await inspectEditionOstfp(source, limits);
       report.diagnostics = inspectCoreTakeGroups(project.score, 100000).diagnostics
         .map(({ code, pointer }) => ({ memberPath: project.scorePath, pointer, keyword: code }));
       const candidatePackage = { packageVersion: "2.0.0", archive: await project.original.identify(),
         score: { path: project.scorePath, version: project.score.version, ...await project.score.original.identify() } };
+      const manifest = parseJson(project.readMember("manifest.json").copyBytes());
+      for (const doc of manifest.documents) {
+        if (doc.role === "generation" && doc.family === "OSTF-Generative-Music") {
+          const context = await inspectEditionGenerationContext(project, limits);
+          report.diagnostics.push(...context.diagnostics.map(row => ({ memberPath: doc.path, pointer: row.pointer, keyword: row.code })));
+        }
+        if (doc.role === "reproducibility" && doc.family === "OSTF-Reproducibility") {
+          const graph = validateReproducibilityGraph(project.readMember(doc.path).copyBytes(), limits.maxExpandedBytes, 32);
+          report.diagnostics.push(...graph.findings.map(row => ({ memberPath: doc.path, pointer: row.pointer, keyword: row.code })));
+          if (graph.truncated) report.diagnostics.push({ memberPath: doc.path, pointer: "", keyword: "SDK.RESOURCE_LIMIT" });
+        }
+      }
       const inventory = candidateInventory ? await inspectOstfpHostInventory(project) : undefined;
       console.log(JSON.stringify({ ...report, error: null, candidatePackage, inventory }));
       return report.diagnostics.length ? 1 : 0;

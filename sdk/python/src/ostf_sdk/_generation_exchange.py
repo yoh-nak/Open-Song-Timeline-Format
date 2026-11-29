@@ -16,7 +16,7 @@ from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError, _requi
 from ._json import (
     _append_validated_root_array_member, _equal_json, _resolve_pointer, _scoped_decimal_ratio, _scoped_decimal_reader, parse_json,
 )
-from ._package import OstfpInspection, _closed_musical_snapshot_documents, _source_tempos, inspect_native_ostfp_candidate, inspect_ostfp
+from ._package import OstfpInspection, _closed_musical_snapshot_documents, _source_tempos, inspect_edition_ostfp, inspect_native_ostfp_candidate, inspect_ostfp
 from ._validation import _finite_visit, _ordered_finite_visits, _visit_source_ranges
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -354,6 +354,11 @@ class GenerationCandidateBinding:
 
 def _inspect_context(bytes_: ByteSequence, context: dict, limits: OstfpLimits) -> OstfpInspection:
     snapshot = inspect_ostfp(bytes_.copy_bytes(), limits)
+    _check_context_pins(snapshot, context)
+    return snapshot
+
+
+def _check_context_pins(snapshot: OstfpInspection, context: dict) -> None:
     manifest = _object(parse_json(snapshot.read_member("manifest.json").copy_bytes()))
     documents = [_object(document) for document in manifest.get("documents", [])]
     production_sha256 = next(
@@ -373,7 +378,6 @@ def _inspect_context(bytes_: ByteSequence, context: dict, limits: OstfpLimits) -
         or any(use.status != "bound" for use in snapshot.resource_uses)
     ):
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Context contains an unsupported or unresolved musical dependency.")
-    return snapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -496,15 +500,28 @@ def validate_baseline_active_generation_context(
 def _inspect_baseline_active_generation_context(
     project: OstfpInspection, snapshot_limits: OstfpLimits,
 ) -> BaselineActiveGenerationContextValidation:
+    return _inspect_active_generation_context(project, snapshot_limits, "baseline-active-generation-context")
+
+
+def inspect_edition_generation_context(project: OstfpInspection, snapshot_limits: OstfpLimits) -> BaselineActiveGenerationContextValidation:
+    """Check the exact history-free musical snapshot declared by a full edition Generation document."""
+    if project.score.version != "6.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP 2.0.0.")
+    return _inspect_active_generation_context(project, snapshot_limits, "edition-active-generation-context")
+
+
+def _inspect_active_generation_context(project: OstfpInspection, snapshot_limits: OstfpLimits, scope: str) -> BaselineActiveGenerationContextValidation:
     manifest = _object(parse_json(project.read_member("manifest.json").copy_bytes()))
     descriptor = next((row for row in manifest["documents"] if row["role"] == "generation"), None)
     if descriptor is None:
-        return BaselineActiveGenerationContextValidation("absent")
+        return BaselineActiveGenerationContextValidation("absent", scope=scope)
     document_path = descriptor["path"]
     document = _object(parse_json(project.read_member(document_path).copy_bytes()))
     pointer = "/activeContextId"
     musical_roles = ("productionSession", "expression", "dsp")
     try:
+        if scope == "edition-active-generation-context" and (descriptor["family"], descriptor["version"]) != ("OSTF-Generative-Music", "1.2.0"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Active snapshot validation requires Generative Music 1.2.0.")
         context = _unique_record(document.get("contexts"), "id", document.get("activeContextId"))
         index = next(i for i, row in enumerate(document["contexts"]) if row["id"] == context["id"])
         pointer = f"/contexts/{index}/projectResourceId"
@@ -512,7 +529,11 @@ def _inspect_baseline_active_generation_context(
         if resource.get("kind") != "snapshot-project" or resource.get("mediaType") != "application/vnd.ostf-project+zip":
             raise SdkError("SDK.INVALID_STRUCTURE", "Active context must reference a snapshot-project ZIP.")
         member = project.resolve_resource(document_path, "generationResource", context["projectResourceId"])
-        snapshot = _inspect_context(member, context, snapshot_limits)
+        inspect = inspect_edition_ostfp if scope == "edition-active-generation-context" else inspect_ostfp
+        snapshot = inspect(member.copy_bytes(), snapshot_limits)
+        _check_context_pins(snapshot, context)
+        if snapshot.history and snapshot.history.entries:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Musical snapshots must be history-free.")
         snapshot_manifest = _object(parse_json(snapshot.read_member("manifest.json").copy_bytes()))
         if any(row["role"] not in musical_roles for row in snapshot_manifest["documents"]):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Snapshot contains a companion outside the supported musical owners.")
@@ -523,10 +544,10 @@ def _inspect_baseline_active_generation_context(
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Active musical context contains unresolved resources or unowned assets.")
         _require_matching_generation_context(project, snapshot)
         return BaselineActiveGenerationContextValidation("match", document_path=document_path,
-                                                         context_id=context["id"], snapshot_identity=member.identify())
+                                                         context_id=context["id"], snapshot_identity=member.identify(), scope=scope)
     except SdkError as error:
         diagnostic = BaselineActiveGenerationContextDiagnostic(error.diagnostic.code, str(error), document_path, pointer)
-        return BaselineActiveGenerationContextValidation("invalid", (diagnostic,), document_path)
+        return BaselineActiveGenerationContextValidation("invalid", (diagnostic,), document_path, scope=scope)
 
 
 def _require_matching_generation_context(parent, snapshot):

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, validate_candidate_core_take_groups, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
+from . import (ByteSequence, MAX_SAFE_INTEGER, SdkError, validate_candidate_core_take_groups, inspect_edition_ostfp, inspect_edition_generation_context, validate_reproducibility_graph, inspect_native_ostfp_candidate, inspect_ostfp, inspect_ostfp_host_inventory,
                validate_core_resource_structure, validate_core_song_references, validate_core_take_groups, validate_core_vocal_references,
                validate_candidate_audio_model, validate_ostfp_audio_model, validate_candidate_audio_take_groups,
                validate_ostfp_audio_take_groups, validate_ostfp, verify_packaged_pcm_audit, inspect_score_performance_plan_route)
@@ -228,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
                 if auto_core:
                     route = inspect_score_performance_plan_route(source, _LIMITS.max_archive_bytes, plan_id)
                 else:
-                    inspector = inspect_native_ostfp_candidate if candidate else inspect_ostfp
+                    inspector = inspect_edition_ostfp if candidate else inspect_ostfp
                     route = inspector(source, _LIMITS).inspect_performance_plan_route(plan_id)
                 availability["performancePlan"] = route
                 error = None
@@ -243,7 +243,7 @@ def main(argv: list[str] | None = None) -> int:
                     member_path = None
                     availability["candidateCore"] = {"version": score.version, **score.original.identify().as_dict()}
                 else:
-                    project = inspect_native_ostfp_candidate(source, _LIMITS)
+                    project = inspect_edition_ostfp(source, _LIMITS)
                     take_groups = _inspect_core_take_groups(project.score, 100000)
                     member_path = project.score_path
                     availability["candidatePackage"] = {
@@ -255,6 +255,19 @@ def main(argv: list[str] | None = None) -> int:
                         availability["inventory"] = inspect_ostfp_host_inventory(project)
                 diagnostics = [{"memberPath": member_path, "pointer": item.pointer, "keyword": item.code}
                                for item in take_groups.diagnostics]
+                if not candidate_core:
+                    manifest = parse_json(project.read_member("manifest.json").copy_bytes())
+                    for doc in manifest["documents"]:
+                        if doc["role"] == "generation" and doc["family"] == "OSTF-Generative-Music":
+                            context = inspect_edition_generation_context(project, _LIMITS)
+                            diagnostics.extend({"memberPath": doc["path"], "pointer": row.pointer, "keyword": row.code}
+                                               for row in context.diagnostics)
+                        if doc["role"] == "reproducibility" and doc["family"] == "OSTF-Reproducibility":
+                            graph = validate_reproducibility_graph(project.read_member(doc["path"]).copy_bytes(), _LIMITS.max_expanded_bytes, 32)
+                            diagnostics.extend({"memberPath": doc["path"], "pointer": row["pointer"], "keyword": row["code"]}
+                                               for row in graph["findings"])
+                            if graph["truncated"]:
+                                diagnostics.append({"memberPath": doc["path"], "pointer": "", "keyword": "SDK.RESOURCE_LIMIT"})
                 error = None
             except SdkError as exc:
                 error = asdict(exc.diagnostic)

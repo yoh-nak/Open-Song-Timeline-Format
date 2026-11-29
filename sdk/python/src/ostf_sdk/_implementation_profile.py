@@ -601,8 +601,10 @@ def validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, ma
             return None
     original = ByteSequence.capture(source, max_bytes)
     report = _object(parse_json(original.copy_bytes(), require_number_round_trip=True), "/report")
-    if report.get("profile") != "OSTF-Reproducibility" or report.get("profileVersion") != "1.0.0":
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0.")
+    if report.get("profile") != "OSTF-Reproducibility" or report.get("profileVersion") not in ("1.0.0", "1.1.0"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0 or 1.1.0.")
+    if report["profileVersion"] == "1.1.0" and _object(report.get("score"), "/report/score").get("formatVersion") != "6.0.0":
+        raise SdkError("SDK.INVALID_STRUCTURE", "Reproducibility 1.1.0 requires a Score 6.0.0 pin.")
 
     def registry(field):
         path = "/report/" + field

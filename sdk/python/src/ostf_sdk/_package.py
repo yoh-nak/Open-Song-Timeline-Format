@@ -3681,6 +3681,12 @@ def inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimit
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0")
 
 
+def inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection:
+    """Inspect OSTFP 2.0.0 with the supported full or compact edition profiles."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", general_edition_reader=True)
+
+
 def _check_edition_companion(role: str, doc: dict, score_sha: str) -> None:
     if role == "distributedSession":
         common = "profile recordType sessionId documentId revisionId performancePlanId scoreSha256"

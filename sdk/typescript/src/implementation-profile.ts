@@ -502,8 +502,11 @@ export function validateReproducibilityGraph(source: Uint8Array, maxBytes: numbe
   }
   const original = ByteSequence.capture(source, maxBytes);
   const report = object(parseJson(original.copyBytes(), "round-trip"), "/report");
-  if (report.profile !== "OSTF-Reproducibility" || report.profileVersion !== "1.0.0") {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0.");
+  if (report.profile !== "OSTF-Reproducibility" || (report.profileVersion !== "1.0.0" && report.profileVersion !== "1.1.0")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Reproducibility 1.0.0 or 1.1.0.");
+  }
+  if (report.profileVersion === "1.1.0" && object(report.score, "/report/score").formatVersion !== "6.0.0") {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Reproducibility 1.1.0 requires a Score 6.0.0 pin.");
   }
   const registry = (field: string) => {
     const path = `/report/${field}`;
