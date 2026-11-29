@@ -202,9 +202,13 @@ def _refusal_loss_code(issue: "LiteCollapseIssue", path: str | None) -> str:
         return "timebase-change"
     if pointer.endswith("/id") and reason == "different-value":
         return "identity-change"
+    if reason == "array-length" and re.fullmatch(r"/lyrics/(documents|phrases|units|alignments)", pointer):
+        return "lyrics-structure"
     if re.match(r"^/timeline/(tempoChanges|meterChanges)(/|$)", pointer):
         return "meter-or-tempo-change"
     if reason == "outside-subset":
+        if pointer == "/tracks":
+            return "multiple-tracks"
         if re.match(r"^/timeline/sections(/|$)", pointer):
             return "section-structure"
         if re.match(r"^/harmony/chords(/|$)", pointer):

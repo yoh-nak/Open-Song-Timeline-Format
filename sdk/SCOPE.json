@@ -26,7 +26,12 @@
     "candidateScoreVersion": "6.0.0",
     "witness": "tools/check_native_candidate_schemas.mjs",
     "baselineMember": "examples/01-song.ostfl.json",
-    "compared": "candidate bytes across bindings and exact fixed Core after projection, strict collapse and re-expansion"
+    "compared": "candidate bytes across bindings and exact fixed Core after projection, strict collapse and re-expansion",
+    "refusalCases": {
+      "subtitleAfterCandidateEdit": "unsupported-field",
+      "additionalTrack": "multiple-tracks",
+      "parallelLyrics": "lyrics-structure"
+    }
   },
   "bindings": [
     {

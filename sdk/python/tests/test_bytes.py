@@ -2810,6 +2810,19 @@ class LiteCollapseReportTests(unittest.TestCase):
         self.assertEqual(result.report["source"], artifact(locations.source_uri, raw))
         self.assertEqual(result.report["output"], artifact(locations.output_uri, output))
 
+        core = vectors["core"]
+        for fields, expected in (
+            ({"tracks": [*core["tracks"], vectors["additionalTrack"]]}, [("/tracks", "multiple-tracks")]),
+            ({"song": {**core["song"], "primaryLyricDocumentId": "lite.lyrics"}, "lyrics": vectors["parallelLyrics"]},
+             [("/lyrics/documents", "lyrics-structure"), ("/lyrics/phrases", "lyrics-structure")]),
+        ):
+            source = json.dumps({**core, **fields}, ensure_ascii=False).encode("utf-8")
+            with self.assertRaises(LiteCollapseError) as refused:
+                convert(source)
+            report = refused.exception.report
+            self.assertEqual(report["source"], artifact(locations.source_uri, source))
+            self.assertNotIn("output", report)
+            self.assertEqual([(row["pointer"], row["code"]) for row in report["losses"]], expected)
         for item in vectors["refusals"]:
             with self.subTest(case=item["id"]):
                 core = deepcopy(vectors["core"])

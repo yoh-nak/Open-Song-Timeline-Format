@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## Liteで保持できないトラック・歌詞・サブタイトルを特定
+
+両SDKの厳密なLite変換で、2本のトラックは `/tracks` に `multiple-tracks`、日本語の歌詞と対訳を別文書にした例は `/lyrics/documents` と `/lyrics/phrases` に `lyrics-structure` を返すよう修正した。以前はいずれも `unknown-required-semantics` だった。既存の構造上の拒否、入力の識別情報、出力を作らない条件を維持した。[両言語共通の試験入力](../sdk/fixtures/lite-collapse-cases.json)
+
+候補Coreの編集APIでサブタイトルを追加し、5.4へ投影してから厳密なLite変換を試した。両言語の拒否報告書は全項目が一致し、固定版スキーマの `$defs/ConversionReport` を通過した。対象は投影後の固定Core、位置は `/song/subtitle`。WindowsでTypeScriptのビルドと該当する厳密変換試験、Pythonの `test_bytes.py` 34件、候補スキーマ検査が成功した。一つ前の `dc02dd2` はUbuntu・macOSの配布とネイティブ候補の計4ジョブが成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46279527128)
+
+次は、同じLite損失分類をOSTFPのScoreメンバーに対して検証し、同時に生じるManifest側の損失と各文書の位置が独立に残ることを確認する。
+
 ## 19系列の候補対応表とLiteからの往復
 
 固定5.4.0から継承する19系列について、候補で用いる文書版、固定版で交換する範囲、保存・移行の扱いを互換性資料にまとめた。`tools/check_conformance_inventory.mjs` で全19系列の版、系列の過不足、固定配布物89メンバーを照合した。[互換性資料](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)

@@ -184,8 +184,10 @@ function refusalLossCode(pointer: string, reason: LiteCollapseReason, path?: str
   if (path === "manifest.json" && pointer === "/projectId") return "identity-change";
   if (pointer === "/ppq") return "timebase-change";
   if (pointer.endsWith("/id") && reason === "different-value") return "identity-change";
+  if (reason === "array-length" && /^\/lyrics\/(documents|phrases|units|alignments)$/.test(pointer)) return "lyrics-structure";
   if (/^\/timeline\/(tempoChanges|meterChanges)(\/|$)/.test(pointer)) return "meter-or-tempo-change";
   if (reason === "outside-subset") {
+    if (pointer === "/tracks") return "multiple-tracks";
     if (/^\/timeline\/sections(\/|$)/.test(pointer)) return "section-structure";
     if (/^\/harmony\/chords(\/|$)/.test(pointer)) return "chord-structure";
     if (/\/notes\/\d+\/(start|duration)$/.test(pointer)) return "timing-not-representable";

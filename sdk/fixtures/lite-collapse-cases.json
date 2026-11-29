@@ -44,6 +44,15 @@
       ["score.ostf", "/tracks/0/clips/0/notes/0/id"]
     ]
   },
+  "additionalTrack": { "id": "countermelody", "name": "Countermelody", "trackType": "melodic", "clips": [] },
+  "parallelLyrics": {
+    "documents": [{ "id": "lite.lyrics", "language": "ja" }, { "id": "translation", "language": "en" }],
+    "phrases": [
+      { "id": "lite.lyric.phrase", "documentId": "lite.lyrics", "text": "春" },
+      { "id": "translation-phrase", "documentId": "translation", "text": "Spring" }
+    ],
+    "units": [], "alignments": []
+  },
   "metadataProjection": {
     "subtitle": "春の歌",
     "languages": ["ja", "en"],

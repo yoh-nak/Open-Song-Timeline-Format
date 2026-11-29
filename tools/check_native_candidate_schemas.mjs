@@ -18,6 +18,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
+  LiteCollapseError,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
   inspectOstfpMigrationSource, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
@@ -307,12 +308,37 @@ const collapsedReplay = await convertCoreToLite(fixedReplay.output.copyBytes(), 
 const reexpanded = await convertLiteToCore(collapsedReplay.output.copyBytes(), liteLimit, liteLimit, 1000);
 assert.deepEqual(reexpanded.output.copyBytes(), fixedExpansion.output.copyBytes());
 assert.deepEqual(Buffer.from(fixedExpansion.original.copyBytes()), liteInput);
+const editedLiteCandidate = await setCandidateCoreSubtitle(expandedCandidate.output.copyBytes(), expandedCandidate.outputIdentity,
+  "Verse two", liteLimit);
+const projectedEdit = await projectCandidateCoreToBaseline(editedLiteCandidate.copyBytes(), liteLimit);
+const reportLocations = { sourceUri: "projected.ostf", outputUri: "song.ostfl.json" };
+let refusal;
+await assert.rejects(convertCoreToLite(projectedEdit.output.copyBytes(), liteLimit, liteLimit, 1000, reportLocations), error => {
+  if (!(error instanceof LiteCollapseError)) return false;
+  refusal = error.report;
+  return true;
+});
+assert.equal(refusal.status, "rejected");
+assert.equal(refusal.source.sha256, projectedEdit.outputIdentity.sha256);
+assert.equal(refusal.source.byteLength, projectedEdit.outputIdentity.byteLength);
+assert.equal(refusal.source.uri, reportLocations.sourceUri);
+assert.equal(Object.hasOwn(refusal, "output"), false);
+assert.deepEqual(refusal.losses.map(({ code, pointer, documentPath }) => [code, pointer, documentPath]),
+  [["unsupported-field", "/song/subtitle", reportLocations.sourceUri]]);
+const fixedLiteSchema = await readRepositoryJson(lock.extractTo + "/schema/ostf-lite-1.0.schema.json");
+const fixedCommonSchema = await readRepositoryJson(lock.extractTo + "/schema/ostf-common-1.0.schema.json");
+const liteValidator = new Ajv2020({ strict: false, validateFormats: false });
+liteValidator.addSchema([fixedCommonSchema, fixedLiteSchema]);
+const validateLiteReport = liteValidator.getSchema(fixedLiteSchema.$id + "#/$defs/ConversionReport");
+assert.ok(validateLiteReport(refusal), JSON.stringify(validateLiteReport.errors));
+assert.deepEqual(projectedEdit.original.copyBytes(), editedLiteCandidate.copyBytes());
 if (python) {
   const replay = spawnSync(python, ["-I", "-c", `
-import sys
+import base64, json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import (convert_core_to_lite, convert_lite_to_core, migrate_core_to_native_draft,
-                      migrate_draft_core_to_candidate, project_candidate_core_to_baseline)
+from ostf_sdk import (LiteCollapseError, LiteConversionLocations, convert_core_to_lite, convert_lite_to_core,
+                      migrate_core_to_native_draft, migrate_draft_core_to_candidate, project_candidate_core_to_baseline,
+                      set_candidate_core_subtitle)
 source = sys.stdin.buffer.read()
 limit = int(sys.argv[2])
 fixed = convert_lite_to_core(source, limit, limit, 1000)
@@ -323,13 +349,26 @@ lite = convert_core_to_lite(restored.output.copy_bytes(), limit, limit, 1000)
 expanded = convert_lite_to_core(lite.output.copy_bytes(), limit, limit, 1000)
 assert fixed.original.copy_bytes() == source
 assert expanded.output.copy_bytes() == restored.output.copy_bytes() == fixed.output.copy_bytes()
-sys.stdout.buffer.write(candidate.output.copy_bytes())
+edited = set_candidate_core_subtitle(candidate.output.copy_bytes(), candidate.output_identity, "Verse two", limit)
+projected = project_candidate_core_to_baseline(edited.copy_bytes(), limit)
+locations = LiteConversionLocations("projected.ostf", "song.ostfl.json")
+try:
+    convert_core_to_lite(projected.output.copy_bytes(), limit, limit, 1000, locations=locations)
+except LiteCollapseError as error:
+    report = error.report
+else:
+    raise AssertionError("Strict Lite conversion accepted a subtitle")
+assert projected.original.copy_bytes() == edited.copy_bytes()
+print(json.dumps({"candidate": base64.b64encode(candidate.output.copy_bytes()).decode("ascii"), "refusal": report}))
 `, pythonSource, String(liteLimit)], { input: liteInput });
   if (replay.error) throw replay.error;
   assert.equal(replay.status, 0, replay.stderr.toString());
-  assert.deepEqual(replay.stdout, Buffer.from(expandedCandidate.output.copyBytes()));
+  const observed = JSON.parse(replay.stdout);
+  assert.deepEqual(Buffer.from(observed.candidate, "base64"), Buffer.from(expandedCandidate.output.copyBytes()));
+  assert.deepEqual(observed.refusal, refusal);
 }
 console.log("Verified fixed Lite expansion, migration to candidate Core and exact Core replay.");
+console.log("Verified strict Lite refusal for a candidate subtitle after projection to fixed Core.");
 
 const evidenceDefinitions = "native-evidence.draft-1.schema.json";
 const draftEvidence = await readRepositoryJson("spec/6.0/" + evidenceDefinitions);

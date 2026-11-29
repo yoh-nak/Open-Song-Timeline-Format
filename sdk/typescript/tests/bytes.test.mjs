@@ -4628,6 +4628,21 @@ test("strict Lite collapse reports actual output and bounded source-only refusal
   assert.deepEqual(result.report.source, { uri: sourceUri, ...await identifyBytes(raw, raw.byteLength), mediaType: "application/json" });
   assert.deepEqual(result.report.output, { uri: outputUri, ...await identifyBytes(output, output.byteLength), mediaType: "application/json" });
 
+  for (const [fields, expected] of [
+    [{ tracks: [...core.tracks, collapseVectors.additionalTrack] }, [["/tracks", "multiple-tracks"]]],
+    [{ song: { ...core.song, primaryLyricDocumentId: "lite.lyrics" }, lyrics: collapseVectors.parallelLyrics },
+      [["/lyrics/documents", "lyrics-structure"], ["/lyrics/phrases", "lyrics-structure"]]],
+  ]) {
+    const input = encoder.encode(JSON.stringify({ ...core, ...fields }));
+    const identity = await identifyBytes(input, input.byteLength);
+    await assert.rejects(convert(input), error => {
+      assert.ok(error instanceof LiteCollapseError);
+      assert.equal(error.report.source.sha256, identity.sha256);
+      assert.equal(Object.hasOwn(error.report, "output"), false);
+      assert.deepEqual(error.report.losses.map(({ pointer, code }) => [pointer, code]), expected);
+      return true;
+    });
+  }
   for (const item of refusals) {
     const changed = structuredClone(core);
     const clip = changed.tracks[0].clips[0];
