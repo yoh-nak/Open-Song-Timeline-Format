@@ -191,6 +191,21 @@ DSPの `renderAlternatives` は、`relationship: "unassessed"` かつ `basis: "a
 
 他のコンパニオンの経路では、さらに各新版の識別子と許容組み合わせを定める。保存済みレンダーや生成アサーションの意味が新版でも維持されるかを判断できない場合、元ZIPを保持し、アクティブ移行の阻害要因として報告する。
 
+### コンパニオンの原典対応表
+
+固定5.4.0の役割と参照の原典は `docs/PACKAGE_AND_MIGRATION.md` §2・§3・§5 と各役割の固定スキーマにある。候補でアクティブな六つの役割の版は、移行台帳の `companionVersionTransitions` と候補Manifest・ペイロードの定数で照合する。
+
+| 役割 | 固定5.4.0の版 | 6.0候補の版 | 候補で確認する意味条件 |
+|---|---|---|---|
+| `productionSession` | Production Session 0.7.0 | Production Session 0.8.0 | アクティブScoreの版と完全バイト識別子を照合し、リソースを宣言された束縛で解決する。 |
+| `expression` | Musical Expression 1.0.0 | Musical Expression 1.1.0 | Score pinと、ある場合はProduction pinを現行メンバーと照合する。固定例03の保持条件は上記のレポート規則に従う。 |
+| `dsp` | Portable DSP 1.0.0 | Portable DSP 1.1.0 | Score・Production pinと素材参照を照合し、固定例04・05の保持条件を適用する。 |
+| `distributedSession` | Distributed Session 0.7 | Prepared Distributed Session 0.1.0 | 準備済み状態を候補Scoreに束縛する。固定0.7の既存セッションの移行可否は[版とスコープ](#版とスコープ)に従う。 |
+| `generation` | Generative Music 1.1.0 | Package Evidence 0.1.0 | 過去の生成要求・結果は元の対象に結び付けて保持する。候補の証拠文書を作成する場合は現在の対象を明示する。 |
+| `reproducibility` | Reproducibility 1.0.0 | Package Evidence 0.1.0 | 過去の主張と観測を元の対象に結び付けて保持する。候補の証拠文書は現在の対象を示し、保存だけでは実行結果を表明しない。 |
+
+例えば、候補のProductionとExpressionがそれぞれ構造検査を通過していても、Expressionの任意のProduction pinが旧版の完全バイトを指す場合は、アクティブな候補パッケージとして意味検査に失敗する。対応表は既存の候補規則への索引であり、版や保存形式を追加しない。
+
 ### 生成と再現性の証拠
 
 Generative Music 1.1.0の `contexts` は `projectResourceId` と `scoreSha256` を持ち、必要に応じて `productionSha256` も持つ。固定例10の要求は元コンテキストを、固定例12の候補は元コンテキストと出力コンテキストを参照する。移行後に外側のScore pinだけを更新すると、過去の要求や候補と現在の状態が混同される。要求を新状態に適用する場合は、新しいコンテキストを確定して新しい要求を明示的に作成する。過去の候補や評価は元の対象に保持する。
