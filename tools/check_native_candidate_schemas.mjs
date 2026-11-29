@@ -54,6 +54,18 @@ for (const { baselinePath, draftFile, candidateFile, differences, candidateResto
   assert.deepEqual(actual, [...declared].sort(), `Undeclared or unapplied inheritance differences: ${filename}`);
 }
 console.log("Checked candidate inheritance against pinned 5.4 schemas.");
+for (const { role, filename, baseline } of registry.fullCompanionProfiles) {
+  const path = "schema/" + baseline;
+  const bytes = await readFile(new URL(`../${lock.extractTo}/${path}`, import.meta.url));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), lock.members.find(member => member.path === path).sha256);
+  const differences = new Set(["/$id", "/title", "/description", "/$comment",
+    ...(role === "distributedSession" ? ["/$defs/snapshot/properties/profile/const", "/$defs/event/properties/profile/const"]
+      : ["/properties/profileVersion/const", "/properties/score/$ref"]),
+    ...(role === "generation" ? ["/$defs/Context/description"] : []),
+  ]);
+  const derived = bundle.get("native-" + filename.replace(".schema.", ".candidate.schema."));
+  assert.deepEqual(schemaDifferences(JSON.parse(bytes), derived, differences).sort(), [...differences].sort(), filename);
+}
 const publicIds = new Map([...bundle].map(([name, schema]) => [name, schema.$id ??
   proposedSchemaId(name, registry.publicSchemaNamespaceProposal)]));
 assert.equal(new Set(publicIds.values()).size, bundle.size, "Duplicate public schema ID");
@@ -572,6 +584,90 @@ const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMem
 const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
+
+if (python) {
+  const sample = fileURLToPath(new URL("../examples/sdk/full_companions.py", import.meta.url));
+  const generated = spawnSync(python, ["-I", "-c",
+    'import runpy, sys; sys.stdout.buffer.write(runpy.run_path(sys.argv[1])["make_project"]())', sample]);
+  assert.equal(generated.status, 0, String(generated.stderr ?? generated.error));
+  const project = await openProject(generated.stdout, limits);
+  const readJson = path => JSON.parse(Buffer.from(project.readMember(path).copyBytes()));
+  const declaration = readJson("manifest.json");
+  const rows = declaration.documents;
+  const bodies = Object.fromEntries(rows.map(row => [row.role, readJson(row.path)]));
+  const asset = declaration.assets[0];
+  check("ostfp-manifest", declaration, true, "Manifest containing three full profiles");
+  check("core", readJson(project.scorePath), true, "Score for the live session");
+  for (const { role, filename } of registry.fullCompanionProfiles) {
+    check(filename.replace(".schema.json", ""), bodies[role], true, role);
+  }
+  for (const binding of declaration.bindings) {
+    const bytes = project.resolveResource(binding.documentPath, binding.resourceKind, binding.resourceId);
+    assert.equal((await bytes.identify()).sha256, asset.sha256);
+    assert.deepEqual((await openProject(bytes.copyBytes(), limits)).score.original.copyBytes(), project.score.original.copyBytes());
+  }
+  const cases = [{ label: "three active documents", valid: true, bytes: generated.stdout }];
+  const session = bodies.distributedSession;
+  const event = { profile: session.profile, recordType: "event", eventId: "count-in", sessionId: session.sessionId,
+    documentId: session.documentId, revisionId: session.revisionId, performancePlanId: session.performancePlanId,
+    scoreSha256: session.scoreSha256, baseStateRevision: 0, issuerParticipantId: "lead", kind: "cueIssued",
+    effectivePerformanceTick: 0, payload: { cueId: "ready" } };
+  check("distributed-session", event, true, "Fresh session event");
+  for (const [role, changed, valid, label] of [
+    ["distributedSession", event, true, "session event"],
+    ["distributedSession", { ...session, authorityParticipantId: "absent" }, false, "missing authority"],
+    ["distributedSession", { ...event, scoreSha256: "0".repeat(64) }, false, "stale event"],
+    ["generation", { ...bodies.generation, activeContextId: "absent" }, false, "missing active context"],
+    ["generation", { ...bodies.generation, contexts: [{ ...bodies.generation.contexts[0], scoreSha256: "0".repeat(64) }] }, false, "stale context"],
+    ["reproducibility", { ...bodies.reproducibility, score: { ...bodies.reproducibility.score, formatVersion: "5.4.0" } }, false, "wrong report Score version"],
+  ]) {
+    const descriptor = rows.find(row => row.role === role);
+    const next = { ...declaration, documents: rows.map(row => row.role === role ? { ...row, sha256: jsonHash(changed) } : row) };
+    const members = [...rows.map(row => [row.path, row === descriptor ? encode(changed) : project.readMember(row.path)]),
+      [asset.path, project.readMember(asset.path)]];
+    const bytes = writeStoredOstfp(project.scorePath, mime, encode(next), project.score.original, members, limits).copyBytes();
+    cases.push({ label, valid, bytes });
+  }
+  for (const { role, resourceKind } of registry.fullCompanionProfiles) {
+    const compact = additionalDocuments.find(row => row.role === role);
+    check("ostfp-manifest", { ...declaration, documents: [...rows, compact] }, false, "Two active forms for " + role);
+    if (resourceKind) check("ostfp-manifest", { ...declaration, documents: rows.map(row => row.role === role ? compact : row) },
+      false, "Compact evidence cannot own " + resourceKind);
+  }
+  for (const { label, valid, bytes } of cases) {
+    if (valid) {
+      assert.deepEqual(Buffer.from((await openProject(bytes, limits)).original.copyBytes()), Buffer.from(bytes), label);
+      await assert.rejects(replaceCandidateScoreTitle(bytes, limits, "edit"), error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+    } else await assert.rejects(openProject(bytes, limits), { name: "SdkError" }, label);
+  }
+  const result = spawnSync(python, ["-I", "-c", `
+import base64, json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, open_project, replace_candidate_score_title
+limits = OstfpLimits(2000000, 16, 2000000)
+for label, valid, encoded in json.load(sys.stdin):
+    data = base64.b64decode(encoded)
+    try:
+        project = open_project(data, limits)
+    except SdkError:
+        assert not valid, label
+        continue
+    assert valid and project.original.copy_bytes() == data, label
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    for binding in manifest["bindings"]:
+        resource = project.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
+        assert resource.identify().sha256 == manifest["assets"][0]["sha256"]
+        assert open_project(resource.copy_bytes(), limits).score.original.copy_bytes() == project.score.original.copy_bytes()
+    try:
+        replace_candidate_score_title(data, limits, "edit")
+    except SdkError as err:
+        assert err.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    else:
+        raise AssertionError("unsupported edit")
+`, pythonSource], { input: JSON.stringify(cases.map(({ label, valid, bytes }) => [label, valid, Buffer.from(bytes).toString("base64")])) });
+  assert.equal(result.status, 0, String(result.stderr ?? result.error));
+  console.log("Checked full edition profiles, independent ZIP authoring and scoped bindings in both SDKs.");
+}
 
 function checkPythonCandidate(bytes, expected, label, reportCode = false, standalone = false, maxMembers = 16) {
   if (!python) return;

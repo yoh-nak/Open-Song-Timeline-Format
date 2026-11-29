@@ -154,6 +154,7 @@ assert.deepEqual(new Set(documentedVersions.keys()), familyKeys, "Compatibility 
 const candidateFamilyVersions = new Map([
   ["core", releaseCandidate.score.version], ["manifest", releaseCandidate.manifest.packageVersion],
   ...Object.values(candidateCompanions).map(entry => [entry.baselineFamily, entry.candidateVersion]),
+  ...draft.fullCompanionProfiles.map(row => [candidateCompanions[row.role].baselineFamily, row.version]),
 ]);
 const treatments = new Set(["baseline-only", "inherited-schema", "draft-structure-with-inheritance",
   "draft-subset", "draft-evidence-and-history"]);

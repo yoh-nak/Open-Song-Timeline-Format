@@ -1,5 +1,21 @@
 # OSTF SDK 開発者マニュアル
 
+## 分散・生成・再現性のある新規プロジェクトを開く
+
+[標準ライブラリだけを使う作成例](../examples/sdk/full_companions.py)を `python examples/sdk/full_companions.py exercise.ostfp` で実行する。未使用の出力名を指定する。元の音楽状態を格納したスナップショットZIPを、生成コンテキストと再現性文書が共有する。各文書に同じ資源ID `base` があるため、参照元の文書パスと種別も指定する。
+
+```python
+from pathlib import Path
+from ostf_sdk import OstfpLimits, open_project
+
+limits = OstfpLimits(max_archive_bytes=2_000_000, max_expanded_bytes=2_000_000, max_members=16)
+project = open_project(Path("exercise.ostfp").read_bytes(), limits)
+snapshot = project.resolve_resource("generation.json", "generationResource", "base")
+assert open_project(snapshot.copy_bytes(), limits).score.original.copy_bytes() == project.score.original.copy_bytes()
+```
+
+TypeScriptでは同じ入力に `openProject` と `resolveResource("generation.json", "generationResource", "base")` を使う。上例は元のScoreバイトが一致することを確認する。音源の実行、セッションの権限移譲、生成候補の採用には、それぞれ対応する操作が必要となる。
+
 ## 単体スコアとプロジェクトを同じ入口で開く
 
 DAW、Webアプリ、変換器が受け取ったバイトを渡す。戻り値から曲名を取得し、`original` から入力と同じバイトを回収できる。素材を解決するときはOSTFPのハンドルを保持する。例では入力2 MB、展開合計2 MB、100メンバーを上限とする。

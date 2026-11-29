@@ -1,4 +1,5 @@
 {
+  "fullCompanionEdition": "Catalog v7 adds full Distributed Session 0.8, Generative Music 1.2.0 and Reproducibility 1.1.0 alongside the compact representations. Both SDKs opened an independently authored archive, resolved the same nested project from two owners, preserved the bytes and rejected a missing authority, stale pins and incompatible edits. The Windows candidate integration, Python suite and v6 compatibility check passed. Next verify installed RC5 and edition-specific Validator routing.",
   "editionOpaqueDocuments": "Catalog v6 extends Manifest 2.0.0 supplemental and metadata descriptors. Both general SDK readers retained binary payloads, required flags and the complete archive and verified known standalone discriminators. Scoped writers refused unsupported combinations. Windows passed the candidate integration in both SDKs, compiled the 15 schemas, reopened v5 and checked 59 manuals against 157 linked destinations. CI 46310922639 passed for RC3. Full active generation, reproducibility and session profiles are the next edition work.",
   "scoreOnlyProjectAuthoring": "RC3 adds packageScore / package_score for new OSTFP projects from exact 5.4 or 6.0 Score bytes. The checked-in blank 6.0 Score passes both schema layouts. The Windows TypeScript build and 76 tests, 66 Python tests, family inventory and both bindings' candidate integration passed. Archives written independently by each binding matched for both the blank Score and fixed example 02. RC3 clean installation is pending.",
   "adoptedEditionContracts": "D6-102, D6-104 through D6-107, D6-110 and D6-111 are adopted for the prepublication 6.0 text. Inventory auditing compares the complete decision index and the normative rule/example rows. Windows compiled 15 staged schemas, exercised both SDKs against the public layout and resolved links from 59 manuals and examples. RC2 commit 7aac15d passed installed npm and wheel on Windows, Ubuntu and macOS and both native preview jobs in CI 46309115867. The disposition of additional native companion combinations is still open.",
@@ -289,8 +290,8 @@
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
-    "version": "0.1.0-rc.4",
-    "pythonPackageVersion": "0.1.0rc4",
+    "version": "0.1.0-rc.5",
+    "pythonPackageVersion": "0.1.0rc5",
     "state": "development-selected-checks-verified",
     "authoredPrimitives": [
       "bounded-byte-capture",

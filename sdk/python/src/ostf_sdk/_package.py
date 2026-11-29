@@ -42,6 +42,11 @@ from ._tool_note_split import write_draft_core_note_splits
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
 _DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
+_EDITION_PROFILES = {
+    "distributedSession": ("OSTF-Distributed-Session-0.8", "0.8"),
+    "generation": ("OSTF-Generative-Music", "1.2.0"),
+    "reproducibility": ("OSTF-Reproducibility", "1.1.0"),
+}
 
 _ACTIVE = {
     "productionSession": ("OSTF-Production-Session", "0.7.0", "productionAsset"),
@@ -3072,7 +3077,7 @@ def open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspecti
     original = ByteSequence.capture(source, limits.max_archive_bytes)
     if not original.copy_bytes().startswith(b"PK"):
         return _inspect_edition_core(original)
-    return _inspect_ostfp_members(original, read_zip(original, limits), None, allow_opaque_documents=True)
+    return _inspect_ostfp_members(original, read_zip(original, limits), None, general_edition_reader=True)
 
 
 def _is_fixed_transfer_history(document: dict) -> bool:
@@ -3676,11 +3681,47 @@ def inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimit
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0")
 
 
+def _check_edition_companion(role: str, doc: dict, score_sha: str) -> None:
+    if role == "distributedSession":
+        common = "profile recordType sessionId documentId revisionId performancePlanId scoreSha256"
+        _string(doc.get("sessionId"))
+        if doc.get("recordType") == "snapshot":
+            _closed(doc, role, common + " sessionStatus stateRevision authorityParticipantId participants",
+                    "position committedPhrases commitmentWindow")
+            participants = [_string(row.get("participantId")) for row in _records(doc["participants"])]
+            if len(set(participants)) != len(participants) or _string(doc["authorityParticipantId"]) not in participants:
+                raise _invalid("Session authority must identify one participant.")
+        else:
+            _closed(doc, role, common + " eventId baseStateRevision issuerParticipantId kind effectivePerformanceTick payload",
+                    "resultStateRevision")
+            _string(doc["eventId"])
+            _string(doc["issuerParticipantId"])
+            _record(doc["payload"])
+        return
+    common = "profile profileVersion id score resources"
+    _identifier(doc.get("id"))
+    if role == "reproducibility":
+        _closed(doc, role, common, "productionSha256 environments processes claims observations extensions")
+        return
+    _closed(doc, role, common + " activeContextId contexts", "productionSha256 engines requests candidates adoptions extensions")
+    active_id = _identifier(doc["activeContextId"])
+    contexts = _records(doc["contexts"])
+    ids = [_identifier(row.get("id")) for row in contexts]
+    context = next((row for row in contexts if row["id"] == active_id), None)
+    if (len(set(ids)) != len(ids) or context is None or context.get("scoreSha256") != score_sha
+            or context.get("productionSha256") != doc.get("productionSha256")):
+        raise _invalid("Invalid active Generation context or pin.")
+    resource_id = _identifier(context.get("projectResourceId"))
+    resource = next((row for row in _records(doc["resources"]) if row.get("id") == resource_id), None)
+    if resource is None or resource.get("kind") != "snapshot-project" or resource.get("mediaType") != "application/vnd.ostf-project+zip":
+        raise _invalid("Active Generation context requires a snapshot project resource.")
+
+
 def _inspect_ostfp_members(
     original: ByteSequence, members: dict[str, ByteSequence], score_version: str | None = "5.4.0",
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
-    defer_reproducibility_graph: bool = False, allow_opaque_documents: bool = False,
+    defer_reproducibility_graph: bool = False, general_edition_reader: bool = False,
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
@@ -3765,7 +3806,10 @@ def _inspect_ostfp_members(
             raise _invalid("Duplicate document ID or invalid required flag.")
         document_ids.add(identifier)
         path, data, sha256 = add_member(descriptor)
-        if native and role in ("generation", "reproducibility"):
+        full = candidate and _EDITION_PROFILES.get(role) == (family, version)
+        if full and not general_edition_reader:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "This operation does not support the declared companion profile.")
+        if native and not full and role in ("generation", "reproducibility"):
             expected_family = CANDIDATE_PACKAGE_EVIDENCE_FAMILY if candidate else PACKAGE_EVIDENCE_FAMILY
             expected_version = CANDIDATE_PACKAGE_EVIDENCE_VERSION if candidate else PACKAGE_EVIDENCE_VERSION
             if role in seen_roles or family != expected_family or version != expected_version:
@@ -3773,7 +3817,7 @@ def _inspect_ostfp_members(
             verify_package_evidence_member(_record(parse_json(manifest_bytes, require_number_round_trip=True)), role, identifier, data)
             seen_roles[role] = sha256
             continue
-        if native and role == "distributedSession":
+        if native and not full and role == "distributedSession":
             from ._native_session import (_PREPARED_SESSION_CANDIDATE_FAMILY, _PREPARED_SESSION_CANDIDATE_VERSION,
                                           _inspect_bound_candidate_session_snapshot, _inspect_bound_draft_session_snapshot)
 
@@ -3790,10 +3834,10 @@ def _inspect_ostfp_members(
             seen_roles[role] = sha256
             continue
         draft_version = _DRAFT_COMPANION_VERSIONS.get(role)
-        may_preserve = (candidate and allow_opaque_documents and role in ("supplement", "metadata")
+        may_preserve = (candidate and general_edition_reader and role in ("supplement", "metadata")
                         and family not in _RESERVED_SUPPLEMENT_FAMILIES
                         and not family.startswith("OSTF-Distributed-Session-"))
-        if native and draft_version is None and not may_preserve and not (
+        if native and draft_version is None and not full and not may_preserve and not (
             role == "supplement" and family == _DRAFT_AUTHORED_DSP_EXAMPLE and version == "1.0.0"
             and not required and _is_draft_authored_dsp_example(data)
         ):
@@ -3820,17 +3864,19 @@ def _inspect_ostfp_members(
         expected_version = draft_version if native else baseline_version
         if candidate and draft_version is not None:
             expected_version = draft_version.removesuffix("-draft.1")
-        if role in seen_roles or family != expected_family or version != expected_version:
+        if role in seen_roles or (not full and (family != expected_family or version != expected_version)):
             raise _invalid("Invalid companion family, version or role.")
         seen_roles[role] = sha256
         doc = _record(parse_json(data.copy_bytes()))
         if doc.get("profile") != family:
             raise _invalid("Companion profile disagrees with Manifest.")
-        if native:
+        if full:
+            _check_edition_companion(role, doc, score_sha)
+        if native and not full:
             _validate_draft_companion_shape(role, doc, score_root)
-        if native and _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True,
-                                                     allow_opaque_host_extensions=candidate):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.")
+            if _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True,
+                                             allow_opaque_host_extensions=candidate):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.")
         if role == "distributedSession":
             plan_id = _string(doc.get("performancePlanId"))
             if (doc.get("scoreSha256") != score_sha or doc.get("recordType") not in ("snapshot", "event")

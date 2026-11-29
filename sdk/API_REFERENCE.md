@@ -1,6 +1,10 @@
 # OSTF SDK API reference
 
-**SDK release candidate 0.1.0-rc.4** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+**SDK release candidate 0.1.0-rc.5** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
+
+### Edition companion resources
+
+The package returned by `openProject` or `open_project` can read Distributed Session 0.8 snapshots and events, Generative Music 1.2.0 and Reproducibility 1.1.0. Pass the owning member path, resource kind and local ID to `resolveResource` or `resolve_resource`. Use `readMember` or `read_member` for the exact source document. The general reader checks Manifest ownership and pins. Operations with narrower editing support return `SDK.UNSUPPORTED_FORMAT` for these profiles. [Runnable multi-owner example](../examples/sdk/full_companions.py)
 
 ### Open a Score or project
 
@@ -97,7 +101,7 @@ The result contains the original and validated output archives. Each `reissued` 
 
 | TypeScript | Python | Meaning |
 |---|---|---|
-| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-rc.4`. Python exposes the distribution version as `__version__ = "0.1.0rc4"`. |
+| `SDK_VERSION` | `SDK_VERSION` | `0.1.0-rc.5`. Python exposes the distribution version as `__version__ = "0.1.0rc5"`. |
 | `ByteSequence.capture(source, maxByteLength)` | `ByteSequence.capture(source, max_byte_length)` | Retain immutable original content after applying an explicit byte limit. |
 | `sequence.byteLength` | `sequence.byte_length` | Complete byte count, independent of text length or audio frame count. |
 | `sequence.copyBytes()` | `sequence.copy_bytes()` | TypeScript returns a fresh mutable byte array; Python returns immutable `bytes`. Neither grants mutable access to stored content. |

@@ -2,6 +2,11 @@
   "kind": "OSTF Development Migration Contract",
   "status": "proposed",
   "draftRevision": 1,
+  "fullCompanionProfiles": [
+    {"role": "distributedSession", "family": "OSTF-Distributed-Session-0.8", "version": "0.8", "filename": "distributed-session.schema.json", "baseline": "ostf-distributed-session-0.7.schema.json"},
+    {"role": "generation", "family": "OSTF-Generative-Music", "version": "1.2.0", "filename": "generative-music.schema.json", "baseline": "ostf-generative-music-1.1.schema.json", "resourceKind": "generationResource"},
+    {"role": "reproducibility", "family": "OSTF-Reproducibility", "version": "1.1.0", "filename": "reproducibility.schema.json", "baseline": "ostf-reproducibility-1.0.schema.json", "resourceKind": "reproducibilityResource"}
+  ],
   "opaqueDocumentRoles": {
     "roles": ["supplement", "metadata"],
     "recognizedSupplements": {
@@ -26,7 +31,8 @@
     "status": "adopted-for-6.0",
     "base": "https://yoh-nak.github.io/Open-Song-Timeline-Format/schema/6.0.0/",
     "candidateFiles": [
-      "audio-model.schema.json", "core.schema.json", "evidence.schema.json", "expression.schema.json",
+      "audio-model.schema.json", "core.schema.json", "distributed-session.schema.json", "evidence.schema.json", "expression.schema.json",
+      "generative-music.schema.json", "reproducibility.schema.json",
       "migration-history.schema.json", "ostfp-manifest.schema.json", "package-evidence.schema.json",
       "portable-dsp.schema.json", "production.schema.json", "session-snapshot.schema.json"
     ],

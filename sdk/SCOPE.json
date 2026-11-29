@@ -2,11 +2,18 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.1.0-rc.4",
-  "pythonPackageVersion": "0.1.0rc4",
+  "sdkVersion": "0.1.0-rc.5",
+  "pythonPackageVersion": "0.1.0rc5",
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "editionCompanionRead": {
+    "operation": "openProject",
+    "manifest": "2.0.0",
+    "profiles": {"distributedSession": "0.8", "generation": "1.2.0", "reproducibility": "1.1.0"},
+    "evidence": "examples/sdk/full_companions.py",
+    "coverage": "Captured package bytes, document pins, authority roster identity, active context identity and scoped asset bindings."
+  },
   "serialPortableDsp": {
     "versions": ["1.0.0", "1.1.0"],
     "primitives": ["gain", "delay"],

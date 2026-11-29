@@ -22,6 +22,7 @@ This edition incorporates the written OSTF 5.4.0 release and the changes identif
 | 決定 | 実装者が適用する規則 | 判定例 |
 |---|---|---|
 | D6-102 | 配布に含む5.4の19系列は台帳の版・識別子と原典ZIP内のパスで特定する。6.0への再束縛は採用した役割と組み合わせに限る。 | 固定Lite 1.0.0の展開先はCore 5.4.0。6.0が必要なら展開後に明示的に移行する。 |
+| D6-103 | Manifest 2.0.0の各アクティブ役割には、版結合表に載せた形式を一つだけ選ぶ。生成・再現性の資源はその役割を持つ文書パス、種別、資源IDで解決する。 | 同じZIPに新しいセッション、生成用スナップショット、再現性の記録を格納できる。共有する素材の宣言は一つでも、束縛は所有者ごとに作る。 |
 | D6-104 | 参照は宣言した所有者とドメインで解決する。Source Tick、Performance Tick、Source Frameを区別し、時計をまたぐ変換にはテンポ、有限Visitまたは束縛された素材を使う。6.0の上限比較では原文の十進数で計算し、区間は開始を含み終端を除く。 | 同じ480 Tickでも演奏順が違えば秒数が変わる。固定5.4の既存交換に対する判定結果を6.0用の十進比較で置き換えない。 |
 | D6-105 | 拡張の所在、名前空間、版、依存、必須性にはその所有文書の定義を適用する。未知の任意データを保持し、未知の必須意味または保護範囲の影響を判定できない操作は対象と理由を示して保留する。 | 独立したCore拡張を含む曲名編集では拡張バイトを保持できる。現在の文書全体への依存を持つ未知の拡張では曲名の変更を保留する。 |
 | D6-106 | 上記「適用する規則」の順に版・構造・意味を照合し、明記された6.0差分だけを適用する。同梱する原典ZIPと版付き目録で参照先を特定できる。 | ManifestのScore宣言が一致しても実ScoreのSHA-256が違えば受理できない。 |
@@ -48,7 +49,7 @@ This edition incorporates the written OSTF 5.4.0 release and the changes identif
 
 ## オフライン資料
 
-目録版5以降の `referenceEntryPoint` は `reference/index.html` を指す。配布する15スキーマについて、フィールド・定義・条件分岐をJSON Pointerで検索し、参照先をオフラインで開ける。`referenceFiles` に各ページの長さとSHA-256を記録する。
+目録版5以降の `referenceEntryPoint` は `reference/index.html` を指す。収録する全スキーマ（目録版7は18件）について、フィールド・定義・条件分岐をJSON Pointerで検索し、参照先をオフラインで開ける。`referenceFiles` に各ページの長さとSHA-256を記録する。
 
 版4の配布目録では `specificationEntryPoint` がこの本文を指す。ルートの `public-schema-catalog.json` にはスキーマの配置、識別子、バイト長、SHA-256がある。固定5.4の資料は[原典ZIP](../../baseline/OSTF_5.4.0_GitHub_Release.zip)と[個別ファイルの台帳](../../baseline.lock.json)で照合する。展開したZIPでは以下のパスを開く。
 

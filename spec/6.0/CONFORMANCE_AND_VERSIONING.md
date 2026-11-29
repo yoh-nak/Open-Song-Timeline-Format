@@ -349,11 +349,14 @@ Validatorの `--auto FILE.ostfp` は、制限付きZIP読み取りで得たManif
 | `dsp` | `portable-dsp.schema.json` | `profileVersion: 1.1.0` |
 | `distributedSession` | `session-snapshot.schema.json` | `profileVersion: 0.1.0` |
 | `generation`、`reproducibility` | `package-evidence.schema.json` | `profileVersion: 0.1.0` |
+| `distributedSession` | `distributed-session.schema.json` | OSTF-Distributed-Session-0.8、Manifest版値 `0.8`。snapshotまたはevent。 |
+| `generation` | `generative-music.schema.json` | OSTF-Generative-Music `1.2.0`。コンテキスト、要求、候補、採用。 |
+| `reproducibility` | `reproducibility.schema.json` | OSTF-Reproducibility `1.1.0`。資源、環境、処理、主張、観測。 |
 | Productionに埋め込むAudio Model | `audio-model.schema.json` | Audio Modelの `profileVersion: 1.0.0` |
 | Manifestの移行・履歴フィールド | `migration-history.schema.json` | Manifest `2.0.0` の補助定義。独立した文書版なし |
 | 識別子・ハッシュ・バイト識別情報の共通定義 | `evidence.schema.json` | 候補スキーマが参照する補助定義。参照は `$defs` 下の断片に限定し、ルートは文書を受理しない |
 
-この表の補助定義3件は、それぞれを参照する文書の中で適用する。埋込証拠文書には `package-evidence.schema.json` を適用する。D6-101で表の版結合と10件の新規スキーマURIを採用した。固定5.4から継承する5件のスキーマは元の `$id` とバイト列を維持する。配布目録によりオフラインで解決できる。
+この表の補助定義3件は、それぞれを参照する文書の中で適用する。埋込証拠文書には `package-evidence.schema.json` を適用する。D6-101で10件の新規スキーマURIを採用し、D6-103で分散・生成・再現性の3件を追加した。固定5.4から継承する5件のスキーマは元の `$id` とバイト列を維持する。配布目録によりオフラインで解決できる。
 
 | 検査範囲 | 確認する条件 | 検証記録 |
 |---|---|---|

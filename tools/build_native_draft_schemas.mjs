@@ -80,6 +80,21 @@ if (candidate) {
 await derive(filenames.core, "ostf-5.4.0.schema.json", "OSTF Core 6.0 draft 1", schema => {
   schema.properties.version = { const: target.score.version };
 });
+if (candidate) {
+  for (const profile of registry.fullCompanionProfiles) {
+    const filename = "native-" + profile.filename.replace(".schema.json", ".candidate.schema.json");
+    await derive(filename, profile.baseline, profile.family + " " + profile.version, schema => {
+      if (profile.role === "distributedSession") {
+        for (const name of ["snapshot", "event"]) schema.$defs[name].properties.profile.const = profile.family;
+        return;
+      }
+      schema.properties.profileVersion.const = profile.version;
+      schema.properties.score.$ref = filenames.production + "#/$defs/score";
+      if (profile.role === "generation") schema.$defs.Context.description =
+        "Immutable history-free OSTFP musical snapshot. Writable bases, outputs and the active context use Score 6.0.0. Earlier supported contexts are conditioning or history only. Bind the active Score, Production, Expression, DSP and their exact required resources.";
+    });
+  }
+}
 await derive(filenames.production, "ostf-production-session-0.7.schema.json", "OSTF Production Session draft 1", schema => {
   schema.properties.profileVersion = { const: target.productionSession.version };
   schema.$defs.score.properties.formatVersion = { const: target.score.version };
@@ -130,7 +145,9 @@ await derive(filenames.manifest, "ostf-package-manifest-1.4.schema.json", "OSTFP
     ["coreResource", null], ["productionAsset", "productionSession"],
     ["expressionResource", "expression"], ["dspResource", "dsp"],
   ]);
-  schema.$defs.binding.properties.resourceKind = { enum: [...bindingOwners.keys()] };
+  const full = candidate ? registry.fullCompanionProfiles : [];
+  const resourceOwners = full.filter(profile => profile.resourceKind);
+  schema.$defs.binding.properties.resourceKind = { enum: [...bindingOwners.keys(), ...resourceOwners.map(profile => profile.resourceKind)] };
   const has = (field, value) => ({ properties: { [field]: { const: value } }, required: [field] });
   const activeRoles = [...target.initialActiveCompanionRoles, ...target.authorableActiveCompanions.map(value => value.role)];
   schema.allOf = activeRoles.map(role => ({
@@ -144,7 +161,15 @@ await derive(filenames.manifest, "ostf-package-manifest-1.4.schema.json", "OSTFP
     });
   }
   const roles = [...target.initialActiveCompanionRoles.map(role => ({ role, ...target[role] })),
-    ...target.authorableActiveCompanions, ...target.preservedOptionalSupplements.map(value => ({ role: "supplement", ...value }))];
+    ...target.authorableActiveCompanions, ...target.preservedOptionalSupplements.map(value => ({ role: "supplement", ...value })), ...full];
+  for (const { role, family, version, resourceKind } of resourceOwners) {
+    schema.allOf.push({
+      if: { properties: { bindings: { contains: has("resourceKind", resourceKind) } } },
+      then: { properties: { documents: { contains: { properties: {
+        role: { const: role }, family: { const: family }, version: { const: version },
+      }, required: ["role", "family", "version"] } } } },
+    });
+  }
   schema.$defs.document.allOf = [{ oneOf: roles.map(({ role, family, version }) => ({ properties: {
     role: { const: role }, family: { const: family }, version: { const: version },
     ...(role === "supplement" ? { required: { const: false } } : {}),
@@ -257,7 +282,7 @@ if (mode === "--candidate-public-layout") {
   await mkdir(dirname(join(directory, archivePath)), { recursive: true });
   await writeFile(join(directory, archivePath), baselineArchive, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 6, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 7, namespace: proposal.base,
     specificationEntryPoint: "normative/" + specificationSourcePath,
     referenceEntryPoint, referenceFiles,
     wireVersions: registry.releaseCandidateWireVersions,

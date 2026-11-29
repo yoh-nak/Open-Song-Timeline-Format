@@ -57,6 +57,12 @@ const supplements = new Map([
   ["OSTF-Lite", { familyKey: "format", versionKey: "version", versions: ["1.0.0"] }],
 ]);
 
+const editionProfiles = new Map<string, readonly [string, string]>([
+  ["distributedSession", ["OSTF-Distributed-Session-0.8", "0.8"]],
+  ["generation", ["OSTF-Generative-Music", "1.2.0"]],
+  ["reproducibility", ["OSTF-Reproducibility", "1.1.0"]],
+]);
+
 const reservedSupplementFamilies = new Set([
   "OSTF", "OSTFP", draftAuthoredDspExample, preparedSessionCandidateFamily, candidatePackageEvidenceFamily,
   "OSTF-Draft-Distributed-Session", packageEvidenceFamily, ...[...active.values()].map(([family]) => family),
@@ -2785,7 +2791,7 @@ export async function openProject(source: Uint8Array, limits: OstfpLimits) {
     if (manifest.packageVersion === "1.4.0") return "5.4.0";
     if (manifest.packageVersion === "2.0.0") return "6.0.0";
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTFP Manifest 1.4.0 or 2.0.0.");
-  }, { allowOpaqueDocuments: true });
+  }, { generalEditionReader: true });
 }
 
 /** Identify native generation, reproducibility and exchange history excluded from a fixed musical snapshot. */
@@ -3327,10 +3333,48 @@ async function editDraftMetadataAndReissueEvidence(
     rebound: Object.freeze(rebound), renderHistoryId: renderHistory?.id ?? null });
 }
 
+function checkEditionCompanion(role: string, doc: RecordValue, scoreHash: string): void {
+  if (role === "distributedSession") {
+    const common = "profile recordType sessionId documentId revisionId performancePlanId scoreSha256";
+    requiredString(doc.sessionId);
+    if (doc.recordType === "snapshot") {
+      closed(doc, role, common + " sessionStatus stateRevision authorityParticipantId participants", "position committedPhrases commitmentWindow");
+      const participants = records(doc.participants).map(row => requiredString(row.participantId));
+      if (new Set(participants).size !== participants.length || !participants.includes(requiredString(doc.authorityParticipantId))) {
+        invalid("Session authority must identify one participant.");
+      }
+    } else {
+      closed(doc, role, common + " eventId baseStateRevision issuerParticipantId kind effectivePerformanceTick payload", "resultStateRevision");
+      requiredString(doc.eventId);
+      requiredString(doc.issuerParticipantId);
+      record(doc.payload);
+    }
+    return;
+  }
+  const common = "profile profileVersion id score resources";
+  identifier(doc.id);
+  if (role === "reproducibility") {
+    closed(doc, role, common, "productionSha256 environments processes claims observations extensions");
+    return;
+  }
+  closed(doc, role, common + " activeContextId contexts", "productionSha256 engines requests candidates adoptions extensions");
+  const activeId = identifier(doc.activeContextId);
+  const contexts = records(doc.contexts);
+  const ids = contexts.map(row => identifier(row.id));
+  const context = contexts.find(row => row.id === activeId);
+  if (new Set(ids).size !== ids.length || !context || context.scoreSha256 !== scoreHash ||
+      context.productionSha256 !== doc.productionSha256) invalid("Invalid active Generation context or pin.");
+  const resourceId = identifier(context.projectResourceId);
+  const resource = records(doc.resources).find(row => row.id === resourceId);
+  if (resource?.kind !== "snapshot-project" || resource.mediaType !== "application/vnd.ostf-project+zip") {
+    invalid("Active Generation context requires a snapshot project resource.");
+  }
+}
+
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
-  { reportAudioAudit, deferReproducibilityGraph = false, allowOpaqueDocuments = false }:
-    { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; allowOpaqueDocuments?: boolean } = {},
+  { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false }:
+    { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean } = {},
 ): Promise<OstfpInspection<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
@@ -3410,14 +3454,17 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     }
     documentIds.add(id);
     const { path, data, sha256 } = await addMember(descriptor);
-    if (native && (role === "generation" || role === "reproducibility")) {
+    const editionProfile = editionProfiles.get(role);
+    const full = candidate && editionProfile?.[0] === family && editionProfile[1] === version;
+    if (full && !generalEditionReader) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This operation does not support the declared companion profile.");
+    if (native && !full && (role === "generation" || role === "reproducibility")) {
       if (seenRoles.has(role) || family !== (candidate ? candidatePackageEvidenceFamily : packageEvidenceFamily) ||
           version !== (candidate ? candidatePackageEvidenceVersion : packageEvidenceVersion)) invalid("Invalid package evidence descriptor.");
       verifyPackageEvidenceMember(record(parseJson(manifestBytes, "round-trip")), role, id, data);
       seenRoles.set(role, sha256);
       continue;
     }
-    if (native && role === "distributedSession") {
+    if (native && !full && role === "distributedSession") {
       if (seenRoles.has(role) || family !== (candidate ? preparedSessionCandidateFamily : "OSTF-Draft-Distributed-Session") ||
           version !== (candidate ? preparedSessionCandidateVersion : "0.1.0-draft.1")) invalid("Invalid prepared Distributed Session descriptor.");
       const inspectSnapshot = candidate ? inspectBoundCandidateSessionSnapshot : inspectBoundDraftSessionSnapshot;
@@ -3428,9 +3475,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       continue;
     }
     const draftVersion = draftCompanionVersions.get(role);
-    const mayPreserve = candidate && allowOpaqueDocuments && (role === "supplement" || role === "metadata") &&
+    const mayPreserve = candidate && generalEditionReader && (role === "supplement" || role === "metadata") &&
       !reservedSupplementFamilies.has(family) && !family.startsWith("OSTF-Distributed-Session-");
-    if (native && draftVersion === undefined && !mayPreserve && !(role === "supplement" && family === draftAuthoredDspExample &&
+    if (native && draftVersion === undefined && !full && !mayPreserve && !(role === "supplement" && family === draftAuthoredDspExample &&
         version === "1.0.0" && descriptor.required !== true && isDraftAuthoredDspExample(data))) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported draft-1 companion role.");
     }
@@ -3456,12 +3503,15 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     }
     const [expectedFamily, baselineVersion, resourceKind] = profile;
     const expectedVersion = candidate ? draftVersion?.replace(/-draft\.1$/u, "") : native ? draftVersion : baselineVersion;
-    if (seenRoles.has(role) || family !== expectedFamily || version !== expectedVersion) invalid("Invalid companion family, version or role.");
+    if (seenRoles.has(role) || (!full && (family !== expectedFamily || version !== expectedVersion))) invalid("Invalid companion family, version or role.");
     seenRoles.set(role, sha256);
     const doc = record(parseJson(data.copyBytes()));
     if (doc.profile !== family) invalid("Companion profile disagrees with Manifest.");
-    if (native) validateDraftCompanionShape(role, doc, scoreRoot);
-    if (native && companionNeedsScoreReview(role, doc, true, true, candidate)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
+    if (full) checkEditionCompanion(role, doc, scoreMember.sha256);
+    if (native && !full) {
+      validateDraftCompanionShape(role, doc, scoreRoot);
+      if (companionNeedsScoreReview(role, doc, true, true, candidate)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
+    }
     if (role === "distributedSession") {
       const planId = requiredString(doc.performancePlanId);
       if (doc.scoreSha256 !== scoreMember.sha256 || (doc.recordType !== "snapshot" && doc.recordType !== "event") ||
