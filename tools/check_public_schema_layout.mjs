@@ -114,7 +114,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     }
     const schema = JSON.parse(bytes);
     assert.equal(typeof schema.$id, "string");
-    assert.equal(schema.$id, entry.id);
+    assert.equal(schema.$id, entry.id, "Catalog schema ID for " + entry.path);
     if (!entry.inherited) assert.equal(entry.id, new URL(name, namespace).href, `Public path for ${entry.path}`);
     assert.ok(!schemas.has(entry.id), `Duplicate schema ID: ${entry.id}`);
     schemas.set(entry.id, { schema, inherited: entry.inherited });

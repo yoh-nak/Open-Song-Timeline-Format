@@ -137,6 +137,18 @@ if (stagedSchemas) {
     assert.ok(manifestEntry);
     const manifestPath = join(fixture, manifestEntry.path);
     const original = JSON.parse(await readFile(manifestPath));
+    const originalManifestSchema = await readFile(manifestPath);
+    const wrongManifestId = new URL("wrong-manifest.schema.json", original.$id).href;
+    const wrongIdCatalog = structuredClone(catalog);
+    const wrongIdEntry = wrongIdCatalog.files.find(entry => entry.path === manifestEntry.path);
+    wrongIdEntry.id = wrongManifestId;
+    await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(wrongIdCatalog)), /Catalog schema ID for/u);
+    const wrongIdSchema = Buffer.from(JSON.stringify({ ...original, $id: wrongManifestId }));
+    await writeFile(manifestPath, wrongIdSchema);
+    wrongIdEntry.byteLength = wrongIdSchema.length;
+    wrongIdEntry.sha256 = createHash("sha256").update(wrongIdSchema).digest("hex");
+    await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(wrongIdCatalog)), /Public path for/u);
+    await writeFile(manifestPath, originalManifestSchema);
     for (const [section, property, wrongTarget, diagnostic] of [
       ["properties", "history", original.properties.migration.$ref, /Candidate Manifest history reference/u],
       ["properties", "migration", original.properties.history.$ref, /Candidate Manifest migration provenance reference/u],
