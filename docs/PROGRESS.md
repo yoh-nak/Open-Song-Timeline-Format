@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## OSTFP全体のLite書き出しで失われる位置を照合
+
+Manifestにだけ存在する別タイトルを `manifest.json` の `/title` に `unsupported-field` として報告するよう、両SDKを修正した。同じ報告書で `arrangement/melody.ostf` の複数トラック、または歌詞文書・フレーズの損失を位置付きで取得できた。拒否報告書のSHA-256とバイト長は入力ZIP全体と一致した。WindowsでTypeScriptビルドと厳密変換2試験、Pythonの対応2試験に成功した。
+
+配布監査ではnpmとwheelからこの4試験を実行する。Python試験は実際にロードしたモジュールの場所も照合する。前段の `d4ec448` はUbuntu・macOSの4ジョブで成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46280953809)
+
+次の確認は、この変更を含むコミットからの隔離配布監査と、厳密なLite書き出しで記譜やMIDI表現を含む場合の損失分類。正式規格の版結合とSDKのリリース対象操作の確定は継続する。
+
 ## Liteで保持できないトラック・歌詞・サブタイトルを特定
 
 両SDKの厳密なLite変換で、2本のトラックは `/tracks` に `multiple-tracks`、日本語の歌詞と対訳を別文書にした例は `/lyrics/documents` と `/lyrics/phrases` に `lyrics-structure` を返すよう修正した。以前はいずれも `unknown-required-semantics` だった。既存の構造上の拒否、入力の識別情報、出力を作らない条件を維持した。[両言語共通の試験入力](../sdk/fixtures/lite-collapse-cases.json)

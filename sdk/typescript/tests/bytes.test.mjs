@@ -4670,14 +4670,14 @@ test("strict OSTFP collapse identifies the archive and reports separate document
   const limits = { maxArchiveBytes: 16384, maxExpandedBytes: 16384, maxMembers: 8 };
   const locations = { sourceUri, outputUri };
   const bytes = (text) => ByteSequence.capture(encoder.encode(text), limits.maxExpandedBytes);
-  async function packageBytes(score, title) {
+  async function packageBytes(score, title, scorePath = wrapper.scorePath) {
     const scoreBytes = bytes(JSON.stringify(score));
     const manifest = {
       packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: wrapper.projectId, title,
-      score: { path: wrapper.scorePath, format: "OSTF", version: "5.4.0", sha256: (await scoreBytes.identify()).sha256 },
+      score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await scoreBytes.identify()).sha256 },
       documents: [], assets: [], bindings: [],
     };
-    return writeStoredOstfp(wrapper.scorePath, bytes("application/vnd.ostf-project+zip"),
+    return writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"),
       bytes(JSON.stringify(manifest)), scoreBytes, [], limits).copyBytes();
   }
   const convert = (raw) => convertOstfpToLite(raw, limits, wrapper.projectId, 4096, 16, locations);
@@ -4696,6 +4696,24 @@ test("strict OSTFP collapse identifies the archive and reports separate document
     assert.ok(!Object.hasOwn(error.report, "output"));
     return true;
   });
+
+  const scorePath = "arrangement/melody.ostf";
+  for (const [fields, scoreLosses] of [
+    [{ tracks: [...core.tracks, collapseVectors.additionalTrack] }, [["/tracks", "multiple-tracks"]]],
+    [{ song: { ...core.song, primaryLyricDocumentId: "lite.lyrics" }, lyrics: collapseVectors.parallelLyrics },
+      [["/lyrics/documents", "lyrics-structure"], ["/lyrics/phrases", "lyrics-structure"]]],
+  ]) {
+    const input = await packageBytes({ ...core, ...fields }, wrapper.differentTitle, scorePath);
+    const identity = await identifyBytes(input, input.byteLength);
+    await assert.rejects(convert(input), error => {
+      assert.ok(error instanceof LiteCollapseError);
+      assert.deepEqual(error.report.source, { uri: sourceUri, ...identity, mediaType: "application/vnd.ostf-project+zip" });
+      assert.equal(Object.hasOwn(error.report, "output"), false);
+      assert.deepEqual(error.report.losses.map(({ documentPath, pointer, code }) => [documentPath, pointer, code]),
+        [["manifest.json", "/title", "unsupported-field"], ...scoreLosses.map(loss => [scorePath, ...loss])]);
+      return true;
+    });
+  }
 });
 
 test("allow-loss projection records each explicitly omitted field and preserves original bytes", async () => {

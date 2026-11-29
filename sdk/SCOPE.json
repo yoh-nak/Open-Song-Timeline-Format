@@ -30,7 +30,8 @@
     "refusalCases": {
       "subtitleAfterCandidateEdit": "unsupported-field",
       "additionalTrack": "multiple-tracks",
-      "parallelLyrics": "lyrics-structure"
+      "parallelLyrics": "lyrics-structure",
+      "differentManifestTitle": "unsupported-field"
     }
   },
   "bindings": [

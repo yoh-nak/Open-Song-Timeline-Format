@@ -182,6 +182,7 @@ async function attachRefusal(
 function refusalLossCode(pointer: string, reason: LiteCollapseReason, path?: string): string {
   if (path === "manifest.json" && pointer === "/documents") return "unsupported-companion";
   if (path === "manifest.json" && pointer === "/projectId") return "identity-change";
+  if (path === "manifest.json" && pointer === "/title" && reason === "different-value") return "unsupported-field";
   if (pointer === "/ppq") return "timebase-change";
   if (pointer.endsWith("/id") && reason === "different-value") return "identity-change";
   if (reason === "array-length" && /^\/lyrics\/(documents|phrases|units|alignments)$/.test(pointer)) return "lyrics-structure";

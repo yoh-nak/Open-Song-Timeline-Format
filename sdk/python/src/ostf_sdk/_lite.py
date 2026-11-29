@@ -198,6 +198,8 @@ def _refusal_loss_code(issue: "LiteCollapseIssue", path: str | None) -> str:
         return "unsupported-companion"
     if path == "manifest.json" and pointer == "/projectId":
         return "identity-change"
+    if path == "manifest.json" and pointer == "/title" and reason == "different-value":
+        return "unsupported-field"
     if pointer == "/ppq":
         return "timebase-change"
     if pointer.endswith("/id") and reason == "different-value":

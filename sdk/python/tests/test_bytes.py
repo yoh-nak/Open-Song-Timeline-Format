@@ -7,12 +7,19 @@ from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import os
 import struct
 import sys
 import unittest
 from zipfile import ZIP_STORED, ZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+installed = os.environ.get("OSTF_TEST_INSTALLED_PYTHON")
+sdk_root = Path(installed).resolve() if installed else Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(sdk_root))
+import ostf_sdk
+
+if installed and Path(ostf_sdk.__file__).resolve().parent != sdk_root / "ostf_sdk":
+    raise RuntimeError("Expected to run against the installed OSTF SDK")
 from ostf_sdk import (
     inspect_efficient_fragment_request, inspect_efficient_fragment_response, reconstruct_efficient_blob_recipe, resolve_efficient_fragment,
     ByteSequence, LiteCollapseError, LiteConversionLocations, OstfpLimits, SdkError,
@@ -2860,11 +2867,11 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
         limits = OstfpLimits(16384, 8, 16384)
         mime = "application/vnd.ostf-project+zip"
 
-        def package_bytes(score, title):
+        def package_bytes(score, title, score_path=wrapper["scorePath"]):
             score_bytes = json.dumps(score, ensure_ascii=False).encode("utf-8")
             manifest = {
                 "packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": wrapper["projectId"], "title": title,
-                "score": {"path": wrapper["scorePath"], "format": "OSTF", "version": "5.4.0",
+                "score": {"path": score_path, "format": "OSTF", "version": "5.4.0",
                           "sha256": identify_bytes(score_bytes, len(score_bytes)).sha256},
                 "documents": [], "assets": [], "bindings": [],
             }
@@ -2872,7 +2879,7 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
             with ZipFile(stream, "w", compression=ZIP_STORED) as archive:
                 archive.writestr("mimetype", mime)
                 archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
-                archive.writestr(wrapper["scorePath"], score_bytes)
+                archive.writestr(score_path, score_bytes)
             return stream.getvalue()
 
         def convert(raw):
@@ -2893,6 +2900,23 @@ class LiteWrapperAndProjectionTests(unittest.TestCase):
         self.assertEqual([[loss["documentPath"], loss["pointer"]] for loss in report["losses"]],
                          wrapper["expectedRefusals"])
         self.assertNotIn("output", report)
+        score_path = "arrangement/melody.ostf"
+        for fields, score_losses in (
+            ({"tracks": [*core["tracks"], self.vectors["additionalTrack"]]}, [("/tracks", "multiple-tracks")]),
+            ({"song": {**core["song"], "primaryLyricDocumentId": "lite.lyrics"}, "lyrics": self.vectors["parallelLyrics"]},
+             [("/lyrics/documents", "lyrics-structure"), ("/lyrics/phrases", "lyrics-structure")]),
+        ):
+            source = package_bytes({**core, **fields}, wrapper["differentTitle"], score_path)
+            with self.assertRaises(LiteCollapseError) as rejected:
+                convert(source)
+            report = rejected.exception.report
+            self.assertEqual(report["source"]["sha256"], identify_bytes(source, len(source)).sha256)
+            self.assertEqual(report["source"]["byteLength"], len(source))
+            self.assertEqual(report["source"]["mediaType"], mime)
+            self.assertNotIn("output", report)
+            self.assertEqual([(item["documentPath"], item["pointer"], item["code"]) for item in report["losses"]],
+                             [("manifest.json", "/title", "unsupported-field"),
+                              *((score_path, ptr, code) for ptr, code in score_losses)])
 
     def test_explicit_metadata_projection_reports_each_loss_and_preserves_source(self):
         changed = deepcopy(self.vectors["core"])

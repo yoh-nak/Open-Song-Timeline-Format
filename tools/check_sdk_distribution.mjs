@@ -145,6 +145,15 @@ console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
+const liteTests = ["strict Lite collapse reports actual output and bounded source-only refusals",
+  "strict OSTFP collapse identifies the archive and reports separate document findings"];
+const liteLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${liteTests.join("|")})$`,
+  join(typescript, "tests", "bytes.test.mjs")]);
+for (const name of liteTests) assert.ok(liteLog.includes(name), "Missing installed Lite conversion test: " + name);
+run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
+  "LiteCollapseReportTests.test_strict_report_and_bounded_refusals",
+  "LiteWrapperAndProjectionTests.test_wrapper_reports_archive_identity_and_separate_document_findings"]);
+console.log("PASS strict Core and OSTFP Lite refusal reports against isolated npm and wheel");
 console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-negotiation.test.mjs")]));
 run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
@@ -336,6 +345,7 @@ const verification = {
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,
   installedToolsEditingTests: "passed",
+  installedStrictLiteReports: "passed",
   installedCandidateRenderCliChecks: "passed",
   installedAudioModelLog: { filename: audioModelLogName, ...await identify(audioModelLogPath) },
   installedGenerationHistoryExample: historyExample,
