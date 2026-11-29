@@ -85,7 +85,10 @@ await derive(filenames.production, "ostf-production-session-0.7.schema.json", "O
   schema.properties.audioModel = { $ref: filenames.audio };
   if (!candidate) schema.properties.hostExtensions.maxItems = 0;
 });
-await derive(filenames.audio, "ostf-audio-model-1.0.schema.json", "OSTF Audio Model draft subset", schema => {
+await derive(filenames.audio, "ostf-audio-model-1.0.schema.json",
+  candidate ? "OSTF Audio Model candidate subset" : "OSTF Audio Model draft subset", schema => {
+  schema.properties.profileVersion.description =
+    "Audio Model Profile version. In this bundle, the model is embedded in Production Session " + target.productionSession.version + ".";
   schema.$defs.EditPlan.allOf.push({
     if: { properties: { state: { const: "ready" } }, required: ["state"] },
     then: { properties: { unresolvedObjectIds: false } },

@@ -42,6 +42,7 @@
       "candidateFile": "native-audio-model.draft-1.schema.json",
       "differences": {
         "draftIdentity": ["/$comment", "/$id", "/description", "/title"],
+        "draftAnnotations": ["/properties/profileVersion/description"],
         "draftSubset": ["/$defs/EditPlan/allOf", "/$defs/Stft/allOf"]
       }
     },

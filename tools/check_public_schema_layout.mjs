@@ -170,6 +170,12 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
   assert.equal(manifest.$defs.score.properties.format.const, wire.score.format, "Candidate Manifest Score format");
   assert.equal(production.$defs?.score?.properties?.formatVersion?.const, wire.score.version, "Production Score pin version");
   assert.ok(production.$defs?.score?.required?.includes("formatVersion"), "Production Score pin requires a version");
+  if (matchCheckout) {
+    const audio = candidateSchema("native-audio-model.draft-1.schema.json");
+    const productionVersion = transitions.productionSession.candidateVersion;
+    assert.match(audio.properties.profileVersion.description, new RegExp("Production Session " +
+      productionVersion.replaceAll(".", "\\.") + "\\.$", "u"), "Candidate Audio Model owner version");
+  }
   const identityDefinitions = candidateSchema("native-evidence.draft-1.schema.json");
   if (matchCheckout || identityDefinitions.not !== undefined) {
     assert.deepEqual(identityDefinitions.not, {}, "Candidate identity schema has no root instances");
