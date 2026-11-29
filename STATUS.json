@@ -1,5 +1,45 @@
 {
-  "stablePreparation": "SDK 0.1.0 staged in the npm and wheel source metadata. The source API index covers TypeScript runtime and type exports, the optional SQLite subpath and Python __all__. Full-companion RC5 distribution CI 46313275334 passed. The exact 0.1.0 distribution build and clean installation are pending.",
+  "releasePreparation": {
+    "sourceCommit": "d64393976ac76e5874f2ac4789f5e077de8994b3",
+    "verifiedOn": "2026-11-30",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46314573220",
+    "ciToolchain": {
+      "node": "22.13.1",
+      "python": "3.13.9",
+      "typescript": "5.9.3",
+      "ajv": "8.17.1"
+    },
+    "passedJobs": {
+      "distribution/ubuntu-24.04": 141508412803,
+      "distribution/macos-15": 141508412979,
+      "distribution/windows-2022": 141508412982,
+      "native-candidate/ubuntu-24.04": 141508413028,
+      "native-candidate/macos-15": 141508413136
+    },
+    "verifiedLocalFiles": {
+      "source": {
+        "filename": "Open-Song-Timeline-Format-6.0.0-source-d64393976ac7.zip",
+        "byteLength": 8057969,
+        "sha256": "512b7ef0747288b8e985822e00592309fc64fee5df41f1a973747bcf89457a17"
+      },
+      "npmArchive": {
+        "filename": "ostf-sdk-development-0.1.0.tgz",
+        "byteLength": 516508,
+        "sha256": "e3498798dc21497c3521103bbb6150e3b2b9fd479519e2d1792fad598c76aeba"
+      },
+      "pythonWheel": {
+        "filename": "ostf_sdk_development-0.1.0-py3-none-any.whl",
+        "byteLength": 315747,
+        "sha256": "dfcbd90b412527a83bbd754758f977fe16068b50374d7ee9bf2f2594e6207c38"
+      }
+    },
+    "localReport": {
+      "path": "artifacts/sdk-distribution-26Bhhp/verification.json",
+      "sha256": "161a117b808f719050782e76b421681cceb89e3dbcf5d55e2a1895a3a81869dd"
+    },
+    "scope": "OSTF Core 6.0.0 and OSTFP Manifest 2.0.0, edition catalog 7, TypeScript/Python SDK 0.1.0 and its documented operation limits. C++/Rust preview bindings and optional product integrations are tracked separately."
+  },
+  "stablePreparation": "SDK 0.1.0 packages and their clean installations were verified on the source commit identified in releasePreparation.",
   "editionValidator": "Both CLIs opened the independently authored full-companion package. Each returned the same nonzero diagnostics for a nested stale Score with consistent outer digests and for a schema-valid observation referencing a missing claim. Source build and all 18 schemas passed the Windows integration. Installed cross-platform results for this change are pending.",
   "fullCompanionEdition": "Catalog v7 adds full Distributed Session 0.8, Generative Music 1.2.0 and Reproducibility 1.1.0 alongside the compact representations. Both SDKs opened an independently authored archive, resolved the same nested project from two owners, preserved the bytes and rejected a missing authority, stale pins and incompatible edits. The Windows candidate integration, Python suite and v6 compatibility check passed. Next verify installed RC5 and edition-specific Validator routing.",
   "editionOpaqueDocuments": "Catalog v6 extends Manifest 2.0.0 supplemental and metadata descriptors. Both general SDK readers retained binary payloads, required flags and the complete archive and verified known standalone discriminators. Scoped writers refused unsupported combinations. Windows passed the candidate integration in both SDKs, compiled the 15 schemas, reopened v5 and checked 59 manuals against 157 linked destinations. CI 46310922639 passed for RC3. Full active generation, reproducibility and session profiles are the next edition work.",
@@ -136,7 +176,7 @@
   "formatVersion": 1,
   "starterVersion": "0.1.0",
   "date": "2026-11-30",
-  "status": "draft-development-distribution-checks-verified",
+  "status": "ready-for-authorized-release",
   "isNativeOstfDocument": false,
   "specification": {
     "name": "Open Song Timeline Format",
@@ -256,7 +296,7 @@
     "sourceBaselineVersion": "5.4.0",
     "sourceLock": "baseline.lock.json",
     "plan": "registry/specification-plan.json",
-    "releaseReady": false,
+    "releaseReady": true,
     "releaseEvidenceAndRemainingConditions": "docs/RELEASE_POLICY.ja.md",
     "conformanceInventory": "registry/conformance-inventory.json",
     "sharedAssetEditEvidence": "Both SDKs retain independent Core and Production bindings to one asset after Scale edit, draft migration and projection. History restoration exactly reproduces the edited source ZIP. Both SDKs also retain shared Core and active Expression material while migration, projection and candidate adoption update the Expression Score pin. Archived authored reports remain in the exact historical source ZIP. Both SDKs retain shared Expression and Portable DSP evidence bytes while an Audio Model render replacement changes playback, and reject evidence retargeting. Both SDKs also inspect a separately authored Portable DSP fallback replacement and reject mismatched region assets or stale Production pins. Both SDKs expose a scoped fallback replacement verifier with exact base identity, distinct local output, and unchanged unrelated resources. Both SDKs also commit verified fallback replacements using revision compare-and-swap and idempotent receipts. Baseline 5.4 projection retains both fallback generations and playback selection. Installed npm and wheel also passed the draft schema and SDK suite including these commits.",
@@ -294,7 +334,7 @@
   "sdk": {
     "version": "0.1.0",
     "pythonPackageVersion": "0.1.0",
-    "state": "stable-version-staged-for-verification",
+    "state": "verified-release-distributions",
     "authoredPrimitives": [
       "bounded-byte-capture",
       "original-byte-sha256-and-length",
@@ -309,7 +349,7 @@
       "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
       "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "renderPortableDsp", "submitGeneration", "recordObservation"
     ],
-    "releaseReady": false,
+    "releaseReady": true,
     "authoredBoundedOperations": [
       "ZIP32 and bounded ZIP64, with signed and unsigned data descriptors, original OSTFP preservation",
       "Core 5.4.0 song reference validation",
@@ -708,6 +748,6 @@
     "draftToolNoteSplitStaging": "Both SDKs stage note split proposals with host revision checks, source ID retention and validated fresh IDs for additional strokes.",
     "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
     "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0 (device-free Track, Bus and Master with validated output and send routes), preserving local asset bytes and refreshing Score and Production digest links. Every stroke inherits explicit release velocity, probability 0 or 1, and a valid relative velocity deviation. Fractional probability requires a separate contract.",
-    "nextAction": "Verify the prepared SDK 0.1.0 archives, clean installations, source edition and evidence on the development commit. Keep formal issuance pending the owner’s instruction."
+    "nextAction": "The verified 6.0 edition and SDK 0.1.0 archives are ready for the owner’s separate issuance instruction. Future capability and preview work remains tracked in sdk/SCOPE.json and docs/SDK_COVERAGE_PLAN.md."
   }
 }

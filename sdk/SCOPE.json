@@ -390,5 +390,6 @@
   "boundedConversions": [
     "OSTFP 1.4.0 with Core 5.4.0 to exact existing Core 5.4.0 bytes, with omitted member paths"
   ],
-  "releaseReady": false
+  "releaseEvidence": "../STATUS.json#/releasePreparation",
+  "releaseReady": true
 }

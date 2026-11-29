@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　OSTF 6.0とSDK 0.1.0の発行準備完了
+
+発行対象コミット `d64393976ac76e5874f2ac4789f5e077de8994b3` で、Windows Server 2022、Ubuntu 24.04、macOS 15にnpmとwheelを隔離導入し、SDKの能力宣言、CLI、適合試験、配布ファイルの照合に成功した。C++・RustのプレビューもUbuntu・macOSで試験した。 [3環境の配布試験と2環境のネイティブ試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46314573220)
+
+同じコミットから作ったソースZIP 2個がバイト単位で一致した。Windowsで展開した291ファイルのCRCと目録の290件のハッシュを照合し、固定5.4の89ファイルを復元した。マニュアルとサンプル61件から226の参照先を確認した。ローカルのnpm、wheel、ソースZIPの名前・長さ・SHA-256は[検証記録](../STATUS.json)の `releasePreparation` にある。
+
+正式発行は所有者の指示を待つ。追加のDSP処理、C++・Rustの操作拡充、実製品同士のOSTF Tools相互運用は今後の開発として追跡する。
+
 ## 発行準備対象のSDK 0.1.0と公開API索引
 
 SDKの配布版を0.1.0にそろえ、版に合う導入例と変更履歴を用意した。[公開API索引](../sdk/PUBLIC_API_INDEX.md)はTypeScriptの公開宣言376件、SQLiteの追加入口1件、Pythonの公開名473件を各定義に結び付ける。配布試験が索引をソースと照合する。生成文書で外側のProduction pinを省略した場合も、有効なコンテキストのProduction pinを内側の実文書と照合する。

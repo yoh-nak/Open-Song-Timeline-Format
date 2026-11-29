@@ -4,7 +4,7 @@
 
 [![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact, propose changes, or report a bug on GitHub](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
-**OSTF 6.0 and the TypeScript and Python SDKs are in release preparation.**
+**OSTF 6.0 and the TypeScript and Python SDKs 0.1.0 are ready for release. Formal publication is pending.** [Verification results](docs/RELEASE_POLICY.ja.md#発行対象と検証結果)
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
