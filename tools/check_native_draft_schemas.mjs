@@ -77,7 +77,8 @@ const visitDecimalCases = [
   [960, 1920, '{}', "SDK.INVALID_STRUCTURE"],
   [960, 1920, '{"limit":1.21}', "SDK.RESOURCE_LIMIT", visitDecimalScore, 32],
   [960, 1920, '{"limit":1.21}', "within-limit", visitDecimalScore.replace('"5.4.0"', '"6.0.0-draft.1"')],
-  [960, 1920, '{"limit":1.21}', "SDK.UNSUPPORTED_FORMAT", visitDecimalScore.replace('"5.4.0"', '"6.0.0"')],
+  [960, 1920, '{"limit":1.21}', "within-limit", visitDecimalScore.replace('"5.4.0"', '"6.0.0"')],
+  [960, 1920, '{"limit":1.21}', "SDK.UNSUPPORTED_FORMAT", visitDecimalScore.replace('"5.4.0"', '"6.1.0"')],
   [960, 1920, '{"limit":1.21}', "SDK.UNSUPPORTED_FORMAT", visitDecimalScore.replace('"OSTF"', '"OTHER"')],
 ];
 const tempoChangeScore = JSON.parse(visitDecimalScore);

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 配布CIの候補Score時間比較を修正
+
+Ubuntu・macOSの隔離配布CIの失敗をスキーマ付きWindows監査で再現した。草案スキーマ監査に残っていた6.0.0の拒否期待を受理に修正し、未対応6.1.0の拒否を追加した。WindowsでTypeScript・Pythonを使う草案スキーマ監査全体が終了コード0で完了。次は修正コミットのUbuntu・macOS配布CIと成果物を確認する。
+
 ## 有限Visit時間比較の隔離配布監査
 
 Windows x64で ecbe0fe を npm パッケージとPython wheelにビルドし、新規の隔離先にインストールした。sdk-distribution-kj8I4w が終了コード0で完了し、duration省略、逆順Section、先行Visitのオフセット、両端の範囲外拒否、厳密十進比較を実配布入口から確認した。最新変更の他OSでの実行は未確認。次は候補仕様のリリース判定に必要な検証項目と現行のCI証拠を照合する。
