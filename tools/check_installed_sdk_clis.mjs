@@ -513,8 +513,26 @@ try {
       assert.ok(result, "Studio Scale Editor returned no Scale proposal for the test chord");
       const changes = Buffer.from(result);
       if (python) studioScalePaths.push(await store("studio-scale-proposal.json", changes));
-      const state = bytes(await readFile(capturedState));
-      assert.ok(state.byteLength > 0 && state.byteLength <= 65536);
+      const defaultState = await readFile(capturedState);
+      assert.ok(defaultState.byteLength > 0 && defaultState.byteLength <= 65536);
+      // The Studio product fixture changes a same-width editor setting in its
+      // JUCE component payload without shifting the VST3 state trailer.
+      const defaultWidth = Buffer.from('editorWidth="1120"');
+      const changedWidth = Buffer.from('editorWidth="1320"');
+      const widthOffset = defaultState.indexOf(defaultWidth);
+      assert.ok(widthOffset >= 0, "Studio Scale Editor default width is missing");
+      const configuredState = Buffer.from(defaultState);
+      changedWidth.copy(configuredState, widthOffset);
+      const configuredStatePath = await store("studio-scale-configured-state.bin", configuredState);
+      const savedProductState = await store("studio-scale-product-state.bin", Buffer.alloc(0));
+      const configure = spawnSync(resolve(probe), [modulePath, "--class-id", cid,
+        "--state", configuredStatePath, "--capture-state", savedProductState], { encoding: "utf8", timeout: 30000 });
+      assert.equal(configure.status, 0, configure.error?.message ?? configure.stderr);
+      assert.match(configure.stdout, /^VST3 component state applied\r?$/mu);
+      const actualProductState = await readFile(savedProductState);
+      assert.ok(actualProductState.includes(changedWidth));
+      assert.notDeepEqual(actualProductState, defaultState);
+      const state = bytes(actualProductState);
       const stateHash = (await state.identify()).sha256;
       const productionPath = "scale-production.json";
       const statePath = "scale-state.bin";
