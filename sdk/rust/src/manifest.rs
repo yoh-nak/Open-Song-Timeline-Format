@@ -494,6 +494,12 @@ mod tests {
         assert_eq!(standalone_route.default_realization, "fixed");
         assert_eq!(standalone_route.visits, details.route.visits);
         assert_eq!(standalone_route.visit_segments, details.visit_segments);
+        assert_eq!(standalone_route.visit_parts, vec![
+            vec![crate::ScoreVisitPart { track_id: "lite.melody".into(), realization: "fixed".into(),
+                role: Some("support".into()), replaces_direction_ids: Some(vec!["intro-role".into()]) }],
+            vec![crate::ScoreVisitPart { track_id: "lite.melody".into(), realization: "open".into(),
+                role: Some("support".into()), replaces_direction_ids: Some(vec![]) }],
+        ]);
         assert!(crate::inspect_score_performance_plan_route(&standalone, "absent-plan").is_err());
         let score = bindings.score_overview().unwrap();
         assert_eq!(score.initial_key.unwrap().state, crate::ScoreKeyState::Tonal {

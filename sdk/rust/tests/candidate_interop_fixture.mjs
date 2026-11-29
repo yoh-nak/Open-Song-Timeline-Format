@@ -38,7 +38,9 @@ const score = json({
     alignments: [{ id: "lyric-alignment", unitIds: ["lyric-unit"], noteIds: [note.id], voiceId: "voice" }],
     voices: [{ id: "voice", trackId: melody.id, documentId: "lyric-doc" }],
   },
-  tracks: [{ ...melody, clips: [{ ...clip,
+  tracks: [{ ...melody,
+    directions: [{ id: "intro-role", type: "playingRole", start: 480, duration: 240, parameters: { role: "solo" } }],
+    clips: [{ ...clip,
     vocalPerformances: [{ id: "vocal-performance", voiceId: "voice", noteIds: [note.id],
       pitchCurves: [{ id: "pitch-curve", targetNoteId: note.id, unit: "cents", interpolation: "linear",
         points: [{ at: note.start, value: 0 }] }],
@@ -48,8 +50,10 @@ const score = json({
   }] }],
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
     visits: [
-      { id: "visit", ordinal: 1, parts: [], sourceRange: { start: 0, duration: 480 } },
-      { id: "intro", ordinal: 0, parts: [], sourceSectionIds: ["intro-late", "intro-early"] },
+      { id: "visit", ordinal: 1, sourceRange: { start: 0, duration: 480 },
+        parts: [{ trackId: melody.id, realization: "open", role: "support", replacesDirectionIds: [] }] },
+      { id: "intro", ordinal: 0, sourceSectionIds: ["intro-late", "intro-early"],
+        parts: [{ trackId: melody.id, realization: "fixed", role: "support", replacesDirectionIds: ["intro-role"] }] },
     ] }],
 });
 const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), json({

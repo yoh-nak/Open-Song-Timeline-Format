@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 共通候補OSTFPでRustのVisit Part投影を照合
+
+TypeScriptが生成する共通候補OSTFPに、同一TrackのplayingRoleを置換するVisitと、Direction終了・開始境界で交差せず空の置換を持つVisitを追加した。Rustが実現方式とロール・置換をordinal順に返し、区間経路は準備済みセッションと引き続き一致する。Windows Rust 1.85.1の通常19件と相互運用1件が成功。C++側の共通入力の新ケースはCI待ち。
+
 ## Rustの単体Score経路でVisit Partとロール置換を検査
 
 Trackの実現方式、任意ロール、置換先の省略と空配列を返す。同一Trackの有効なplayingRoleと半開ソース区間の交差を確認し、未解決Track・競合の置換漏れ・区間外の置換を拒否する。固定5.4配布の現行例には有限計画が見つからなかったため、5.4形式の対照入力を作成した。Windows Rust 1.85.1通常19件と候補相互運用1件が成功。再生と音声処理は対象外。
