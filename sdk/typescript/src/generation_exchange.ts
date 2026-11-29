@@ -1384,7 +1384,8 @@ function compareDraftDecimalVisitDuration(
   if (score.format !== "OSTF" || (score.version !== "5.4.0" && score.version !== "6.0.0-draft.1" && score.version !== "6.0.0")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF 5.4.0, 6.0.0-draft.1 or 6.0.0 candidate Score.");
   }
-  const duration = object(score.timeline).duration;
+  const timeline = object(score.timeline);
+  const duration = Object.hasOwn(timeline, "duration") ? timeline.duration : Number.MAX_SAFE_INTEGER;
   const window = count(duration) ? finiteVisitWindow(score, duration, planId, visitId) : null;
   if (!window || start < window.offset || start + length > window.offset + window.length) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Performance Tick range does not resolve within the selected Visit.");

@@ -1774,7 +1774,7 @@ def _compare_draft_decimal_visit_duration(source, plan_id, visit_id, start, leng
     score = _object(value)
     if score.get("format") != "OSTF" or score.get("version") not in ("5.4.0", "6.0.0-draft.1", "6.0.0"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an OSTF 5.4.0, 6.0.0-draft.1 or 6.0.0 candidate Score.")
-    duration = _object(score.get("timeline")).get("duration")
+    duration = _object(score.get("timeline")).get("duration", MAX_SAFE_INTEGER)
     window = _finite_visit_window(score, int(duration), plan_id, visit_id) if _count(duration) else None
     if window is None or start < window[0] or start + length > window[0] + window[1]:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Performance Tick range does not resolve within the selected Visit.")
