@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのSpecial Tracks ID衝突とボーカル値域
+
+Python SDKのSpecial Tracks参照検査に合わせ、和声・MIDI・来歴・Take Group等の概要未投影の宣言とSpecial Tracks IDの衝突を検査する。ボーカルカーブの補間、単位・パラメーター、有限値と正規化値域、Technique・Breath Eventの強度を合わせて検査する。Windows Rust 1.85.1で単体17件とTypeScript生成候補ZIPの統合1件が通過した。次は残るCore参照検証とリリース条件の再点検。
+
 ## 2026-11-29 — Rust SDKのSpecial TracksとChorusメンバー照合
 
 固定5.4の `ostf-special-tracks-1.0.schema.json` とSpecial Tracks章に従い、Lyrics・Vocal・Chorusの概要を宣言順に返す。歌詞文書とVoiceの所属、Voiceに対応するCore Track、同一VoiceのVocal宣言重複、Chorusメンバーが同じプロファイルのVocal宣言を指すことを検査する。Windows Rust 1.85.1で単体17件とTypeScript生成候補ZIPの統合1件が通過。未投影Core領域とのID衝突、全スキーマ項目、ボーカル値域は次工程。

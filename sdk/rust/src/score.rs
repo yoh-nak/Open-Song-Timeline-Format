@@ -123,9 +123,11 @@ mod tests {
             (r#"{"phonemeEvents":[{"start":0,"duration":5},{"start":0,"duration":6,"order":1}]}"#, Err(INVALID)),
             (r#"{"phonemeEvents":[{"start":0,"duration":5,"order":1},{"start":0,"duration":6,"order":1}]}"#, Err(INVALID)),
             (r#"{"breathEvents":[{"start":28,"duration":3}]}"#, Err(INVALID)),
-            (r#"{"pitchCurves":[{"targetNoteId":"n","points":[{"at":5},{"at":14}]}]}"#, Ok(())),
-            (r#"{"pitchCurves":[{"targetNoteId":"n","points":[{"at":15}]}]}"#, Err(INVALID)),
-            (r#"{"expressionCurves":[{"points":[{"at":9},{"at":9}]}]}"#, Err(INVALID)),
+            (r#"{"pitchCurves":[{"targetNoteId":"n","unit":"cents","interpolation":"linear","points":[{"at":5,"value":0},{"at":14,"value":-80}]}]}"#, Ok(())),
+            (r#"{"pitchCurves":[{"targetNoteId":"n","unit":"cents","interpolation":"step","points":[{"at":15,"value":0}]}]}"#, Err(INVALID)),
+            (r#"{"expressionCurves":[{"parameter":"tension","interpolation":"step","points":[{"at":9,"value":0},{"at":9,"value":1}]}]}"#, Err(INVALID)),
+            (r#"{"expressionCurves":[{"parameter":"tension","interpolation":"step","points":[{"at":9,"value":1.2}]}]}"#, Err(INVALID)),
+            (r#"{"breathEvents":[{"start":5,"duration":3,"intensity":-0.1}]}"#, Err(INVALID)),
         ] {
             let value = parse(value.as_bytes()).unwrap();
             assert_eq!(check_vocal_timing(object(&value).unwrap(), &clip, &notes), expected);
@@ -159,7 +161,7 @@ mod tests {
             "lyrics":{"documents":[{"id":"ly"},{"id":"other-ly"}],"phrases":[{"id":"ph","documentId":"ly"}],
               "units":[{"id":"u","phraseId":"ph"}],"alignments":[{"id":"al","unitIds":["u"],"noteIds":["n"],"voiceId":"v"}],
               "voices":[{"id":"v","trackId":"t","documentId":"ly"}]},
-            "resources":[{"id":"res"}],
+            "resources":[{"id":"res"}],"harmony":{"chords":[{"id":"chord"}]},
             "specialTracks":{"profileVersion":"1.0.0","id":"sp","tracks":[
               {"id":"ch","name":"Choir","kind":"chorus","memberTrackIds":["vt"]},
               {"id":"vt","name":"Voice","kind":"vocal","voiceId":"v"}
@@ -219,6 +221,7 @@ mod tests {
              "\"id\":\"v\",\"trackId\":\"t\",\"documentId\":\"other-ly\""),
             ("\"unitIds\":[\"u\"]", "\"unitIds\":[\"u\",\"u\"]"),
             ("\"memberTrackIds\":[\"vt\"]", "\"memberTrackIds\":[\"vt\",\"vt\"]"),
+            ("\"id\":\"chord\"", "\"id\":\"ch\""),
             ("\"id\":\"s\"", "\"id\":\"\"")] {
             assert_eq!(inspect_score_bytes(data.replace(from, to).as_bytes()), Err(INVALID));
         }
@@ -429,10 +432,11 @@ fn special_tracks(
     let Some(profile) = root.get("specialTracks") else { return Ok(Vec::new()) };
     let profile = object(profile)?;
     let id = string(profile, "id")?;
-    if string(profile, "profileVersion")? != "1.0.0" || id.is_empty() || !entity_ids.insert(id) {
+    if string(profile, "profileVersion")? != "1.0.0" || id.is_empty() || !entity_ids.insert(id.clone()) {
         return Err(INVALID);
     }
     let Some(Json::Array(rows)) = profile.get("tracks") else { return Err(INVALID) };
+    let mut special_ids = HashSet::from([id]);
     let mut vocal_ids = HashSet::new();
     let mut declared_voices = HashSet::new();
     let mut overview = Vec::with_capacity(rows.len());
@@ -440,6 +444,7 @@ fn special_tracks(
         let row = object(row)?;
         let id = string(row, "id")?;
         if id.is_empty() || !entity_ids.insert(id.clone()) { return Err(INVALID); }
+        special_ids.insert(id.clone());
         let target = match string(row, "kind")?.as_str() {
             "lyrics" => {
                 let document_id = string(row, "documentId")?;
@@ -474,7 +479,55 @@ fn special_tracks(
             if !member_track_ids.iter().all(|id| vocal_ids.contains(id)) { return Err(ByteError::UnresolvedResource); }
         }
     }
+    check_special_id_collisions(root, &special_ids)?;
     Ok(overview)
+}
+
+fn check_special_id_collisions(
+    root: &HashMap<String, Json<'_>>, special_ids: &HashSet<String>,
+) -> Result<(), ByteError> {
+    let check = |value: &HashMap<String, Json<'_>>| {
+        if matches!(value.get("id"), Some(Json::String(id)) if special_ids.contains(id)) {
+            return Err(INVALID);
+        }
+        Ok(())
+    };
+    let check_fields = |owner: &HashMap<String, Json<'_>>, fields: &[&str]| {
+        for field in fields {
+            for row in collection(owner.get(*field))? { check(object(row)?)?; }
+        }
+        Ok(())
+    };
+    check_fields(root, &["drumKits", "contributors", "takeGroups", "ensembleInteractions", "performancePlans"])?;
+    for (container, fields) in [
+        ("timeline", &["keyChanges"][..]), ("harmony", &["chords", "scales"][..]),
+        ("midi", &["buses"][..]), ("song", &["alternateTitles", "credits", "genres", "moods"][..]),
+        ("provenance", &["records"][..]), ("presentation", &["roleDefinitions"][..]),
+        ("phraseLibrary", &["templates", "instances"][..]), ("generation", &["processes"][..]),
+    ] {
+        if let Some(owner) = root.get(container) { check_fields(object(owner)?, fields)?; }
+    }
+    if let Some(scale) = root.get("song").map(object).transpose()?.and_then(|song| song.get("scale")) {
+        check(object(scale)?)?;
+    }
+    if let Some(choices) = root.get("clipChoices") {
+        for group in collection(object(choices)?.get("groups"))? {
+            let group = object(group)?;
+            check(group)?;
+            check_fields(group, &["candidates"])?;
+        }
+    }
+    for plan in collection(root.get("performancePlans"))? {
+        check_fields(object(plan)?, &["visits"])?;
+    }
+    for track in collection(root.get("tracks"))? {
+        let track = object(track)?;
+        check_fields(track, &["directions"])?;
+        for clip in collection(track.get("clips"))? {
+            check_fields(object(clip)?, &["midiEvents"])?;
+        }
+    }
+    Ok(())
 }
 
 fn check_vocal_timing(
@@ -490,6 +543,9 @@ fn check_vocal_timing(
             if start < -(clip.start_tick as i64) || duration == 0 || start + duration > clip.duration_ticks as i64 {
                 return Err(INVALID);
             }
+            if field != "phonemeEvents" && event.contains_key("intensity") {
+                vocal_value(event.get("intensity"), true)?;
+            }
             if field == "phonemeEvents" {
                 let (omitted, orders) = phoneme_orders.entry(start).or_default();
                 if event.contains_key("order") {
@@ -504,11 +560,20 @@ fn check_vocal_timing(
     for field in ["pitchCurves", "expressionCurves"] {
         for curve in collection(performance.get(field))? {
             let curve = object(curve)?;
+            if !matches!(string(curve, "interpolation")?.as_str(), "step" | "linear") {
+                return Err(INVALID);
+            }
             let pitch_gate = if field == "pitchCurves" {
+                if string(curve, "unit")? != "cents" { return Err(INVALID); }
                 let target = string(curve, "targetNoteId")?;
                 let note = notes.get(target.as_str()).ok_or(ByteError::UnresolvedResource)?;
                 Some(note.relative_start_tick..note.relative_start_tick + note.duration_ticks as i64)
             } else {
+                if !matches!(string(curve, "parameter")?.as_str(),
+                    "dynamics" | "breathiness" | "tension" | "brightness" | "voicing")
+                {
+                    return Err(INVALID);
+                }
                 None
             };
             let points = collection(curve.get("points"))?;
@@ -517,6 +582,7 @@ fn check_vocal_timing(
             for point in points {
                 let point = object(point)?;
                 let at = score_integer(point.get("at"))?;
+                vocal_value(point.get("value"), field == "expressionCurves")?;
                 if at < -(clip.start_tick as i64) || at > clip.duration_ticks as i64 ||
                     previous.is_some_and(|prior| prior >= at) ||
                     pitch_gate.as_ref().is_some_and(|gate| !gate.contains(&at))
@@ -526,6 +592,15 @@ fn check_vocal_timing(
                 previous = Some(at);
             }
         }
+    }
+    Ok(())
+}
+
+fn vocal_value(value: Option<&Json<'_>>, normalized: bool) -> Result<(), ByteError> {
+    let Some(Json::Number(token)) = value else { return Err(INVALID) };
+    let value: f64 = token.parse().map_err(|_| INVALID)?;
+    if !value.is_finite() || (normalized && !(0.0..=1.0).contains(&value)) {
+        return Err(INVALID);
     }
     Ok(())
 }
