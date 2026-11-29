@@ -218,7 +218,7 @@
     "Static Production slot membership, effect/utility width and Portable DSP sidechain input bindings",
     "Authored Production output, send and sidechain graph and combined cycle detection",
     "Saved Audio Region and Comp selection with direct audioSource checks",
-    "TypeScript and Python Audio Take Group CLI diagnostics for OSTFP 1.4.0 and candidate 2.0.0, including managed Region automation and exact diagnostic locations",
+    "TypeScript and Python Audio Take Group CLI diagnostics for OSTFP 1.4.0 and candidate 2.0.0, including managed Region automation, exact diagnostic locations and cross-language fractional fit-crop frame ranges in installed packages",
     "Native stateAssetId checks and retained render association checks with saved Region eligibility",
     "Exact finite Visit Audio Comp override and bounded source Tick slicing",
     "Free live Audio Comp selection from an explicit launch index, manual Comp or uniform draw",

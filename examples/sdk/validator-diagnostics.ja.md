@@ -65,6 +65,23 @@ flowchart TD
 
 候補単体ScoreのInterchange Sourceで `SDK.UNRESOLVED_RESOURCE` が出たら、`interchange.sources[].resourceId` に対応するIDが `resources` にあるか確認します。`SDK.STALE_ARTIFACT` が出たら、Sourceと資源宣言の `sha256` を照合します。素材自体のSHA-256検査には、素材を束縛したOSTFPを検証します。
 
+## 音声Compの端数フレームを確認する
+
+`ostf-validate --audio-take-groups --auto project.ostfp` で、保存した出力Regionと元のTakeを比較できます。例えば100フレームの素材を3 Tickに割り当て、中央の1 Tickだけを使う場合、理想的な開始位置は100/3、終了位置は200/3フレームです。開始を33、長さを34フレームとして保存すると、ゲインとフェードが一致していても、保存区間 [33, 67) と理想区間の間に差が生じます。
+
+この例の診断は `crop-phase-differs` です。出力Regionを示す `pointer` と、診断内の `cropCheck.idealFrameRange` を一緒に参照してください。
+
+```json
+{
+  "start": { "numerator": "100", "denominator": "3" },
+  "end": { "numerator": "200", "denominator": "3" }
+}
+```
+
+分子・分母は10進整数の文字列です。端点は元素材のフレーム座標で、終了位置を含みません。診断は両区間の差を示します。ホストが採用した丸め方式はファイルの作成側で確認してください。
+
+## 終了コード
+
 | 終了コード | 扱い |
 |---|---|
 | `0` | 指定した検証が通過。 |

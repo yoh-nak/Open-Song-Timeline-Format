@@ -364,7 +364,7 @@ Audio CompのValidator確認例（未実行）。窓 [140,160) に対し保存�
 
 素材範囲のValidator確認例（未実行）。最初の管理対象Regionで、長さ60 Tickに対しフェードイン20・アウト41を指定した場合、`/audioRegions/0/fadeOutTicks` に `region-fade-total` を返す想定です。素材の宣言フレーム数を超える場合は `/sourceFrameCount` に `region-frame-window-outside-asset` を返します。
 
-クロップのValidator確認例（未実行）。元のゲインが -3 dB、出力Region 2のゲインが -2 dBなら、`/audioRegions/2/gainDb` に `crop-gain-differs` を返す想定です。端数フレームによる位相差を調べる場合は、診断に付く `cropCheck`（Pythonでは `crop_check`）の理想フレーム範囲を参照します。
+元のゲインが -3 dB、出力Region 2のゲインが -2 dBの場合、期待する診断は `/audioRegions/2/gainDb` の `crop-gain-differs` です。端数フレームによる位相差は、両CLIの `cropCheck.idealFrameRange` で確認できます。PythonのSDKからは `crop_check.ideal_frame_range` に開始・終了の順でアクセスします。[100フレームを3 Tickに割り当てた場合の入力と出力](../examples/sdk/validator-diagnostics.ja.md#音声compの端数フレームを確認する)
 
 Core Visit上書きの確認例（未実行）。先頭グループの先頭上書きが存在しないPlanを参照すると、`/takeGroups/0/visitSelections/0/performancePlanId` に `unresolved-finite-visit` を返す想定です。Planは存在し、その中のVisitだけが存在しなければ `/visitId` を示します。
 

@@ -382,6 +382,47 @@ sys.stdout.buffer.write(request)
   const unboundArchive = writeStoredOstfp("score.ostf", mime, bytes(JSON.stringify(resourceManifest)), unboundScore, [], candidateLimits);
   const unboundPath = await store("candidate-unbound.ostfp", unboundArchive.copyBytes());
   const finiteBaselinePath = await store("finite-baseline.ostf", decimalScore);
+  const cropCases = [];
+  const cropAudio = bytes(wave(Array(100).fill(0), 48000, 1));
+  const cropAudioHash = (await cropAudio.identify()).sha256;
+  for (const [scoreText, packageVersion, profileVersion] of [
+    [decimalScore, "1.4.0", "0.7.0"], [candidateDecimalScore, "2.0.0", "0.8.0"],
+  ]) {
+    const score = bytes(scoreText);
+    const version = JSON.parse(scoreText).version;
+    const scoreHash = (await score.identify()).sha256;
+    const take = { id: "source", channelId: "track", sourceAssetId: "audio", startTick: 0,
+      durationTicks: 3, sourceStartFrame: 0, sourceFrameCount: 100, playbackMode: "fit",
+      pitchPolicy: "followRate", gainDb: 0, mute: true };
+    const production = bytes(JSON.stringify({
+      profile: "OSTF-Production-Session", profileVersion, score: { formatVersion: version, sha256: scoreHash },
+      channels: [{ id: "track", kind: "track", trackId: fixture.core.tracks[0].id, outputChannelId: "master" },
+        { id: "master", kind: "master" }].map(channel => ({ ...channel, deviceIds: [], audioChannels: 2,
+        gainDb: 0, pan: 0, mute: false, solo: false, soloSafe: false })),
+      devices: [], assets: [{ id: "audio", purpose: "audioSource", uri: "source.wav", sha256: cropAudioHash,
+        byteLength: cropAudio.byteLength, mediaType: "audio/wav", audioChannels: 1, sampleRateHz: 48000, frameCount: 100 }],
+      audioRegions: [take, { ...take, id: "output", startTick: 1, durationTicks: 1,
+        sourceStartFrame: 33, sourceFrameCount: 34, mute: false }],
+      audioTakeGroups: [{ id: "group", channelId: "track", startTick: 0, durationTicks: 3, activeCompId: "comp",
+        takes: [{ id: "take", kind: "take", audioRegionIds: ["source"] }],
+        comps: [{ id: "comp", outputMode: "regions", outputAudioRegionIds: ["output"], compRegions: [
+          { id: "before", kind: "silence", startTick: 0, durationTicks: 1 },
+          { id: "middle", kind: "source", startTick: 1, durationTicks: 1, takeId: "take", audioRegionId: "source" },
+          { id: "after", kind: "silence", startTick: 2, durationTicks: 1 },
+        ] }] }],
+    }));
+    const manifest = bytes(JSON.stringify({ packageFormat: "OSTFP", packageVersion, projectId: "crop", title: "Crop",
+      score: { path: scorePath, format: "OSTF", version, sha256: scoreHash },
+      documents: [{ id: "production", path: "production.json", role: "productionSession", family: "OSTF-Production-Session",
+        version: profileVersion, sha256: (await production.identify()).sha256 }],
+      assets: [{ id: "audio", purpose: "audioSource", path: "source.wav", mediaType: "audio/wav",
+        sizeBytes: cropAudio.byteLength, sha256: cropAudioHash }],
+      bindings: [{ documentPath: "production.json", resourceKind: "productionAsset", resourceId: "audio", assetId: "audio" }] }));
+    const archive = writeStoredOstfp(scorePath, mime, manifest, score,
+      [["production.json", production], ["source.wav", cropAudio]], limits);
+    const content = Buffer.from(archive.copyBytes());
+    cropCases.push({ path: await store(`fractional-crop-${version}.ostfp`, content), content });
+  }
   const memoBinding = { documentPath: "score.ostf", resourceKind: "coreResource", resourceId: "unbound-memo", assetId: "memo" };
   const memoDescriptor = { id: "memo", path: "memo.txt", purpose: "other", mediaType: "text/plain",
     sha256: memoIdentity.sha256, sizeBytes: memoIdentity.byteLength };
@@ -961,6 +1002,19 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     const validated = run("ostf-validate", source);
     assert.equal(validated.status, 0, validated.error?.message ?? validated.stderr);
     assert.deepEqual(JSON.parse(validated.stdout), { reportVersion: 1, stage: "interchange", diagnostics: [], error: null });
+    for (const { path, content } of cropCases) {
+      const crop = run("ostf-validate", "--audio-take-groups", "--auto", path);
+      assert.equal(crop.status, 1, crop.error?.message ?? crop.stderr);
+      assert.deepEqual(JSON.parse(crop.stdout), { reportVersion: 1, stage: "audio-take-groups",
+        scope: "ostfp-audio-take-group-selection", productionPresent: true, error: null, diagnostics: [{
+          code: "crop-phase-differs", documentPath: "production.json", subjectId: "output", pointer: "/audioRegions/1",
+          cropCheck: { groupId: "group", compId: "comp", outputRegionId: "output", candidateRegionId: "source",
+            status: "differs", gainStatus: "exact", fadeStatus: "exact", idealFrameRange: {
+              start: { numerator: "100", denominator: "3" }, end: { numerator: "200", denominator: "3" } } },
+        }] });
+      assert.deepEqual(await readFile(path), content);
+    }
+    console.log(`${label}: fractional Audio Comp frame ranges verified on fixed and candidate packages`);
     const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
     assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
     assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);

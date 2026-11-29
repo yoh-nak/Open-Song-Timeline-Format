@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 固定版と候補版の配布CLIで分数フレームの診断を照合
+
+継承Take／Comp §8の `fit` の式を使い、100フレームを3 Tickに割り当てた入力を追加した。中央1 Tickを整数区間 [33, 67) で保存すると、両CLIとも元の理想区間を [100/3, 200/3) と報告し、出力Regionを指した。ゲイン・フェードは一致、終了コードは1、検査後のZIPはバイト一致。Windowsで19bf89bから隔離導入したnpmとwheelを使い、`tools/check_installed_sdk_clis.mjs` が完走した。検証対象は固定OSTFP 1.4.0と候補2.0.0。次は候補CoreのMIDI Take Group診断を単体Scoreとパッケージで揃える。
+
 ## Audio Take Group CLIを隔離配布で検証
 
 Windowsで19bf89bからnpmとwheelをオフラインで構築して隔離導入した。固定・候補の診断と候補の成功、終了コード、入力保持を含むTypeScript 14試験とPython 12試験が通過した。ローカル成果物は artifacts/audio-take-cli-ad89dd05 にある。SDK対応範囲に検証済みの版と診断を追記した。次はValidatorのJSON出力で分数フレームを含むクロップ診断の両言語一致を確認する。
