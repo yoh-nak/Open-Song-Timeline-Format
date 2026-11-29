@@ -27,7 +27,18 @@
       "buildBackendPin": "setuptools==77.0.3"
     }
   ],
-  "rustPreview": { "path": "rust", "status": "partial-source-verification", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
+  "rustPreview": {
+    "path": "rust",
+    "status": "partial-source-and-interop-verification",
+    "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection",
+      "basic Score overview", "prepared session Visit route", "package evidence subject verification"],
+    "testedInterop": {
+      "platform": "Ubuntu 24.04",
+      "rust": "1.85.1",
+      "sourceCommit": "5bf1369edc916c95d8e4ac51fbf6ddacdd412d1d",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46237157280/job/141265607202"
+    }
+  },
   "candidateDistributionEvidence": {
     "sourceCommit": "4f5af9b4e2a8c90a36174d5150900fbebfb9f255",
     "report": "../artifacts/sdk-distribution-TCLJdj/verification.json",
@@ -51,18 +62,18 @@
     {
       "platform": "Ubuntu 24.04",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "d75ea2040d06eaf0e45f6bbcb860ab9dabfbec92",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46236144103/job/141262495275",
+      "sourceCommit": "9ce59b3abb56af559ba44d9c9ee8c2865cae45e7",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46236976450/job/141265055922",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "baseline Converter vocal migration refusal with exact input preservation", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "baseline Converter vocal migration refusal with exact input preservation and review Score extraction", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "macOS 15 arm64",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "d75ea2040d06eaf0e45f6bbcb860ab9dabfbec92",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46236144103/job/141262495145",
+      "sourceCommit": "9ce59b3abb56af559ba44d9c9ee8c2865cae45e7",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46236976450/job/141265056126",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "baseline Converter vocal migration refusal with exact input preservation", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "baseline Converter vocal migration refusal with exact input preservation and review Score extraction", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "Windows x64",
