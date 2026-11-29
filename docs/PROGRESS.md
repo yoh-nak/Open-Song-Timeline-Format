@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## SectionのID衝突拒否を両OSで確認
+
+CI 46240480301のUbuntu・macOSネイティブ試験で、TrackとSectionのID衝突を拒否することを確認した。歌詞文書の追加拒否例はCI 46240549941のUbuntuで通過し、macOSは確認時点で実行中。Voice拒否例のCI 46240620609は未完了。次に、C++概要のID照合と別に、Vocal PerformanceのVoiceとNoteが正しいTrack・Clipに属するかの検査範囲を決める。
+
 ## C++のSpecial Tracks読取でVoiceと他の宣言とのID重複を拒否
 
 Special Tracksの解決時に読むVoiceを共通ID照合へ追加した。既存のVoice参照先を残し、Trackと同じIDのVoiceを追加する拒否例をCIへ追加した。差分検査済み。新規試験はCI待ち。先行CI 46240419559ではTrackとClipの衝突拒否がUbuntuとmacOSで通過した。
