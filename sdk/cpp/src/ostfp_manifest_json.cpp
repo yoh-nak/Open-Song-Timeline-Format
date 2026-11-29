@@ -463,8 +463,9 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
 
 std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& root, const Json& lyrics,
     const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks,
-    std::unordered_set<std::string>& entityIds) {
-    std::unordered_set<std::string> phraseIds;
+    std::unordered_set<std::string>& entityIds, const std::vector<OstfTrackOverview>& trackOverview) {
+    std::unordered_map<std::string, std::string> phraseDocuments;
+    std::unordered_map<std::string, std::string> unitDocuments;
     for (const auto* field : {"phrases", "units"}) {
         if (!lyrics.contains(field)) continue;
         const auto& rows = required(lyrics, field);
@@ -473,10 +474,13 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             const auto id = text(row, "id");
             if (id.empty() || !entityIds.insert(id).second) invalid();
             if (std::string_view(field) == "phrases") {
-                if (!documents.count(text(row, "documentId"))) throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                phraseIds.insert(id);
-            } else if (!phraseIds.count(text(row, "phraseId"))) {
-                throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                const auto document = text(row, "documentId");
+                if (!documents.count(document)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                phraseDocuments.emplace(id, document);
+            } else {
+                const auto phrase = phraseDocuments.find(text(row, "phraseId"));
+                if (phrase == phraseDocuments.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                unitDocuments.emplace(id, phrase->second);
             }
         }
     }
@@ -491,6 +495,33 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             if (id.empty() || !entityIds.insert(id).second) invalid();
             voices.emplace(id, std::make_pair(document, track));
             if (!documents.count(document) || !tracks.count(track)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+        }
+    }
+    if (lyrics.contains("alignments")) {
+        const auto& alignments = required(lyrics, "alignments");
+        if (!alignments.is_array()) invalid();
+        std::unordered_map<std::string_view, std::string_view> noteTracks;
+        for (const auto& track : trackOverview)
+            for (const auto& clip : track.clips)
+                for (const auto& note : clip.notes) noteTracks.emplace(note.id, track.id);
+        for (const auto& alignment : alignments.array_range()) {
+            const auto id = text(alignment, "id");
+            if (id.empty() || !entityIds.insert(id).second) invalid();
+            auto voice = voices.end();
+            if (alignment.contains("voiceId")) {
+                voice = voices.find(text(alignment, "voiceId"));
+                if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            }
+            for (const auto& unitId : orderedIds(alignment, "unitIds")) {
+                const auto unit = unitDocuments.find(unitId);
+                if (unit == unitDocuments.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                if (voice != voices.end() && unit->second != voice->second.first) invalid();
+            }
+            for (const auto& noteId : orderedIds(alignment, "noteIds")) {
+                const auto note = noteTracks.find(noteId);
+                if (note == noteTracks.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                if (voice != voices.end() && note->second != voice->second.second) invalid();
+            }
         }
     }
     for (const auto& track : required(root, "tracks").array_range()) {
@@ -625,7 +656,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                 }
                 if (overview.primaryLyricDocumentId && documentIds.count(*overview.primaryLyricDocumentId) == 0)
                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                overview.specialTracks = lyricAndSpecialTrackOverview(root, lyrics, documentIds, ids, entityIds);
+                overview.specialTracks = lyricAndSpecialTrackOverview(root, lyrics, documentIds, ids, entityIds, overview.tracks);
             }
             return overview;
         });

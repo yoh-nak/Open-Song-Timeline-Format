@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Score概要に歌詞アラインメント参照検査を追加
+
+Unit・Note・任意のVoice参照を解決する。Voiceを明示する場合はUnitの歌詞文書とNoteのTrackも照合する。不明Noteの拒否試験を追加した。アラインメントによるVocal Performanceの暗黙のNote所属は未対応。差分検査済み。実行結果はCI待ち。
+
 ## C++ Score概要で歌詞Phrase・Unitの親参照を確認
 
 Phraseから歌詞文書、UnitからPhraseへの参照を解決し、両宣言のIDも共通集合に登録する。不明な親を指定した候補OSTFPをCIの拒否試験に追加した。アラインメントは未対応。差分検査済み、実行結果はCI待ち。先行CI 46240807751ではClip内のVoice重複を両OSで拒否した。

@@ -206,6 +206,11 @@ jobs:
           invalid_scores["lyric-unit-phrase"] = {
               **score, "lyrics": {**lyrics, "units": [*lyrics["units"], bad_unit]}
           }
+          unresolved_alignment = {"id": "test-unresolved-alignment",
+                                  "unitIds": [lyrics["units"][0]["id"]], "noteIds": ["absent-note"]}
+          invalid_scores["lyric-alignment-note"] = {
+              **score, "lyrics": {**lyrics, "alignments": [*lyrics["alignments"], unresolved_alignment]}
+          }
           colliding_document = {**lyrics["documents"][0], "id": track["id"]}
           invalid_scores["lyric-document-track-id-collision"] = {
               **score, "lyrics": {**lyrics, "documents": [*lyrics["documents"], colliding_document]}
