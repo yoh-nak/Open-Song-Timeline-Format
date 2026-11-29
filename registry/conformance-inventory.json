@@ -1,5 +1,25 @@
 {
   "baselineVersion": "5.4.0",
+  "rustReaderEvidence": [
+    {
+      "families": ["core", "manifest", "production", "musical-expression", "portable-dsp"],
+      "scope": "5.4 and candidate byte preservation and selected declaration, member digest and Score pin checks",
+      "testSource": "sdk/rust/src/manifest.rs",
+      "tests": ["verifies_manifest_member_identities", "verifies_score_resource_declarations", "verifies_companion_resource_declarations"]
+    },
+    {
+      "families": ["generative-music", "reproducibility"],
+      "scope": "5.4 embedded resources and Reproducibility dependency closure; candidate projected Manifest evidence",
+      "testSource": "sdk/rust/src/manifest.rs",
+      "tests": ["verifies_companion_resource_declarations", "resolves_reproducibility_dependencies", "verifies_candidate_package_evidence_subjects"]
+    },
+    {
+      "families": ["core", "distributed", "special-tracks"],
+      "scope": "TypeScript-generated candidate read-only projection, Prepared Session route and Special Tracks references",
+      "testSource": "sdk/rust/src/manifest.rs",
+      "tests": ["reads_typescript_prepared_session_and_evidence"]
+    }
+  ],
   "draftBoundaries": {
     "core": {
       "treatment": "draft-structure-with-inheritance",

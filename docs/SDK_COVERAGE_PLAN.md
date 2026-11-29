@@ -29,6 +29,8 @@
 
 [19系列の適合性台帳](../registry/conformance-inventory.json) · [候補スキーマと固定依存の対応](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
 
+Rust SDKの素材参照、Score概要、Prepared Session、Package Evidenceの実行済み読取範囲は、適合性台帳の `rustReaderEvidence` を参照。台帳検査は試験の所在を照合する。試験結果は [進捗記録](PROGRESS.md) に記録する。
+
 This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
 
 **Starter history:** the starter supplies development scaffolding. The authored TypeScript/Python `ByteSequence`, byte-identity, bounded-copy and diagnostic helpers in `sdk/` do not establish any complete entry point below. All seventeen music entry points remain unimplemented. `sdk/SCOPE.json` records this source scope as development metadata, not as a native Implementation Profile. Consult [`../sdk/README.md`](../sdk/README.md) for the exact authored source scope and [`../STATUS.json`](../STATUS.json) for actual work state. No SDK build or runtime verification was performed while preparing this starter.

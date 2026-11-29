@@ -42,6 +42,17 @@ for (const member of members.values()) {
   assert.equal(sha256(extracted), member.sha256, `Extracted member digest: ${member.path}`);
 }
 const familyKeys = new Set(plan.families.map((family) => family.key));
+for (const record of audit.rustReaderEvidence) {
+  assert.ok(record.families.length > 0 && record.families.every(key => familyKeys.has(key)));
+  assert.ok(record.scope.trim().length > 0);
+  assert.match(record.testSource, /^sdk\/rust\/src\/[a-z_]+\.rs$/u);
+  const source = read(record.testSource).toString("utf8");
+  assert.ok(record.tests.length > 0);
+  for (const name of record.tests) {
+    assert.match(name, /^[a-z_][a-z_0-9]*$/u);
+    assert.ok(source.includes(`fn ${name}(`), `Missing Rust evidence test: ${name}`);
+  }
+}
 assert.deepEqual(new Set(Object.keys(audit.draftBoundaries)), familyKeys, "Draft boundary family coverage");
 const treatments = new Set(["baseline-only", "inherited-schema", "draft-structure-with-inheritance",
   "draft-subset", "draft-evidence-and-history"]);
