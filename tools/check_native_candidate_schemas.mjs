@@ -92,6 +92,10 @@ if (stagedSchemas) {
       await writeFile(sourcePath, changed);
       await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative source SHA-256/u);
       await writeFile(sourcePath, source);
+      const extra = join(fixture, "normative", "spec", "6.0", "extra.md");
+      await writeFile(extra, "Undeclared normative document", { flag: "wx" });
+      await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative catalog membership/u);
+      await unlink(extra);
       const registryPath = "registry/native-migration-draft-1.json";
       const registryFile = join(fixture, "normative", registryPath);
       const originalRegistry = await readFile(registryFile);

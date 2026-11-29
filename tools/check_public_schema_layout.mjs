@@ -5,6 +5,29 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
+async function verifyNormativeMembership(directory, paths) {
+  const folders = new Map([["", new Map()]]);
+  for (const path of paths) {
+    const parts = path.split("/");
+    let folder = "";
+    for (const [index, name] of parts.entries()) {
+      const isDirectory = index !== parts.length - 1;
+      folders.get(folder).set(name, isDirectory ? "directory" : "file");
+      if (isDirectory) {
+        folder = folder ? folder + "/" + name : name;
+        if (!folders.has(folder)) folders.set(folder, new Map());
+      }
+    }
+  }
+  for (const [folder, expected] of folders) {
+    const entries = await readdir(join(directory, folder), { withFileTypes: true });
+    const actual = entries.map(entry => [
+      entry.name, entry.isDirectory() ? "directory" : entry.isFile() ? "file" : "other",
+    ]);
+    assert.deepEqual(new Map(actual), expected, `Normative catalog membership: ${folder || "."}`);
+  }
+}
+
 export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
@@ -34,6 +57,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     }
     assert.deepEqual(catalog.normativeSources?.map(entry => entry.path).sort(), candidateNormativeSourcePaths,
       "Candidate normative source membership");
+    await verifyNormativeMembership(join(directory, "normative"), candidateNormativeSourcePaths);
     for (const { path, byteLength, sha256 } of catalog.normativeSources) {
       const bytes = await readFile(join(directory, "normative", path));
       assert.equal(bytes.length, byteLength, `Normative source byte length: ${path}`);
