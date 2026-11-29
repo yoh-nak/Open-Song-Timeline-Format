@@ -177,7 +177,7 @@ test("shared migration, baseline projection and Render adoption preserve exact a
       const base = { project: fresh.migration.output.copyBytes(), context: fresh.context.copyBytes() };
       note.pitch += 1;
       const candidateOptions = { contextId: "fresh-candidate", outcomeId: "fresh-outcome", maxDocumentBytes: 4096 };
-      const { SqliteEfficientCheckpointStorage } = await import("../storage/sqlite.mjs");
+      const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
       const directory = await mkdtemp(join(tmpdir(), "ostf-migration-adopt-"));
       const database = join(directory, "checkpoint.sqlite"), capacity = 2000000;
       const storage = new SqliteEfficientCheckpointStorage(database, capacity);
@@ -278,7 +278,7 @@ test("shared migration, baseline projection and Render adoption preserve exact a
   assert.equal(replay.sourceRenderId, vector.projection.sourceRenderId);
   const request = decode(vector.request), outcome = decode(vector.outcome);
   const expected = vector.expected;
-  const { SqliteEfficientCheckpointStorage } = await import("../storage/sqlite.mjs");
+  const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
   const directory = await mkdtemp(join(tmpdir(), "ostf-interop-"));
   const database = join(directory, "checkpoint.sqlite"), cap = 65536;
   const storage = new SqliteEfficientCheckpointStorage(database, cap);
@@ -2206,7 +2206,7 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const expanded = await packageEvidence(expandedScope, "expanded.context");
   await assert.rejects(verifyDraftRenderReplacementPackageScope(replacementBase, expanded.artifacts, limits,
     renderRequest, expanded.outcome, 4096, "delta", "new-delta"), errorCode("SDK.UNSUPPORTED_FORMAT"));
-  const { SqliteEfficientCheckpointStorage } = await import("../storage/sqlite.mjs");
+  const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
   const renderCheckpointDir = await mkdtemp(join(tmpdir(), "ostf-replacement-adoption-"));
   const renderDatabase = join(renderCheckpointDir, "checkpoint.sqlite");
   const checkpointLimit = Math.max(renderBase.byteLength, replacement.byteLength) + 4096;
@@ -3659,7 +3659,7 @@ test("draft history binds exact archive bytes and rejects conflicting claims", a
   const packageDifference = await verifyDraftGenerationPackageScope(base, changed, limits, wider, encode(widerOutcome), 4096);
   assert.deepEqual(packageDifference.changes, difference.changes);
   assert.deepEqual(packageDifference.candidateIdentity, await identifyBytes(changedArchive, limits.maxArchiveBytes));
-  const { SqliteEfficientCheckpointStorage } = await import("../storage/sqlite.mjs");
+  const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
   const directory = await mkdtemp(join(tmpdir(), "ostf-adoption-"));
   const database = join(directory, "checkpoint.sqlite");
   let store;
@@ -4025,7 +4025,7 @@ test("migration preflight preserves legacy bytes and reports missing source depe
     { project: candidate.candidate.copyBytes(), context: candidate.context.copyBytes() }, limits,
     requestBytes, candidate.outcome.copyBytes(), 4096);
   assert.deepEqual(rechecked.candidateIdentity, candidate.verification.candidateIdentity);
-  const { SqliteEfficientCheckpointStorage } = await import("../storage/sqlite.mjs");
+  const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
   const adoptionDir = await mkdtemp(join(tmpdir(), "ostf-authored-adoption-"));
   const database = join(adoptionDir, "checkpoint.sqlite");
   const checkpointLimit = 262144;
@@ -4696,7 +4696,7 @@ test("BlobRecipe verifies copy source, literal bytes and complete result", async
 });
 
 test("SQLite checkpoint CAS survives a reopen and reconciles uncertain acknowledgement", async () => {
-  const { SqliteEfficientCheckpointStorage } = await import("../storage/sqlite.mjs");
+  const { SqliteEfficientCheckpointStorage } = await importSdk("../storage/sqlite.mjs");
   const directory = await mkdtemp(join(tmpdir(), "ostf-checkpoint-"));
   const path = join(directory, "checkpoint.sqlite");
   const encode = (text) => ByteSequence.capture(new TextEncoder().encode(text), 64);
