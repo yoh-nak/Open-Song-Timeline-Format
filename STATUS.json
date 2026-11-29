@@ -1,4 +1,5 @@
 {
+  "installedAudioModelAuditEvidenceContract": "Distribution reports now retain and hash installed-audio-model.log with a marker for both STFT diagnostics, deferred Render, and source preservation. Windows source tests emitted the marker; verifier controls rejected a missing marker and changed bytes. The new isolated package runs are pending.",
   "candidateStftIndependentPayloadDiagnostics": "Windows TypeScript and Python reported both missing mask and window bindings in one candidate Audio Model audit, deferred the dependent Render with the mask diagnostic, returned exit 1 in both CLIs and preserved the input. Installed CI is pending.",
   "stftInvalidPayloadIdPointer": "Windows TypeScript and Python located invalid STFT window IDs on the same reference field. The earlier installed Audio Model Validator format and short-window cases passed on Ubuntu and macOS in CI 46267371324.",
   "candidateStftWindowIdDiagnostic": "Candidate schema compilation and Windows TypeScript/Python tests rejected an asset window without windowAssetId. Both SDKs report its exact field as SDK.INVALID_MANIFEST, separately from a declared but unbound asset. Installed CI is pending.",

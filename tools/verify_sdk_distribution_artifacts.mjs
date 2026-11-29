@@ -84,6 +84,16 @@ if (report.installedCliLog !== undefined || report.installedPreparedSessionRoute
   console.log("Verified installed CLI log identity and native test input records.");
 }
 
+if (report.installedAudioModelLog !== undefined) {
+  const filename = "installed-audio-model.log";
+  assert.equal(report.installedAudioModelLog.filename, filename);
+  assert.equal(report.installedCandidateRenderCliChecks, "passed");
+  const log = (await verify(join(directory, filename), report.installedAudioModelLog)).toString("utf8");
+  assert.ok(log.includes("Audio Model CLI verified both STFT diagnostics, deferred Render and input preservation"),
+    "Missing installed Audio Model audit CLI evidence");
+  console.log("Verified installed Audio Model audit CLI evidence.");
+}
+
 if (report.installedSessionCheckpointLog !== undefined ||
     report.installedSessionCheckpointInterop?.reorderedLifecycleDelivery !== undefined) {
   const filename = "installed-session-checkpoint.json";

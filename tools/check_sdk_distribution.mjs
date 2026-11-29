@@ -149,9 +149,15 @@ console.log(run(process.execPath, ["--test", join(typescript, "tests", "tool-neg
 run(python, ["-I", "-m", "unittest", "discover", "-s", join(pythonSource, "tests"), "-p", "test_tool_negotiation.py"]);
 console.log("PASS OSTF Tools editing tests against both installed SDKs");
 env.OSTF_TEST_PYTHON = python;
-console.log(run(process.execPath, ["--test",
+const audioModelLog = run(process.execPath, ["--test",
   "--test-name-pattern", "^draft Audio Model checks bound source identity and frame limits$",
-  join(typescript, "tests", "bytes.test.mjs")]));
+  join(typescript, "tests", "bytes.test.mjs")]);
+assert.ok(audioModelLog.includes("Audio Model CLI verified both STFT diagnostics, deferred Render and input preservation"),
+  "Missing installed Audio Model audit CLI evidence");
+const audioModelLogName = "installed-audio-model.log";
+const audioModelLogPath = join(work, audioModelLogName);
+await writeFile(audioModelLogPath, audioModelLog + "\n");
+console.log(audioModelLog);
 console.log("PASS candidate Render migration and replay against both installed converter CLIs");
 console.log(run(process.execPath, ["--test",
   "--test-name-pattern", "^Special Tracks resolves scoped lyrics, vocal and chorus targets$",
@@ -331,6 +337,7 @@ const verification = {
   nativeToolInputs,
   installedToolsEditingTests: "passed",
   installedCandidateRenderCliChecks: "passed",
+  installedAudioModelLog: { filename: audioModelLogName, ...await identify(audioModelLogPath) },
   installedGenerationHistoryExample: historyExample,
   installedSessionCheckpointInterop: sessionCheckpoint,
   installedSessionCheckpointLog: { filename: sessionCheckpointLogName,

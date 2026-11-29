@@ -2245,6 +2245,9 @@ if sys.argv[7]:
       assert.deepEqual(JSON.parse(py.stdout), expected);
     }
     assert.deepEqual(new Uint8Array(await readFile(audioAuditPath)), unboundCandidatePayloads);
+    if (process.env.OSTF_TEST_PYTHON) {
+      console.log("Audio Model CLI verified both STFT diagnostics, deferred Render and input preservation");
+    }
   } finally {
     await unlink(audioAuditPath);
     await rmdir(audioAuditDirectory);
