@@ -2,7 +2,7 @@
 
 ## C++ Score概要でClipをまたぐNote ID重複を拒否
 
-Score内のNote IDを照合し、Clipが別でも同じIDをSDK.INVALID_STRUCTUREで拒否する。別のClip IDで同じノートを含む候補OSTFPの回帰試験を追加した。差分検査済み。ネイティブの実行結果はCI待ち。先行CI 46239773895はUbuntu・macOSのネイティブとnpm・wheel配布の全4ジョブが通過した。
+Score内のNote IDを照合し、Clipが別でも同じIDをSDK.INVALID_STRUCTUREで拒否する。別のClip IDで同じノートを含む候補OSTFPの回帰試験を追加した。差分検査済み。CI 46240211757のUbuntu・macOSネイティブ試験で合格した。先行CI 46239773895はUbuntu・macOSのネイティブとnpm・wheel配布の全4ジョブが通過した。
 
 ## C++でSpecial Tracksと追加のCore宣言を照合
 
