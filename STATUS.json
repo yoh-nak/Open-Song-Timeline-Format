@@ -1,4 +1,5 @@
 {
+  "packagedEqualityObservations": "Both SDKs executed fixed Reproducibility 1.0.0 example 09, recording met for retained bytes, unmet for stored-byte comparison and met for JSON equality. The three original not-run observations remain intact. Both sample outputs passed the pinned native structural schema. Windows passed the TypeScript build, 73 TypeScript and 63 Python tests. Expression CI 46300401463 passed. Sixteen of seventeen inherited SDK operations now have bounded implementations. Next implement bounded Portable DSP rendering on the explicit sample clock.",
   "expressionVelocityInterpretation": "Both SDKs computed an implementation report with velocity 60 and a separate priority-tie on pinned example 03 and its migrated candidate. The stored velocity stayed 80. Fourteen derived cases cover precedence, weighted averaging, ties-to-even, domain and target resolution. Windows passed build, 72 TypeScript and 62 Python tests and contract inventory checks. Source lane CI 46299582278 passed. Fifteen of seventeen operations have bounded implementations. Next author a measured stored-byte preservation observation, with Portable DSP rendering still open.",
   "expressionSourceSampling": "Both SDKs sampled seven points in fixed example 03 and its migrated candidate, including the half-open endpoint. Four shared refusal cases exercise a custom namespace, conflicting reserved scale, duplicate late point and out-of-range late value. Neither input was edited. Windows build, 71 TypeScript and 61 Python tests, and the 19-family inventory check passed. Proposal authoring CI 46298442609 passed on Ubuntu and macOS. Next evaluate note-velocity mappings and lane conflicts against the bound Score.",
   "efficientProposalAuthoring": "Both SDKs author Efficient Exchange 1.0.0 proposals from closed fixed 5.4 snapshots with declared document and asset scopes. Example 08 produced the same 747-byte proposal SHA-256 in both bindings and passed recipient preflight. Both bindings checked a bound text asset addition and removal, refusal of undeclared changes and protected JSON, and exact message budgets. Windows passed the TypeScript build and all 70 TypeScript plus 60 Python source tests. The ledger now has 14 partial and 3 unimplemented operations. Source Frame CI 46297334499 passed. Next address Expression evaluation against bound vocabularies and original musical intent.",
@@ -286,14 +287,13 @@
     ],
     "implementedMusicalContractOperations": [],
     "unimplementedMusicalContractOperations": [
-      "renderPortableDsp",
-      "recordObservation"
+      "renderPortableDsp"
     ],
     "nativeModuleConformanceClaims": [],
     "details": "sdk/SCOPE.json",
     "partialContractOperations": [
       "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
-      "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "submitGeneration"
+      "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "submitGeneration", "recordObservation"
     ],
     "releaseReady": false,
     "authoredBoundedOperations": [

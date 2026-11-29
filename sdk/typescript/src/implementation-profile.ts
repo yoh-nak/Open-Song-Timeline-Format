@@ -3,6 +3,7 @@ import { SdkError, type Diagnostic } from "./errors.js";
 import { equalJson, parseJson, resolvePointer } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
 import { inspectResourceDependencies, type OstfpInspection } from "./package.js";
+import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
 
 type Row = Record<string, unknown>;
 const actions = "read preserve write edit render generate convert exchange".split(" ");
@@ -781,27 +782,101 @@ export async function recomputeImplementationObservationEquality(source: Uint8Ar
   if (criterion !== "bytes-equal" && criterion !== "json-value-equal") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This operation supports native byte and JSON equality only.");
   }
-  const subject = verified.bindings.find(row => row.resourceId === verified.subjectId)!.original;
-  const left = selectEqualityOperand(subject, object(claim.subject, "/report/claims/subject").selector, criterion);
-  let equal: boolean;
-  if (verified.referenceId === undefined) {
-    if (criterion !== "bytes-equal" || claim.kind !== "preserved-result") {
-      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The equality criterion requires a comparison reference.");
-    }
-    equal = true; // The complete subject identity was checked before any range selection.
-  } else {
-    const reference = verified.bindings.find(row => row.resourceId === verified.referenceId)!.original;
-    const right = selectEqualityOperand(reference, object(claim.reference, "/report/claims/reference").selector, criterion);
-    if (criterion === "bytes-equal") {
-      const a = left as Uint8Array, b = right as Uint8Array;
-      equal = a.length === b.length && a.every((byte, i) => byte === b[i]);
-    } else equal = equalJson(left, right);
+  if (verified.referenceId === undefined && (criterion !== "bytes-equal" || claim.kind !== "preserved-result")) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The equality criterion requires a comparison reference.");
   }
+  const equal = compareEqualitySelection(object(claim.subject, "/report/claims/subject"),
+    verified.referenceId === undefined ? undefined : object(claim.reference, "/report/claims/reference"), criterion,
+    new Map(verified.bindings.map(item => [item.resourceId, item.original])));
   const computedStatus = equal ? "met" as const : "unmet" as const;
   const observation = (report.observations as Row[]).find(row => row.id === verified.reference.recordId)!;
   const measurementConsistency = inspectMeasurement(observation, criterion, equal);
   return Object.freeze({ ...verified, scope: "implementation-observation-equality" as const, criterion,
     equal, computedStatus, matchesReportedStatus: computedStatus === verified.observedStatus, measurementConsistency });
+}
+
+export interface EqualityObserver {
+  readonly observationId: string;
+  readonly environmentId: string;
+  readonly observer: string;
+  readonly operatingSystem: string;
+  readonly architecture: string;
+}
+
+/** Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings. */
+export async function recordPackagedEqualityObservation(project: OstfpInspection, claimId: string,
+  actor: EqualityObserver, maxTotalResourceBytes: number) {
+  id(claimId, "/claimId");
+  const args = object(actor, "/actor");
+  const observationId = id(args.observationId, "/observationId"), environmentId = id(args.environmentId, "/environmentId");
+  const observer = string(args.observer, "/observer");
+  const platform = {operatingSystem: string(args.operatingSystem, "/operatingSystem"), architecture: string(args.architecture, "/architecture")};
+  if (!Number.isSafeInteger(maxTotalResourceBytes) || maxTotalResourceBytes < 0) throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid combined resource byte limit.");
+  const inventory = await inspectOstfpHostInventory(project);
+  const member = inventory.documents.find(item => item.role === "reproducibility");
+  if (!member) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No active Reproducibility document.");
+  if (inventory.packageVersion !== "1.4.0" || member.family !== "OSTF-Reproducibility" || member.version !== "1.0.0") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected fixed OSTFP 1.4 with Reproducibility 1.0.");
+  }
+  const report = object(parseJson(project.readMember(member.path).copyBytes(), "round-trip"), "/report");
+  function registry(key: string) {
+    const path = "/report/" + key, items = list(report[key], path).map(item => object(item, path));
+    unique(items.map(item => id(item.id, path)), path);
+    return new Map(items.map(item => [item.id as string, item]));
+  }
+  if (registry("observations").has(observationId) || registry("environments").has(environmentId)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Supply fresh observation and environment IDs.");
+  }
+  const claim = registry("claims").get(claimId);
+  if (!claim) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Reproducibility claim.");
+  const criterion = object(claim.criterion, "/report/claims/criterion").kind;
+  if (!(criterion === "bytes-equal" && claim.kind === "preserved-result" ||
+        criterion === "json-value-equal" && claim.kind === "semantic-equivalence")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a preservation or JSON equivalence claim.");
+  }
+  if (list(claim.conditions, "/report/claims/conditions").length ||
+      ["processIds", "environmentIds", "generationLinks"].some(key => key in claim && list(claim[key], "/report/claims/" + key).length) ||
+      [report, claim].some(item => item.extensions !== undefined && Object.keys(object(item.extensions, "/report/extensions")).length)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Additional conditions, provenance or extensions require independent review.");
+  }
+  const resources = registry("resources"), subject = object(claim.subject, "/report/claims/subject");
+  const reference = claim.reference === undefined ? undefined : object(claim.reference, "/report/claims/reference");
+  if (criterion === "json-value-equal" && !reference) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing JSON reference.");
+  const subjectId = id(subject.resourceId, "/report/claims/subject/resourceId");
+  const referenceId = reference && id(reference.resourceId, "/report/claims/reference/resourceId");
+  const required = references(claim.requiredResourceIds, new Set(resources.keys()), "/report/claims/requiredResourceIds");
+  const evidenceResourceIds = [...new Set([subjectId, ...(referenceId ? [referenceId] : []), ...required])];
+  let remaining = maxTotalResourceBytes;
+  const operands = new Map<string, ByteSequence>();
+  for (const resourceId of evidenceResourceIds) {
+    const resource = resources.get(resourceId);
+    if (!resource) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing comparison resource.");
+    if (resource.dependencies !== undefined && list(resource.dependencies, "/report/resources/dependencies").length ||
+        resource.extensions !== undefined && Object.keys(object(resource.extensions, "/report/resources/extensions")).length) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Resource dependencies and extensions require independent review.");
+    }
+    const bytes = project.resolveResource(member.path, "reproducibilityResource", resourceId);
+    if (bytes.byteLength > remaining) throw new SdkError("SDK.RESOURCE_LIMIT", "Combined comparison resource limit exceeded.");
+    remaining -= bytes.byteLength;
+    const identity = await bytes.identify();
+    if (identity.sha256 !== resource.sha256 || identity.byteLength !== resource.byteLength) throw new SdkError("SDK.STALE_ARTIFACT", "Comparison resource identity changed.");
+    operands.set(resourceId, bytes);
+  }
+  const equal = compareEqualitySelection(subject, reference, criterion, operands);
+  const environment = {id: environmentId, software: [{id: "ostf-sdk-typescript", name: "OSTF TypeScript SDK", version: SDK_VERSION}], platform, limitations: []};
+  const observation = {id: observationId, claimId, status: equal ? "met" : "unmet", basis: "independent-evaluation",
+    observedAt: new Date().toISOString(), observer, environmentId, evidenceResourceIds,
+    measurements: [{metric: criterion, value: equal, unit: "boolean"}], details: "Compared the selected Manifest-bound resource bytes under the declared criterion."};
+  return {archiveIdentity: inventory.identity, reportSha256: member.sha256, path: member.path, environment, observation};
+}
+
+function compareEqualitySelection(subject: Row, reference: Row | undefined, criterion: "bytes-equal" | "json-value-equal", operands: Map<string, ByteSequence>) {
+  const left = selectEqualityOperand(operands.get(subject.resourceId as string)!, subject.selector, criterion);
+  if (!reference) return true; // Caller verified the complete subject identity before selecting a range.
+  const right = selectEqualityOperand(operands.get(reference.resourceId as string)!, reference.selector, criterion);
+  if (criterion === "json-value-equal") return equalJson(left, right);
+  const a = left as Uint8Array, b = right as Uint8Array;
+  return a.length === b.length && a.every((byte, i) => byte === b[i]);
 }
 
 export const pcmWaveS16leDecoder = "ostf-sdk-riff-wave-s16le-v1";

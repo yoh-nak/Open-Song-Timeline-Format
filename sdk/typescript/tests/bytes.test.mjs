@@ -154,6 +154,34 @@ async function rebindExpression(fixed, doc, limits) {
   return sdk.inspectOstfp(zip.copyBytes(), limits);
 }
 
+test("bound equality claims yield fresh measured Reproducibility observations", async () => {
+  const cases = JSON.parse(await readFile(new URL("../../fixtures/reproducibility-equality.json", import.meta.url)));
+  const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + cases.project, import.meta.url));
+  const limits = {maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 25};
+  const project = await sdk.inspectOstfp(source, limits);
+  const actor = {observationId: "test.observed", environmentId: "test.environment", observer: "OSTF conformance test",
+    operatingSystem: process.platform, architecture: process.arch};
+  for (const c of cases.claims) {
+    const result = await sdk.recordPackagedEqualityObservation(project, c.id, actor, c.bytes);
+    const {environment, observation} = result;
+    assert.equal(result.reportSha256, (await project.readMember(result.path).identify()).sha256);
+    assert.deepEqual(result.archiveIdentity, await project.original.identify());
+    assert.equal(observation.environmentId, environment.id);
+    assert.deepEqual(environment.platform, {operatingSystem: process.platform, architecture: process.arch});
+    assert.equal(observation.claimId, c.id);
+    assert.equal(observation.basis, "independent-evaluation");
+    assert.equal(observation.status, c.value ? "met" : "unmet");
+    assert.ok(Number.isFinite(Date.parse(observation.observedAt)));
+    assert.deepEqual(observation.evidenceResourceIds, c.resources);
+    assert.deepEqual(observation.measurements, [{metric: c.metric, value: c.value, unit: "boolean"}]);
+    await assert.rejects(sdk.recordPackagedEqualityObservation(project, c.id, actor, c.bytes - 1), errorCode("SDK.RESOURCE_LIMIT"));
+  }
+  for (const override of [{observationId:"expected-retention"}, {environmentId:"illustrative-environment"}]) {
+    await assert.rejects(sdk.recordPackagedEqualityObservation(project, "retain-a", {...actor,...override}, 25), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.ok(JSON.parse(Buffer.from(project.readMember("reproducibility.json").copyBytes())).observations.every(o => o.status === "not-run"));
+});
+
 test("authoring an Efficient Exchange proposal binds both closed snapshots and checks the declared edit", async () => {
   const limits = { maxArchiveBytes: 100000, maxExpandedBytes: 100000, maxMembers: 10,
     maxProposalBytes: 10000, maxInventoryBytes: 10000, maxRecordBytes: 30000, maxMessageBytes: 30000 };

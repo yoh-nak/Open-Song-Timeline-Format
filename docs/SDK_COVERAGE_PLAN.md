@@ -1,5 +1,9 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## 再現性の観測記録
+
+固定Reproducibility 1.0.0での観測作成は、ローカル素材の保存バイトとJSON値の比較に対応する。条件付きの主張、プロセス再実行、候補版Package Evidenceへの観測再発行は別の経路として追跡する。[観測作成API](../sdk/API_REFERENCE.md#record-a-packaged-equality-observation)
+
 ## Expressionの数値処理
 
 固定版と候補版のCoreノートに対して、両SDKは1件の解釈マッピングから実行レポートを作れる。必須レーンの不一致、最高優先順位の競合、重み付き平均、偶数丸めとホストの制約判定を扱う。複数のマッピング、演奏上のVisit、Productionや歌唱への宛先、編集の採用は引き続き個別に追跡する。[対応するAPI](../sdk/API_REFERENCE.md#interpret-a-source-tick-note-velocity)

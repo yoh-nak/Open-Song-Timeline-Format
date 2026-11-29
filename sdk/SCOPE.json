@@ -7,6 +7,13 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "recordEqualityObservation": {
+    "family": "OSTF-Reproducibility",
+    "version": "1.0.0",
+    "basis": "independent-evaluation",
+    "claims": ["preserved-result/bytes-equal", "semantic-equivalence/json-value-equal"],
+    "evidence": "sdk/fixtures/reproducibility-equality.json"
+  },
   "expressionVelocityInterpretation": {
     "typescript": "interpretExpressionVelocity",
     "python": "interpret_expression_velocity",
@@ -308,8 +315,7 @@
   "nativeModuleConformanceClaims": [],
   "implementedContractOperations": [],
   "unimplementedContractOperations": [
-    "renderPortableDsp",
-    "recordObservation"
+    "renderPortableDsp"
   ],
   "previewBindings": [
     "cpp",
@@ -328,7 +334,7 @@
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
     "openProject", "describeCapabilities", "selectOffer", "makeInventory", "readBlobRange", "readFragment", "makeProposal",
-    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "submitGeneration"
+    "stageProposal", "queryTransaction", "commitProposal", "discardProposal", "expandLite", "collapseToLite", "interpretExpression", "submitGeneration", "recordObservation"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

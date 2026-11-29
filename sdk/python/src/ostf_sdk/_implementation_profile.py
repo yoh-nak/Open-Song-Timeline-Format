@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import datetime, timezone
 from math import isfinite, sqrt
 from struct import iter_unpack
 
@@ -9,6 +10,7 @@ from . import ByteSequence, MAX_SAFE_INTEGER, SDK_VERSION, SdkError
 from ._generation_exchange import _inspect_pcm_wave
 from ._json import _equal_json, _resolve_pointer, parse_json
 from ._package import OstfpInspection, _inspect_resource_dependencies
+from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 
 _ACTIONS = "read preserve write edit render generate convert exchange".split()
 _MODULES = "basic midi notation vocal audio production generative expression portable-dsp reproducibility lite efficient-exchange".split()
@@ -838,21 +840,97 @@ def recompute_implementation_observation_equality(
     if criterion not in ("bytes-equal", "json-value-equal"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "This operation supports native byte and JSON equality only.")
     resources = {row["resourceId"]: row["original"] for row in verified["bindings"]}
-    left = _select_equality_operand(resources[verified["subjectId"]], _object(claim.get("subject"), "/report/claims/subject"),
-                                    criterion)
-    if verified["referenceId"] is None:
-        if criterion != "bytes-equal" or claim.get("kind") != "preserved-result":
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The equality criterion requires a comparison reference.")
-        equal = True  # The complete subject identity was checked before any range selection.
-    else:
-        right = _select_equality_operand(resources[verified["referenceId"]],
-                                         _object(claim.get("reference"), "/report/claims/reference"), criterion)
-        equal = left == right if criterion == "bytes-equal" else _equal_json(left, right)
+    if verified["referenceId"] is None and (criterion != "bytes-equal" or claim.get("kind") != "preserved-result"):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The equality criterion requires a comparison reference.")
+    equal = _compare_equality_selection(_object(claim.get("subject"), "/report/claims/subject"),
+                                        None if verified["referenceId"] is None else _object(claim.get("reference"), "/report/claims/reference"),
+                                        criterion, resources)
     computed_status = "met" if equal else "unmet"
     observation = next(row for row in report["observations"] if row["id"] == verified["reference"]["recordId"])
     return {**verified, "scope": "implementation-observation-equality", "criterion": criterion, "equal": equal,
             "computedStatus": computed_status, "matchesReportedStatus": computed_status == verified["observedStatus"],
             "measurementConsistency": _inspect_measurement(observation, criterion, equal)}
+
+
+def _compare_equality_selection(subject, reference, criterion, resources):
+    left = _select_equality_operand(resources[subject["resourceId"]], subject, criterion)
+    if reference is None:
+        return True  # Caller verified the complete subject identity before selecting a range.
+    right = _select_equality_operand(resources[reference["resourceId"]], reference, criterion)
+    return left == right if criterion == "bytes-equal" else _equal_json(left, right)
+
+
+def record_packaged_equality_observation(project: OstfpInspection, claim_id: str, actor: dict, max_total_resource_bytes: int) -> dict:
+    """Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings."""
+    _id(claim_id, "/claimId")
+    actor = _object(actor, "/actor")
+    observation_id = _id(actor.get("observationId"), "/observationId")
+    environment_id = _id(actor.get("environmentId"), "/environmentId")
+    observer = _string(actor.get("observer"), "/observer")
+    platform = {key: _string(actor.get(key), "/" + key) for key in ("operatingSystem", "architecture")}
+    if type(max_total_resource_bytes) is not int or not 0 <= max_total_resource_bytes <= MAX_SAFE_INTEGER:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid combined resource byte limit.")
+    inventory = inspect_ostfp_host_inventory(project)
+    member = next((doc for doc in inventory["documents"] if doc["role"] == "reproducibility"), None)
+    if member is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "No active Reproducibility document.")
+    if inventory["packageVersion"] != "1.4.0" or member["family"] != "OSTF-Reproducibility" or member["version"] != "1.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected fixed OSTFP 1.4 with Reproducibility 1.0.")
+    report = _object(parse_json(project.read_member(member["path"]).copy_bytes(), require_number_round_trip=True), "/report")
+
+    def registry(key):
+        path = "/report/" + key
+        items = [_object(item, path) for item in _list(report.get(key), path)]
+        keys = _unique((_id(row.get("id"), path) for row in items), path)
+        return dict(zip(keys, items))
+
+    if observation_id in registry("observations") or environment_id in registry("environments"):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Supply fresh observation and environment IDs.")
+    claim = registry("claims").get(claim_id)
+    if claim is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Reproducibility claim.")
+    criterion = _object(claim.get("criterion"), "/report/claims/criterion").get("kind")
+    if (criterion, claim.get("kind")) not in (("bytes-equal", "preserved-result"), ("json-value-equal", "semantic-equivalence")):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a preservation or JSON equivalence claim.")
+    if (_list(claim.get("conditions"), "/report/claims/conditions")
+            or any(_list(claim.get(k, []), "/report/claims/" + k) for k in ("processIds", "environmentIds", "generationLinks"))
+            or any(_object(row.get("extensions", {}), "/report/extensions") for row in (report, claim))):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Additional conditions, provenance or extensions require independent review.")
+    resources = registry("resources")
+    subject = _object(claim.get("subject"), "/report/claims/subject")
+    reference = _object(claim["reference"], "/report/claims/reference") if "reference" in claim else None
+    if criterion == "json-value-equal" and reference is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing JSON reference.")
+    operand_ids = [_id(subject.get("resourceId"), "/report/claims/subject/resourceId")]
+    if reference is not None:
+        operand_ids.append(_id(reference.get("resourceId"), "/report/claims/reference/resourceId"))
+    required = _references(claim.get("requiredResourceIds"), resources, "/report/claims/requiredResourceIds")
+    evidence_ids = list(dict.fromkeys([*operand_ids, *required]))
+    remaining, operands = max_total_resource_bytes, {}
+    for resource_id in evidence_ids:
+        resource = resources.get(resource_id)
+        if resource is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing comparison resource.")
+        if _list(resource.get("dependencies", []), "/report/resources/dependencies") or _object(resource.get("extensions", {}), "/report/resources/extensions"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Resource dependencies and extensions require independent review.")
+        original = project.resolve_resource(member["path"], "reproducibilityResource", resource_id)
+        if original.byte_length > remaining:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Combined comparison resource limit exceeded.")
+        remaining -= original.byte_length
+        identity = original.identify()
+        if identity.sha256 != resource.get("sha256") or identity.byte_length != resource.get("byteLength"):
+            raise SdkError("SDK.STALE_ARTIFACT", "Comparison resource identity changed.")
+        operands[resource_id] = original
+    equal = _compare_equality_selection(subject, reference, criterion, operands)
+    environment = dict(id=environment_id, software=[dict(id="ostf-sdk-python", name="OSTF Python SDK", version=SDK_VERSION)],
+                       platform=platform, limitations=[])
+    observation = dict(id=observation_id, claimId=claim_id, status="met" if equal else "unmet", basis="independent-evaluation",
+                       observedAt=datetime.now(timezone.utc).isoformat(timespec="milliseconds"), observer=observer,
+                       environmentId=environment_id, evidenceResourceIds=evidence_ids,
+                       measurements=[dict(metric=criterion, value=equal, unit="boolean")],
+                       details="Compared the selected Manifest-bound resource bytes under the declared criterion.")
+    return dict(archiveIdentity=inventory["identity"], reportSha256=member["sha256"], path=member["path"],
+                environment=environment, observation=observation)
 
 
 PCM_WAVE_S16LE_DECODER = "ostf-sdk-riff-wave-s16le-v1"

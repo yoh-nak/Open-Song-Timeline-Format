@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 保存結果の比較から新規Observationを作成
+
+固定例09で、25バイトの素材が宣言どおり保持されていること、参照の36バイトとは一致しないこと、両方のJSON値が等しいことをTypeScript・Pythonで測定した。新規Observationには実行時刻、観測者、環境、比較した素材IDと真偽値を記録した。合計61バイトの上限を60に下げた比較は両SDKが拒否した。原本に収録された3件の `not-run` を維持し、実行結果1件を加えた両サンプルの出力が固定スキーマに通った。[TypeScript/Nodeの例](../examples/sdk/observe_equality.mjs)・[Pythonの例](../examples/sdk/observe_equality.py)
+
+WindowsでTypeScriptビルド・全73試験、Python全63試験が成功。固定5.4 SDK Contractで部分実装は16操作となった。次はPortable DSPの対応プリミティブで、明示的なクロックとサンプル列を入力して実際の音声出力を計算する。条件付き比較や生成プロセスの再実行は残る。先行するExpression解釈の配布CIも成功した。[配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46300401463)
+
 ## Expressionのノート提案と競合を実行レポートに記録
 
 固定例03と6.0候補版の両方で、ホストが許可した先頭ノートのvelocity提案は60、保存された値は80となった。同順位で値が異なる2レーンは `priority-tie` として両方のIDを報告し、数値を返さなかった。共通の派生例14件で必須レーンの優先、重み付き平均、偶数丸め、クランプ、所有Clipと発音位置などを確認した。[試験入力](../sdk/fixtures/expression-velocity.json)

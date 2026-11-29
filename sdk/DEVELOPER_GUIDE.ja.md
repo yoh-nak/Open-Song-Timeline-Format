@@ -1,5 +1,16 @@
 # OSTF SDK 開発者マニュアル
 
+## 保存したJSONをバイト単位と値単位で比較する
+
+基準資料を展開し、TypeScriptをビルドした後、次のいずれかをリポジトリのルートから実行する。
+
+```text
+node examples/sdk/observe_equality.mjs
+python examples/sdk/observe_equality.py
+```
+
+固定例09の2ファイルはJSONとして同じ値を表すが、保存バイトは25バイトと36バイトで異なる。例は `different-stored-bytes` を評価し、標準出力に4件のObservationを持つ文書を出す。末尾の `unmet` が今回の実測で、先頭の3件は作者が保存した `not-run` である。元のOSTFPは引き続き参照できる。自分のホストに組み込む際は、実際の観測者とプラットフォームを渡し、結果に添付された元文書のSHA-256と対象プロジェクトを照合する。[使用可能な比較と上限](API_REFERENCE.md#record-a-packaged-equality-observation)
+
 ## Expressionのカーブを曲の時計で読む
 
 固定例03を `inspectOstfp` または `inspect_ostfp` で開き、曲頭から15,360 Source Tickのエネルギーを求める。読み取り上限はこのレーンに収録された3点とする。

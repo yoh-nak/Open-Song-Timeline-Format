@@ -1,0 +1,8 @@
+{
+  "project": "09-reproducibility.ostfp",
+  "claims": [
+    {"id": "retain-a", "metric": "bytes-equal", "value": true, "bytes": 25, "resources": ["reference-a"]},
+    {"id": "different-stored-bytes", "metric": "bytes-equal", "value": false, "bytes": 61, "resources": ["reference-a", "reference-b"]},
+    {"id": "same-json-values", "metric": "json-value-equal", "value": true, "bytes": 61, "resources": ["reference-a", "reference-b"]}
+  ]
+}

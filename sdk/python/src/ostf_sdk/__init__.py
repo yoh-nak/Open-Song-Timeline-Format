@@ -348,6 +348,8 @@ from ._dsp_fallback_replacement import DraftDspFallbackReplacement, verify_draft
 __all__ += ["DraftDspFallbackReplacement", "verify_draft_dsp_fallback_replacement"]
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
 from ._expression import interpret_expression_velocity, sample_expression_source_lane
+from ._implementation_profile import record_packaged_equality_observation
+__all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]
 from ._package import (OstfpProductionHostExtension, add_candidate_production_host_extension, remove_candidate_production_host_extension,

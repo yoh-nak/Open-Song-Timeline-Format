@@ -147,6 +147,39 @@ class ByteContractTests(unittest.TestCase):
                     expected["value"] = case["value"]
                 self.assertEqual(report["evaluations"], [expected])
 
+    def test_record_equality_observation(self):
+        from datetime import datetime
+        import platform
+        root = Path(__file__).resolve().parents[3]
+        cases = json.loads((root / "sdk/fixtures/reproducibility-equality.json").read_bytes())
+        source = (root / "reference/ostf-5.4.0/examples" / cases["project"]).read_bytes()
+        project = inspect_ostfp(source, OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=25))
+        actor = dict(observationId="test.observed", environmentId="test.environment", observer="OSTF conformance test",
+                     operatingSystem=platform.system(), architecture=platform.machine())
+        record = ostf_sdk.record_packaged_equality_observation
+        for case in cases["claims"]:
+            result = record(project, case["id"], actor, case["bytes"])
+            environment, observation = result["environment"], result["observation"]
+            self.assertEqual(result["reportSha256"], project.read_member(result["path"]).identify().sha256)
+            self.assertEqual(result["archiveIdentity"], project.original.identify().as_dict())
+            self.assertEqual(observation["environmentId"], environment["id"])
+            self.assertEqual(environment["platform"], {k:actor[k] for k in ("operatingSystem", "architecture")})
+            self.assertEqual(observation["claimId"], case["id"])
+            self.assertEqual(observation["basis"], "independent-evaluation")
+            self.assertEqual(observation["status"], "met" if case["value"] else "unmet")
+            self.assertIsNotNone(datetime.fromisoformat(observation["observedAt"]).tzinfo)
+            self.assertEqual(observation["evidenceResourceIds"], case["resources"])
+            self.assertEqual(observation["measurements"], [dict(metric=case["metric"], value=case["value"], unit="boolean")])
+            with self.assertRaises(SdkError) as failure:
+                record(project, case["id"], actor, case["bytes"] - 1)
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        for override in (dict(observationId="expected-retention"), dict(environmentId="illustrative-environment")):
+            with self.assertRaises(SdkError) as failure:
+                record(project, "retain-a", {**actor, **override}, 25)
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        original = json.loads(project.read_member("reproducibility.json").copy_bytes())
+        self.assertTrue(all(o["status"] == "not-run" for o in original["observations"]))
+
     def test_author_efficient_proposal(self):
         from ostf_sdk import check_efficient_proposal_resources, inspect_efficient_proposal, make_efficient_proposal
         from base64 import b64decode

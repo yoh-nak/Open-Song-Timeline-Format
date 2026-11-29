@@ -2,6 +2,12 @@
 
 **Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Record a packaged equality observation
+
+`recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (async) and `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` measure an active Reproducibility 1.0.0 claim in a fixed OSTFP. Supply fresh `observationId` and `environmentId`, the actual `observer`, `operatingSystem` and `architecture` in `actor`. The SDK records the current UTC time, its own name and version, the boolean measurement, and the IDs of the inspected resources. The byte budget covers the complete distinct local operands and required resources before selector application.
+
+The operation accepts unconditional stored-byte preservation and JSON semantic equality. It uses the native selectors supported by the equality verifier. Missing evidence or unsupported conditions, dependencies and process-bound claims preclude a measured result. The return value contains the input archive identity, report path and digest, plus detached native `environment` and `observation` records for a host to retain. A byte difference is a measured `unmet` result. [Node example](../examples/sdk/observe_equality.mjs) and [Python example](../examples/sdk/observe_equality.py)
+
 ### Sample an Expression source lane
 
 `sampleExpressionSourceLane(project, laneId, atTick, maxPoints)` (async) and `sample_expression_source_lane(project, lane_id, at_tick, max_points)` read the active Expression companion of an inspected OSTFP. The result identifies the archive, Expression member and SHA-256, lane, dimension namespace and version, unit, authored target and Source Tick. Its `value` is a binary64 curve sample inside the lane range, or null outside it (Python `None`). The target selector still belongs to the author. Sampling precedes checking whether a particular Note belongs to that selector.
@@ -230,7 +236,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | `interpretExpression` | Evaluates one note-velocity mapping on the Score clock. Returns an implementation report bound to the evaluated project, including contributing lanes and unresolved conflicts. |
 | `renderPortableDsp` | Supported graph execution, state/precision/timing rules and real audio results. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
-| `recordObservation` | Actual measured/executed records with real provenance; never relabel expected fixtures. |
+| `recordObservation` | Authors native measured byte-preservation and JSON-equivalence observations for unconditional fixed 1.0.0 claims with local resource bindings. |
 
 Actual 6.0 requirements will be determined by the draft decisions and implementation work. The inherited conceptual names provide traceability; they do not prescribe a single class hierarchy or require every language to implement every function at once.
 
