@@ -274,11 +274,14 @@ jobs:
                           data = json.dumps(invalid_manifest).encode()
                       output.writestr(member.filename, data, compress_type=member.compress_type)
               if key in valid_scores:
-                  expected_variant = {**expected, "specialTracks": []} if key == "vocal-performance-without-profile" else expected
-                  assert json.loads(subprocess.check_output([executable, invalid_path])) == expected_variant
+                  expected_variant = dict(expected)
+                  if key == "vocal-performance-without-profile":
+                      expected_variant.pop("specialTracks")
+                  actual_variant = json.loads(subprocess.check_output([executable, invalid_path]))
+                  assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
               expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key else "SDK.UNRESOLVED_RESOURCE"
-              assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, rejected
+              assert rejected.returncode == 1 and rejected.stderr.strip() == expected_error, (key, expected_error, rejected)
           print("C++ overview rejected unresolved primary melody, lyric and Chorus member references.")
           PY

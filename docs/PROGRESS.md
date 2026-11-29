@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Special TracksなしのCI対照試験をCLI出力に合わせる
+
+Ubuntu CI 46241010030でC++のビルドと候補OSTFPの読取は成功したが、対照ケースのJSON比較が失敗した。概要CLIはSpecial Tracks一覧が空の場合にキーを省略するため、期待値を実際の出力契約に合わせた。次の失敗時にケース名と観測値を記録する。差分検査済み。修正後のCIは未確認。
+
 ## C++ Score概要に歌詞アラインメント参照検査を追加
 
 Unit・Note・任意のVoice参照を解決する。Voiceを明示する場合はUnitの歌詞文書とNoteのTrackも照合する。不明Noteの拒否試験を追加した。アラインメントによるVocal Performanceの暗黙のNote所属は未対応。差分検査済み。実行結果はCI待ち。
