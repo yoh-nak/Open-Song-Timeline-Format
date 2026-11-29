@@ -20,7 +20,7 @@ const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspe
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
   inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, setCandidateScoreSubtitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, saveEfficientCheckpoint, stageDraftNoteSplits } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
 const { writeStoredOstfp } = await import(pathToFileURL(join(packageDirectory, "dist", "zip.js")));
 const operation = { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: ["edit-transaction"] };
@@ -958,6 +958,44 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       ]);
       assert.deepEqual(notes.slice(2), originalNotes.slice(1));
       console.log("Installed SDKs saved and reopened the native Note Splitter proposal in baseline and candidate OSTFP");
+      const { SqliteEfficientCheckpointStorage } = await import(pathToFileURL(join(packageDirectory, "storage", "sqlite.mjs")));
+      const checkpointPath = join(directory, "native-note-split.sqlite");
+      auditFiles.push(checkpointPath);
+      const storage = new SqliteEfficientCheckpointStorage(checkpointPath, limits.maxArchiveBytes);
+      const original = splitCandidate.output;
+      try {
+        const namespace = "active-project";
+        const saved = await saveEfficientCheckpoint(storage, namespace, undefined, original, limits.maxArchiveBytes);
+        assert.equal(saved.state, "saved");
+        const originalSelection = originalNotes.filter(note => splitNoteIds.includes(note.id))
+          .map(note => ({ noteId: note.id, startTick: note.start, endTick: note.start + note.duration }));
+        const reservedIds = originalNotes.map(note => note.id);
+        const plan = stageDraftNoteSplits(splitProposal, originalSelection, 0, 0, reservedIds, splitNewIds);
+        assert.deepEqual(plan[0].notes.map(note => note.noteId), ["n1", "n1.split"]);
+        const other = await saveEfficientCheckpoint(storage, "other-project", undefined, original, limits.maxArchiveBytes);
+        assert.equal(other.state, "saved");
+        const commit = await saveEfficientCheckpoint(storage, namespace, saved.revision, candidateSplit, limits.maxArchiveBytes);
+        assert.equal(commit.state, "saved");
+        assert.deepEqual(await saveEfficientCheckpoint(storage, namespace, saved.revision, candidateSplit, limits.maxArchiveBytes),
+          { state: "conflict" });
+        assert.throws(() => stageDraftNoteSplits(splitProposal, originalSelection, 0, 1, reservedIds, splitNewIds),
+          error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+        const committed = await storage.read(namespace);
+        assert.deepEqual(committed.bytes.copyBytes(), candidateSplit.copyBytes());
+        assert.deepEqual((await storage.read("other-project")).bytes.copyBytes(), original.copyBytes());
+        const undo = await saveEfficientCheckpoint(storage, namespace, commit.revision, original, limits.maxArchiveBytes);
+        assert.equal(undo.state, "saved");
+        assert.deepEqual((await storage.read("other-project")).bytes.copyBytes(), original.copyBytes());
+      } finally {
+        storage.close();
+      }
+      const reopenedStore = new SqliteEfficientCheckpointStorage(checkpointPath, limits.maxArchiveBytes);
+      try {
+        assert.deepEqual((await reopenedStore.read("active-project")).bytes.copyBytes(), original.copyBytes());
+      } finally {
+        reopenedStore.close();
+      }
+      console.log("Native Note Splitter host rejected a stale commit and restored the exact candidate OSTFP after reopening its checkpoint");
     }
     console.log("Installed TypeScript and Python hosts reopened each other's OSTF and OSTFP velocity edits");
     console.log("Installed SDKs reopened each other's baseline and candidate OSTFP Note splits with identical Score bytes");

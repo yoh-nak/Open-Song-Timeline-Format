@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Note Splitterの確定・競合・Undoを独立ホストで検証
+
+公開IIDから取得した試験VST3の分割提案を、選択時の改訂とホスト予約IDに対して検査した。既存のSQLiteチェックポイントAPIで候補OSTFPを条件付き保存し、同じ改訂に基づく競合と古い選択の再利用を拒否した。別プロジェクトの名前空間を維持し、Undo後にSQLiteを閉じて開き直してZIP原本との完全一致を確認した。製品DAWとStudio本体のUndo・保存経路は未検証。
+
+Studio製Note Splitの既存Windowsモジュール（SHA-256 `9530fdfe4e641b62ecec5c7be6857edcd66fa45eb03223f7828ea694eb59dabd`）を独立プローブで発見した。公開提案の2ノート・各4発音は隔離した両言語SDKの検査を通過した。次は、この製品提案も候補OSTFPの確定・再読込・Undo試験に通す。
+
 ## 2026-11-29 — 公開VST3のNote Splitter提案をOSTFPに保存
 
 独立Windowsプローブが試験VST3から公開IIDで取得した分割提案を、隔離したTypeScript・Python SDKで5.4と6.0候補のOSTFPに保存した。相互再読込でScoreの完全バイトが一致し、分割後のNote ID・時間・ベロシティ、空提案のNoteと選択外Noteの保持、候補OSTFPのプラグイン状態保持を確認した。次は公開提案の確定をホストの改訂・Undoと結び付ける経路、および実製品モジュールでの検証を進める。
