@@ -96,6 +96,28 @@ mod tests {
     use super::*;
 
     #[test]
+    fn checks_vocal_event_order_and_curve_gate() {
+        let note = ScoreNoteOverview { id: "n".into(), relative_start_tick: 5, start_tick: 15,
+            duration_ticks: 10, target: ScoreNoteTarget::Pitch(60), velocity: None, enabled: true };
+        let clip = ScoreClipOverview { id: "c".into(), name: None, enabled: true,
+            start_tick: 10, duration_ticks: 30, note_count: 1, notes: vec![note] };
+        let notes = HashMap::from([("n", &clip.notes[0])]);
+        for (value, expected) in [
+            (r#"{"phonemeEvents":[{"start":-4,"duration":5},{"start":-4,"duration":6}]}"#, Ok(())),
+            (r#"{"phonemeEvents":[{"start":-4,"duration":5,"order":0},{"start":-4,"duration":6,"order":-1}]}"#, Ok(())),
+            (r#"{"phonemeEvents":[{"start":0,"duration":5},{"start":0,"duration":6,"order":1}]}"#, Err(INVALID)),
+            (r#"{"phonemeEvents":[{"start":0,"duration":5,"order":1},{"start":0,"duration":6,"order":1}]}"#, Err(INVALID)),
+            (r#"{"breathEvents":[{"start":28,"duration":3}]}"#, Err(INVALID)),
+            (r#"{"pitchCurves":[{"targetNoteId":"n","points":[{"at":5},{"at":14}]}]}"#, Ok(())),
+            (r#"{"pitchCurves":[{"targetNoteId":"n","points":[{"at":15}]}]}"#, Err(INVALID)),
+            (r#"{"expressionCurves":[{"points":[{"at":9},{"at":9}]}]}"#, Err(INVALID)),
+        ] {
+            let value = parse(value.as_bytes()).unwrap();
+            assert_eq!(check_vocal_timing(object(&value).unwrap(), &clip, &notes), expected);
+        }
+    }
+
+    #[test]
     fn checks_vocal_event_reference_types() {
         let document = "doc".to_owned();
         let units = HashMap::from([("unit".to_owned(), &document)]);
@@ -346,6 +368,7 @@ fn check_lyrics(
             let pitched_notes: HashSet<_> = clip.notes.iter()
                 .filter(|note| matches!(note.target, ScoreNoteTarget::Pitch(_)))
                 .map(|note| note.id.as_str()).collect();
+            let note_index: HashMap<_, _> = clip.notes.iter().map(|note| (note.id.as_str(), note)).collect();
             let mut clip_voices = HashSet::new();
             for performance in performances {
                 let performance = object(performance)?;
@@ -368,10 +391,64 @@ fn check_lyrics(
                     aligned.iter().flat_map(|ids| local_notes.intersection(ids).copied()).collect()
                 };
                 check_vocal_event_refs(performance, voice_document, &units, &owned, &pitched_notes, entity_ids)?;
+                check_vocal_timing(performance, clip, &note_index)?;
             }
         }
     }
     Ok(primary)
+}
+
+fn check_vocal_timing(
+    performance: &HashMap<String, Json<'_>>, clip: &ScoreClipOverview,
+    notes: &HashMap<&str, &ScoreNoteOverview>,
+) -> Result<(), ByteError> {
+    let mut phoneme_orders = HashMap::<i64, (bool, HashSet<i64>)>::new();
+    for field in ["phonemeEvents", "techniques", "breathEvents"] {
+        for event in collection(performance.get(field))? {
+            let event = object(event)?;
+            let start = score_integer(event.get("start"))?;
+            let duration = visit_count(event.get("duration"))? as i64;
+            if start < -(clip.start_tick as i64) || duration == 0 || start + duration > clip.duration_ticks as i64 {
+                return Err(INVALID);
+            }
+            if field == "phonemeEvents" {
+                let (omitted, orders) = phoneme_orders.entry(start).or_default();
+                if event.contains_key("order") {
+                    if *omitted || !orders.insert(score_integer(event.get("order"))?) { return Err(INVALID); }
+                } else {
+                    if !orders.is_empty() { return Err(INVALID); }
+                    *omitted = true;
+                }
+            }
+        }
+    }
+    for field in ["pitchCurves", "expressionCurves"] {
+        for curve in collection(performance.get(field))? {
+            let curve = object(curve)?;
+            let pitch_gate = if field == "pitchCurves" {
+                let target = string(curve, "targetNoteId")?;
+                let note = notes.get(target.as_str()).ok_or(ByteError::UnresolvedResource)?;
+                Some(note.relative_start_tick..note.relative_start_tick + note.duration_ticks as i64)
+            } else {
+                None
+            };
+            let points = collection(curve.get("points"))?;
+            if points.is_empty() { return Err(INVALID); }
+            let mut previous = None;
+            for point in points {
+                let point = object(point)?;
+                let at = score_integer(point.get("at"))?;
+                if at < -(clip.start_tick as i64) || at > clip.duration_ticks as i64 ||
+                    previous.is_some_and(|prior| prior >= at) ||
+                    pitch_gate.as_ref().is_some_and(|gate| !gate.contains(&at))
+                {
+                    return Err(INVALID);
+                }
+                previous = Some(at);
+            }
+        }
+    }
+    Ok(())
 }
 
 fn check_vocal_event_refs(

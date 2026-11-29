@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのボーカルイベント時刻とカーブ範囲
+
+固定5.4の全網羅マニュアルのボーカル時刻規則に合わせ、同一Voice・Clip・開始Tickの音素イベントについて、順序の指定有無の混在と順序値の重複を拒否する。イベントの絶対開始・Clip終端、カーブ点の単調増加、Pitch Curve点の対象Noteゲート内（半開区間）を照合する。Windows Rust 1.85.1で単体17件と候補ZIPの統合1件が通過した。次はChorusメンバー参照とボーカルパラメーターの意味制約。
+
 ## 2026-11-29 — Rust SDKのボーカルカーブとイベント参照
 
 固定5.4のCoreスキーマと全網羅マニュアルのボーカル所有規則に沿い、Clip内のVoice重複、カーブやイベントのID、Voice所有Noteへの明示参照、Pitch Curveの音高付きNote、Phoneme Eventの歌詞文書所属を照合する。TypeScript生成候補ZIPにPitch CurveとPhoneme Eventを追加した。Windows Rust 1.85.1で単体16件と統合1件が通過した。次は同一ティックの音素イベント順序、カーブ範囲、Chorusメンバー参照。
