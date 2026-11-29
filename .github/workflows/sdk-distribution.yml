@@ -97,6 +97,27 @@ jobs:
           node --test --test-name-pattern '^draft history binds exact archive bytes and rejects conflicting claims$'             sdk/typescript/tests/bytes.test.mjs
           python3 sdk/python/tests/test_bytes.py ByteContractTests.test_draft_session_replays_exact_events_after_stop
 
+      - name: Check Python DSP resource resolution in the shared candidate
+        run: |
+          PYTHONPATH=sdk/python/src python3 - "$RUNNER_TEMP/ostf-candidate.ostfp" <<'PY'
+          import sys
+          from pathlib import Path
+          from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate
+
+          limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=16)
+          original = Path(sys.argv[1])
+          project = inspect_native_ostfp_candidate(original.read_bytes(), limits)
+          coefficients = project.resolve_resource("dsp.json", "dspResource", "coefficients")
+          assert coefficients.copy_bytes() == bytes([0, 0, 128, 63, 0, 0, 0, 63])
+          wrong_length = Path(str(original) + ".stale-dsp-resource-length.ostfp")
+          try:
+              inspect_native_ostfp_candidate(wrong_length.read_bytes(), limits)
+          except SdkError as error:
+              assert error.diagnostic.code == "SDK.INVALID_MANIFEST", error
+          else:
+              raise AssertionError("Inconsistent DSP resource length was accepted")
+          PY
+
       - name: Test the Rust preview and cross-SDK candidate reader
         run: |
           cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml

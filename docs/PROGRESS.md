@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Pythonでも共有候補のDSP素材を照合
+
+WindowsでPython SDKが共有候補の明示束縛から係数全8バイトを取得し、文書側の長さが異なる候補をSDK.INVALID_MANIFESTで拒否した。同じ試験をUbuntu・macOSのCIに追加した。WindowsのC++読込例ではDeflate再格納版でも係数のSHA-256が一致した。
+
 ## Portable DSP素材のOS別検証とDeflate版の照合
 
 CI 46262537957でUbuntu・macOSの候補および配布ジョブがすべて成功した。CI 46262741994の両OSのネイティブジョブで、C++の素材ダイジェストとRustの素材完全バイトが一致した。追加で、同じC++試験を既存のDeflate再格納版にも適用した。Deflate版の素材照合の実行結果は未確認。
