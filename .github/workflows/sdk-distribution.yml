@@ -1,0 +1,43 @@
+name: SDK distribution conformance
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distribution:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - name: Prepare pinned build and schema tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ostf-tools" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3 ajv@8.17.1
+          python -m pip install --disable-pip-version-check setuptools==77.0.3 wheel==0.45.1
+      - name: Verify isolated SDK packages and candidate schemas
+        env:
+          OSTF_DISTRIBUTION_TIMEOUT_MS: '600000'
+        run: |
+          export npm_execpath="$(npm root -g)/npm/bin/npm-cli.js"
+          python tools/bootstrap_baseline.py
+          node tools/build_native_draft_schemas.mjs "$RUNNER_TEMP/ostf-draft-schemas"
+          node tools/check_sdk_distribution.mjs \
+            "$RUNNER_TEMP/ostf-tools/node_modules/typescript/bin/tsc" \
+            "$(command -v python)" "" "$RUNNER_TEMP/ostf-draft-schemas" \
+            "$RUNNER_TEMP/ostf-tools/node_modules/ajv/dist/2020.js"
