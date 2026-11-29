@@ -2688,6 +2688,40 @@ else:
   const legacyRenderSource = await inspectOstfpMigrationSource(legacyRender, limits);
   const renderReview = planNativeOstfpMigration(legacyRenderSource);
   assert.ok(renderReview.blockers.some(item => item.code === "draft-production-review-required"));
+  const legacyProduction = legacyRenderSource.inspection.readMember("production.json");
+  const extractedRender = await sdk.extractOstfpMigrationReviewCompanions(legacyRender, limits, legacyProduction.byteLength);
+  assert.deepEqual(extractedRender.original.copyBytes(), legacyRender);
+  assert.equal(extractedRender.entries.length, 1);
+  assert.equal(extractedRender.entries[0].blocker.code, "draft-production-review-required");
+  assert.equal(extractedRender.entries[0].blocker.path, "production.json");
+  assert.deepEqual(extractedRender.entries[0].bytes.copyBytes(), legacyProduction.copyBytes());
+  await assert.rejects(sdk.extractOstfpMigrationReviewCompanions(legacyRender, limits, legacyProduction.byteLength - 1),
+    errorCode("SDK.RESOURCE_LIMIT"));
+  if (process.env.OSTF_TEST_PYTHON) {
+    const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
+      fileURLToPath(new URL("../../python/src", import.meta.url));
+    const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, extract_ostfp_migration_review_companions, inspect_ostfp_migration_source
+max_archive, max_expanded, max_members = json.loads(sys.argv[2])
+limits = OstfpLimits(max_archive_bytes=max_archive, max_expanded_bytes=max_expanded, max_members=max_members)
+archive = sys.stdin.buffer.read()
+production = inspect_ostfp_migration_source(archive, limits).inspection.read_member("production.json").copy_bytes()
+extracted = extract_ostfp_migration_review_companions(archive, limits, len(production))
+entry, = extracted.entries
+assert entry.blocker.code == "draft-production-review-required" and entry.blocker.path == "production.json"
+assert entry.bytes.copy_bytes() == production and extracted.original.copy_bytes() == archive
+try:
+    extract_ostfp_migration_review_companions(archive, limits, len(production) - 1)
+except SdkError as error:
+    assert error.diagnostic.code == "SDK.RESOURCE_LIMIT"
+else:
+    raise AssertionError("Too-small review extraction limit was accepted")
+`, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers])],
+    { input: legacyRender, encoding: "utf8", timeout: 30000 });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  }
   const options = { reissueAudioRenders: true };
   assert.equal(planNativeOstfpMigration(legacyRenderSource, options).eligible, true);
   const migratedRender = await migrateOstfpToNativeDraft(legacyRender, limits, options);
