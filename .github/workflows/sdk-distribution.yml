@@ -169,9 +169,11 @@ jobs:
                   method = zipfile.ZIP_STORED if member.filename == "mimetype" else zipfile.ZIP_DEFLATED
                   output.writestr(member.filename, source.read(member), compress_type=method)
           executable = directory / "ostf-cpp-build" / "inspect_ostfp_read_only"
-          resource_hash = subprocess.check_output(
-              [executable, original, "dsp.json", "dspResource", "coefficients"], text=True).strip()
-          assert resource_hash == hashlib.sha256(bytes([0, 0, 128, 63, 0, 0, 0, 63])).hexdigest()
+          expected_resource_hash = hashlib.sha256(bytes([0, 0, 128, 63, 0, 0, 0, 63])).hexdigest()
+          for package in (original, compressed):
+              resource_hash = subprocess.check_output(
+                  [executable, package, "dsp.json", "dspResource", "coefficients"], text=True).strip()
+              assert resource_hash == expected_resource_hash
           pin_option = "--verify-candidate-companion-pins"
           subprocess.run([executable, original, pin_option], check=True)
           for suffix in (".stale-expression.ostfp", ".stale-production-dependency.ostfp",

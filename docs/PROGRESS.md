@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Portable DSP素材のOS別検証とDeflate版の照合
+
+CI 46262537957でUbuntu・macOSの候補および配布ジョブがすべて成功した。CI 46262741994の両OSのネイティブジョブで、C++の素材ダイジェストとRustの素材完全バイトが一致した。追加で、同じC++試験を既存のDeflate再格納版にも適用した。Deflate版の素材照合の実行結果は未確認。
+
 ## DSP素材宣言の長さ不一致を照合
 
 DSP文書内の係数素材の長さだけを変更し、Manifestの文書SHA-256を再計算した。WindowsでTypeScriptの候補Readerは拒否した。C++の文書参照照合は通り、宣言素材の取得時にSDK.INVALID_MANIFESTで拒否した。RustとOS別の実行はCIで確認する。
