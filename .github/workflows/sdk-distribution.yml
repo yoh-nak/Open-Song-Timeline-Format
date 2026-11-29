@@ -49,7 +49,7 @@ jobs:
           test -f "$1/verification.json"
           node tools/verify_sdk_distribution_artifacts.mjs "$1"
 
-  rust-candidate:
+  native-candidate:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -70,3 +70,11 @@ jobs:
           cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml
           OSTF_TEST_SDK_CANDIDATE="$RUNNER_TEMP/ostf-candidate.ostfp" \
             cargo +1.85.1 test --offline --manifest-path sdk/rust/Cargo.toml reads_typescript_prepared_session_and_evidence -- --ignored
+
+      - name: Test C++17 byte storage and candidate ZIP reading
+        run: |
+          c++ -std=c++17 -I sdk/cpp/include sdk/cpp/tests/byte_sequence.cpp -o "$RUNNER_TEMP/ostf-byte-sequence"
+          "$RUNNER_TEMP/ostf-byte-sequence"
+          c++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/src/ostfp_unicode15.cpp \
+            sdk/cpp/tests/ostfp_stored_zip.cpp -o "$RUNNER_TEMP/ostf-stored-zip"
+          "$RUNNER_TEMP/ostf-stored-zip" "$RUNNER_TEMP/ostf-candidate.ostfp"
