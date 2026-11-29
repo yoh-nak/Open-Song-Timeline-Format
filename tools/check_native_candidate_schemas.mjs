@@ -18,7 +18,8 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence,
-  authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension } =
+  authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
+  inspectOstfpMigrationSource, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -1163,6 +1164,18 @@ const fixedSnapshot = JSON.parse(Buffer.from(sessionProjection.inspection.readMe
 assert.equal(fixedSnapshot.profile, "OSTF-Distributed-Session-0.7");
 assert.equal(fixedSnapshot.scoreSha256, (await sessionProjection.inspection.score.original.identify()).sha256);
 assert.deepEqual(fixedSnapshot.participants, [participant]);
+const fixedSessionPackage = sessionProjection.output.copyBytes();
+const fixedSessionMember = sessionProjection.inspection.readMember("session.json");
+const fixedSessionPlan = planNativeOstfpMigration(await inspectOstfpMigrationSource(fixedSessionPackage, limits));
+assert.deepEqual(fixedSessionPlan.blockers, [{ code: "draft-companion-unsupported", path: "session.json" }]);
+await assert.rejects(migrateOstfpToNativeDraft(fixedSessionPackage, limits),
+  error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && error.message.includes("draft-companion-unsupported"));
+const extractedSession = await extractOstfpMigrationReviewCompanions(fixedSessionPackage, limits, fixedSessionMember.byteLength);
+assert.deepEqual(extractedSession.original.copyBytes(), fixedSessionPackage);
+assert.equal(extractedSession.entries.length, 1);
+assert.deepEqual(extractedSession.entries[0].bytes.copyBytes(), fixedSessionMember.copyBytes());
+await assert.rejects(extractOstfpMigrationReviewCompanions(fixedSessionPackage, limits, fixedSessionMember.byteLength - 1),
+  error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
 await assert.rejects(projectCandidateOstfpToBaseline(prepared.output.copyBytes(), limits,
   { preparedSession: { participants: [{ ...participant, assignedTrackIds: [] }], maxDocumentBytes: 4096 } }),
 error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
@@ -1171,6 +1184,7 @@ if (python) {
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import BaselinePreparedSessionProjection, OstfpLimits, SdkError, migrate_draft_ostfp_to_candidate, project_candidate_ostfp_to_baseline
+from ostf_sdk import extract_ostfp_migration_review_companions, inspect_ostfp_migration_source, migrate_ostfp_to_native_draft, plan_native_ostfp_migration
 limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
 import json
 prepared = migrate_draft_ostfp_to_candidate(sys.stdin.buffer.read(), limits)
@@ -1185,6 +1199,24 @@ else:
 projection = project_candidate_ostfp_to_baseline(prepared.output.copy_bytes(), limits,
     prepared_session=BaselinePreparedSessionProjection(participants=(json.loads(sys.argv[2]),), max_document_bytes=4096))
 print(projection.output_identity.sha256)
+source = projection.output.copy_bytes()
+preflight = inspect_ostfp_migration_source(source, limits)
+plan = plan_native_ostfp_migration(preflight)
+assert [(item.code, item.path) for item in plan.blockers] == [("draft-companion-unsupported", "session.json")]
+member = projection.inspection.read_member("session.json")
+proof = extract_ostfp_migration_review_companions(source, limits, member.byte_length)
+assert proof.original.copy_bytes() == source
+assert len(proof.entries) == 1 and proof.entries[0].bytes.copy_bytes() == member.copy_bytes()
+for operation, expected in (
+    (lambda: migrate_ostfp_to_native_draft(source, limits), "SDK.UNSUPPORTED_FORMAT"),
+    (lambda: extract_ostfp_migration_review_companions(source, limits, member.byte_length - 1), "SDK.RESOURCE_LIMIT"),
+):
+    try:
+        operation()
+    except SdkError as error:
+        assert error.diagnostic.code == expected
+    else:
+        raise AssertionError("The fixed 0.7 migration boundary was not enforced")
 `, pythonSource, JSON.stringify(participant)], { input: Buffer.from(withSnapshot.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
@@ -1192,6 +1224,7 @@ print(projection.output_identity.sha256)
 }
 console.log("Migrated a prepared Distributed Session and projected it to fixed 0.7 with the pinned roster.");
 console.log("Checked Prepared Session projection blocker code and member path.");
+console.log("Checked fixed Distributed Session 0.7 migration refusal and bounded exact extraction.");
 
 const preparedScore = prepared.inspection.score.original;
 const combinedPin = { formatVersion: wire.score.version, sha256: hash(preparedScore.copyBytes()) };
