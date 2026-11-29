@@ -110,11 +110,17 @@ struct OstfSpecialTrackOverview final {
     std::vector<std::string> memberTrackIds{};
 };
 
+struct OstfHarmonyTarget final {
+    std::string type;
+    std::string id;
+};
+
 struct OstfHarmonySpan final {
     std::string id;
     std::uint64_t startTick;
     std::uint64_t durationTicks;
     std::optional<std::string> label;
+    std::vector<OstfHarmonyTarget> targets{};
 };
 
 struct OstfScoreOverview final {

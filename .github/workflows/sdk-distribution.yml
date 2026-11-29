@@ -156,7 +156,7 @@ jobs:
               for field in ("chords", "scales"):
                   spans = input_score.get("harmony", {}).get(field, [])
                   if spans:
-                      output[field] = [{key: span[key] for key in ("id", "start", "duration", "label") if key in span}
+                      output[field] = [{key: span[key] for key in ("id", "start", "duration", "label", "targets") if key in span}
                                        for span in spans]
                   else:
                       output.pop(field, None)

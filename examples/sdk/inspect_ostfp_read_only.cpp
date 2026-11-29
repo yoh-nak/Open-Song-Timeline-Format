@@ -58,6 +58,16 @@ jsoncons::json inspect(const char* path) {
             row["start"] = span.startTick;
             row["duration"] = span.durationTicks;
             if (span.label) row["label"] = *span.label;
+            if (!span.targets.empty()) {
+                Json targets(jsoncons::json_array_arg);
+                for (const auto& target : span.targets) {
+                    Json targetRow(jsoncons::json_object_arg);
+                    targetRow["type"] = target.type;
+                    targetRow["id"] = target.id;
+                    targets.push_back(std::move(targetRow));
+                }
+                row["targets"] = std::move(targets);
+            }
             rows.push_back(std::move(row));
         }
         result[kind] = std::move(rows);

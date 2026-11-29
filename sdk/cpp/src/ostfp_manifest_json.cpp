@@ -940,6 +940,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                                 if (found == targetKinds.end() || found->second != kind)
                                     throw ByteError("SDK.UNRESOLVED_RESOURCE");
                                 if (!seen.insert(targetId).second) invalid();
+                                spans.back().targets.push_back({kind, targetId});
                             }
                         }
                     }
