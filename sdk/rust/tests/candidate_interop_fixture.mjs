@@ -19,7 +19,11 @@ const score = json({
   ...core, version, document: { id: "session-score", revisionId: "r1" },
   song: { ...core.song, primaryLyricDocumentId: "lyric-doc",
     key: { state: "tonal", tonic: { step: "F", alter: 1 }, mode: "dorian" } },
-  timeline: { ...core.timeline, keyChanges: [{ id: "key-change", at: 480, key: { state: "atonal" } }] },
+  timeline: { ...core.timeline, sections: [
+    ...core.timeline.sections,
+    { id: "intro-early", name: "Early", start: 240, duration: 240 },
+    { id: "intro-late", name: "Late", start: 480, duration: 240 },
+  ], keyChanges: [{ id: "key-change", at: 480, key: { state: "atonal" } }] },
   specialTracks: { profileVersion: "1.0.0", id: "special-tracks", tracks: [
     { id: "chorus", name: "Chorus", kind: "chorus", memberTrackIds: ["vocal-track"] },
     { id: "vocal-track", name: "Vocal", kind: "vocal", voiceId: "voice" },
@@ -42,8 +46,8 @@ const score = json({
   }] }],
   performancePlans: [{ id: "plan", mode: "orderedFinite", defaultRealization: "fixed",
     visits: [
-      { id: "intro", ordinal: 0, parts: [], sourceRange: { start: 480, duration: 480 } },
       { id: "visit", ordinal: 1, parts: [], sourceRange: { start: 0, duration: 480 } },
+      { id: "intro", ordinal: 0, parts: [], sourceSectionIds: ["intro-late", "intro-early"] },
     ] }],
 });
 const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), json({

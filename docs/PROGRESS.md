@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 逆順のVisitとSectionを共通適合入力に追加
+
+CI 46246788664でUbuntu・macOS候補ジョブの成功を確認した。C++の空配列・省略と構造診断の修正を含む。次の共通入力ではVisitの記載をordinalの逆順にし、前のVisitを逆時系列の2つのSectionに分けた。前のVisitの先頭ソースTick 480と次の演奏開始Tick 480を維持し、配列順とソース時系列を取り違える実装を検出する。構文・差分検査を実施。更新入力による実行はCI待ち。
+
 ## 有限Visitの開始位置を3言語でCI照合
 
 同じ演奏経路の草案・候補OSTFPから、TypeScriptとPythonのセッション検証およびC++ Score概要を使って、Visit順と各Source・Performance開始Tickを照合する。比較対象はVisitの開始位置。全区間、Part、Rustの同じ投影は別工程。差分検査済み、実行はCI待ち。
