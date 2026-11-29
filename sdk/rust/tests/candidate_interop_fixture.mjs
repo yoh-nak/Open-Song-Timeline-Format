@@ -57,11 +57,35 @@ const score = json({
         parts: [{ trackId: melody.id, realization: "fixed", role: "support", replacesDirectionIds: ["intro-role"] }] },
     ] }],
 });
+const scoreHash = (await score.identify()).sha256;
+const scorePin = { formatVersion: version, sha256: scoreHash, documentId: "session-score", revisionId: "r1" };
+const production = json({
+  profile: "OSTF-Production-Session", profileVersion: "0.8.0-draft.1", score: scorePin,
+  channels: [{ id: "master", kind: "master", audioChannels: 2, gainDb: 0, pan: 0,
+    mute: false, solo: false, soloSafe: false, deviceIds: [], sends: [] }],
+});
+const productionHash = (await production.identify()).sha256;
+const expression = json({
+  profile: "OSTF-Musical-Expression", profileVersion: "1.1.0-draft.1", id: "expression",
+  score: scorePin, productionSha256: productionHash, resources: [],
+  vocabularies: [{ id: "basic", namespace: "urn:ostf:expression:basic:1", version: "1.0.0",
+    dimensions: [{ id: "energy", label: "Energy", definition: "Desired musical intensity.",
+      quantity: "relative-intent", unit: "normalized", minimum: 0, maximum: 1, neutral: 0.5 }] }],
+  lanes: [{ id: "energy.main", dimension: { vocabularyId: "basic", dimensionId: "energy" },
+    scope: { target: { kind: "entities", refs: [{ domain: "core", type: "track", id: melody.id }] },
+      range: { kind: "source-ticks", startTick: 0, durationTicks: 480 } },
+    adherence: "preferred", priority: 10, interpolation: "step", points: [{ atTick: 0, value: 0.5 }] }],
+});
 const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), json({
   packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "session", title: "Session",
-  score: { path: "score.ostf", format: "OSTF", version, sha256: (await score.identify()).sha256 },
-  documents: [], assets: [], bindings: [],
-}), score, [], limits);
+  score: { path: "score.ostf", format: "OSTF", version, sha256: scoreHash },
+  documents: [
+    { id: "production", role: "productionSession", path: "production.json", family: "OSTF-Production-Session",
+      version: "0.8.0-draft.1", sha256: productionHash },
+    { id: "expression", role: "expression", path: "expression.json", family: "OSTF-Musical-Expression",
+      version: "1.1.0-draft.1", sha256: (await expression.identify()).sha256 },
+  ], assets: [], bindings: [],
+}), score, [["production.json", production], ["expression.json", expression]], limits);
 const snapshot = await authorDraftSessionSnapshot(base.copyBytes(), limits, {
   sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "visit",
   participants: [{ participantId: "host", kind: "human", assignedTrackIds: [core.tracks[0].id] }],

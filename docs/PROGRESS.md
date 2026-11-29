@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 別SDK生成の候補にProductionとExpressionの依存を追加
+
+TypeScriptで作る共通候補OSTFPにProductionとExpressionを追加し、Scoreの文書ID・改訂ID、ExpressionのProduction SHA-256を実ファイルに束縛した。Windowsで草案と候補の生成・TypeScript再読込が成功。Rust相互運用試験に両役割と候補pinの検査を追加した。Rust実行はCIで確認する。
+
 ## Rust候補ExpressionのScore識別子を対照
 
 ScoreハッシュとProduction依存が一致する候補を使い、明示したdocumentIdとrevisionIdの一致例、それぞれを変更した拒否例を追加した。WindowsのRust 1.85.1でテストの型検査と警告検査が通過した。追加対照の実行はOS別CIで確認する。

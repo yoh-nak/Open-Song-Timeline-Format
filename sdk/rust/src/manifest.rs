@@ -480,12 +480,15 @@ mod tests {
         assert_eq!(archive.original().as_bytes(), bytes);
         let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
         for (role, path) in [
+            ("productionSession", "production.json"),
+            ("expression", "expression.json"),
             ("distributedSession", "session.json"),
             ("generation", "generation.json"),
             ("reproducibility", "reproducibility.json"),
         ] {
             assert!(bindings.documents.iter().any(|document| document.role == role && document.path == path));
         }
+        bindings.verify_candidate_companion_score_pins().unwrap();
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         let details = bindings.candidate_prepared_route_details().unwrap().unwrap();
         assert_eq!(details.route, route);
