@@ -29,8 +29,8 @@
   ],
   "rustPreview": { "path": "rust", "status": "partial-source-verification", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
   "candidateDistributionEvidence": {
-    "sourceCommit": "07fa1f02f57e9d8cfd59c7a84dc422766d3949ca",
-    "report": "../artifacts/sdk-distribution-OJG6jU/verification.json",
+    "sourceCommit": "6a2a6ab433fd6bdce2c9680786113c8264127a3d",
+    "report": "../artifacts/sdk-distribution-TeARVU/verification.json",
     "platform": "Windows x64",
     "runtimes": { "node": "24.19.0", "python": "3.13.9" },
     "wireVersions": {

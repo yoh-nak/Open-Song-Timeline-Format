@@ -219,7 +219,7 @@ if (mode === "--candidate-public-layout") {
   for (const [path, bytes] of staged) await writeFile(join(directory, path), bytes, { flag: "wx" });
   const normativeSources = [];
   for (const path of candidateNormativeSourcePaths) {
-    const bytes = await read(path);
+    const bytes = Buffer.from((await read(path)).toString("utf8").replace(/\r\n?/gu, "\n"));
     const targetPath = join(directory, "normative", path);
     await mkdir(dirname(targetPath), { recursive: true });
     await writeFile(targetPath, bytes, { flag: "wx" });
@@ -229,7 +229,7 @@ if (mode === "--candidate-public-layout") {
     kind: "OSTF Candidate Public Schema Layout", catalogVersion: 2, namespace: proposal.base,
     wireVersions: registry.releaseCandidateWireVersions,
     inheritedBaseline: { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 },
-    files, normativeSources,
+    files, normativeLineEndings: "LF", normativeSources,
   }, null, 2) + "\n", { flag: "wx" });
   console.log(`Staged ${files.length} candidate bundle files and their identities.`);
 } else {

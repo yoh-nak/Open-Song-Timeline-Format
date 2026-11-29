@@ -29,18 +29,23 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
       { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
   }
   if (catalog.catalogVersion === 2) {
+    if (catalog.normativeLineEndings !== undefined) {
+      assert.equal(catalog.normativeLineEndings, "LF", "Normative source line-ending convention");
+    }
     assert.deepEqual(catalog.normativeSources?.map(entry => entry.path).sort(), candidateNormativeSourcePaths,
       "Candidate normative source membership");
     for (const { path, byteLength, sha256 } of catalog.normativeSources) {
       const bytes = await readFile(join(directory, "normative", path));
       assert.equal(bytes.length, byteLength, `Normative source byte length: ${path}`);
       assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, `Normative source SHA-256: ${path}`);
+      if (catalog.normativeLineEndings === "LF") assert.ok(!bytes.includes(0x0d), `Normative source line endings: ${path}`);
       if (path === "registry/native-migration-draft-1.json") {
         assert.deepEqual(JSON.parse(bytes).releaseCandidateWireVersions, wire, "Packaged registry wire versions");
       }
     }
   } else {
     assert.equal(catalog.normativeSources, undefined, "Unexpected normative sources in historical catalog");
+    assert.equal(catalog.normativeLineEndings, undefined, "Unexpected normative line-ending convention in historical catalog");
   }
   const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
   const schemas = new Map();
