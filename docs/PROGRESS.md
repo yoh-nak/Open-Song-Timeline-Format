@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 移行保留時のConverter出力契約を記録
+
+再発行指定後も未知拡張で保留となる計画はUbuntu・macOSのCI 46258978642で4ジョブが通過した。後続のWindows試験で確認したmigrate-draftの終了値と標準出力JSONを、マニュアルと対応表へ反映した。書き出し拒否の追加ケースの隔離配布は未確認。
+
 ## 未知拡張が残るConverter書き出しの拒否を照合
 
 保存Renderの再発行を指定しても未知拡張が残る場合、両Converterのmigrate-draftがplan-migrationと同じ阻害理由をJSONで返し、出力を作らず元ZIPを保つことを確認した。WindowsのAudio Model対象試験が成功。追加対照の隔離配布は未確認。
