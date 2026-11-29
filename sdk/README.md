@@ -175,6 +175,8 @@ node tools/check_sdk_distribution.mjs TSC_JS PYTHON [PIP_ZIPAPP [SCHEMA_DIRECTOR
 
 候補OSTFPのホスト向け一覧は `ostf-validate --candidate-inventory FILE.ostfp` で取得できる。通常の候補検査に加え、成功時だけ `inventory` に素材・文書・履歴などの一覧を返す。
 
+Audio Modelの検査には `ostf-validate --audio-model --auto FILE.ostfp` を使う。固定5.4と6.0候補を判別し、Production文書内の診断と、前提の不備で検査を保留したRenderをJSONに出力する。診断があれば終了コード1を返す。
+
 準備済み分散セッションの開始Visitと経路を確認するには `ostf-validate --prepared-session-route --auto FILE.ostfp` を使う。JSONの `preparedSessionRoute` は計画、Visit ID、開始添字、全区間を返し、対象セッションがなければ `null` を返す。不正なスナップショットは終了コード1と診断を返す。
 
 有限計画を指定する場合は `ostf-validate --performance-plan PLAN_ID --auto-core FILE.ostf` または `ostf-validate --performance-plan PLAN_ID --auto FILE.ostfp` を使う。成功時の `performancePlan` はVisit順、演奏区間とTrack Partを返す。未解決の計画、区間の不整合、無効なPart置換は終了コード1とJSON診断を返す。

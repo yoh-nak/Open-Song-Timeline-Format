@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Validator CLIでAudio Modelの診断と保留Renderを取得
+
+TypeScript・Python CLIに--audio-model --autoを追加した。Windowsで固定5.4と候補の正常例、および窓素材の長さが不正な候補を検査した。異常例では診断・保留Render・終了コード1が一致し、入力ZIPを保持した。隔離配布CIで使われる焦点試験に追加した。
+
 ## 候補Audio Modelの診断APIとSTFT素材の位置
 
 TypeScript・Pythonに候補OSTFP用Audio Model検査APIを追加した。STFT素材の長さ・有限性・束縛の失敗を参照フィールドの位置に結び付けた。Windowsで両SDKがマスクのassetIdと窓のstft/windowAssetIdを区別し、欠落・長さ・非有限値の対照でProduction文書内の同じ位置を返した。隔離配布の実行結果は未確認。

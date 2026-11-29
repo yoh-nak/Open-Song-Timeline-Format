@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { limits, readBounded } from "./cli-input.mjs";
 import { ByteSequence, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectOstfp, inspectOstfpHostInventory, inspectScorePerformancePlanRoute, SdkError, validateCoreInterchange, validateCoreResourceStructure, validateCoreSongReferences,
-  validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCoreVocalReferences, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
+  validateCoreSpecialTrackReferences, validateCoreTakeGroups, validateCoreVocalReferences, validateCandidateAudioModel, validateOstfpAudioModel, validateOstfp, verifyPackagedPcmAudit } from "../dist/index.js";
 import { parseJson } from "../dist/json.js";
 import { readZip } from "../dist/zip.js";
 
@@ -11,6 +11,7 @@ const usage = "Usage: ostf-validate FILE.ostfp | ostf-validate --core FILE.ostf\
   + "       ostf-validate --candidate FILE.ostfp\n"
   + "       ostf-validate --candidate-inventory FILE.ostfp\n"
   + "       ostf-validate --candidate-core FILE.ostf\n"
+  + "       ostf-validate --audio-model --auto FILE.ostfp\n"
   + "       ostf-validate --prepared-session-route --auto FILE.ostfp\n"
   + "       ostf-validate --performance-plan PLAN_ID (--auto-core FILE.ostf | --auto FILE.ostfp)\n"
   + "       ostf-validate --pcm-audit [--scope SCOPE] AUDIT.json PROFILE.json CLAIM_ID EVIDENCE_INDEX FILE.ostfp MEMBER [RESOURCE_ID LOCAL_FILE ...]\n"
@@ -108,7 +109,8 @@ export async function main(args) {
   }
   if (args[0] === "--pcm-audit") return validatePcmAudit(args.slice(1));
   const preparedSession = args[0] === "--prepared-session-route";
-  if (preparedSession) {
+  const audioModel = args[0] === "--audio-model";
+  if (preparedSession || audioModel) {
     if (args.length !== 3 || args[1] !== "--auto") {
       console.error(usage);
       return 2;
@@ -164,6 +166,18 @@ export async function main(args) {
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;
       console.log(JSON.stringify({ reportVersion: 1, stage: "format-detection", diagnostics: [], error: error.diagnostic }));
+      return 1;
+    }
+  }
+  if (audioModel) {
+    const report = { reportVersion: 1, stage: "audio-model", diagnostics: [] };
+    try {
+      const audit = await (candidate ? validateCandidateAudioModel : validateOstfpAudioModel)(source, limits);
+      console.log(JSON.stringify({ ...report, ...audit, error: null }));
+      return audit.diagnostics.length ? 1 : 0;
+    } catch (error) {
+      if (!(error instanceof SdkError)) throw error;
+      console.log(JSON.stringify({ ...report, error: error.diagnostic }));
       return 1;
     }
   }

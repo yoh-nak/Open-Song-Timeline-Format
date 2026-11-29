@@ -2207,6 +2207,35 @@ if sys.argv[7]:
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     }
   }
+  const audioAuditDirectory = await mkdtemp(join(tmpdir(), "ostf-candidate-audio-audit-"));
+  const audioAuditPath = join(audioAuditDirectory, "project.ostfp");
+  try {
+    await writeFile(audioAuditPath, candidateShortWindow);
+    const expected = {
+      reportVersion: 1, stage: "audio-model",
+      ...await validateCandidateAudioModel(candidateShortWindow, limits), error: null,
+    };
+    assert.equal(expected.diagnostics.length, 1);
+    assert.equal(expected.deferredRenders.length, 1);
+    const args = ["--audio-model", "--auto", audioAuditPath];
+    const validator = installedSdk ? join(installedSdk, "bin", "ostf-validate.mjs")
+      : fileURLToPath(new URL("../bin/ostf-validate.mjs", import.meta.url));
+    const ts = spawnSync(process.execPath, [validator, ...args], { encoding: "utf8", timeout: 30000 });
+    assert.equal(ts.status, 1, ts.error?.message ?? ts.stderr);
+    assert.deepEqual(JSON.parse(ts.stdout), expected);
+    if (process.env.OSTF_TEST_PYTHON) {
+      const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ?? fileURLToPath(new URL("../../python/src", import.meta.url));
+      const py = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c",
+        "import sys; sys.path.insert(0, sys.argv[1]); from ostf_sdk.validate_cli import main; raise SystemExit(main(sys.argv[2:]))",
+        pythonSource, ...args], { encoding: "utf8", timeout: 30000 });
+      assert.equal(py.status, 1, py.error?.message ?? py.stderr);
+      assert.deepEqual(JSON.parse(py.stdout), expected);
+    }
+    assert.deepEqual(new Uint8Array(await readFile(audioAuditPath)), candidateShortWindow);
+  } finally {
+    await unlink(audioAuditPath);
+    await rmdir(audioAuditDirectory);
+  }
   curve.unit = "decibels";
   await assert.rejects(inspectNativeOstfpDraft(await maskPackage(), limits), /curve has incompatible source or unit/);
   curve.unit = "hertz";
