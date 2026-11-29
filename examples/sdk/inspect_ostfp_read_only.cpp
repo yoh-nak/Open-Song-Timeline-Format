@@ -73,6 +73,21 @@ jsoncons::json inspect(const char* path) {
                 for (const auto interval : span.intervals) intervals.push_back(static_cast<unsigned>(interval));
                 row["intervals"] = std::move(intervals);
             }
+            if (span.voicing) {
+                Json voicing(jsoncons::json_object_arg);
+                Json pitches(jsoncons::json_array_arg);
+                for (const auto pitch : span.voicing->pitches) pitches.push_back(static_cast<unsigned>(pitch));
+                voicing["pitches"] = std::move(pitches);
+                if (span.voicing->velocities) {
+                    Json velocities(jsoncons::json_array_arg);
+                    for (const auto velocity : *span.voicing->velocities) {
+                        if (velocity) velocities.push_back(static_cast<unsigned>(*velocity));
+                        else velocities.push_back(Json::null());
+                    }
+                    voicing["velocities"] = std::move(velocities);
+                }
+                row["voicing"] = std::move(voicing);
+            }
             if (!span.targets.empty()) {
                 Json targets(jsoncons::json_array_arg);
                 for (const auto& target : span.targets) {

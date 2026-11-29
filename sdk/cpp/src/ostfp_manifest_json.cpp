@@ -322,7 +322,7 @@ void checkScalePitch(const Json& scale) {
     checkIntervals(scale, 11);
 }
 
-void checkChordPitch(const Json& chord) {
+std::optional<OstfChordVoicing> chordVoicing(const Json& chord) {
     if (text(chord, "label").empty() || chord.contains("root") != chord.contains("intervals")) invalid();
     if (chord.contains("root")) {
         spelledPitchClass(required(chord, "root"));
@@ -330,17 +330,24 @@ void checkChordPitch(const Json& chord) {
     }
     if (chord.contains("bass")) spelledPitchClass(required(chord, "bass"));
     if (chord.contains("voicing")) {
+        OstfChordVoicing result;
         const auto& voicing = required(chord, "voicing");
         const auto& pitches = required(voicing, "pitches");
         if (!pitches.is_array() || pitches.empty()) invalid();
-        for (const auto& pitch : pitches.array_range()) integerValue(pitch, 0, 127);
+        for (const auto& pitch : pitches.array_range())
+            result.pitches.push_back(static_cast<std::uint8_t>(integerValue(pitch, 0, 127)));
         if (voicing.contains("velocities")) {
             const auto& velocities = required(voicing, "velocities");
             if (!velocities.is_array() || velocities.size() != pitches.size()) invalid();
-            for (const auto& velocity : velocities.array_range())
-                if (!velocity.is_null()) integerValue(velocity, 1, 127);
+            auto& values = result.velocities.emplace();
+            for (const auto& velocity : velocities.array_range()) {
+                if (velocity.is_null()) values.push_back(std::nullopt);
+                else values.push_back(static_cast<std::uint8_t>(integerValue(velocity, 1, 127)));
+            }
         }
+        return result;
     }
+    return std::nullopt;
 }
 
 OstfKeyOverview keyOverview(const Json& key) {
@@ -927,7 +934,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             optionalString(event, "label")});
                         if (std::string_view(field) == "scales") checkScalePitch(event);
                         if (std::string_view(field) == "chords") {
-                            checkChordPitch(event);
+                            spans.back().voicing = chordVoicing(event);
                             targetKinds.emplace(id, "chord");
                         } else if (event.contains("targets")) {
                             const auto& targets = required(event, "targets");

@@ -115,6 +115,11 @@ struct OstfHarmonyTarget final {
     std::string id;
 };
 
+struct OstfChordVoicing final {
+    std::vector<std::uint8_t> pitches;
+    std::optional<std::vector<std::optional<std::uint8_t>>> velocities;
+};
+
 struct OstfHarmonySpan final {
     std::string id;
     std::uint64_t startTick;
@@ -125,6 +130,7 @@ struct OstfHarmonySpan final {
     std::optional<OstfSpelledPitchClass> root{};
     std::optional<OstfSpelledPitchClass> bass{};
     std::vector<std::uint8_t> intervals{};
+    std::optional<OstfChordVoicing> voicing{};
 };
 
 struct OstfScoreOverview final {
