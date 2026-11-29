@@ -461,6 +461,33 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
     }
 }
 
+void checkVocalCurvePoints(const Json& event, std::int64_t clipStart, std::int64_t clipDuration,
+                           const std::pair<std::int64_t, std::int64_t>* pitchGate) {
+    const bool pitch = pitchGate != nullptr;
+    const auto interpolation = text(event, "interpolation");
+    if (interpolation != "linear" && interpolation != "step") invalid();
+    if (pitch) {
+        if (text(event, "unit") != "cents") invalid();
+    } else {
+        const auto parameter = text(event, "parameter");
+        if (parameter != "dynamics" && parameter != "breathiness" &&
+            parameter != "tension" && parameter != "brightness" && parameter != "voicing") invalid();
+    }
+    const auto& points = required(event, "points");
+    if (!points.is_array() || points.empty()) invalid();
+    std::optional<std::int64_t> previous;
+    for (const auto& point : points.array_range()) {
+        const auto at = integerField(point, "at", -clipStart, clipDuration);
+        const auto& valueField = required(point, "value");
+        if (!valueField.is_number()) invalid();
+        const auto value = valueField.as<double>();
+        if (!std::isfinite(value) || (!pitch && (value < 0 || value > 1))) invalid();
+        if ((previous && at <= *previous) ||
+            (pitch && (at < pitchGate->first || at >= pitchGate->second))) invalid();
+        previous = at;
+    }
+}
+
 std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& root, const Json& lyrics,
     const std::unordered_set<std::string>& documents, const std::unordered_set<std::string>& tracks,
     std::unordered_set<std::string>& entityIds, const std::vector<OstfTrackOverview>& trackOverview) {
@@ -627,28 +654,7 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                             }
                         }
                         if (!pitch && kind != "expressionCurves") continue;
-                        const auto interpolation = text(event, "interpolation");
-                        if (interpolation != "linear" && interpolation != "step") invalid();
-                        if (pitch) {
-                            if (text(event, "unit") != "cents") invalid();
-                        } else {
-                            const auto parameter = text(event, "parameter");
-                            if (parameter != "dynamics" && parameter != "breathiness" &&
-                                parameter != "tension" && parameter != "brightness" && parameter != "voicing") invalid();
-                        }
-                        const auto& points = required(event, "points");
-                        if (!points.is_array() || points.empty()) invalid();
-                        std::optional<std::int64_t> previous;
-                        for (const auto& point : points.array_range()) {
-                            const auto at = integerField(point, "at", -clipStart, clipDuration);
-                            const auto& valueField = required(point, "value");
-                            if (!valueField.is_number()) invalid();
-                            const auto value = valueField.as<double>();
-                            if (!std::isfinite(value) || (!pitch && (value < 0 || value > 1))) invalid();
-                            if ((previous && at <= *previous) ||
-                                (pitch && (at < gate->second.first || at >= gate->second.second))) invalid();
-                            previous = at;
-                        }
+                        checkVocalCurvePoints(event, clipStart, clipDuration, pitch ? &gate->second : nullptr);
                     }
                 }
             }
