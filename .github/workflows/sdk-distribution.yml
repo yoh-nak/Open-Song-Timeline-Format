@@ -206,6 +206,12 @@ jobs:
           invalid_scores["lyric-voice-track-id-collision"] = {
               **score, "lyrics": {**lyrics, "voices": [*lyrics["voices"], colliding_voice]}
           }
+          performances = clip["vocalPerformances"]
+          invalid_performance = {**performances[0], "noteIds": ["absent-note"]}
+          invalid_clip = {**clip, "vocalPerformances": [invalid_performance, *performances[1:]]}
+          invalid_scores["vocal-performance-note"] = {
+              **score, "tracks": [{**track, "clips": [invalid_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [

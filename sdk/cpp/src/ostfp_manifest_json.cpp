@@ -479,6 +479,27 @@ std::vector<OstfSpecialTrackOverview> specialTrackOverview(const Json& root, con
             if (!documents.count(document) || !tracks.count(track)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
         }
     }
+    for (const auto& track : required(root, "tracks").array_range()) {
+        for (const auto& clip : required(track, "clips").array_range()) {
+            if (!clip.contains("vocalPerformances")) continue;
+            const auto& performances = required(clip, "vocalPerformances");
+            if (!performances.is_array()) invalid();
+            std::unordered_set<std::string> noteIds;
+            for (const auto& note : required(clip, "notes").array_range()) noteIds.insert(text(note, "id"));
+            std::unordered_set<std::string> clipVoices;
+            for (const auto& performance : performances.array_range()) {
+                const auto id = text(performance, "id");
+                if (id.empty() || !entityIds.insert(id).second) invalid();
+                const auto voiceId = text(performance, "voiceId");
+                const auto voice = voices.find(voiceId);
+                if (voice == voices.end()) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+                if (voice->second.second != text(track, "id") || !clipVoices.insert(voiceId).second) invalid();
+                if (performance.contains("noteIds"))
+                    for (const auto& noteId : orderedIds(performance, "noteIds"))
+                        if (!noteIds.count(noteId)) throw ByteError("SDK.UNRESOLVED_RESOURCE");
+            }
+        }
+    }
     const auto& rows = required(profile, "tracks");
     if (!rows.is_array()) invalid();
     std::unordered_set<std::string> ids{profileId};

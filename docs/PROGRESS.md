@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++ Special Tracks読取でVocal Performanceの所属を検査
+
+Voiceが同じTrackに属すること、Clip内でVoiceが重複しないこと、明示Note参照が同じClipにあることを検査する。Vocal PerformanceのIDも既読の宣言と照合する。候補OSTFPに不明Noteを設定する拒否試験を追加した。アラインメントからの所属導出、イベント時刻とパラメーター検査、Special Tracksなしの経路は未対応。差分検査済み、実行結果はCI待ち。
+
 ## SectionのID衝突拒否を両OSで確認
 
 CI 46240480301のUbuntu・macOSネイティブ試験で、TrackとSectionのID衝突を拒否することを確認した。歌詞文書の追加拒否例はCI 46240549941のUbuntuで通過し、macOSは確認時点で実行中。Voice拒否例のCI 46240620609は未完了。次に、C++概要のID照合と別に、Vocal PerformanceのVoiceとNoteが正しいTrack・Clipに属するかの検査範囲を決める。
