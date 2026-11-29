@@ -111,7 +111,7 @@ Preserving an opaque companion does not establish semantic `read` of that module
 | 単体候補OSTF | 曲名の置換、副題の追加・置換・削除、単体Coreの5.4への投影に対応する。 | SDKの編集では元のSHA-256とバイト長が必要。Converterは入力と出力の識別子を返し、既存出力への上書きを拒否する。投影は固定5.4の対応範囲と再移行の完全一致を要求する。 |
 | 候補OSTFP | パッケージ内Scoreの曲名を置換し、副題を追加・置換・削除する。依存する文書の束縛を更新し、対応する素材や文書を5.4へ投影する。 | 操作ごとの依存文書の条件はAPIリファレンスを参照。保存Render、証拠、準備済みセッションには個別の条件がある。 |
 
-候補適合試験では、固定Portable DSP例04の任意補足文書のManifest宣言と完全バイトを、候補編集後と5.4への投影後に照合した。Windowsで両SDKの投影ZIPのSHA-256が一致した。往復テストはUbuntu 24.04とmacOS 15の隔離配布CI 46255458309でも成功した。JSONに改行だけを追加して旧SHA-256を宣言した入力は、両SDKが `SDK.INVALID_MANIFEST` で拒否した。拒否ケースもUbuntu 24.04とmacOS 15の隔離配布CI 46255726775で通過した。
+候補適合試験では、固定Portable DSP例04の任意補足文書のManifest宣言と完全バイトを、候補編集後と5.4への投影後に照合した。Windowsで両SDKの投影ZIPのSHA-256が一致した。往復テストはUbuntu 24.04とmacOS 15の隔離配布CI 46255458309でも成功した。未対応の任意補足を履歴に退避し、候補から元ZIPを完全復元する経路も両OSの隔離配布CI 46256197194で確認した。退避文書を現在状態の5.4出力から外し、履歴IDを返す対照はWindowsの両SDKで確認した。JSONに改行だけを追加して旧SHA-256を宣言した入力は、両SDKが `SDK.INVALID_MANIFEST` で拒否した。拒否ケースもUbuntu 24.04とmacOS 15の隔離配布CI 46255726775で通過した。
 
 固定Portable DSP例04を用いた配布CLI試験では、同じ候補Scoreへの曲名編集と、副題の追加・置換・削除について、単体OSTFとOSTFPから投影した5.4のScoreを完全バイトで比較する。
 
