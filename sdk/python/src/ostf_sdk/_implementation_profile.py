@@ -1,10 +1,11 @@
 """Bounded inspection of Implementation Profile 1.0 declarations."""
 
+import json
 import re
 from math import isfinite, sqrt
 from struct import iter_unpack
 
-from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
+from . import ByteSequence, MAX_SAFE_INTEGER, SDK_VERSION, SdkError
 from ._generation_exchange import _inspect_pcm_wave
 from ._json import _equal_json, _resolve_pointer, parse_json
 from ._package import OstfpInspection, _inspect_resource_dependencies
@@ -13,6 +14,27 @@ _ACTIONS = "read preserve write edit render generate convert exchange".split()
 _MODULES = "basic midi notation vocal audio production generative expression portable-dsp reproducibility lite efficient-exchange".split()
 _UPPER_BOUNDS = set("maxProjectBytes maxAssetBytes maxJsonDepth maxTracks maxNodes maxFrames maxConcurrentJobs maxChunkBytes".split())
 _SET_BOUNDS = {"sampleRatesHz": 768000, "audioChannels": 256}
+
+
+def describe_capabilities() -> bytes:
+    """Return this binding's declared conversion offer as UTF-8 profile bytes."""
+    profile = {
+        "profile": "OSTF-Implementation-Profile", "profileVersion": "1.0.0", "id": "sdk-python",
+        "implementation": {"id": "org.ostf.sdk.python", "name": "OSTF Python SDK", "version": SDK_VERSION},
+        "claims": [{
+            "id": "standalone-lite-conversion", "module": "lite", "moduleVersion": "1.0.0", "actions": ["convert"],
+            "families": [{"family": "OSTF-Lite", "versions": ["1.0.0"]}, {"family": "OSTF", "versions": ["5.4.0"]}],
+            "featureIds": ["lite.expand", "lite.collapse"], "scope": "bounded",
+            "limitations": [
+                "Standalone Lite and Core only. Callers supply byte and event limits.",
+                "Strict collapse requires a supported Score whose Lite expansion reproduces its logical content.",
+            ],
+            "dependencyIds": [], "basis": "self-declared", "evidence": [],
+        }],
+        "offers": [{"id": "standalone-lite", "claimIds": ["standalone-lite-conversion"], "dependencyIds": []}],
+        "dependencies": [],
+    }
+    return json.dumps(profile, separators=(",", ":")).encode("utf-8")
 
 
 def _invalid(path):
@@ -177,7 +199,10 @@ def inspect_implementation_profile(source: bytes | bytearray, max_byte_length: i
         action_path = f"{path}/actions"
         actions = _unique((_one_of(item, _ACTIONS, action_path) for item in _list(row.get("actions"), action_path, 1)),
                           action_path)
+        feature_path = f"{path}/featureIds"
+        feature_ids = _unique((_string(item, feature_path) for item in _list(row.get("featureIds", []), feature_path)), feature_path)
         claims.append({"id": _id(row.get("id"), path), "module": _one_of(row.get("module"), _MODULES, f"{path}/module"),
+                       "moduleVersion": row["moduleVersion"], "featureIds": feature_ids,
                        "basis": basis, "scope": scope, "limitations": limitations, "actions": actions, "families": tuple(families),
                        "dependencyIds": _references(row.get("dependencyIds"), dependency_ids, f"{path}/dependencyIds"),
                        "evidence": evidence, "evidenceRecordTypes": record_types,

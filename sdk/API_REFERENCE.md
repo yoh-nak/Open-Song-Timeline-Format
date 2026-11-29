@@ -1,8 +1,14 @@
 # SDK scaffold API reference
 
-**Development API 0.1.0-dev.0 · Authored, not executed or certified**
+**Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
 This reference covers byte ownership and the bounded Core and OSTFP inspection APIs. It does not declare an OSTF 6.0 serialization or completion of the 17 conceptual SDK Contract operations. Public names and signatures may change before SDK 1.0.
+
+## Describe this implementation
+
+`describeCapabilities(): Uint8Array` and Python `describe_capabilities() -> bytes` return UTF-8 bytes of an Implementation Profile 1.0.0 for the running binding. Each call yields the same content for the same declaration. A caller can keep the bytes and their digest when binding a conversion request. The two bindings have distinct implementation IDs and use the SDK semantic version.
+
+The offer `standalone-lite` declares bounded `convert` for Lite 1.0.0 and Core 5.4.0. Its feature IDs are `lite.expand` and `lite.collapse`. The limitations describe the supported standalone inputs and caller-supplied budgets. The claim's basis is `self-declared`. Hosts can read `moduleVersion`, `featureIds` and `limitations` on the claim returned by the profile inspector. [Examples in both languages](DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
 
 ## Candidate MIDI Take Group validation
 
@@ -177,7 +183,7 @@ The 17 conceptual operations remain incomplete. The inspection APIs above cover 
 | Conceptual operation from the 5.4 SDK Contract | Concrete work before support can be declared |
 |---|---|
 | `openProject` | Extend Core metadata and OSTFP prefix inspection with native package rules, full structure checks and dependency resolution. |
-| `describeCapabilities` | Truthful module/action/version claims and coherent offers based on actual implementation. |
+| `describeCapabilities` | Extend the bounded standalone Lite offer as other module/action/version combinations are specified and verified. |
 | `selectOffer` | Compatible complete offers, limitations and dependencies without combining incompatible offers. |
 | `makeInventory` | Whole-project or musical-state closure and exact inventory bytes. |
 | `readBlobRange` | Authorized resource resolution, exact resource identity, bounded reads and failure semantics. |

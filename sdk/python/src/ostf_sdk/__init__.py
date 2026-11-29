@@ -8,6 +8,7 @@ SDK_VERSION = "0.1.0-dev.0"
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
 __all__ = [
+    "describe_capabilities",
     "inspect_implementation_profile",
     "inspect_implementation_profile_evidence",
     "inspect_packaged_observation_availability",
@@ -195,7 +196,7 @@ from ._native_adoption import (
 from ._native_session import BaselinePreparedSession, author_baseline_prepared_session, DraftSessionSnapshotVerification, attach_draft_session_snapshot, author_draft_session_snapshot, inspect_score_performance_plan_route, verify_draft_session_lifecycle, verify_draft_session_snapshot
 from ._native_session import inspect_baseline_session_state_event, project_draft_session_lifecycle_to_baseline, verify_baseline_session_state_history
 from ._baseline_session_storage import commit_baseline_session_state_event, initialize_baseline_session_history, read_baseline_session_history
-from ._implementation_profile import check_implementation_offer, inspect_implementation_profile, inspect_implementation_profile_evidence, recompute_implementation_observation_equality, verify_implementation_observation_bindings
+from ._implementation_profile import check_implementation_offer, describe_capabilities, inspect_implementation_profile, inspect_implementation_profile_evidence, recompute_implementation_observation_equality, verify_implementation_observation_bindings
 from ._implementation_profile import PCM_WAVE_S16LE_DECODER, PcmComparisonUnavailableError, recompute_implementation_observation_pcm, verify_packaged_pcm_audit, verify_packaged_pcm_audit_origins, verify_pcm_audit_record, verify_pcm_audit_scope
 from ._implementation_profile import inspect_packaged_observation_availability, recompute_packaged_observation, validate_reproducibility_graph
 from ._native_time_map import DraftTimeMapEvaluation, evaluate_draft_core_time_map, evaluate_draft_ostfp_time_map

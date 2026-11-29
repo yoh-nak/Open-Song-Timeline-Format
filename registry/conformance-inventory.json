@@ -356,7 +356,7 @@
       "normativeMembers": [
         "docs/IMPLEMENTATION_PROFILES.md"
       ],
-      "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "sdk/fixtures/pcm-observation-comparison.json"],
+      "witnessPaths": ["sdk/typescript/tests/bytes.test.mjs", "sdk/python/tests/test_bytes.py", "sdk/fixtures/pcm-observation-comparison.json", "tools/check_native_candidate_schemas.mjs"],
       "nextWitness": "Exercise combined evidence scopes with recomputation or explicit separate verification"
     },
     "lite": {
@@ -367,7 +367,7 @@
         "sdk/typescript/tests/bytes.test.mjs",
         "sdk/python/tests/test_bytes.py"
       ],
-      "nextWitness": "Resolve both the Lite song and ConversionReport from a staged candidate distribution using its included fixed baseline."
+      "nextWitness": "Extend verified conversion coverage with inputs exercising the declared Lite directions and refusal boundaries."
     },
     "efficient-exchange": {
       "normativeMembers": [

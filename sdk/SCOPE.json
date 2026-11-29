@@ -7,6 +7,15 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "declaredImplementationProfile": {
+    "profileVersion": "1.0.0",
+    "typescript": "describeCapabilities",
+    "python": "describe_capabilities",
+    "offerId": "standalone-lite",
+    "scope": "bounded",
+    "features": ["lite.expand", "lite.collapse"],
+    "basis": "self-declared"
+  },
   "candidateMidiTakeGroupValidation": {
     "scoreVersion": "6.0.0",
     "typescript": "validateCandidateCoreTakeGroups",
@@ -197,7 +206,6 @@
   ],
   "nativeModuleConformanceClaims": [],
   "unimplementedContractOperations": [
-    "describeCapabilities",
     "selectOffer",
     "makeInventory",
     "readBlobRange",
@@ -228,7 +236,7 @@
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
-    "openProject", "expandLite", "collapseToLite"
+    "openProject", "describeCapabilities", "expandLite", "collapseToLite"
   ],
   "boundedInspections": [
     "standalone Core 5.4.0 metadata and original bytes",

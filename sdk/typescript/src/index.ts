@@ -5,6 +5,7 @@
  */
 
 export const SDK_VERSION = "0.1.0-dev.0" as const;
+export { describeCapabilities } from "./implementation-profile.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

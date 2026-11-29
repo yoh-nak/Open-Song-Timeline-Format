@@ -1,5 +1,29 @@
 # OSTF SDK 開発者マニュアル
 
+## SDKの対応機能を取得する
+
+インストールしたSDKに問い合わせると、その実装のID、版、対応する変換方向、入力の制限を取得できます。次の例は単体のLiteとCoreを相互変換するホスト向けです。
+
+```js
+import { describeCapabilities, inspectImplementationProfile } from "ostf-sdk-development";
+const profile = inspectImplementationProfile(describeCapabilities(), 16384);
+const offer = profile.offers.find(item => item.id === "standalone-lite");
+for (const claim of profile.claims.filter(item => offer?.claimIds.includes(item.id))) {
+  console.log(claim.featureIds, claim.limitations);
+}
+```
+
+```python
+from ostf_sdk import describe_capabilities, inspect_implementation_profile
+profile = inspect_implementation_profile(describe_capabilities(), 16384)
+offer = next(item for item in profile["offers"] if item["id"] == "standalone-lite")
+for claim in profile["claims"]:
+    if claim["id"] in offer["claimIds"]:
+        print(claim["featureIds"], claim["limitations"])
+```
+
+厳密な縮約では、再展開して元のScoreの内容を再現できるかを実データで判定します。ホストは変換時に入力バイト・出力バイト・イベント数の上限を渡し、対象外のScoreでは変換報告書の損失項目を利用できます。[SDK API](API_REFERENCE.md)
+
 ## Core を読み、原本を別ファイルへ保存する
 
 ルートで基準版を展開し、TypeScript の場合は [SDK README](README.md) のビルド手順を使います。リポジトリのルートで、使う言語のコマンドを選びます。

@@ -1,4 +1,4 @@
-import { ByteSequence, type ArtifactIdentity } from "./index.js";
+import { ByteSequence, SDK_VERSION, type ArtifactIdentity } from "./index.js";
 import { SdkError, type Diagnostic } from "./errors.js";
 import { equalJson, parseJson, resolvePointer } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
@@ -10,6 +10,27 @@ const modules = "basic midi notation vocal audio production generative expressio
 const upperBounds = "maxProjectBytes maxAssetBytes maxJsonDepth maxTracks maxNodes maxFrames maxConcurrentJobs maxChunkBytes".split(" ");
 const setBounds = new Map([["sampleRatesHz", 768000], ["audioChannels", 256]]);
 type Limits = Readonly<Record<string, number | readonly number[]>>;
+
+/** Return a fresh UTF-8 snapshot of this binding's declared conversion offer. */
+export function describeCapabilities(): Uint8Array {
+  const profile = {
+    profile: "OSTF-Implementation-Profile", profileVersion: "1.0.0", id: "sdk-typescript",
+    implementation: { id: "org.ostf.sdk.typescript", name: "OSTF TypeScript SDK", version: SDK_VERSION },
+    claims: [{
+      id: "standalone-lite-conversion", module: "lite", moduleVersion: "1.0.0", actions: ["convert"],
+      families: [{ family: "OSTF-Lite", versions: ["1.0.0"] }, { family: "OSTF", versions: ["5.4.0"] }],
+      featureIds: ["lite.expand", "lite.collapse"], scope: "bounded",
+      limitations: [
+        "Standalone Lite and Core only. Callers supply byte and event limits.",
+        "Strict collapse requires a supported Score whose Lite expansion reproduces its logical content.",
+      ],
+      dependencyIds: [], basis: "self-declared", evidence: [],
+    }],
+    offers: [{ id: "standalone-lite", claimIds: ["standalone-lite-conversion"], dependencyIds: [] }],
+    dependencies: [],
+  };
+  return new TextEncoder().encode(JSON.stringify(profile));
+}
 
 function invalid(path: string): never {
   throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid Implementation Profile declaration at ${path}.`,
@@ -159,7 +180,11 @@ export function inspectImplementationProfile(source: Uint8Array, maxByteLength: 
         versions: unique(list(family.versions, `${path}/families/versions`, 1)
           .map(version => exactVersion(version, `${path}/families/versions`)), `${path}/families/versions`) });
     });
-    return Object.freeze({ id: id(row.id, path), module: oneOf(row.module, modules, `${path}/module`), basis, scope, limitations,
+    const featurePath = `${path}/featureIds`;
+    const featureIds = row.featureIds === undefined ? [] : list(row.featureIds, featurePath);
+    return Object.freeze({ id: id(row.id, path), module: oneOf(row.module, modules, `${path}/module`),
+      moduleVersion: row.moduleVersion, featureIds: unique(featureIds.map(item => string(item, featurePath)), featurePath),
+      basis, scope, limitations,
       actions: unique(list(row.actions, `${path}/actions`, 1).map(action => oneOf(action, actions, `${path}/actions`)), `${path}/actions`),
       families: Object.freeze(families), dependencyIds: references(row.dependencyIds, dependencyIds, `${path}/dependencyIds`),
       evidence, evidenceRecordTypes: Object.freeze(evidence.map(reference => reference.recordType)),

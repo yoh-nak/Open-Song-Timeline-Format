@@ -1181,6 +1181,22 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(after["interpretations"], before["interpretations"])
         self.assertEqual(after["score"]["sha256"], moved.score.original.identify().sha256)
 
+    def test_describe_sdk_capabilities(self):
+        from ostf_sdk import SDK_VERSION, describe_capabilities
+
+        original = describe_capabilities()
+        profile = inspect_implementation_profile(original, 16384)
+        self.assertEqual(profile["implementationVersion"], SDK_VERSION)
+        claim, = profile["claims"]
+        self.assertEqual(claim["featureIds"], ("lite.expand", "lite.collapse"))
+        self.assertEqual(claim["moduleVersion"], "1.0.0")
+        self.assertEqual(claim["basis"], "self-declared")
+        for version, expected in [("5.4.0", "unknown"), ("6.0.0", "unsupported")]:
+            requirement = {"module": "lite", "action": "convert", "family": "OSTF", "version": version}
+            result = check_implementation_offer(original, 16384, "standalone-lite", {"requirements": [requirement]})
+            self.assertEqual(result["status"], expected)
+        self.assertEqual(original, describe_capabilities())
+
     def test_implementation_profile_inspects_local_declarations(self):
         path = Path(__file__).resolve().parents[3] / "reference" / "ostf-5.4.0" / "examples" / "07-implementation-profile.json"
         original = path.read_bytes()

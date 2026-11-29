@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## SDKに対応する変換方向を問い合わせる
+
+両SDKの公開APIが、呼び出した実装を識別するImplementation Profile 1.0.0のバイト列を返す。最初のofferは単体のLite 1.0.0とCore 5.4.0の双方向変換を扱う。claimの変換方向、対象版、制限、自己宣言という根拠を読み取れる。候補Score 6.0.0を直接渡す要求はこのofferの対象外になる。[API](../sdk/API_REFERENCE.md#describe-this-implementation)・[使用例](../sdk/DEVELOPER_GUIDE.ja.md#sdkの対応機能を取得する)
+
+WindowsでTypeScriptのビルド・39試験、Pythonの35試験が成功。候補スキーマ統合試験では両SDKの出力を固定スキーマで検証し、異なる実装IDと共通のclaim・offer・依存関係を照合した。同じ試験で固定例の展開・厳密な縮約も実行した。先行工程のカタログv3はUbuntu・macOSのCIでも成功した。次は、ホストが要求した個々の機能IDを、選択したoffer内のclaimと照合する。[先行工程のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46285527974)
+
 ## 候補配布物だけで固定版の規範を照合
 
 候補カタログv3に5.4.0の公式ZIP、照合用ロック、規格計画を含めた。Windowsで独立に作成した2件のカタログがバイト単位で一致し、ステージングしたZIPの10スキーマで7種類・60件の文書をオフライン検証した。ZIPを改変した場合と誤った定義を指定した場合の拒否、旧カタログv2の読み込み、候補スキーマと両SDKの試験も確認した。[候補配布物の構成](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)

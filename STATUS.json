@@ -1,4 +1,5 @@
 {
+  "sdkCapabilitySnapshot": "Both language bindings emit an Implementation Profile 1.0.0 with a bounded self-declared standalone Lite/Core conversion offer. Windows validated both profiles against the pinned schema and checked claim, offer and dependency parity. The TypeScript build, 39 bytes.test.mjs tests, 35 Python test_bytes tests and candidate schema integration passed.",
   "candidateLayoutFixedSources": "Staged candidate catalog v3 includes the byte-exact locked OSTF 5.4.0 archive, its lock and the specification plan. Two independent Windows builds produced identical catalogs. The offline candidate suite validated 60 fixed records from the staged ZIP, and the previous catalog v2 still loaded. Formal release pending.",
   "fixedExchangeEntryPoints": "The candidate binds five independently versioned families to seven document entry points in the pinned 5.4.0 schemas. Windows offline validation compiled the ten required schemas and accepted 60 records, rejected altered versions including a 6.0.0 Score pin in Plugin Context 1.4.0, and passed the candidate schema and TypeScript/Python integration run. These checks cover document structure.",
   "liteChordPatternRoundTrip": "Both SDKs preserve silent bars when selecting canonical chord cycles. Windows verified all 9,840 sequences of length one through eight over null, C and G in each binding against an independent shortest-pattern calculation, followed by exact logical Core re-expansion. TypeScript build and 38 tests in bytes.test.mjs, Python 34 in test_bytes.py passed.",
@@ -270,7 +271,6 @@
     ],
     "implementedMusicalContractOperations": [],
     "unimplementedMusicalContractOperations": [
-      "describeCapabilities",
       "selectOffer",
       "makeInventory",
       "readBlobRange",
@@ -289,6 +289,7 @@
     "details": "sdk/SCOPE.json",
     "partialContractOperations": [
       "openProject",
+      "describeCapabilities",
       "expandLite",
       "collapseToLite"
     ],

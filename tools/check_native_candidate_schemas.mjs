@@ -19,7 +19,7 @@ const npmEntry = name => npmDirectory ? pathToFileURL(resolve(npmDirectory, "dis
 const pythonSource = pythonSite ? resolve(pythonSite) : fileURLToPath(new URL("../sdk/python/src", import.meta.url));
 const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, inspectNativeCoreCandidate, inspectNativeOstfpCandidate, inspectScorePerformancePlanRoute,
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
-  LiteCollapseError,
+  LiteCollapseError, describeCapabilities,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
   inspectOstfpMigrationSource, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
@@ -375,6 +375,9 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
   fixedEntries = await checkFixedExchangeSchemas(Ajv2020, await readRepositoryJson("registry/specification-plan.json"), lock);
 }
 const { check: validateLiteReport } = fixedEntries.get("OSTF-Lite-Conversion-Report");
+const { check: validateProfile } = fixedEntries.get("OSTF-Implementation-Profile");
+const typescriptProfile = JSON.parse(new TextDecoder().decode(describeCapabilities()));
+assert.ok(validateProfile(typescriptProfile), JSON.stringify(validateProfile.errors));
 assert.ok(validateLiteReport(refusal), JSON.stringify(validateLiteReport.errors));
 assert.deepEqual(projectedEdit.original.copyBytes(), editedLiteCandidate.copyBytes());
 if (python) {
@@ -383,7 +386,7 @@ import base64, json, sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import (LiteCollapseError, LiteConversionLocations, convert_core_to_lite, convert_lite_to_core,
                       migrate_core_to_native_draft, migrate_draft_core_to_candidate, project_candidate_core_to_baseline,
-                      set_candidate_core_subtitle)
+                      set_candidate_core_subtitle, describe_capabilities)
 source = sys.stdin.buffer.read()
 limit = int(sys.argv[2])
 fixed = convert_lite_to_core(source, limit, limit, 1000)
@@ -404,11 +407,16 @@ except LiteCollapseError as error:
 else:
     raise AssertionError("Strict Lite conversion accepted a subtitle")
 assert projected.original.copy_bytes() == edited.copy_bytes()
-print(json.dumps({"candidate": base64.b64encode(candidate.output.copy_bytes()).decode("ascii"), "refusal": report}))
+print(json.dumps({"candidate": base64.b64encode(candidate.output.copy_bytes()).decode("ascii"),
+                  "refusal": report, "profile": json.loads(describe_capabilities())}))
 `, pythonSource, String(liteLimit)], { input: liteInput });
   if (replay.error) throw replay.error;
   assert.equal(replay.status, 0, replay.stderr.toString());
   const observed = JSON.parse(replay.stdout);
+  assert.ok(validateProfile(observed.profile), JSON.stringify(validateProfile.errors));
+  for (const key of ["claims", "offers", "dependencies"])
+    assert.deepEqual(observed.profile[key], typescriptProfile[key], "SDK profile " + key);
+  assert.notEqual(observed.profile.implementation.id, typescriptProfile.implementation.id);
   assert.deepEqual(Buffer.from(observed.candidate, "base64"), Buffer.from(expandedCandidate.output.copyBytes()));
   assert.deepEqual(observed.refusal, refusal);
 }

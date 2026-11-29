@@ -683,6 +683,21 @@ for (const [role, example] of [
   });
 }
 
+test("SDK declares its bounded standalone Lite offer in a fresh profile", () => {
+  const original = sdk.describeCapabilities();
+  const profile = sdk.inspectImplementationProfile(original, 16384);
+  assert.equal(profile.implementationVersion, sdk.SDK_VERSION);
+  assert.deepEqual(profile.claims[0].featureIds, ["lite.expand", "lite.collapse"]);
+  assert.equal(profile.claims[0].moduleVersion, "1.0.0");
+  assert.equal(profile.claims[0].basis, "self-declared");
+  const check = version => sdk.checkImplementationOffer(original, 16384, "standalone-lite",
+    { requirements: [{ module: "lite", action: "convert", family: "OSTF", version }] });
+  assert.equal(check("5.4.0").status, "unknown");
+  assert.equal(check("6.0.0").status, "unsupported");
+  original.fill(0);
+  assert.deepEqual(sdk.describeCapabilities(), profile.original.copyBytes());
+});
+
 test("Implementation Profile inspection preserves declarations and resolves only local IDs", async () => {
   const bytes = await readFile(new URL("../../../reference/ostf-5.4.0/examples/07-implementation-profile.json", import.meta.url));
   const parsed = inspectImplementationProfile(bytes, 16384);
