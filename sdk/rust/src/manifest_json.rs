@@ -434,11 +434,13 @@ pub(crate) fn check_candidate_package_evidence<'a>(
             string(fields, "profile")? != FAMILY ||
             string(fields, "profileVersion")? != "0.1.0" ||
             string(fields, "kind")? != kind || string(fields, "id")? != id ||
-            (assertion && string(fields, "assertion")? != "unknown") ||
-            !fields.get("subject").is_some_and(|subject| equal_json(subject, &manifest))
+            (assertion && string(fields, "assertion")? != "unknown")
         {
             return Err(INVALID);
         }
+        let subject = fields.get("subject").ok_or(INVALID)?;
+        object(subject)?;
+        if !equal_json(subject, &manifest) { return Err(ByteError::StaleArtifact); }
     }
     Ok(())
 }

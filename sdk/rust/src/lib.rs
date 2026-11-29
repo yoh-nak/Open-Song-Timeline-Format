@@ -31,6 +31,7 @@ pub enum ByteError {
     InvalidManifest,
     InvalidStructure,
     UnresolvedResource,
+    StaleArtifact,
     CryptoUnavailable,
 }
 
@@ -45,6 +46,7 @@ impl ByteError {
             Self::InvalidManifest => "SDK.INVALID_MANIFEST",
             Self::InvalidStructure => "SDK.INVALID_STRUCTURE",
             Self::UnresolvedResource => "SDK.UNRESOLVED_RESOURCE",
+            Self::StaleArtifact => "SDK.STALE_ARTIFACT",
             Self::CryptoUnavailable => "SDK.CRYPTO_UNAVAILABLE",
         }
     }

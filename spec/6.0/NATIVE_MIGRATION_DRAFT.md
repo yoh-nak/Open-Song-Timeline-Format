@@ -261,6 +261,22 @@ Special Tracksを含むScoreは、試作移行の入力時と5.4への逆投影�
 
 ### 同梱文書の逆投影を阻む条件
 
+#### 役割別の変換診断
+
+事前検査では次の阻害理由を文書パス付きで返す。Writerが未解決の阻害理由により変換を中止する場合、SDKは `SDK.UNSUPPORTED_FORMAT` を返す。既に読込段階で検出した構造不一致や参照切れには、その段階の診断を適用する。
+
+| 役割 | 操作と条件 | 事前検査の阻害理由 |
+|---|---|---|
+| `productionSession` | 5.4からの移行で、保存Renderや未知拡張に追加の判断が必要 | `draft-production-review-required` |
+| `expression` / `dsp` | 5.4からの移行で、現在の限定再束縛では解釈できない拡張や保存済み結果がある | `draft-companion-review-required` |
+| `distributedSession` | 固定0.7の文書を対応する準備済みスナップショットへ変換する条件を満たさない | `draft-companion-unsupported` |
+| `distributedSession` | 5.4への逆投影に必要な準備済みセッションの再発行条件が未指定 | `distributed-session-state-projection-required` |
+| `generation` / `reproducibility` | 固定5.4の証拠を現在のManifestへ移行するための明示指定がない | `draft-evidence-reissue-required` |
+| `generation` | 5.4への逆投影で、候補証拠の元バイトを別途保持する指定がない | `generation-subject-reissue-required` |
+| `reproducibility` | 5.4への逆投影で、候補証拠の元バイトを別途保持する指定がない | `reproducibility-subject-reissue-required` |
+
+例として、Manifest上の証拠メンバーのハッシュが正しく、証拠の `subject` が以前のManifestを指す場合は `SDK.STALE_ARTIFACT` を返す。現在の対象に対する再発行が必要になる。上表の阻害理由はTypeScriptとPythonの変換事前検査に対応し、Rustの読取APIは候補証拠の対象不一致を同じ診断で報告する。
+
 試作生成・再現性の証拠はManifestの射影を対象にする。固定5.4.0の schema/ostf-generative-music-1.1.schema.json と schema/ostf-reproducibility-1.0.schema.json に基づく能動的な証拠に変換するには、投影後の対象に対する根拠と明示的な再発行が必要。固定5.4.0の schema/ostf-distributed-session-0.7.schema.json のスナップショットにはScoreの文書・改訂IDとハッシュがあり、試作のprepared状態から旧版状態への写像と、投影後のScoreに対する束縛を同時に確定する必要がある。
 
 事前検査は一つのZIPに三種の文書が入っていれば、Manifestの順に三件の阻害理由を返す。例えば generation-subject-reissue-required は生成文書のパス・版・元の記述子位置を含む。これは同梱文書の役割に関する検査で、全体の変換可否はWriterが別途検査する。スキーマ変更はない。両SDKは投影できない文書を、元ZIPの完全バイト識別子、元のManifest位置、各文書の完全バイト列と識別子を伴う保全用の結果として返せる。例えば同じパッケージに生成・再現性証拠があれば、両文書を元の順序で列挙し、文書バイトの合計に指定上限を適用する。旧版文書の再発行は別途明示する。

@@ -436,7 +436,7 @@ mod tests {
     #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing package evidence fixtures"]
     fn verifies_candidate_package_evidence_subjects() {
         let directory = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
-        for (variant, expected) in [("valid", Ok(())), ("stale", Err(ByteError::InvalidManifest))] {
+        for (variant, expected) in [("valid", Ok(())), ("stale", Err(ByteError::StaleArtifact))] {
             let bytes = std::fs::read(directory.join(format!("ostfp-evidence-{variant}.ostfp"))).unwrap();
             let archive = inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536).unwrap();
             let bindings = inspect_ostfp_manifest_bindings(&archive, 65536, 65536).unwrap();
