@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのPrepared Session有限演奏プラン検証
+
+Python SDKの `_ordered_finite_visits` と `_visit_source_ranges` を参照し、Visit IDと連続するordinal、明示区間またはSection参照、Visit内の区間重複、累積演奏ティックの上限を照合する。Sectionは必要時に1回索引化する。Windows Rust 1.85.1で単体14件とTypeScript SDK生成候補ZIPの統合1件が通過した。Section経路と上限超過は単体で確認した。演奏位置の公開APIとScore全体の意味検証は残る。
+
 ## 2026-11-29 — Rust SDKのPrepared Session参加者とトラック割当
 
 Prepared Session候補の参加者表を5.4継承ScoreのトラックIDと照合する。参加者表がある場合はセッション権限者の在籍、参加者IDの一意性、規定の種別、参加者内の割当重複と未定義トラックを検査する。Windows Rust 1.85.1で単体14件とTypeScript SDK生成ZIPの統合試験1件が通過した。統合試験には実際のトラック割当を含めた。次は有限演奏プランのVisit順序、区間参照、演奏ティックの検証。

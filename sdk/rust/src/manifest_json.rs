@@ -483,7 +483,7 @@ pub(crate) fn check_candidate_score_pins<'a>(
             if string(plan, "mode")? != "orderedFinite" {
                 return Err(INVALID);
             }
-            unique_record(plan.get("visits"), &string(companion, "visitId")?)?;
+            check_prepared_visit_route(score, plan, &string(companion, "visitId")?)?;
             check_prepared_roster(score, companion)?;
             continue;
         }
@@ -499,6 +499,76 @@ pub(crate) fn check_candidate_score_pins<'a>(
             Some(digest(&string(companion, "productionSha256")?)?) != production_digest
         {
             return Err(INVALID);
+        }
+    }
+    Ok(())
+}
+
+fn visit_count(value: Option<&Json<'_>>) -> Result<u64, ByteError> {
+    let Some(Json::Number(token)) = value else { return Err(INVALID) };
+    let (negative, digits, scale) = decimal_parts(token).ok_or(INVALID)?;
+    if digits.is_empty() { return Ok(0); }
+    if negative { return Err(INVALID); }
+    let exponent = u32::try_from(scale).map_err(|_| INVALID)?;
+    digits.parse::<u64>().ok()
+        .and_then(|value| value.checked_mul(10u64.checked_pow(exponent)?))
+        .filter(|&value| value <= MAX_SAFE_COUNT).ok_or(INVALID)
+}
+
+fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64), ByteError> {
+    let start = visit_count(range.get("start"))?;
+    let duration = visit_count(range.get("duration"))?;
+    if duration == 0 || duration > MAX_SAFE_COUNT - start { return Err(INVALID); }
+    Ok((start, start + duration))
+}
+
+fn check_prepared_visit_route(
+    score: &HashMap<String, Json<'_>>, plan: &HashMap<String, Json<'_>>, anchor: &str,
+) -> Result<(), ByteError> {
+    let Some(Json::Array(visits)) = plan.get("visits") else { return Err(INVALID) };
+    let mut ids = std::collections::HashSet::new();
+    let mut order = vec![None; visits.len()];
+    let mut sections = None;
+    for visit in visits {
+        let visit = object(visit)?;
+        let id = string(visit, "id")?;
+        let ordinal = usize::try_from(visit_count(visit.get("ordinal"))?).map_err(|_| INVALID)?;
+        if !valid_identifier(&id) || !ids.insert(id) || order.get_mut(ordinal).ok_or(INVALID)?.replace(visit).is_some() {
+            return Err(INVALID);
+        }
+    }
+    if !ids.contains(anchor) { return Err(INVALID); }
+    let mut ticks = 0;
+    for visit in order {
+        let visit = visit.ok_or(INVALID)?;
+        let mut ranges = match (visit.get("sourceRange"), visit.get("sourceSectionIds")) {
+            (Some(range), None) => vec![visit_range(object(range)?)?],
+            (None, Some(Json::Array(references))) if !references.is_empty() => {
+                if sections.is_none() {
+                    let timeline = object(score.get("timeline").ok_or(INVALID)?)?;
+                    let Some(Json::Array(values)) = timeline.get("sections") else { return Err(INVALID) };
+                    let mut index = HashMap::new();
+                    for section in values {
+                        let section = object(section)?;
+                        let id = string(section, "id")?;
+                        if id.is_empty() || index.insert(id, section).is_some() { return Err(INVALID); }
+                    }
+                    sections = Some(index);
+                }
+                let sections = sections.as_ref().ok_or(INVALID)?;
+                references.iter().map(|value| {
+                    let Json::String(id) = value else { return Err(INVALID) };
+                    visit_range(sections.get(id).ok_or(INVALID)?)
+                }).collect::<Result<Vec<_>, _>>()?
+            }
+            _ => return Err(INVALID),
+        };
+        ranges.sort_unstable();
+        if ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) { return Err(INVALID); }
+        for (start, end) in ranges {
+            let duration = end - start;
+            if duration > MAX_SAFE_COUNT - ticks { return Err(INVALID); }
+            ticks += duration;
         }
     }
     Ok(())
@@ -709,14 +779,23 @@ mod tests {
             path: "session.json".into(), role: "distributedSession".into(),
             family: "OSTF-Prepared-Distributed-Session".into(), version: "0.1.0".into(),
         };
+        let direct = r#"{"id":"v","ordinal":0,"sourceRange":{"start":0,"duration":20}}"#;
+        let section = r#"{"id":"w","ordinal":1e0,"sourceSectionIds":["a","b"]}"#;
+        let valid_route = format!("{section},{direct}");
         for (visits, reference, revision, length_delta, expected) in [
-            (r#"{"id":"v"}"#, "v", "rev", 0, Ok(())),
-            (r#"{"id":"v"}"#, "missing", "rev", 0, Err(INVALID)),
-            (r#"{"id":"v"},{"id":"v"}"#, "v", "rev", 0, Err(INVALID)),
-            (r#"{"id":"v"}"#, "v", "stale", 0, Err(INVALID)),
-            (r#"{"id":"v"}"#, "v", "rev", 1, Err(INVALID)),
+            (valid_route.as_str(), "v", "rev", 0, Ok(())),
+            (direct, "missing", "rev", 0, Err(INVALID)),
+            (direct, "v", "stale", 0, Err(INVALID)),
+            (direct, "v", "rev", 1, Err(INVALID)),
+            (r#"{"id":"v","ordinal":1,"sourceSectionIds":["a"]}"#, "v", "rev", 0, Err(INVALID)),
+            (r#"{"id":"v","ordinal":0,"sourceSectionIds":["a","overlap"]}"#, "v", "rev", 0, Err(INVALID)),
+            (r#"{"id":"v","ordinal":0,"sourceSectionIds":["missing"]}"#, "v", "rev", 0, Err(INVALID)),
+            (r#"{"id":"v","ordinal":0,"sourceRange":{"start":0,"duration":9007199254740991}},{"id":"w","ordinal":1,"sourceSectionIds":["a"]}"#,
+                "v", "rev", 0, Err(INVALID)),
         ] {
             let score = format!(r#"{{"format":"OSTF","version":"6.0.0","document":{{"id":"s","revisionId":"rev"}},
+                "timeline":{{"sections":[{{"id":"a","start":0,"duration":20}},{{"id":"b","start":20,"duration":10}},
+                    {{"id":"overlap","start":19,"duration":10}}]}},
                 "performancePlans":[{{"id":"p","mode":"orderedFinite","visits":[{visits}]}}]}}"#);
             let digest: String = crate::sha256(score.as_bytes()).unwrap().iter()
                 .map(|byte| format!("{byte:02x}")).collect();
