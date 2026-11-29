@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## Special Tracksなしの歌唱付きScoreを受理する対照試験
+
+Special Tracksだけを省いた正しい参照の候補OSTFPを追加した。同構成の不明Noteを拒否する既存試験と対にし、正常な歌唱参照がある場合はSpecial Tracks一覧が空の概要を読み取れることを検査する。差分検査済み。追加試験はCI待ち。先行CI 46240737614ではSpecial Tracks付き候補の不明Note拒否がUbuntu・macOSで通過した。
+
 ## 歌詞を含むScoreでSpecial Tracksがなくても歌唱参照を照合
 
 歌詞ブロックのあるScoreではSpecial Tracksの有無に関係なく、歌詞文書・Voice・Vocal Performanceの読取検査を適用する。既存の不明Note試験からSpecial Tracksだけを除いたケースを追加した。歌詞ブロックなしの経路、歌詞アラインメントとイベント詳細は今後の対象。差分検査済み。実行結果はCI待ち。

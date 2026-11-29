@@ -243,7 +243,10 @@ jobs:
               **score, "clipChoices": {"groups": [{"id": "test-group",
                   "candidates": [{"id": "test-distinct-choice"}]}]}
           }
-          valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score}
+          no_profile_score = dict(score)
+          del no_profile_score["specialTracks"]
+          valid_scores = {"opaque-metadata": opaque_score, "distinct-clip-choice": valid_choice_score,
+                          "vocal-performance-without-profile": no_profile_score}
           for key, modified_score in {**invalid_scores, **valid_scores}.items():
               invalid_path = directory / f"ostf-candidate-variant-{key}.ostfp"
               score_bytes = json.dumps(modified_score, ensure_ascii=False).encode()
@@ -258,7 +261,8 @@ jobs:
                           data = json.dumps(invalid_manifest).encode()
                       output.writestr(member.filename, data, compress_type=member.compress_type)
               if key in valid_scores:
-                  assert json.loads(subprocess.check_output([executable, invalid_path])) == expected
+                  expected_variant = {**expected, "specialTracks": []} if key == "vocal-performance-without-profile" else expected
+                  assert json.loads(subprocess.check_output([executable, invalid_path])) == expected_variant
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
               expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key else "SDK.UNRESOLVED_RESOURCE"
