@@ -40,7 +40,12 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
       assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, `Normative source SHA-256: ${path}`);
       if (catalog.normativeLineEndings === "LF") assert.ok(!bytes.includes(0x0d), `Normative source line endings: ${path}`);
       if (path === "registry/native-migration-draft-1.json") {
-        assert.deepEqual(JSON.parse(bytes).releaseCandidateWireVersions, wire, "Packaged registry wire versions");
+        const packagedRegistry = JSON.parse(bytes);
+        assert.deepEqual(packagedRegistry.releaseCandidateWireVersions, wire, "Packaged registry wire versions");
+        assert.deepEqual(packagedRegistry.publicSchemaNamespaceProposal, proposal,
+          "Packaged registry namespace and schema membership");
+        assert.deepEqual(packagedRegistry.companionVersionTransitions, transitions,
+          "Packaged registry companion transitions");
       }
     }
   } else {
