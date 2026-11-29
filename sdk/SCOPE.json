@@ -51,18 +51,18 @@
     {
       "platform": "Ubuntu 24.04",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "ca4237c7ad10076a77d0627a703d4dfe95d132a0",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46233608780/job/141254651757",
+      "sourceCommit": "a577b5ae469e72ad587ad8d5c6058dfb273d3d08",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46235513567/job/141260539740",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "macOS 15 arm64",
       "runtimes": { "node": "22.13.1", "python": "3.13.9" },
-      "sourceCommit": "ca4237c7ad10076a77d0627a703d4dfe95d132a0",
-      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46233608780/job/141254651576",
+      "sourceCommit": "a577b5ae469e72ad587ad8d5c6058dfb273d3d08",
+      "distributionRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46235513567/job/141260540006",
       "test": "../tools/check_sdk_distribution.mjs",
-      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
+      "verified": ["rebuilt npm and wheel", "isolated CLI and SQLite checkpoint exchange", "draft and candidate schema audits", "baseline and candidate Validator rejection of dangling vocal references", "candidate vocal references and PCM round trip", "generated distribution evidence reverified"]
     },
     {
       "platform": "Windows x64",

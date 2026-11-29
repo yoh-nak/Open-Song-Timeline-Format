@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 隔離Validatorの歌唱参照回帰を両OSで確認
+
+Special Tracksがない未解決Voiceを持つ5.4.0・候補6.0.0の単体とOSTFPを追加し、隔離npmとwheelのValidatorで終了コード・診断段階・診断コードを照合した。GitHub Actions 46235513567でUbuntuとmacOSの配布監査全体が通過した。SDK対応表に当該の実測記録を反映した。
+
 ## 固定5.4.0のValidatorでも歌唱参照を検査
 
 TypeScript・Pythonの単体Core CLIと段階的OSTFP Validatorで、Special Tracksがない入力の未解決Voiceを core-vocal-references 段階で報告する。パッケージ診断は入力の完全バイトを保持する。両CLIが試験Scoreを終了コード1で拒否し、両SDKのパッケージ回帰試験が通過した。Windowsの全回帰はTypeScript 59件、Python 49件が通過した。
