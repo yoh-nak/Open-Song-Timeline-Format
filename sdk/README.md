@@ -209,6 +209,20 @@ Special Tracksの参照やIDに不整合がある場合、`blockers` に `specia
 
 plan-migration と migrate-draft に --reissue-audio-renders を指定すると、既存SDKの限定条件でAudio Renderの記録を再発行する。JSONの reissueAudioRenders に指定値を返す。保存済み出力を利用し、再レンダリングは行わない。`--archive-reproducibility` や `--archive-generation` と併用でき、重複指定は引数エラーになる。
 
+保存Renderを含む5.4 OSTFPで `draft-production-review-required` が出た場合は、計画に表示されたパスからProduction原本を抽出できます。次の例は対象パスが `production.json` の場合です。再発行条件を確認してから、未使用の出力先へ草案と候補を書き出します。
+
+```text
+ostf-convert plan-migration original.ostfp
+ostf-convert extract-migration-review original.ostfp production.json production-review.json
+ostf-convert plan-migration original.ostfp --reissue-audio-renders
+ostf-convert migrate-draft original.ostfp draft.ostfp --reissue-audio-renders
+ostf-convert verify-render-migrations draft.ostfp
+ostf-convert migrate-candidate draft.ostfp candidate.ostfp --reissue-audio-renders
+ostf-convert verify-candidate-render candidate.ostfp HISTORY_ID
+```
+
+`HISTORY_ID` は、候補のProduction文書で再発行したRenderに記録された `org.ostf.render-candidate-migration` 拡張の `data.sourceHistoryId` に置き換えます。抽出結果の `sourceIdentity` と `identity` で元のZIPと抽出文書を照合できます。検証は保存済み出力を使った移行の再現を対象とします。
+
 ostf-convert verify-render-migrations DRAFT.ostfp は移行由来のRender記録を照合し、元Render IDと履歴ZIP・出力バイトの識別子をJSONで返す。statusは verified、invalid、absent のいずれか。終了コードは verified のとき0、invalid・absentのとき1。出力ファイルは作成しない。
 
 verify-render-migrations で入力を読み取れた後にSDKのパッケージ検査が失敗した場合は、status invalid と診断をJSONで返す。位置を特定できないSDKエラーの documentPath と pointer は null。

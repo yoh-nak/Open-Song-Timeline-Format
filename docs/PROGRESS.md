@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 保存RenderのConverter移行手順を整備
+
+既存CLIテストと仕様を照合し、移行保留からProduction抽出、明示再発行、候補履歴の検証までをSDK READMEに記載した。検証の履歴IDを対象Renderから特定する方法も追記した。文書変更でCLIの新規実行は行っていない。
+
 ## Converterで保存Renderの移行レビューを照合
 
 固定5.4の保存Renderが移行保留のとき、両ConverterがProduction原本を取り出し、同じ診断・パス・元ZIPと出力の識別子を返すことを確認した。再実行による上書きを拒否し、元ZIPも保持した。Windows対象試験が通過。隔離配布の追加ケースは未確認。
