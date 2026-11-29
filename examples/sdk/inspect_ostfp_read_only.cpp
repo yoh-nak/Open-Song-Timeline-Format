@@ -1,6 +1,7 @@
 #include "ostf/ostfp_read_only.hpp"
 
 #include <jsoncons/json.hpp>
+#include <charconv>
 #include <fstream>
 #include <iostream>
 
@@ -22,7 +23,7 @@ ostf::ByteSequence::Bytes readArchive(const char* path) {
     return bytes;
 }
 
-jsoncons::json inspect(const char* path) {
+jsoncons::json inspect(const char* path, std::optional<std::uint64_t> keyTick) {
     using Json = jsoncons::json;
     const auto inspection = ostf::inspectOstfpReadOnly(readArchive(path),
         {archiveLimit, 1024, expandedLimit, manifestLimit, memberLimit});
@@ -37,6 +38,19 @@ jsoncons::json inspect(const char* path) {
     result["status"] = "read-only-overview";
     result["title"] = overview.title;
     result["ppq"] = overview.ppq;
+    if (keyTick) {
+        const auto scale = ostf::ostfEffectiveKeyScale(overview, *keyTick);
+        if (scale) {
+            Json effective(jsoncons::json_object_arg), tonic(jsoncons::json_object_arg);
+            tonic["step"] = std::string(1, scale->tonic.step);
+            tonic["alter"] = static_cast<int>(scale->tonic.alter);
+            effective["tonic"] = std::move(tonic);
+            Json intervals(jsoncons::json_array_arg);
+            for (const auto interval : scale->intervals) intervals.push_back(static_cast<unsigned>(interval));
+            effective["intervals"] = std::move(intervals);
+            result["effectiveKeyScale"] = std::move(effective);
+        } else result["effectiveKeyScale"] = Json::null();
+    }
     if (overview.primaryMelodyTrackId) result["primaryMelodyTrackId"] = *overview.primaryMelodyTrackId;
     if (overview.primaryLyricDocumentId) result["primaryLyricDocumentId"] = *overview.primaryLyricDocumentId;
     Json tracks(jsoncons::json_array_arg);
@@ -144,12 +158,21 @@ jsoncons::json inspect(const char* path) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp\n";
+    if (argc != 2 && argc != 3) {
+        std::cerr << "Usage: inspect_ostfp_read_only PROJECT.ostfp [KEY_TICK]\n";
         return 2;
     }
     try {
-        std::cout << inspect(argv[1]) << '\n';
+        std::optional<std::uint64_t> keyTick;
+        if (argc == 3) {
+            std::string_view input(argv[2]);
+            std::uint64_t value = 0;
+            const auto parsed = std::from_chars(input.data(), input.data() + input.size(), value);
+            if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size())
+                throw ostf::ByteError("SDK.INVALID_STRUCTURE");
+            keyTick = value;
+        }
+        std::cout << inspect(argv[1], keyTick) << '\n';
     } catch (const ostf::ByteError& error) {
         std::cerr << error.code() << '\n';
         return 1;

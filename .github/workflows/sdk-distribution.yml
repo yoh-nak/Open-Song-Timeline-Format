@@ -429,6 +429,11 @@ jobs:
           ordered_harmony_score = {
               **score, "harmony": {"chords": [chord, no_velocity_voicing], "scales": [ordered_scope]}
           }
+          major_key = {"state": "tonal", "tonic": {"step": "C", "alter": 0}, "mode": "major"}
+          dorian_key = {"state": "tonal", "tonic": {"step": "D", "alter": -1}, "mode": "dorian"}
+          key_score = {**score, "song": {**score["song"], "key": major_key}, "timeline": {
+              **score["timeline"], "keyChanges": [{"id": "test-dorian", "at": 24, "key": dorian_key},
+                                                {"id": "test-atonal", "at": 48, "key": {"state": "atonal"}}]}}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -479,7 +484,7 @@ jobs:
                           "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
                           "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
                           "valid-harmony-chord": valid_chord_score, "valid-harmony-scale-target": valid_scale_score,
-                          "valid-song-scale": valid_song_scale_score, "valid-voiced-chord": valid_voiced_chord_score,
+                          "valid-song-scale": valid_song_scale_score, "valid-voiced-chord": valid_voiced_chord_score, "effective-key-scale": key_score,
                           "ordered-harmony-and-absent-velocities": ordered_harmony_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
@@ -510,6 +515,15 @@ jobs:
                           "id": percussion_track["id"], "name": percussion_track["name"], "clipCount": 1}]
                   actual_variant = json.loads(subprocess.check_output([executable, invalid_path]))
                   assert actual_variant == expected_variant, (key, actual_variant, expected_variant)
+                  if key == "effective-key-scale":
+                      key_expectations = {
+                          23: {"tonic": major_key["tonic"], "intervals": [0, 2, 4, 5, 7, 9, 11]},
+                          24: {"tonic": dorian_key["tonic"], "intervals": [0, 2, 3, 5, 7, 9, 10]},
+                          48: None,
+                      }
+                      for tick, expected_scale in key_expectations.items():
+                          result = json.loads(subprocess.check_output([executable, invalid_path, str(tick)]))
+                          assert result["effectiveKeyScale"] == expected_scale, (tick, result)
                   continue
               rejected = subprocess.run([executable, invalid_path], capture_output=True, text=True)
               expected_error = "SDK.INVALID_STRUCTURE" if key.startswith("duplicate-") or "id-collision" in key or key in ("vocal-alignment-ownership", "vocal-event-timing", "vocal-pitch-point-gate", "vocal-event-intensity", "clip-timeline-overflow", "track-midi-mode", "midi-event-timeline", "midi-event-value", "midi-note-channel", "mpe-note-master-channel", "mpe-note-nonmember-channel", "drum-kit-nonmember-note", "drum-kit-inferred-melodic-track", "harmony-scale-missing-tonic-interval", "harmony-chord-voicing-length") else "SDK.UNRESOLVED_RESOURCE"
