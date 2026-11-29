@@ -1094,6 +1094,24 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       }
     }
     console.log(`${label}: baseline and candidate Validators rejected dangling Voices without Special Tracks`);
+    const legacyVocal = vocalCases.find(fixture => !fixture.candidate);
+    const originalVocalPackage = await readFile(legacyVocal.package);
+    const blockedVocalOutput = join(directory, label + "-blocked-vocal-migration.ostfp");
+    for (const args of [
+      ["plan-migration", legacyVocal.package],
+      ["migrate-draft", legacyVocal.package, blockedVocalOutput],
+    ]) {
+      const refused = run("ostf-convert", ...args);
+      assert.equal(refused.status, 1, refused.error?.message ?? refused.stderr);
+      const report = JSON.parse(refused.stdout);
+      assert.deepEqual(report.sourceIdentity, await bytes(originalVocalPackage).identify());
+      const blocker = report.blockers.find(item => item.code === "vocal-references-unverified");
+      assert.equal(blocker?.path, "score.ostf");
+      assert.equal(blocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE");
+    }
+    await assert.rejects(readFile(blockedVocalOutput), { code: "ENOENT" });
+    assert.deepEqual(await readFile(legacyVocal.package), originalVocalPackage);
+    console.log(`${label}: Converter refused unresolved vocal references and preserved the migration input`);
     for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
       [malformedCandidateCorePath, "--candidate-core", 1]]) {
       const explicit = run("ostf-validate", mode, path);
