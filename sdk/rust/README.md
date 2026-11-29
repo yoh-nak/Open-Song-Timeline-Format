@@ -23,3 +23,4 @@ After building the TypeScript SDK, run `node sdk/rust/tests/candidate_interop_fi
 The overview checks lyric links among documents, phrases, units, alignments and voices, including note and track ownership when an alignment names a voice.
 Vocal Performance checks cover Voice/Track ownership and explicit local Note lists, including required coverage of locally aligned Notes.
 Vocal curve and event checks include Voice-owned Note targets and phoneme Unit document ownership. The overview also checks same-tick phoneme order, event bounds, curve point ordering and pitch Note gates. Rendering remains outside this check.
+The overview exposes Special Tracks 1.0 Lyrics, Vocal and Chorus declarations in author order. Chorus membership resolves to Vocal declarations and preserves member order.

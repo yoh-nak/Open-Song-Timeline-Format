@@ -18,6 +18,11 @@ const [note] = clip.notes;
 const score = json({
   ...core, version, document: { id: "session-score", revisionId: "r1" },
   song: { ...core.song, primaryLyricDocumentId: "lyric-doc" },
+  specialTracks: { profileVersion: "1.0.0", id: "special-tracks", tracks: [
+    { id: "chorus", name: "Chorus", kind: "chorus", memberTrackIds: ["vocal-track"] },
+    { id: "vocal-track", name: "Vocal", kind: "vocal", voiceId: "voice" },
+    { id: "lyrics-track", name: "Lyrics", kind: "lyrics", documentId: "lyric-doc", voiceIds: ["voice"] },
+  ] },
   lyrics: {
     documents: [{ id: "lyric-doc" }],
     phrases: [{ id: "lyric-phrase", documentId: "lyric-doc", text: "春" }],

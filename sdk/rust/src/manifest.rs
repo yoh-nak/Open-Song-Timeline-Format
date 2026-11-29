@@ -462,6 +462,9 @@ mod tests {
         let route = bindings.candidate_prepared_route().unwrap().unwrap();
         let score = bindings.score_overview().unwrap();
         assert_eq!(score.primary_lyric_document_id.as_deref(), Some("lyric-doc"));
+        assert_eq!(score.special_tracks[0].target, crate::ScoreSpecialTrackTarget::Chorus {
+            member_track_ids: vec!["vocal-track".into()],
+        });
         assert_eq!(score.ppq, 960);
         assert_eq!(score.meters[0].numerator, 4);
         assert_eq!(score.sections[0].id, "lite.section.1");

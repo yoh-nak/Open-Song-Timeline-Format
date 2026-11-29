@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのSpecial TracksとChorusメンバー照合
+
+固定5.4の `ostf-special-tracks-1.0.schema.json` とSpecial Tracks章に従い、Lyrics・Vocal・Chorusの概要を宣言順に返す。歌詞文書とVoiceの所属、Voiceに対応するCore Track、同一VoiceのVocal宣言重複、Chorusメンバーが同じプロファイルのVocal宣言を指すことを検査する。Windows Rust 1.85.1で単体17件とTypeScript生成候補ZIPの統合1件が通過。未投影Core領域とのID衝突、全スキーマ項目、ボーカル値域は次工程。
+
 ## 2026-11-29 — Rust SDKのボーカルイベント時刻とカーブ範囲
 
 固定5.4の全網羅マニュアルのボーカル時刻規則に合わせ、同一Voice・Clip・開始Tickの音素イベントについて、順序の指定有無の混在と順序値の重複を拒否する。イベントの絶対開始・Clip終端、カーブ点の単調増加、Pitch Curve点の対象Noteゲート内（半開区間）を照合する。Windows Rust 1.85.1で単体17件と候補ZIPの統合1件が通過した。次はChorusメンバー参照とボーカルパラメーターの意味制約。

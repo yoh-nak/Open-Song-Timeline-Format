@@ -10,6 +10,7 @@ pub struct ScoreOverview {
     pub primary_melody_track_id: Option<String>,
     pub melody_track_ids: Option<Vec<String>>,
     pub primary_lyric_document_id: Option<String>,
+    pub special_tracks: Vec<ScoreSpecialTrackOverview>,
     pub ppq: u32,
     pub tempos: Vec<ScoreTempoOverview>,
     pub meters: Vec<ScoreMeterOverview>,
@@ -17,6 +18,20 @@ pub struct ScoreOverview {
     pub duration_ticks: Option<u64>,
     pub bar_origin_tick: Option<u64>,
     pub tracks: Vec<ScoreTrackOverview>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct ScoreSpecialTrackOverview {
+    pub id: String,
+    pub name: String,
+    pub target: ScoreSpecialTrackTarget,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum ScoreSpecialTrackTarget {
+    Lyrics { document_id: String, voice_ids: Option<Vec<String>> },
+    Vocal { voice_id: String, track_id: String, document_id: String },
+    Chorus { member_track_ids: Vec<String> },
 }
 
 #[derive(Debug, PartialEq)]
@@ -145,6 +160,10 @@ mod tests {
               "units":[{"id":"u","phraseId":"ph"}],"alignments":[{"id":"al","unitIds":["u"],"noteIds":["n"],"voiceId":"v"}],
               "voices":[{"id":"v","trackId":"t","documentId":"ly"}]},
             "resources":[{"id":"res"}],
+            "specialTracks":{"profileVersion":"1.0.0","id":"sp","tracks":[
+              {"id":"ch","name":"Choir","kind":"chorus","memberTrackIds":["vt"]},
+              {"id":"vt","name":"Voice","kind":"vocal","voiceId":"v"}
+            ]},
             "tracks":[{"id":"t","name":"Lead","clips":[{"id":"c","name":"Pickup","enabled":false,"start":40,"duration":120,
               "vocalPerformances":[{"id":"vp","voiceId":"v","noteIds":["n"]}],"notes":[
               {"id":"n","start":-10,"duration":20,"soundSlotId":"kick","velocity":100,"enabled":false}
@@ -153,6 +172,9 @@ mod tests {
         let overview = inspect_score_overview(&original).unwrap();
         assert_eq!(overview.title, "春");
         assert_eq!(overview.primary_lyric_document_id.as_deref(), Some("ly"));
+        assert_eq!(overview.special_tracks[1].target, ScoreSpecialTrackTarget::Vocal {
+            voice_id: "v".into(), track_id: "t".into(), document_id: "ly".into(),
+        });
         assert_eq!(overview.primary_melody_track_id.as_deref(), Some("t"));
         assert_eq!(overview.melody_track_ids, Some(vec!["t".into()]));
         assert_eq!(overview.meters[0].beat_groups.as_deref(), Some(&[2, 2, 3][..]));
@@ -180,6 +202,7 @@ mod tests {
         assert_eq!(inspect_score_bytes(data.replace("\"primaryLyricDocumentId\":\"ly\"", "\"primaryLyricDocumentId\":\"ph\"").as_bytes()),
             Err(ByteError::UnresolvedResource));
         for (from, to) in [("\"phraseId\":\"ph\"", "\"phraseId\":\"ly\""),
+            ("\"memberTrackIds\":[\"vt\"]", "\"memberTrackIds\":[\"t\"]"),
             ("\"id\":\"vp\",\"voiceId\":\"v\"", "\"id\":\"vp\",\"voiceId\":\"t\""),
             ("\"noteIds\":[\"n\"]", "\"noteIds\":[\"t\"]"), ("\"trackId\":\"t\"", "\"trackId\":\"n\"")] {
             assert_eq!(inspect_score_bytes(data.replace(from, to).as_bytes()), Err(ByteError::UnresolvedResource));
@@ -195,6 +218,7 @@ mod tests {
             ("\"id\":\"v\",\"trackId\":\"t\",\"documentId\":\"ly\"",
              "\"id\":\"v\",\"trackId\":\"t\",\"documentId\":\"other-ly\""),
             ("\"unitIds\":[\"u\"]", "\"unitIds\":[\"u\",\"u\"]"),
+            ("\"memberTrackIds\":[\"vt\"]", "\"memberTrackIds\":[\"vt\",\"vt\"]"),
             ("\"id\":\"s\"", "\"id\":\"\"")] {
             assert_eq!(inspect_score_bytes(data.replace(from, to).as_bytes()), Err(INVALID));
         }
@@ -271,7 +295,7 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
     for section in &sections {
         if !entity_ids.insert(section.id.clone()) { return Err(INVALID); }
     }
-    let primary_lyric_document_id = check_lyrics(root, song, &mut entity_ids, &tracks, &note_tracks)?;
+    let (primary_lyric_document_id, special_tracks) = check_lyrics(root, song, &mut entity_ids, &tracks, &note_tracks)?;
     for id in collection_ids(root.get("resources"))? {
         if !entity_ids.insert(id) { return Err(INVALID); }
     }
@@ -296,7 +320,7 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
         Ok(ids)
     }).transpose()?;
     let optional_tick = |key| timeline.get(key).map(|value| visit_count(Some(value))).transpose();
-    Ok(ScoreOverview { version, title, primary_melody_track_id, melody_track_ids, primary_lyric_document_id,
+    Ok(ScoreOverview { version, title, primary_melody_track_id, melody_track_ids, primary_lyric_document_id, special_tracks,
         ppq: ppq as u32, tempos, meters, sections,
         duration_ticks: optional_tick("duration")?, bar_origin_tick: optional_tick("barOrigin")?, tracks })
 }
@@ -304,7 +328,7 @@ fn inspect(bytes: &[u8]) -> Result<ScoreOverview, ByteError> {
 fn check_lyrics(
     root: &HashMap<String, Json<'_>>, song: &HashMap<String, Json<'_>>, entity_ids: &mut HashSet<String>,
     tracks: &[ScoreTrackOverview], note_tracks: &HashMap<String, usize>,
-) -> Result<Option<String>, ByteError> {
+) -> Result<(Option<String>, Vec<ScoreSpecialTrackOverview>), ByteError> {
     let primary = song.contains_key("primaryLyricDocumentId")
         .then(|| string(song, "primaryLyricDocumentId")).transpose()?;
     let empty_lyrics = HashMap::new();
@@ -395,7 +419,62 @@ fn check_lyrics(
             }
         }
     }
-    Ok(primary)
+    Ok((primary, special_tracks(root, &documents, &voices, tracks, entity_ids)?))
+}
+
+fn special_tracks(
+    root: &HashMap<String, Json<'_>>, documents: &HashSet<String>,
+    voices: &HashMap<String, (String, usize)>, tracks: &[ScoreTrackOverview], entity_ids: &mut HashSet<String>,
+) -> Result<Vec<ScoreSpecialTrackOverview>, ByteError> {
+    let Some(profile) = root.get("specialTracks") else { return Ok(Vec::new()) };
+    let profile = object(profile)?;
+    let id = string(profile, "id")?;
+    if string(profile, "profileVersion")? != "1.0.0" || id.is_empty() || !entity_ids.insert(id) {
+        return Err(INVALID);
+    }
+    let Some(Json::Array(rows)) = profile.get("tracks") else { return Err(INVALID) };
+    let mut vocal_ids = HashSet::new();
+    let mut declared_voices = HashSet::new();
+    let mut overview = Vec::with_capacity(rows.len());
+    for row in rows {
+        let row = object(row)?;
+        let id = string(row, "id")?;
+        if id.is_empty() || !entity_ids.insert(id.clone()) { return Err(INVALID); }
+        let target = match string(row, "kind")?.as_str() {
+            "lyrics" => {
+                let document_id = string(row, "documentId")?;
+                if !documents.contains(&document_id) { return Err(ByteError::UnresolvedResource); }
+                let voice_ids = if row.contains_key("voiceIds") {
+                    let ids = ordered_references(row, "voiceIds")?;
+                    for id in &ids {
+                        let (actual, _) = voices.get(*id).ok_or(ByteError::UnresolvedResource)?;
+                        if actual != &document_id { return Err(INVALID); }
+                    }
+                    Some(ids.into_iter().map(str::to_owned).collect())
+                } else { None };
+                ScoreSpecialTrackTarget::Lyrics { document_id, voice_ids }
+            }
+            "vocal" => {
+                let voice_id = string(row, "voiceId")?;
+                let (document_id, track_index) = voices.get(&voice_id).ok_or(ByteError::UnresolvedResource)?;
+                if !declared_voices.insert(voice_id.clone()) { return Err(INVALID); }
+                vocal_ids.insert(id.clone());
+                ScoreSpecialTrackTarget::Vocal { voice_id, track_id: tracks[*track_index].id.clone(),
+                    document_id: document_id.clone() }
+            }
+            "chorus" => ScoreSpecialTrackTarget::Chorus {
+                member_track_ids: ordered_references(row, "memberTrackIds")?.into_iter().map(str::to_owned).collect(),
+            },
+            _ => return Err(INVALID),
+        };
+        overview.push(ScoreSpecialTrackOverview { id, name: string(row, "name")?, target });
+    }
+    for track in &overview {
+        if let ScoreSpecialTrackTarget::Chorus { member_track_ids } = &track.target {
+            if !member_track_ids.iter().all(|id| vocal_ids.contains(id)) { return Err(ByteError::UnresolvedResource); }
+        }
+    }
+    Ok(overview)
 }
 
 fn check_vocal_timing(
@@ -484,14 +563,22 @@ fn check_vocal_event_refs(
 fn reference_list<'a>(
     row: &'a HashMap<String, Json<'_>>, field: &str,
 ) -> Result<HashSet<&'a str>, ByteError> {
+    Ok(ordered_references(row, field)?.into_iter().collect())
+}
+
+fn ordered_references<'a>(
+    row: &'a HashMap<String, Json<'_>>, field: &str,
+) -> Result<Vec<&'a str>, ByteError> {
     let Some(Json::Array(values)) = row.get(field) else { return Err(INVALID) };
     let mut ids = HashSet::new();
+    let mut ordered = Vec::with_capacity(values.len());
     for value in values {
         let Json::String(id) = value else { return Err(INVALID) };
         if id.is_empty() || !ids.insert(id.as_str()) { return Err(INVALID); }
+        ordered.push(id.as_str());
     }
     if ids.is_empty() { return Err(INVALID); }
-    Ok(ids)
+    Ok(ordered)
 }
 
 fn collection<'a, 'b>(value: Option<&'a Json<'b>>) -> Result<&'a [Json<'b>], ByteError> {

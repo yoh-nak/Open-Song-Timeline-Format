@@ -11,7 +11,7 @@ mod manifest_json;
 pub use manifest_json::decode_ostfp_manifest_json;
 mod score;
 pub use score::{inspect_score_overview, ScoreClipOverview, ScoreMeterOverview, ScoreNoteOverview, ScoreNoteTarget, ScoreOverview,
-    ScoreSectionOverview, ScoreTempoOverview, ScoreTrackOverview};
+    ScoreSectionOverview, ScoreSpecialTrackOverview, ScoreSpecialTrackTarget, ScoreTempoOverview, ScoreTrackOverview};
 mod sha256;
 pub use sha256::sha256;
 mod stored_zip;
