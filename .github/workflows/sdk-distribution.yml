@@ -392,6 +392,14 @@ jobs:
           invalid_scores["harmony-scale-missing-tonic-interval"] = {
               **score, "harmony": {"chords": [chord], "scales": [{**scale, "intervals": [2, 4]}]}
           }
+          song_scale = {"id": "test-song-scale", "tonic": scale["tonic"], "intervals": scale["intervals"]}
+          valid_song_scale_score = {**score, "song": {**score["song"], "scale": song_scale}}
+          invalid_scores["song-scale-id-collision"] = {
+              **score, "song": {**score["song"], "scale": {**song_scale, "id": track["id"]}}
+          }
+          invalid_scores["duplicate-song-scale-interval"] = {
+              **score, "song": {**score["song"], "scale": {**song_scale, "intervals": [0, 2, 2]}}
+          }
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -442,6 +450,7 @@ jobs:
                           "resolved-midi-bus": valid_midi_score, "valid-midi-mpe": valid_mpe_score, "valid-midi-mpe-member": valid_member_score,
                           "valid-midi-lower-member": valid_lower_mpe_score, "valid-empty-drum-kit": valid_kit_score, "valid-drum-kit-note": kit_member_score,
                           "valid-harmony-chord": valid_chord_score, "valid-harmony-scale-target": valid_scale_score,
+                          "valid-song-scale": valid_song_scale_score,
                           "midi-event-at-score-origin": valid_event_score, "midi-bend-at-maximum": valid_bend_score,
                           "midi-note-channel-at-maximum": valid_note_channel_score,
                           "vocal-performance-without-profile": no_profile_score, "pitch-point-at-note-start": in_gate_score, "clip-end-at-max-tick": edge_score}

@@ -763,6 +763,12 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
             }
             std::unordered_set<std::string> ids;
             auto entityIds = slots;
+            if (song.contains("scale")) {
+                const auto& scale = required(song, "scale");
+                const auto scaleId = text(scale, "id");
+                if (scaleId.empty() || !entityIds.insert(scaleId).second) invalid();
+                checkScalePitch(scale);
+            }
             std::unordered_map<std::string, std::unordered_set<std::string>> drumKits;
             if (root.contains("drumKits")) {
                 const auto& kits = required(root, "drumKits");
