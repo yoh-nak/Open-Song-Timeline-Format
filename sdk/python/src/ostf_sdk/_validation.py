@@ -1685,6 +1685,15 @@ def _visit_source_ranges(
             segments.append(_visit_tick_range(section.get("start"), section.get("duration")))
     else:
         raise _invalid_visit("Expected exactly one source selector for the Visit.")
+    if "timeline" in score and "duration" in (timeline := _object(score["timeline"])):
+        timeline_end = timeline["duration"]
+        if not _visit_integer_in(timeline_end, 0, MAX_SAFE_INTEGER):
+            raise _invalid_visit("Invalid source Timeline duration.")
+        for _, end in segments:
+            if spend is not None:
+                spend()
+            if end > timeline_end:
+                raise _invalid_visit("Visit source segment exceeds the Timeline duration.")
     ordered = sorted(segments)
     for left, right in zip(ordered, ordered[1:]):
         if spend is not None:

@@ -544,6 +544,9 @@ fn check_prepared_visit_route(
             return Err(INVALID);
         }
     }
+    let timeline_end = score.get("timeline").map(object).transpose()?
+        .and_then(|timeline| timeline.get("duration"))
+        .map(|value| visit_count(Some(value))).transpose()?;
     let mut result = Vec::with_capacity(order.len());
     let mut anchor_index = None;
     let mut ticks = 0;
@@ -578,6 +581,7 @@ fn check_prepared_visit_route(
         ranges.sort_unstable();
         if ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) { return Err(INVALID); }
         for (start, end) in ranges {
+            if timeline_end.is_some_and(|limit| end > limit) { return Err(INVALID); }
             let duration = end - start;
             if duration > MAX_SAFE_COUNT - ticks { return Err(INVALID); }
             ticks += duration;

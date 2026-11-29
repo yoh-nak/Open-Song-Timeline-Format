@@ -1461,6 +1461,14 @@ export function visitSourceRanges(score: Record<string, unknown>, visit: Record<
       segments.push(visitTickRange(section.start, section.duration));
     }
   } else invalidVisit("Expected exactly one source selector for the Visit.");
+  const timelineEnd = score.timeline === undefined ? undefined : object(score.timeline).duration;
+  if (timelineEnd !== undefined) {
+    if (!visitIntegerIn(timelineEnd, 0, Number.MAX_SAFE_INTEGER)) invalidVisit("Invalid source Timeline duration.");
+    for (const [, end] of segments) {
+      spend?.();
+      if (end > timelineEnd) invalidVisit("Visit source segment exceeds the Timeline duration.");
+    }
+  }
   const sorted = [...segments].sort((a, b) => a[0] - b[0]);
   for (let i = 1; i < sorted.length; i++) {
     spend?.();
