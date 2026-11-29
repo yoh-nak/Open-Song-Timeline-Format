@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## OSTFP移行前後でVisitの再生前提を照合
+
+5.4原本、6.0候補、5.4逆投影のすべてで、fixed PartのNoteが320 Tickで発音しVisit終端480 Tickで切れる前提を確認した。次のopen Partは外部実現を要求し、固定Noteゲートを返さない。Windowsの候補適合スクリプトでTypeScript・Pythonの両方が通過した。出力は事前照会であり、音声レンダリングは行っていない。
+
 ## OSTFP往復で有限Visit・共有素材・ProductionのScore pinを照合
 
 有限Visitと明示ロール置換を持つScoreを、Production・Expression・CoreとExpressionが共有する素材付きのOSTFPで検証した。5.4 OSTFPから草案と候補を経て5.4へ投影し、経路・Part・素材束縛・ProductionのScoreハッシュを照合した。元の5.4 ZIPは履歴から完全バイトで復元し、両SDKで投影パッケージのSHA-256が一致した。Windowsの候補適合スクリプトが成功。隔離配布CIの追加ケースは未確認。

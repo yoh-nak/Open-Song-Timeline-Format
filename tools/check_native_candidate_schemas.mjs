@@ -1259,6 +1259,13 @@ assert.deepEqual(roleHistory.output.copyBytes(), roleBaseline.output.copyBytes()
 const expectedRoleRoute = roleBaseline.inspection.inspectPerformancePlanRoute("role-plan");
 for (const view of [roleBaseline.inspection, roleMigrated.inspection, roleReprojected.inspection]) {
   assert.deepEqual(view.inspectPerformancePlanRoute("role-plan"), expectedRoleRoute);
+  const fixed = view.inspectVisitPlayback("role-plan", "before", 320, 10000);
+  const open = view.inspectVisitPlayback("role-plan", "after", 0, 10000);
+  assert.equal(fixed.scoreTracks.find(row => row.trackId === lead.id)?.status, "fixed-input");
+  assert.equal(open.scoreTracks.find(row => row.trackId === lead.id)?.status, "requires-realization");
+  assert.deepEqual(fixed.fixedEvents.gates.map(gate => [gate.noteId, gate.sourceAttackTick, gate.sourceReleaseTick]),
+    [[lead.clips[0].notes[0].id, 320, 480]]);
+  assert.deepEqual(open.fixedEvents.gates, []);
   for (const { documentPath, resourceKind, resourceId } of sharedBindings) {
     assert.deepEqual(Buffer.from(view.resolveResource(documentPath, resourceKind, resourceId).copyBytes()), assetBytes);
   }
@@ -1278,8 +1285,15 @@ draft = migrate_ostfp_to_native_draft(source, limits)
 candidate = migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
 projected = project_candidate_ostfp_to_baseline(candidate.output.copy_bytes(), limits)
 assert restore_candidate_migration_source(candidate.output.copy_bytes(), limits, limits).output.copy_bytes() == source
-for view in (candidate.inspection, projected.inspection):
+for view in (baseline, candidate.inspection, projected.inspection):
     assert view.inspect_performance_plan_route("role-plan") == baseline.inspect_performance_plan_route("role-plan")
+    fixed = view.inspect_visit_playback("role-plan", "before", 320, 10000)
+    opened = view.inspect_visit_playback("role-plan", "after", 0, 10000)
+    assert next(row for row in fixed.score_tracks if row.track_id == sys.argv[4]).status == "fixed-input"
+    assert next(row for row in opened.score_tracks if row.track_id == sys.argv[4]).status == "requires-realization"
+    assert [(gate.note_id, gate.source_attack_tick, gate.source_release_tick)
+            for gate in fixed.fixed_events.gates] == [(sys.argv[5], 320, 480)]
+    assert not opened.fixed_events.gates
     manifest = json.loads(view.read_member("manifest.json").copy_bytes())
     assert len(manifest["bindings"]) == 2
     for binding in manifest["bindings"]:
@@ -1287,12 +1301,13 @@ for view in (candidate.inspection, projected.inspection):
         assert asset.identify().sha256 == sys.argv[2]
     assert json.loads(view.read_member(sys.argv[3]).copy_bytes())["score"]["sha256"] == view.score.original.identify().sha256
 print(projected.output_identity.sha256)
-`, pythonSource, asset.sha256, productionDescriptor.path], { input: Buffer.from(roleBaseline.output.copyBytes()), encoding: "utf8" });
+`, pythonSource, asset.sha256, productionDescriptor.path, lead.id, lead.clips[0].notes[0].id],
+  { input: Buffer.from(roleBaseline.output.copyBytes()), encoding: "utf8" });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trim(), roleReprojected.outputIdentity.sha256);
 }
-console.log("Preserved finite Visit Parts, shared asset bytes and Production Score pins through OSTFP migration.");
+console.log("Preserved finite Visit Parts, playback prerequisites, shared asset bytes and Production Score pins through OSTFP migration.");
 const draftSessionManifest = { ...manifest, packageVersion: target.manifest.packageVersion,
   score: { ...manifest.score, version: target.score.version, sha256: jsonHash(plannedScore) } };
 const draftSession = writeStoredOstfp(manifest.score.path, mime, encode(draftSessionManifest), encode(plannedScore), [], limits);
