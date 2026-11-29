@@ -431,13 +431,22 @@ jobs:
           }
           major_key = {"state": "tonal", "tonic": {"step": "C", "alter": 0}, "mode": "major"}
           dorian_key = {"state": "tonal", "tonic": {"step": "D", "alter": -1}, "mode": "dorian"}
+          extra_key_modes = {
+              120: ("minor", [0, 2, 3, 5, 7, 8, 10]),
+              144: ("phrygian", [0, 1, 3, 5, 7, 8, 10]),
+              168: ("lydian", [0, 2, 4, 6, 7, 9, 11]),
+              192: ("mixolydian", [0, 2, 4, 5, 7, 9, 10]),
+              216: ("locrian", [0, 1, 3, 5, 6, 8, 10]),
+          }
           key_score = {**score, "song": {**score["song"], "key": major_key}, "timeline": {
               **score["timeline"], "keyChanges": [{"id": "test-dorian", "at": 24, "key": dorian_key},
                                                 {"id": "test-atonal", "at": 48, "key": {"state": "atonal"}},
                                                 {"id": "test-custom-mode", "at": 60, "key": {**major_key, "mode": "custom"}},
                                                 {"id": "test-same-tick-a", "at": 72, "key": major_key},
                                                 {"id": "test-same-tick-b", "at": 72, "key": dorian_key},
-                                                {"id": "test-recovered-key", "at": 96, "key": major_key}]}}
+                                                {"id": "test-recovered-key", "at": 96, "key": major_key},
+                                                *({"id": f"test-{mode}", "at": tick, "key": {**major_key, "mode": mode}}
+                                                  for tick, (mode, _) in extra_key_modes.items())]}}
           profile = score["specialTracks"]
           invalid_scores["chorus-member"] = {
               **score, "specialTracks": {**profile, "tracks": [
@@ -529,6 +538,8 @@ jobs:
                           95: None,
                           96: {"tonic": major_key["tonic"], "intervals": [0, 2, 4, 5, 7, 9, 11]},
                       }
+                      key_expectations.update({tick: {"tonic": major_key["tonic"], "intervals": intervals}
+                                               for tick, (_, intervals) in extra_key_modes.items()})
                       for tick, expected_scale in key_expectations.items():
                           result = json.loads(subprocess.check_output([executable, invalid_path, str(tick)]))
                           assert result["effectiveKeyScale"] == expected_scale, (tick, result)
