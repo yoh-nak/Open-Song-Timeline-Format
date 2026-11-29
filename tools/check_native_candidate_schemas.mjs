@@ -92,6 +92,29 @@ if (stagedSchemas) {
       await writeFile(sourcePath, changed);
       await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative source SHA-256/u);
       await writeFile(sourcePath, source);
+      const registryPath = "registry/native-migration-draft-1.json";
+      const registryFile = join(fixture, "normative", registryPath);
+      const originalRegistry = await readFile(registryFile);
+      for (const [change, diagnostic] of [
+        [registry => {
+          registry.publicSchemaNamespaceProposal.base = new URL("..", registry.publicSchemaNamespaceProposal.base).href;
+        }, /Packaged registry namespace and schema membership/u],
+        [registry => {
+          registry.companionVersionTransitions.productionSession.candidateVersion = "0.0.0";
+        }, /Packaged registry companion transitions/u],
+      ]) {
+        const editedRegistry = JSON.parse(originalRegistry);
+        change(editedRegistry);
+        const changedRegistry = Buffer.from(JSON.stringify(editedRegistry) + "\n");
+        const editedCatalog = structuredClone(catalog);
+        const entry = editedCatalog.normativeSources.find(item => item.path === registryPath);
+        entry.byteLength = changedRegistry.length;
+        entry.sha256 = createHash("sha256").update(changedRegistry).digest("hex");
+        await writeFile(registryFile, changedRegistry);
+        await assert.rejects(verifyPublicSchemaLayout(fixture, JSON.stringify(editedCatalog)), diagnostic);
+      }
+      await writeFile(registryFile, originalRegistry);
+      console.log("Rejected recataloged namespace and companion-version changes in the packaged registry.");
     }
     const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
     assert.ok(manifestEntry);
