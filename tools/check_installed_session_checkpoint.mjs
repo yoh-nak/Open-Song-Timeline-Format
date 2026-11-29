@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, readFile, rm, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,6 +16,18 @@ const { ByteSequence, initializeBaselineSessionHistory, commitBaselineSessionSta
   await import(pathToFileURL(resolve(npmDirectory, "dist/index.js")).href);
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/baseline-session-checkpoint.json", import.meta.url), "utf8"));
 const [score, snapshot, event] = ["scoreUtf8", "snapshotUtf8", "eventUtf8"].map(key => Buffer.from(fixture[key]));
+const lifecycleScoreTree = JSON.parse(fixture.scoreUtf8);
+lifecycleScoreTree.performancePlans[0].visits[0].ordinal = 0;
+const lifecycleScore = Buffer.from(JSON.stringify(lifecycleScoreTree));
+const lifecycleDigest = createHash("sha256").update(lifecycleScore).digest("hex");
+const lifecycleSnapshot = Buffer.from(JSON.stringify({ ...JSON.parse(fixture.snapshotUtf8), scoreSha256: lifecycleDigest }));
+const eventBase = { ...JSON.parse(fixture.eventUtf8), scoreSha256: lifecycleDigest };
+const startEvent = Buffer.from(JSON.stringify({ ...eventBase, eventId: "start", payload: {
+  changeKind: "sessionStarted", position: { visitId: "visit", clockDomainId: "recovery-clock",
+    performancePlanId: "plan", sourceTick: 0, performanceTick: 0, uncertaintyMs: 5, epochUtc: "2026-01-01T00:00:00Z" },
+} }));
+const stopEvent = Buffer.from(JSON.stringify({ ...eventBase, eventId: "stop", baseStateRevision: 1,
+  resultStateRevision: 2, effectivePerformanceTick: 480, payload: { changeKind: "sessionStopped" } }));
 const cap = 16384;
 const args = [{ maxArchiveBytes: cap, maxExpandedBytes: cap, maxMembers: 10 }, 4096, "host"];
 const storageArgs = ["session", cap];
@@ -90,7 +103,8 @@ assert.equal((await commitBaselineSessionStateEvent(storage, ...storageArgs, eve
 assert.equal(writes, beforeReplay);
 await checkPersistentHandoff();
 console.log(JSON.stringify({ prepared: fixture.prepared, accepted: fixture.accepted,
-  exactReplay: "passed", sqliteHandoff: "passed", sqliteCompetingWrites: "passed", sqliteLostAcknowledgement: "passed" }));
+  exactReplay: "passed", sqliteHandoff: "passed", sqliteCompetingWrites: "passed", sqliteLostAcknowledgement: "passed",
+  reorderedLifecycleDelivery: "passed" }));
 
 async function checkPersistentHandoff() {
   const { SqliteEfficientCheckpointStorage } =
@@ -114,6 +128,9 @@ async function checkPersistentHandoff() {
         const result = await initializeBaselineSessionHistory(db, namespace, cap, score, snapshot, ...args);
         assert.equal(result.state, "saved");
       }
+      const lifecycle = await initializeBaselineSessionHistory(db, "reordered-lifecycle", cap,
+        lifecycleScore, lifecycleSnapshot, ...args);
+      assert.equal(lifecycle.state, "saved");
       let committed = false;
       const interrupted = {
         async read(namespace) {
@@ -131,7 +148,7 @@ async function checkPersistentHandoff() {
     const pythonResult = spawnSync(resolve(python), ["-I", "-c", `
 import base64, json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import (OstfpLimits, SqliteEfficientCheckpointStorage, commit_baseline_session_state_event,
+from ostf_sdk import (OstfpLimits, SdkError, SqliteEfficientCheckpointStorage, commit_baseline_session_state_event,
     read_baseline_session_history)
 
 request = json.load(sys.stdin)
@@ -166,10 +183,23 @@ try:
 
     result = commit_baseline_session_state_event(Interrupted(), "python-ack-lost", cap, event, *args)
     assert result["state"] == "unknown"
+
+    namespace = "reordered-lifecycle"
+    start, stop = (base64.b64decode(request[name], validate=True) for name in ("start", "stop"))
+    try:
+        commit_baseline_session_state_event(storage, namespace, cap, stop, *args)
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+    else:
+        raise AssertionError("Stop arrived before start but was accepted")
+    assert storage.read(namespace).revision == "1"
+    assert commit_baseline_session_state_event(storage, namespace, cap, start, *args)["revision"] == "2"
+    assert commit_baseline_session_state_event(storage, namespace, cap, stop, *args)["revision"] == "3"
 finally:
     storage.close()
 `, resolve(pythonSite), path], {
-      input: JSON.stringify({ prepared: fixture.prepared, event: event.toString("base64") }),
+      input: JSON.stringify({ prepared: fixture.prepared, event: event.toString("base64"),
+        start: startEvent.toString("base64"), stop: stopEvent.toString("base64") }),
       encoding: "utf8", timeout: 30000,
     });
     if (pythonResult.error) throw pythonResult.error;
@@ -183,6 +213,14 @@ finally:
       const resumed = await commitBaselineSessionStateEvent(db, "python-ack-lost", cap, event, ...args);
       assert.equal(resumed.state, "replayed");
       assert.equal(resumed.revision, "2");
+      const lifecycleArgs = ["reordered-lifecycle", cap];
+      const lifecycle = await readBaselineSessionHistory(db, ...lifecycleArgs, ...args);
+      assert.equal(lifecycle.history.sessionStatus, "stopped");
+      assert.equal(lifecycle.history.position.clockDomainId, "recovery-clock");
+      assert.deepEqual(lifecycle.history.events.map(entry => Buffer.from(entry.copyBytes())), [startEvent, stopEvent]);
+      const delayed = await commitBaselineSessionStateEvent(db, ...lifecycleArgs, startEvent, ...args);
+      assert.equal(delayed.state, "replayed");
+      assert.equal(delayed.revision, "3");
       const committed = await db.read("session");
       assert.equal(committed.revision, "2");
       assert.deepEqual(await committed.bytes.identify(), fixture.accepted);
