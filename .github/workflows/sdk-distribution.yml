@@ -257,6 +257,14 @@ jobs:
           invalid_scores["vocal-event-timing"] = {
               **score, "tracks": [{**track, "clips": [late_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
           }
+          ordered_phoneme = {"id": "test-ordered-phoneme", "unitId": lyrics["units"][0]["id"],
+                             "alphabet": "ipa", "symbol": "a", "start": 0, "duration": 1, "order": 0}
+          duplicate_order = {**ordered_phoneme, "id": "test-second-ordered-phoneme"}
+          order_performance = {**performances[0], "phonemeEvents": [ordered_phoneme, duplicate_order]}
+          order_clip = {**clip, "vocalPerformances": [order_performance, *performances[1:]]}
+          invalid_scores["duplicate-phoneme-order"] = {
+              **score, "tracks": [{**track, "clips": [order_clip, *track["clips"][1:]]}, *score["tracks"][1:]]
+          }
           duplicate_performance = {**performances[0], "id": "test-duplicate-voice-performance"}
           duplicate_voice_clip = {**clip, "vocalPerformances": [*performances, duplicate_performance]}
           invalid_scores["duplicate-vocal-performance-voice"] = {

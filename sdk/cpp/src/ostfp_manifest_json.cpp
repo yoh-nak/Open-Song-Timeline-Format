@@ -539,6 +539,7 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
             const auto checkTiming = [clipStart, clipDuration](const Json& event) {
                 const auto start = integerField(event, "start", -clipStart, clipDuration);
                 integerField(event, "duration", 1, clipDuration - start);
+                return start;
             };
             std::unordered_set<std::string> pitchedNotes;
             for (const auto& note : required(clip, "notes").array_range()) {
@@ -570,6 +571,8 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                         if (aligned->second.count(noteId)) ownedNotes.insert(noteId);
                 }
                 if (performance.contains("phonemeEvents")) {
+                    std::unordered_map<std::int64_t, std::unordered_set<std::int64_t>> explicitOrders;
+                    std::unordered_set<std::int64_t> omittedOrders;
                     const auto& events = required(performance, "phonemeEvents");
                     if (!events.is_array()) invalid();
                     for (const auto& event : events.array_range()) {
@@ -580,7 +583,15 @@ std::vector<OstfSpecialTrackOverview> lyricAndSpecialTrackOverview(const Json& r
                         if (unit->second != voice->second.first) invalid();
                         if (event.contains("noteId") && !ownedNotes.count(text(event, "noteId")))
                             throw ByteError("SDK.UNRESOLVED_RESOURCE");
-                        checkTiming(event);
+                        const auto start = checkTiming(event);
+                        auto& orders = explicitOrders[start];
+                        if (event.contains("order")) {
+                            const auto order = integerField(event, "order", -maxScoreTick, maxScoreTick);
+                            if (omittedOrders.count(start) || !orders.insert(order).second) invalid();
+                        } else {
+                            if (!orders.empty()) invalid();
+                            omittedOrders.insert(start);
+                        }
                     }
                 }
                 std::unordered_set<std::string> pitchTargets;
