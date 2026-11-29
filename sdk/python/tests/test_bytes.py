@@ -2409,6 +2409,18 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(legacy_vocal.stage, "core-vocal-references")
         self.assertEqual(legacy_vocal.error.code, "SDK.UNRESOLVED_RESOURCE")
         self.assertEqual(legacy_vocal.original.copy_bytes(), legacy_archive.copy_bytes())
+        core_preflight = inspect_core_migration_source(legacy_dangling.copy_bytes(), limits.max_expanded_bytes)
+        self.assertTrue(any(item.code == "vocal-references-unverified" for item in core_preflight.blockers))
+        package_preflight = inspect_ostfp_migration_source(legacy_archive.copy_bytes(), limits)
+        from ostf_sdk import plan_native_ostfp_migration
+
+        vocal_blocker = next(item for item in plan_native_ostfp_migration(package_preflight).blockers
+                             if item.code == "vocal-references-unverified")
+        self.assertEqual(vocal_blocker.path, "score.ostf")
+        self.assertEqual(vocal_blocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
+        with self.assertRaises(SdkError) as blocked_vocal:
+            migrate_ostfp_to_native_draft(legacy_archive.copy_bytes(), limits)
+        self.assertEqual(blocked_vocal.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
         packaged = _write_stored_ostfp("score.ostf", mime, manifest_bytes, score, [("voice.txt", unrelated), ("recording.wav", recording)], limits)
         opened = inspect_ostfp(packaged.copy_bytes(), limits)
         self.assertEqual(validate_ostfp(packaged.copy_bytes(), limits).stage, "interchange")

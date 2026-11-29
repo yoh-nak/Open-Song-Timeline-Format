@@ -744,10 +744,16 @@ def inspect_core_migration_source(source: bytes | bytearray, max_byte_length: in
             diagnostic = error.diagnostic
             blockers.append(CoreMigrationBlocker("song-references-unverified", "/song"))
         try:
-            _inspect_core_special_track_references(root)
+            if "specialTracks" in root:
+                _inspect_core_special_track_references(root)
+            else:
+                inspect_core_vocal_references(root)
         except SdkError as error:
-            special_track_diagnostic = error.diagnostic
-            blockers.append(CoreMigrationBlocker("special-track-references-unverified", "/specialTracks"))
+            if "specialTracks" in root:
+                special_track_diagnostic = error.diagnostic
+                blockers.append(CoreMigrationBlocker("special-track-references-unverified", "/specialTracks"))
+            else:
+                blockers.append(CoreMigrationBlocker("vocal-references-unverified", ""))
     else:
         blockers.append(CoreMigrationBlocker("source-version-unsupported", "/version"))
     blockers.append(CoreMigrationBlocker("target-format-not-finalized"))

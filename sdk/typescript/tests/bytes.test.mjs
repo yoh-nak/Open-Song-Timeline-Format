@@ -1567,6 +1567,13 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   assert.equal(legacyVocal.stage, "core-vocal-references");
   assert.equal(legacyVocal.error.code, "SDK.UNRESOLVED_RESOURCE");
   assert.deepEqual(legacyVocal.original.copyBytes(), legacyArchive.copyBytes());
+  const corePreflight = await inspectCoreMigrationSource(legacyDangling.copyBytes(), limits.maxExpandedBytes);
+  assert.ok(corePreflight.blockers.some(item => item.code === "vocal-references-unverified"));
+  const packagePreflight = await inspectOstfpMigrationSource(legacyArchive.copyBytes(), limits);
+  const vocalBlocker = planNativeOstfpMigration(packagePreflight).blockers.find(item => item.code === "vocal-references-unverified");
+  assert.equal(vocalBlocker.path, "score.ostf");
+  assert.equal(vocalBlocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE");
+  await assert.rejects(migrateOstfpToNativeDraft(legacyArchive.copyBytes(), limits), errorCode("SDK.UNSUPPORTED_FORMAT"));
   const unrelated = wrap(Buffer.from("Independent attachment"));
   const pack = async scoreBytes => {
     const manifest = { packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "special-tracks",

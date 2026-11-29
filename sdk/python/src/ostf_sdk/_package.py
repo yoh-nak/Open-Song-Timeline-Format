@@ -4191,12 +4191,20 @@ def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimit
     blockers = [MigrationBlocker("package-inspection-incomplete")] if diagnostic is not None else []
     special_track_diagnostic = None
     if inspection is not None:
+        score = _record(parse_json(inspection.score.original.copy_bytes()))
         try:
-            _inspect_core_special_track_references(_record(parse_json(inspection.score.original.copy_bytes())))
+            if "specialTracks" in score:
+                _inspect_core_special_track_references(score)
+            else:
+                inspect_core_vocal_references(score)
         except SdkError as error:
-            special_track_diagnostic = error.diagnostic
-            blockers.append(MigrationBlocker("special-track-references-unverified", path=inspection.score_path,
-                                             pointer="/specialTracks", diagnostic=special_track_diagnostic))
+            if "specialTracks" in score:
+                special_track_diagnostic = error.diagnostic
+                blockers.append(MigrationBlocker("special-track-references-unverified", path=inspection.score_path,
+                                                 pointer="/specialTracks", diagnostic=special_track_diagnostic))
+            else:
+                blockers.append(MigrationBlocker("vocal-references-unverified", path=inspection.score_path,
+                                                 diagnostic=error.diagnostic))
         blockers.extend(MigrationBlocker("required-opaque-document", path=path) for path in inspection.required_opaque_document_paths)
         blockers.extend(MigrationBlocker("unresolved-external-asset", id=key) for key in inspection.unresolved_external_asset_ids)
         blockers.extend(MigrationBlocker("unresolved-resource-use", use.document_path, use.resource_id, use.source_pointer)

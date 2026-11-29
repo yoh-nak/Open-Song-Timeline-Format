@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 未解決の歌唱参照を5.4移行前に診断
+
+Special Tracksがない5.4.0のCoreとOSTFPを、Validatorと同じ参照検査で移行前に判定する。未解決参照は vocal-references-unverified として報告し、OSTFPではScoreパスと診断を保持する。TypeScriptビルドと対象試験、Python全49件が通過した。両SDKでパッケージ変換が保留されることを確認した。
+
 ## 隔離Validatorの歌唱参照回帰を両OSで確認
 
 Special Tracksがない未解決Voiceを持つ5.4.0・候補6.0.0の単体とOSTFPを追加し、隔離npmとwheelのValidatorで終了コード・診断段階・診断コードを照合した。GitHub Actions 46235513567でUbuntuとmacOSの配布監査全体が通過した。SDK対応表に当該の実測記録を反映した。

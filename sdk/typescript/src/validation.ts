@@ -594,11 +594,16 @@ export async function inspectCoreMigrationSource(source: Uint8Array, maxByteLeng
       blockers.push(Object.freeze({ code: "song-references-unverified", pointer: "/song" }));
     }
     try {
-      inspectCoreSpecialTrackReferences(root);
+      if (root.specialTracks === undefined) inspectCoreVocalReferences(root);
+      else inspectCoreSpecialTrackReferences(root);
     } catch (error) {
       if (!(error instanceof SdkError)) throw error;
-      specialTrackDiagnostic = error.diagnostic;
-      blockers.push(Object.freeze({ code: "special-track-references-unverified", pointer: "/specialTracks" }));
+      if (root.specialTracks === undefined) {
+        blockers.push(Object.freeze({ code: "vocal-references-unverified", pointer: "" }));
+      } else {
+        specialTrackDiagnostic = error.diagnostic;
+        blockers.push(Object.freeze({ code: "special-track-references-unverified", pointer: "/specialTracks" }));
+      }
     }
   } else blockers.push(Object.freeze({ code: "source-version-unsupported", pointer: "/version" }));
   blockers.push(Object.freeze({ code: "target-format-not-finalized" }));
