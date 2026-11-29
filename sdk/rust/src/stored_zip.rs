@@ -94,13 +94,94 @@ fn ascii_path(name: &[u8]) -> Result<&str, ByteError> {
     Ok(path)
 }
 
-fn verify_descriptor(bytes: &[u8], crc: u32, packed: u32, size: u32) -> Result<(), ByteError> {
+fn u64_at(bytes: &[u8], at: usize) -> u64 {
+    u64::from(u32_at(bytes, at)) | (u64::from(u32_at(bytes, at + 4)) << 32)
+}
+
+struct DirectoryExtent {
+    count: u64,
+    start: u64,
+    size: u64,
+    end: usize,
+}
+
+fn directory_extent(bytes: &[u8], end: usize, allow_wide: bool) -> Result<DirectoryExtent, ByteError> {
+    let on_disk = u64::from(u16_at(bytes, end + 8));
+    let basic = DirectoryExtent { count: u64::from(u16_at(bytes, end + 10)),
+        start: u64::from(u32_at(bytes, end + 16)), size: u64::from(u32_at(bytes, end + 12)), end };
+    if u16_at(bytes, end + 4) != 0 || u16_at(bytes, end + 6) != 0 {
+        return Err(UNSUPPORTED);
+    }
+    let sentinel = on_disk == 65535 || basic.count == 65535
+        || basic.start == u64::from(u32::MAX) || basic.size == u64::from(u32::MAX);
+    if !sentinel && basic.start + basic.size == end as u64 && on_disk == basic.count {
+        return Ok(basic);
+    }
+    if !allow_wide && sentinel {
+        return Err(UNSUPPORTED);
+    }
+    if !allow_wide || end < 76 || u32_at(bytes, end - 20) != 0x0706_4b50 {
+        return Err(INVALID);
+    }
+    let locator = end - 20;
+    let record = locator - 56;
+    if u32_at(bytes, locator + 4) != 0 || u32_at(bytes, locator + 16) != 1 {
+        return Err(UNSUPPORTED);
+    }
+    if u64_at(bytes, locator + 8) != record as u64 || u32_at(bytes, record) != 0x0606_4b50 {
+        return Err(INVALID);
+    }
+    if u64_at(bytes, record + 4) != 44 || u32_at(bytes, record + 16) != 0 || u32_at(bytes, record + 20) != 0 {
+        return Err(UNSUPPORTED);
+    }
+    let wide = DirectoryExtent { count: u64_at(bytes, record + 32), start: u64_at(bytes, record + 48),
+        size: u64_at(bytes, record + 40), end: record };
+    if u64_at(bytes, record + 24) != wide.count
+        || (on_disk != 65535 && on_disk != wide.count)
+        || (basic.count != 65535 && basic.count != wide.count)
+        || (basic.start != u64::from(u32::MAX) && basic.start != wide.start)
+        || (basic.size != u64::from(u32::MAX) && basic.size != wide.size)
+    {
+        return Err(INVALID);
+    }
+    Ok(wide)
+}
+
+fn wide_fields<const N: usize>(extra: &[u8], raw: [u32; N], allow_wide: bool) -> Result<[u64; N], ByteError> {
+    let count = raw.iter().filter(|&&value| value == u32::MAX).count();
+    if extra.is_empty() && count == 0 {
+        return Ok(raw.map(u64::from));
+    }
+    if !allow_wide || (extra.len() >= 4 && u16_at(extra, 0) != 1) {
+        return Err(UNSUPPORTED);
+    }
+    if count == 0 || extra.len() != 4 + count * 8 || usize::from(u16_at(extra, 2)) != count * 8 {
+        return Err(INVALID);
+    }
+    let mut cursor = 4;
+    Ok(raw.map(|value| {
+        if value != u32::MAX {
+            return u64::from(value);
+        }
+        let expanded = u64_at(extra, cursor);
+        cursor += 8;
+        expanded
+    }))
+}
+
+fn verify_descriptor(bytes: &[u8], crc: u32, packed: u64, size: u64, wide: bool) -> Result<(), ByteError> {
+    let width = if wide { 20 } else { 12 };
     let fields = match bytes.len() {
-        12 => bytes,
-        16 if u32_at(bytes, 0) == 0x0807_4b50 => &bytes[4..],
+        length if length == width => bytes,
+        length if length == width + 4 && u32_at(bytes, 0) == 0x0807_4b50 => &bytes[4..],
         _ => return Err(INVALID),
     };
-    if u32_at(fields, 0) != crc || u32_at(fields, 4) != packed || u32_at(fields, 8) != size {
+    let (actual_packed, actual_size) = if wide {
+        (u64_at(fields, 4), u64_at(fields, 12))
+    } else {
+        (u64::from(u32_at(fields, 4)), u64::from(u32_at(fields, 8)))
+    };
+    if u32_at(fields, 0) != crc || actual_packed != packed || actual_size != size {
         return Err(INVALID);
     }
     Ok(())
@@ -113,7 +194,7 @@ pub fn inspect_ostfp_stored_zip(
     max_members: u64,
     max_expanded_bytes: u64,
 ) -> Result<OstfpStoredZipInspection, ByteError> {
-    inspect_zip32(source, max_archive_bytes, max_members, max_expanded_bytes, None)
+    inspect_zip(source, max_archive_bytes, max_members, max_expanded_bytes, None, false)
 }
 
 /// Validate stored and Deflate members in single-disk ZIP32.
@@ -127,52 +208,65 @@ pub fn inspect_ostfp_zip32(
     max_expanded_bytes: u64,
     mut inflate: impl FnMut(&[u8], &mut [u8]) -> bool,
 ) -> Result<OstfpStoredZipInspection, ByteError> {
-    inspect_zip32(source, max_archive_bytes, max_members, max_expanded_bytes, Some(&mut inflate))
+    inspect_zip(source, max_archive_bytes, max_members, max_expanded_bytes, Some(&mut inflate), false)
+}
+
+/// Validate single-disk ZIP32 or ZIP64, using the same raw Deflate callback contract as ZIP32.
+pub fn inspect_ostfp_zip(
+    source: &[u8],
+    max_archive_bytes: u64,
+    max_members: u64,
+    max_expanded_bytes: u64,
+    mut inflate: impl FnMut(&[u8], &mut [u8]) -> bool,
+) -> Result<OstfpStoredZipInspection, ByteError> {
+    inspect_zip(source, max_archive_bytes, max_members, max_expanded_bytes, Some(&mut inflate), true)
 }
 
 type Inflate<'a> = dyn FnMut(&[u8], &mut [u8]) -> bool + 'a;
 
-fn inspect_zip32(
+fn inspect_zip(
     source: &[u8],
     max_archive_bytes: u64,
     max_members: u64,
     max_expanded_bytes: u64,
     mut inflate: Option<&mut Inflate<'_>>,
+    allow_wide: bool,
 ) -> Result<OstfpStoredZipInspection, ByteError> {
     require_count(max_members)?;
     require_count(max_expanded_bytes)?;
     let original = inspect_ostfp_prefix(source, max_archive_bytes)?.original;
     let bytes = original.as_bytes();
-    let tail = end_record(bytes)?;
-    let count = usize::from(u16_at(bytes, tail + 10));
-    let central_size = u32_at(bytes, tail + 12);
-    let central = u32_at(bytes, tail + 16);
-    if u16_at(bytes, tail + 4) != 0 || u16_at(bytes, tail + 6) != 0
-        || count == 65535 || central_size == u32::MAX || central == u32::MAX
-    {
-        return Err(UNSUPPORTED);
-    }
-    if count as u64 > max_members {
+    let DirectoryExtent { count, start, size, end: tail } =
+        directory_extent(bytes, end_record(bytes)?, allow_wide)?;
+    if count > max_members {
         return Err(ByteError::ResourceLimit);
     }
-    let central = central as usize;
-    if count < 2 || usize::from(u16_at(bytes, tail + 8)) != count
-        || central > tail || central_size as usize != tail - central || count > (tail - central) / 46
+    if count < 2 || start > tail as u64 || size != tail as u64 - start || count > size / 46
     {
         return Err(INVALID);
     }
-    let mut entries = Vec::with_capacity(count);
+    let central = start as usize;
+    let count = count as usize;
+    let mut entries = Vec::new();
+    entries.try_reserve_exact(count).map_err(|_| ByteError::ResourceLimit)?;
     let mut cursor = central;
     for _ in 0..count {
         if tail - cursor < 46 || u32_at(bytes, cursor) != 0x0201_4b50 {
             return Err(INVALID);
         }
-        let length = 46 + usize::from(u16_at(bytes, cursor + 28))
-            + usize::from(u16_at(bytes, cursor + 30)) + usize::from(u16_at(bytes, cursor + 32));
+        let name_end = 46 + usize::from(u16_at(bytes, cursor + 28));
+        let extra_end = name_end + usize::from(u16_at(bytes, cursor + 30));
+        let length = extra_end + usize::from(u16_at(bytes, cursor + 32));
         if length > tail - cursor {
             return Err(INVALID);
         }
-        entries.push((u32_at(bytes, cursor + 42), cursor));
+        let raw = [u32_at(bytes, cursor + 24), u32_at(bytes, cursor + 20), u32_at(bytes, cursor + 42)];
+        let [size, packed, offset] = wide_fields(&bytes[cursor + name_end..cursor + extra_end], raw, allow_wide)?;
+        if offset > central as u64 {
+            return Err(INVALID);
+        }
+        let wide_sizes = raw[0] == u32::MAX || raw[1] == u32::MAX;
+        entries.push((offset as usize, cursor, packed, size, wide_sizes));
         cursor += length;
     }
     if cursor != tail {
@@ -183,19 +277,16 @@ fn inspect_zip32(
     let mut members = Vec::with_capacity(count);
     let mut local = 0;
     let mut expanded = 0;
-    for (index, &(offset, entry)) in entries.iter().enumerate() {
+    for (index, &(offset, entry, packed, size, wide_sizes)) in entries.iter().enumerate() {
         let flags = u16_at(bytes, entry + 8);
         let descriptor = flags & 8 != 0;
         let method = u16_at(bytes, entry + 10);
         let deflated = method == 8 && inflate.is_some();
-        let packed = u32_at(bytes, entry + 20);
-        let size = u32_at(bytes, entry + 24);
         let attributes = u32_at(bytes, entry + 38);
         let allowed_flags = if deflated { 0x080e } else { 0x0808 };
         if flags & !allowed_flags != 0 || (method != 0 && !deflated)
-            || u16_at(bytes, entry + 30) != 0 || u16_at(bytes, entry + 34) != 0
+            || u16_at(bytes, entry + 34) != 0
             || attributes & 0x10 != 0 || !matches!((attributes >> 16) & 0xf000, 0 | 0x8000)
-            || size == u32::MAX || packed == u32::MAX || offset == u32::MAX
         {
             return Err(UNSUPPORTED);
         }
@@ -204,40 +295,45 @@ fn inspect_zip32(
         let path = ascii_path(name)?;
         if !names.insert(path.to_ascii_lowercase())
             || (index == 0 && path != "mimetype") || (index == 1 && path != "manifest.json")
-            || (!deflated && packed != size) || offset as usize != local || central - local < 30 + name_length
+            || (!deflated && packed != size) || offset != local || central - local < 30 + name_length
         {
             return Err(INVALID);
         }
-        expanded += u64::from(size);
-        if expanded > max_expanded_bytes {
+        if size > max_expanded_bytes - expanded || size > usize::MAX as u64 {
             return Err(ByteError::ResourceLimit);
         }
+        expanded += size;
         let crc = u32_at(bytes, entry + 16);
-        let matches_local = |offset, expected| {
-            let value = u32_at(bytes, offset);
+        let matches_local = |value, expected| {
             value == expected || (descriptor && value == 0)
         };
         if u32_at(bytes, local) != LOCAL_HEADER || u16_at(bytes, local + 6) != flags
-            || u16_at(bytes, local + 8) != method || !matches_local(local + 14, crc)
-            || !matches_local(local + 18, packed) || !matches_local(local + 22, size)
+            || u16_at(bytes, local + 8) != method || !matches_local(u64::from(u32_at(bytes, local + 14)), u64::from(crc))
             || usize::from(u16_at(bytes, local + 26)) != name_length
         {
             return Err(INVALID);
         }
-        if u16_at(bytes, local + 28) != 0 {
-            return Err(UNSUPPORTED);
+        let extra_start = local + 30 + name_length;
+        let extra_length = usize::from(u16_at(bytes, local + 28));
+        if extra_length > central - extra_start {
+            return Err(INVALID);
         }
-        let data = local + 30 + name_length;
-        if &bytes[local + 30..data] != name || packed as usize > central - data {
+        let data = extra_start + extra_length;
+        let raw = [u32_at(bytes, local + 22), u32_at(bytes, local + 18)];
+        let [local_size, local_packed] = wide_fields(&bytes[extra_start..data], raw, allow_wide)?;
+        if &bytes[local + 30..extra_start] != name || packed > (central - data) as u64
+            || !matches_local(local_size, size) || !matches_local(local_packed, packed)
+        {
             return Err(INVALID);
         }
         let end = data + packed as usize;
-        let next = entries.get(index + 1).map_or(central, |&(at, _)| at as usize);
+        let next = entries.get(index + 1).map_or(central, |entry| entry.0);
         if descriptor {
             if next < end || next > central {
                 return Err(INVALID);
             }
-            verify_descriptor(&bytes[end..next], crc, packed, size)?;
+            let wide_descriptor = wide_sizes || raw.contains(&u32::MAX);
+            verify_descriptor(&bytes[end..next], crc, packed, size, wide_descriptor)?;
         } else if end != next {
             return Err(INVALID);
         }
@@ -317,8 +413,25 @@ mod tests {
     #[test]
     fn distinguishes_descriptor_signature_from_crc_by_extent() {
         let fields = [0x50, 0x4b, 0x07, 0x08, 1, 0, 0, 0, 1, 0, 0, 0];
-        assert_eq!(verify_descriptor(&fields, 0x0807_4b50, 1, 1), Ok(()));
-        assert_eq!(verify_descriptor(&fields, 0x0807_4b50, 2, 1), Err(INVALID));
+        assert_eq!(verify_descriptor(&fields, 0x0807_4b50, 1, 1, false), Ok(()));
+        assert_eq!(verify_descriptor(&fields, 0x0807_4b50, 2, 1, false), Err(INVALID));
+    }
+
+    #[test]
+    #[ignore = "requires OSTF_TEST_DESCRIPTOR_DIR containing generated ZIP64 fixtures"]
+    fn verifies_shared_zip64_fixtures() {
+        let dir = std::path::PathBuf::from(std::env::var_os("OSTF_TEST_DESCRIPTOR_DIR").unwrap());
+        for name in ["zip64", "zip64-descriptor-signed", "zip64-descriptor-unsigned"] {
+            let bytes = std::fs::read(dir.join(format!("ostfp-score-binding-{name}.ostfp"))).unwrap();
+            let archive = inspect_ostfp_zip(&bytes, 65536, 16, 65536, |_, _| panic!("stored fixture")).unwrap();
+            assert_eq!(archive.original().as_bytes(), bytes);
+            assert_eq!(archive.read_member("assets/sample.txt", 65536).unwrap().unwrap(), b"score resource");
+            assert_eq!(inspect_ostfp_stored_zip(&bytes, 65536, 16, 65536), Err(UNSUPPORTED));
+        }
+        for name in ["zip64-invalid-locator", "zip64-descriptor-invalid-size"] {
+            let bytes = std::fs::read(dir.join(format!("ostfp-{name}.ostfp"))).unwrap();
+            assert_eq!(inspect_ostfp_zip(&bytes, 65536, 16, 65536, |_, _| false), Err(INVALID));
+        }
     }
 
     #[test]
