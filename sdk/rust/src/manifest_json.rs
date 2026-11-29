@@ -533,6 +533,20 @@ pub(crate) fn visit_range(range: &HashMap<String, Json<'_>>) -> Result<(u64, u64
 fn check_prepared_visit_route(
     score: &HashMap<String, Json<'_>>, plan: &HashMap<String, Json<'_>>, anchor: &str,
 ) -> Result<OstfpPreparedRouteDetails, ByteError> {
+    let ProjectedVisitRoute { visits, visit_segments } = project_finite_visit_route(score, plan)?;
+    if !visits.iter().all(|visit| valid_identifier(&visit.visit_id)) { return Err(INVALID); }
+    let anchor_index = visits.iter().position(|visit| visit.visit_id == anchor).ok_or(INVALID)?;
+    Ok(OstfpPreparedRouteDetails { route: OstfpPreparedRoute { anchor_index, visits }, visit_segments })
+}
+
+pub(crate) struct ProjectedVisitRoute {
+    pub visits: Vec<OstfpPreparedVisit>,
+    pub visit_segments: Vec<Vec<OstfpPreparedSegment>>,
+}
+
+pub(crate) fn project_finite_visit_route(
+    score: &HashMap<String, Json<'_>>, plan: &HashMap<String, Json<'_>>,
+) -> Result<ProjectedVisitRoute, ByteError> {
     let Some(Json::Array(visits)) = plan.get("visits") else { return Err(INVALID) };
     let mut ids = std::collections::HashSet::new();
     let mut order = vec![None; visits.len()];
@@ -541,7 +555,7 @@ fn check_prepared_visit_route(
         let visit = object(visit)?;
         let id = string(visit, "id")?;
         let ordinal = usize::try_from(visit_count(visit.get("ordinal"))?).map_err(|_| INVALID)?;
-        if !valid_identifier(&id) || !ids.insert(id) || order.get_mut(ordinal).ok_or(INVALID)?.replace(visit).is_some() {
+        if id.is_empty() || !ids.insert(id) || order.get_mut(ordinal).ok_or(INVALID)?.replace(visit).is_some() {
             return Err(INVALID);
         }
     }
@@ -550,12 +564,10 @@ fn check_prepared_visit_route(
         .map(|value| visit_count(Some(value))).transpose()?;
     let mut result = Vec::with_capacity(order.len());
     let mut visit_segments = Vec::with_capacity(order.len());
-    let mut anchor_index = None;
     let mut ticks = 0;
     for visit in order {
         let visit = visit.ok_or(INVALID)?;
         let visit_id = string(visit, "id")?;
-        if visit_id == anchor { anchor_index = Some(result.len()); }
         let ranges = match (visit.get("sourceRange"), visit.get("sourceSectionIds")) {
             (Some(range), None) => vec![visit_range(object(range)?)?],
             (None, Some(Json::Array(references))) if !references.is_empty() => {
@@ -597,8 +609,7 @@ fn check_prepared_visit_route(
         result.push(OstfpPreparedVisit { visit_id, source_tick, performance_tick,
             duration_ticks: ticks - performance_tick });
     }
-    let route = OstfpPreparedRoute { anchor_index: anchor_index.ok_or(INVALID)?, visits: result };
-    Ok(OstfpPreparedRouteDetails { route, visit_segments })
+    Ok(ProjectedVisitRoute { visits: result, visit_segments })
 }
 
 fn check_prepared_roster(

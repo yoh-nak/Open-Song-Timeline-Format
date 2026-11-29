@@ -489,6 +489,12 @@ mod tests {
             ],
             vec![OstfpPreparedSegment { source_start_tick: 0, performance_start_tick: 480, duration_ticks: 480 }],
         ]);
+        let standalone = crate::ByteSequence::capture(bindings.score(), 65536).unwrap();
+        let standalone_route = crate::inspect_score_performance_plan_route(&standalone, "plan").unwrap();
+        assert_eq!(standalone_route.default_realization, "fixed");
+        assert_eq!(standalone_route.visits, details.route.visits);
+        assert_eq!(standalone_route.visit_segments, details.visit_segments);
+        assert!(crate::inspect_score_performance_plan_route(&standalone, "absent-plan").is_err());
         let score = bindings.score_overview().unwrap();
         assert_eq!(score.initial_key.unwrap().state, crate::ScoreKeyState::Tonal {
             step: 'F', alter: 1, mode: "dorian".into(),

@@ -1,7 +1,45 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::{ByteError, ByteSequence, MAX_SAFE_COUNT};
-use crate::manifest_json::{object, parse, score_integer, string, visit_count, visit_range, Json};
+use crate::{ByteError, ByteSequence, MAX_SAFE_COUNT, OstfpPreparedSegment, OstfpPreparedVisit};
+use crate::manifest_json::{object, parse, project_finite_visit_route, score_integer, string, visit_count, visit_range, Json};
+
+/// The timed route of an orderedFinite Score plan, without a session anchor.
+#[derive(Debug, Eq, PartialEq)]
+pub struct ScorePerformancePlanRoute {
+    pub plan_id: String,
+    pub default_realization: String,
+    pub visits: Vec<OstfpPreparedVisit>,
+    pub visit_segments: Vec<Vec<OstfpPreparedSegment>>,
+}
+
+/// Inspect one finite plan from exact standalone 5.4 or candidate 6.0 Score bytes.
+/// This checks Visit timing and ordering; Part realization overrides are not evaluated.
+pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str) -> Result<ScorePerformancePlanRoute, ByteError> {
+    let result = (|| {
+        let root = parse(score.as_bytes())?;
+        let root = object(&root)?;
+        if string(root, "format")? != "OSTF" || !matches!(string(root, "version")?.as_str(), "5.4.0" | "6.0.0") {
+            return Err(ByteError::UnsupportedFormat);
+        }
+        let Some(Json::Array(plans)) = root.get("performancePlans") else { return Err(INVALID) };
+        let mut selected = None;
+        for plan in plans {
+            let plan = object(plan)?;
+            if string(plan, "id")? == plan_id && selected.replace(plan).is_some() { return Err(INVALID); }
+        }
+        let plan = selected.ok_or(INVALID)?;
+        let default_realization = string(plan, "defaultRealization")?;
+        if plan_id.is_empty() || string(plan, "mode")? != "orderedFinite" ||
+            !matches!(default_realization.as_str(), "fixed" | "silent" | "unspecified") {
+            return Err(INVALID);
+        }
+        let projected = project_finite_visit_route(root, plan)?;
+        if projected.visits.is_empty() { return Err(INVALID); }
+        Ok(ScorePerformancePlanRoute { plan_id: plan_id.into(), default_realization,
+            visits: projected.visits, visit_segments: projected.visit_segments })
+    })();
+    result.map_err(|error| if error == ByteError::InvalidManifest { INVALID } else { error })
+}
 
 #[derive(Debug, PartialEq)]
 pub struct ScoreOverview {

@@ -26,3 +26,5 @@ Vocal curve and event checks include Voice-owned Note targets and phoneme Unit d
 The overview exposes Special Tracks 1.0 Lyrics, Vocal and Chorus declarations in author order. Chorus membership resolves to Vocal declarations and preserves member order.
 Special Tracks IDs are also compared against Core declarations outside the overview. Vocal checks include curve interpolation, units and value ranges.
 Score key inspection preserves the authored tonal mode and spelling, and distinguishes atonal and unspecified keys.
+
+Use inspect_score_performance_plan_route with a bounded standalone Score and an explicit plan ID to inspect its finite Visit timeline without a prepared session. The result gives the default realization and all projected segments. Track Part overrides and playback remain outside this API.
