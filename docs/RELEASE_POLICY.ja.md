@@ -25,6 +25,8 @@
 
 分散セッションの配布監査は `installed-session-checkpoint.json` に、隔離SDK間のチェックポイント受け渡し、SQLiteの競合・応答紛失からの復旧、順序が逆転したイベントの再配送結果を保存する。成果物検証器はログの長さとSHA-256を照合し、監査報告の `installedSessionCheckpointInterop` とログの内容が一致することを確認する。再配送試験は配送順を模擬し、保存後の時計アンカーとイベント原本を確認する。
 
+GitHub Actionsの配布監査が成功すると、再検証に必要な候補スキーマ、配布試験用パッケージ、ログ、固定試験入力をOS別の実行成果物として14日間保存する。ダウンロードした成果物を展開し、その実行のソースコミットで `node tools/verify_sdk_distribution_artifacts.mjs DISTRIBUTION_DIRECTORY` を実行すると、ファイルの完全性と記録された照合結果を再検証できる。
+
 現在のSDK対応範囲と監査結果は、リポジトリのルートで次のコマンドを実行して照合できる。
 
 ```powershell

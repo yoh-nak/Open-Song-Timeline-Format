@@ -43,11 +43,33 @@ jobs:
             "$RUNNER_TEMP/ostf-tools/node_modules/ajv/dist/2020.js"
 
       - name: Verify recorded distribution evidence
+        id: distribution-evidence
         run: |
           set -- artifacts/sdk-distribution-*
           test "$#" -eq 1
           test -f "$1/verification.json"
           node tools/verify_sdk_distribution_artifacts.mjs "$1"
+          printf 'directory=%s\n' "$1" >> "$GITHUB_OUTPUT"
+
+      - name: Retain verified candidate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-candidate-evidence-${{ matrix.os }}
+          path: |
+            ${{ steps.distribution-evidence.outputs.directory }}/verification.json
+            ${{ steps.distribution-evidence.outputs.directory }}/*.tgz
+            ${{ steps.distribution-evidence.outputs.directory }}/*.whl
+            ${{ steps.distribution-evidence.outputs.directory }}/installed-cli.log
+            ${{ steps.distribution-evidence.outputs.directory }}/installed-session-checkpoint.json
+            ${{ steps.distribution-evidence.outputs.directory }}/schema-audit.json
+            ${{ steps.distribution-evidence.outputs.directory }}/candidate-conformance.log
+            ${{ steps.distribution-evidence.outputs.directory }}/draft-schemas/
+            ${{ steps.distribution-evidence.outputs.directory }}/candidate-schemas/
+            ${{ steps.distribution-evidence.outputs.directory }}/candidate-public-layout/
+            ${{ steps.distribution-evidence.outputs.directory }}/candidate-public-layout-replay/
+            ${{ steps.distribution-evidence.outputs.directory }}/candidate-roundtrip-fixture/
+          if-no-files-found: error
+          retention-days: 14
 
   native-candidate:
     strategy:
