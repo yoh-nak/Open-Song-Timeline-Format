@@ -19,6 +19,15 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const schemaDirectory = `schema/${version}`;
   assertPublicCandidateCatalogMembership(catalog.files.map(entry => entry.path), proposal, version);
   const lock = JSON.parse(await readFile(new URL("../baseline.lock.json", import.meta.url)));
+  if (catalog.catalogVersion === undefined) {
+    assert.equal(catalog.wireVersions, undefined, "Unversioned public catalog wire metadata");
+    assert.equal(catalog.inheritedBaseline, undefined, "Unversioned public catalog baseline metadata");
+  } else {
+    assert.equal(catalog.catalogVersion, 1, "Public catalog version");
+    assert.deepEqual(catalog.wireVersions, wire, "Public catalog wire versions");
+    assert.deepEqual(catalog.inheritedBaseline,
+      { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
+  }
   const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
   const schemas = new Map();
   const paths = new Set();

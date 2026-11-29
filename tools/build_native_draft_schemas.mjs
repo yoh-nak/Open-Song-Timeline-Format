@@ -218,7 +218,10 @@ if (mode === "--candidate-public-layout") {
   await mkdir(join(directory, "baseline"));
   for (const [path, bytes] of staged) await writeFile(join(directory, path), bytes, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", namespace: proposal.base, files,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 1, namespace: proposal.base,
+    wireVersions: registry.releaseCandidateWireVersions,
+    inheritedBaseline: { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 },
+    files,
   }, null, 2) + "\n", { flag: "wx" });
   console.log(`Staged ${files.length} candidate bundle files and their identities.`);
 } else {

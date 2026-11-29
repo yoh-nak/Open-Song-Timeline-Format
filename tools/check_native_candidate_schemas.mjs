@@ -59,6 +59,14 @@ const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout
 if (stagedSchemas) {
   assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
   const publishedCatalog = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
+  if (publishedCatalog.catalogVersion === 1) {
+    const wrongWire = structuredClone(publishedCatalog);
+    wrongWire.wireVersions.manifest.scoreVersion = "5.4.0";
+    await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(wrongWire)), /Public catalog wire versions/u);
+    const wrongBaseline = structuredClone(publishedCatalog);
+    wrongBaseline.inheritedBaseline.sha256 = "0".repeat(64);
+    await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(wrongBaseline)), /Public catalog baseline identity/u);
+  }
   for (const files of [
     publishedCatalog.files.slice(1),
     [...publishedCatalog.files, { path: "baseline/extra.schema.json", inherited: true }],
