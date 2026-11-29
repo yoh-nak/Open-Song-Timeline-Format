@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFPのPortable DSP本文版を照合
+
+共有候補にProduction参照を持つPortable DSP文書を追加した。対照では本文の版だけを旧版に戻し、Manifestの文書SHA-256を再計算した。WindowsでTypeScriptとC++が正常候補を受理し、本文版が不一致の候補をSDK.INVALID_MANIFESTで拒否した。RustとOS別CIは未確認。次は候補のDSPグラフや素材を含む読込の対応範囲を確認する。
+
 ## 候補OSTFPのProduction依存の対照試験
 
 ExpressionのProduction SHA-256だけを変更し、ManifestのExpressionハッシュを再計算した対照を追加した。負例からPackage Evidence文書を除き、派生するEvidence不一致と切り分けた。WindowsでTypeScript候補ReaderとC++同梱文書照合が、古いScore改訂とProduction依存不一致の両方をSDK.INVALID_MANIFESTで拒否した。RustとOS別の実行はCIで確認する。次はPortable DSP固有の対照を追加する。

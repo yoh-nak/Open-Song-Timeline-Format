@@ -76,6 +76,10 @@ const expression = json({
       range: { kind: "source-ticks", startTick: 0, durationTicks: 480 } },
     adherence: "preferred", priority: 10, interpolation: "step", points: [{ atTick: 0, value: 0.5 }] }],
 });
+const dsp = json({
+  profile: "OSTF-Portable-DSP", profileVersion: "1.1.0-draft.1", id: "dsp",
+  score: scorePin, productionSha256: productionHash, graphs: [], resources: [],
+});
 const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+zip"), json({
   packageFormat: "OSTFP", packageVersion: "2.0.0-draft.1", projectId: "session", title: "Session",
   score: { path: "score.ostf", format: "OSTF", version, sha256: scoreHash },
@@ -84,8 +88,10 @@ const base = writeStoredOstfp("score.ostf", bytes("application/vnd.ostf-project+
       version: "0.8.0-draft.1", sha256: productionHash },
     { id: "expression", role: "expression", path: "expression.json", family: "OSTF-Musical-Expression",
       version: "1.1.0-draft.1", sha256: (await expression.identify()).sha256 },
+    { id: "dsp", role: "dsp", path: "dsp.json", family: "OSTF-Portable-DSP",
+      version: "1.1.0-draft.1", sha256: (await dsp.identify()).sha256 },
   ], assets: [], bindings: [],
-}), score, [["production.json", production], ["expression.json", expression]], limits);
+}), score, [["production.json", production], ["expression.json", expression], ["dsp.json", dsp]], limits);
 const snapshot = await authorDraftSessionSnapshot(base.copyBytes(), limits, {
   sessionId: "session", authorityParticipantId: "host", performancePlanId: "plan", visitId: "visit",
   participants: [{ participantId: "host", kind: "human", assignedTrackIds: [core.tracks[0].id] }],
@@ -100,22 +106,23 @@ const candidate = await migrateDraftOstfpToCandidate(bothRoles.copyBytes(), limi
 const opened = await inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
 await writeFile(output, candidate.output.copyBytes());
 const reserved = new Set(["mimetype", "manifest.json", opened.scorePath, "generation.json", "reproducibility.json"]);
-for (const [suffix, change] of [
-  [".stale-expression.ostfp", document => { document.score.revisionId = "stale-revision"; }],
-  [".stale-production-dependency.ostfp", document => { document.productionSha256 = scoreHash; }],
+for (const [suffix, path, change] of [
+  [".stale-expression.ostfp", "expression.json", document => { document.score.revisionId = "stale-revision"; }],
+  [".stale-production-dependency.ostfp", "expression.json", document => { document.productionSha256 = scoreHash; }],
+  [".stale-dsp-version.ostfp", "dsp.json", document => { document.profileVersion = "1.0.0"; }],
 ]) {
   const manifest = JSON.parse(Buffer.from(opened.readMember("manifest.json").copyBytes()));
   // Evidence binds the whole active subject. Isolate the companion assertion.
   manifest.documents = manifest.documents.filter(document =>
     document.role !== "generation" && document.role !== "reproducibility");
-  const expression = JSON.parse(Buffer.from(opened.readMember("expression.json").copyBytes()));
-  change(expression);
-  const expressionBytes = json(expression);
-  manifest.documents.find(document => document.role === "expression").sha256 =
-    (await expressionBytes.identify()).sha256;
+  const companion = JSON.parse(Buffer.from(opened.readMember(path).copyBytes()));
+  change(companion);
+  const companionBytes = json(companion);
+  manifest.documents.find(document => document.path === path).sha256 =
+    (await companionBytes.identify()).sha256;
   const archive = writeStoredOstfp(opened.scorePath, opened.readMember("mimetype"), json(manifest),
     opened.score.original, opened.memberPaths.filter(path => !reserved.has(path))
-      .map(path => [path, path === "expression.json" ? expressionBytes : opened.readMember(path)]), limits);
+      .map(member => [member, member === path ? companionBytes : opened.readMember(member)]), limits);
   await assert.rejects(inspectNativeOstfpCandidate(archive.copyBytes(), limits),
     error => error.diagnostic?.code === "SDK.INVALID_MANIFEST");
   await writeFile(output + suffix, archive.copyBytes());

@@ -1,4 +1,5 @@
 {
+  "candidateDspVersionControl": "Windows TypeScript and C++ accepted the shared Portable DSP companion and rejected a stale body profile version after recomputing the Manifest member hash. Rust and cross-platform CI results are pending.",
   "candidateProductionDependencyControl": "Windows TypeScript and C++ rejected a mismatched Expression Production pin after Manifest member hashes were updated. The shared archive excludes Package Evidence to isolate companion validation. Rust and cross-platform CI results are pending.",
   "cppCandidateCompanionPins": "Windows C++17 build and CLI accepted the shared TypeScript-generated candidate OSTFP and rejected the stale Expression revision control with SDK.INVALID_MANIFEST. The opt-in API checks Production Session, Musical Expression and Portable DSP pins. Native CI and a DSP-specific control are pending.",
   "rustCandidateCompanionVersionEvidence": "Rust 1.85.1 Linux native-candidate CI 46261271965 passed the candidate Expression profile and Score pin version controls plus the Production digest test. Windows type-check passed; macOS native job was queued at observation.",

@@ -482,6 +482,7 @@ mod tests {
         for (role, path) in [
             ("productionSession", "production.json"),
             ("expression", "expression.json"),
+            ("dsp", "dsp.json"),
             ("distributedSession", "session.json"),
             ("generation", "generation.json"),
             ("reproducibility", "reproducibility.json"),
@@ -489,7 +490,7 @@ mod tests {
             assert!(bindings.documents.iter().any(|document| document.role == role && document.path == path));
         }
         bindings.verify_candidate_companion_score_pins().unwrap();
-        for suffix in [".stale-expression.ostfp", ".stale-production-dependency.ostfp"] {
+        for suffix in [".stale-expression.ostfp", ".stale-production-dependency.ostfp", ".stale-dsp-version.ostfp"] {
             let mut stale_path = std::env::var_os("OSTF_TEST_SDK_CANDIDATE").unwrap();
             stale_path.push(suffix);
             let stale_bytes = std::fs::read(stale_path).unwrap();
