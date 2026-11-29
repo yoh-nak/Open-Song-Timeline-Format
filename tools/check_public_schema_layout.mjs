@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { assertPublicCandidateCatalogMembership, proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
+import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, proposedSchemaId, requireBundlePointer, schemaReferences } from "./schema_bundle_references.mjs";
 
 export async function verifyPublicSchemaLayout(directory, catalogBytes) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
@@ -23,10 +23,24 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes) {
     assert.equal(catalog.wireVersions, undefined, "Unversioned public catalog wire metadata");
     assert.equal(catalog.inheritedBaseline, undefined, "Unversioned public catalog baseline metadata");
   } else {
-    assert.equal(catalog.catalogVersion, 1, "Public catalog version");
+    assert.ok([1, 2].includes(catalog.catalogVersion), "Public catalog version");
     assert.deepEqual(catalog.wireVersions, wire, "Public catalog wire versions");
     assert.deepEqual(catalog.inheritedBaseline,
       { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
+  }
+  if (catalog.catalogVersion === 2) {
+    assert.deepEqual(catalog.normativeSources?.map(entry => entry.path).sort(), candidateNormativeSourcePaths,
+      "Candidate normative source membership");
+    for (const { path, byteLength, sha256 } of catalog.normativeSources) {
+      const bytes = await readFile(join(directory, "normative", path));
+      assert.equal(bytes.length, byteLength, `Normative source byte length: ${path}`);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, `Normative source SHA-256: ${path}`);
+      if (path === "registry/native-migration-draft-1.json") {
+        assert.deepEqual(JSON.parse(bytes).releaseCandidateWireVersions, wire, "Packaged registry wire versions");
+      }
+    }
+  } else {
+    assert.equal(catalog.normativeSources, undefined, "Unexpected normative sources in historical catalog");
   }
   const pinnedMembers = new Map(lock.members.map(member => [member.path, member]));
   const schemas = new Map();

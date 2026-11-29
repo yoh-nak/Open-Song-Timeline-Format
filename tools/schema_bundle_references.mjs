@@ -44,6 +44,15 @@ export function requireBundlePointer(schema, pointer, source, reference) {
   }
 }
 
+export const candidateNormativeSourcePaths = Object.freeze([
+  "LICENSE",
+  "registry/native-migration-draft-1.json",
+  "spec/6.0/COMPATIBILITY_AND_MIGRATION.md",
+  "spec/6.0/CONFORMANCE_AND_VERSIONING.md",
+  "spec/6.0/NATIVE_MIGRATION_DRAFT.md",
+  "spec/6.0/PACKAGE_READER_BOUNDARIES.md",
+]);
+
 export function assertPublicCandidateCatalogMembership(paths, proposal, version) {
   const expected = [
     ...proposal.candidateFiles.map(name => "schema/" + version + "/" + name),

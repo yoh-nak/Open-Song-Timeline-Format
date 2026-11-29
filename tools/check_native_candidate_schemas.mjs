@@ -59,13 +59,17 @@ const stagedSchemas = publicLayout ? await verifyPublicSchemaLayout(publicLayout
 if (stagedSchemas) {
   assert.deepEqual([...stagedSchemas.keys()].sort(), [...publicIds.values()].sort(), "Public layout candidate schema IDs");
   const publishedCatalog = JSON.parse(await readFile(join(publicLayout, "public-schema-catalog.json")));
-  if (publishedCatalog.catalogVersion === 1) {
+  if (publishedCatalog.catalogVersion >= 1) {
     const wrongWire = structuredClone(publishedCatalog);
     wrongWire.wireVersions.manifest.scoreVersion = "5.4.0";
     await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(wrongWire)), /Public catalog wire versions/u);
     const wrongBaseline = structuredClone(publishedCatalog);
     wrongBaseline.inheritedBaseline.sha256 = "0".repeat(64);
     await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(wrongBaseline)), /Public catalog baseline identity/u);
+  }
+  if (publishedCatalog.catalogVersion === 2) {
+    const missingSource = { ...publishedCatalog, normativeSources: publishedCatalog.normativeSources.slice(1) };
+    await assert.rejects(verifyPublicSchemaLayout(publicLayout, JSON.stringify(missingSource)), /Candidate normative source membership/u);
   }
   for (const files of [
     publishedCatalog.files.slice(1),
@@ -80,6 +84,15 @@ if (stagedSchemas) {
     await cp(publicLayout, fixture, { recursive: true });
     const catalogPath = join(fixture, "public-schema-catalog.json");
     const catalog = JSON.parse(await readFile(catalogPath));
+    if (catalog.catalogVersion === 2) {
+      const sourcePath = join(fixture, "normative", "spec/6.0/NATIVE_MIGRATION_DRAFT.md");
+      const source = await readFile(sourcePath);
+      const changed = Buffer.from(source);
+      changed[0] ^= 1;
+      await writeFile(sourcePath, changed);
+      await assert.rejects(verifyPublicSchemaLayout(fixture), /Normative source SHA-256/u);
+      await writeFile(sourcePath, source);
+    }
     const manifestEntry = catalog.files.find(entry => entry.id === publicIds.get("native-ostfp-manifest.candidate.schema.json"));
     assert.ok(manifestEntry);
     const manifestPath = join(fixture, manifestEntry.path);

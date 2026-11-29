@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { assertPublicCandidateCatalogMembership, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer,
+import { dirname, join } from "node:path";
+import { assertPublicCandidateCatalogMembership, candidateNormativeSourcePaths, identifySchemaReferences, parseBundleReference, proposedSchemaId, requireBundlePointer,
   schemaReferences } from "./schema_bundle_references.mjs";
 
 const [directory, mode, extra] = process.argv.slice(2);
@@ -217,11 +217,19 @@ if (mode === "--candidate-public-layout") {
   await mkdir(join(directory, "schema", version), { recursive: true });
   await mkdir(join(directory, "baseline"));
   for (const [path, bytes] of staged) await writeFile(join(directory, path), bytes, { flag: "wx" });
+  const normativeSources = [];
+  for (const path of candidateNormativeSourcePaths) {
+    const bytes = await read(path);
+    const targetPath = join(directory, "normative", path);
+    await mkdir(dirname(targetPath), { recursive: true });
+    await writeFile(targetPath, bytes, { flag: "wx" });
+    normativeSources.push({ path, byteLength: bytes.length, sha256: digest(bytes) });
+  }
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 1, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 2, namespace: proposal.base,
     wireVersions: registry.releaseCandidateWireVersions,
     inheritedBaseline: { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 },
-    files,
+    files, normativeSources,
   }, null, 2) + "\n", { flag: "wx" });
   console.log(`Staged ${files.length} candidate bundle files and their identities.`);
 } else {
