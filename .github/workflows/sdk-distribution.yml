@@ -243,7 +243,8 @@ jobs:
               actual = json.loads(subprocess.check_output([executable, path]))
               assert actual == expected, actual
           sys.path.insert(0, str(Path("sdk/python/src").resolve()))
-          from ostf_sdk import ByteSequence, OstfpLimits, SdkError, inspect_score_performance_plan_route, verify_draft_session_snapshot
+          from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, inspect_native_ostfp_candidate,
+                                inspect_score_performance_plan_route, verify_draft_session_snapshot)
           from ostf_sdk._native_session import _rebind_prepared_candidate_session
 
           draft = directory / "ostf-session-draft.ostfp"
@@ -253,6 +254,7 @@ jobs:
           verified = verify_draft_session_snapshot(draft.read_bytes(), OstfpLimits(65536, 16, 65536), snapshot, 4096)
           with zipfile.ZipFile(original) as archive:
               route = inspect_score_performance_plan_route(archive.read(manifest["score"]["path"]), 65536, "plan")
+          assert inspect_native_ostfp_candidate(original.read_bytes(), OstfpLimits(65536, 16, 65536)).inspect_performance_plan_route("plan") == route
           assert route["defaultRealization"] == "fixed" and route["visitSegments"] == verified.visit_segments
           typescript_visits = json.loads(draft.with_suffix(".ostfp.visits.json").read_text())
           cpp_visits = [

@@ -447,6 +447,8 @@ Read `anchor` for the selected Visit's starting position. Use `visitSegments` or
 
 For standalone Score bytes, use `inspectScorePerformancePlanRoute(source, maxBytes, planId)` or `inspect_score_performance_plan_route(source, max_bytes, plan_id)`. The result includes the plan ID, default realization, Visit starts and all projected segments. Both entry points support Core 5.4.0 and candidate Core 6.0.0. The standalone query validates timing and ordering. Track Part role resolution is outside its current TypeScript and Python scope.
 
+On a verified 5.4 or candidate OSTFP inspection, call `inspectPerformancePlanRoute(planId)` or `inspect_performance_plan_route(plan_id)` for the same report on the verified Score member. The containing package remains unchanged. The caller does not need to supply Production or a prepared session.
+
 ```ts
 const verified = await verifyDraftSessionSnapshot(packageBytes, zipLimits, snapshotBytes, 4096);
 const visit = verified.visitSegments.find(row => row.visitId === verified.anchor.visitId);

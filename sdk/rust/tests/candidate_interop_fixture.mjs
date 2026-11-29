@@ -79,6 +79,7 @@ if (process.argv[3]) {
   const snapshotBytes = json(snapshot).copyBytes();
   const verified = await verifyDraftSessionSnapshot(base.copyBytes(), limits, snapshotBytes, 4096);
   const route = inspectScorePerformancePlanRoute(opened.score.original.copyBytes(), 65536, "plan");
+  assert.deepEqual(opened.inspectPerformancePlanRoute("plan"), route);
   assert.deepEqual(route.visitSegments, verified.visitSegments);
   assert.equal(route.defaultRealization, "fixed");
   const changed = JSON.parse(Buffer.from(score.copyBytes()).toString("utf8"));

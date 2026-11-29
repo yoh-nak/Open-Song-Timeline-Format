@@ -540,6 +540,12 @@ class OstfpInspection:
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
 
+    def inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]:
+        """Inspect the finite route of the verified Score member."""
+        from ._native_session import _inspect_bound_score_performance_plan_route
+
+        return _inspect_bound_score_performance_plan_route(self.score.original, plan_id)
+
     def inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]:
         """Read saved slots and opaque local state in channel order."""
         return self._inspect_production_device_chain(channel_id)

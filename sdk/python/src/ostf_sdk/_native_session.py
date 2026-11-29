@@ -117,7 +117,11 @@ def _project_finite_visit_route(score, plan, spend, *, session_ids=False):
 
 def inspect_score_performance_plan_route(source: bytes | bytearray, max_bytes: int, plan_id: str) -> dict[str, object]:
     """Inspect finite Visit timing without a prepared session."""
-    score = parse_json(ByteSequence.capture(source, max_bytes).copy_bytes(), require_number_round_trip=True)
+    return _inspect_bound_score_performance_plan_route(ByteSequence.capture(source, max_bytes), plan_id)
+
+
+def _inspect_bound_score_performance_plan_route(source: ByteSequence, plan_id: str) -> dict[str, object]:
+    score = parse_json(source.copy_bytes(), require_number_round_trip=True)
     if not isinstance(score, dict) or score.get("format") != "OSTF" or score.get("version") not in ("5.4.0", "6.0.0"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a baseline or candidate Score.")
     if not isinstance(plan_id, str) or not plan_id:

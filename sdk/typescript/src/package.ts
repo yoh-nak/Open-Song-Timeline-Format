@@ -5,7 +5,7 @@ import { addCoreSubtitle, inspectCoreVersion, previewCoreSubtitleAddition, previ
 import type { CoreInspection, CoreReadVersion, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview } from "./core.js";
 import { requireCandidateMetadataExtensionReview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
-import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
+import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, inspectBoundScorePerformancePlanRoute, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
 import { appendValidatedRootArrayMember } from "./json.js";
 
@@ -372,6 +372,7 @@ export interface OstfpVisitPlaybackInspection {
 }
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
+  inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
   inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[];
   inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[];
   inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection;
@@ -3638,6 +3639,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
         }
       }
       return Object.freeze(diagnostics);
+    },
+    inspectPerformancePlanRoute(planId: string) {
+      return inspectBoundScorePerformancePlanRoute(score.original, planId);
     },
     inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number) {
       if (!integerIn(visitTick, 0, Number.MAX_SAFE_INTEGER)) {

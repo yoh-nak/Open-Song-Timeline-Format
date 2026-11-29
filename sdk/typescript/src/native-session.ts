@@ -104,7 +104,11 @@ function projectFiniteVisitRoute(score: Record<string, unknown>, plan: Record<st
 
 /** Inspect finite Visit timing without a prepared session. */
 export function inspectScorePerformancePlanRoute(source: Uint8Array, maxBytes: number, planId: string) {
-  const score = parseJson(ByteSequence.capture(source, maxBytes).copyBytes(), "round-trip") as Record<string, unknown> | null;
+  return inspectBoundScorePerformancePlanRoute(ByteSequence.capture(source, maxBytes), planId);
+}
+
+export function inspectBoundScorePerformancePlanRoute(source: ByteSequence, planId: string) {
+  const score = parseJson(source.copyBytes(), "round-trip") as Record<string, unknown> | null;
   if (score?.format !== "OSTF" || (score.version !== "5.4.0" && score.version !== "6.0.0")) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a baseline or candidate Score.");
   }
