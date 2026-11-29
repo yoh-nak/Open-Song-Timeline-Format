@@ -3303,6 +3303,11 @@ def validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -
     return _validate_package_audio_model(source, limits, "6.0.0-draft.1", "draft-audio-model")
 
 
+def validate_candidate_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation:
+    """Report Audio Model findings in a candidate OSTFP package."""
+    return _validate_package_audio_model(source, limits, "6.0.0", "candidate-audio-model")
+
+
 def validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> DraftAudioModelValidation:
     """Report supported Audio Model findings for OSTFP 5.4."""
     return _validate_package_audio_model(source, limits, "5.4.0", "ostfp-5.4-audio-model")
@@ -4770,18 +4775,18 @@ def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha
                              "opaque": "assetId mediaType formatId formatVersion"}
     inspected_payloads = set()
 
-    def inspect_payload(asset_id, byte_count, width, mask):
+    def inspect_payload(asset_id, byte_count, width, mask, pointer):
         payload = bound_bytes(asset_id)
         if payload is None:
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model STFT payload.")
+            fail(pointer, "Missing Audio Model STFT payload.", "SDK.UNRESOLVED_RESOURCE")
         if payload.byte_length != byte_count:
-            raise _invalid("Audio Model STFT payload byte length mismatch.")
+            fail(pointer, "Audio Model STFT payload byte length mismatch.")
         key = (asset_id, width, mask)
         if key in inspected_payloads:
             return
         for (value,) in iter_unpack("<f" if width == 4 else "<d", payload.copy_bytes()):
             if not isfinite(value) or (mask and not 0 <= value <= 1):
-                raise _invalid("Invalid Audio Model STFT coefficient.")
+                fail(pointer, "Invalid Audio Model STFT coefficient.")
         inspected_payloads.add(key)
 
     for representation_index, (identifier, entry) in enumerate(index(model.get("representations", []), "representation").items()):
@@ -4849,9 +4854,9 @@ def _inspect_draft_audio_model(production, assets, bound_bytes, score, score_sha
                         or any(not _integer_in(value, expected, expected) for value, expected in zip(dims, (channels, frames, bins)))):
                     raise _invalid("Audio Model STFT dimensions disagree with transform.")
                 width = 4 if stft["dtype"] == "float32le" else 8
-                inspect_payload(_identifier(entry["assetId"]), channels * frames * bins * width, width, True)
+                inspect_payload(_identifier(entry["assetId"]), channels * frames * bins * width, width, True, pointer + "/assetId")
                 if stft["window"] == "asset":
-                    inspect_payload(_identifier(stft.get("windowAssetId")), fft * 8, 8, False)
+                    inspect_payload(_identifier(stft.get("windowAssetId")), fft * 8, 8, False, pointer + "/stft/windowAssetId")
                 elif "windowAssetId" in stft:
                     raise _invalid("Audio Model STFT window asset has no role.")
             representations[identifier] = entry

@@ -2963,6 +2963,11 @@ export function validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits)
   return validateAudioModel(source, limits, "6.0.0-draft.1", "draft-audio-model");
 }
 
+/** Report Audio Model findings in a candidate OSTFP package. */
+export function validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits) {
+  return validateAudioModel(source, limits, "6.0.0", "candidate-audio-model");
+}
+
 /** Inspect the supported Audio Model semantics of a baseline OSTFP project. */
 export function validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits) {
   return validateAudioModel(source, limits, "5.4.0", "ostfp-5.4-audio-model");
@@ -4263,16 +4268,16 @@ function inspectDraftAudioModel(production: RecordValue, assets: Map<string, Rec
   const representationFields = new Map([["waveform", "waveform"], ["curve", "curve"], ["stft-mask", "assetId stft"],
     ["opaque", "assetId mediaType formatId formatVersion"]]);
   const inspectedPayloads = new Set<string>();
-  const inspectPayload = (id: string, byteCount: bigint, width: number, mask: boolean) => {
+  const inspectPayload = (id: string, byteCount: bigint, width: number, mask: boolean, pointer: string) => {
     const bytes = boundBytes(id);
-    if (!bytes) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing Audio Model STFT payload.");
-    if (BigInt(bytes.byteLength) !== byteCount) invalid("Audio Model STFT payload byte length mismatch.");
+    if (!bytes) return fail(pointer, "Missing Audio Model STFT payload.", "SDK.UNRESOLVED_RESOURCE");
+    if (BigInt(bytes.byteLength) !== byteCount) fail(pointer, "Audio Model STFT payload byte length mismatch.");
     const key = JSON.stringify([id, width, mask]);
     if (inspectedPayloads.has(key)) return;
     const data = bytes.copyBytes(), view = new DataView(data.buffer, data.byteOffset, data.byteLength);
     for (let offset = 0; offset < view.byteLength; offset += width) {
       const value = width === 4 ? view.getFloat32(offset, true) : view.getFloat64(offset, true);
-      if (!Number.isFinite(value) || (mask && (value < 0 || value > 1))) invalid("Invalid Audio Model STFT coefficient.");
+      if (!Number.isFinite(value) || (mask && (value < 0 || value > 1))) fail(pointer, "Invalid Audio Model STFT coefficient.");
     }
     inspectedPayloads.add(key);
   };
@@ -4340,8 +4345,8 @@ function inspectDraftAudioModel(production: RecordValue, assets: Map<string, Rec
           invalid("Audio Model STFT dimensions disagree with transform.");
         }
         const width = stft.dtype === "float32le" ? 4 : 8;
-        inspectPayload(identifier(representation.assetId), BigInt(channels) * frames * BigInt(bins * width), width, true);
-        if (stft.window === "asset") inspectPayload(identifier(stft.windowAssetId), BigInt(fft * 8), 8, false);
+        inspectPayload(identifier(representation.assetId), BigInt(channels) * frames * BigInt(bins * width), width, true, pointer + "/assetId");
+        if (stft.window === "asset") inspectPayload(identifier(stft.windowAssetId), BigInt(fft * 8), 8, false, pointer + "/stft/windowAssetId");
         else if (stft.windowAssetId !== undefined) invalid("Audio Model STFT window asset has no role.");
       }
       representations.set(id, representation);

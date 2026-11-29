@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補Audio Modelの診断APIとSTFT素材の位置
+
+TypeScript・Pythonに候補OSTFP用Audio Model検査APIを追加した。STFT素材の長さ・有限性・束縛の失敗を参照フィールドの位置に結び付けた。Windowsで両SDKがマスクのassetIdと窓のstft/windowAssetIdを区別し、欠落・長さ・非有限値の対照でProduction文書内の同じ位置を返した。隔離配布の実行結果は未確認。
+
 ## 候補STFTの窓係数とマスク係数の範囲を区別
 
 同梱素材・明示束縛・Render pinを正しく揃えた対照を追加した。WindowsのTypeScriptとPythonは負数・1超の有限窓係数を受理し、NaN・正負の無限大をSDK.INVALID_MANIFESTで拒否した。TypeScriptは窓素材の完全バイトを照合した。候補規格に窓係数の有限性とマスク範囲の違いを明記した。隔離配布CIは未確認。

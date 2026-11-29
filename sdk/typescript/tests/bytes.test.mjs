@@ -33,7 +33,7 @@ const { DraftCandidateReportReissueError } = sdk;
 const { authorMigratedReproducibilitySubject, restoreDraftMigrationSource } = sdk;
 const { inspectCoreMigrationSource, inspectOstfpMigrationSource, matchesMigrationHistoryMember, planNativeOstfpMigration } = sdk;
 const { migrateDraftOstfpToCandidate, validateBaselineActiveGenerationContext, attachBaselineGenerationContext, authorBaselineGenerationContext, authorBaselineProjectionProvenance, extractDraftOstfpBaselineBlockedCompanions, inspectDraftHistoryProject, inspectDraftHistorySnapshot, inspectDraftOstfpBaselineCompanions, inspectNativeCoreDraft, inspectNativeOstfpCandidate, inspectNativeOstfpDraft, inspectOstfp, migrateCoreToNativeDraft, migrateOstfpToNativeDraft, projectDraftCoreToBaseline, projectDraftOstfpToBaseline, validateNativeOstfpHistory } = sdk;
-const { AudioModelPlaybackError, inspectDraftAudioRenderProvenance, validateDraftAudioModel, validateOstfpAudioModel, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits,
+const { AudioModelPlaybackError, inspectDraftAudioRenderProvenance, validateCandidateAudioModel, validateDraftAudioModel, validateOstfpAudioModel, validateDraftAudioRenderMigrations, validateDraftAudioRenderScoreEdits,
   validateBaselineAudioRenderProjections, verifyBaselineAudioRenderProjection, verifyBaselinePreparedSessionProjection, verifyDraftAudioRenderMigration, verifyDraftAudioRenderScoreEdit } = sdk;
 const { authorDraftEvidence, verifyDraftEvidence } = sdk;
 const { attachDraftPackageEvidence, replaceDraftPackageTitleAndReissueEvidence, replaceDraftScoreTitleAndReissueEvidence, setDraftScoreSubtitleAndReissueEvidence } = sdk;
@@ -2142,6 +2142,12 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
   const contradictoryReadyPlan = await maskPackage();
   const candidateContradictoryReadyPlan = await maskPackage(true);
   delete plan.unresolvedObjectIds;
+  const maskPointer = "/audioModel/representations/" + analyzed.representations.findIndex(entry => entry.id === "mask");
+  const stftPointers = new Map([
+    [unboundCandidateMask, maskPointer + "/assetId"],
+    ...[candidateMissingWindow, candidateShortWindow, ...candidateNonfiniteWindows]
+      .map(archive => [archive, maskPointer + "/stft/windowAssetId"]),
+  ]);
   for (const [archive, message, candidate, code = "SDK.INVALID_MANIFEST"] of [
     [redundantWindowAsset, "Audio Model STFT window asset has no role.", false],
     [contradictoryReadyPlan, "Invalid Audio Model plan state.", false],
@@ -2166,13 +2172,18 @@ test("draft Audio Model checks bound source identity and frame limits", async ()
       assert.deepEqual(reopened.resolveResource("production.json", "productionAsset", maskAsset.id).copyBytes(),
         maskBytes.copyBytes());
     }
+    const pointer = stftPointers.get(archive);
+    if (pointer) {
+      const audit = await validateCandidateAudioModel(archive, limits);
+      assert.deepEqual(audit.diagnostics, [{ code, message, documentPath: "production.json", pointer }]);
+    }
     if (process.env.OSTF_TEST_PYTHON) {
       const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
         fileURLToPath(new URL("../../python/src", import.meta.url));
       const result = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
 import json, sys
 sys.path.insert(0, sys.argv[1])
-from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_native_ostfp_draft
+from ostf_sdk import OstfpLimits, SdkError, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, validate_candidate_audio_model
 max_archive, max_expanded, max_members = json.loads(sys.argv[2])
 archive = sys.stdin.buffer.read()
 try:
@@ -2186,8 +2197,12 @@ else:
     assert not sys.argv[3], "Invalid Audio Model declaration was accepted"
     assert reopened.original.copy_bytes() == archive
     assert reopened.resolve_resource("production.json", "productionAsset", "mask").copy_bytes().hex() == sys.argv[5]
+if sys.argv[7]:
+    audit = validate_candidate_audio_model(archive, OstfpLimits(max_archive, max_members, max_expanded))
+    assert [(d.code, d.message, d.document_path, d.pointer) for d in audit.diagnostics] == [
+        (sys.argv[6], sys.argv[3], "production.json", sys.argv[7])]
 `, pythonSource, JSON.stringify([limits.maxArchiveBytes, limits.maxExpandedBytes, limits.maxMembers]),
-        message, String(candidate), Buffer.from(maskBytes.copyBytes()).toString("hex"), code],
+        message, String(candidate), Buffer.from(maskBytes.copyBytes()).toString("hex"), code, pointer ?? ""],
       { input: archive, encoding: "utf8", timeout: 30000 });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
     }
