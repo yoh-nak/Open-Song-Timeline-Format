@@ -257,11 +257,11 @@ from ._generation_exchange import (
     GenerationProviderJobStateResult, commit_generation_provider_job_state,
 )
 
-from ._package import OstfpMigrationSource, inspect_ostfp_migration_source
+from ._package import OstfpDocumentBytes, OstfpMigrationSource, inspect_ostfp_migration_source, read_ostfp_document_bytes
 from ._validation import CoreMigrationSource, inspect_core_migration_source
 
 __all__ += [
-    "OstfpMigrationSource", "inspect_ostfp_migration_source",
+    "OstfpDocumentBytes", "OstfpMigrationSource", "inspect_ostfp_migration_source", "read_ostfp_document_bytes",
     "CoreMigrationSource", "inspect_core_migration_source",
     "GenerationProjectArtifactInspection", "inspect_generation_project_artifact", "BaselineGenerationContext", "author_baseline_generation_context", "BaselineActiveGenerationContextDiagnostic", "BaselineActiveGenerationContextValidation", "validate_baseline_active_generation_context", "BaselineGenerationContextAttachment", "attach_baseline_generation_context", "verify_generation_request_member",
     "GenerationSubmitBinding", "inspect_generation_submit_binding",

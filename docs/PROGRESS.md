@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## ExpressionとPortable DSPの未知の拡張を原本で受け渡す
+
+候補スキーマに5.4の文書ルートおよびDSPグラフの名前空間付き拡張を復元した。TypeScriptの `readOstfpDocumentBytes` とPythonの `read_ostfp_document_bytes` は、Manifestに宣言された正確なパスとSHA-256を照合し、文書とパッケージの原本を返す。適用版は固定5.4・第1草案・6.0候補の3組。[スキーマの差分](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)・[両SDKの使用例](../sdk/DEVELOPER_GUIDE.ja.md#未知の拡張を含む同梱文書を取り出す)
+
+WindowsでTypeScriptビルド・40試験、Pythonの36試験、候補のローカル／公開候補IDによるスキーマ検査とSDK統合試験が成功した。固定例03・04・05から作成した3パッケージでは、拡張の原本保持と、意味を確認できない編集に対する拒否を照合した。誤ったハッシュ、パスの大文字小文字による宣言衝突、異なる版の組み合わせも両SDKが拒否した。先行工程の配布記録v2はCIに合格した。次はExpressionレポートとDSP代替音源の宣言に残る試作時の制限を、証拠の扱いと合わせて見直す。[先行工程のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46288907781)
+
 ## インストール済みSDKの機能宣言を配布記録に収録
 
 配布検証記録v2はnpmとwheelから取得したImplementation Profileを個別に保存し、バイト長・SHA-256・実装ID・SDK版をオフラインで照合する。WindowsでTypeScriptの816バイトとPythonの804バイト、両アーカイブ、候補スキーマとカタログの再生成を照合した。1バイトの変更と、ハッシュを更新して言語を取り替えた例を拒否した。旧記録v1は履歴として検証でき、現行記録を要求するモードでは拒否された。Windowsの記録は変更を含む作業ツリーで取得した。

@@ -1,5 +1,21 @@
 # OSTF SDK 開発者マニュアル
 
+## 未知の拡張を含む同梱文書を取り出す
+
+ホストが受け取ったOSTFPのバイト列と読込上限を渡し、Manifestの `documents[].path` を指定します。次の例は `expression.json` が宣言されたパッケージ用です。返されたバイト列には、元の改行、空白、未知の拡張が含まれます。
+
+```js
+const result = await readOstfpDocumentBytes(packageBytes, limits, "expression.json");
+const expressionBytes = result.member.copyBytes();
+```
+
+```python
+result = read_ostfp_document_bytes(package_bytes, limits, "expression.json")
+expression_bytes = result.member.copy_bytes()
+```
+
+Scoreを変更して保存する際は、拡張内の参照も編集に追従するかを確認します。宣言とハッシュが一致した文書を読むだけでは、依存関係の確認は完了しません。[APIと診断](API_REFERENCE.md#read-a-declared-ostfp-document)
+
 ## SDKの対応機能を取得する
 
 配布試験の成果物を入手している場合は、`verification.json` の `implementationProfiles` に記録された各JSONを開くと、SDKを起動する前にそのビルドの宣言を読めます。規格側のScore・Manifestの版は候補カタログの `wireVersions` で確認できます。[配布物の照合方法](../docs/RELEASE_POLICY.ja.md)

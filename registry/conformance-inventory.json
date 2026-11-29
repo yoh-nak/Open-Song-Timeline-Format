@@ -326,8 +326,10 @@
       ],
       "witnessPaths": [
         "sdk/typescript/tests/bytes.test.mjs",
-        "sdk/python/tests/test_bytes.py"
+        "sdk/python/tests/test_bytes.py",
+        "tools/check_native_candidate_schemas.mjs"
       ],
+      "verifiedWitness": "A candidate Expression with an opaque namespace extension is preserved by the declared document reader; a Score edit requires separate dependency review.",
       "nextWitness": "Scoped Expression change preserves authoritative Score and invalidates affected Render"
     },
     "portable-dsp": {
@@ -337,7 +339,8 @@
       "witnessPaths": [
         "sdk/typescript/tests/bytes.test.mjs",
         "sdk/python/tests/test_bytes.py",
-        "tools/check_native_draft_schemas.mjs"
+        "tools/check_native_draft_schemas.mjs",
+        "tools/check_native_candidate_schemas.mjs"
       ],
       "verifiedWitness": "Both SDKs preserve old evidence during Audio Model render adoption and validate and project a separately authored Portable DSP fallback replacement with a muted source and distinct output bytes",
       "nextWitness": "Unsupported opcode and deterministic supported graph behavior under declared profile"

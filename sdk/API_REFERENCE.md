@@ -2,6 +2,12 @@
 
 **Development API 0.1.0-dev.0** · [Verification by operation](../docs/SDK_COVERAGE_PLAN.md)
 
+### Read a declared OSTFP document
+
+`readOstfpDocumentBytes(source, limits, path)` and `read_ostfp_document_bytes(source, limits, path)` return the immutable archive (`original`), the exact selected document bytes (`member`), its Manifest `declaration`, the package and Score versions, and scope `declared-document-bytes`. The path must match a Score or document declaration exactly. The ZIP reader enforces its normal limits, header consistency and CRC checks. The extractor checks the selected declaration's SHA-256. This operation supports Manifest/Score pairs 1.4.0/5.4.0, 2.0.0-draft.1/6.0.0-draft.1 and candidate 2.0.0/6.0.0.
+
+An undeclared path gives `SDK.UNRESOLVED_RESOURCE`. A missing member, digest mismatch or conflicting owner for the selected path gives `SDK.INVALID_MANIFEST`. The result can contain uninterpreted extensions. Use the corresponding semantic inspection before editing or rebinding a document.
+
 This reference covers byte ownership and the bounded Core and OSTFP inspection APIs. It does not declare an OSTF 6.0 serialization or completion of the 17 conceptual SDK Contract operations. Public names and signatures may change before SDK 1.0.
 
 ## Describe this implementation

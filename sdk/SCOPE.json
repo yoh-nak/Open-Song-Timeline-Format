@@ -7,6 +7,13 @@
   "specificationTarget": "6.0.0",
   "specificationTargetStatus": "native-release-candidate-unissued",
   "implementationBasis": "bounded-source-and-distribution-checks",
+  "declaredDocumentBytes": {
+    "typescript": "readOstfpDocumentBytes",
+    "python": "read_ostfp_document_bytes",
+    "scope": "declared-document-bytes",
+    "manifestScorePairs": [["1.4.0", "5.4.0"], ["2.0.0-draft.1", "6.0.0-draft.1"], ["2.0.0", "6.0.0"]],
+    "identity": "Exact archive and selected member bytes; SHA-256 checked against its unique Manifest declaration."
+  },
   "declaredImplementationProfile": {
     "profileVersion": "1.0.0",
     "typescript": "describeCapabilities",

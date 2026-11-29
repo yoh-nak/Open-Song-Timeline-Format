@@ -21,7 +21,7 @@ const { ByteSequence, migrateCoreToNativeDraft, migrateDraftCoreToCandidate, ins
   migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, attachDraftPackageEvidence, convertLiteToCore, convertCoreToLite,
   LiteCollapseError, describeCapabilities,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, appendCandidateHistorySnapshotAndReissueEvidence, replaceCandidatePackageTitleAndReissueEvidence, replaceCandidateScoreTitle, setCandidateScoreSubtitle, setCandidateCoreSubtitle, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline, appendCandidateHistorySnapshot, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset, inspectOstfpProductionHostExtension, replaceCandidateProductionHostExtension,
-  inspectOstfpMigrationSource, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
+  inspectOstfpMigrationSource, readOstfpDocumentBytes, planNativeOstfpMigration, extractOstfpMigrationReviewCompanions } =
   await import(npmEntry("index.js"));
 const { writeStoredOstfp, readZip } = await import(npmEntry("zip.js"));
 const { default: Ajv2020 } = await import(pathToFileURL(resolve(ajvPath)));
@@ -540,13 +540,13 @@ const capture = bytes => ByteSequence.capture(bytes, limits.maxExpandedBytes);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const mime = capture(Buffer.from("application/vnd.ostf-project+zip"));
 
-function checkPythonCandidate(bytes, expected, label, reportCode = false, standalone = false) {
+function checkPythonCandidate(bytes, expected, label, reportCode = false, standalone = false, maxMembers = 16) {
   if (!python) return;
   const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys
 sys.path.insert(0, sys.argv[1])
 from ostf_sdk import OstfpLimits, SdkError, inspect_native_core_candidate, inspect_native_ostfp_candidate
-limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=16)
+limits = OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=int(sys.argv[4]))
 source = sys.stdin.buffer.read()
 try:
     if sys.argv[3] == "true":
@@ -560,7 +560,7 @@ except SdkError as error:
     print(error.diagnostic.code if sys.argv[2] == "true" else "rejected")
 else:
     print(score.version)
-`, pythonSource, String(reportCode), String(standalone)], { input: Buffer.from(bytes), encoding: "utf8" });
+`, pythonSource, String(reportCode), String(standalone), String(maxMembers)], { input: Buffer.from(bytes), encoding: "utf8" });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.equal(result.stdout.trim(), expected, label);
 }
@@ -1294,6 +1294,40 @@ try {
 console.log("Checked the external asset host example and rejected a stale archive identity.");
 
 const migrationLimits = { ...limits, maxMembers: 100 };
+async function checkDeclaredDocument(archive, path, expected) {
+  const read = () => readOstfpDocumentBytes(archive, migrationLimits, path);
+  if (typeof expected === "string") {
+    await assert.rejects(read(), error => error.diagnostic?.code === expected);
+  } else {
+    const result = await read();
+    assert.equal(result.scope, "declared-document-bytes");
+    assert.equal(result.declaration.path, path);
+    assert.equal(result.declaration.sha256, hash(expected));
+    assert.deepEqual(Buffer.from(result.member.copyBytes()), Buffer.from(expected));
+    assert.deepEqual(Buffer.from(result.original.copyBytes()), Buffer.from(archive));
+  }
+  if (python) {
+    const result = spawnSync(resolve(python), ["-I", "-c", `
+import sys
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import OstfpLimits, SdkError, read_ostfp_document_bytes
+source = sys.stdin.buffer.read()
+try:
+    result = read_ostfp_document_bytes(source, OstfpLimits(max_archive_bytes=2000000, max_expanded_bytes=2000000, max_members=100), sys.argv[2])
+except SdkError as error:
+    print(error.diagnostic.code)
+else:
+    assert result.scope == "declared-document-bytes"
+    assert result.original.copy_bytes() == source
+    assert result.declaration.path == sys.argv[2]
+    assert result.declaration.sha256 == result.member.identify().sha256
+    print(result.declaration.sha256)
+`, pythonSource, path], { input: archive, encoding: "utf8" });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.equal(result.stdout.trim(), typeof expected === "string" ? expected : hash(expected));
+  }
+}
+
 for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallback"]) {
   const baseline = await readFile(new URL(`../reference/ostf-5.4.0/examples/${fixture}.ostfp`, import.meta.url));
   const draft = await migrateOstfpToNativeDraft(baseline, migrationLimits);
@@ -1307,6 +1341,45 @@ for (const fixture of ["03-musical-expression", "04-portable-dsp", "05-dsp-fallb
   }
   assert.ok(candidateManifest.history.length > 0);
   if (fixture !== "03-musical-expression") assert.ok(candidateManifest.assets.length > 0);
+  const role = fixture === "03-musical-expression" ? "expression" : "dsp";
+  const descriptor = candidateManifest.documents.find(row => row.role === role);
+  const payload = JSON.parse(Buffer.from(candidate.inspection.readMember(descriptor.path).copyBytes()));
+  const extensionOwner = fixture === "05-dsp-fallback" ? payload.graphs[0] : payload;
+  const schemaName = role === "expression" ? role : "portable-dsp";
+  extensionOwner.extensions = { example: { version: "1", data: {} } };
+  check(schemaName, payload, false, "Extension namespace needs a reverse-DNS name");
+  extensionOwner.extensions = { "org.example.music": { data: {} } };
+  check(schemaName, payload, false, "An extension must declare its version");
+  extensionOwner.extensions["org.example.music"] = { version: "1", data: { noteIds: ["opaque-id"], gain: 0 } };
+  check(schemaName, payload, true, "Candidate inherits namespaced extension payloads");
+  const data = capture(Buffer.from(JSON.stringify(payload, null, 2) + "\r\n"));
+  const view = candidate.inspection;
+  const reserved = new Set(["mimetype", "manifest.json", view.scorePath]);
+  const members = view.memberPaths.filter(path => !reserved.has(path)).map(path =>
+    [path, path === descriptor.path ? data : view.readMember(path)]);
+  const pack = declaration => writeStoredOstfp(view.scorePath, mime, encode(declaration), view.score.original,
+    members, migrationLimits).copyBytes();
+  await checkDeclaredDocument(pack(candidateManifest), descriptor.path, "SDK.INVALID_MANIFEST");
+  descriptor.sha256 = hash(data.copyBytes());
+  const withExtension = pack(candidateManifest);
+  await checkDeclaredDocument(withExtension, descriptor.path, data.copyBytes());
+  await assert.rejects(replaceCandidateScoreTitle(withExtension, migrationLimits, "Edited"),
+    error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+  checkPythonCandidate(withExtension, "SDK.UNSUPPORTED_FORMAT", "Semantic reader requires extension review",
+    true, false, migrationLimits.maxMembers);
+  if (role === "expression") {
+    const scorePath = candidateManifest.score.path;
+    const baselineMembers = await readZip(capture(baseline), migrationLimits);
+    await checkDeclaredDocument(baseline, scorePath, baselineMembers.get(scorePath).copyBytes());
+    await checkDeclaredDocument(draft.output.copyBytes(), scorePath, draft.inspection.score.original.copyBytes());
+    await checkDeclaredDocument(withExtension, scorePath, view.score.original.copyBytes());
+    await checkDeclaredDocument(withExtension, "", "SDK.INVALID_ARGUMENT");
+    await checkDeclaredDocument(withExtension, "manifest.json", "SDK.UNRESOLVED_RESOURCE");
+    await checkDeclaredDocument(pack({ ...candidateManifest, packageVersion: "1.4.0" }), scorePath, "SDK.UNSUPPORTED_FORMAT");
+    const collision = { ...descriptor, path: descriptor.path.toUpperCase() };
+    await checkDeclaredDocument(pack({ ...candidateManifest, documents: [...candidateManifest.documents, collision] }),
+      descriptor.path, "SDK.INVALID_MANIFEST");
+  }
   if (python) {
     const result = spawnSync(resolve(python), ["-I", "-c", `
 import sys

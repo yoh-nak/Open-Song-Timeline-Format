@@ -2,6 +2,8 @@
 
 ## 固定版交換形式と6.0候補の境界
 
+TypeScriptとPythonは固定・第1草案・候補のOSTFPから、一意に宣言されたScoreまたは同梱文書のバイト列をSHA-256で照合して取得できる。候補ExpressionとPortable DSPで未知の名前空間付き拡張がある場合は、この操作で元文書を取得し、Scoreの変更は別途依存関係の確認を要する。[文書取得API](../sdk/API_REFERENCE.md#read-a-declared-ostfp-document)
+
 配布レポート形式版2では、npmとwheelから取得した宣言を個別のJSONとして保存する。この宣言と対応する監査の見つけ方は[開発版配布物の検証手順](RELEASE_POLICY.ja.md)を参照。
 
 TypeScript・Pythonは実行中のSDK自身のImplementation Profile 1.0.0を返す。初期の宣言は単体Lite 1.0.0とCore 5.4.0の双方向変換を扱い、対応範囲と機能IDを取得できる。[APIと対象範囲](../sdk/API_REFERENCE.md#describe-this-implementation)

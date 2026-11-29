@@ -3822,11 +3822,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   });
 }
 
-/** Inspect migration input without changing any original package bytes or version. */
-export async function inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits) {
-  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
-  const members = await readZip(original, limits);
-  const manifest = record(parseJson(members.get("manifest.json")!.copyBytes()));
+function declaredPackageContents(manifest: RecordValue) {
   const score = record(manifest.score);
   const packageVersion = requiredString(manifest.packageVersion);
   const scoreVersion = requiredString(score.version);
@@ -3841,6 +3837,39 @@ export async function inspectOstfpMigrationSource(source: Uint8Array, limits: Os
   const assets = records(manifest.assets).map(entry => Object.freeze({
     id: identifier(entry.id), path: requiredString(entry.path), sha256: digest(entry.sha256),
   }));
+  return { packageVersion, scoreVersion, profiles, assets };
+}
+
+/** Read one uniquely declared Score or companion by its exact stored path and digest. */
+export async function readOstfpDocumentBytes(source: Uint8Array, limits: OstfpLimits, path: string) {
+  if (typeof path !== "string" || !path) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a document member path.");
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  const members = await readZip(original, limits);
+  const manifest = record(parseJson(members.get("manifest.json")!.copyBytes()));
+  const { packageVersion, scoreVersion, profiles, assets } = declaredPackageContents(manifest);
+  if (!(packageVersion === "1.4.0" && scoreVersion === "5.4.0" ||
+        packageVersion === "2.0.0" && scoreVersion === "6.0.0" ||
+        packageVersion === "2.0.0-draft.1" && scoreVersion === "6.0.0-draft.1")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported OSTFP Manifest and Score version pair.");
+  }
+  const declaration = profiles.find(row => row.path === path);
+  if (!declaration) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No document declared at the requested path.");
+  const history = records(manifest.history === undefined ? [] : manifest.history);
+  const owners = ["mimetype", "manifest.json", ...profiles.map(row => row.path), ...assets.map(row => row.path),
+    ...history.map(row => requiredString(row.path))];
+  const key = zipPathKey(path);
+  if (owners.filter(name => zipPathKey(name) === key).length !== 1) invalid("Ambiguous document member declaration.");
+  const member = members.get(path);
+  if (!member || (await member.identify()).sha256 !== declaration.sha256) invalid("Missing document or SHA-256 mismatch.");
+  return Object.freeze({ scope: "declared-document-bytes" as const, original, packageVersion, scoreVersion, declaration, member });
+}
+
+/** Inspect migration input without changing any original package bytes or version. */
+export async function inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits) {
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  const members = await readZip(original, limits);
+  const manifest = record(parseJson(members.get("manifest.json")!.copyBytes()));
+  const { packageVersion, scoreVersion, profiles, assets } = declaredPackageContents(manifest);
   let inspection: OstfpInspection | null = null;
   let packageDiagnostic: Readonly<{ code: string; message: string }> | null = null;
   if (packageVersion === "1.4.0" && scoreVersion === "5.4.0") {

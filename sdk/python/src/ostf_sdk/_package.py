@@ -4223,11 +4223,7 @@ class OstfpMigrationSource:
     special_track_diagnostic: Diagnostic | None = None
 
 
-def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationSource:
-    """Inspect migration input without changing any original package bytes or version."""
-    original = ByteSequence.capture(source, limits.max_archive_bytes)
-    members = read_zip(original, limits)
-    manifest = _record(parse_json(members["manifest.json"].copy_bytes()))
+def _declared_package_contents(manifest):
     score = _record(manifest.get("score"))
     package_version, score_version = _string(manifest.get("packageVersion")), _string(score.get("version"))
     if manifest.get("packageFormat") != "OSTFP" or score.get("format") != "OSTF":
@@ -4240,6 +4236,51 @@ def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimit
     assets = tuple(MigrationAssetDeclaration(
         _identifier(entry.get("id")), _string(entry.get("path")), _digest(entry.get("sha256")),
     ) for entry in _records(manifest.get("assets")))
+    return package_version, score_version, profiles, assets
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpDocumentBytes:
+    original: ByteSequence
+    package_version: str
+    score_version: str
+    declaration: MigrationProfileDeclaration
+    member: ByteSequence
+    scope: str = "declared-document-bytes"
+
+
+def read_ostfp_document_bytes(source: bytes | bytearray, limits: OstfpLimits, path: str) -> OstfpDocumentBytes:
+    """Read one uniquely declared Score or companion by its exact stored path and digest."""
+    if not isinstance(path, str) or not path:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a document member path.")
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    members = read_zip(original, limits)
+    manifest = _record(parse_json(members["manifest.json"].copy_bytes()))
+    package_version, score_version, profiles, assets = _declared_package_contents(manifest)
+    if (package_version, score_version) not in (
+        ("1.4.0", "5.4.0"), ("2.0.0", "6.0.0"), ("2.0.0-draft.1", "6.0.0-draft.1"),
+    ):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Unsupported OSTFP Manifest and Score version pair.")
+    declaration = next((row for row in profiles if row.path == path), None)
+    if declaration is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "No document declared at the requested path.")
+    owners = ["mimetype", "manifest.json", *(row.path for row in profiles), *(row.path for row in assets),
+              *(_string(row.get("path")) for row in _records(manifest.get("history", [])))]
+    key = zip_path_key(path)
+    if sum(zip_path_key(name) == key for name in owners) != 1:
+        raise _invalid("Ambiguous document member declaration.")
+    member = members.get(path)
+    if member is None or member.identify().sha256 != declaration.sha256:
+        raise _invalid("Missing document or SHA-256 mismatch.")
+    return OstfpDocumentBytes(original, package_version, score_version, declaration, member)
+
+
+def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -> OstfpMigrationSource:
+    """Inspect migration input without changing any original package bytes or version."""
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    members = read_zip(original, limits)
+    manifest = _record(parse_json(members["manifest.json"].copy_bytes()))
+    package_version, score_version, profiles, assets = _declared_package_contents(manifest)
     inspection = None
     diagnostic = None
     if (package_version, score_version) == ("1.4.0", "5.4.0"):
