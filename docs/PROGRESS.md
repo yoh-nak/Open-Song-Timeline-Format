@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 候補OSTFP素材移行修正後の全SDK回帰検証
+
+Windowsのクリーンな 6d07c3765a97d5c82077c360da16369abffeb5d4 でTypeScriptを再ビルドし、package.jsonに登録された3テストファイルをOSTF_TEST_PYTHON付きで実行した。59件が通過した。Pythonのunittest discoverは49件が通過した。次は最新の配布物を再構築し、隔離インストールから候補スキーマに対する適合性を照合する。
+
 ## SDK間の歌唱素材往復でPCM WAVのフレームを照合
 
 歌唱参照に併存する明示束縛素材を有効な48 kHz・モノラル・16ビットPCM WAVに更新した。TypeScript→Python→TypeScriptの候補OSTFP往復で、Python標準waveとTypeScriptのPCM検査を使って2フレームの形式と標本値を確認した。Windowsの対象テストは両言語で通過した。対象は試験音声の復元で、市販DAWでの再生は未検証。
