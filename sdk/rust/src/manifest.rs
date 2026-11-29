@@ -143,7 +143,7 @@ impl<'a> OstfpVerifiedBindings<'a> {
     }
 
     /// Check both candidate Package Evidence roles against the active Manifest projection.
-    /// JSON object order is ignored. Number tokens must use the Manifest's spelling.
+    /// JSON object order is ignored and decimal values are compared without binary rounding.
     pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError> {
         let manifest = self.archive.read_member("manifest.json", self.max_manifest_bytes)?
             .ok_or(ByteError::InvalidManifest)?;

@@ -6,7 +6,6 @@ use crate::manifest::OstfpResourceBinding;
 
 const INVALID: ByteError = ByteError::InvalidManifest;
 
-#[derive(PartialEq)]
 enum Json<'a> {
     Object(HashMap<String, Json<'a>>),
     Array(Vec<Json<'a>>),
@@ -14,6 +13,42 @@ enum Json<'a> {
     Number(&'a str),
     Bool(bool),
     Literal,
+}
+
+fn decimal_parts(token: &str) -> Option<(bool, String, i64)> {
+    let (negative, unsigned) = token.strip_prefix('-').map_or((false, token), |value| (true, value));
+    let (mantissa, exponent) = unsigned.split_once(['e', 'E']).unwrap_or((unsigned, "0"));
+    let (integer, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let digits = [integer, fraction].concat();
+    let significant = digits.trim_start_matches('0');
+    if significant.is_empty() {
+        return Some((false, String::new(), 0));
+    }
+    let coefficient = significant.trim_end_matches('0');
+    let trailing = i64::try_from(significant.len() - coefficient.len()).ok()?;
+    let fractional = i64::try_from(fraction.len()).ok()?;
+    let scale = exponent.parse::<i64>().ok()?.checked_add(trailing.checked_sub(fractional)?)?;
+    Some((negative, coefficient.to_owned(), scale))
+}
+
+fn equal_json(left: &Json<'_>, right: &Json<'_>) -> bool {
+    match (left, right) {
+        (Json::Number(left), Json::Number(right)) => {
+            left == right || decimal_parts(left).is_some_and(|value| Some(value) == decimal_parts(right))
+        }
+        (Json::String(left), Json::String(right)) => left == right,
+        (Json::Bool(left), Json::Bool(right)) => left == right,
+        (Json::Literal, Json::Literal) => true,
+        (Json::Array(left), Json::Array(right)) => {
+            left.len() == right.len() && left.iter().zip(right).all(|(left, right)| equal_json(left, right))
+        }
+        (Json::Object(left), Json::Object(right)) => {
+            left.len() == right.len() && left.iter().all(|(key, left)| {
+                right.get(key).is_some_and(|right| equal_json(left, right))
+            })
+        }
+        _ => false,
+    }
 }
 
 struct Parser<'a>(Chars<'a>);
@@ -397,7 +432,7 @@ pub(crate) fn check_candidate_package_evidence<'a>(
             string(fields, "profileVersion")? != "0.1.0" ||
             string(fields, "kind")? != kind || string(fields, "id")? != id ||
             (assertion && string(fields, "assertion")? != "unknown") ||
-            fields.get("subject") != Some(&manifest)
+            !fields.get("subject").is_some_and(|subject| equal_json(subject, &manifest))
         {
             return Err(INVALID);
         }
@@ -607,6 +642,24 @@ fn check_resource_dependencies(rows: &[Json]) -> Result<(), ByteError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compares_evidence_numbers_without_float_rounding() {
+        for (left, right, expected) in [
+            ("1", "1.0", true),
+            ("-0", "0e999999999999999999999999", true),
+            ("0.00120", "12e-4", true),
+            ("9007199254740992", "9007199254740993", false),
+            ("1e999", "2e999", false),
+            ("-1", "1.0", false),
+            ("1", "true", false),
+            (r#"{"a":[1,2],"b":null}"#, r#"{"b":null,"a":[1e0,2.00]}"#, true),
+            ("[1,2]", "[2,1]", false),
+        ] {
+            assert_eq!(equal_json(&parse(left.as_bytes()).unwrap(), &parse(right.as_bytes()).unwrap()),
+                expected, "{left} vs {right}");
+        }
+    }
 
     #[test]
     fn checks_prepared_snapshot_score_and_visit_reference() {

@@ -214,16 +214,18 @@ for (const stale of [false, true]) {
   const score = json({ format: "OSTF", version: "6.0.0", resources: [] });
   const subject = { packageFormat: "OSTFP", packageVersion: "2.0.0",
     score: { format: "OSTF", version: "6.0.0", path: "score.ostf", sha256: sha256(score) },
-    documents: [], assets: [], bindings: [] };
+    documents: [], assets: [descriptor], bindings: [] };
   const family = "OSTF-Package-Evidence";
   const documents = [];
-  const members = [];
+  const members = [[descriptor.path, capture(asset)]];
   for (const [role, kind] of [["generation", "generation-context"], ["reproducibility", "reproducibility-claim"]]) {
     const path = `${role}.json`;
-    const evidence = json({ profile: family, profileVersion: "0.1.0", kind, id: role,
+    const document = { profile: family, profileVersion: "0.1.0", kind, id: role,
       subject: stale && role === "reproducibility" ? { ...subject, packageFormat: "stale" } : subject,
       ...(role === "reproducibility" ? { assertion: "unknown" } : {}),
-    });
+    };
+    const evidence = Buffer.from(JSON.stringify(document).replace(
+      `"sizeBytes":${asset.length}`, `"sizeBytes":${asset.length}.0`));
     documents.push({ id: role, path, role, family, version: "0.1.0", sha256: sha256(evidence) });
     members.push([path, capture(evidence)]);
   }

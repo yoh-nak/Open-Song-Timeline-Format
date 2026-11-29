@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-29 — Rust SDKのPackage Evidence数値照合
+
+候補ManifestとPackage Evidenceのsubjectを構造比較し、数値は二進浮動小数点に丸めず10進値として照合する。正規化後の指数が符号付き64ビットの範囲を超える非ゼロ値は、同じ数値トークンの場合のみ一致する。Windows Rust 1.85.1で単体13件と共有統合1件が通過した。ZIP統合試験ではManifestの整数素材長と証拠側の小数表記が一致し、古いsubjectは従来どおり拒否した。次は既存SDK生成のPrepared SessionおよびPackage Evidence候補ZIPとの相互運用試験。
+
 ## 2026-11-29 — Rust SDKの候補Package Evidence対象照合
 
 候補仕様とPythonの `_package_evidence.py` に従い、両証拠文書の記述子を除いたManifestを、GenerationとReproducibilityの `subject` と照合する。証拠のID・種類・版とReproducibilityの `assertion` も検査する。JSONオブジェクトのキー順は無視するが、数値の表記は現段階で一致を要求する。Windows Rust 1.85.1で単体12件と共有統合2件が通過し、証拠文書自体のハッシュが有効でも古い対象を拒否した。次は数値照合の差分解消と、SDKが生成した証拠・Prepared Sessionの候補ZIP試験。
