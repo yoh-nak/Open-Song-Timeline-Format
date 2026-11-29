@@ -10,6 +10,8 @@ This reference covers byte ownership and the bounded Core and OSTFP inspection A
 
 For example, an `activeCompId` that names no Comp in its group produces `unresolved-active-comp` at that field. The candidate Validator CLI runs the check on standalone Scores and on the Score identified by an OSTFP Manifest. Its JSON includes the Score's member path for packaged input and `null` for standalone input. [Candidate Score example](../examples/sdk/midi-take-selection.candidate.ostf)
 
+The fixed 5.4.0 migration inventory applies these checks to a Score with `takeGroups` or `clipChoices`. Inspect `blockers` on `inspectCoreMigrationSource` / `inspect_core_migration_source`. For an OSTFP 1.4.0 input, `planNativeOstfpMigration` / `plan_native_ostfp_migration` carries both the Score member path and the field pointer. An unresolved saved Comp prevents the draft write. A resolved silent Comp keeps its ID through migration.
+
 ## Candidate OSTFP history snapshot
 
 `restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)` / `restore_candidate_history_snapshot(source, limits, history_id, history_limits)` validates the outer candidate archive and reopens the chosen candidate ZIP under independent history limits. It returns the original outer bytes, the selected history ID, the exact stored ZIP, and its byte identity.

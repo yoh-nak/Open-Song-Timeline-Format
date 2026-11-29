@@ -2,6 +2,8 @@
 
 ## 候補MIDI Take Groupの検査
 
+固定版からの移行時にも両SDKが同じ診断を使用する。無音Compを選択したScoreは候補→固定→草案→候補で元のバイトに戻り、参照切れは単体・OSTFPの移行計画に位置付きで残る。Windowsのソース試験でこの往復と書き込みの拒否を確認した。
+
 TypeScript・Pythonの候補Core検査は固定版のTake Group・Clip Choiceの検査を共用する。Validatorは単体ScoreとManifestのScoreメンバーに同じ規則を適用する。保存された候補クリップと選択中の無音Compを使い、未解決のComp参照、検査量の上限、入力版の扱いを両SDKで検証した。[APIリファレンス](../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [診断例](../examples/sdk/validator-diagnostics.ja.md#midiテイクの選択を確認する)
 
 ## 候補OSTFPのC++同梱文書照合

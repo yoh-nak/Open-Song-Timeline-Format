@@ -12,7 +12,9 @@
     "typescript": "validateCandidateCoreTakeGroups",
     "python": "validate_candidate_core_take_groups",
     "scope": "core-take-group-identities",
-    "example": "../examples/sdk/midi-take-selection.candidate.ostf"
+    "example": "../examples/sdk/midi-take-selection.candidate.ostf",
+    "validatorDistributionSource": "4a9790ffb5a06c2a691fc598b9730db7c741e5f4",
+    "migrationPreflight": { "scoreVersion": "5.4.0", "packageVersion": "1.4.0", "maxChecks": 100000 }
   },
   "canonicalProgressFiles": [
     "../STATUS.json",

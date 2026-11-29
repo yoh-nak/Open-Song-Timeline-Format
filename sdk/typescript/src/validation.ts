@@ -586,6 +586,7 @@ export async function inspectCoreMigrationSource(source: Uint8Array, maxByteLeng
   let songReferenceDiagnostic = null;
   let specialTrackDiagnostic = null;
   if (inspection) {
+    for (const finding of coreTakeMigrationBlockers(root)) blockers.push(finding);
     try {
       validateSongReferenceValue(root);
     } catch (error) {
@@ -1372,6 +1373,16 @@ export function auditCoreTakeGroups(root: Record<string, unknown>, maxChecks: nu
   auditTakeIntervals(root, false, spend, (code, pointer) => diagnostics.push(Object.freeze({ code, pointer })));
   auditClipChoices(root, spend, (item) => diagnostics.push(Object.freeze(item)));
   return Object.freeze(diagnostics);
+}
+
+export function coreTakeMigrationBlockers(root: Record<string, unknown>): readonly Readonly<{ code: string; pointer: string }>[] {
+  if (root.takeGroups === undefined && root.clipChoices === undefined) return [];
+  try {
+    return auditCoreTakeGroups(root, 100000);
+  } catch (error) {
+    if (!(error instanceof SdkError)) throw error;
+    return [Object.freeze({ code: error.diagnostic.code, pointer: error.pointer ?? "" })];
+  }
 }
 
 export type VisitOverrideCode =

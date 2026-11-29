@@ -4,6 +4,10 @@
 
 ## 版とスコープ
 
+固定Core 5.4.0から草案へ移行する際、Scoreに `takeGroups` または `clipChoices` があれば、Converterは継承した選択・参照・素材の整合性を事前に検査する。存在する無音Compは有効な選択であり、そのIDとクリップの状態を保持する。存在しないCompを指す `activeCompId` は `unresolved-active-comp` とし、対象フィールドのJSON Pointerを返す。固定OSTFP 1.4.0ではManifestが指定したScoreに同じ規則を適用し、阻害項目の `path` にそのメンバー名を含める。
+
+診断が残る場合は入力を保持し、移行結果の書き込みを保留する。候補Coreから5.4への逆投影でも、同じ条件で再移行できることを確かめる。両SDKの移行検査は最大100,000回の検査操作を許容し、超過を `SDK.RESOURCE_LIMIT` として記録する。この上限は参照実装の処理限度である。継承スキーマと保存形式に変更はない。[無音Compを選んだ候補Score](../../examples/sdk/midi-take-selection.candidate.ostf)
+
 | 成果物 | 固定5.4 | 第1草案 | 6.0候補 |
 |---|---|---|---|
 | 単体Score | `format: "OSTF"`, `version: "5.4.0"` | `format: "OSTF"`, `version: "6.0.0-draft.1"` | `format: "OSTF"`, `version: "6.0.0"` |

@@ -738,6 +738,7 @@ def inspect_core_migration_source(source: bytes | bytearray, max_byte_length: in
     diagnostic = None
     special_track_diagnostic = None
     if inspection is not None:
+        blockers.extend(_core_take_migration_blockers(root))
         try:
             _validate_song_reference_value(root)
         except SdkError as error:
@@ -1484,6 +1485,15 @@ class CoreTakeGroupInspection:
     core: CoreInspection
     diagnostics: tuple[CoreTakeGroupDiagnostic, ...]
     scope: str = field(default="core-take-group-identities", init=False)
+
+
+def _core_take_migration_blockers(root: dict[str, object]) -> tuple[CoreMigrationBlocker, ...]:
+    if "takeGroups" not in root and "clipChoices" not in root:
+        return ()
+    try:
+        return tuple(CoreMigrationBlocker(row.code, row.pointer) for row in _audit_core_take_groups(root, 100000))
+    except SdkError as error:
+        return (CoreMigrationBlocker(error.diagnostic.code, error.pointer or ""),)
 
 
 def _inspect_core_take_group_identities(

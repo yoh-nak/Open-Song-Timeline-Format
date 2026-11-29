@@ -73,6 +73,51 @@ class ByteContractTests(unittest.TestCase):
             validate_candidate_core_take_groups(json.dumps(changed).encode(), 10000, 1000)
         self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_midi_comp_migration_requires_resolvable_selection(self):
+        from ostf_sdk import migrate_draft_core_to_candidate, plan_native_ostfp_migration, project_candidate_core_to_baseline
+        candidate = (Path(__file__).resolve().parents[3] / "examples/sdk/midi-take-selection.candidate.ostf").read_bytes()
+        maximum = 50000
+        limits = OstfpLimits(max_archive_bytes=maximum, max_expanded_bytes=maximum, max_members=10)
+        base = project_candidate_core_to_baseline(candidate, maximum).output
+        draft = migrate_core_to_native_draft(base.copy_bytes(), maximum)
+        self.assertEqual(migrate_draft_core_to_candidate(draft.output.copy_bytes(), maximum).output.copy_bytes(), candidate)
+        member = "arrangement/melody.ostf"
+        finding = ("unresolved-active-comp", "/takeGroups/0/activeCompId")
+        for valid in (True, False):
+            with self.subTest(valid=valid):
+                fixed = json.loads(base.copy_bytes())
+                if not valid:
+                    fixed["takeGroups"][0]["activeCompId"] = "absent"
+                score = ByteSequence.capture(json.dumps(fixed).encode(), maximum)
+                inventory = inspect_core_migration_source(score.copy_bytes(), maximum)
+                self.assertEqual([(row.code, row.pointer) for row in inventory.blockers
+                                  if row.code != "target-format-not-finalized"], [] if valid else [finding])
+                self.assertEqual(inventory.original.copy_bytes(), score.copy_bytes())
+                manifest = {"packageFormat": "OSTFP", "packageVersion": "1.4.0", "projectId": "takes", "title": "MIDI takes",
+                            "score": {"path": member, "format": "OSTF", "version": "5.4.0", "sha256": score.identify().sha256},
+                            "documents": [], "assets": [], "bindings": []}
+                archive = _write_stored_ostfp(member, ByteSequence.capture(b"application/vnd.ostf-project+zip", maximum),
+                                              ByteSequence.capture(json.dumps(manifest).encode(), maximum), score, [], limits)
+                plan = plan_native_ostfp_migration(inspect_ostfp_migration_source(archive.copy_bytes(), limits))
+                self.assertEqual(plan.eligible, valid)
+                self.assertEqual([(row.code, row.pointer, row.path) for row in plan.blockers],
+                                 [] if valid else [(*finding, member)])
+                self.assertEqual(plan.original.copy_bytes(), archive.copy_bytes())
+                if valid:
+                    migrated = migrate_ostfp_to_native_draft(archive.copy_bytes(), limits)
+                    self.assertEqual(migrated.inspection.score_path, member)
+                else:
+                    changed = json.loads(candidate)
+                    changed["takeGroups"][0]["activeCompId"] = "absent"
+                    for operation, source, bound in (
+                        (migrate_core_to_native_draft, score.copy_bytes(), maximum),
+                        (migrate_ostfp_to_native_draft, archive.copy_bytes(), limits),
+                        (project_candidate_core_to_baseline, json.dumps(changed).encode(), maximum),
+                    ):
+                        with self.assertRaises(SdkError) as failure:
+                            operation(source, bound)
+                        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_core_resource_structure_preserves_bytes_and_reports_pointers(self):
         fixture = Path(__file__).resolve().parents[2] / "fixtures" / "lite-collapse-cases.json"
         core = json.loads(fixture.read_text(encoding="utf-8"))["core"]

@@ -18,7 +18,7 @@ assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
 const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
   encodeDraftToolProposalRequest, inspectCore, negotiateDraftTool, parseDraftNoteSplits, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
-  writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate,
+  writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline,
   inspectNativeOstfpCandidate, inspectOstfpHostInventory, replaceCandidateScoreTitle, setCandidateScoreSubtitle, projectCandidateOstfpToBaseline, attachDraftPackageEvidence,
   authorDraftSessionSnapshot, attachDraftSessionSnapshot, saveEfficientCheckpoint, stageDraftNoteSplits } =
   await import(pathToFileURL(join(packageDirectory, "dist", "index.js")));
@@ -385,6 +385,8 @@ sys.stdout.buffer.write(request)
   const takeScoreCases = [];
   const takeScore = JSON.parse(await readFile(new URL("../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url)));
   const takeMember = "arrangement/melody.ostf";
+  const fixedTakeProjection = await projectCandidateCoreToBaseline(bytes(JSON.stringify(takeScore)).copyBytes(), limits.maxExpandedBytes);
+  const fixedTakeScore = JSON.parse(Buffer.from(fixedTakeProjection.output.copyBytes()));
   for (const selection of ["silent-comp", "absent"]) {
     takeScore.takeGroups[0].activeCompId = selection;
     const score = bytes(JSON.stringify(takeScore));
@@ -392,8 +394,14 @@ sys.stdout.buffer.write(request)
       score: { path: takeMember, format: "OSTF", version: "6.0.0", sha256: (await score.identify()).sha256 },
       documents: [], bindings: [], assets: [] };
     const archive = writeStoredOstfp(takeMember, mime, bytes(JSON.stringify(manifest)), score, [], limits);
+    fixedTakeScore.takeGroups[0].activeCompId = selection;
+    const fixedScore = bytes(JSON.stringify(fixedTakeScore));
+    const fixedManifest = { ...manifest, packageVersion: "1.4.0", score: {
+      ...manifest.score, version: "5.4.0", sha256: (await fixedScore.identify()).sha256 } };
+    const fixedArchive = writeStoredOstfp(takeMember, mime, bytes(JSON.stringify(fixedManifest)), fixedScore, [], limits);
     takeScoreCases.push({ selection, corePath: await store(`midi-${selection}.ostf`, score.copyBytes()),
-      packagePath: await store(`midi-${selection}.ostfp`, archive.copyBytes()) });
+      packagePath: await store(`midi-${selection}.ostfp`, archive.copyBytes()),
+      fixedPath: await store(`midi-fixed-${selection}.ostfp`, fixedArchive.copyBytes()) });
   }
   const cropCases = [];
   const cropAudio = bytes(wave(Array(100).fill(0), 48000, 1));
@@ -1028,7 +1036,7 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
       assert.deepEqual(await readFile(path), content);
     }
     console.log(`${label}: fractional Audio Comp frame ranges verified on fixed and candidate packages`);
-    for (const { selection, corePath, packagePath } of takeScoreCases) {
+    for (const { selection, corePath, packagePath, fixedPath } of takeScoreCases) {
       for (const [flag, path, memberPath] of [["--auto-core", corePath, null], ["--auto", packagePath, takeMember]]) {
         const before = await readFile(path);
         const result = run("ostf-validate", flag, path);
@@ -1041,8 +1049,36 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
         ] : []);
         assert.deepEqual(await readFile(path), before);
       }
+      const eligible = selection === "silent-comp";
+      const fixedInput = await readFile(fixedPath);
+      const plan = run("ostf-convert", "plan-migration", fixedPath);
+      assert.equal(plan.status, eligible ? 0 : 1, plan.error?.message ?? plan.stderr);
+      const report = JSON.parse(plan.stdout);
+      assert.equal(report.eligible, eligible);
+      assert.deepEqual(report.blockers, eligible ? [] : [
+        { code: "unresolved-active-comp", path: takeMember, pointer: "/takeGroups/0/activeCompId" } ]);
+      const output = join(directory, `${label}-migrated-${selection}.ostfp`);
+      const runMigration = () => run("ostf-convert", "migrate-draft", fixedPath, output);
+      const migrated = runMigration();
+      assert.equal(migrated.status, eligible ? 0 : 1, migrated.error?.message ?? migrated.stderr);
+      assert.deepEqual(JSON.parse(migrated.stdout).blockers, report.blockers);
+      if (eligible) {
+        auditFiles.push(output);
+        const project = await inspectNativeOstfpDraft(await readFile(output), limits);
+        const saved = JSON.parse(Buffer.from(project.score.original.copyBytes()));
+        assert.equal(saved.takeGroups[0].activeCompId, selection);
+      } else {
+        await assert.rejects(readFile(output), { code: "ENOENT" });
+        await store(`${label}-migrated-${selection}.ostfp`, "keep existing output");
+        const occupied = runMigration();
+        assert.equal(occupied.status, 1);
+        assert.deepEqual(JSON.parse(occupied.stdout).blockers, report.blockers);
+        assert.equal(await readFile(output, "utf8"), "keep existing output");
+      }
+      assert.deepEqual(await readFile(fixedPath), fixedInput);
     }
     console.log(`${label}: candidate MIDI Take Group selection verified for Core and packaged Score`);
+    console.log(`${label}: fixed MIDI Comp migration preserved the selection or reported the unresolved reference before writing`);
     const validatedCandidate = run("ostf-validate", "--candidate", candidatePath);
     assert.equal(validatedCandidate.status, 0, validatedCandidate.error?.message ?? validatedCandidate.stderr);
     assert.deepEqual(JSON.parse(validatedCandidate.stdout), candidateReport);

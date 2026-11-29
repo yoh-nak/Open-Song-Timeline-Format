@@ -33,6 +33,47 @@ test("candidate MIDI Take Group diagnostics preserve the Score and enforce the w
 const { ByteSequence, EfficientCommitHost, EfficientTransactionStore, LiteCollapseError, SdkError, advanceEfficientProposalStatus, assembleEfficientBlob, restoreEfficientBlobChunk, checkEfficientProposalResources, inspectEfficientBlobRequest, inspectEfficientBlobChunk, inspectEfficientCommitRequest, inspectEfficientCommitResult, makeEfficientCommitResult, convertCoreToLite, convertLiteToCore, convertOstfpToLite, identifyBytes, inspectEfficientInventoryResponse, inspectEfficientFragmentRequest, inspectEfficientFragmentResponse, inspectEfficientProposal, inspectEfficientProposalStatus, inspectEfficientTransactionRequest, makeEfficientProposalStatus, projectCoreToLite, reconstructEfficientBlobRecipe, resolveEfficientFragment, verifyEfficientFragmentValues, saveEfficientCheckpoint } = sdk;
 
 const { writeStoredOstfp } = await importSdk("zip.js");
+
+test("MIDI Comp migration requires a resolvable saved selection in Core and OSTFP", async () => {
+  const candidate = await readFile(new URL("../../../examples/sdk/midi-take-selection.candidate.ostf", import.meta.url));
+  const limits = { maxArchiveBytes: 50000, maxExpandedBytes: 50000, maxMembers: 10 };
+  const max = limits.maxExpandedBytes;
+  const base = (await sdk.projectCandidateCoreToBaseline(candidate, max)).output;
+  const draft = await sdk.migrateCoreToNativeDraft(base.copyBytes(), max);
+  const replay = await sdk.migrateDraftCoreToCandidate(draft.output.copyBytes(), max);
+  assert.deepEqual(Buffer.from(replay.output.copyBytes()), candidate);
+  const scorePath = "arrangement/melody.ostf";
+  const bytes = value => ByteSequence.capture(Buffer.from(value), max);
+  const pointer = "/takeGroups/0/activeCompId";
+  const finding = { code: "unresolved-active-comp", pointer };
+  for (const valid of [true, false]) {
+    const fixed = JSON.parse(Buffer.from(base.copyBytes()));
+    if (!valid) fixed.takeGroups[0].activeCompId = "absent";
+    const score = bytes(JSON.stringify(fixed));
+    const inventory = await sdk.inspectCoreMigrationSource(score.copyBytes(), max);
+    assert.deepEqual(inventory.blockers.filter(row => row.code !== "target-format-not-finalized"), valid ? [] : [finding]);
+    assert.deepEqual(inventory.original.copyBytes(), score.copyBytes());
+    const manifest = bytes(JSON.stringify({ packageFormat: "OSTFP", packageVersion: "1.4.0", projectId: "takes",
+      title: "MIDI takes", score: { path: scorePath, format: "OSTF", version: "5.4.0", sha256: (await score.identify()).sha256 },
+      documents: [], assets: [], bindings: [] }));
+    const archive = writeStoredOstfp(scorePath, bytes("application/vnd.ostf-project+zip"), manifest, score, [], limits);
+    const plan = sdk.planNativeOstfpMigration(await sdk.inspectOstfpMigrationSource(archive.copyBytes(), limits));
+    assert.equal(plan.eligible, valid);
+    assert.deepEqual(plan.blockers, valid ? [] : [{ ...finding, path: scorePath }]);
+    assert.deepEqual(plan.original.copyBytes(), archive.copyBytes());
+    if (valid) {
+      const result = await sdk.migrateOstfpToNativeDraft(archive.copyBytes(), limits);
+      assert.equal(result.inspection.scorePath, scorePath);
+    } else {
+      await assert.rejects(sdk.migrateCoreToNativeDraft(score.copyBytes(), max), errorCode("SDK.UNSUPPORTED_FORMAT"));
+      await assert.rejects(sdk.migrateOstfpToNativeDraft(archive.copyBytes(), limits), errorCode("SDK.UNSUPPORTED_FORMAT"));
+      const changed = JSON.parse(candidate);
+      changed.takeGroups[0].activeCompId = "absent";
+      await assert.rejects(sdk.projectCandidateCoreToBaseline(bytes(JSON.stringify(changed)).copyBytes(), max),
+        errorCode("SDK.UNSUPPORTED_FORMAT"));
+    }
+  }
+});
 const { projectCandidateOstfpToBaseline, verifyCandidateAudioRenderMigration } = sdk;
 const { validateCoreSpecialTrackReferences } = sdk;
 const { inspectBaselineSessionStateEvent, projectDraftSessionLifecycleToBaseline, verifyBaselineSessionStateHistory } = sdk;

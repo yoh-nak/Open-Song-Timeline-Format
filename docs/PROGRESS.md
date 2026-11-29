@@ -1,5 +1,15 @@
 # 開発引き継ぎ記録
 
+## MIDIテイクの参照切れを移行前に報告
+
+無音Compの選択を保つ候補Scoreで、存在しないCompを指定してもConverterが移行を許していた。固定Core 5.4.0とOSTFP 1.4.0の移行前に、両SDKが継承したTake GroupとClip Choiceを検査するよう修正した。単体では `/takeGroups/0/activeCompId`、パッケージではその位置とManifestのScoreパスを返す。正常な候補Scoreは固定版と草案を経由してバイト一致で復元できた。WindowsでTypeScript 5.9.3のビルド、`bytes.test.mjs` 38件、Pythonの `test_bytes.py` 34件が通過した。次は両配布CLIの移行結果と既存出力の保持を照合する。
+
+同じ固定版ZIPを使い、ビルド済みのTypeScriptとソースのPythonから両CLIを実行した。正常な選択は移行後のScoreから読み戻せた。参照切れは計画・実行とも終了コード1となり、入力はバイト一致、新規出力なし、既存出力もバイト一致だった。次の工程はこの修正を含むクリーンな配布物での確認と、正式版に向けた継承系列の対応表の照合。
+
+## 候補Validatorの隔離配布を3環境で確認
+
+クリーンな `4a9790f` からWindowsでnpmとwheelを再構築・隔離導入した。単体ScoreとOSTFPの正常例・参照切れの検査が通り、独立した検証スクリプトで配布物のハッシュと開始・終了時のコミットを照合した。ローカルの記録は `artifacts/sdk-distribution-JkOM1e/verification.json`。Ubuntu 24.04とmacOS 15でも隔離配布・ネイティブ候補の4ジョブが成功した。[CI実行記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46276850873)
+
 ## 候補ScoreのMIDI Take Group検査を両SDK・Validatorに接続
 
 固定5.4.0の `midiTakeGroup51` から継承した選択・参照・Clip Choiceの検査を、候補版の公開APIに接続した。単体とOSTFP内のScoreに同じ診断コードとJSON Pointerを返す。資料とサンプルは `examples/sdk/midi-take-selection.candidate.ostf` を共用する。WindowsでTypeScriptビルド、`bytes.test.mjs` 37件、Pythonの `test_bytes.py` 33件が通過した。選択した無音Comp、参照切れ、原本保持、検査量の上限、入力版の拒否を確認した。次はクリーンなコミットからnpmとwheelを再構築し、単体とパッケージのCLIを検証する。

@@ -13,7 +13,7 @@ import type { ArtifactIdentity } from "./index.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
 import { finiteVisit, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
 import { inspectCoreResourceStructure, inspectCoreSpecialTrackReferences, inspectCoreTakeGroups, inspectManifestAssetStructure, inspectManifestStructure, inspectProductionAssetRows, inspectResourceRows } from "./validation.js";
-import { auditClipChoiceDependencies, auditTakeIntervals, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
+import { auditClipChoiceDependencies, auditTakeIntervals, coreTakeMigrationBlockers, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
 import { measureStoredOstfp, readZip, writeStoredOstfp } from "./zip.js";
 import type { OstfpLimits } from "./zip.js";
@@ -3855,8 +3855,10 @@ export async function inspectOstfpMigrationSource(source: Uint8Array, limits: Os
   }
   let specialTrackDiagnostic = null;
   let vocalFailure: SdkError | null = null;
+  const takeBlockers: { code: string; pointer: string; path: string }[] = [];
   if (inspection) {
     const score = record(parseJson(inspection.score.original.copyBytes()));
+    for (const finding of coreTakeMigrationBlockers(score)) takeBlockers.push({ ...finding, path: inspection.scorePath });
     try {
       if (score.specialTracks === undefined) inspectCoreVocalReferences(score);
       else inspectCoreSpecialTrackReferences(score);
@@ -3867,6 +3869,7 @@ export async function inspectOstfpMigrationSource(source: Uint8Array, limits: Os
     }
   }
   const blockers = [
+    ...takeBlockers,
     ...(inspection && vocalFailure ? [{ code: "vocal-references-unverified", path: inspection.scorePath,
       ...(vocalFailure.pointer === undefined ? {} : { pointer: vocalFailure.pointer }), diagnostic: vocalFailure.diagnostic }] : []),
     ...(packageDiagnostic ? [{ code: "package-inspection-incomplete" }] : []),

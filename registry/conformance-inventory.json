@@ -176,6 +176,13 @@
         "sdk/typescript/tests/bytes.test.mjs",
         "sdk/python/tests/test_bytes.py"
       ],
+      "midiCompSelection": {
+        "example": "examples/sdk/midi-take-selection.candidate.ostf",
+        "cliCases": "tools/check_installed_sdk_clis.mjs",
+        "finding": "unresolved-active-comp",
+        "pointer": "/takeGroups/0/activeCompId",
+        "migrationControl": "A saved silent Comp survives the 5.4.0-to-draft migration. A missing Comp blocks writes for the standalone Score and the Manifest-bound package Score."
+      },
       "nextWitness": "Stable note/Voice IDs after a scoped edit with active Expression dependencies"
     },
     "production": {

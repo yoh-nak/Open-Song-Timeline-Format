@@ -26,7 +26,7 @@ from ._validation import (
     CoreResourceStructureDiagnostic, _inspect_core_resource_structure, _inspect_manifest_asset_structure, _inspect_manifest_structure,
     _inspect_production_asset_rows, _inspect_resource_rows, _inspect_core_take_groups, _inspect_core_special_track_references,
     CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode,
-    _audit_clip_choice_dependencies, _audit_take_intervals, _finite_visit, _saved_visit_comp_overrides, _unique_visit_record,
+    _audit_clip_choice_dependencies, _audit_take_intervals, _core_take_migration_blockers, _finite_visit, _saved_visit_comp_overrides, _unique_visit_record,
     _visit_source_ranges, _visit_tick_range, VisitOverrideCode,
     _index_takes, _inspect_core_take_group_identities, _inspect_saved_take_selection, _take_group_anchor_check,
 )
@@ -4255,6 +4255,8 @@ def inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimit
     special_track_diagnostic = None
     if inspection is not None:
         score = _record(parse_json(inspection.score.original.copy_bytes()))
+        blockers.extend(MigrationBlocker(row.code, path=inspection.score_path, pointer=row.pointer)
+                        for row in _core_take_migration_blockers(score))
         try:
             if "specialTracks" in score:
                 _inspect_core_special_track_references(score)
