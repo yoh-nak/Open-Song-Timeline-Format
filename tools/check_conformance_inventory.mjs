@@ -15,6 +15,10 @@ const lock = json("baseline.lock.json");
 const audit = json("registry/conformance-inventory.json");
 const draft = json("registry/native-migration-draft-1.json");
 const releaseCandidate = draft.releaseCandidateWireVersions;
+const scope = json("sdk/SCOPE.json");
+assert.equal(scope.specificationTarget, plan.targetSpecificationVersion, "SDK specification target");
+assert.deepEqual(scope.candidateDistributionEvidence.wireVersions, releaseCandidate, "SDK evidence wire versions");
+assert.equal(scope.sdkVersion, json("sdk/typescript/package.json").version, "TypeScript SDK version");
 assert.equal(releaseCandidate.score.version, plan.targetSpecificationVersion, "Candidate Score version");
 assert.equal(releaseCandidate.score.format, draft.target.score.format, "Candidate Score format");
 assert.equal(draft.target.score.version, `${releaseCandidate.score.version}-draft.${draft.draftRevision}`,

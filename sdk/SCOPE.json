@@ -5,8 +5,8 @@
   "sdkVersion": "0.1.0-dev.0",
   "pythonPackageVersion": "0.1.0.dev0",
   "specificationTarget": "6.0.0",
-  "specificationTargetStatus": "draft-not-yet-native-format",
-  "implementationBasis": "authored-source-unverified",
+  "specificationTargetStatus": "native-release-candidate-unissued",
+  "implementationBasis": "bounded-source-and-distribution-checks",
   "canonicalProgressFiles": [
     "../STATUS.json",
     "../docs/PROGRESS.md"
@@ -25,7 +25,24 @@
       "buildBackendPin": "setuptools==77.0.3"
     }
   ],
-  "rustPreview": { "path": "rust", "status": "authored-source-unverified", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
+  "rustPreview": { "path": "rust", "status": "partial-source-verification", "operations": ["bounded-byte-capture", "bounded-local-range-copy"] },
+  "candidateDistributionEvidence": {
+    "sourceCommit": "07fa1f02f57e9d8cfd59c7a84dc422766d3949ca",
+    "report": "../artifacts/sdk-distribution-OJG6jU/verification.json",
+    "platform": "Windows x64",
+    "runtimes": { "node": "24.19.0", "python": "3.13.9" },
+    "wireVersions": {
+      "score": { "format": "OSTF", "version": "6.0.0" },
+      "manifest": { "packageFormat": "OSTFP", "packageVersion": "2.0.0", "scoreVersion": "6.0.0" }
+    },
+    "observedOperations": [
+      "candidate Core and OSTFP Validator diagnostics",
+      "candidate OSTFP scoped Score edits and reopening",
+      "candidate OSTFP migration, projection and exact restoration on covered inputs",
+      "Studio Scale Editor component state restoration by independent Windows probe",
+      "Studio Velocity Shaper candidate OSTFP edit and cross-SDK reopening"
+    ]
+  },
   "authoredPrimitives": [
     "bounded-byte-capture",
     "original-byte-sha256-and-length",
@@ -52,7 +69,7 @@
     "submitGeneration",
     "recordObservation"
   ],
-  "unimplementedBindings": [
+  "previewBindings": [
     "cpp",
     "rust"
   ],
@@ -62,9 +79,9 @@
     "python": "python/tests/test_bytes.py",
     "statusAtCreation": "not-run"
   },
-  "installPerformed": false,
-  "buildPerformed": false,
-  "testPerformed": false,
+  "installPerformed": true,
+  "buildPerformed": true,
+  "testPerformed": true,
   "publicationPerformed": false,
   "runtimeCompatibilityVerified": false,
   "partialContractOperations": [
