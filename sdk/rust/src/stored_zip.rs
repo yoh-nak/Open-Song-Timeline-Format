@@ -47,7 +47,11 @@ impl OstfpStoredZipInspection {
         if member.byte_length() > max_byte_length {
             return Err(ByteError::ResourceLimit);
         }
-        Ok(Some(member.inflated.as_deref().unwrap_or_else(|| &self.original.as_bytes()[member.data.clone()])))
+        Ok(Some(self.member_bytes(member)))
+    }
+
+    pub(crate) fn member_bytes<'a>(&'a self, member: &'a OstfpStoredMember) -> &'a [u8] {
+        member.inflated.as_deref().unwrap_or_else(|| &self.original.as_bytes()[member.data.clone()])
     }
 }
 

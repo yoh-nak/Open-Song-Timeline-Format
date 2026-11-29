@@ -4,6 +4,8 @@
 
 mod ostfp;
 pub use ostfp::{inspect_ostfp_prefix, OstfpPrefixInspection};
+mod manifest;
+pub use manifest::{verify_ostfp_manifest_members, OstfpManifestProjection, OstfpMemberDeclaration};
 mod stored_zip;
 pub use stored_zip::{inspect_ostfp_stored_zip, inspect_ostfp_zip32, inspect_ostfp_zip, OstfpStoredMember, OstfpStoredZipInspection};
 
@@ -17,6 +19,8 @@ pub enum ByteError {
     OutOfBounds,
     InvalidPackageHeader,
     UnsupportedFormat,
+    InvalidManifest,
+    CryptoUnavailable,
 }
 
 impl ByteError {
@@ -27,6 +31,8 @@ impl ByteError {
             Self::OutOfBounds => "SDK.OUT_OF_BOUNDS",
             Self::InvalidPackageHeader => "SDK.INVALID_PACKAGE_HEADER",
             Self::UnsupportedFormat => "SDK.UNSUPPORTED_FORMAT",
+            Self::InvalidManifest => "SDK.INVALID_MANIFEST",
+            Self::CryptoUnavailable => "SDK.CRYPTO_UNAVAILABLE",
         }
     }
 }
