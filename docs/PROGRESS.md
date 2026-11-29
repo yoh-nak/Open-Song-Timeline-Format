@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 保存Renderのレビュー抽出を隔離配布で確認
+
+CI 46258573400の4ジョブすべてが成功した。対象Productionの完全バイト抽出と上書き拒否を隔離npm・wheelで確認し、後続のレビュー対象外Score拒否のWindows実測と区別した。公開方針と対応表に反映。次は候補で読み取れるProductionの未知拡張が保存Renderと併存する場合の移行保留を照合する。
+
 ## 保存Renderレビュー抽出の対象境界を確認
 
 保留対象のProduction文書の抽出に続けて、同じZIPのレビュー対象外Scoreを指定すると両ConverterがSDK.UNRESOLVED_RESOURCEを返し、出力を作らないことを確認した。Windowsの対象試験が成功。追加した拒否対照の隔離配布は未確認。
