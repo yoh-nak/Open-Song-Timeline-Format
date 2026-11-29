@@ -144,6 +144,10 @@ console.log(run(process.execPath, ["--test",
   "--test-name-pattern", "^draft Audio Model checks bound source identity and frame limits$",
   join(typescript, "tests", "bytes.test.mjs")]));
 console.log("PASS candidate Render migration and replay against both installed converter CLIs");
+console.log(run(process.execPath, ["--test",
+  "--test-name-pattern", "^Special Tracks resolves scoped lyrics, vocal and chorus targets$",
+  join(typescript, "tests", "bytes.test.mjs")]));
+console.log("PASS candidate vocal references and PCM round trip against both installed SDKs");
 
 let candidateSchemaFiles;
 let studioCandidateFixture;
