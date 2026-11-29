@@ -336,13 +336,16 @@ Production 0.7.0の `hostExtensions` と、Expression 1.0.0・Portable DSP 1.0.0
 
 候補Manifestのアクティブ文書は、以下の版の組み合わせを使用する。各文書の完全バイトのSHA-256は記述子と一致し、本体のプロファイル名と版も記述子と一致しなければならない。文書を旧版に差し替えて記述子のハッシュを更新した場合も、版の不一致は残る。
 
-| 役割 | ファミリー | 版 |
-|---|---|---|
-| `productionSession` | OSTF-Production-Session | 0.8.0 |
-| `expression` | OSTF-Musical-Expression | 1.1.0 |
-| `dsp` | OSTF-Portable-DSP | 1.1.0 |
-| `distributedSession` | OSTF-Prepared-Distributed-Session | 0.1.0 |
-| `generation`、`reproducibility` | OSTF-Package-Evidence | 0.1.0 |
+| 役割 | 固定5.4の系列・版 | 候補ファミリー | 候補版 | 適用する規則 |
+|---|---|---|---|---|
+| `productionSession` | `production` 0.7.0 | OSTF-Production-Session | 0.8.0 | 素材、編集とホスト状態の意味を継承し、Scoreの版と完全バイト参照を再束縛する。 |
+| `expression` | `musical-expression` 1.0.0 | OSTF-Musical-Expression | 1.1.0 | 語彙とマッピングの意味を継承し、Scoreと宣言済みProduction参照を照合する。 |
+| `dsp` | `portable-dsp` 1.0.0 | OSTF-Portable-DSP | 1.1.0 | DSPグラフと依存の意味を継承し、Score・Production参照と素材を照合する。 |
+| `distributedSession` | `distributed` 0.7 | OSTF-Prepared-Distributed-Session | 0.1.0 | 準備済みスナップショットを候補Scoreに束縛する。固定0.7のイベント列は元の履歴に保持する。 |
+| `generation` | `generative-music` 1.1.0 | OSTF-Package-Evidence | 0.1.0 | 元の要求・候補は履歴に保持し、新しいManifestに対する `generation-context` を作成する。 |
+| `reproducibility` | `reproducibility` 1.0.0 | OSTF-Package-Evidence | 0.1.0 | 元の主張は履歴に保持し、新しいManifestに対する `reproducibility-claim` は `assertion: "unknown"` とする。 |
+
+各アクティブ役割は同じパッケージに最大1件とする。`generation` と `reproducibility` はファミリーを共有するが、別の役割として数える。型と版の照合点は [候補スキーマの配置表](DRAFT_SCHEMA_BUNDLE.md#公開予定の配置と仕様の対応)、固定版の原典は [適合性台帳](../../registry/conformance-inventory.json) の各系列に示す。
 
 Core 6.0.0とOSTFP Manifest 2.0.0の組み合わせでは、Production Session 0.8.0、Musical Expression 1.1.0、Portable DSP 1.1.0を再束縛先の候補とする。系列名は固定5.4から継承する。例えばProduction 0.7.0のScore pinは5.4.0に固定されているため、新しいScoreと組み合わせる場合はProduction 0.8.0の候補スキーマで版とScore pinを検査する。同じパッケージのExpressionとDSPにProductionのダイジェストがある場合は、新しいProductionの完全バイトから再計算する。元の文書と識別情報は移行履歴で回収できるようにする。
 

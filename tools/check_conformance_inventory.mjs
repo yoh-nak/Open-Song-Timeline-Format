@@ -42,6 +42,25 @@ for (const member of members.values()) {
   assert.equal(sha256(extracted), member.sha256, `Extracted member digest: ${member.path}`);
 }
 const familyKeys = new Set(plan.families.map((family) => family.key));
+const candidateCompanions = draft.companionVersionTransitions;
+const activeDraftCompanions = new Map([
+  ...draft.target.initialActiveCompanionRoles.map(role => [role, draft.target[role]]),
+  ...draft.target.authorableActiveCompanions.map(entry => [entry.role, entry]),
+]);
+const migrationText = read("spec/6.0/NATIVE_MIGRATION_DRAFT.md").toString("utf8");
+const companionRows = [...migrationText.matchAll(
+  /^\| `([^\x60]+)` \| `([^\x60]+)` (\S+) \| (\S+) \| (\S+) \| [^|]+ \|$/gmu,
+)];
+assert.equal(companionRows.length, Object.keys(candidateCompanions).length, "Candidate companion table row count");
+assert.deepEqual(new Set(companionRows.map(([, role]) => role)), new Set(Object.keys(candidateCompanions)),
+  "Candidate companion table roles");
+for (const [, role, baselineFamily, baselineVersion, candidateFamily, candidateVersion] of companionRows) {
+  const transition = candidateCompanions[role];
+  assert.deepEqual([baselineFamily, baselineVersion, candidateFamily, candidateVersion],
+    [transition.baselineFamily, transition.baselineVersion,
+      transition.candidateFamily ?? activeDraftCompanions.get(role).family, transition.candidateVersion],
+    `Candidate companion table version pairing for ${role}`);
+}
 for (const record of audit.rustReaderEvidence) {
   assert.ok(record.families.length > 0 && record.families.every(key => familyKeys.has(key)));
   assert.ok(record.scope.trim().length > 0);
