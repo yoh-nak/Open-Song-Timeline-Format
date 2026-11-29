@@ -461,6 +461,23 @@ void checkSpecialTrackIdCollisions(const Json& root, const std::unordered_set<st
     }
 }
 
+void checkMidiEventValues(const Json& event) {
+    if (event.contains("order")) integerField(event, "order", -maxScoreTick, maxScoreTick);
+    const auto type = text(event, "type");
+    if (type == "programChange") {
+        integerField(event, "program", 0, 127);
+    } else if (type == "pitchBend") {
+        integerField(event, "value14", 0, 16383);
+    } else if (type == "controlChange" || type == "channelMode") {
+        if (type == "controlChange") integerField(event, "controller", 0, 119);
+        else integerField(event, "controller", 120, 127);
+        integerField(event, "value", 0, 127);
+    } else if (type == "channelPressure" || type == "polyPressure") {
+        if (type == "polyPressure") integerField(event, "pitch", 0, 127);
+        integerField(event, "value", 0, 127);
+    } else invalid();
+}
+
 void checkVocalCurvePoints(const Json& event, std::int64_t clipStart, std::int64_t clipDuration,
                            const std::pair<std::int64_t, std::int64_t>* pitchGate) {
     const bool pitch = pitchGate != nullptr;
@@ -786,6 +803,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                             if (id.empty() || !entityIds.insert(id).second) invalid();
                             integerField(event, "start", -start, maxScoreTick - start);
                             if (event.contains("channel")) integerField(event, "channel", 1, 16);
+                            checkMidiEventValues(event);
                         }
                     }
                     entry.clips.push_back(std::move(clipEntry));
