@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## C++で主旋律トラックと主要歌詞文書を解決
+
+候補Scoreの概要に primaryMelodyTrackId と primaryLyricDocumentId を追加し、宣言されたIDを照合する。Manifestハッシュを更新した入力でも参照先が存在しない場合にSDK.UNRESOLVED_RESOURCEを返す。試験のhashlibインポート不足を修正し、編集時に一時的に空になったCIファイルを直前の内容から復元した。修正後のCI 46238810857でUbuntu・macOSのネイティブ試験が通過した。Special TracksのC++概要は今後の対象。
+
 ## macOSでもネイティブSDKの候補OSTFP読取を検証
 
 UbuntuとmacOSの両方で同じネイティブ候補ジョブを実行し、CI 46238151086で成功した。macOSではOpenSSL 3を使ってC++ ReaderをCMakeでビルドし、stored・Deflate候補OSTFPの概要とManifestハッシュ不一致拒否を検査した。Rustでは通常試験とTypeScript生成候補の相互運用を実施した。両言語の対応表にmacOSの実測記録を追加した。
