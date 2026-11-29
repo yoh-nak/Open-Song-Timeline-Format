@@ -943,6 +943,13 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                                 spans.back().targets.push_back({kind, targetId});
                             }
                         }
+                        auto& span = spans.back();
+                        if (event.contains("tonic")) span.tonic = spelledPitchClass(event.at("tonic"));
+                        if (event.contains("root")) span.root = spelledPitchClass(event.at("root"));
+                        if (event.contains("bass")) span.bass = spelledPitchClass(event.at("bass"));
+                        if (event.contains("intervals"))
+                            for (const auto& interval : event.at("intervals").array_range())
+                                span.intervals.push_back(interval.as<std::uint8_t>());
                     }
                 }
             }

@@ -58,6 +58,21 @@ jsoncons::json inspect(const char* path) {
             row["start"] = span.startTick;
             row["duration"] = span.durationTicks;
             if (span.label) row["label"] = *span.label;
+            const auto setPitch = [&row](const char* field, const std::optional<ostf::OstfSpelledPitchClass>& pitch) {
+                if (!pitch) return;
+                Json value(jsoncons::json_object_arg);
+                value["step"] = std::string(1, pitch->step);
+                value["alter"] = static_cast<int>(pitch->alter);
+                row[field] = std::move(value);
+            };
+            setPitch("tonic", span.tonic);
+            setPitch("root", span.root);
+            setPitch("bass", span.bass);
+            if (!span.intervals.empty()) {
+                Json intervals(jsoncons::json_array_arg);
+                for (const auto interval : span.intervals) intervals.push_back(static_cast<unsigned>(interval));
+                row["intervals"] = std::move(intervals);
+            }
             if (!span.targets.empty()) {
                 Json targets(jsoncons::json_array_arg);
                 for (const auto& target : span.targets) {

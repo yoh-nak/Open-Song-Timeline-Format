@@ -121,6 +121,10 @@ struct OstfHarmonySpan final {
     std::uint64_t durationTicks;
     std::optional<std::string> label;
     std::vector<OstfHarmonyTarget> targets{};
+    std::optional<OstfSpelledPitchClass> tonic{};
+    std::optional<OstfSpelledPitchClass> root{};
+    std::optional<OstfSpelledPitchClass> bass{};
+    std::vector<std::uint8_t> intervals{};
 };
 
 struct OstfScoreOverview final {
