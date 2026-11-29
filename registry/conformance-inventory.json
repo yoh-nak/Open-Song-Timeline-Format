@@ -276,8 +276,13 @@
       ],
       "witnessPaths": [
         "sdk/typescript/tests/bytes.test.mjs",
-        "sdk/python/tests/test_bytes.py"
+        "sdk/python/tests/test_bytes.py",
+        "tools/check_installed_sdk_clis.mjs",
+        "tools/check_sdk_distribution.mjs",
+        "tools/verify_sdk_distribution_artifacts.mjs",
+        "examples/sdk/ostfp-audio-model.md"
       ],
+      "verifiedWitness": "Windows source SDKs agreed on two located STFT binding diagnostics and the deferred Render while preserving the input. Ubuntu and macOS isolated distribution CI 46267371324 verified CLI format detection and the short-window diagnostic and Render deferral.",
       "nextWitness": "Frame-exact Takes/Comps edit with render freshness and protected sources"
     },
     "special-tracks": {
