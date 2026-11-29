@@ -1576,6 +1576,40 @@ test("Special Tracks resolves scoped lyrics, vocal and chorus targets", async ()
   const updatedCore = JSON.parse(Buffer.from(vocal.core.original.copyBytes()));
   assert.equal(updatedCore.song.title, "Updated vocal score");
   assert.deepEqual(updatedCore.lyrics, core.lyrics);
+  if (process.env.OSTF_TEST_PYTHON) {
+    const pythonSource = process.env.OSTF_TEST_INSTALLED_PYTHON ??
+      fileURLToPath(new URL("../../python/src", import.meta.url));
+    const exchanged = spawnSync(process.env.OSTF_TEST_PYTHON, ["-I", "-c", `
+import json
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from ostf_sdk import (
+    OstfpLimits, inspect_native_ostfp_candidate, replace_candidate_score_title,
+    validate_core_vocal_references,
+)
+
+limits = OstfpLimits(max_archive_bytes=262144, max_expanded_bytes=262144, max_members=10)
+source = sys.stdin.buffer.read()
+project = inspect_native_ostfp_candidate(source, limits)
+score = project.score.original.copy_bytes()
+assert json.loads(score)["song"]["title"] == "Updated vocal score"
+vocal = validate_core_vocal_references(score, limits.max_expanded_bytes)
+assert vocal.document_ids == ("words", "other")
+assert vocal.voice_ids == ("voice",)
+resource = project.resolve_resource(project.score_path, "coreResource", "recording")
+assert resource.copy_bytes() == b"Recording fixture bytes"
+edited = replace_candidate_score_title(source, limits, "Edited in Python")
+sys.stdout.buffer.write(edited["output"].copy_bytes())
+`, pythonSource], { input: edited.output.copyBytes(), timeout: 30000 });
+    assert.equal(exchanged.status, 0, exchanged.error?.message ?? exchanged.stderr?.toString());
+    const fromPython = await sdk.inspectNativeOstfpCandidate(exchanged.stdout, limits);
+    const scoreFromPython = fromPython.score.original.copyBytes();
+    assert.equal(JSON.parse(Buffer.from(scoreFromPython)).song.title, "Edited in Python");
+    assert.deepEqual(sdk.validateCoreVocalReferences(scoreFromPython, limits.maxExpandedBytes).voiceIds, ["voice"]);
+    assert.deepEqual(Buffer.from(fromPython.resolveResource(fromPython.scorePath, "coreResource", "recording").copyBytes()), recording);
+    assert.deepEqual(fromPython.readMember("voice.txt").copyBytes(), unrelated.copyBytes());
+  }
   const projected = await projectDraftOstfpToBaseline(migrated.output.copyBytes(), limits);
   const projectedCore = validateCoreSpecialTrackReferences(projected.inspection.score.original.copyBytes(), limits.maxExpandedBytes);
   assert.deepEqual(projectedCore.core.original.copyBytes(), score.copyBytes());
