@@ -31,6 +31,12 @@
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
     "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection", "OpenSSL SHA-256 member verification", "stored and Deflate candidate OSTFP read-only Score overview", "stale Manifest Score SHA-256 rejection for a ZIP-valid package"],
+    "macosInterop": {
+      "platform": "macOS 15 arm64",
+      "compilerLanguageMode": "C++17",
+      "sourceCommit": "6654d058650a026a06080c73ea0069d15364fdd5",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46238151086/job/141268704548"
+    },
     "testedInterop": {
       "platform": "Ubuntu 24.04",
       "compilerLanguageMode": "C++17",
@@ -43,6 +49,12 @@
     "status": "partial-source-and-interop-verification",
     "operations": ["bounded-byte-capture", "bounded-local-range-copy", "candidate OSTFP stored ZIP inspection",
       "basic Score overview", "prepared session Visit route", "package evidence subject verification"],
+    "macosInterop": {
+      "platform": "macOS 15 arm64",
+      "rust": "1.85.1",
+      "sourceCommit": "6654d058650a026a06080c73ea0069d15364fdd5",
+      "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46238151086/job/141268704548"
+    },
     "testedInterop": {
       "platform": "Ubuntu 24.04",
       "rust": "1.85.1",

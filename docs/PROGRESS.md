@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## macOSでもネイティブSDKの候補OSTFP読取を検証
+
+UbuntuとmacOSの両方で同じネイティブ候補ジョブを実行し、CI 46238151086で成功した。macOSではOpenSSL 3を使ってC++ ReaderをCMakeでビルドし、stored・Deflate候補OSTFPの概要とManifestハッシュ不一致拒否を検査した。Rustでは通常試験とTypeScript生成候補の相互運用を実施した。両言語の対応表にmacOSの実測記録を追加した。
+
 ## C++ ReaderがZIPとして正常なScoreのハッシュ不一致を拒否
 
 候補Scoreへ空白を追加してJSON内容を維持し、DeflateとZIP CRCを更新した入力を作った。ManifestのScore SHA-256は更新せず、LinuxのC++ Readerが SDK.INVALID_MANIFEST を返して概要を出力しないことを試験した。GitHub Actions 46237998121のネイティブ試験が通過した。
