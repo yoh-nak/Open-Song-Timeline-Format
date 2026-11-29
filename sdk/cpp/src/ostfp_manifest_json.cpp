@@ -778,6 +778,16 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
                         if (!entityIds.insert(noteEntry.id).second) invalid();
                         clipEntry.notes.push_back(std::move(noteEntry));
                     }
+                    if (clip.contains("midiEvents")) {
+                        const auto& events = required(clip, "midiEvents");
+                        if (!events.is_array()) invalid();
+                        for (const auto& event : events.array_range()) {
+                            const auto id = text(event, "id");
+                            if (id.empty() || !entityIds.insert(id).second) invalid();
+                            integerField(event, "start", -start, maxScoreTick - start);
+                            if (event.contains("channel")) integerField(event, "channel", 1, 16);
+                        }
+                    }
                     entry.clips.push_back(std::move(clipEntry));
                 }
                 overview.tracks.push_back(std::move(entry));
