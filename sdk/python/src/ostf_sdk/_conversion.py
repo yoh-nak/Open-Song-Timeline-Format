@@ -1410,7 +1410,7 @@ def extract_draft_ostfp_baseline_blocked_companions(
 def extract_ostfp_migration_review_companions(
     source: bytes | bytearray, limits: OstfpLimits, max_extracted_bytes: int,
 ) -> DraftOstfpBlockedCompanionExtraction[MigrationBlocker]:
-    """Extract exact baseline companions that need review before draft rebinding."""
+    """Extract exact baseline members that need review before draft rebinding."""
     _require_count(max_extracted_bytes, "max_extracted_bytes")
     preflight = inspect_ostfp_migration_source(source, limits)
     if preflight.inspection is None:
@@ -1418,7 +1418,8 @@ def extract_ostfp_migration_review_companions(
     plan = plan_native_ostfp_migration(preflight)
     blockers = tuple(blocker for blocker in plan.blockers if blocker.path is not None and
                      blocker.code in ("draft-production-review-required", "draft-companion-review-required",
-                                      "draft-companion-unsupported", "required-opaque-document"))
+                                      "draft-companion-unsupported", "required-opaque-document",
+                                      "vocal-references-unverified"))
     by_path = {}
     for blocker in blockers:
         by_path.setdefault(blocker.path, blocker)

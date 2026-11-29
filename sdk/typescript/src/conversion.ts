@@ -774,7 +774,7 @@ export async function extractDraftOstfpBaselineBlockedCompanions(
     original: inspection.original, originalIdentity: inspection.originalIdentity, entries, extractedBytes });
 }
 
-/** Extract exact baseline companions that need review before draft rebinding. */
+/** Extract exact baseline members that need review before draft rebinding. */
 export async function extractOstfpMigrationReviewCompanions(
   source: Uint8Array, limits: OstfpLimits, maxExtractedBytes: number,
 ) {
@@ -786,7 +786,8 @@ export async function extractOstfpMigrationReviewCompanions(
   const plan = planNativeOstfpMigration(preflight);
   const blockers = plan.blockers.flatMap(blocker =>
     (blocker.code === "draft-production-review-required" || blocker.code === "draft-companion-review-required" ||
-      blocker.code === "draft-companion-unsupported" || blocker.code === "required-opaque-document") &&
+      blocker.code === "draft-companion-unsupported" || blocker.code === "required-opaque-document" ||
+      blocker.code === "vocal-references-unverified") &&
     "path" in blocker && blocker.path !== undefined ? [{ code: blocker.code, path: blocker.path }] : []);
   const byPath = new Map<string, (typeof blockers)[number]>();
   for (const blocker of blockers) if (!byPath.has(blocker.path)) byPath.set(blocker.path, blocker);

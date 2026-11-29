@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 移行保留時にレビュー用Score原本を抽出
+
+歌唱参照で移行を保留した5.4.0 OSTFPから、既存のレビュー抽出契約とCLIでScoreの完全バイトを取得できるようにした。両SDKの対象試験で原本一致と抽出上限を確認した。両Converter CLIは同じScore・入力の識別子を報告し、TypeScript CLIで既存出力の上書き拒否も確認した。隔離配布監査に両CLIの抽出と上書き拒否を追加した。
+
 ## 歌唱参照の移行診断に実フィールドのJSON Pointerを追加
 
 歌詞アラインメントとVocalPerformanceの未解決Voice参照では、両SDKの移行前診断が対象フィールドを指す。WindowsでTypeScriptビルドと両SDKの対象試験が通過し、両Converter CLIが /tracks/0/clips/0/vocalPerformances/0/voiceId を返すことを確認した。この期待値を隔離配布監査にも追加した。

@@ -1112,7 +1112,22 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     }
     await assert.rejects(readFile(blockedVocalOutput), { code: "ENOENT" });
     assert.deepEqual(await readFile(legacyVocal.package), originalVocalPackage);
-    console.log(`${label}: Converter refused unresolved vocal references and preserved the migration input`);
+    const vocalReviewPath = join(directory, label + "-vocal-review.ostf");
+    auditFiles.push(vocalReviewPath);
+    const reviewArgs = ["extract-migration-review", legacyVocal.package, "score.ostf", vocalReviewPath];
+    const vocalReview = run("ostf-convert", ...reviewArgs);
+    assert.equal(vocalReview.status, 0, vocalReview.error?.message ?? vocalReview.stderr);
+    const vocalReviewReport = JSON.parse(vocalReview.stdout);
+    assert.equal(vocalReviewReport.code, "vocal-references-unverified");
+    assert.deepEqual(vocalReviewReport.sourceIdentity, await bytes(originalVocalPackage).identify());
+    const originalVocalScore = await readFile(legacyVocal.core);
+    assert.deepEqual(vocalReviewReport.identity, await bytes(originalVocalScore).identify());
+    assert.deepEqual(await readFile(vocalReviewPath), originalVocalScore);
+    const occupiedVocalReview = run("ostf-convert", ...reviewArgs);
+    assert.equal(occupiedVocalReview.status, 1);
+    assert.match(occupiedVocalReview.stderr, /CLI\.OUTPUT_EXISTS/u);
+    assert.deepEqual(await readFile(vocalReviewPath), originalVocalScore);
+    console.log(`${label}: Converter preserved the migration input and extracted the exact Score for review`);
     for (const [path, mode, status] of [[autoBaselineCorePath, "--core", 0], [candidateCorePath, "--candidate-core", 0],
       [malformedCandidateCorePath, "--candidate-core", 1]]) {
       const explicit = run("ostf-validate", mode, path);

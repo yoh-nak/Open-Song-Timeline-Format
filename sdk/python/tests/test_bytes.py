@@ -2418,6 +2418,16 @@ class ByteContractTests(unittest.TestCase):
                              if item.code == "vocal-references-unverified")
         self.assertEqual(vocal_blocker.path, "score.ostf")
         self.assertEqual(vocal_blocker.pointer, "/tracks/0/clips/0/vocalPerformances/0/voiceId")
+        from ostf_sdk import extract_ostfp_migration_review_companions
+
+        review = extract_ostfp_migration_review_companions(legacy_archive.copy_bytes(), limits,
+                                                          legacy_dangling.byte_length)
+        self.assertEqual(len(review.entries), 1)
+        self.assertEqual(review.entries[0].blocker.path, "score.ostf")
+        self.assertEqual(review.entries[0].bytes.copy_bytes(), legacy_dangling.copy_bytes())
+        with self.assertRaises(SdkError) as review_limit:
+            extract_ostfp_migration_review_companions(legacy_archive.copy_bytes(), limits, legacy_dangling.byte_length - 1)
+        self.assertEqual(review_limit.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
         self.assertEqual(vocal_blocker.diagnostic.code, "SDK.UNRESOLVED_RESOURCE")
         with self.assertRaises(SdkError) as blocked_vocal:
             migrate_ostfp_to_native_draft(legacy_archive.copy_bytes(), limits)
