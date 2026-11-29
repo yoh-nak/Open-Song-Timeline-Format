@@ -86,6 +86,8 @@ To also exercise an existing Studio Velocity Shaper VST3 build, set `OSTF_STUDIO
 
 For a Scale Editor adapter, expose `IScaleProposal` with `scale_proposal_iid` and declare `edit-scale` for `harmony-range`. The host calls `readScaleProposal` with the scoped Core harmony as JSON. The Windows probe accepts this request via `--scale-context FILE`. The native distribution check commits the fixture's proposal through the host SDK, reopens the OSTFP, and verifies Undo restores the prior bytes. The Studio Windows Synth module also passed the opt-in product check. See the [Studio integration results](../../docs/STUDIO_INTEGRATION.ja.md#scale-editor製品の公開iidでの受入).
 
+For a Note Splitter adapter, expose `INoteSplitProposal` with `note_split_proposal_iid` and declare `split-notes` for `note-selection` with `edit-transaction`. The host can use `readNoteSplitProposal` with the UTF-8 selection from the shared fixture. The Windows probe takes this request via `--note-split-selection FILE`. Validate the reply with the SDK's Note Splitter parser before staging a host edit. [Note Splitter contract](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md#note-splitter提案の試作)
+
 Set `OSTF_STUDIO_SCALE_MODULE` to the module inside a Studio Scale Editor VST3 bundle to run the product acceptance check alongside the fixture. It requires public discovery and negotiation, requests a proposal for a host-authored G chord, compares the resulting standalone Core and OSTFP Score, and verifies archive Undo. The check fails if the module cannot supply discovery or a proposal. Studio application playback and reopening are separate checks.
 
 ## Deflate ZIP32 members

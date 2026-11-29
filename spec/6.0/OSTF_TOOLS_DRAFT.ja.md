@@ -35,6 +35,10 @@ OSTF Toolsはホストとツール間の任意契約である。曲ファイル�
 
 ### Note Splitter（提案の試作）
 
+VST3コンポーネントは、発見記述子でリビジョン1の `split-notes`、対象 `note-selection`、必須ホスト機能 `edit-transaction` を宣言できる。合意後にホストは `INoteSplitProposal` の試作IID `C05C4ED0-50BE-4BC6-88BB-B72A6FE8DAD0` を同じコンポーネントに照会する。選択はUTF-8 JSON配列で送る。各要素は一意の `noteId` と、Score Tickの非負の整数で表される `startTick`・`endTick` を持つ。開始は終了より前とする。入力と出力は各65,536バイト以下とする。サイズ照会とコピーには同一入力を渡し、ツールは両方で同じ提案を生成する。呼び出しは制御スレッドで行う。
+
+ホストは取得時のプロジェクト・トラック・テイク・選択・改訂に対して提案を検査する。分割で必要になる新しいNote IDはホストが予約する。適用はホストの編集トランザクションとUndoに接続する。Studioの既存内部接続と、この任意の公開VST3契約は併用できる。
+
 ホストは選択したNoteのIDと元の半開Score Tick区間を保持する。提案は最大65,536バイトのUTF-8 JSON配列で、各要素には `noteId` と `strokes` を指定する。各発音は `startTick`・`endTick`・1〜127の整数 `velocity` を持つ。発音の長さは正で、元のNote区間内に収まり、開始順で重複しない。発音間の空白は許容する。配列にないNoteや空の `strokes` を持つNoteは変更しない。 [共通試験例](../../sdk/fixtures/tool-note-split-cases.json)
 
 プレビュー時に使った選択と改訂を確定前にホストが再確認する。Studioの内部パラメーターで生成した場合も、共通契約では生成済みの発音を渡す。

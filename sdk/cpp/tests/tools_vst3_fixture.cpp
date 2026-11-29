@@ -11,12 +11,12 @@ namespace {
 constexpr TUID toolId = INLINE_UID(0x5db12f1b, 0x37c44ee1, 0xa660e331, 0x8c0d79a7);
 constexpr TUID plainId = INLINE_UID(0xcf64f658, 0x08794820, 0x96727c00, 0x48e6faaf);
 constexpr char description[] =
-    R"({"revisions":[1],"operations":[{"operation":"edit-note-velocity","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"edit-scale","target":"harmony-range","requiredHostFeatures":["edit-transaction"]}]})";
+    R"({"revisions":[1],"operations":[{"operation":"edit-note-velocity","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"edit-scale","target":"harmony-range","requiredHostFeatures":["edit-transaction"]},{"operation":"split-notes","target":"note-selection","requiredHostFeatures":["edit-transaction"]}]})";
 
 bool sameId(FIDString a, FIDString b) { return a && std::memcmp(a, b, sizeof(TUID)) == 0; }
 
 class Component final : public Vst::IComponent, public draft::IToolDiscovery, public draft::IVelocityProposal,
-                        public draft::IScaleProposal {
+                        public draft::IScaleProposal, public draft::INoteSplitProposal {
 public:
     explicit Component(bool tool) : tool_(tool) {}
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
@@ -27,6 +27,7 @@ public:
         else if (tool_ && sameId(iid, draft::discovery_iid)) *out = static_cast<draft::IToolDiscovery*>(this);
         else if (tool_ && sameId(iid, draft::velocity_proposal_iid)) *out = static_cast<draft::IVelocityProposal*>(this);
         else if (tool_ && sameId(iid, draft::scale_proposal_iid)) *out = static_cast<draft::IScaleProposal*>(this);
+        else if (tool_ && sameId(iid, draft::note_split_proposal_iid)) *out = static_cast<draft::INoteSplitProposal*>(this);
         if (!*out) return kNoInterface;
         addRef();
         return kResultOk;
@@ -81,6 +82,16 @@ public:
             R"({"ppq":960,"startTick":480,"endTick":960,"chords":[{"id":"host-chord","start":240,"duration":480,"label":"G","root":{"step":"G","alter":0},"intervals":[0,4,7]}],"scales":[]})") return kResultFalse;
         return draft::writeToolDescription(
             R"([{"id":"scale.g","start":480,"duration":480,"tonic":{"step":"G","alter":0},"intervals":[0,2,4,7,9]}])",
+            buffer, capacity, size);
+    }
+
+    tresult PLUGIN_API getNoteSplitProposal(const char* selection, uint32 length, char* buffer,
+                                           uint32 capacity, uint32* size) override {
+        if (!selection || length > 65536) return kInvalidArgument;
+        if (std::string_view(selection, length) !=
+            R"([{"noteId":"n1","startTick":320,"endTick":560},{"noteId":"n2","startTick":800,"endTick":1040}])") return kResultFalse;
+        return draft::writeToolDescription(
+            R"([{"noteId":"n1","strokes":[{"startTick":320,"endTick":410,"velocity":72},{"startTick":440,"endTick":560,"velocity":88}]},{"noteId":"n2","strokes":[]}])",
             buffer, capacity, size);
     }
 
