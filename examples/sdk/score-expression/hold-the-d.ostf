@@ -1,0 +1,238 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 960,
+  "song": {
+    "title": "Hold the D",
+    "key": {
+      "state": "tonal",
+      "tonic": {
+        "step": "D",
+        "alter": 0
+      },
+      "mode": "minor",
+      "label": "Dm"
+    },
+    "primaryMelodyTrackId": "lite.melody",
+    "melodyTrackIds": [
+      "lite.melody"
+    ],
+    "primaryLyricDocumentId": "lite.lyrics"
+  },
+  "timeline": {
+    "sections": [
+      {
+        "id": "lite.section.1",
+        "name": "Intro",
+        "start": 0,
+        "duration": 3840
+      },
+      {
+        "id": "lite.section.2",
+        "name": "Chorus",
+        "start": 3840,
+        "duration": 3840
+      }
+    ],
+    "tempoChanges": [
+      {
+        "at": 0,
+        "bpm": 96
+      }
+    ],
+    "meterChanges": [
+      {
+        "at": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "duration": 7680,
+    "barOrigin": 0
+  },
+  "harmony": {
+    "chords": [
+      {
+        "id": "lite.chord.1.1",
+        "start": 0,
+        "duration": 3840,
+        "label": "Dm"
+      },
+      {
+        "id": "lite.chord.2.1",
+        "start": 3840,
+        "duration": 3840,
+        "label": "Dm"
+      }
+    ],
+    "scales": [
+      {
+        "id": "chorus.dorian",
+        "start": 3840,
+        "duration": 3840,
+        "tonic": {
+          "step": "D",
+          "alter": 0
+        },
+        "intervals": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          9,
+          10
+        ],
+        "label": "D Dorian"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": "lite.melody",
+      "name": "Melody",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "lite.clip.1",
+          "start": 0,
+          "duration": 3840,
+          "notes": []
+        },
+        {
+          "id": "lite.clip.2",
+          "start": 3840,
+          "duration": 3840,
+          "notes": [
+            {
+              "id": "lite.note.2.1",
+              "start": 0,
+              "duration": 3840,
+              "pitch": 62,
+              "velocity": 80
+            }
+          ],
+          "midiEvents": [
+            {
+              "id": "expr.soft",
+              "start": 0,
+              "type": "controlChange",
+              "controller": 11,
+              "value": 48
+            },
+            {
+              "id": "expr.loud",
+              "start": 960,
+              "type": "controlChange",
+              "controller": 11,
+              "value": 96
+            },
+            {
+              "id": "pressure.ch",
+              "start": 1200,
+              "type": "channelPressure",
+              "value": 64
+            },
+            {
+              "id": "pressure.d",
+              "start": 1440,
+              "type": "polyPressure",
+              "pitch": 62,
+              "value": 80
+            },
+            {
+              "id": "bend.up",
+              "start": 1920,
+              "type": "pitchBend",
+              "value14": 10240
+            },
+            {
+              "id": "bend.center",
+              "start": 2880,
+              "type": "pitchBend",
+              "value14": 8192
+            }
+          ],
+          "vocalPerformances": [
+            {
+              "id": "sing.ah",
+              "voiceId": "lead",
+              "noteIds": [
+                "lite.note.2.1"
+              ],
+              "phonemeEvents": [
+                {
+                  "id": "vowel.a",
+                  "unitId": "syllable.ah",
+                  "noteId": "lite.note.2.1",
+                  "alphabet": "ipa",
+                  "symbol": "a",
+                  "start": 0,
+                  "duration": 3500
+                }
+              ],
+              "techniques": [
+                {
+                  "id": "end.vibrato",
+                  "start": 2880,
+                  "duration": 620,
+                  "kind": "vibrato",
+                  "targetNoteId": "lite.note.2.1"
+                }
+              ],
+              "breathEvents": [
+                {
+                  "id": "inhale",
+                  "kind": "inhale",
+                  "start": 3600,
+                  "duration": 240
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": {
+    "documents": [
+      {
+        "id": "lite.lyrics"
+      }
+    ],
+    "phrases": [
+      {
+        "id": "lite.lyric.phrase",
+        "documentId": "lite.lyrics",
+        "text": "Ah"
+      }
+    ],
+    "units": [
+      {
+        "id": "syllable.ah",
+        "phraseId": "lite.lyric.phrase",
+        "text": "Ah"
+      }
+    ],
+    "alignments": [
+      {
+        "id": "align.ah",
+        "noteIds": [
+          "lite.note.2.1"
+        ],
+        "unitIds": [
+          "syllable.ah"
+        ]
+      }
+    ],
+    "voices": [
+      {
+        "id": "lead",
+        "trackId": "lite.melody",
+        "documentId": "lite.lyrics"
+      }
+    ]
+  },
+  "resources": []
+}

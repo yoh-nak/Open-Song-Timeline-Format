@@ -7,11 +7,11 @@
   <text x="22" y="36" class="band">Documentos de la canción</text>
   <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be" />
   <text x="38" y="80" class="card">OSTF Lite</text>
-  <text x="38" y="104" class="sub">Acordes y melodías breves</text>
+  <text x="38" y="104" class="sub">Estructura, acordes, melodía</text>
   <text x="38" y="126" class="small">.ostfl.json</text>
   <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc" />
   <text x="342" y="80" class="card">OSTF Core</text>
-  <text x="342" y="104" class="sub">Notas, letra y orden</text>
+  <text x="342" y="104" class="sub">Notas, CC, AT, bend y voz</text>
   <text x="342" y="126" class="small">.ostf + ruta relativa al audio</text>
   <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6" />
   <text x="646" y="80" class="card">OSTFP</text>
@@ -25,29 +25,29 @@
   <rect x="22" y="153" width="836" height="29" rx="5" fill="#e4f1eb" />
   <text x="38" y="173" class="small">Archivo .ostf  →  resources[0].uri = "song/base.wav"  →  WAV en la carpeta song que acompaña al archivo</text>
   <path d="M22 189 H858" stroke="#c4d4d9" />
-  <text x="22" y="219" class="band">Documentos de producción opcionales</text>
+  <text x="22" y="219" class="band">La producción se guarda en documentos asociados</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4" />
   <text x="38" y="261" class="card">Production Session</text>
-  <text x="38" y="285" class="sub">Tomas, mezcla y rutas</text>
-  <text x="38" y="307" class="small">Audio Model vincula medios y planes de edición</text>
+  <text x="38" y="285" class="sub">Tomas de audio, mezcla y rutas</text>
+  <text x="38" y="307" class="small">Posición y edición del audio → Production</text>
   <rect x="436" y="235" width="422" height="88" rx="9" fill="#e5e2f4" />
   <text x="452" y="261" class="card">Musical Expression  ·  Portable DSP</text>
-  <text x="452" y="285" class="sub">Curvas de expresión y grafos de señal</text>
-  <text x="452" y="307" class="small">Los interpreta un anfitrión o motor compatible</text>
+  <text x="452" y="285" class="sub">Carriles de expresión → Expression</text>
+  <text x="452" y="307" class="small">Grafo de señal → documento DSP</text>
   <path d="M22 341 H858" stroke="#c4d4d9" />
-  <text x="22" y="373" class="band">Contratos entre aplicaciones</text>
+  <text x="22" y="373" class="band">Intercambios durante la ejecución y destino del resultado</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8" />
   <text x="38" y="415" class="card">OSTF Tools · borrador</text>
-  <text x="38" y="439" class="sub">Anfitrión ↔ editor</text>
-  <text x="38" y="461" class="small">Descubrir, acordar y proponer</text>
+  <text x="38" y="439" class="sub">Descubrir y proponer cambios</text>
+  <text x="38" y="461" class="small">Notas o escalas aceptadas → Core</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8" />
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
-  <text x="316" y="439" class="sub">Participante ↔ anfitrión</text>
-  <text x="316" y="461" class="small">Sincronía, recursos y cambios</text>
+  <text x="316" y="439" class="sub">Participantes y sincronización</text>
+  <text x="316" y="461" class="small">Documento de sesión / mensaje</text>
   <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8" />
   <text x="612" y="415" class="card">Generation</text>
-  <text x="612" y="439" class="sub">Solicitante ↔ motor generativo</text>
-  <text x="612" y="461" class="small">Entradas, propuestas y adopción</text>
+  <text x="612" y="439" class="sub">Peticiones → Generative Music</text>
+  <text x="612" y="461" class="small">Notas → Core, audio → recurso</text>
   <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51" />
   <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
   <text x="163" y="526" font-size="15" style="fill:#fff">Elige las operaciones que necesita tu aplicación</text>

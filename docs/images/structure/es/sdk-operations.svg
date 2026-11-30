@@ -1,36 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="es" width="900" height="396" viewBox="0 0 900 396" role="img" aria-labelledby="title desc">
-<title id="title">¿Qué SDK encaja con tu aplicación?</title><desc id="desc">Un editor Node.js y un script Python leen las mismas notas. Una estación C++ y un catálogo Rust pueden leer el mismo título y las pistas.</desc>
-<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#173946}.title{font-size:25px;font-weight:700}.note{font-size:15px}.heading{font-size:16px;fill:white;font-weight:700}.cell{font-size:17px}.lang{font-size:17px;font-weight:700}</style>
-<rect width="900" height="396" rx="14" fill="#f8faf7" />
-<text x="24" y="38" class="title">¿Qué SDK encaja con tu aplicación?</text>
-<text x="24" y="67" class="note">Cuatro ejemplos independientes. Empieza por la fila que se parece a tu proyecto.</text>
-<rect x="20" y="87" width="860" height="36" rx="5" fill="#254653" />
-<text x="34" y="111" class="heading">Tu proyecto</text>
-<text x="342" y="111" class="heading">SDK que se integra</text>
-<text x="542" y="111" class="heading">Qué verá el usuario</text>
-<rect x="20" y="130" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="159" class="cell">Un editor musical con Node.js</text>
-<rect x="327" y="130" width="194" height="47" rx="5" fill="#cfebde" />
-<text x="337" y="159" class="lang">TypeScript / JS</text>
-<rect x="526" y="130" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="159" class="cell">Las notas del pasaje en el piano roll</text>
-<rect x="20" y="183" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="212" class="cell">Un script de Python para músicos</text>
-<rect x="327" y="183" width="194" height="47" rx="5" fill="#cfebde" />
-<text x="337" y="212" class="lang">Python</text>
-<rect x="526" y="183" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="212" class="cell">Una lista de notas del mismo pasaje</text>
-<rect x="20" y="236" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="265" class="cell">Una estación de audio en C++</text>
-<rect x="327" y="236" width="194" height="47" rx="5" fill="#e1e8f6" />
-<text x="337" y="265" class="lang">C++ (preliminar)</text>
-<rect x="526" y="236" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="265" class="cell">Un selector con títulos y pistas</text>
-<rect x="20" y="289" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="318" class="cell">Un catálogo de canciones en Rust</text>
-<rect x="327" y="289" width="194" height="47" rx="5" fill="#e1e8f6" />
-<text x="337" y="318" class="lang">Rust (preliminar)</text>
-<rect x="526" y="289" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="318" class="cell">Títulos y pistas para el catálogo</text>
-<text x="24" y="374" class="note">Ambas aplicaciones nativas pueden leer el título y las pistas de la misma canción.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="es">
+<title id="title">¿Dónde se ejecuta tu código?</title><desc id="desc">La interfaz web llama al servidor de la aplicación. Los programas de escritorio y de consola pueden llamar al SDK localmente.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
+<rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
+<text x="22" y="36" class="title">¿Dónde se ejecuta tu código?</text>
+<text x="22" y="73" class="band">Editor web · petición y respuesta</text>
+<rect x="22" y="87" width="258" height="96" rx="8" fill="#dfedf5" />
+<text x="36" y="116" class="name">Navegador · TypeScript / JS</text>
+<text x="36" y="143" class="hint">Dibuja notas y recoge cambios</text>
+<text x="36" y="166" class="hint">Envía peticiones HTTP</text>
+<path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf" />
+<text x="334" y="116" class="name">Servidor · elige un entorno</text>
+<text x="334" y="143" class="hint">Node.js → SDK TypeScript / JS</text>
+<text x="334" y="166" class="hint">Python → SDK Python</text>
+<path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3" />
+<text x="664" y="116" class="name">Archivos y almacenamiento</text>
+<text x="664" y="143" class="hint">Lee o guarda el archivo .ostf</text>
+<text x="664" y="166" class="hint">Devuelve las notas a la interfaz</text>
+<text x="22" y="226" class="band">Aplicaciones de escritorio y herramientas locales · llamada directa al SDK</text>
+<rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
+<text x="32" y="269" class="name">App Node.js</text>
+<text x="32" y="297" class="hint">SDK TypeScript / JS</text>
+<text x="32" y="322" class="hint">Edita o guarda la canción</text>
+<rect x="241" y="241" width="199" height="100" rx="8" fill="#d6ebdf" />
+<text x="251" y="269" class="name">Programa Python</text>
+<text x="251" y="297" class="hint">SDK Python</text>
+<text x="251" y="322" class="hint">Analiza varias canciones</text>
+<rect x="460" y="241" width="199" height="100" rx="8" fill="#e5e4f3" />
+<text x="470" y="269" class="name">DAW o plugin en C++</text>
+<text x="470" y="297" class="hint">Vista previa C++</text>
+<text x="470" y="322" class="hint">Descubre herramientas VST3</text>
+<rect x="679" y="241" width="199" height="100" rx="8" fill="#faeacc" />
+<text x="689" y="269" class="name">Aplicación Rust</text>
+<text x="689" y="297" class="hint">Vista previa Rust</text>
+<text x="689" y="322" class="hint">Inspecciona proyectos</text>
+<text x="22" y="379" class="name">Los SDK de TypeScript / JS y Python pueden leer la misma selección de notas.</text>
+<text x="22" y="403" class="hint">La aplicación define su API HTTP. El SDK se invoca dentro del proceso que abre el archivo.</text>
 </svg>

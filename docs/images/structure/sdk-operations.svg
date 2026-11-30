@@ -1,36 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="900" height="396" viewBox="0 0 900 396" role="img" aria-labelledby="title desc">
-<title id="title">Which SDK fits the app you are building?</title><desc id="desc">A Node.js editor and a Python script can read the same notes. A C++ DAW and a Rust catalog can read the same song title and track names.</desc>
-<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#173946}.title{font-size:25px;font-weight:700}.note{font-size:15px}.heading{font-size:16px;fill:white;font-weight:700}.cell{font-size:17px}.lang{font-size:17px;font-weight:700}</style>
-<rect width="900" height="396" rx="14" fill="#f8faf7"/>
-<text x="24" y="38" class="title">Which SDK fits the app you are building?</text>
-<text x="24" y="67" class="note">Four independent ways to use OSTF. Choose one row that matches your project.</text>
-<rect x="20" y="87" width="860" height="36" rx="5" fill="#254653"/>
-<text x="34" y="111" class="heading">Your project</text>
-<text x="342" y="111" class="heading">SDK to use</text>
-<text x="542" y="111" class="heading">What your user sees</text>
-<rect x="20" y="130" width="302" height="47" rx="5" fill="#e4efeb"/>
-<text x="30" y="159" class="cell">A song editor built with Node.js</text>
-<rect x="327" y="130" width="194" height="47" rx="5" fill="#cfebde"/>
-<text x="337" y="159" class="lang">TypeScript / JS</text>
-<rect x="526" y="130" width="354" height="47" rx="5" fill="#e6eef2"/>
-<text x="536" y="159" class="cell">A piano roll for a selected passage</text>
-<rect x="20" y="183" width="302" height="47" rx="5" fill="#e4efeb"/>
-<text x="30" y="212" class="cell">A Python script for a musician</text>
-<rect x="327" y="183" width="194" height="47" rx="5" fill="#cfebde"/>
-<text x="337" y="212" class="lang">Python</text>
-<rect x="526" y="183" width="354" height="47" rx="5" fill="#e6eef2"/>
-<text x="536" y="212" class="cell">A list of notes in that same passage</text>
-<rect x="20" y="236" width="302" height="47" rx="5" fill="#e4efeb"/>
-<text x="30" y="265" class="cell">An existing C++ DAW</text>
-<rect x="327" y="236" width="194" height="47" rx="5" fill="#e1e8f6"/>
-<text x="337" y="265" class="lang">C++ preview</text>
-<rect x="526" y="236" width="354" height="47" rx="5" fill="#e6eef2"/>
-<text x="536" y="265" class="cell">A song picker with titles and tracks</text>
-<rect x="20" y="289" width="302" height="47" rx="5" fill="#e4efeb"/>
-<text x="30" y="318" class="cell">A song library written in Rust</text>
-<rect x="327" y="289" width="194" height="47" rx="5" fill="#e1e8f6"/>
-<text x="337" y="318" class="lang">Rust preview</text>
-<rect x="526" y="289" width="354" height="47" rx="5" fill="#e6eef2"/>
-<text x="536" y="318" class="cell">Titles and tracks for the catalog</text>
-<text x="24" y="374" class="note">Same song, two native apps: either preview can read score metadata.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Where does your code run?</title><desc id="desc">A web UI calls an application server. Desktop and command-line programs can call a library locally.</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
+<rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7"/>
+<text x="22" y="36" class="title">Where does your code run?</text>
+<text x="22" y="73" class="band">Web editor · one request and response</text>
+<rect x="22" y="87" width="258" height="96" rx="8" fill="#dfedf5"/>
+<text x="36" y="116" class="name">Browser · TypeScript / JS</text>
+<text x="36" y="143" class="hint">Draw notes and capture edits</text>
+<text x="36" y="166" class="hint">Send requests over HTTP</text>
+<path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none"/>
+<rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf"/>
+<text x="334" y="116" class="name">Server · choose either runtime</text>
+<text x="334" y="143" class="hint">Node.js → TypeScript / JS SDK</text>
+<text x="334" y="166" class="hint">Python → Python SDK</text>
+<path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none"/>
+<rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3"/>
+<text x="664" y="116" class="name">Files and storage</text>
+<text x="664" y="143" class="hint">Read or save an .ostf file</text>
+<text x="664" y="166" class="hint">Return note data to the UI</text>
+<text x="22" y="226" class="band">Desktop apps and local tools · call the SDK in the program</text>
+<rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5"/>
+<text x="32" y="269" class="name">Node.js app</text>
+<text x="32" y="297" class="hint">TypeScript / JS SDK</text>
+<text x="32" y="322" class="hint">Edit or save a score</text>
+<rect x="241" y="241" width="199" height="100" rx="8" fill="#d6ebdf"/>
+<text x="251" y="269" class="name">Python program</text>
+<text x="251" y="297" class="hint">Python SDK</text>
+<text x="251" y="322" class="hint">Analyze a folder of songs</text>
+<rect x="460" y="241" width="199" height="100" rx="8" fill="#e5e4f3"/>
+<text x="470" y="269" class="name">C++ DAW or plug-in</text>
+<text x="470" y="297" class="hint">C++ preview</text>
+<text x="470" y="322" class="hint">VST3 tool discovery</text>
+<rect x="679" y="241" width="199" height="100" rx="8" fill="#faeacc"/>
+<text x="689" y="269" class="name">Rust application</text>
+<text x="689" y="297" class="hint">Rust preview</text>
+<text x="689" y="322" class="hint">Inspect a score or project</text>
+<text x="22" y="379" class="name">The same note selection can be read with either the TypeScript / JS SDK or the Python SDK.</text>
+<text x="22" y="403" class="hint">The application defines its own HTTP API. The OSTF SDK runs inside the process that opens the file.</text>
 </svg>

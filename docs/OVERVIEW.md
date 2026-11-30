@@ -6,6 +6,41 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
+[What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
+
+<a id="lite-or-core"></a>
+
+## What can Lite and Core save?
+
+In both examples the intro lasts one bar. In the next bar the singer holds D4 over Dm for four beats on “Ah”. Use Lite to share the structure, chords and melody. Use Core to preserve what happens after the key goes down and how the syllable is sung.
+
+| Musical detail | OSTF Lite (.ostfl.json) | OSTF Core (.ostf) |
+|---|---|---|
+| Form and time | Ordered, named sections with a bar count. One tempo and meter for the song | Section positions and lengths, tempo and meter changes, and playback order |
+| Harmony | One chord label per bar. One major or minor key such as `Dm`. No field for scale tones or local modes | Place chords inside a bar. In `harmony.scales[]`, store a start, duration, tonic and intervals for D Dorian in the chorus alone |
+| Notes | One melody track with pitch, start, duration and optional velocity. Here D4 starts at velocity 80 | Multiple tracks and clips, with independent note velocities and controls during a note |
+| MIDI controls | No CC, aftertouch or bend events | Clip `midiEvents[]` stores timed events. The example raises CC11 (expression) from 48 to 96, applies channel pressure and pressure on D4, then bends from center 8192 to 10240 and back. The instrument sets the bend range |
+| Vocals | Untimed lyric text and its language | Link a syllable to a note. Clip `vocalPerformances[]` can time a vowel, a final vibrato and an inhalation. A singing engine renders the voice |
+| Recordings | No media references | `resources[].uri` stores a relative WAV path. Copy the WAV alongside the score with the same folder layout |
+
+Compare the same phrase in the two files. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl.json) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
+
+<a id="storage-owners"></a>
+
+### Where do the other parts of the map live?
+
+Core stores the song, companion documents carry production and collaboration data, and OSTFP can bundle these with media. For just a score with a WAV folder, see [standalone score and media folder](#standalone-media).
+
+| Area | What gets stored and where |
+|---|---|
+| Production Session / Audio Model | Mixer settings, routing, audio takes, clip placement and audio edit plans belong to the Production document. A Core WAV reference alone supplies neither playback placement nor take selection |
+| Musical Expression / Portable DSP | Core can carry vocal pitch and breaths on a note. Independent expression lanes and interpretations live in an Expression document. Signal-processing graphs live in a DSP document. Rendered audio is a media asset |
+| OSTF Tools (draft) | Discovery and negotiation happen at runtime. Committed note velocities and scales go into Core. Representable tool order, bypass and settings live in Production |
+| Session / Exchange | Dedicated documents and messages carry participant and synchronization state. The host commits accepted edits to Core or the affected production document |
+| Generation | Requests, candidates and adoption records live in Generative Music. Adopted notes go in Core and adopted audio is an asset. Core also has optional `generation` metadata for processes associated with the score |
+
+An app that handles companion documents separately must also track the score and media they refer to. To send everything as one OSTFP, declare the documents and assets in its manifest.
+
 <a id="一つの曲で選ぶ--follow-one-song"></a>
 
 ## One song, five tasks
@@ -73,16 +108,18 @@ Reopening the *tool chain* is a different operation. The optional Tools draft re
 
 ### Choose an SDK for the app you are building
 
-**Start with the feature you want and the language of the app you will change.** For a song picker, use the C++ preview in a C++ app or the Rust preview in a Rust app. Either can do the job on its own. Running the app on a desktop or a server is a separate choice.
+**The TypeScript/JavaScript and Python SDKs return the same notes for the same selection.** The app decides whether to draw them, list them or analyze them. Choose the SDK for the process that opens the file and the operation that process needs.
 
 ![Choose an SDK for the app you are building](images/structure/sdk-operations.svg)
 
-| Feature to build | SDK and first step |
+| Application | Where the code runs and what it calls |
 |---|---|
-| Show the notes in selected bars in an editor | **TypeScript / JavaScript**. On Node.js 22 or later, read the notes in the selected range and use their positions and pitches to draw a piano roll. The current package declares support for Node.js. Browser-only deployment has yet to be verified. |
-| Give an arranger a list of notes from selected bars | **Python**. On Python 3.11 or later, read the same notes and print the fields you need from a script on your computer or server. |
-| Preview a project before opening it in a C++ DAW | **C++ preview**. Read an `.ostfp` from the song picker and display the title and tracks. If your host also needs to discover external OSTF Tools components, the C++ preview includes the draft VST3 discovery interface. |
-| Make the songs in a Rust catalog searchable | **Rust preview**. Read the title and track names from an `.ostf`, then add them to your app’s search index. The SDK supplies the score data. |
+| Web client | Use browser JS or TS to build a piano roll. A “show chorus” button can call your HTTP API and draw each returned pitch, start and duration. The distributed JS SDK targets Node.js. Direct use in a browser requires separate support |
+| Web server | Call `readCoreNoteWindow` in a Node.js backend or `read_core_note_window` in a Python backend. Either can return notes to the same UI. The application supplies storage, HTTP routes and authentication |
+| Desktop or local script | A desktop editor with a local Node.js process can call the JS SDK there. A Python program can read a folder of songs and feed note data directly into its analysis. Both can work offline |
+| Native DAW, plug-in or tool | Use the C++ preview inside a C++ host, including its draft VST3 tool discovery interface. A Rust CLI, app or service can use the Rust preview via Cargo for score metadata and project member inspection. Both previews can read song titles. Other operations have their own coverage |
+
+For editing and saving chorus notes, check the supported TypeScript/JS or Python editing APIs first. Choose a native preview when it implements the operation you need. The native SDK language listed here is C++.
 
 [Read a note range in JavaScript](../examples/sdk/core-note-window/read.mjs) · [Same operation in Python](../examples/sdk/core-note-window/read.py)
 

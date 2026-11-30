@@ -1,36 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh" width="900" height="396" viewBox="0 0 900 396" role="img" aria-labelledby="title desc">
-<title id="title">按要开发的应用选择 SDK</title><desc id="desc">Node.js 编辑器和 Python 脚本可读取同一片段的音符。C++ 工作站和 Rust 曲库都可读取同一首歌的曲名和轨道名。</desc>
-<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#173946}.title{font-size:25px;font-weight:700}.note{font-size:15px}.heading{font-size:16px;fill:white;font-weight:700}.cell{font-size:17px}.lang{font-size:17px;font-weight:700}</style>
-<rect width="900" height="396" rx="14" fill="#f8faf7" />
-<text x="24" y="38" class="title">按要开发的应用选择 SDK</text>
-<text x="24" y="67" class="note">四种独立的开发示例。先找与自己项目最接近的一行。</text>
-<rect x="20" y="87" width="860" height="36" rx="5" fill="#254653" />
-<text x="34" y="111" class="heading">你的项目</text>
-<text x="342" y="111" class="heading">可选 SDK</text>
-<text x="542" y="111" class="heading">用户能看到的结果</text>
-<rect x="20" y="130" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="159" class="cell">用 Node.js 开发的乐曲编辑器</text>
-<rect x="327" y="130" width="194" height="47" rx="5" fill="#cfebde" />
-<text x="337" y="159" class="lang">TypeScript / JS</text>
-<rect x="526" y="130" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="159" class="cell">在钢琴卷帘中显示所选片段的音符</text>
-<rect x="20" y="183" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="212" class="cell">为音乐人编写的 Python 脚本</text>
-<rect x="327" y="183" width="194" height="47" rx="5" fill="#cfebde" />
-<text x="337" y="212" class="lang">Python</text>
-<rect x="526" y="183" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="212" class="cell">导出同一片段的音符清单</text>
-<rect x="20" y="236" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="265" class="cell">现有的 C++ 数字音频工作站</text>
-<rect x="327" y="236" width="194" height="47" rx="5" fill="#e1e8f6" />
-<text x="337" y="265" class="lang">C++ 预览版</text>
-<rect x="526" y="236" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="265" class="cell">在选曲界面显示曲名和轨道名</text>
-<rect x="20" y="289" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="318" class="cell">用 Rust 开发的曲库</text>
-<rect x="327" y="289" width="194" height="47" rx="5" fill="#e1e8f6" />
-<text x="337" y="318" class="lang">Rust 预览版</text>
-<rect x="526" y="289" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="318" class="cell">提取曲名和轨道名供检索</text>
-<text x="24" y="374" class="note">两种原生预览版都能读取同一首歌的曲名和轨道名。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="zh">
+<title id="title">哪一端调用 SDK？</title><desc id="desc">网页界面调用应用服务器；桌面程序与命令行工具可直接调用本地 SDK。</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
+<rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
+<text x="22" y="36" class="title">哪一端调用 SDK？</text>
+<text x="22" y="73" class="band">网页编辑器：从界面到存储</text>
+<rect x="22" y="87" width="258" height="96" rx="8" fill="#dfedf5" />
+<text x="36" y="116" class="name">浏览器界面：TypeScript／JS</text>
+<text x="36" y="143" class="hint">绘制音符并接收编辑操作</text>
+<text x="36" y="166" class="hint">调用应用的 HTTP 接口</text>
+<path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf" />
+<text x="334" y="116" class="name">服务器：选择一种运行环境</text>
+<text x="334" y="143" class="hint">Node.js → TypeScript／JS SDK</text>
+<text x="334" y="166" class="hint">Python → Python SDK</text>
+<path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3" />
+<text x="664" y="116" class="name">文件与存储</text>
+<text x="664" y="143" class="hint">读取或保存 .ostf 文件</text>
+<text x="664" y="166" class="hint">向界面返回所需音符</text>
+<text x="22" y="226" class="band">桌面应用与本地工具：程序直接调用 SDK</text>
+<rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
+<text x="32" y="269" class="name">Node.js 应用</text>
+<text x="32" y="297" class="hint">TypeScript／JS SDK</text>
+<text x="32" y="322" class="hint">编辑并保存歌曲</text>
+<rect x="241" y="241" width="199" height="100" rx="8" fill="#d6ebdf" />
+<text x="251" y="269" class="name">Python 程序</text>
+<text x="251" y="297" class="hint">Python SDK</text>
+<text x="251" y="322" class="hint">批量分析多个歌曲文件</text>
+<rect x="460" y="241" width="199" height="100" rx="8" fill="#e5e4f3" />
+<text x="470" y="269" class="name">C++ 宿主或插件</text>
+<text x="470" y="297" class="hint">C++ 预览版</text>
+<text x="470" y="322" class="hint">发现 VST3 工具</text>
+<rect x="679" y="241" width="199" height="100" rx="8" fill="#faeacc" />
+<text x="689" y="269" class="name">Rust 应用</text>
+<text x="689" y="297" class="hint">Rust 预览版</text>
+<text x="689" y="322" class="hint">检查歌曲或工程</text>
+<text x="22" y="379" class="name">TypeScript／JS 和 Python SDK 都能读取同一段音符。</text>
+<text x="22" y="403" class="hint">HTTP 接口由应用自行定义。OSTF SDK 在打开文件的进程中运行。</text>
 </svg>

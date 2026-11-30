@@ -1,0 +1,33 @@
+{
+  "format": "OSTF-Lite",
+  "version": "1.0.0",
+  "title": "Hold the D",
+  "key": "Dm",
+  "tempo": 96,
+  "meter": "4/4",
+  "lyrics": "Ah",
+  "sections": [
+    {
+      "name": "Intro",
+      "bars": 1,
+      "chords": [
+        "Dm"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 1,
+      "chords": [
+        "Dm"
+      ],
+      "notes": [
+        {
+          "at": 0,
+          "duration": 4,
+          "pitch": 62,
+          "velocity": 80
+        }
+      ]
+    }
+  ]
+}

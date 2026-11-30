@@ -7,11 +7,11 @@
   <text x="22" y="36" class="band">Song documents</text>
   <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be" />
   <text x="38" y="80" class="card">OSTF Lite</text>
-  <text x="38" y="104" class="sub">Chords and short melodies</text>
+  <text x="38" y="104" class="sub">Form, chords, melody</text>
   <text x="38" y="126" class="small">.ostfl.json</text>
   <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc" />
   <text x="342" y="80" class="card">OSTF Core</text>
-  <text x="342" y="104" class="sub">Notes, lyrics, playback order</text>
+  <text x="342" y="104" class="sub">Notes, CC, AT, bend, vocals</text>
   <text x="342" y="126" class="small">.ostf + relative media path</text>
   <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6" />
   <text x="646" y="80" class="card">OSTFP</text>
@@ -25,29 +25,29 @@
   <rect x="22" y="153" width="836" height="29" rx="5" fill="#e4f1eb" />
   <text x="38" y="173" class="small">Standalone .ostf  →  resources[0].uri = "song/base.wav"  →  WAV in the accompanying song folder</text>
   <path d="M22 189 H858" stroke="#c4d4d9" />
-  <text x="22" y="219" class="band">Optional production documents</text>
+  <text x="22" y="219" class="band">Production data lives in companion documents</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4" />
   <text x="38" y="261" class="card">Production Session</text>
-  <text x="38" y="285" class="sub">Takes, mixer and routing</text>
-  <text x="38" y="307" class="small">Audio Model links assets to edit plans</text>
+  <text x="38" y="285" class="sub">Audio takes, mixer and routing</text>
+  <text x="38" y="307" class="small">Audio placement and edit plans → Production</text>
   <rect x="436" y="235" width="422" height="88" rx="9" fill="#e5e2f4" />
   <text x="452" y="261" class="card">Musical Expression  ·  Portable DSP</text>
-  <text x="452" y="285" class="sub">Expression curves and signal graphs</text>
-  <text x="452" y="307" class="small">A compatible host or engine interprets them</text>
+  <text x="452" y="285" class="sub">Expression lanes → Expression document</text>
+  <text x="452" y="307" class="small">Signal graph → DSP document</text>
   <path d="M22 341 H858" stroke="#c4d4d9" />
-  <text x="22" y="373" class="band">Contracts between applications</text>
+  <text x="22" y="373" class="band">Runtime exchanges and where their results live</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8" />
   <text x="38" y="415" class="card">OSTF Tools · draft</text>
-  <text x="38" y="439" class="sub">Host ↔ editor</text>
-  <text x="38" y="461" class="small">Discover, negotiate, propose edits</text>
+  <text x="38" y="439" class="sub">Discover a tool and propose edits</text>
+  <text x="38" y="461" class="small">Adopted notes or scales → Core</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8" />
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
-  <text x="316" y="439" class="sub">Participant ↔ session host</text>
-  <text x="316" y="461" class="small">Sync, asset ranges, commits</text>
+  <text x="316" y="439" class="sub">Participants join and synchronize</text>
+  <text x="316" y="461" class="small">Session document / exchange message</text>
   <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8" />
   <text x="612" y="415" class="card">Generation</text>
-  <text x="612" y="439" class="sub">Requester ↔ generation engine</text>
-  <text x="612" y="461" class="small">Inputs, candidates, adoption</text>
+  <text x="612" y="439" class="sub">Requests, candidates → Gen. Music</text>
+  <text x="612" y="461" class="small">Adopted notes → Core, audio → asset</text>
   <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51" />
   <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
   <text x="163" y="526" font-size="15" style="fill:#fff">Choose the operations your application needs</text>

@@ -2,18 +2,13 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
+[![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・提案](docs/images/nav/contact-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+
 Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート、和声、歌詞、演奏・制作情報を記述し、DAWや音楽ツールの間で交換するためのオープン規格です。この公式リポジトリで、OSTFの仕様、スキーマ、SDK、検証・変換ツール、使用例を管理しています。
 
 [![OSTFの全体像](docs/images/nav/overview-ja.svg)](docs/OVERVIEW.ja.md) [![ファイル構造と実行](docs/images/nav/structure-ja.svg)](docs/OVERVIEW.ja.md#file-structure) [![APIリファレンス](docs/images/nav/api-ja.svg)](sdk/reference/README.ja.md) [![資料一覧](docs/images/nav/library-ja.svg)](docs/read/ja/README.md)
 
 **コード進行とメロディー（OSTF Lite）** をアプリ間で共有できます。Aメロ・サビなどのセクション名と小節数も記録できます。 [コード進行のサンプル（.ostfl.json）](examples/sdk/four-bars.ostfl.json)
-
-<details>
-<summary>LiteとCoreのJSONの中身を見る</summary>
-
-![LiteとCoreのJSONの中身を見る](docs/images/structure/ja/song-json.svg)
-
-</details>
 
 ## 正式規格とデモ曲
 
@@ -46,8 +41,6 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 小節線をまたぐノートの例と、SDK 0.5.0で反復時の伴奏を休ませる例をピアノロールで比較できます。
 
 [![SDK 0.2.0 · 小節線をまたぐ選択範囲のノートを読む](docs/images/nav/window-ja.svg)](docs/guides/ja/score.md#note-window) [![2回目の演奏をピアノロールで見る](docs/images/nav/repeat-ja.svg)](docs/guides/ja/score.md#visit-parts)
-
-[![Buy Me a Coffeeで開発を支援する](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![お問い合わせ・提案](docs/images/nav/contact-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
 お問い合わせはGitHub Issuesで受け付けています。投稿は公開されます。日本語・英語のどちらでも投稿できます。
 

@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1268
+[All entries](PROGRESS.md) · 1201–1269
+
+<a id="2026-11-30litecoreの保存範囲とアプリでのsdkの呼び分け"></a>
+## 2026-11-30 · What Lite and Core store and where apps call an SDK
+
+Added a Lite and a Core score for the same held D4. The guide compares song structure, key and local scale, CC, pressure, bend, vocals and audio files. It identifies the owners of production and collaboration data. The SDK diagram separates the browser UI, application HTTP API, Node.js or Python backend and local C++ or Rust previews.
+
+Moved the support and feedback buttons immediately below the language selector on all four repository landing pages. The Lite and Core JSON diagram now appears on the overview page.
+
+Both samples passed their published schemas. TypeScript and Python returned the same D4 in the chorus (ticks 3840–7680). Checked the button order in all four languages, text bounds in 25 diagrams and local documentation links.
 
 <a id="2026-11-30単体スコアと素材フォルダの保存例"></a>
 ## 2026-11-30 · Standalone scores with a media folder

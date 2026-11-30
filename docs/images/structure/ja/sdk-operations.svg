@@ -1,36 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="900" height="396" viewBox="0 0 900 396" role="img" aria-labelledby="title desc">
-<title id="title">作りたいアプリからSDKを選ぶ</title><desc id="desc">Node.js製のエディターとPythonスクリプトは同じ区間の音を読み取れます。C++製DAWとRust製の曲目一覧は同じ曲名とトラック名を読み取れます。</desc>
-<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#173946}.title{font-size:25px;font-weight:700}.note{font-size:15px}.heading{font-size:16px;fill:white;font-weight:700}.cell{font-size:17px}.lang{font-size:17px;font-weight:700}</style>
-<rect width="900" height="396" rx="14" fill="#f8faf7" />
-<text x="24" y="38" class="title">作りたいアプリからSDKを選ぶ</text>
-<text x="24" y="67" class="note">4つの独立した開発例です。自分のプロジェクトに近い行から読みます。</text>
-<rect x="20" y="87" width="860" height="36" rx="5" fill="#254653" />
-<text x="34" y="111" class="heading">作っているもの</text>
-<text x="342" y="111" class="heading">組み込むSDK</text>
-<text x="542" y="111" class="heading">ユーザーに届ける機能</text>
-<rect x="20" y="130" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="159" class="cell">Node.jsで作る楽曲エディター</text>
-<rect x="327" y="130" width="194" height="47" rx="5" fill="#cfebde" />
-<text x="337" y="159" class="lang">TypeScript / JS</text>
-<rect x="526" y="130" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="159" class="cell">選択区間の音をピアノロールに表示</text>
-<rect x="20" y="183" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="212" class="cell">音楽制作者向けのPythonスクリプト</text>
-<rect x="327" y="183" width="194" height="47" rx="5" fill="#cfebde" />
-<text x="337" y="212" class="lang">Python</text>
-<rect x="526" y="183" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="212" class="cell">同じ区間の音を一覧にして渡す</text>
-<rect x="20" y="236" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="265" class="cell">既存のC++製DAW</text>
-<rect x="327" y="236" width="194" height="47" rx="5" fill="#e1e8f6" />
-<text x="337" y="265" class="lang">C++ プレビュー</text>
-<rect x="526" y="236" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="265" class="cell">曲の選択画面に曲名とトラック名を表示</text>
-<rect x="20" y="289" width="302" height="47" rx="5" fill="#e4efeb" />
-<text x="30" y="318" class="cell">Rustで作る楽曲ライブラリ</text>
-<rect x="327" y="289" width="194" height="47" rx="5" fill="#e1e8f6" />
-<text x="337" y="318" class="lang">Rust プレビュー</text>
-<rect x="526" y="289" width="354" height="47" rx="5" fill="#e6eef2" />
-<text x="536" y="318" class="cell">検索用の曲名・トラック名を取得</text>
-<text x="24" y="374" class="note">同じ曲を異なるアプリで開く例です。曲名やトラック名はC++・Rustのどちらでも取得できます。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">SDKを呼ぶのはどこ？</title><desc id="desc">Web画面はアプリのサーバーに処理を依頼し、デスクトップやコマンドラインのプログラムはローカルでSDKを呼べます。</desc>
+<style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#183c46}.title{font-size:24px;font-weight:700}.band{font-size:18px;font-weight:700}.name{font-size:16px;font-weight:700}.hint{font-size:14px}</style>
+<rect x="0" y="0" width="900" height="420" rx="8" fill="#f7faf7" />
+<text x="22" y="36" class="title">SDKを呼ぶのはどこ？</text>
+<text x="22" y="73" class="band">Webエディター：画面から保存先まで</text>
+<rect x="22" y="87" width="258" height="96" rx="8" fill="#dfedf5" />
+<text x="36" y="116" class="name">ブラウザー：TypeScript／JS</text>
+<text x="36" y="143" class="hint">ノートを描く・編集操作を受け取る</text>
+<text x="36" y="166" class="hint">アプリのHTTP APIを呼ぶ</text>
+<path d="M285 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="319" y="87" width="291" height="96" rx="8" fill="#d6ebdf" />
+<text x="334" y="116" class="name">サーバー：どちらか一方を選ぶ</text>
+<text x="334" y="143" class="hint">Node.js → TypeScript／JS SDK</text>
+<text x="334" y="166" class="hint">Python → Python SDK</text>
+<path d="M615 136h27m-8 -6 8 6-8 6" stroke="#3e645c" stroke-width="2" fill="none" />
+<rect x="650" y="87" width="228" height="96" rx="8" fill="#e5e4f3" />
+<text x="664" y="116" class="name">ファイルとストレージ</text>
+<text x="664" y="143" class="hint">スコアの読み込み・保存</text>
+<text x="664" y="166" class="hint">必要なノートを画面に返す</text>
+<text x="22" y="226" class="band">デスクトップアプリ・ローカルツール：プログラムからSDKを直接呼ぶ</text>
+<rect x="22" y="241" width="199" height="100" rx="8" fill="#dfedf5" />
+<text x="32" y="269" class="name">Node.jsアプリ</text>
+<text x="32" y="297" class="hint">TypeScript／JS SDK</text>
+<text x="32" y="322" class="hint">スコアを編集・保存</text>
+<rect x="241" y="241" width="199" height="100" rx="8" fill="#d6ebdf" />
+<text x="251" y="269" class="name">Pythonプログラム</text>
+<text x="251" y="297" class="hint">Python SDK</text>
+<text x="251" y="322" class="hint">曲をまとめて分析</text>
+<rect x="460" y="241" width="199" height="100" rx="8" fill="#e5e4f3" />
+<text x="470" y="269" class="name">C++のDAW・プラグイン</text>
+<text x="470" y="297" class="hint">C++ プレビュー</text>
+<text x="470" y="322" class="hint">VST3ツールの発見</text>
+<rect x="679" y="241" width="199" height="100" rx="8" fill="#faeacc" />
+<text x="689" y="269" class="name">Rustアプリ</text>
+<text x="689" y="297" class="hint">Rust プレビュー</text>
+<text x="689" y="322" class="hint">スコア・プロジェクトの検査</text>
+<text x="22" y="379" class="name">同じノートを読む処理は、TypeScript／JS版でもPython版でも行えます。</text>
+<text x="22" y="403" class="hint">HTTP APIはアプリ側で設計します。OSTF SDKは、ファイルを開くプログラム内で呼びます。</text>
 </svg>

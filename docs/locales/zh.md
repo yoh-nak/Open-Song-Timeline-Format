@@ -2,16 +2,11 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
+[![在 Buy Me a Coffee 支持开发](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![联系与反馈](../images/nav/contact-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+
 Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音乐工具之间交换歌曲时间线、音符、和声、歌词、演奏与制作信息。本仓库维护正式规范、模式、SDK、验证与转换工具以及示例。
 
 [![OSTF 全景图](../images/nav/overview-zh.svg)](../OVERVIEW.zh.md) [![文件结构与运行](../images/nav/structure-zh.svg)](../OVERVIEW.zh.md#file-structure) [![API 参考](../images/nav/api-zh.svg)](../../sdk/reference/README.zh.md) [![文档目录](../images/nav/library-zh.svg)](../read/zh/README.md)
-
-<details>
-<summary>查看 Lite 与 Core 的 JSON 结构</summary>
-
-![查看 Lite 与 Core 的 JSON 结构](../images/structure/zh/song-json.svg)
-
-</details>
 
 ## 正式规范与示范曲
 
@@ -44,8 +39,6 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 通过钢琴卷帘示例，可以比较跨小节的音符与 SDK 0.5.0 中反复演奏时实际发声的音符。
 
 [![SDK 0.2.0 · 读取选区内的音符](../images/nav/window-zh.svg)](../guides/zh/score.md#note-window) [![在钢琴卷帘中查看第二次演奏](../images/nav/repeat-zh.svg)](../guides/zh/score.md#visit-parts)
-
-[![在 Buy Me a Coffee 支持开发](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![联系与反馈](../images/nav/contact-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
 如需咨询、提议修改规范或报告问题，请使用 GitHub Issues。帖子公开，可使用日语或英语。
 

@@ -2,16 +2,11 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
+[![Apoyar el proyecto en Buy Me a Coffee](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contacto y sugerencias](../images/nav/contact-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+
 Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
 
 [![Mapa de OSTF](../images/nav/overview-es.svg)](../OVERVIEW.es.md) [![Archivos y ejecución](../images/nav/structure-es.svg)](../OVERVIEW.es.md#file-structure) [![Referencia de API](../images/nav/api-es.svg)](../../sdk/reference/README.es.md) [![Documentación](../images/nav/library-es.svg)](../read/es/README.md)
-
-<details>
-<summary>Ver por dentro un archivo Lite y una partitura Core</summary>
-
-![Ver por dentro un archivo Lite y una partitura Core](../images/structure/es/song-json.svg)
-
-</details>
 
 ## Especificación y canciones de demostración
 
@@ -44,8 +39,6 @@ Una compositora envía cuatro compases de Am, F, C y G. Un cantante graba una to
 Compara las notas que cruzan una barra de compás con las que suenan en una repetición en el SDK 0.5.0.
 
 [![SDK 0.2.0 · Leer notas de una selección](../images/nav/window-es.svg)](../guides/es/score.md#note-window) [![Segunda pasada en el piano roll](../images/nav/repeat-es.svg)](../guides/es/score.md#visit-parts)
-
-[![Apoyar el proyecto en Buy Me a Coffee](../images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contacto y sugerencias](../images/nav/contact-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
 Las consultas, propuestas y notificaciones de errores se reciben en GitHub Issues. Las publicaciones son públicas. Puedes escribir en inglés o japonés.
 

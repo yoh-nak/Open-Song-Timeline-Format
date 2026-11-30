@@ -2,16 +2,11 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
+[![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact & feedback](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
+
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
 [![OSTF overview](docs/images/nav/overview-en.svg)](docs/OVERVIEW.md) [![Files & runtime](docs/images/nav/structure-en.svg)](docs/OVERVIEW.md#file-structure) [![API reference](docs/images/nav/api-en.svg)](sdk/reference/README.md) [![All documentation](docs/images/nav/library-en.svg)](docs/read/en/README.md)
-
-<details>
-<summary>Look inside a Lite chart and a Core score</summary>
-
-![Look inside a Lite chart and a Core score](docs/images/structure/song-json.svg)
-
-</details>
 
 ## Specification and demo songs
 
@@ -44,8 +39,6 @@ A composer sends four bars of Am, F, C and G. A singer records a take over them.
 Compare the notes across a bar line with the notes that sound on a repeat in SDK 0.5.0.
 
 [![SDK 0.2.0 · Read notes across a bar line](docs/images/nav/window-en.svg)](docs/guides/en/score.md#note-window) [![Second pass in the piano roll](docs/images/nav/repeat-en.svg)](docs/guides/en/score.md#visit-parts)
-
-[![Support OSTF development on Buy Me a Coffee](docs/images/buy-me-a-coffee.svg)](https://buymeacoffee.com/yohsukenak) [![Contact & feedback](docs/images/contact-feedback.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues)
 
 Questions, specification proposals, and bug reports are welcome in [GitHub Issues](https://github.com/yoh-nak/Open-Song-Timeline-Format/issues). Posts are public. English and Japanese are welcome.
 

@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1268
+[Todos los registros](PROGRESS.md) · 1201–1269
+
+<a id="2026-11-30litecoreの保存範囲とアプリでのsdkの呼び分け"></a>
+## 2026-11-30 · Qué guardan Lite y Core y dónde se llama al SDK
+
+Se añadieron la misma nota D4 sostenida en Lite y en Core y una comparación de estructura, tonalidad, escala, CC, presión, bend, voz y recursos. La guía indica dónde se guardan la producción y la colaboración. El diagrama distingue interfaz web, API HTTP propia, servidor Node.js o Python y vistas previas C++ o Rust locales.
+
+Los botones de apoyo y contacto aparecen justo debajo del selector de idioma en las cuatro portadas. El diagrama JSON de Lite y Core se consulta en la página de visión general.
+
+Los dos ejemplos pasaron la validación con sus esquemas publicados. TypeScript y Python devolvieron el mismo D4 en el estribillo (ticks 3840–7680). Se comprobaron los botones en cuatro lenguas, los límites del texto en 25 diagramas y los enlaces internos.
 
 <a id="2026-11-30単体スコアと素材フォルダの保存例"></a>
 ## 2026-11-30 · Archivos Core con una carpeta de audio

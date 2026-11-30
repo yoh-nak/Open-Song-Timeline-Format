@@ -7,11 +7,11 @@
   <text x="22" y="36" class="band">曲を渡す　/　Song documents</text>
   <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be"/>
   <text x="38" y="80" class="card">OSTF Lite</text>
-  <text x="38" y="104" class="sub">コード進行・短い旋律</text>
+  <text x="38" y="104" class="sub">構成・コード・メロディー</text>
   <text x="38" y="126" class="small">.ostfl.json</text>
   <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc"/>
   <text x="342" y="80" class="card">OSTF Core</text>
-  <text x="342" y="104" class="sub">ノート・歌詞・演奏順</text>
+  <text x="342" y="104" class="sub">ノート・CC・AT・ベンド・歌唱</text>
   <text x="342" y="126" class="small">.ostf ＋ 素材への相対パス</text>
   <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6"/>
   <text x="646" y="80" class="card">OSTFP</text>
@@ -25,29 +25,29 @@
   <rect x="22" y="153" width="836" height="29" rx="5" fill="#e4f1eb" />
   <text x="38" y="173" class="small">単体の .ostf  →  resources[0].uri = "song/base.wav"  →  隣にある song フォルダのWAV</text>
   <path d="M22 189 H858" stroke="#c4d4d9"/>
-  <text x="22" y="219" class="band">曲に加える情報　/　Optional production documents</text>
+  <text x="22" y="219" class="band">制作情報はスコアとは別の文書に保存</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4"/>
   <text x="38" y="261" class="card">Production Session</text>
-  <text x="38" y="285" class="sub">テイク・ミキサー・ルーティング</text>
-  <text x="38" y="307" class="small">Audio Model が素材と編集計画を結ぶ</text>
+  <text x="38" y="285" class="sub">音声テイク・ミキサー・ルーティング</text>
+  <text x="38" y="307" class="small">音声配置・編集計画 → Production文書</text>
   <rect x="436" y="235" width="422" height="88" rx="9" fill="#e5e2f4"/>
   <text x="452" y="261" class="card">Musical Expression  ·  Portable DSP</text>
-  <text x="452" y="285" class="sub">演奏の表情カーブ／信号処理グラフ</text>
-  <text x="452" y="307" class="small">対応するホストやエンジンが解釈・処理する</text>
+  <text x="452" y="285" class="sub">表現レーン → Expression文書</text>
+  <text x="452" y="307" class="small">信号処理グラフ → DSP文書</text>
   <path d="M22 341 H858" stroke="#c4d4d9"/>
-  <text x="22" y="373" class="band">アプリ間でやり取りする　/　Host and peer contracts</text>
+  <text x="22" y="373" class="band">実行時のやり取りと、確定した結果の保存先</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8"/>
   <text x="38" y="415" class="card">OSTF Tools  ·  草案</text>
-  <text x="38" y="439" class="sub">ホスト ↔ 編集ツール</text>
-  <text x="38" y="461" class="small">発見・対応操作の合意・編集提案</text>
+  <text x="38" y="439" class="sub">ツール発見・編集の提案</text>
+  <text x="38" y="461" class="small">採用したノート・スケール → Core</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8"/>
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
-  <text x="316" y="439" class="sub">参加者 ↔ 共同制作ホスト</text>
-  <text x="316" y="461" class="small">同期・素材の差分・確定結果</text>
+  <text x="316" y="439" class="sub">参加者の合流・同期</text>
+  <text x="316" y="461" class="small">セッション文書／交換メッセージ</text>
   <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8"/>
   <text x="612" y="415" class="card">Generation</text>
-  <text x="612" y="439" class="sub">依頼元 ↔ 生成エンジン</text>
-  <text x="612" y="461" class="small">入力・候補・採用を区別</text>
+  <text x="612" y="439" class="sub">依頼・候補 → 生成文書</text>
+  <text x="612" y="461" class="small">採用ノート → Core／録音 → 素材</text>
   <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51"/>
   <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
   <text x="163" y="526" font-size="15" style="fill:#fff">必要な分野のAPIだけを利用　/　Choose operations by supported area</text>

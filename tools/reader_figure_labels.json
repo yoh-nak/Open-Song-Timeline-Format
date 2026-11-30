@@ -926,12 +926,12 @@
   },
   "C++ preview": {
     "ja": "C++ プレビュー",
-    "es": "C++ (preliminar)",
+    "es": "Vista previa C++",
     "zh": "C++ 预览版"
   },
   "Rust preview": {
     "ja": "Rust プレビュー",
-    "es": "Rust (preliminar)",
+    "es": "Vista previa Rust",
     "zh": "Rust 预览版"
   },
   "Same song, two native apps: either preview can read score metadata.": {
@@ -968,5 +968,130 @@
     "ja": "左右の違いは、梱包した内容です。単体の .ostf でも外部の素材フォルダを参照できます。",
     "es": "Los dos archivos ZIP tienen contenidos distintos. Un .ostf independiente también puede referenciar audio externo.",
     "zh": "两个 ZIP 打包的内容不同。独立 .ostf 也可以通过相对路径引用外部素材文件夹。"
+  },
+  "Where does your code run?": {
+    "ja": "SDKを呼ぶのはどこ？",
+    "es": "¿Dónde se ejecuta tu código?",
+    "zh": "哪一端调用 SDK？"
+  },
+  "A web UI calls an application server. Desktop and command-line programs can call a library locally.": {
+    "ja": "Web画面はアプリのサーバーに処理を依頼し、デスクトップやコマンドラインのプログラムはローカルでSDKを呼べます。",
+    "es": "La interfaz web llama al servidor de la aplicación. Los programas de escritorio y de consola pueden llamar al SDK localmente.",
+    "zh": "网页界面调用应用服务器；桌面程序与命令行工具可直接调用本地 SDK。"
+  },
+  "Web editor · one request and response": {
+    "ja": "Webエディター：画面から保存先まで",
+    "es": "Editor web · petición y respuesta",
+    "zh": "网页编辑器：从界面到存储"
+  },
+  "Browser · TypeScript / JS": {
+    "ja": "ブラウザー：TypeScript／JS",
+    "es": "Navegador · TypeScript / JS",
+    "zh": "浏览器界面：TypeScript／JS"
+  },
+  "Draw notes and capture edits": {
+    "ja": "ノートを描く・編集操作を受け取る",
+    "es": "Dibuja notas y recoge cambios",
+    "zh": "绘制音符并接收编辑操作"
+  },
+  "Send requests over HTTP": {
+    "ja": "アプリのHTTP APIを呼ぶ",
+    "es": "Envía peticiones HTTP",
+    "zh": "调用应用的 HTTP 接口"
+  },
+  "Server · choose either runtime": {
+    "ja": "サーバー：どちらか一方を選ぶ",
+    "es": "Servidor · elige un entorno",
+    "zh": "服务器：选择一种运行环境"
+  },
+  "Node.js → TypeScript / JS SDK": {
+    "ja": "Node.js → TypeScript／JS SDK",
+    "es": "Node.js → SDK TypeScript / JS",
+    "zh": "Node.js → TypeScript／JS SDK"
+  },
+  "Python → Python SDK": {
+    "ja": "Python → Python SDK",
+    "es": "Python → SDK Python",
+    "zh": "Python → Python SDK"
+  },
+  "Files and storage": {
+    "ja": "ファイルとストレージ",
+    "es": "Archivos y almacenamiento",
+    "zh": "文件与存储"
+  },
+  "Read or save an .ostf file": {
+    "ja": "スコアの読み込み・保存",
+    "es": "Lee o guarda el archivo .ostf",
+    "zh": "读取或保存 .ostf 文件"
+  },
+  "Return note data to the UI": {
+    "ja": "必要なノートを画面に返す",
+    "es": "Devuelve las notas a la interfaz",
+    "zh": "向界面返回所需音符"
+  },
+  "Desktop apps and local tools · call the SDK in the program": {
+    "ja": "デスクトップアプリ・ローカルツール：プログラムからSDKを直接呼ぶ",
+    "es": "Aplicaciones de escritorio y herramientas locales · llamada directa al SDK",
+    "zh": "桌面应用与本地工具：程序直接调用 SDK"
+  },
+  "Node.js app": {
+    "ja": "Node.jsアプリ",
+    "es": "App Node.js",
+    "zh": "Node.js 应用"
+  },
+  "TypeScript / JS SDK": {
+    "ja": "TypeScript／JS SDK",
+    "es": "SDK TypeScript / JS",
+    "zh": "TypeScript／JS SDK"
+  },
+  "Edit or save a score": {
+    "ja": "スコアを編集・保存",
+    "es": "Edita o guarda la canción",
+    "zh": "编辑并保存歌曲"
+  },
+  "Python program": {
+    "ja": "Pythonプログラム",
+    "es": "Programa Python",
+    "zh": "Python 程序"
+  },
+  "Python SDK": {
+    "ja": "Python SDK",
+    "es": "SDK Python",
+    "zh": "Python SDK"
+  },
+  "Analyze a folder of songs": {
+    "ja": "曲をまとめて分析",
+    "es": "Analiza varias canciones",
+    "zh": "批量分析多个歌曲文件"
+  },
+  "C++ DAW or plug-in": {
+    "ja": "C++のDAW・プラグイン",
+    "es": "DAW o plugin en C++",
+    "zh": "C++ 宿主或插件"
+  },
+  "VST3 tool discovery": {
+    "ja": "VST3ツールの発見",
+    "es": "Descubre herramientas VST3",
+    "zh": "发现 VST3 工具"
+  },
+  "Rust application": {
+    "ja": "Rustアプリ",
+    "es": "Aplicación Rust",
+    "zh": "Rust 应用"
+  },
+  "Inspect a score or project": {
+    "ja": "スコア・プロジェクトの検査",
+    "es": "Inspecciona proyectos",
+    "zh": "检查歌曲或工程"
+  },
+  "The same note selection can be read with either the TypeScript / JS SDK or the Python SDK.": {
+    "ja": "同じノートを読む処理は、TypeScript／JS版でもPython版でも行えます。",
+    "es": "Los SDK de TypeScript / JS y Python pueden leer la misma selección de notas.",
+    "zh": "TypeScript／JS 和 Python SDK 都能读取同一段音符。"
+  },
+  "The application defines its own HTTP API. The OSTF SDK runs inside the process that opens the file.": {
+    "ja": "HTTP APIはアプリ側で設計します。OSTF SDKは、ファイルを開くプログラム内で呼びます。",
+    "es": "La aplicación define su API HTTP. El SDK se invoca dentro del proceso que abre el archivo.",
+    "zh": "HTTP 接口由应用自行定义。OSTF SDK 在打开文件的进程中运行。"
   }
 }

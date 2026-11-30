@@ -5890,5 +5890,29 @@
     "ja": "全体図とZIPの図を修正し、単体のCoreが相対パスでWAVを参照する例を追加した。正式スキーマで5.3、5.4、6.0の例を検査し、6.0のサンプルが指定するWAVのSHA-256を照合した。入門図は用途中心とし、旧版の素材参照とSDK移行の制限は互換性の節に記録した。",
     "es": "Se revisaron el mapa general y el diagrama ZIP. Un ejemplo Core independiente referencia un WAV mediante una ruta relativa. Se verificaron ejemplos con los esquemas publicados de 5.3, 5.4 y 6.0 y se comprobó el SHA-256 del WAV de 6.0. Las figuras explican los usos. El apartado de compatibilidad recoge las referencias antiguas y los límites de migración del SDK.",
     "zh": "更新了总览和 ZIP 结构图，并新增可通过相对路径引用 WAV 的独立 Core 示例。已使用 5.3、5.4 和 6.0 的正式模式验证示例，并核对 6.0 示例所引用 WAV 的 SHA-256。入门图说明用途，兼容性部分说明旧文件的素材引用和 SDK 迁移限制。"
+  },
+  "2026-11-30　Lite・Coreの保存範囲とアプリでのSDKの呼び分け": {
+    "en": "2026-11-30 · What Lite and Core store and where apps call an SDK",
+    "ja": "2026-11-30　Lite・Coreの保存範囲とアプリでのSDKの呼び分け",
+    "es": "2026-11-30 · Qué guardan Lite y Core y dónde se llama al SDK",
+    "zh": "2026-11-30 · Lite 与 Core 的保存范围及 SDK 调用位置"
+  },
+  "同じサビのD4をLiteとCoreで保存した例を追加した。構成、キーと区間スケール、CC・AT・ベンド、歌唱、音声素材を比較し、制作・共同作業の保存先を示した。SDK選択図ではWeb画面、自作のHTTP API、Node.jsまたはPythonのバックエンド、ローカルのC++・Rustプレビューを区別した。": {
+    "en": "Added a Lite and a Core score for the same held D4. The guide compares song structure, key and local scale, CC, pressure, bend, vocals and audio files. It identifies the owners of production and collaboration data. The SDK diagram separates the browser UI, application HTTP API, Node.js or Python backend and local C++ or Rust previews.",
+    "ja": "同じサビのD4をLiteとCoreで保存した例を追加した。構成、キーと区間スケール、CC・AT・ベンド、歌唱、音声素材を比較し、制作・共同作業の保存先を示した。SDK選択図ではWeb画面、自作のHTTP API、Node.jsまたはPythonのバックエンド、ローカルのC++・Rustプレビューを区別した。",
+    "es": "Se añadieron la misma nota D4 sostenida en Lite y en Core y una comparación de estructura, tonalidad, escala, CC, presión, bend, voz y recursos. La guía indica dónde se guardan la producción y la colaboración. El diagrama distingue interfaz web, API HTTP propia, servidor Node.js o Python y vistas previas C++ o Rust locales.",
+    "zh": "新增同一段 D4 长音的 Lite 和 Core 示例，对比曲式、调性和分段音阶、CC、触后、弯音、歌声及音频素材，并说明制作与协作数据的保存位置。SDK 图区分网页界面、应用 HTTP 接口、Node.js 或 Python 后端与本地 C++ 或 Rust 预览版。"
+  },
+  "4言語のトップREADMEで、支援・お問い合わせのボタンを言語切替の直下に移した。LiteとCoreのJSONを比較する図は全体像ページに集約した。": {
+    "ja": "4言語のトップREADMEで、支援・お問い合わせのボタンを言語切替の直下に移した。LiteとCoreのJSONを比較する図は全体像ページに集約した。",
+    "en": "Moved the support and feedback buttons immediately below the language selector on all four repository landing pages. The Lite and Core JSON diagram now appears on the overview page.",
+    "es": "Los botones de apoyo y contacto aparecen justo debajo del selector de idioma en las cuatro portadas. El diagrama JSON de Lite y Core se consulta en la página de visión general.",
+    "zh": "四种语言的首页均将支持与反馈按钮移至语言切换器正下方。Lite 与 Core 的 JSON 对照图集中在总览页。"
+  },
+  "LiteとCoreのサンプルは各正式スキーマで検証した。TypeScriptとPythonはサビの同じD4（開始3840、終了7680 tick）を返した。4言語のトップページのボタン順、全体図と構造図25点の文字配置、資料内リンクを確認した。": {
+    "ja": "LiteとCoreのサンプルは各正式スキーマで検証した。TypeScriptとPythonはサビの同じD4（開始3840、終了7680 tick）を返した。4言語のトップページのボタン順、全体図と構造図25点の文字配置、資料内リンクを確認した。",
+    "en": "Both samples passed their published schemas. TypeScript and Python returned the same D4 in the chorus (ticks 3840–7680). Checked the button order in all four languages, text bounds in 25 diagrams and local documentation links.",
+    "es": "Los dos ejemplos pasaron la validación con sus esquemas publicados. TypeScript y Python devolvieron el mismo D4 en el estribillo (ticks 3840–7680). Se comprobaron los botones en cuatro lenguas, los límites del texto en 25 diagramas y los enlaces internos.",
+    "zh": "两个示例均通过各自正式模式的验证。TypeScript 和 Python 返回了同一个副歌 D4（第 3840 至 7680 tick）。已检查四种语言首页的按钮顺序、25 幅图的文字边界和文档内部链接。"
   }
 }

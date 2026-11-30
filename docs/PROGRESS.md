@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　Lite・Coreの保存範囲とアプリでのSDKの呼び分け
+
+同じサビのD4をLiteとCoreで保存した例を追加した。構成、キーと区間スケール、CC・AT・ベンド、歌唱、音声素材を比較し、制作・共同作業の保存先を示した。SDK選択図ではWeb画面、自作のHTTP API、Node.jsまたはPythonのバックエンド、ローカルのC++・Rustプレビューを区別した。
+
+4言語のトップREADMEで、支援・お問い合わせのボタンを言語切替の直下に移した。LiteとCoreのJSONを比較する図は全体像ページに集約した。
+
+LiteとCoreのサンプルは各正式スキーマで検証した。TypeScriptとPythonはサビの同じD4（開始3840、終了7680 tick）を返した。4言語のトップページのボタン順、全体図と構造図25点の文字配置、資料内リンクを確認した。
+
 ## 2026-11-30　単体スコアと素材フォルダの保存例
 
 全体図とZIPの図を修正し、単体のCoreが相対パスでWAVを参照する例を追加した。正式スキーマで5.3、5.4、6.0の例を検査し、6.0のサンプルが指定するWAVのSHA-256を照合した。入門図は用途中心とし、旧版の素材参照とSDK移行の制限は互換性の節に記録した。

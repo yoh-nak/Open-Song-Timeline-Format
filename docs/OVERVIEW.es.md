@@ -6,6 +6,41 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
+[Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
+
+<a id="lite-or-core"></a>
+
+## Qué pueden guardar Lite y Core
+
+La introducción dura un compás. En el siguiente, la voz sostiene un re (D4) durante cuatro pulsos sobre Dm y canta «Ah». Lite transmite la estructura, los acordes y la melodía. Core conserva también lo que ocurre después de pulsar la tecla y cómo se canta la sílaba.
+
+| Contenido | OSTF Lite (.ostfl.json) | OSTF Core (.ostf) |
+|---|---|---|
+| Estructura y tiempo | Secciones con nombre, orden y número de compases. Un tempo y un compás globales | Posición y duración de secciones, cambios de tempo y compás, orden de ejecución |
+| Armonía | Una etiqueta de acorde por compás. Una tonalidad mayor o menor, como `Dm`. Sin campo para modos locales o sus notas | Acordes dentro del compás. En `harmony.scales[]` se guardan inicio, duración, tónica e intervalos para usar re dórico solo en el estribillo |
+| Notas | Una pista melódica con altura, inicio, duración y velocidad opcional. D4 empieza con velocidad 80 | Varias pistas y clips, velocidad por nota y controles durante la nota |
+| Control MIDI | Sin eventos CC, aftertouch ni bend | En `midiEvents[]`, el ejemplo sube CC11 (expresión) de 48 a 96, aplica presión al canal o solo a D4 y mueve el bend desde el centro 8192 hasta 10240 y de vuelta. El instrumento define el intervalo |
+| Voz | Texto y lengua de la letra, sin tiempos | Asocia la sílaba con la nota. En `vocalPerformances[]` se pueden situar la vocal, el vibrato final y la inhalación. Un motor de canto produce la voz |
+| Grabación | Sin referencias a archivos de audio | `resources[].uri` guarda la ruta relativa del WAV. Copia el audio manteniendo la estructura de carpetas |
+
+Compara la misma frase en los dos archivos. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl.json) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
+
+<a id="storage-owners"></a>
+
+### Dónde se guarda cada elemento del mapa
+
+Core guarda la canción. Los documentos asociados guardan la producción y la colaboración. OSTFP puede reunirlos con el audio. Para enviar una canción con una carpeta de audio, consulta [canción y carpeta de audio](#standalone-media).
+
+| Área | Qué se guarda y dónde |
+|---|---|
+| Production Session / Audio Model | El mezclador, las rutas, las tomas, la posición de los clips de audio y sus planes de edición van en Production. La referencia WAV en Core solo da su ubicación |
+| Musical Expression / Portable DSP | Core puede guardar afinación vocal y respiraciones. Los carriles de expresión independientes y sus interpretaciones van en Expression. Los grafos de señal van en DSP. El audio renderizado es un recurso aparte |
+| OSTF Tools (borrador) | El descubrimiento y la negociación ocurren durante la ejecución. Las velocidades o escalas confirmadas van en Core. Production guarda el orden, el bypass y los ajustes que puede representar |
+| Session / Exchange | Documentos y mensajes específicos intercambian participantes y sincronización. Los cambios aceptados se guardan en Core o en el documento de producción afectado |
+| Generation | Las solicitudes, propuestas y decisiones de adopción van en Generative Music. Las notas adoptadas van en Core y el audio se guarda como recurso. El campo opcional `generation` de Core describe procesos vinculados a la canción |
+
+Cuando la aplicación usa documentos por separado, debe gestionar también la canción y los recursos referenciados. Para enviarlos en un solo OSTFP, declara los documentos y los recursos en el manifiesto.
+
 <a id="一つの曲で選ぶ--follow-one-song"></a>
 
 ## Una canción, cinco tareas
@@ -73,16 +108,18 @@ Al *reabrir la cadena de herramientas*, el borrador opcional de Tools reutiliza 
 
 ### Elige el SDK según la aplicación que desarrollas
 
-**Empieza por la función que quieres añadir y el lenguaje de la aplicación que vas a modificar.** Para mostrar títulos, puedes integrar la versión preliminar de C++ en una aplicación C++ o la de Rust en una aplicación Rust. Basta con una de ellas. La aplicación puede ejecutarse en un equipo local o en un servidor.
+**Los SDK de TypeScript/JavaScript y Python devuelven las mismas notas para la misma selección.** La aplicación decide si dibujarlas, listarlas o analizarlas. Elige según el proceso que abre el archivo y la operación que necesita.
 
 ![Elige el SDK según la aplicación que desarrollas](images/structure/es/sdk-operations.svg)
 
-| Función que quieres crear | SDK y primer paso |
+| Aplicación | Dónde se ejecuta el código y qué API llama |
 |---|---|
-| Mostrar en un editor las notas de los compases seleccionados | **TypeScript / JavaScript**. Con Node.js 22 o posterior, lee las notas del intervalo y dibuja sus posiciones y alturas en el editor. El paquete actual declara compatibilidad con Node.js. La ejecución directa en el navegador está pendiente de verificación. |
-| Enviar al arreglista una lista de notas de esos compases | **Python**. Con Python 3.11 o posterior, lee las mismas notas e imprime los campos que necesitas desde un script local o en un servidor. |
-| Ver el contenido de un proyecto antes de abrirlo en una estación de audio C++ | **C++ (preliminar)**. Lee el `.ostfp` desde el selector y muestra el título y las pistas. Si el anfitrión debe descubrir componentes externos OSTF Tools, esta versión incluye la interfaz VST3 de descubrimiento en borrador. |
-| Permitir búsquedas en un catálogo musical escrito en Rust | **Rust (preliminar)**. Extrae de un `.ostf` el título y los nombres de las pistas. La aplicación incorpora esos datos a su índice de búsqueda. |
+| Cliente web | Con JS o TS en el navegador se dibuja el piano roll. El botón «ver estribillo» puede llamar a tu API HTTP y dibujar altura, inicio y duración. El SDK JS distribuido está destinado a Node.js. Su uso directo en el navegador requiere soporte específico |
+| Servidor web | Llama a `readCoreNoteWindow` en Node.js o a `read_core_note_window` en Python. Ambos pueden enviar las notas a la misma interfaz. La aplicación gestiona el almacenamiento, las rutas HTTP y el acceso |
+| Escritorio o script local | Un editor de escritorio con Node.js puede llamar al SDK JS en el propio equipo. Un programa Python puede leer una carpeta de canciones y procesar sus notas. Ambos pueden funcionar sin servidor |
+| DAW, plugin o herramienta nativa | La vista previa C++ se integra en un anfitrión C++ y ofrece la interfaz preliminar de descubrimiento VST3. Un programa, servicio o herramienta de consola Rust puede usar Cargo para consultar metadatos e inspeccionar un proyecto. Ambas vistas previas leen títulos. Comprueba cada operación por separado |
+
+Para editar y guardar notas del estribillo, consulta primero las operaciones admitidas en TypeScript/JS y Python. Elige una vista previa nativa si ofrece la operación necesaria. El lenguaje del SDK nativo indicado aquí es C++.
 
 [Leer las notas de un intervalo en JavaScript](../examples/sdk/core-note-window/read.mjs) · [La misma operación en Python](../examples/sdk/core-note-window/read.py)
 

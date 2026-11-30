@@ -7,11 +7,11 @@
   <text x="22" y="36" class="band">交换乐曲文档</text>
   <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be" />
   <text x="38" y="80" class="card">OSTF Lite</text>
-  <text x="38" y="104" class="sub">和弦进行与短旋律</text>
+  <text x="38" y="104" class="sub">曲式、和弦与旋律</text>
   <text x="38" y="126" class="small">.ostfl.json</text>
   <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc" />
   <text x="342" y="80" class="card">OSTF Core</text>
-  <text x="342" y="104" class="sub">音符、歌词、演奏顺序</text>
+  <text x="342" y="104" class="sub">音符、CC、触后、弯音、歌唱</text>
   <text x="342" y="126" class="small">.ostf ＋ 素材相对路径</text>
   <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6" />
   <text x="646" y="80" class="card">OSTFP</text>
@@ -25,29 +25,29 @@
   <rect x="22" y="153" width="836" height="29" rx="5" fill="#e4f1eb" />
   <text x="38" y="173" class="small">独立 .ostf  →  resources[0].uri = "song/base.wav"  →  随文件一起传递的 song 文件夹中的 WAV</text>
   <path d="M22 189 H858" stroke="#c4d4d9" />
-  <text x="22" y="219" class="band">可选的制作文档</text>
+  <text x="22" y="219" class="band">制作信息保存在独立的附属文档中</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4" />
   <text x="38" y="261" class="card">Production Session</text>
-  <text x="38" y="285" class="sub">录制片段、混音与路由</text>
-  <text x="38" y="307" class="small">Audio Model 将素材与编辑计划关联</text>
+  <text x="38" y="285" class="sub">音频录制片段、混音与路由</text>
+  <text x="38" y="307" class="small">音频位置和编辑计划 → Production 文档</text>
   <rect x="436" y="235" width="422" height="88" rx="9" fill="#e5e2f4" />
   <text x="452" y="261" class="card">Musical Expression  ·  Portable DSP</text>
-  <text x="452" y="285" class="sub">演奏表情曲线与信号处理图</text>
-  <text x="452" y="307" class="small">由兼容的宿主或引擎解释并处理</text>
+  <text x="452" y="285" class="sub">独立表情轨 → Expression 文档</text>
+  <text x="452" y="307" class="small">信号处理图 → DSP 文档</text>
   <path d="M22 341 H858" stroke="#c4d4d9" />
-  <text x="22" y="373" class="band">应用之间的互操作约定</text>
+  <text x="22" y="373" class="band">运行时交互及结果的保存位置</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8" />
   <text x="38" y="415" class="card">OSTF Tools · 草案</text>
-  <text x="38" y="439" class="sub">宿主 ↔ 编辑工具</text>
-  <text x="38" y="461" class="small">发现工具、协商能力、提议编辑</text>
+  <text x="38" y="439" class="sub">发现工具、提出编辑建议</text>
+  <text x="38" y="461" class="small">采纳的音符或音阶 → Core</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8" />
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
-  <text x="316" y="439" class="sub">参与者 ↔ 协作宿主</text>
-  <text x="316" y="461" class="small">同步、素材区段与提交结果</text>
+  <text x="316" y="439" class="sub">参与者加入和同步</text>
+  <text x="316" y="461" class="small">会话文档／交换消息</text>
   <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8" />
   <text x="612" y="415" class="card">Generation</text>
-  <text x="612" y="439" class="sub">请求方 ↔ 生成引擎</text>
-  <text x="612" y="461" class="small">区分输入、候选与采用</text>
+  <text x="612" y="439" class="sub">请求、候选 → 生成文档</text>
+  <text x="612" y="461" class="small">采纳的音符 → Core，录音 → 素材</text>
   <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51" />
   <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
   <text x="163" y="526" font-size="15" style="fill:#fff">按应用所需的操作选择 API</text>
