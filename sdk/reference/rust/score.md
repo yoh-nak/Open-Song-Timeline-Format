@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　曲名・PPQ、テンポ、拍子、区間、トラックやクリップの概要から表示を組み立てられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Read a limited Score projection for display. The supplied original bytes are preserved.
 
 ~~~rust
@@ -26,6 +28,8 @@ pub fn inspect_score_overview(score: &ByteSequence) -> Result<ScoreOverview, Byt
 
 **得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect one finite plan from exact standalone 5.4 or candidate 6.0 Score bytes. This checks timing, ordering and Track references without applying playback.
 
 ~~~rust
@@ -41,6 +45,8 @@ pub fn inspect_score_performance_plan_route(score: &ByteSequence, plan_id: &str)
 **使う場面 / When to use**　アレンジ画面にクリップを配置し、中のノートを一覧にしたい。
 
 **得られるもの / Outcome**　クリップの識別子、開始位置、長さと格納ノートを参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~rust
 pub struct ScoreClipOverview
@@ -64,6 +70,8 @@ pub struct ScoreClipOverview
 
 **得られるもの / Outcome**　変更位置とそこで有効になる調を追える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub struct ScoreKeyChangeOverview
 ~~~
@@ -83,6 +91,8 @@ pub struct ScoreKeyChangeOverview
 
 **得られるもの / Outcome**　明示された状態を区別して、与えられている主音やモードを使える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub struct ScoreKeyOverview
 ~~~
@@ -99,6 +109,8 @@ pub struct ScoreKeyOverview
 **使う場面 / When to use**　曲の調の情報が確定しているかを確認したい。
 
 **得られるもの / Outcome**　明示された状態を区別して、与えられている主音やモードを使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~rust
 pub enum ScoreKeyState
@@ -118,6 +130,8 @@ pub enum ScoreKeyState
 
 **得られるもの / Outcome**　適用位置と拍子の分子・分母を知ることができる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub struct ScoreMeterOverview
 ~~~
@@ -136,6 +150,8 @@ pub struct ScoreMeterOverview
 **使う場面 / When to use**　ピアノロールと打楽器レーンに保存済みのノートを描き分けたい。
 
 **得られるもの / Outcome**　ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~rust
 pub struct ScoreNoteOverview
@@ -159,6 +175,8 @@ pub struct ScoreNoteOverview
 
 **得られるもの / Outcome**　ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub enum ScoreNoteTarget
 ~~~
@@ -175,6 +193,8 @@ pub enum ScoreNoteTarget
 **使う場面 / When to use**　Rustで譜面を開き、曲の構成と各トラックのノートを一覧にしたい。
 
 **得られるもの / Outcome**　曲名・PPQ、テンポ、拍子、区間、トラックやクリップの概要から表示を組み立てられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~rust
 pub struct ScoreOverview
@@ -208,6 +228,8 @@ pub struct ScoreOverview
 
 **得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 The timed route of an orderedFinite Score plan, without a session anchor.
 
 ~~~rust
@@ -232,6 +254,8 @@ pub struct ScorePerformancePlanRoute
 
 **得られるもの / Outcome**　セクションのID・名前・開始位置・長さで、見出しとその範囲を決められる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub struct ScoreSectionOverview
 ~~~
@@ -252,6 +276,8 @@ pub struct ScoreSectionOverview
 
 **得られるもの / Outcome**　専用トラックの種類と、対応する文書・声部・トラックの参照先を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub struct ScoreSpecialTrackOverview
 ~~~
@@ -269,6 +295,8 @@ pub struct ScoreSpecialTrackOverview
 **使う場面 / When to use**　歌詞・声部などへの専用トラックを通常の音符トラックと区別したい。
 
 **得られるもの / Outcome**　専用トラックの種類と、対応する文書・声部・トラックの参照先を特定できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~rust
 pub enum ScoreSpecialTrackTarget
@@ -288,6 +316,8 @@ pub enum ScoreSpecialTrackTarget
 
 **得られるもの / Outcome**　変更が始まるtickと、その位置からのBPMを読める。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~rust
 pub struct ScoreTempoOverview
 ~~~
@@ -304,6 +334,8 @@ pub struct ScoreTempoOverview
 **使う場面 / When to use**　トラック一覧から特定パートのクリップをたどりたい。
 
 **得られるもの / Outcome**　トラックのID・名前と所属クリップをまとめて参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~rust
 pub struct ScoreTrackOverview
@@ -322,6 +354,8 @@ pub struct ScoreTrackOverview
 **使う場面 / When to use**　繰り返しの2回目だけ違う演奏指示を使うパートを確認したい。
 
 **得られるもの / Outcome**　そのVisitで対象となるトラックと演奏方法、指定された役割や置き換える指示が分かる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 An authored Track realization and optional role for one finite Visit.
 

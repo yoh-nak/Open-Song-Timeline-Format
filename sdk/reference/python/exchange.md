@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Retain the latest consistent status for the same transaction and proposal.
 
 ~~~python
@@ -28,6 +30,8 @@ advance_efficient_proposal_status(previous: EfficientProposalStatus, incoming: E
 
 **得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Assemble inspected pieces only after exact coverage and whole-blob verification.
 
 ~~~python
@@ -45,6 +49,8 @@ assemble_efficient_blob(blob: ArtifactIdentity, chunks: list[EfficientBlobChunk]
 **使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
 
 **得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 BoundInventoryInspection
@@ -73,6 +79,8 @@ BoundInventoryInspection
 
 **得られるもの / Outcome**　提案に必要なリソースを照合し、取得すべき項目を特定できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Check exact local resources and native members without publishing or staging state.
 
 ~~~python
@@ -90,6 +98,8 @@ check_efficient_proposal_resources(source: bytes | bytearray, max_message_bytes:
 **使う場面 / When to use**　分割して届いた素材の断片を点検したい。
 
 **得られるもの / Outcome**　チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientBlobChunk
@@ -109,6 +119,8 @@ EfficientBlobChunk
 **使う場面 / When to use**　大きな素材のどのバイト範囲を相手が要求しているか知りたい。
 
 **得られるもの / Outcome**　Blob要求に基づき、送信対象の範囲を決められる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientBlobRequest
@@ -133,6 +145,8 @@ EfficientBlobRequest
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientCheckpointRecord
 ~~~
@@ -149,6 +163,8 @@ EfficientCheckpointRecord
 **使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientCheckpointStorage
@@ -169,6 +185,8 @@ EfficientCheckpointStorage
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientCheckpointWrite
 ~~~
@@ -188,6 +206,8 @@ EfficientCheckpointWrite
 **使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
 
 **得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 In-memory reference host for one project and authenticated caller/service scope.
 
@@ -212,6 +232,8 @@ EfficientCommitHost
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientCommitReceipt
 ~~~
@@ -232,6 +254,8 @@ EfficientCommitReceipt
 **使う場面 / When to use**　編集案を確定するよう要求されたホストで内容を点検したい。
 
 **得られるもの / Outcome**　コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientCommitRequest
@@ -256,6 +280,8 @@ EfficientCommitRequest
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientCommitResult
 ~~~
@@ -275,6 +301,8 @@ EfficientCommitResult
 **使う場面 / When to use**　譜面から相手が指定した部分だけを返したい。
 
 **得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientFragmentRequest
@@ -300,6 +328,8 @@ EfficientFragmentRequest
 
 **得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientFragmentResponse
 ~~~
@@ -324,6 +354,8 @@ EfficientFragmentResponse
 
 **得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientInventoryRequest
 ~~~
@@ -346,6 +378,8 @@ EfficientInventoryRequest
 **使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
 
 **得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientProposalInspection
@@ -379,6 +413,8 @@ EfficientProposalInspection
 
 **得られるもの / Outcome**　提案に必要なリソースを照合し、取得すべき項目を特定できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientProposalResources
 ~~~
@@ -399,6 +435,8 @@ EfficientProposalResources
 **使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientProposalStatus
@@ -426,6 +464,8 @@ EfficientProposalStatus
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientStatusDiagnostic
 ~~~
@@ -446,6 +486,8 @@ EfficientStatusDiagnostic
 **使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
 
 **得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 EfficientTransactionRequest
@@ -470,6 +512,8 @@ EfficientTransactionRequest
 
 **得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 EfficientTransactionSnapshot
 ~~~
@@ -492,6 +536,8 @@ EfficientTransactionSnapshot
 **使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
 
 **得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 In-memory retention for one authenticated caller/service namespace.
 
@@ -521,6 +567,8 @@ EfficientTransactionStore
 
 **得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 FragmentSelector
 ~~~
@@ -541,6 +589,8 @@ FragmentSelector
 
 **得られるもの / Outcome**　パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 A full-project transfer with its original package.
 
 ~~~python
@@ -556,6 +606,8 @@ FullProjectInventory
 **使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
 
 **得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify a BoundInventory record and inspect its declared file closure.
 
@@ -575,6 +627,8 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 **得られるもの / Outcome**　チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect a response against an already inspected request.
 
 ~~~python
@@ -592,6 +646,8 @@ inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, 
 **使う場面 / When to use**　大きな素材のどのバイト範囲を相手が要求しているか知りたい。
 
 **得られるもの / Outcome**　Blob要求に基づき、送信対象の範囲を決められる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a bounded half-open request without obtaining any bytes.
 
@@ -611,6 +667,8 @@ inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int
 
 **得られるもの / Outcome**　コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect a commit request without applying it.
 
 ~~~python
@@ -628,6 +686,8 @@ inspect_efficient_commit_request(source: bytes | bytearray, max_message_bytes: i
 **使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Correlate a receipt with the requested transaction, proposal and exact proposed result.
 
@@ -647,6 +707,8 @@ inspect_efficient_commit_result(source: bytes | bytearray, max_message_bytes: in
 
 **得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect selector syntax and bounds without resolving documents or entities.
 
 ~~~python
@@ -664,6 +726,8 @@ inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes:
 **使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
 
 **得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect response coverage and inventory bindings, retaining the original envelope.
 
@@ -683,6 +747,8 @@ inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes
 
 **得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect a bounded inventory request and preserve its exact input bytes.
 
 ~~~python
@@ -700,6 +766,8 @@ inspect_efficient_inventory_request(source: bytes | bytearray, max_byte_length: 
 **使う場面 / When to use**　プロジェクトの目録を受け取った側で対象を確認したい。
 
 **得られるもの / Outcome**　応答に宣言された転送対象を取得し、素材の取得に進める。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect an inventory publication and keep the complete envelope bytes.
 
@@ -719,6 +787,8 @@ inspect_efficient_inventory_response(source: bytes | bytearray, max_message_byte
 
 **得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect a propose message without staging or applying its proposal.
 
 ~~~python
@@ -736,6 +806,8 @@ inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, ma
 **使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a wire status without changing the caller's retained view.
 
@@ -755,6 +827,8 @@ inspect_efficient_proposal_status(source: bytes | bytearray, max_message_bytes: 
 
 **得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect a read or discard request without changing the transaction store.
 
 ~~~python
@@ -772,6 +846,8 @@ inspect_efficient_transaction_request(source: bytes | bytearray, max_message_byt
 **使う場面 / When to use**　受信した目録が手元の実ファイルに対応するかを調べたい。
 
 **得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 InventoryBindingEvidence
@@ -793,6 +869,8 @@ InventoryBindingEvidence
 
 **得られるもの / Outcome**　メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~python
 InventoryMember
 ~~~
@@ -811,6 +889,8 @@ InventoryMember
 **使う場面 / When to use**　転送リストの各素材について何を用意するか決めたい。
 
 **得られるもの / Outcome**　メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Verify a standalone BoundInventory record and inspect its declared file closure.
 
@@ -831,6 +911,8 @@ InventoryMemberAvailability
 
 **得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Author a local blobChunk response from an exact, caller-supplied blob.
 
 ~~~python
@@ -848,6 +930,8 @@ make_efficient_blob_chunk(request: EfficientBlobRequest, original: ByteSequence,
 **使う場面 / When to use**　編集の確定要求に対する結果を呼び出し側に返したい。
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Serialize and validate an explicitly supplied outcome without applying the request.
 
@@ -867,6 +951,8 @@ make_efficient_commit_result(request: EfficientCommitRequest, message_id: str, m
 
 **得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Bind explicit write scopes to two closed 5.4 snapshots and author a propose message.
 
 ~~~python
@@ -884,6 +970,8 @@ make_efficient_proposal(base_source: bytes | bytearray, result_source: bytes | b
 **使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Serialize a wire state, excluding local host-pending evidence.
 
@@ -903,6 +991,8 @@ make_efficient_proposal_status(snapshot: EfficientTransactionSnapshot, message_i
 
 **得られるもの / Outcome**　パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP.
 
 ~~~python
@@ -921,6 +1011,8 @@ make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_
 
 **得られるもの / Outcome**　対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Bind an already history-free 5.4 snapshot for an Efficient Exchange transaction.
 
 ~~~python
@@ -938,6 +1030,8 @@ make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, 
 **使う場面 / When to use**　生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。
 
 **得られるもの / Outcome**　対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 ProjectTransferInventory
@@ -958,6 +1052,8 @@ ProjectTransferInventory
 
 **得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Serve one Efficient Exchange range through the host's authorized resolver.
 
 ~~~python
@@ -975,6 +1071,8 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 **使う場面 / When to use**　分割転送した素材を受信側で復元したい。
 
 **得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Reconstruct exact output bytes from a recipe and explicitly supplied immutable sources.
 
@@ -994,6 +1092,8 @@ reconstruct_efficient_blob_recipe(source: bytes | bytearray, max_recipe_bytes: i
 
 **得られるもの / Outcome**　セレクターで参照された部分を解決し、応答を用意する材料にできる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Build bounded fragment payload bytes from supplied, identity-checked local documents.
 
 ~~~python
@@ -1011,6 +1111,8 @@ resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundIn
 **使う場面 / When to use**　転送されたチャンクの内容をバイト列として利用したい。
 
 **得られるもの / Outcome**　受け取った断片からデータを取り出して再構成に回せる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Restore a retained chunk by checking its original request and reply again.
 
@@ -1030,6 +1132,8 @@ restore_efficient_blob_chunk(request_bytes: bytes | bytearray, reply_bytes: byte
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Never resubmit a write after an uncertain storage failure.
 
 ~~~python
@@ -1047,6 +1151,8 @@ save_efficient_checkpoint(storage: EfficientCheckpointStorage, namespace: str, e
 **使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~python
 SqliteEfficientCheckpointStorage
@@ -1066,6 +1172,8 @@ SqliteEfficientCheckpointStorage
 **使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
 
 **得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Return response inspection and per-entry evidence against supplied pinned documents.
 

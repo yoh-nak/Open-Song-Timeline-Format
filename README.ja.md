@@ -2,6 +2,8 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
+[図で見るOSTFの全体像 · Lite・Core・OSTFP・Toolsの使い分け](docs/OVERVIEW.md)
+
 **[言語別・全公開APIの図解リファレンス](sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust
 
 同じフレーズを2回演奏するとき、2回目に選んだテイクと発音の長さを確認できます。[演奏順のピアノロール](docs/guides/ja/score.md#visit-note-window)

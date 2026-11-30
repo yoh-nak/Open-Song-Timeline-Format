@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline constexpr Steinberg::TUID discovery_iid = INLINE_UID(0x20FDA269, 0x4A5644E5, 0x97495EF6, 0x91965433)
 ~~~
@@ -21,6 +23,8 @@ inline constexpr Steinberg::TUID discovery_iid = INLINE_UID(0x20FDA269, 0x4A5644
 **使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~cpp
 enum class DiscoveryStage
@@ -42,6 +46,8 @@ enum class DiscoveryStage
 
 **得られるもの / Outcome**　ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 class INoteSplitProposal : public Steinberg::FUnknown
 ~~~
@@ -57,6 +63,8 @@ class INoteSplitProposal : public Steinberg::FUnknown
 **使う場面 / When to use**　VST3ツールにコード進行に合うスケールを提案してほしい。
 
 **得られるもの / Outcome**　ホストが与えた和声区間に対するスケール案を受け取れる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~cpp
 class IScaleProposal : public Steinberg::FUnknown
@@ -74,6 +82,8 @@ class IScaleProposal : public Steinberg::FUnknown
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 class IToolDiscovery : public Steinberg::FUnknown
 ~~~
@@ -89,6 +99,8 @@ class IToolDiscovery : public Steinberg::FUnknown
 **使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~cpp
 class IToolProposal : public Steinberg::FUnknown
@@ -106,6 +118,8 @@ class IToolProposal : public Steinberg::FUnknown
 
 **得られるもの / Outcome**　選択ノートに対するベロシティ案を受け取り、保存前にホストで検査できる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 class IVelocityProposal : public Steinberg::FUnknown
 ~~~
@@ -122,6 +136,8 @@ class IVelocityProposal : public Steinberg::FUnknown
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline constexpr Steinberg::uint32 max_description_bytes = 65536
 ~~~
@@ -134,6 +150,8 @@ inline constexpr Steinberg::uint32 max_description_bytes = 65536
 
 **得られるもの / Outcome**　ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline constexpr Steinberg::TUID note_split_proposal_iid = INLINE_UID(0xC05C4ED0, 0x50BE4BC6, 0x88BBB72A, 0x6FE8DAD0)
 ~~~
@@ -145,6 +163,8 @@ inline constexpr Steinberg::TUID note_split_proposal_iid = INLINE_UID(0xC05C4ED0
 **使う場面 / When to use**　VST3ツールに選択ノートの刻み方を提案してほしい。
 
 **得られるもの / Outcome**　ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~cpp
 inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, std::string_view selection, std::string& proposal)
@@ -160,6 +180,8 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **得られるもの / Outcome**　ホストが与えた和声区間に対するスケール案を受け取れる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std::string_view context, std::string& proposal)
 ~~~
@@ -173,6 +195,8 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 **使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Read a component's discovery description. The caller still validates the JSON declaration.
 
@@ -190,6 +214,8 @@ inline Steinberg::tresult readToolDescription(Steinberg::FUnknown& component, st
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::string_view request, std::string& proposal)
 ~~~
@@ -203,6 +229,8 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 **使う場面 / When to use**　VST3ツールに選択ノートの強弱変更を提案してほしい。
 
 **得られるもの / Outcome**　選択ノートに対するベロシティ案を受け取り、保存前にホストで検査できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~cpp
 inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, std::string_view selection, std::string& proposal)
@@ -218,6 +246,8 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **得られるもの / Outcome**　ホストが与えた和声区間に対するスケール案を受け取れる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline constexpr Steinberg::TUID scale_proposal_iid = INLINE_UID(0xB0C2B047, 0x58984963, 0xB3F84338, 0xBD236222)
 ~~~
@@ -229,6 +259,8 @@ inline constexpr Steinberg::TUID scale_proposal_iid = INLINE_UID(0xB0C2B047, 0x5
 **使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~cpp
 inline constexpr Steinberg::TUID tool_proposal_iid = INLINE_UID(0x3F0C1B63, 0x0C314662, 0x8D38F14A, 0xFC3E2453)
@@ -242,6 +274,8 @@ inline constexpr Steinberg::TUID tool_proposal_iid = INLINE_UID(0x3F0C1B63, 0x0C
 
 **得られるもの / Outcome**　選択ノートに対するベロシティ案を受け取り、保存前にホストで検査できる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~cpp
 inline constexpr Steinberg::TUID velocity_proposal_iid = INLINE_UID(0x78219BE3, 0xBD454255, 0x8BA1A3C4, 0x39356FC8)
 ~~~
@@ -253,6 +287,8 @@ inline constexpr Steinberg::TUID velocity_proposal_iid = INLINE_UID(0x78219BE3, 
 **使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Serve a stable UTF-8 declaration prepared by the plug-in.
 

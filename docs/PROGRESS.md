@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　OSTF全体図と仕様分野別API索引
+
+Liteの短いコード譜、Coreの演奏用Score、素材を含むOSTFP、ホストとツールが交わす提案を一つの図に整理した。言語別リファレンスは各公開項目に対象文書・契約を付け、変換のように複数にまたがる操作を両方の索引に載せる。これは既存仕様の読者案内で、規格・APIの適合要件は既刊の定義に従う。5言語の全1,261項目に分類を付与し、APIリファレンス42ページの内部リンク7,899件と全体図への11の参照先、マニュアル・例134ページからのリンク先540件を確認した。Web表示用に全体図をローカルで描画して確認。SDK 0.4.0のソース配布に収録する。 [全体図](OVERVIEW.md) · [APIリファレンス](../sdk/reference/README.md)
+
 ## 2026-11-30　SDK 0.4.0 発行候補
 
 元コミット `3d424fd`。単体Core 6.0.0の固定有限プランを対象に、TypeScript/JavaScriptの `readCoreVisitNoteWindow` とPythonの `read_core_visit_note_window`、両言語の `CoreVisitNote` を追加。既存のSource Tick APIを維持した。共通27ケースで反復、Visit別Comp・明示的無音、Section連続・ギャップ・ゲート切断・上限・診断を両言語で検証し、既存のCore 24ケースも両言語で通過した。[譜面](../examples/sdk/visit-note-window/repeat.ostf) · [契約とパラメーター](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

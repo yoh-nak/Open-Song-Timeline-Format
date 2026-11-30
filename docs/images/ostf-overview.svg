@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="581" viewBox="0 0 880 581" role="img" aria-labelledby="title desc">
+  <title id="title">OSTFの全体図 / OSTF ecosystem</title>
+  <desc id="desc">Liteのコード譜をCoreに展開し、必要なときはScoreと素材をOSTFPにまとめる。制作・表情・DSPは任意。ホストはOSTF Toolsや分散・交換・生成の契約を用途ごとに選び、SDKで対応する操作を実装する。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
+  <style>text{font-family:system-ui,'Yu Gothic',Meiryo,sans-serif;fill:#153547}.band{font-size:19px;font-weight:700}.card{font-size:19px;font-weight:650}.sub{font-size:15px}.small{font-size:14px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
+  <rect width="880" height="581" rx="12" fill="#f5f9f9"/>
+  <text x="22" y="36" class="band">曲を渡す　/　Song documents</text>
+  <rect x="22" y="54" width="224" height="88" rx="9" fill="#f7e7be"/>
+  <text x="38" y="80" class="card">OSTF Lite</text>
+  <text x="38" y="104" class="sub">コード進行・短い旋律</text>
+  <text x="38" y="126" class="small">.ostfl.json</text>
+  <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc"/>
+  <text x="342" y="80" class="card">OSTF Core</text>
+  <text x="342" y="104" class="sub">ノート・歌詞・演奏順</text>
+  <text x="342" y="126" class="small">.ostf</text>
+  <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6"/>
+  <text x="646" y="80" class="card">OSTFP</text>
+  <text x="646" y="104" class="sub">譜面・付随文書・素材</text>
+  <text x="646" y="126" class="small">.ostfp  ·  ZIP + Manifest</text>
+  <path d="M248 98 H321" class="edge"/>
+  <path d="M553 98 H625" class="edge"/>
+  <text x="286" y="85" text-anchor="middle" class="small">展開</text>
+  <text x="591" y="85" text-anchor="middle" class="small">梱包</text>
+  <text x="22" y="169" class="small">Lite 1.0 → Core 5.4.0。Core 6.0.0が必要なら、展開後に明示的に移行します。</text>
+  <path d="M22 189 H858" stroke="#c4d4d9"/>
+  <text x="22" y="219" class="band">曲に加える情報　/　Optional production documents</text>
+  <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4"/>
+  <text x="38" y="261" class="card">Production Session</text>
+  <text x="38" y="285" class="sub">テイク・ミキサー・ルーティング</text>
+  <text x="38" y="307" class="small">Audio Model が素材と編集計画を結ぶ</text>
+  <rect x="436" y="235" width="422" height="88" rx="9" fill="#e5e2f4"/>
+  <text x="452" y="261" class="card">Musical Expression  ·  Portable DSP</text>
+  <text x="452" y="285" class="sub">演奏の表情カーブ／信号処理グラフ</text>
+  <text x="452" y="307" class="small">対応するホストやエンジンが解釈・処理する</text>
+  <path d="M22 341 H858" stroke="#c4d4d9"/>
+  <text x="22" y="373" class="band">アプリ間でやり取りする　/　Host and peer contracts</text>
+  <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8"/>
+  <text x="38" y="415" class="card">OSTF Tools  ·  草案</text>
+  <text x="38" y="439" class="sub">ホスト ↔ 編集ツール</text>
+  <text x="38" y="461" class="small">発見・対応操作の合意・編集提案</text>
+  <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8"/>
+  <text x="316" y="415" class="card">Session  ·  Exchange</text>
+  <text x="316" y="439" class="sub">参加者 ↔ 共同制作ホスト</text>
+  <text x="316" y="461" class="small">同期・素材の差分・確定結果</text>
+  <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8"/>
+  <text x="612" y="415" class="card">Generation</text>
+  <text x="612" y="439" class="sub">依頼元 ↔ 生成エンジン</text>
+  <text x="612" y="461" class="small">入力・候補・採用を区別</text>
+  <rect x="22" y="501" width="836" height="59" rx="8" fill="#213f51"/>
+  <text x="40" y="526" font-size="18" font-weight="650" style="fill:#fff">OSTF SDK</text>
+  <text x="163" y="526" font-size="15" style="fill:#fff">必要な分野のAPIだけを利用　/　Choose operations by supported area</text>
+  <text x="40" y="548" font-size="14" style="fill:#dcf0f2">Implementation Profile は対応操作を宣言。Reproducibility は実行した観測を記録。</text>
+</svg>

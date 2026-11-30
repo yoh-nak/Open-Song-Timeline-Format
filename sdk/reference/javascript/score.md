@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Insert an original-language subtitle when the field is absent.
 
 ~~~js
@@ -25,6 +27,8 @@ await addCoreSubtitle(source, expected, subtitle, maxByteLength)
 **使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Evaluate a verified standalone draft Score's non-audio map.
 
@@ -42,6 +46,8 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Evaluate a map with the package's verified Production ownership context.
 
 ~~~js
@@ -57,6 +63,8 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 **使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
 
 **得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Inspect Core metadata and retain exact bytes. Throws on failure of the bounded checks.
 
@@ -74,6 +82,8 @@ inspectCore(source, maxByteLength)
 
 **得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preserve standalone Core bytes and inspect version, resources and supported references.
 
 ~~~js
@@ -89,6 +99,8 @@ await inspectCoreMigrationSource(source, maxByteLength)
 **使う場面 / When to use**　6.0.0の単体Scoreを版指定で読みたい。
 
 **得られるもの / Outcome**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Inspect candidate Core metadata and Song references, retaining exact input bytes.
 
@@ -106,6 +118,8 @@ inspectNativeCoreCandidate(source, maxByteLength)
 
 **得られるもの / Outcome**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect draft Core metadata and Song references, retaining the exact input bytes.
 
 ~~~js
@@ -121,6 +135,8 @@ inspectNativeCoreDraft(source, maxByteLength)
 **使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
 
 **得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Preview insertion of a missing subtitle.
 
@@ -138,6 +154,8 @@ await previewCoreSubtitleAddition(source, subtitle, maxByteLength)
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview replacement of an existing standalone Core subtitle.
 
 ~~~js
@@ -153,6 +171,8 @@ await previewCoreSubtitleEdit(source, subtitle, maxByteLength)
 **使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Preview deletion of an existing subtitle.
 
@@ -170,6 +190,8 @@ await previewCoreSubtitleRemoval(source, maxByteLength)
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview the exact standalone Core bytes that a title edit would produce.
 
 ~~~js
@@ -185,6 +207,8 @@ await previewCoreTitleEdit(source, title, maxByteLength)
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
 
 **得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../docs/images/workshop/core-note-window.svg)
 
@@ -206,6 +230,8 @@ readCoreNoteWindow(source, startTick, endTick, maxInputBytes, maxChecks, trackId
 
 **得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ![2回の演奏で採用されるテイクと発音区間](../music/visit-notes.svg)
 
 同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early.
@@ -226,6 +252,8 @@ readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxCh
 
 **得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Delete an existing original-language subtitle.
 
 ~~~js
@@ -241,6 +269,8 @@ await removeCoreSubtitle(source, expected, maxByteLength)
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Produce a candidate Core revision with only the /song/title token changed.
 
@@ -258,6 +288,8 @@ await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
 
 **得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Replace an existing original-language subtitle in standalone Core.
 
 ~~~js
@@ -273,6 +305,8 @@ await replaceCoreSubtitle(source, expected, subtitle, maxByteLength)
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Produce a standalone Core revision with only the /song/title token changed.
 
@@ -290,6 +324,8 @@ await replaceCoreTitle(source, expected, title, maxByteLength)
 
 **得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Set the subtitle of a standalone candidate Core, or remove it with null.
 
 ~~~js
@@ -305,6 +341,8 @@ await setCandidateCoreSubtitle(source, expected, subtitle, maxByteLength)
 **使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
 
@@ -322,6 +360,8 @@ validateCandidateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Interchange references and declared digests without opening source URIs.
 
 ~~~js
@@ -337,6 +377,8 @@ validateCoreInterchange(source, maxByteLength)
 **使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
 
 **得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Report structural findings for the pinned Core 5.4 resource rows.
 
@@ -354,6 +396,8 @@ validateCoreResourceStructure(source, maxByteLength)
 
 **得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core song-to-melody and song-to-lyric-document references.
 
 ~~~js
@@ -369,6 +413,8 @@ validateCoreSongReferences(source, maxByteLength)
 **使う場面 / When to use**　専用トラックを開く前に、その参照先を確かめたい。
 
 **得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate the local targets of Special Tracks declarations in a baseline Core.
 
@@ -386,6 +432,8 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
 
 ~~~js
@@ -402,6 +450,8 @@ validateCoreTakeGroups(source, maxByteLength, maxChecks)
 
 **得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core lyric and voice references independently of Special Tracks.
 
 ~~~js
@@ -417,6 +467,8 @@ validateCoreVocalReferences(source, maxByteLength)
 **使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
 
 **得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Validate native history fields against bounded ZIP members and previously resolved active paths.
 

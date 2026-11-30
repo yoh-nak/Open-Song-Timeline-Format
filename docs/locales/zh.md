@@ -1,5 +1,7 @@
 # Open Song Timeline Format (OSTF)
 
+[OSTF 全景图 · Lite、Core、OSTFP 与 Tools（日本語 / English）](../OVERVIEW.md)
+
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
 **[按编程语言浏览图解 API 参考](../../sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust

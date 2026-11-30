@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Decode the local member projection, rejecting duplicate JSON keys at every depth.
 
 ~~~rust
@@ -25,6 +27,8 @@ pub fn decode_ostfp_manifest_json(bytes: &[u8]) -> Result<OstfpManifestProjectio
 **使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
 
 **得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify Manifest members and index explicit local bindings using the bundled decoder and digest.  This API checks Manifest references. The caller is responsible for verifying resource declarations in the source documents before using their bindings.
 
@@ -42,6 +46,8 @@ pub fn inspect_ostfp_manifest_bindings( archive: &OstfpStoredZipInspection, max_
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recognize a stored mimetype header and the following Manifest header.  Only local header identification is performed. Archive member validation is separate.
 
 ~~~rust
@@ -57,6 +63,8 @@ pub fn inspect_ostfp_prefix( source: &[u8], max_byte_length: u64, ) -> Result<Os
 **使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect a single-disk ZIP32 OSTFP with stored, ordinary ASCII file members.
 
@@ -74,6 +82,8 @@ pub fn inspect_ostfp_stored_zip( source: &[u8], max_archive_bytes: u64, max_memb
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Validate single-disk ZIP32 or ZIP64, using the same raw Deflate callback contract as ZIP32.
 
 ~~~rust
@@ -90,6 +100,8 @@ pub fn inspect_ostfp_zip( source: &[u8], max_archive_bytes: u64, max_members: u6
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Validate stored and Deflate members in single-disk ZIP32.  The inflater receives raw Deflate bytes and a fixed-size output slice. It returns true only if the stream ended after consuming all input and writing all output.
 
 ~~~rust
@@ -105,6 +117,8 @@ pub fn inspect_ostfp_zip32( source: &[u8], max_archive_bytes: u64, max_members: 
 **使う場面 / When to use**　ZIP内のManifestからScoreや素材の所在を取り出したい。
 
 **得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 The portion of a strict host-decoded Manifest used for verifying member identities.
 
@@ -133,6 +147,8 @@ pub struct OstfpManifestProjection
 
 **得られるもの / Outcome**　対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 A local member's identity declared by an OSTFP Manifest.
 
 ~~~rust
@@ -152,6 +168,8 @@ pub struct OstfpMemberDeclaration
 **使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Original OSTFP bytes after checking the first two local headers.
 
@@ -173,6 +191,8 @@ pub struct OstfpPrefixInspection
 
 **得られるもの / Outcome**　保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 Verified finite route and the index of the snapshot's anchor Visit.
 
 ~~~rust
@@ -191,6 +211,8 @@ pub struct OstfpPreparedRoute
 **使う場面 / When to use**　セッション準備時に、どの演奏経路を使うか知りたい。
 
 **得られるもの / Outcome**　保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 Verified route with one segment list per Visit, in playback order.
 
@@ -211,6 +233,8 @@ pub struct OstfpPreparedRouteDetails
 
 **得られるもの / Outcome**　区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 One source interval projected into the finite performance clock.
 
 ~~~rust
@@ -230,6 +254,8 @@ pub struct OstfpPreparedSegment
 **使う場面 / When to use**　同じ小節を2回通るときに、今回の通過を識別したい。
 
 **得られるもの / Outcome**　VisitのIDを手掛かりに、演奏順のどの通過を扱っているか判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 One prepared Visit in performance order. Positions and duration are in Score ticks.
 
@@ -252,6 +278,8 @@ pub struct OstfpPreparedVisit
 
 **得られるもの / Outcome**　対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~rust
 pub struct OstfpStoredMember
 ~~~
@@ -268,6 +296,8 @@ pub struct OstfpStoredMember
 **使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~rust
 pub struct OstfpStoredZipInspection
@@ -288,6 +318,8 @@ pub struct OstfpStoredZipInspection
 **使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
 
 **得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Local Manifest bindings backed by byte-verified archive members.
 
@@ -319,6 +351,8 @@ pub struct OstfpVerifiedBindings<'a>
 **使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
 
 **得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Check the supported version pair, local member coverage, lengths and SHA-256.  The JSON callback must reject malformed input and duplicate JSON keys. Lengths are required for asset and history declarations. Return exact Score bytes only after all declared members are verified.
 

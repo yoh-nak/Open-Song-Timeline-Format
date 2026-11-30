@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
 
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound) · [Core](../../../docs/OVERVIEW.md#core)
+
 ~~~typescript
 type ExpressionVelocityReview = Readonly<{ archiveSha256: string; trackId: string; clipId: string; noteId: string; atTick: number; velocity: number; }>
 ~~~
@@ -23,6 +25,8 @@ type ExpressionVelocityReview = Readonly<{ archiveSha256: string; trackId: strin
 **使う場面 / When to use**　譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい。
 
 **得られるもの / Outcome**　対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
+
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound) · [Core](../../../docs/OVERVIEW.md#core)
 
 ![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
 
@@ -46,6 +50,8 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 **得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
 
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 ![直列ゲインとディレイを通した左チャンネルの入力・出力サンプル](../music/serial-delay.svg)
 
 横軸はフレーム番号。入力の +1 と +0.25 が2フレーム後に −2 と −0.5 になります。図はテールを含む生のレンダー出力です。 The raw output inverts and doubles the input two frames later, including the tail.
@@ -67,6 +73,8 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 **使う場面 / When to use**　あるtickで表情カーブが指している値を読みたい。
 
 **得られるもの / Outcome**　対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。
+
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
 ![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
 
@@ -90,6 +98,8 @@ sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: st
 
 **得られるもの / Outcome**　実行条件としてサンプルレート、チャンネル数、テールを含めるか、処理フレームや遅延に許す予算を指定できる。
 
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 ~~~typescript
 SerialDspInvocation
 ~~~
@@ -112,6 +122,8 @@ SerialDspInvocation
 **使う場面 / When to use**　古くなったDSPの代替音声を置き換える案を事前点検したい。
 
 **得られるもの / Outcome**　既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
 Validate one authored fallback replacement and return the captured candidate for host commit.
 

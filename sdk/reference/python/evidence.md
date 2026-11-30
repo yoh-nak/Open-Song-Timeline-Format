@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Author a binding to an exact draft artifact with no execution or observation.
 
 ~~~python
@@ -27,6 +29,8 @@ author_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, *, kind: L
 **使う場面 / When to use**　必要な操作と条件に合う実装を選びたい。
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Compare declared conditions for one explicitly named offer.
 
@@ -46,6 +50,8 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **得られるもの / Outcome**　この言語実装が宣言する対応操作と条件をUTF-8で取得できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Return a fresh UTF-8 snapshot of this binding's bounded operation offers.
 
 ~~~python
@@ -63,6 +69,8 @@ describe_capabilities() -> bytes
 **使う場面 / When to use**　外部から渡された根拠が指定の資料と対応するか確かめたい。
 
 **得られるもの / Outcome**　資料の識別情報を照合して、その根拠が指す対象を確認できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 ~~~python
 DraftEvidenceVerification
@@ -84,6 +92,8 @@ DraftEvidenceVerification
 
 **得られるもの / Outcome**　プロファイルとローカル参照を読んで、候補になる機能を調べられる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Inspect local declaration references and retain exact bytes without resolving evidence artifacts.
 
 ~~~python
@@ -101,6 +111,8 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 **使う場面 / When to use**　対応宣言を支える根拠の構造や参照を確認したい。
 
 **得られるもの / Outcome**　グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Verify a supplied artifact and resolve only supported native report record types.
 
@@ -120,6 +132,8 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **得られるもの / Outcome**　観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Inspect the selected observation's Manifest resource bindings.
 
 ~~~python
@@ -138,6 +152,8 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~python
 PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 ~~~
@@ -149,6 +165,8 @@ PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 **使う場面 / When to use**　符号付き16ビットWAVEの観測を音声サンプルで照合したい。
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 A comparison mismatch after the evidence and both PCM operands were verified.
 
@@ -169,6 +187,8 @@ PcmComparisonUnavailableError
 
 **得られるもの / Outcome**　検証した参照先を使い、対象の一致条件を評価できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Recompute a native equality criterion over verified resource bindings.
 
 ~~~python
@@ -186,6 +206,8 @@ recompute_implementation_observation_equality(source: bytes | bytearray, max_pro
 **使う場面 / When to use**　符号付き16ビットWAVEの観測を音声サンプルで照合したい。
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Recompute native PCM metrics for the identified signed-16-bit WAVE decoder.
 
@@ -205,6 +227,8 @@ recompute_implementation_observation_pcm(source: bytes | bytearray, max_profile_
 
 **得られるもの / Outcome**　パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recompute using package bindings and explicitly supplied external evidence.
 
 ~~~python
@@ -222,6 +246,8 @@ recompute_packaged_observation(source: bytes | bytearray, max_profile_bytes: int
 **使う場面 / When to use**　ローカル素材の一致を検証し、今回の観測として記録したい。
 
 **得られるもの / Outcome**　固定版の対応条件について比較を実行し、その結果を記録できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
 
@@ -241,6 +267,8 @@ record_packaged_equality_observation(project: OstfpInspection, claim_id: str, ac
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Choose the first fully matched declaration in document order.
 
 ~~~python
@@ -258,6 +286,8 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 **使う場面 / When to use**　対応宣言を支える根拠の構造や参照を確認したい。
 
 **得られるもの / Outcome**　グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Validate document-local declarations without selecting or executing an observation.
 
@@ -277,6 +307,8 @@ validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, max_fi
 
 **得られるもの / Outcome**　資料の識別情報を照合して、その根拠が指す対象を確認できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Verify bounded external JSON against the exact draft package it claims.
 
 ~~~python
@@ -294,6 +326,8 @@ verify_draft_evidence(source: bytes | bytearray, limits: OstfpLimits, evidence: 
 **使う場面 / When to use**　再現性の観測に使われた素材がそろっているか確認したい。
 
 **得られるもの / Outcome**　観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Verify artifact bindings of an observation reported as met or unmet.
 
@@ -313,6 +347,8 @@ verify_implementation_observation_bindings(source: bytes | bytearray, max_profil
 
 **得られるもの / Outcome**　対象パッケージで監査の記録や由来を検証できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify archive pins, provenance, and selected evidence bytes without rerunning the comparison.
 
 ~~~python
@@ -330,6 +366,8 @@ verify_packaged_pcm_audit(audit: object, source: bytes | bytearray, max_profile_
 **使う場面 / When to use**　プロジェクトと一緒に渡されたPCM監査を点検したい。
 
 **得られるもの / Outcome**　対象パッケージで監査の記録や由来を検証できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Recheck the saved package/external classification of the listed resources.
 
@@ -349,6 +387,8 @@ verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, membe
 
 **得られるもの / Outcome**　記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Recheck the report and the resources explicitly listed in a version 1 local audit.
 
 ~~~python
@@ -366,6 +406,8 @@ verify_pcm_audit_record(audit: object, report_source: bytes | bytearray, max_rep
 **使う場面 / When to use**　音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい。
 
 **得られるもの / Outcome**　記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Recheck all evidence required by the caller's selected observation scope.
 

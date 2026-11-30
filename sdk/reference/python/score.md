@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Insert an original-language subtitle when the field is absent.
 
 ~~~python
@@ -27,6 +29,8 @@ add_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, subtitl
 **使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
 
 **得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreInspection
@@ -50,6 +54,8 @@ CoreInspection
 
 **得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreInterchangeInspection
 ~~~
@@ -69,6 +75,8 @@ CoreInterchangeInspection
 **使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
 
 **得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreMigrationSource
@@ -97,6 +105,8 @@ CoreMigrationSource
 
 **得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreResourceStructureDiagnostic
 ~~~
@@ -113,6 +123,8 @@ CoreResourceStructureDiagnostic
 **使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
 
 **得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreResourceStructureInspection
@@ -134,6 +146,8 @@ CoreResourceStructureInspection
 
 **得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreSongReferenceInspection
 ~~~
@@ -153,6 +167,8 @@ CoreSongReferenceInspection
 
 **得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreSpecialTrackReferenceInspection
 ~~~
@@ -171,6 +187,8 @@ CoreSpecialTrackReferenceInspection
 **使う場面 / When to use**　既存の副題の変更を確定前に見たい。
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreSubtitleEditPreview
@@ -194,6 +212,8 @@ CoreSubtitleEditPreview
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreSubtitlePresenceEditPreview
 ~~~
@@ -216,6 +236,8 @@ CoreSubtitlePresenceEditPreview
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreTakeGroupDiagnostic
 ~~~
@@ -232,6 +254,8 @@ CoreTakeGroupDiagnostic
 **使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreTakeGroupInspection
@@ -252,6 +276,8 @@ CoreTakeGroupInspection
 **使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreTitleEditPreview
@@ -274,6 +300,8 @@ CoreTitleEditPreview
 **使う場面 / When to use**　同じ元ノートの複数の演奏をピアノロール上で区別したい。
 
 **得られるもの / Outcome**　Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 An authored note occurrence in one finite Visit. The source note keeps its full gate.
 
@@ -298,6 +326,8 @@ CoreVisitNote
 
 **得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 CoreVocalReferenceInspection
 ~~~
@@ -318,6 +348,8 @@ CoreVocalReferenceInspection
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
 
 **得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 CoreWindowNote
@@ -345,6 +377,8 @@ CoreWindowNote
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 DraftTimeMapEvaluation
 ~~~
@@ -366,6 +400,8 @@ DraftTimeMapEvaluation
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Evaluate a verified standalone draft Score's non-audio map.
 
 ~~~python
@@ -383,6 +419,8 @@ evaluate_draft_core_time_map(source: bytes | bytearray, max_byte_length: int, ma
 **使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Evaluate a map with the package's verified Production ownership context.
 
@@ -402,6 +440,8 @@ evaluate_draft_ostfp_time_map(source: bytes | bytearray, limits: OstfpLimits, ma
 
 **得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect Core metadata and retain exact bytes, or raise SdkError.
 
 ~~~python
@@ -419,6 +459,8 @@ inspect_core(source: bytes | bytearray, max_byte_length: int) -> CoreInspection
 **使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
 
 **得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Preserve standalone Core bytes and inspect version, resources and supported references.
 
@@ -438,6 +480,8 @@ inspect_core_migration_source(source: bytes | bytearray, max_byte_length: int) -
 
 **得られるもの / Outcome**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect candidate Core metadata and Song references, retaining exact input bytes.
 
 ~~~python
@@ -456,6 +500,8 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 **得られるもの / Outcome**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect draft Core metadata and Song references, retaining exact input bytes.
 
 ~~~python
@@ -473,6 +519,8 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 **使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
 
 **得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 NativeHistoryEntry
@@ -495,6 +543,8 @@ NativeHistoryEntry
 
 **得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 NativeHistoryValidation
 ~~~
@@ -514,6 +564,8 @@ NativeHistoryValidation
 
 **得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview insertion of a missing subtitle.
 
 ~~~python
@@ -531,6 +583,8 @@ preview_core_subtitle_addition(source: bytes | bytearray, subtitle: str, max_byt
 **使う場面 / When to use**　既存の副題の変更を確定前に見たい。
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Preview replacement of an existing standalone Core subtitle.
 
@@ -550,6 +604,8 @@ preview_core_subtitle_edit(source: bytes | bytearray, subtitle: str, max_byte_le
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview deletion of an existing subtitle.
 
 ~~~python
@@ -568,6 +624,8 @@ preview_core_subtitle_removal(source: bytes | bytearray, max_byte_length: int) -
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview the exact standalone Core bytes that a title edit would produce.
 
 ~~~python
@@ -585,6 +643,8 @@ preview_core_title_edit(source: bytes | bytearray, title: str, max_byte_length: 
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
 
 **得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../docs/images/workshop/core-note-window.svg)
 
@@ -608,6 +668,8 @@ read_core_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ![2回の演奏で採用されるテイクと発音区間](../music/visit-notes.svg)
 
 同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early.
@@ -630,6 +692,8 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Delete an existing original-language subtitle.
 
 ~~~python
@@ -647,6 +711,8 @@ remove_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, max_
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Produce a candidate Core revision with only the /song/title token changed.
 
@@ -666,6 +732,8 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Replace an existing original-language subtitle in standalone Core.
 
 ~~~python
@@ -683,6 +751,8 @@ replace_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, sub
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Produce a standalone Core revision with only the /song/title token changed.
 
@@ -702,6 +772,8 @@ replace_core_title(source: bytes | bytearray, expected: ArtifactIdentity, title:
 
 **得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Set the subtitle of a standalone candidate Core, or remove it with None.
 
 ~~~python
@@ -719,6 +791,8 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 **使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
 
@@ -738,6 +812,8 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Interchange references and declared digests without opening source URIs.
 
 ~~~python
@@ -755,6 +831,8 @@ validate_core_interchange(source: bytes | bytearray, max_byte_length: int) -> Co
 **使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
 
 **得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Report structural findings for the pinned Core 5.4 resource rows.
 
@@ -774,6 +852,8 @@ validate_core_resource_structure(source: bytes | bytearray, max_byte_length: int
 
 **得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core song-to-melody and song-to-lyric-document references.
 
 ~~~python
@@ -791,6 +871,8 @@ validate_core_song_references(source: bytes | bytearray, max_byte_length: int) -
 **使う場面 / When to use**　専用トラックを開く前に、その参照先を確かめたい。
 
 **得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate local Special Tracks targets in a baseline Core.
 
@@ -810,6 +892,8 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
 
 ~~~python
@@ -828,6 +912,8 @@ validate_core_take_groups(source: bytes | bytearray, max_byte_length: int, max_c
 
 **得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core lyric and voice references independently of Special Tracks.
 
 ~~~python
@@ -845,6 +931,8 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 **使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
 
 **得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Validate history fields against bounded members and resolved active paths.
 

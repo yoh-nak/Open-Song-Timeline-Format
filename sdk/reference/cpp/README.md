@@ -6,6 +6,8 @@
 
 [C++ · preview manual](../../cpp/README.md)
 
+[OSTFの全体図 / Ecosystem map](../../../docs/OVERVIEW.md) · [仕様分野から探す / By area](#by-area)
+
 ## 読み取り専用のスナップショットを作る / Capture original bytes
 
 ~~~cpp
@@ -33,6 +35,128 @@ int main() {
 - [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) (18)
 - [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) (68)
 - [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) (3)
+
+## By area
+
+APIが扱う文書や相互運用契約で探せます。変換など複数の対象に関わる項目はそれぞれに掲載します。
+
+### Core
+
+[全体図での位置 / Role](../../../docs/OVERVIEW.md#core)
+
+- [identifyOstfScoreVersion](archive.md#identifyostfscoreversion)
+- [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview)
+- [OstfChordVoicing](archive.md#ostfchordvoicing)
+- [OstfClipOverview](archive.md#ostfclipoverview)
+- [OstfDirectionOverview](archive.md#ostfdirectionoverview)
+- [OstfEffectiveKeyScale](archive.md#ostfeffectivekeyscale)
+- [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
+- [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes)
+- [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
+- [OstfHarmonySpan](archive.md#ostfharmonyspan)
+- [OstfHarmonyTarget](archive.md#ostfharmonytarget)
+- [OstfImprovisationOverview](archive.md#ostfimprovisationoverview)
+- [OstfKeyChangeOverview](archive.md#ostfkeychangeoverview)
+- [OstfKeyOverview](archive.md#ostfkeyoverview)
+- [OstfMeterOverview](archive.md#ostfmeteroverview)
+- [OstfNoteOverview](archive.md#ostfnoteoverview)
+- [OstfPerformancePlanOverview](archive.md#ostfperformanceplanoverview)
+- [OstfPhrasingOverview](archive.md#ostfphrasingoverview)
+- [OstfPitchRangeDirectionOverview](archive.md#ostfpitchrangedirectionoverview)
+- [OstfpReadOnlyScore](archive.md#ostfpreadonlyscore)
+- [OstfSampleFrameFraction](archive.md#ostfsampleframefraction)
+- [OstfScoreOverview](archive.md#ostfscoreoverview)
+- [OstfSectionOverview](archive.md#ostfsectionoverview)
+- [OstfSongScaleOverview](archive.md#ostfsongscaleoverview)
+- [OstfSpecialTrackOverview](archive.md#ostfspecialtrackoverview)
+- [OstfSpelledPitchClass](archive.md#ostfspelledpitchclass)
+- [OstfTempoOverview](archive.md#ostftempooverview)
+- [OstfTimelineOverview](archive.md#ostftimelineoverview)
+- [OstfTrackOverview](archive.md#ostftrackoverview)
+- [OstfVendorDirectionOverview](archive.md#ostfvendordirectionoverview)
+- [OstfVisitOverview](archive.md#ostfvisitoverview)
+- [OstfVisitPartOverview](archive.md#ostfvisitpartoverview)
+- [OstfVisitSegmentOverview](archive.md#ostfvisitsegmentoverview)
+- [OstfVocalFreedomOverview](archive.md#ostfvocalfreedomoverview)
+- [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
+- [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
+
+### OSTFP
+
+[全体図での位置 / Role](../../../docs/OVERVIEW.md#project)
+
+- [classifyOstfpVersions](archive.md#classifyostfpversions)
+- [DecodeOstfpManifest](archive.md#decodeostfpmanifest)
+- [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson)
+- [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions)
+- [InflateOstfpMember](archive.md#inflateostfpmember)
+- [inflateOstfpWithZlib](archive.md#inflateostfpwithzlib)
+- [inspectOstfpPrefix](archive.md#inspectostfpprefix)
+- [inspectOstfpReadOnly](archive.md#inspectostfpreadonly)
+- [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
+- [inspectOstfpZip](archive.md#inspectostfpzip)
+- [inspectOstfpZip](archive.md#inspectostfpzip-1)
+- [inspectOstfpZip32](archive.md#inspectostfpzip32)
+- [OstfpDeclaredVersions](archive.md#ostfpdeclaredversions)
+- [OstfpManifestProjection](archive.md#ostfpmanifestprojection)
+- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration)
+- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
+- [OstfpReadOnlyInspection](archive.md#ostfpreadonlyinspection)
+- [OstfpReadOnlyLimits](archive.md#ostfpreadonlylimits)
+- [OstfpReadOnlyScore](archive.md#ostfpreadonlyscore)
+- [OstfpResourceBinding](archive.md#ostfpresourcebinding)
+- [OstfpStoredMember](archive.md#ostfpstoredmember)
+- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection)
+- [ostfpUnicode15PathKey](archive.md#ostfpunicode15pathkey)
+- [OstfpUnicodePathKey](archive.md#ostfpunicodepathkey)
+- [OstfpVersionFamily](archive.md#ostfpversionfamily)
+- [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
+- [readOstfpBoundResource](archive.md#readostfpboundresource)
+- [readOstfpDeclaredResource](archive.md#readostfpdeclaredresource)
+- [readOstfpEmbeddedAsset](archive.md#readostfpembeddedasset)
+- [ReadOstfpRange](archive.md#readostfprange)
+- [readOstfpReadOnly](archive.md#readostfpreadonly)
+- [verifyCandidateCompanionScorePins](archive.md#verifycandidatecompanionscorepins)
+- [verifyOstfpManifestMembers](archive.md#verifyostfpmanifestmembers)
+
+### Distributed Session
+
+[全体図での位置 / Role](../../../docs/OVERVIEW.md#session)
+
+- [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
+- [OstfpPreparedSessionRoute](archive.md#ostfppreparedsessionroute)
+
+### OSTF Tools
+
+[全体図での位置 / Role](../../../docs/OVERVIEW.md#tools)
+
+- [discovery_iid](tools.md#discovery_iid)
+- [DiscoveryStage](tools.md#discoverystage)
+- [INoteSplitProposal](tools.md#inotesplitproposal)
+- [IScaleProposal](tools.md#iscaleproposal)
+- [IToolDiscovery](tools.md#itooldiscovery)
+- [IToolProposal](tools.md#itoolproposal)
+- [IVelocityProposal](tools.md#ivelocityproposal)
+- [max_description_bytes](tools.md#max_description_bytes)
+- [note_split_proposal_iid](tools.md#note_split_proposal_iid)
+- [readNoteSplitProposal](tools.md#readnotesplitproposal)
+- [readScaleProposal](tools.md#readscaleproposal)
+- [readToolDescription](tools.md#readtooldescription)
+- [readToolProposal](tools.md#readtoolproposal)
+- [readVelocityProposal](tools.md#readvelocityproposal)
+- [scale_proposal_iid](tools.md#scale_proposal_iid)
+- [tool_proposal_iid](tools.md#tool_proposal_iid)
+- [velocity_proposal_iid](tools.md#velocity_proposal_iid)
+- [writeToolDescription](tools.md#writetooldescription)
+
+### SDK utilities
+
+[全体図での位置 / Role](../../../docs/OVERVIEW.md#sdk)
+
+- [ArtifactIdentity](bytes.md#artifactidentity)
+- [ByteError](bytes.md#byteerror)
+- [ByteSequence](bytes.md#bytesequence)
+
 
 ## 公開名一覧 / A–Z
 

@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　対応するProduction文書に拡張を追加したパッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Append a new host extension to an existing candidate Production member.
 
 ~~~js
@@ -25,6 +27,8 @@ await addCandidateProductionHostExtension(source, expected, limits, namespace, v
 **使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
 
 **得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Add a missing Score subtitle and rebind supported OSTFP companions.
 
@@ -42,6 +46,8 @@ await addOstfpScoreSubtitle(source, expected, subtitle, limits)
 
 **得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Append a candidate checkpoint and explicitly reissue the affected evidence.
 
 ~~~js
@@ -57,6 +63,8 @@ await appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId
 **使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Author and attach an active draft evidence document without binding its own ZIP identity.
 
@@ -74,6 +82,8 @@ await attachDraftPackageEvidence(source, limits, role, id, path, maxDocumentByte
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~js
 AudioModelPlaybackError
 ~~~
@@ -89,6 +99,8 @@ AudioModelPlaybackError
 **使う場面 / When to use**　取り込み時に保存した外部形式の原本を取り出したい。
 
 **得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Extract one explicitly retained Interchange original without transforming its bytes.
 
@@ -106,6 +118,8 @@ await extractOstfpInterchangeOriginal(source, limits, sourceId)
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Inspect saved Render references before changing the default Audio Comp selection.
 
 ~~~js
@@ -121,6 +135,8 @@ await inspectCandidateAudioCompSelection(source, limits, groupId, compId)
 **使う場面 / When to use**　正式版の6.0プロジェクトを、関連文書を含めて開きたい。
 
 **得られるもの / Outcome**　Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Open an edition package for read-only inspection, including all supported companion forms.
 
@@ -138,6 +154,8 @@ await inspectEditionOstfp(source, limits)
 
 **得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Open the M5 candidate package within the scoped companion contract.
 
 ~~~js
@@ -153,6 +171,8 @@ await inspectNativeOstfpCandidate(source, limits)
 **使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
 
 **得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Open a draft-1 package and retain the exact outer and history member bytes.
 
@@ -170,6 +190,8 @@ await inspectNativeOstfpDraft(source, limits)
 
 **得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without writing to disk.
 
 ~~~js
@@ -185,6 +207,8 @@ await inspectOstfp(source, limits)
 **使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it.
 
@@ -202,6 +226,8 @@ await inspectOstfpAudioCompSelection(source, limits, groupId, compId)
 
 **得られるもの / Outcome**　受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Return the saved version combination and local binding targets of an inspected OSTFP.
 
 ~~~js
@@ -217,6 +243,8 @@ await inspectOstfpHostInventory(project)
 **使う場面 / When to use**　旧版プロジェクトを移行してよいか事前に調べたい。
 
 **得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect migration input without changing any original package bytes or version.
 
@@ -234,6 +262,8 @@ await inspectOstfpMigrationSource(source, limits)
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recognize the first two local records. Retain the input without extracting any members.
 
 ~~~js
@@ -249,6 +279,8 @@ inspectOstfpPrefix(source, maxByteLength)
 **使う場面 / When to use**　制作セッションのホスト拡張を扱えるアダプターへ渡したい。
 
 **得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 Read one opaque Production host extension without changing the package or its source bytes.
 
@@ -266,6 +298,8 @@ await inspectOstfpProductionHostExtension(source, limits, namespace, version, op
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Inspect package and companion review requirements before proposing a velocity edit.
 
 ~~~js
@@ -281,6 +315,8 @@ await inspectOstfpVelocityEditScope(source, limits, options)
 **使う場面 / When to use**　別途入手した音素材がプロジェクトの求めるファイルか確認したい。
 
 **得られるもの / Outcome**　ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Check bytes supplied by a host after authorization, without fetching the URI.
 
@@ -298,6 +334,8 @@ await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)
 
 **得られるもの / Outcome**　バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Open a standalone Score or an OSTFP by its bytes and declared edition.
 
 ~~~js
@@ -313,6 +351,8 @@ await openProject(source, limits)
 **使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 ~~~js
 OstfpVelocityEditReviewError
@@ -330,6 +370,8 @@ OstfpVelocityEditReviewError
 
 **得られるもの / Outcome**　譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Create a three-member OSTFP from a standalone Score, preserving its original bytes.
 
 ~~~js
@@ -345,6 +387,8 @@ await packageScore(source, limits, projectId, title)
 **使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
 
 **得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview the package impact of inserting a missing Score subtitle.
 
@@ -362,6 +406,8 @@ await previewOstfpScoreSubtitleAddition(source, subtitle, limits)
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inventory digest bindings affected by replacement of an existing Score subtitle.
 
 ~~~js
@@ -377,6 +423,8 @@ await previewOstfpScoreSubtitleEdit(source, subtitle, limits)
 **使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview the package impact of deleting an existing Score subtitle.
 
@@ -394,6 +442,8 @@ await previewOstfpScoreSubtitleRemoval(source, limits)
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inventory the verified native digest bindings affected by a Score title edit.
 
 ~~~js
@@ -409,6 +459,8 @@ await previewOstfpScoreTitleEdit(source, title, limits)
 **使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
 
 **得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Read one uniquely declared Score or companion by its exact stored path and digest.
 
@@ -426,6 +478,8 @@ await readOstfpDocumentBytes(source, limits, path)
 
 **得られるもの / Outcome**　一意に特定した拡張を取り除いたパッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Remove a uniquely identified host extension from candidate Production.
 
 ~~~js
@@ -441,6 +495,8 @@ await removeCandidateProductionHostExtension(source, expected, limits, namespace
 **使う場面 / When to use**　保存済みの副題を取り除きたい。
 
 **得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Remove an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -458,6 +514,8 @@ await removeOstfpScoreSubtitle(source, expected, limits)
 
 **得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Edit the candidate Manifest title and explicitly reissue its embedded evidence.
 
 ~~~js
@@ -473,6 +531,8 @@ await replaceCandidatePackageTitleAndReissueEvidence(source, limits, title, newI
 **使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
 
 **得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 Replace one existing opaque payload in a candidate OSTFP without rebinding Score.
 
@@ -490,6 +550,8 @@ await replaceCandidateProductionHostExtension(source, expected, limits, namespac
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract.
 
 ~~~js
@@ -505,6 +567,8 @@ await replaceCandidateScoreTitle(source, limits, title)
 **使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
 
 **得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Edit the Manifest title and explicitly reissue every embedded evidence binding.
 
@@ -522,6 +586,8 @@ await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, 
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Edit the Score title, rebind allowed companions and reissue evidence.
 
 ~~~js
@@ -537,6 +603,8 @@ await replaceDraftScoreTitleAndReissueEvidence(source, limits, title, newIds, ma
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Produce a new minimal OSTFP with a changed Score title and matching Manifest digest.
 
@@ -554,6 +622,8 @@ await replaceMinimalOstfpScoreTitle(source, expected, title, limits)
 
 **得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Replace an existing Score subtitle and rebind supported OSTFP companions.
 
 ~~~js
@@ -569,6 +639,8 @@ await replaceOstfpScoreSubtitle(source, expected, subtitle, limits)
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Replace a Score title in OSTFP while retaining all declared local assets and bindings.
 
@@ -586,6 +658,8 @@ await replaceOstfpScoreTitle(source, expected, title, limits)
 
 **得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Set a candidate Score subtitle, or remove it by supplying null.
 
 ~~~js
@@ -601,6 +675,8 @@ await setCandidateScoreSubtitle(source, limits, subtitle)
 **使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Set a draft Score subtitle, or remove it by supplying null.
 
@@ -618,6 +694,8 @@ await setDraftScoreSubtitleAndReissueEvidence(source, limits, subtitle, newIds, 
 
 **得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate.
 
 ~~~js
@@ -633,6 +711,8 @@ await transferReviewedProductionHostExtension(source, expectedSource, target, ex
 **使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Report Audio Model findings in a candidate OSTFP package.
 
@@ -650,6 +730,8 @@ await validateCandidateAudioModel(source, limits)
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package.
 
 ~~~js
@@ -665,6 +747,8 @@ await validateCandidateAudioTakeGroups(source, limits, maxChecks)
 **使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Report Audio Model findings from the native package reader.
 
@@ -682,6 +766,8 @@ await validateDraftAudioModel(source, limits)
 
 **得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Run bounded baseline package checks, retaining captured bytes when a stage fails.
 
 ~~~js
@@ -697,6 +783,8 @@ await validateOstfp(source, limits)
 **使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Inspect the supported Audio Model semantics of a baseline OSTFP project.
 
@@ -714,6 +802,8 @@ await validateOstfpAudioModel(source, limits)
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report saved Production Audio Take Group selection diagnostics for an OSTFP package.
 
 ~~~js
@@ -729,6 +819,8 @@ await validateOstfpAudioTakeGroups(source, limits, maxChecks)
 **使う場面 / When to use**　内包Scoreの資源宣言で不正な行を見つけたい。
 
 **得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Report resource structure findings at the actual Manifest Score member path.
 
@@ -746,6 +838,8 @@ await validateOstfpCoreResourceStructure(source, limits)
 
 **得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Report Manifest asset and binding structure without resolving the declarations.
 
 ~~~js
@@ -761,6 +855,8 @@ await validateOstfpManifestAssetStructure(source, limits)
 **使う場面 / When to use**　Manifest自体の記述を検査したい。
 
 **得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Report bounded Manifest 1.4.0 structure before member or resource resolution.
 
@@ -778,6 +874,8 @@ await validateOstfpManifestStructure(source, limits)
 
 **得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Report baseline Score and supported companion resource structure findings.
 
 ~~~js
@@ -793,6 +891,8 @@ await validateOstfpResourceStructure(source, limits)
 **使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
 
 **得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Change the saved selection among existing Audio Comps in a candidate OSTFP.
 
@@ -810,6 +910,8 @@ await writeCandidateAudioCompSelection(source, expected, limits, groupId, compId
 
 **得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0.
 
 ~~~js
@@ -826,6 +928,8 @@ await writeOstfpAudioCompSelection(source, expected, limits, groupId, compId)
 
 **得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Prepare an OSTFP velocity edit restricted to the named Comp's output Notes.
 
 ~~~js
@@ -841,6 +945,8 @@ await writeOstfpCompOutputVelocities(source, expected, limits, maxChecks, groupI
 **使う場面 / When to use**　素材を含む.ostfpプロジェクトのノートを分割して保存したい。
 
 **得られるもの / Outcome**　対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 ![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
 
@@ -862,6 +968,8 @@ await writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedId
 
 **得られるもの / Outcome**　選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 ![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
 
 1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
@@ -882,6 +990,8 @@ await writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds
 
 **得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Add Scales to an OSTFP 1.4 Score with optional routing-only Production.
 
 ~~~js
@@ -897,6 +1007,8 @@ await writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, pro
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 Prepare one baseline or candidate OSTFP output for multiple direct Clip edits.
 

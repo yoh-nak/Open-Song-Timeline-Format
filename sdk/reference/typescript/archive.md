@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　対応するProduction文書に拡張を追加したパッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Append a new host extension to an existing candidate Production member.
 
 ~~~typescript
@@ -27,6 +29,8 @@ addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Artif
 **使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
 
 **得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Add a missing Score subtitle and rebind supported OSTFP companions.
 
@@ -46,6 +50,8 @@ addOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, 
 
 **得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Append a candidate checkpoint and explicitly reissue the affected evidence.
 
 ~~~typescript
@@ -63,6 +69,8 @@ appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: Ost
 **使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Author and attach an active draft evidence document without binding its own ZIP identity.
 
@@ -82,6 +90,8 @@ attachDraftPackageEvidence(source: Uint8Array, limits: OstfpLimits, role: Packag
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 AudioModelPlaybackError
 ~~~
@@ -97,6 +107,8 @@ AudioModelPlaybackError
 **使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 DraftAudioModelDeferredRender
@@ -119,6 +131,8 @@ DraftAudioModelDeferredRender
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 DraftAudioModelDiagnostic
 ~~~
@@ -138,6 +152,8 @@ DraftAudioModelDiagnostic
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~typescript
 DraftScoreMetadataEditOptions
 ~~~
@@ -155,6 +171,8 @@ DraftScoreMetadataEditOptions
 **使う場面 / When to use**　取り込み時に保存した外部形式の原本を取り出したい。
 
 **得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Extract one explicitly retained Interchange original without transforming its bytes.
 
@@ -174,6 +192,8 @@ extractOstfpInterchangeOriginal(source: Uint8Array, limits: OstfpLimits, sourceI
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Inspect saved Render references before changing the default Audio Comp selection.
 
 ~~~typescript
@@ -191,6 +211,8 @@ inspectCandidateAudioCompSelection(source: Uint8Array, limits: OstfpLimits, grou
 **使う場面 / When to use**　正式版の6.0プロジェクトを、関連文書を含めて開きたい。
 
 **得られるもの / Outcome**　Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Open an edition package for read-only inspection, including all supported companion forms.
 
@@ -210,6 +232,8 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Open the M5 candidate package within the scoped companion contract.
 
 ~~~typescript
@@ -227,6 +251,8 @@ inspectNativeOstfpCandidate(source: Uint8Array, limits: OstfpLimits): Promise<Os
 **使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
 
 **得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Open a draft-1 package and retain the exact outer and history member bytes.
 
@@ -246,6 +272,8 @@ inspectNativeOstfpDraft(source: Uint8Array, limits: OstfpLimits): Promise<OstfpI
 
 **得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without writing to disk.
 
 ~~~typescript
@@ -263,6 +291,8 @@ inspectOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspection>
 **使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it.
 
@@ -282,6 +312,8 @@ inspectOstfpAudioCompSelection(source: Uint8Array, limits: OstfpLimits, groupId:
 
 **得られるもの / Outcome**　受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Return the saved version combination and local binding targets of an inspected OSTFP.
 
 ~~~typescript
@@ -299,6 +331,8 @@ inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>): Promise<{ 
 **使う場面 / When to use**　旧版プロジェクトを移行してよいか事前に調べたい。
 
 **得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect migration input without changing any original package bytes or version.
 
@@ -318,6 +352,8 @@ inspectOstfpMigrationSource(source: Uint8Array, limits: OstfpLimits): Promise<Re
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recognize the first two local records. Retain the input without extracting any members.
 
 ~~~typescript
@@ -335,6 +371,8 @@ inspectOstfpPrefix(source: Uint8Array, maxByteLength: number): OstfpPrefixInspec
 **使う場面 / When to use**　制作セッションのホスト拡張を扱えるアダプターへ渡したい。
 
 **得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 Read one opaque Production host extension without changing the package or its source bytes.
 
@@ -354,6 +392,8 @@ inspectOstfpProductionHostExtension(source: Uint8Array, limits: OstfpLimits, nam
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Inspect package and companion review requirements before proposing a velocity edit.
 
 ~~~typescript
@@ -371,6 +411,8 @@ inspectOstfpVelocityEditScope(source: Uint8Array, limits: OstfpLimits, options: 
 **使う場面 / When to use**　別途入手した音素材がプロジェクトの求めるファイルか確認したい。
 
 **得られるもの / Outcome**　ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Check bytes supplied by a host after authorization, without fetching the URI.
 
@@ -390,6 +432,8 @@ inspectSuppliedOstfpExternalAsset(project: OstfpInspection<CoreReadVersion>, ass
 
 **得られるもの / Outcome**　バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Open a standalone Score or an OSTFP by its bytes and declared edition.
 
 ~~~typescript
@@ -407,6 +451,8 @@ openProject(source: Uint8Array, limits: OstfpLimits): Promise<CoreInspection<"6.
 **使う場面 / When to use**　採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
 
 **得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpAudioCropCheck
@@ -431,6 +477,8 @@ OstfpAudioCropCheck
 
 **得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpAudioSelectionDiagnostic
 ~~~
@@ -453,6 +501,8 @@ OstfpAudioSelectionDiagnostic
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpAudioVisitInspection
 ~~~
@@ -471,6 +521,8 @@ OstfpAudioVisitInspection
 **使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpAudioVisitSegment
@@ -491,6 +543,8 @@ OstfpAudioVisitSegment
 **使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpAudioVisitSlice
@@ -518,6 +572,8 @@ OstfpAudioVisitSlice
 
 **得られるもの / Outcome**　レーン、制御先、値の出典と評価値を対応付けて扱える。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpAutomationValue
 ~~~
@@ -538,6 +594,8 @@ OstfpAutomationValue
 **使う場面 / When to use**　有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
 
 **得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpFixedVisitEvents
@@ -561,6 +619,8 @@ OstfpFixedVisitEvents
 **使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
 
 **得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpInspection
@@ -607,6 +667,8 @@ OstfpInspection
 
 **得られるもの / Outcome**　アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~typescript
 OstfpLimits
 ~~~
@@ -626,6 +688,8 @@ OstfpLimits
 **使う場面 / When to use**　演奏時に手動指定や起動順などの条件でテイクを選びたい。
 
 **得られるもの / Outcome**　ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpLiveAudioInspection
@@ -647,6 +711,8 @@ OstfpLiveAudioInspection
 
 **得られるもの / Outcome**　ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpLiveAudioOptions
 ~~~
@@ -664,6 +730,8 @@ OstfpLiveAudioOptions
 **使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpMidiEntryOrder
@@ -685,6 +753,8 @@ OstfpMidiEntryOrder
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~typescript
 OstfpMidiEntryProgram
 ~~~
@@ -703,6 +773,8 @@ OstfpMidiEntryProgram
 **使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpMidiEntryState
@@ -725,6 +797,8 @@ OstfpMidiEntryState
 **使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpMidiEntryWarning
@@ -751,6 +825,8 @@ OstfpMidiEntryWarning
 
 **得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sourceFrameCount: number; } & ( { status: "missing-sample-rate" | "invalid-tempo-map" | "missing-tempo" | "precision-limit" } | { status: "integrated"; start: { readonly numerator: string; readonly denominator: string }; end: { readonly numerator: string; readonly denominator: string }; exhaustion: "exhausted-at-entry" | "reaches-window-end" | "within-window" } )>
 ~~~
@@ -762,6 +838,8 @@ type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sou
 **使う場面 / When to use**　保存済みのプラグイン状態を復元するのに必要な素材を探したい。
 
 **得られるもの / Outcome**　デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpNativeStateInspection
@@ -781,6 +859,8 @@ OstfpNativeStateInspection
 **使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
 
 **得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpPlaybackAtInspection
@@ -802,6 +882,8 @@ OstfpPlaybackAtInspection
 **使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
 
 **得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpPlaybackAtRegion
@@ -825,6 +907,8 @@ OstfpPlaybackAtRegion
 
 **得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpPlaybackInspection
 ~~~
@@ -842,6 +926,8 @@ OstfpPlaybackInspection
 **使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
 
 **得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpPlaybackRegionInspection
@@ -863,6 +949,8 @@ OstfpPlaybackRegionInspection
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpPlaybackRouteAt
 ~~~
@@ -879,6 +967,8 @@ OstfpPlaybackRouteAt
 **使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpPlaybackRoutingAt
@@ -897,6 +987,8 @@ OstfpPlaybackRoutingAt
 **使う場面 / When to use**　デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
 
 **得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
 ~~~typescript
 OstfpPortableDeviceInspection
@@ -921,6 +1013,8 @@ OstfpPortableDeviceInspection
 
 **得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 ~~~typescript
 OstfpPortableRoutingInspection
 ~~~
@@ -940,6 +1034,8 @@ OstfpPortableRoutingInspection
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~typescript
 OstfpPrefixInspection
 ~~~
@@ -958,6 +1054,8 @@ OstfpPrefixInspection
 **使う場面 / When to use**　ミキサーのエフェクト列を保存時の順番と状態で表示したい。
 
 **得られるもの / Outcome**　各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpProductionDeviceSlot
@@ -982,6 +1080,8 @@ OstfpProductionDeviceSlot
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpProductionRoute
 ~~~
@@ -1002,6 +1102,8 @@ OstfpProductionRoute
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpProductionRoutingInspection
 ~~~
@@ -1019,6 +1121,8 @@ OstfpProductionRoutingInspection
 **使う場面 / When to use**　プラグインを使えない環境で、保存された代替レンダーを探したい。
 
 **得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpRenderAlternativeInspection
@@ -1045,6 +1149,8 @@ OstfpRenderAlternativeInspection
 
 **得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 type OstfpResourceMetadataIssue = | "coefficient-byte-length" | "sample-rate" | "audio-channels" | "source-frame-range" | "sample-loop-range"
 ~~~
@@ -1056,6 +1162,8 @@ type OstfpResourceMetadataIssue = | "coefficient-byte-length" | "sample-rate" | 
 **使う場面 / When to use**　グラフや付属文書から指した素材が使えない理由を調べたい。
 
 **得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 ~~~typescript
 OstfpResourceUseInspection
@@ -1080,6 +1188,8 @@ OstfpResourceUseInspection
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Preview for a Score subtitle replacement.
 
 ~~~typescript
@@ -1095,6 +1205,8 @@ OstfpScoreSubtitleEditPreview
 **使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview for adding or removing the Score subtitle.
 
@@ -1112,6 +1224,8 @@ OstfpScoreSubtitlePresenceEditPreview
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Preview for a Score title replacement.
 
 ~~~typescript
@@ -1127,6 +1241,8 @@ OstfpScoreTitleEditPreview
 **使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpScoreTitleImpact
@@ -1149,6 +1265,8 @@ OstfpScoreTitleImpact
 
 **得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpSidechainInspection
 ~~~
@@ -1169,6 +1287,8 @@ OstfpSidechainInspection
 
 **得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpSoloInspection
 ~~~
@@ -1188,6 +1308,8 @@ OstfpSoloInspection
 
 **得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~typescript
 OstfpStoredRenderersInspection
 ~~~
@@ -1204,6 +1326,8 @@ OstfpStoredRenderersInspection
 **使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 ~~~typescript
 OstfpVelocityEditReview
@@ -1225,6 +1349,8 @@ OstfpVelocityEditReview
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 ~~~typescript
 OstfpVelocityEditReviewError
 ~~~
@@ -1240,6 +1366,8 @@ OstfpVelocityEditReviewError
 **使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
 
 **得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpVisitPlaybackInspection
@@ -1261,6 +1389,8 @@ OstfpVisitPlaybackInspection
 **使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
 
 **得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 OstfpVisitScoreTrackInspection
@@ -1287,6 +1417,8 @@ OstfpVisitScoreTrackInspection
 
 **得られるもの / Outcome**　譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Create a three-member OSTFP from a standalone Score, preserving its original bytes.
 
 ~~~typescript
@@ -1304,6 +1436,8 @@ packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: 
 **使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
 
 **得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview the package impact of inserting a missing Score subtitle.
 
@@ -1323,6 +1457,8 @@ previewOstfpScoreSubtitleAddition(source: Uint8Array, subtitle: string, limits: 
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inventory digest bindings affected by replacement of an existing Score subtitle.
 
 ~~~typescript
@@ -1340,6 +1476,8 @@ previewOstfpScoreSubtitleEdit(source: Uint8Array, subtitle: string, limits: Ostf
 **使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview the package impact of deleting an existing Score subtitle.
 
@@ -1359,6 +1497,8 @@ previewOstfpScoreSubtitleRemoval(source: Uint8Array, limits: OstfpLimits): Promi
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inventory the verified native digest bindings affected by a Score title edit.
 
 ~~~typescript
@@ -1376,6 +1516,8 @@ previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimit
 **使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
 
 **得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Read one uniquely declared Score or companion by its exact stored path and digest.
 
@@ -1395,6 +1537,8 @@ readOstfpDocumentBytes(source: Uint8Array, limits: OstfpLimits, path: string): P
 
 **得られるもの / Outcome**　一意に特定した拡張を取り除いたパッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Remove a uniquely identified host extension from candidate Production.
 
 ~~~typescript
@@ -1412,6 +1556,8 @@ removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Ar
 **使う場面 / When to use**　保存済みの副題を取り除きたい。
 
 **得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Remove an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -1431,6 +1577,8 @@ removeOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Edit the candidate Manifest title and explicitly reissue its embedded evidence.
 
 ~~~typescript
@@ -1448,6 +1596,8 @@ replaceCandidatePackageTitleAndReissueEvidence(source: Uint8Array, limits: Ostfp
 **使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
 
 **得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 Replace one existing opaque payload in a candidate OSTFP without rebinding Score.
 
@@ -1467,6 +1617,8 @@ replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<A
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract.
 
 ~~~typescript
@@ -1484,6 +1636,8 @@ replaceCandidateScoreTitle(source: Uint8Array, limits: OstfpLimits, title: strin
 **使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
 
 **得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Edit the Manifest title and explicitly reissue every embedded evidence binding.
 
@@ -1503,6 +1657,8 @@ replaceDraftPackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimi
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Edit the Score title, rebind allowed companions and reissue evidence.
 
 ~~~typescript
@@ -1520,6 +1676,8 @@ replaceDraftScoreTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Produce a new minimal OSTFP with a changed Score title and matching Manifest digest.
 
@@ -1539,6 +1697,8 @@ replaceMinimalOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIde
 
 **得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Replace an existing Score subtitle and rebind supported OSTFP companions.
 
 ~~~typescript
@@ -1556,6 +1716,8 @@ replaceOstfpScoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Replace a Score title in OSTFP while retaining all declared local assets and bindings.
 
@@ -1575,6 +1737,8 @@ replaceOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>,
 
 **得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Set a candidate Score subtitle, or remove it by supplying null.
 
 ~~~typescript
@@ -1592,6 +1756,8 @@ setCandidateScoreSubtitle(source: Uint8Array, limits: OstfpLimits, subtitle: str
 **使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Set a draft Score subtitle, or remove it by supplying null.
 
@@ -1611,6 +1777,8 @@ setDraftScoreSubtitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits,
 
 **得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate.
 
 ~~~typescript
@@ -1628,6 +1796,8 @@ transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Read
 **使う場面 / When to use**　文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。
 
 **得られるもの / Outcome**　所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~typescript
 UnboundOstfpResource
@@ -1647,6 +1817,8 @@ UnboundOstfpResource
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report Audio Model findings in a candidate OSTFP package.
 
 ~~~typescript
@@ -1664,6 +1836,8 @@ validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Re
 **使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package.
 
@@ -1683,6 +1857,8 @@ validateCandidateAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChe
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report Audio Model findings from the native package reader.
 
 ~~~typescript
@@ -1700,6 +1876,8 @@ validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 **使う場面 / When to use**　プロジェクトを開けない理由を段階別に利用者に示したい。
 
 **得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Run bounded baseline package checks, retaining captured bytes when a stage fails.
 
@@ -1719,6 +1897,8 @@ validateOstfp(source: Uint8Array, limits: OstfpLimits): Promise<Readonly<{ stage
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Inspect the supported Audio Model semantics of a baseline OSTFP project.
 
 ~~~typescript
@@ -1736,6 +1916,8 @@ validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 **使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Report saved Production Audio Take Group selection diagnostics for an OSTFP package.
 
@@ -1755,6 +1937,8 @@ validateOstfpAudioTakeGroups(source: Uint8Array, limits: OstfpLimits, maxChecks 
 
 **得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Report resource structure findings at the actual Manifest Score member path.
 
 ~~~typescript
@@ -1772,6 +1956,8 @@ validateOstfpCoreResourceStructure(source: Uint8Array, limits: OstfpLimits): Pro
 **使う場面 / When to use**　素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
 
 **得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Report Manifest asset and binding structure without resolving the declarations.
 
@@ -1791,6 +1977,8 @@ validateOstfpManifestAssetStructure(source: Uint8Array, limits: OstfpLimits): Pr
 
 **得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Report bounded Manifest 1.4.0 structure before member or resource resolution.
 
 ~~~typescript
@@ -1808,6 +1996,8 @@ validateOstfpManifestStructure(source: Uint8Array, limits: OstfpLimits): Promise
 **使う場面 / When to use**　譜面やDSP文書の資源行をまとめて点検したい。
 
 **得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Report baseline Score and supported companion resource structure findings.
 
@@ -1827,6 +2017,8 @@ validateOstfpResourceStructure(source: Uint8Array, limits: OstfpLimits): Promise
 
 **得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Change the saved selection among existing Audio Comps in a candidate OSTFP.
 
 ~~~typescript
@@ -1844,6 +2036,8 @@ writeCandidateAudioCompSelection(source: Uint8Array, expected: Readonly<Artifact
 **使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
 
 **得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0.
 
@@ -1863,6 +2057,8 @@ writeOstfpAudioCompSelection(source: Uint8Array, expected: Readonly<ArtifactIden
 
 **得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Prepare an OSTFP velocity edit restricted to the named Comp's output Notes.
 
 ~~~typescript
@@ -1880,6 +2076,8 @@ writeOstfpCompOutputVelocities(source: Uint8Array, expected: Readonly<ArtifactId
 **使う場面 / When to use**　素材を含む.ostfpプロジェクトのノートを分割して保存したい。
 
 **得られるもの / Outcome**　対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 ![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
 
@@ -1903,6 +2101,8 @@ writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, l
 
 **得られるもの / Outcome**　選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 ![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
 
 1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
@@ -1925,6 +2125,8 @@ writeOstfpNoteVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Add Scales to an OSTFP 1.4 Score with optional routing-only Production.
 
 ~~~typescript
@@ -1942,6 +2144,8 @@ writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 Prepare one baseline or candidate OSTFP output for multiple direct Clip edits.
 

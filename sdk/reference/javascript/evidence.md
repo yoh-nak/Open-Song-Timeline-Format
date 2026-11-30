@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Author a binding to an exact draft artifact without executing a request or making an observation.
 
 ~~~js
@@ -25,6 +27,8 @@ await authorDraftEvidence(source, limits, input)
 **使う場面 / When to use**　必要な操作と条件に合う実装を選びたい。
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Compare declared conditions for one explicitly named offer.
 
@@ -42,6 +46,8 @@ checkImplementationOffer(source, maxByteLength, offerId, request)
 
 **得られるもの / Outcome**　この言語実装が宣言する対応操作と条件をUTF-8で取得できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Return a fresh UTF-8 snapshot of this binding's bounded operation offers.
 
 ~~~js
@@ -57,6 +63,8 @@ describeCapabilities()
 **使う場面 / When to use**　他のアプリがどの機能に対応すると宣言しているか知りたい。
 
 **得られるもの / Outcome**　プロファイルとローカル参照を読んで、候補になる機能を調べられる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Inspect declaration references and retain the exact bytes without resolving evidence artifacts.
 
@@ -74,6 +82,8 @@ inspectImplementationProfile(source, maxByteLength)
 
 **得られるもの / Outcome**　グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Verify a supplied evidence artifact and resolve only supported native report record types.
 
 ~~~js
@@ -90,6 +100,8 @@ await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evi
 
 **得られるもの / Outcome**　観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Inspect only the selected observation's Manifest resource bindings.
 
 ~~~js
@@ -105,6 +117,8 @@ await inspectPackagedObservationAvailability(source, maxProfileBytes, claimId, e
 **使う場面 / When to use**　符号付き16ビットWAVEの観測を音声サンプルで照合したい。
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 A comparison mismatch after the evidence and both PCM operands were verified.
 
@@ -125,6 +139,8 @@ PcmComparisonUnavailableError
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~js
 pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 ~~~
@@ -136,6 +152,8 @@ pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 **使う場面 / When to use**　再現性レポートの一致判定を実データで追試したい。
 
 **得られるもの / Outcome**　検証した参照先を使い、対象の一致条件を評価できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Recompute a native equality criterion over verified resource bindings.
 
@@ -153,6 +171,8 @@ await recomputeImplementationObservationEquality(source, maxProfileBytes, claimI
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder.
 
 ~~~js
@@ -168,6 +188,8 @@ await recomputeImplementationObservationPcm(source, maxProfileBytes, claimId, ev
 **使う場面 / When to use**　パッケージ内の観測結果を、指定した根拠資料を使って追試したい。
 
 **得られるもの / Outcome**　パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Recompute a native comparison using package bindings and explicitly supplied external evidence.
 
@@ -185,6 +207,8 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 
 **得られるもの / Outcome**　固定版の対応条件について比較を実行し、その結果を記録できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
 
 ~~~js
@@ -200,6 +224,8 @@ await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourc
 **使う場面 / When to use**　必要な操作と条件に合う実装を選びたい。
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Choose the first fully matched declaration in document order.
 
@@ -217,6 +243,8 @@ selectOffer(source, maxByteLength, request)
 
 **得られるもの / Outcome**　グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Validate document-local declarations without selecting or executing an observation.
 
 ~~~js
@@ -232,6 +260,8 @@ validateReproducibilityGraph(source, maxBytes, maxFindings)
 **使う場面 / When to use**　外部から渡された根拠が指定の資料と対応するか確かめたい。
 
 **得られるもの / Outcome**　資料の識別情報を照合して、その根拠が指す対象を確認できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Verify a bounded external JSON binding against the exact draft package it claims.
 
@@ -249,6 +279,8 @@ await verifyDraftEvidence(source, limits, evidence, maxEvidenceBytes)
 
 **得られるもの / Outcome**　観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Verify direct artifact bindings of an observation reported as met or unmet.
 
 ~~~js
@@ -264,6 +296,8 @@ await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, 
 **使う場面 / When to use**　プロジェクトと一緒に渡されたPCM監査を点検したい。
 
 **得られるもの / Outcome**　対象パッケージで監査の記録や由来を検証できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify archive pins, provenance, and selected evidence bytes without rerunning the comparison.
 
@@ -281,6 +315,8 @@ await verifyPackagedPcmAudit(audit, source, maxProfileBytes, claimId, evidenceIn
 
 **得られるもの / Outcome**　対象パッケージで監査の記録や由来を検証できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recheck the saved package/external classification of the listed resources.
 
 ~~~js
@@ -297,6 +333,8 @@ await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)
 
 **得られるもの / Outcome**　記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Recheck the report and the resources explicitly listed in a version 1 local audit.
 
 ~~~js
@@ -312,6 +350,8 @@ await verifyPcmAuditRecord(audit, reportSource, maxReportBytes, suppliedResource
 **使う場面 / When to use**　音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい。
 
 **得られるもの / Outcome**　記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Recheck all evidence required by the caller's selected observation scope.
 

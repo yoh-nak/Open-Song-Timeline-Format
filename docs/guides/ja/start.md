@@ -1,5 +1,7 @@
 # OSTF SDKをインストールする
 
+[Lite、Core、OSTFP、Toolsの使い分けを図で見る](../../OVERVIEW.md)
+
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
 Node.js（JavaScript／TypeScript）またはPythonを選び、SDK 0.4.0をインストールします。最後に、インストールしたSDKのバージョンを確認します。

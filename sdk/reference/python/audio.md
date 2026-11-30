@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 ~~~python
 DraftDspFallbackReplacement
 ~~~
@@ -33,6 +35,8 @@ DraftDspFallbackReplacement
 
 **得られるもの / Outcome**　対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。
 
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound) · [Core](../../../docs/OVERVIEW.md#core)
+
 ![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
 
 横軸は譜面上のtick、点はenergyの評価値です。最初の0.25をこの曲の規則で変換するとベロシティ案は60。譜面に保存された値は80です。 The sampled energy drives a velocity proposal while the original note keeps its saved velocity.
@@ -55,6 +59,8 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 **得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
 
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 ![直列ゲインとディレイを通した左チャンネルの入力・出力サンプル](../music/serial-delay.svg)
 
 横軸はフレーム番号。入力の +1 と +0.25 が2フレーム後に −2 と −0.5 になります。図はテールを含む生のレンダー出力です。 The raw output inverts and doubles the input two frames later, including the tail.
@@ -74,6 +80,8 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 **使う場面 / When to use**　あるtickで表情カーブが指している値を読みたい。
 
 **得られるもの / Outcome**　対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。
+
+**仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
 ![メロディーのenergyレーンの上昇と、最初の音に対するベロシティ提案](../music/expression.svg)
 
@@ -96,6 +104,8 @@ sample_expression_source_lane(project: OstfpInspection, lane_id: str, at_tick: i
 **使う場面 / When to use**　古くなったDSPの代替音声を置き換える案を事前点検したい。
 
 **得られるもの / Outcome**　既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
 Validate one authored replacement and return the captured candidate for host commit.
 

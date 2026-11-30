@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~python
 DRAFT_VST3_TOOL_DISCOVERY_ID = '20fda269-4a56-44e5-9749-5ef691965433'
 ~~~
@@ -21,6 +23,8 @@ DRAFT_VST3_TOOL_DISCOVERY_ID = '20fda269-4a56-44e5-9749-5ef691965433'
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 DraftClipVelocityEdit
@@ -43,6 +47,8 @@ DraftClipVelocityEdit
 
 **得られるもの / Outcome**　分割前の原本、分割後の出力、読み直した検査結果を参照できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 DraftCoreNoteSplitOutput
 ~~~
@@ -63,6 +69,8 @@ DraftCoreNoteSplitOutput
 
 **得られるもの / Outcome**　原本と更新後のバイト、および更新後の譜面の検査結果を参照できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 DraftCoreVelocityOutput
 ~~~
@@ -82,6 +90,8 @@ DraftCoreVelocityOutput
 **使う場面 / When to use**　選択範囲のスケール編集をホストの確定・Undoに結び付けたい。
 
 **得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Own one project's edit state. The caller owns durable storage.
 
@@ -107,6 +117,8 @@ DraftOstfpScaleHost
 
 **得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftOstfpScaleSelection
 ~~~
@@ -124,6 +136,8 @@ DraftOstfpScaleSelection
 
 **得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftOstfpScaleSnapshot
 ~~~
@@ -140,6 +154,8 @@ DraftOstfpScaleSnapshot
 **使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
 
 **得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~python
 DraftScaleContext
@@ -164,6 +180,8 @@ DraftScaleContext
 
 **得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~python
 DraftVelocityChange
 ~~~
@@ -184,6 +202,8 @@ DraftVelocityChange
 
 **得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Encode only the public revision 1 request fields for IScaleProposal.
 
 ~~~python
@@ -201,6 +221,8 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 **使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Encode an agreed operation with the caller's original JSON input bytes.
 
@@ -220,6 +242,8 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Read the selected Comp's declared source-to-output Note links in order.
 
 ~~~python
@@ -237,6 +261,8 @@ inspect_draft_core_comp_note_links(source: bytes, max_byte_length: int, max_chec
 **使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
 
 **得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Select the highest shared revision and eligible operations in declaration order.
 
@@ -256,6 +282,8 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Check proposed strokes against host-owned selected Note intervals.
 
 ~~~python
@@ -273,6 +301,8 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 **使う場面 / When to use**　受け取ったスケール案が、選択小節のどこに配置されるか確認したい。
 
 **得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Validate a bounded add-only payload before host staging.
 
@@ -292,6 +322,8 @@ parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -> tu
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Decode the bounded UTF-8 descriptor before attempting negotiation.
 
 ~~~python
@@ -309,6 +341,8 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 **使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Validate the common request envelope. Operation adapters validate input.
 
@@ -328,6 +362,8 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Decode only the proposed changes. Selection and project identity belong to the host.
 
 ~~~python
@@ -345,6 +381,8 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Bind validated host-owned candidates to explicit direct Score destinations.
 
@@ -364,6 +402,8 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 
 **得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Read intersecting Core harmony placements in their authored order.
 
 ~~~python
@@ -381,6 +421,8 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 **使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
 
 **得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Locate explicitly selected Notes in the chosen Comp's authored output Clips.
 
@@ -400,6 +442,8 @@ resolve_draft_core_comp_output_notes(source: bytes, max_byte_length: int, max_ch
 
 **得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core Take Groups before looking up a host-selected Comp.
 
 ~~~python
@@ -417,6 +461,8 @@ resolve_draft_core_velocity_comp_spans(source: bytes, max_byte_length: int, max_
 **使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
 
 **得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Project the host-selected Core Comp region list to editable ownership spans.
 
@@ -436,6 +482,8 @@ resolve_draft_velocity_comp_spans(track_id: str, regions: Sequence[Mapping[str, 
 
 **得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Resolve Note candidates for each adopted ownership interval.
 
 ~~~python
@@ -453,6 +501,8 @@ resolve_draft_velocity_owner_notes(start_tick: int, end_tick: int, spans: Sequen
 **使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
 
 **得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Partition an edit range using the host's adopted Take/Clip ownership.
 
@@ -472,6 +522,8 @@ resolve_draft_velocity_owner_spans(start_tick: int, end_tick: int, spans: Sequen
 
 **得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Resolve a host-supplied range in the active Take while preserving missing velocities.
 
 ~~~python
@@ -489,6 +541,8 @@ resolve_draft_velocity_scope(notes: Sequence[Mapping[str, object]], start_tick: 
 **使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
 
 **得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Resolve a Core Chord or Section by ID in Score ticks.
 
@@ -508,6 +562,8 @@ resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: s
 
 **得られるもの / Outcome**　元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Assign host-provided IDs to a proposal at the same project revision.
 
 ~~~python
@@ -526,6 +582,8 @@ stage_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **得られるもの / Outcome**　改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Stage additions against the host's current revision and existing Scale placements.
 
 ~~~python
@@ -543,6 +601,8 @@ stage_draft_scale_additions(source: bytes, start_tick: int, end_tick: int, expec
 **使う場面 / When to use**　自作ホストで、選択範囲の編集に対応するツールだけを提示したい。
 
 **得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~python
 ToolAgreement
@@ -563,6 +623,8 @@ ToolAgreement
 
 **得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~python
 ToolCapabilities
 ~~~
@@ -582,6 +644,8 @@ ToolCapabilities
 
 **得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~python
 ToolOperation
 ~~~
@@ -599,6 +663,8 @@ ToolOperation
 **使う場面 / When to use**　異なるツールへ同じ契約で編集案を依頼したい。
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 ~~~python
 ToolProposalRequest
@@ -621,6 +687,8 @@ ToolProposalRequest
 
 **得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Prepare a velocity-only edit to the explicitly selected Comp's authored outputs.
 
 ~~~python
@@ -638,6 +706,8 @@ write_draft_core_comp_output_velocities(source: bytes, expected: ArtifactIdentit
 **使う場面 / When to use**　単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい。
 
 **得られるもの / Outcome**　指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
 
@@ -661,6 +731,8 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **得られるもの / Outcome**　指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
 
 1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
@@ -683,6 +755,8 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Build a standalone Score with only the selected Scale array extended.
 
 ~~~python
@@ -700,6 +774,8 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Prepare one candidate for distinct direct Clip owners on a pinned Score.
 

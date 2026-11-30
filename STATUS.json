@@ -5,6 +5,7 @@
     "scope": "Standalone fixed orderedFinite performance-clock note query with empty Visit Parts and materialized per-Visit Comp selections",
     "fixture": "sdk/fixtures/core-visit-note-window.json", "example": "examples/sdk/visit-note-window/repeat.ostf",
     "added": ["readCoreVisitNoteWindow", "read_core_visit_note_window", "CoreVisitNote"], "removed": [],
+    "overview": "docs/OVERVIEW.md", "apiReadingAreas": 11, "areaClassifiedEntries": 1261,
     "crossBindingCases": 27, "next": "Support fixed and silent per-track Visit Parts with explicit diagnostics for open realization."
   },
   "maintainedApiReference": {

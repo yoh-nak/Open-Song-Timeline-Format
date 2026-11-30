@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 Stable diagnostic categories shared with the other SDKs.
 
 ~~~rust
@@ -40,6 +42,8 @@ pub enum ByteError
 
 **得られるもの / Outcome**　上限内で元バイトを保持し、必要な範囲を後から読み出せる。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 An owned snapshot of bytes captured before parsing or editing.
 
 ~~~rust
@@ -62,6 +66,8 @@ pub struct ByteSequence(Vec<u8>)
 **使う場面 / When to use**　素材の原本をRustで照合するため、ダイジェストだけを計算したい。
 
 **得られるもの / Outcome**　指定したバイト列のSHA-256を32バイトで得る。既知のダイジェストと比較して、素材が一致するかを判定できる。
+
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
 
 Compute SHA-256 over the exact input bytes for OSTF artifact identity.
 

@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　対応するProduction文書に拡張を追加したパッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Append a new host extension to an existing candidate Production member.
 
 ~~~python
@@ -27,6 +29,8 @@ add_candidate_production_host_extension(source: bytes | bytearray, expected: Art
 **使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
 
 **得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Add a missing Score subtitle and rebind supported OSTFP companions.
 
@@ -46,6 +50,8 @@ add_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, 
 
 **得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Append a candidate checkpoint and explicitly reissue the affected evidence.
 
 ~~~python
@@ -61,6 +67,8 @@ append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray
 **使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Append one active evidence document bound to the projected Manifest.
 
@@ -80,6 +88,8 @@ attach_draft_package_evidence(source: bytes | bytearray, limits: OstfpLimits, ro
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 AudioModelPlaybackError
 ~~~
@@ -95,6 +105,8 @@ AudioModelPlaybackError
 **使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 CandidateAudioCompRenderReference
@@ -113,6 +125,8 @@ CandidateAudioCompRenderReference
 **使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 CandidateAudioCompSelectionInspection
@@ -136,6 +150,8 @@ CandidateAudioCompSelectionInspection
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 DraftAudioModelDeferredRender
 ~~~
@@ -155,6 +171,8 @@ DraftAudioModelDeferredRender
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 DraftAudioModelDiagnostic
 ~~~
@@ -173,6 +191,8 @@ DraftAudioModelDiagnostic
 **使う場面 / When to use**　非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 DraftAudioModelValidation
@@ -194,6 +214,8 @@ DraftAudioModelValidation
 
 **得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Extract one explicitly retained Interchange original without transforming its bytes.
 
 ~~~python
@@ -211,6 +233,8 @@ extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimit
 **使う場面 / When to use**　別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Inspect saved Render references before changing the default Audio Comp selection.
 
@@ -230,6 +254,8 @@ inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpL
 
 **得られるもの / Outcome**　Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inspect OSTFP 2.0.0 with the supported full or compact edition profiles.
 
 ~~~python
@@ -247,6 +273,8 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 **使う場面 / When to use**　特定の候補版・初期草案のプロジェクトを版指定で読みたい。
 
 **得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Open the M5 candidate package within the scoped companion contract.
 
@@ -266,6 +294,8 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **得られるもの / Outcome**　該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Open a draft-1 package and retain exact outer and history member bytes.
 
 ~~~python
@@ -283,6 +313,8 @@ inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> Os
 **使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
 
 **得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect a bounded Manifest 1.4.0 / Score 5.4.0 package without filesystem access.
 
@@ -302,6 +334,8 @@ inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
 
 **得られるもの / Outcome**　保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Inspect a fixed OSTFP 1.4.0 Audio Comp selection before saving it.
 
 ~~~python
@@ -319,6 +353,8 @@ inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimit
 **使う場面 / When to use**　読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい。
 
 **得られるもの / Outcome**　受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Return a host inventory without downloading or rewriting project content.
 
@@ -338,6 +374,8 @@ inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]
 
 **得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inspect migration input without changing any original package bytes or version.
 
 ~~~python
@@ -355,6 +393,8 @@ inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -
 **使う場面 / When to use**　ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Recognize the first two local records and retain the supplied bytes.
 
@@ -374,6 +414,8 @@ inspect_ostfp_prefix(source: bytes | bytearray, max_byte_length: int) -> OstfpPr
 
 **得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Read one opaque Production host extension and retain the source bytes.
 
 ~~~python
@@ -391,6 +433,8 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 **使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 Inspect package and companion review requirements before proposing a velocity edit.
 
@@ -410,6 +454,8 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 **得られるもの / Outcome**　ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Check bytes supplied by a host after authorization, without fetching the URI.
 
 ~~~python
@@ -428,6 +474,8 @@ inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, s
 
 **得られるもの / Outcome**　バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Open a standalone Score or an OSTFP by its bytes and declared edition.
 
 ~~~python
@@ -445,6 +493,8 @@ open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection |
 **使う場面 / When to use**　採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。
 
 **得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpAudioCropCheck
@@ -469,6 +519,8 @@ OstfpAudioCropCheck
 
 **得られるもの / Outcome**　候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpAudioSelectionDiagnostic
 ~~~
@@ -488,6 +540,8 @@ OstfpAudioSelectionDiagnostic
 **使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpAudioTakeGroupValidation
@@ -509,6 +563,8 @@ OstfpAudioTakeGroupValidation
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpAudioVisitGroup
 ~~~
@@ -526,6 +582,8 @@ OstfpAudioVisitGroup
 **使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpAudioVisitInspection
@@ -546,6 +604,8 @@ OstfpAudioVisitInspection
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpAudioVisitSegment
 ~~~
@@ -565,6 +625,8 @@ OstfpAudioVisitSegment
 **使う場面 / When to use**　繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。
 
 **得られるもの / Outcome**　Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpAudioVisitSlice
@@ -592,6 +654,8 @@ OstfpAudioVisitSlice
 
 **得られるもの / Outcome**　レーン、制御先、値の出典と評価値を対応付けて扱える。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpAutomationValue
 ~~~
@@ -613,6 +677,8 @@ OstfpAutomationValue
 
 **得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpCoreResourceStructureDiagnostic
 ~~~
@@ -628,6 +694,8 @@ OstfpCoreResourceStructureDiagnostic
 **使う場面 / When to use**　内包Scoreの資源宣言で不正な行を見つけたい。
 
 **得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpCoreResourceStructureInspection
@@ -648,6 +716,8 @@ OstfpCoreResourceStructureInspection
 **使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
 
 **得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpDocumentBytes
@@ -672,6 +742,8 @@ OstfpDocumentBytes
 
 **得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpFitPhase
 ~~~
@@ -690,6 +762,8 @@ OstfpFitPhase
 **使う場面 / When to use**　有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。
 
 **得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpFixedVisitEvents
@@ -714,6 +788,8 @@ OstfpFixedVisitEvents
 
 **得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpFixedVisitGate
 ~~~
@@ -737,6 +813,8 @@ OstfpFixedVisitGate
 
 **得られるもの / Outcome**　Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpFixedVisitMidiEvent
 ~~~
@@ -757,6 +835,8 @@ OstfpFixedVisitMidiEvent
 
 **得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpFrameFraction
 ~~~
@@ -773,6 +853,8 @@ OstfpFrameFraction
 **使う場面 / When to use**　プロジェクト内の譜面と素材をたどりたい。
 
 **得られるもの / Outcome**　原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpInspection
@@ -819,6 +901,8 @@ OstfpInspection
 
 **得られるもの / Outcome**　指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpInterchangeOriginal
 ~~~
@@ -841,6 +925,8 @@ OstfpInterchangeOriginal
 
 **得られるもの / Outcome**　アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpLimits
 ~~~
@@ -861,6 +947,8 @@ OstfpLimits
 
 **得られるもの / Outcome**　ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpLiveAudioInspection
 ~~~
@@ -880,6 +968,8 @@ OstfpLiveAudioInspection
 **使う場面 / When to use**　素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
 
 **得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpManifestAssetStructureInspection
@@ -902,6 +992,8 @@ OstfpManifestAssetStructureInspection
 
 **得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpManifestStructureInspection
 ~~~
@@ -923,6 +1015,8 @@ OstfpManifestStructureInspection
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpMidiEntryOrder
 ~~~
@@ -943,6 +1037,8 @@ OstfpMidiEntryOrder
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpMidiEntryProgram
 ~~~
@@ -961,6 +1057,8 @@ OstfpMidiEntryProgram
 **使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpMidiEntryState
@@ -983,6 +1081,8 @@ OstfpMidiEntryState
 **使う場面 / When to use**　曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。
 
 **得られるもの / Outcome**　進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpMidiEntryWarning
@@ -1008,6 +1108,8 @@ OstfpMidiEntryWarning
 **使う場面 / When to use**　旧版プロジェクトを移行してよいか事前に調べたい。
 
 **得られるもの / Outcome**　譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpMigrationSource
@@ -1038,6 +1140,8 @@ OstfpMigrationSource
 
 **得られるもの / Outcome**　開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpNativePhase
 ~~~
@@ -1060,6 +1164,8 @@ OstfpNativePhase
 
 **得られるもの / Outcome**　デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpNativeStateInspection
 ~~~
@@ -1078,6 +1184,8 @@ OstfpNativeStateInspection
 **使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
 
 **得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpPlaybackAtInspection
@@ -1099,6 +1207,8 @@ OstfpPlaybackAtInspection
 **使う場面 / When to use**　特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。
 
 **得られるもの / Outcome**　その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpPlaybackAtRegion
@@ -1122,6 +1232,8 @@ OstfpPlaybackAtRegion
 
 **得られるもの / Outcome**　各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpPlaybackDeviceState
 ~~~
@@ -1139,6 +1251,8 @@ OstfpPlaybackDeviceState
 **使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
 
 **得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpPlaybackInspection
@@ -1158,6 +1272,8 @@ OstfpPlaybackInspection
 
 **得られるもの / Outcome**　デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpPlaybackNativeState
 ~~~
@@ -1175,6 +1291,8 @@ OstfpPlaybackNativeState
 **使う場面 / When to use**　開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。
 
 **得られるもの / Outcome**　保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpPlaybackRegionInspection
@@ -1195,6 +1313,8 @@ OstfpPlaybackRegionInspection
 **使う場面 / When to use**　チャンネルの音がどの経路を通ってマスターへ届くか調べたい。
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpPlaybackRouteAt
@@ -1218,6 +1338,8 @@ OstfpPlaybackRouteAt
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpPlaybackRoutingAt
 ~~~
@@ -1235,6 +1357,8 @@ OstfpPlaybackRoutingAt
 **使う場面 / When to use**　デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。
 
 **得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
 ~~~python
 OstfpPortableDeviceInspection
@@ -1259,6 +1383,8 @@ OstfpPortableDeviceInspection
 
 **得られるもの / Outcome**　出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 ~~~python
 OstfpPortableRoutingInspection
 ~~~
@@ -1278,6 +1404,8 @@ OstfpPortableRoutingInspection
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpPrefixInspection
 ~~~
@@ -1296,6 +1424,8 @@ OstfpPrefixInspection
 **使う場面 / When to use**　ミキサーのエフェクト列を保存時の順番と状態で表示したい。
 
 **得られるもの / Outcome**　各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpProductionDeviceSlot
@@ -1320,6 +1450,8 @@ OstfpProductionDeviceSlot
 
 **得られるもの / Outcome**　対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpProductionHostExtension
 ~~~
@@ -1342,6 +1474,8 @@ OstfpProductionHostExtension
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpProductionRoute
 ~~~
@@ -1362,6 +1496,8 @@ OstfpProductionRoute
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpProductionRoutingInspection
 ~~~
@@ -1380,6 +1516,8 @@ OstfpProductionRoutingInspection
 
 **得られるもの / Outcome**　入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpProductionRoutingIssue
 ~~~
@@ -1396,6 +1534,8 @@ OstfpProductionRoutingIssue
 **使う場面 / When to use**　プラグインを使えない環境で、保存された代替レンダーを探したい。
 
 **得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpRenderAlternativeInspection
@@ -1422,6 +1562,8 @@ OstfpRenderAlternativeInspection
 
 **得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpResourceMetadataIssue = Literal['coefficient-byte-length', 'sample-rate', 'audio-channels', 'source-frame-range', 'sample-loop-range']
 ~~~
@@ -1433,6 +1575,8 @@ OstfpResourceMetadataIssue = Literal['coefficient-byte-length', 'sample-rate', '
 **使う場面 / When to use**　譜面やDSP文書の資源行をまとめて点検したい。
 
 **得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpResourceStructureInspection
@@ -1453,6 +1597,8 @@ OstfpResourceStructureInspection
 **使う場面 / When to use**　グラフや付属文書から指した素材が使えない理由を調べたい。
 
 **得られるもの / Outcome**　参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 OstfpResourceUseInspection
@@ -1477,6 +1623,8 @@ OstfpResourceUseInspection
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Preview for a Score subtitle replacement.
 
 ~~~python
@@ -1492,6 +1640,8 @@ OstfpScoreSubtitleEditPreview
 **使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview for adding or removing the Score subtitle.
 
@@ -1509,6 +1659,8 @@ OstfpScoreSubtitlePresenceEditPreview
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Preview for a Score title replacement.
 
 ~~~python
@@ -1524,6 +1676,8 @@ OstfpScoreTitleEditPreview
 **使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpScoreTitleImpact
@@ -1546,6 +1700,8 @@ OstfpScoreTitleImpact
 
 **得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpSidechainInspection
 ~~~
@@ -1566,6 +1722,8 @@ OstfpSidechainInspection
 
 **得られるもの / Outcome**　選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpSoloInspection
 ~~~
@@ -1585,6 +1743,8 @@ OstfpSoloInspection
 
 **得られるもの / Outcome**　どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 OstfpStoredRenderersInspection
 ~~~
@@ -1601,6 +1761,8 @@ OstfpStoredRenderersInspection
 **使う場面 / When to use**　プロジェクトを開けない理由を段階別に利用者に示したい。
 
 **得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpValidationReport
@@ -1627,6 +1789,8 @@ OstfpValidationReport
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 OstfpVelocityEditReview
 ~~~
@@ -1645,6 +1809,8 @@ OstfpVelocityEditReview
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 OstfpVelocityEditReviewError
 ~~~
@@ -1660,6 +1826,8 @@ OstfpVelocityEditReviewError
 **使う場面 / When to use**　パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。
 
 **得られるもの / Outcome**　対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 OstfpVelocityEditScope
@@ -1681,6 +1849,8 @@ OstfpVelocityEditScope
 
 **得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 OstfpVisitPlaybackInspection
 ~~~
@@ -1701,6 +1871,8 @@ OstfpVisitPlaybackInspection
 **使う場面 / When to use**　同じ小節を再演したときのトラックごとの発音条件を知りたい。
 
 **得られるもの / Outcome**　Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 OstfpVisitScoreTrackInspection
@@ -1727,6 +1899,8 @@ OstfpVisitScoreTrackInspection
 
 **得られるもの / Outcome**　譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Create and reopen a score-only OSTFP without reserializing its Score.
 
 ~~~python
@@ -1744,6 +1918,8 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 **使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
 
 **得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview the package impact of inserting a missing Score subtitle.
 
@@ -1763,6 +1939,8 @@ preview_ostfp_score_subtitle_addition(source: bytes | bytearray, subtitle: str, 
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inventory digest bindings affected by replacement of an existing Score subtitle.
 
 ~~~python
@@ -1780,6 +1958,8 @@ preview_ostfp_score_subtitle_edit(source: bytes | bytearray, subtitle: str, limi
 **使う場面 / When to use**　副題の有無を変える際に変更を事前確認したい。
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preview the package impact of deleting an existing Score subtitle.
 
@@ -1799,6 +1979,8 @@ preview_ostfp_score_subtitle_removal(source: bytes | bytearray, limits: OstfpLim
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Inventory the verified native digest bindings affected by a Score title edit.
 
 ~~~python
@@ -1816,6 +1998,8 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 **使う場面 / When to use**　パッケージから特定のScoreや付属文書を原本のまま取り出したい。
 
 **得られるもの / Outcome**　宣言パスとダイジェストを照合した対象文書のバイト列を使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Read one uniquely declared Score or companion by its exact stored path and digest.
 
@@ -1835,6 +2019,8 @@ read_ostfp_document_bytes(source: bytes | bytearray, limits: OstfpLimits, path: 
 
 **得られるもの / Outcome**　一意に特定した拡張を取り除いたパッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Remove a uniquely identified host extension from candidate Production.
 
 ~~~python
@@ -1852,6 +2038,8 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 **使う場面 / When to use**　保存済みの副題を取り除きたい。
 
 **得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Remove an existing Score subtitle and rebind supported OSTFP companions.
 
@@ -1871,6 +2059,8 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Edit the candidate Manifest title and explicitly reissue embedded evidence.
 
 ~~~python
@@ -1886,6 +2076,8 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 **使う場面 / When to use**　レビューしたホスト拡張の設定をプロジェクトに反映したい。
 
 **得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
 Replace one existing opaque payload in candidate OSTFP without rebinding Score.
 
@@ -1905,6 +2097,8 @@ replace_candidate_production_host_extension(source: bytes | bytearray, expected:
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Edit the Score title in a candidate OSTFP within the scoped metadata rewrite contract.
 
 ~~~python
@@ -1920,6 +2114,8 @@ replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, ti
 **使う場面 / When to use**　プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。
 
 **得られるもの / Outcome**　パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Edit the Manifest title and explicitly reissue every embedded evidence binding.
 
@@ -1939,6 +2135,8 @@ replace_draft_package_title_and_reissue_evidence(source: bytes | bytearray, limi
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Edit the Score title, rebind allowed companions and reissue evidence.
 
 ~~~python
@@ -1956,6 +2154,8 @@ replace_draft_score_title_and_reissue_evidence(source: bytes | bytearray, limits
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Produce a new minimal OSTFP with a changed Score title and matching Manifest digest.
 
@@ -1975,6 +2175,8 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 
 **得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Replace an existing Score subtitle and rebind supported OSTFP companions.
 
 ~~~python
@@ -1992,6 +2194,8 @@ replace_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdenti
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Replace a Score title in OSTFP while retaining all declared local assets and bindings.
 
@@ -2011,6 +2215,8 @@ replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity,
 
 **得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Set a candidate Score subtitle, or remove it by supplying None.
 
 ~~~python
@@ -2026,6 +2232,8 @@ set_candidate_score_subtitle(source: bytes | bytearray, limits: OstfpLimits, sub
 **使う場面 / When to use**　草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。
 
 **得られるもの / Outcome**　対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Set a draft Score subtitle, or remove it by supplying None.
 
@@ -2045,6 +2253,8 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 **得られるもの / Outcome**　対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
 Apply a host-reviewed payload from a fixed OSTFP 1.4 source to a candidate.
 
 ~~~python
@@ -2062,6 +2272,8 @@ transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_
 **使う場面 / When to use**　文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。
 
 **得られるもの / Outcome**　所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 UnboundOstfpResource
@@ -2081,6 +2293,8 @@ UnboundOstfpResource
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report Audio Model findings in a candidate OSTFP package.
 
 ~~~python
@@ -2098,6 +2312,8 @@ validate_candidate_audio_model(source: bytes | bytearray, limits: OstfpLimits) -
 **使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Report saved Production Audio Take Group selection diagnostics for a candidate OSTFP package.
 
@@ -2117,6 +2333,8 @@ validate_candidate_audio_take_groups(source: bytes | bytearray, limits: OstfpLim
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report Audio Model findings from the native package reader.
 
 ~~~python
@@ -2134,6 +2352,8 @@ validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 **使う場面 / When to use**　プロジェクトを開けない理由を段階別に利用者に示したい。
 
 **得られるもの / Outcome**　ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Run bounded baseline package checks, retaining captured bytes when a stage fails.
 
@@ -2153,6 +2373,8 @@ validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidatio
 
 **得られるもの / Outcome**　検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Report supported Audio Model findings for OSTFP 5.4.
 
 ~~~python
@@ -2170,6 +2392,8 @@ validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 **使う場面 / When to use**　テイクグループやCompの参照ミスを再生前に検出したい。
 
 **得られるもの / Outcome**　対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Report saved Production Audio Take Group selection diagnostics for an OSTFP package.
 
@@ -2189,6 +2413,8 @@ validate_ostfp_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits,
 
 **得られるもの / Outcome**　対象のメンバーと診断の位置から、直すべき宣言をたどれる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Report resource structure findings at the actual Manifest Score member path.
 
 ~~~python
@@ -2206,6 +2432,8 @@ validate_ostfp_core_resource_structure(source: bytes | bytearray, limits: OstfpL
 **使う場面 / When to use**　素材一覧と資源束縛を読み込む前に記述ミスを確認したい。
 
 **得られるもの / Outcome**　Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Report Manifest asset and binding structure without resolving the declarations.
 
@@ -2225,6 +2453,8 @@ validate_ostfp_manifest_asset_structure(source: bytes | bytearray, limits: Ostfp
 
 **得られるもの / Outcome**　Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Report bounded Manifest 1.4.0 structure before member or resource resolution.
 
 ~~~python
@@ -2242,6 +2472,8 @@ validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits
 **使う場面 / When to use**　譜面やDSP文書の資源行をまとめて点検したい。
 
 **得られるもの / Outcome**　対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Report baseline Score and supported companion resource structure findings.
 
@@ -2261,6 +2493,8 @@ validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits
 
 **得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
 Change the saved selection among existing Audio Comps in a candidate OSTFP.
 
 ~~~python
@@ -2278,6 +2512,8 @@ write_candidate_audio_comp_selection(source: bytes | bytearray, expected: Artifa
 **使う場面 / When to use**　編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。
 
 **得られるもの / Outcome**　保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
 
 Change the saved selection while retaining OSTFP 1.4.0 and Core 5.4.0.
 
@@ -2297,6 +2533,8 @@ write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactId
 
 **得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Prepare an OSTFP velocity edit restricted to the named Comp's output Notes.
 
 ~~~python
@@ -2314,6 +2552,8 @@ write_ostfp_comp_output_velocities(source: bytes | bytearray, expected: Artifact
 **使う場面 / When to use**　素材を含む.ostfpプロジェクトのノートを分割して保存したい。
 
 **得られるもの / Outcome**　対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 ![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
 
@@ -2337,6 +2577,8 @@ write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, l
 
 **得られるもの / Outcome**　選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 ![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
 
 1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
@@ -2359,6 +2601,8 @@ write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentit
 
 **得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
+
 Add Scales to an OSTFP 1.4 Score with optional routing-only Production.
 
 ~~~python
@@ -2376,6 +2620,8 @@ write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentit
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Core](../../../docs/OVERVIEW.md#core)
 
 Prepare one baseline or candidate OSTFP output for multiple direct Clip edits.
 

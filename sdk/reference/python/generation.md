@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　代替素材とその結び付きを確認して、対応する採用処理を進められる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 Atomically adopt a verified Portable DSP fallback replacement and record its receipt.
 
 ~~~python
@@ -28,6 +30,8 @@ adopt_draft_dsp_fallback_replacement(storage: EfficientCheckpointStorage, namesp
 
 **得られるもの / Outcome**　採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 adopt_draft_generation_candidate(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int, adoption_id: str, base: DraftGenerationArtifacts, output: DraftGenerationArtifacts, limits: OstfpLimits, request: bytes | bytearray, outcome: bytes | bytearray, max_document_bytes: int) -> dict[str, object]
 ~~~
@@ -43,6 +47,8 @@ adopt_draft_generation_candidate(storage: EfficientCheckpointStorage, namespace:
 **使う場面 / When to use**　古いレンダーを検査済み候補に差し替えたい。
 
 **得られるもの / Outcome**　対応するレンダー交換の採用状態を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
 
 Explicit adoption for a package with a verified single-Render replacement.
 
@@ -62,6 +68,8 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 
 **得られるもの / Outcome**　指定Contextを含むパッケージを得て、他のアプリで読み直せる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Bind a newly authored context and an independent snapshot ZIP to a 5.4 parent.
 
 ~~~python
@@ -79,6 +87,8 @@ attach_baseline_generation_context(parent_source: bytes | bytearray, parent_limi
 **使う場面 / When to use**　5.4の生成サービスに、今回の入力曲を明示したい。
 
 **得られるもの / Outcome**　指定した楽曲スナップショットに結び付くContext文書を作成できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Author a fresh standalone Generative Music context for a closed 5.4 musical snapshot.
 
@@ -98,6 +108,8 @@ author_baseline_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 **得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Package a proposed Score and verify its Note scope before returning the candidate.
 
 ~~~python
@@ -115,6 +127,8 @@ author_draft_generation_candidate(base: DraftGenerationArtifacts, limits: OstfpL
 **使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
 
 **得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Bind a verified request to a distinct output project and context.
 
@@ -134,6 +148,8 @@ author_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 **得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Bind a single Track and Score Tick interval to exact context bytes.
 
 ~~~python
@@ -151,6 +167,8 @@ author_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 **使う場面 / When to use**　プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
 
 **得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 BaselineActiveGenerationContextDiagnostic
@@ -170,6 +188,8 @@ BaselineActiveGenerationContextDiagnostic
 **使う場面 / When to use**　プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。
 
 **得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 BaselineActiveGenerationContextValidation
@@ -194,6 +214,8 @@ BaselineActiveGenerationContextValidation
 
 **得られるもの / Outcome**　指定した楽曲スナップショットに結び付くContext文書を作成できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 BaselineGenerationContext
 ~~~
@@ -216,6 +238,8 @@ BaselineGenerationContext
 
 **得られるもの / Outcome**　指定Contextを含むパッケージを得て、他のアプリで読み直せる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 BaselineGenerationContextAttachment
 ~~~
@@ -237,6 +261,8 @@ BaselineGenerationContextAttachment
 **使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
 
 **得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 CandidateGenerationInput
@@ -262,6 +288,8 @@ CandidateGenerationInput
 
 **得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 ~~~python
 CandidateRenderDependency
 ~~~
@@ -284,6 +312,8 @@ CandidateRenderDependency
 
 **得られるもの / Outcome**　確定結果を取得し、依頼と結び付いた候補として受け渡せる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Commit a verified candidate and its next running Job State as one revision.
 
 ~~~python
@@ -301,6 +331,8 @@ commit_generation_provider_candidate(storage: EfficientCheckpointStorage, storag
 **使う場面 / When to use**　生成サービスで進捗や終了状態を確定したい。
 
 **得られるもの / Outcome**　状態更新の確定結果を取得し、後続の照会に利用できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Commit a trusted worker update. Publication and cancellation use their dedicated operations.
 
@@ -320,6 +352,8 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **得られるもの / Outcome**　受付の確定結果を取得し、その後のジョブ照会に引き継げる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Commit an approved Submit before exposing its acceptance or replay response.
 
 ~~~python
@@ -337,6 +371,8 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 **使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
 
 **得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Compare Source Frames of bound PCM audio with a literal decimal Offer limit.
 
@@ -356,6 +392,8 @@ compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: Ostfp
 
 **得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Compare a candidate Score's Source Tick range to the literal decimal Offer limit.
 
 ~~~python
@@ -373,6 +411,8 @@ compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes |
 **使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
 
 **得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Compare a draft finite Visit range to an Offer's literal decimal duration limit.
 
@@ -392,6 +432,8 @@ compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | byte
 
 **得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Corroborate delivery against a retained job without inventing a missing snapshot.
 
 ~~~python
@@ -410,6 +452,8 @@ correlate_generation_candidate(candidate: GenerationCandidateBinding, job: Gener
 
 **得られるもの / Outcome**　依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Corroborate the exact selected capability and one offer against discovery evidence.
 
 ~~~python
@@ -427,6 +471,8 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 **使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
 
 **得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 DraftAdoptionCheckpoint
@@ -447,6 +493,8 @@ DraftAdoptionCheckpoint
 **使う場面 / When to use**　生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。
 
 **得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 DraftCandidateRenderDependencies
@@ -470,6 +518,8 @@ DraftCandidateRenderDependencies
 **使う場面 / When to use**　提案されたレンダー差し替えの影響を採用前に点検したい。
 
 **得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
 
 ~~~python
 DraftCandidateRenderReplacementVerification
@@ -499,6 +549,8 @@ DraftCandidateRenderReplacementVerification
 
 **得られるもの / Outcome**　再発行を妨げたエラーを呼び出し側で区別して扱える。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 DraftCandidateReportReissueError
 ~~~
@@ -514,6 +566,8 @@ DraftCandidateReportReissueError
 **使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
 
 **得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 DraftGenerationArtifacts
@@ -533,6 +587,8 @@ DraftGenerationArtifacts
 **使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
 
 **得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 DraftGenerationCandidate
@@ -555,6 +611,8 @@ DraftGenerationCandidate
 
 **得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 DraftGenerationOutcomeVerification
 ~~~
@@ -576,6 +634,8 @@ DraftGenerationOutcomeVerification
 
 **得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 DraftGenerationRequestVerification
 ~~~
@@ -595,6 +655,8 @@ DraftGenerationRequestVerification
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationCancellationReply
@@ -617,6 +679,8 @@ GenerationCancellationReply
 **使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
 
 **得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationCandidateBinding
@@ -651,6 +715,8 @@ GenerationCandidateBinding
 
 **得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationCandidateCorrelation
 ~~~
@@ -670,6 +736,8 @@ GenerationCandidateCorrelation
 **使う場面 / When to use**　生成の失敗や候補の問題を画面に表示したい。
 
 **得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationCandidateDiagnostic
@@ -695,6 +763,8 @@ GenerationCandidateDiagnostic
 
 **得られるもの / Outcome**　プロバイダーが宣言した機能と対応条件を読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationCapabilities
 ~~~
@@ -716,6 +786,8 @@ GenerationCapabilities
 
 **得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationClientJob
 ~~~
@@ -734,6 +806,8 @@ GenerationClientJob
 **使う場面 / When to use**　生成の失敗や候補の問題を画面に表示したい。
 
 **得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationDiagnosticNotice
@@ -758,6 +832,8 @@ GenerationDiagnosticNotice
 
 **得られるもの / Outcome**　記録された遷移をたどり、途中の更新や終了結果を追跡できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationJobHistory
 ~~~
@@ -779,6 +855,8 @@ GenerationJobHistory
 
 **得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationJobProgress
 ~~~
@@ -797,6 +875,8 @@ GenerationJobProgress
 **使う場面 / When to use**　長い生成処理の進み具合を利用者に表示したい。
 
 **得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationJobSnapshot
@@ -824,6 +904,8 @@ GenerationJobSnapshot
 
 **得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationJobUpdate
 ~~~
@@ -843,6 +925,8 @@ GenerationJobUpdate
 **使う場面 / When to use**　あるサービスの提示条件が依頼内容と対応するか確かめたい。
 
 **得られるもの / Outcome**　依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationOfferCorrelation
@@ -866,6 +950,8 @@ GenerationOfferCorrelation
 
 **得られるもの / Outcome**　与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationProjectArtifactInspection
 ~~~
@@ -884,6 +970,8 @@ GenerationProjectArtifactInspection
 **使う場面 / When to use**　サービスから返す生成候補をジョブに記録したい。
 
 **得られるもの / Outcome**　確定結果を取得し、依頼と結び付いた候補として受け渡せる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationProviderCandidateResult
@@ -907,6 +995,8 @@ GenerationProviderCandidateResult
 
 **得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationProviderCheckpoint
 ~~~
@@ -925,6 +1015,8 @@ GenerationProviderCheckpoint
 **使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
 
 **得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationProviderJob
@@ -947,6 +1039,8 @@ GenerationProviderJob
 
 **得られるもの / Outcome**　状態更新の確定結果を取得し、後続の照会に利用できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationProviderJobStateResult
 ~~~
@@ -968,6 +1062,8 @@ GenerationProviderJobStateResult
 
 **得られるもの / Outcome**　受付の確定結果を取得し、その後のジョブ照会に引き継げる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationProviderSubmitResult
 ~~~
@@ -988,6 +1084,8 @@ GenerationProviderSubmitResult
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 GenerationStatusReply
@@ -1011,6 +1109,8 @@ GenerationStatusReply
 
 **得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationSubmission
 ~~~
@@ -1031,6 +1131,8 @@ GenerationSubmission
 
 **得られるもの / Outcome**　受付履歴と判定から、新規の送信と以前の送信を対応付けられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationSubmissionDecision
 ~~~
@@ -1048,6 +1150,8 @@ GenerationSubmissionDecision
 **使う場面 / When to use**　同じ生成依頼が再送された場合に受付の扱いを決めたい。
 
 **得られるもの / Outcome**　受付履歴と判定から、新規の送信と以前の送信を対応付けられる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Local ledger for authoritatively approved submissions in one service namespace.
 
@@ -1078,6 +1182,8 @@ GenerationSubmissionLedger
 
 **得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 GenerationSubmitBinding
 ~~~
@@ -1103,6 +1209,8 @@ GenerationSubmitBinding
 
 **得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, project: bytes | bytearray, limits: OstfpLimits, max_bytes: int)
 ~~~
@@ -1116,6 +1224,8 @@ initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, p
 **使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
 
 **得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Inspect the active candidate Generation context and pin the exact package examined.
 
@@ -1135,6 +1245,8 @@ inspect_candidate_generation_input(source: bytes | bytearray, limits: OstfpLimit
 
 **得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 Inspect saved Render dependencies of a proposed Score without packaging a candidate.
 
 ~~~python
@@ -1152,6 +1264,8 @@ inspect_draft_candidate_render_dependencies(source: bytes | bytearray, limits: O
 **使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
 
 **得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Check the exact history-free musical snapshot declared by a full edition Generation document.
 
@@ -1171,6 +1285,8 @@ inspect_edition_generation_context(project: OstfpInspection, snapshot_limits: Os
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Correlate a cancellation acknowledgement without projecting a terminal outcome.
 
 ~~~python
@@ -1188,6 +1304,8 @@ inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: 
 **使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
 
 **得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Correlate a candidate notification and resolve its stored context resources.
 
@@ -1207,6 +1325,8 @@ inspect_generation_candidate_binding(message: bytes | bytearray, max_message_byt
 
 **得られるもの / Outcome**　プロバイダーが宣言した機能と対応条件を読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Read one explicit discovery exchange and retain its exact request and response.
 
 ~~~python
@@ -1224,6 +1344,8 @@ inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytea
 **使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
 
 **得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Reconcile locally supplied job evidence without using diagnostics as state transitions.
 
@@ -1243,6 +1365,8 @@ inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[
 
 **得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Read a wire diagnostic and bind every identity the sender actually supplied.
 
 ~~~python
@@ -1260,6 +1384,8 @@ inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int
 **使う場面 / When to use**　ジョブでいつどの状態に移ったかを調べたい。
 
 **得られるもの / Outcome**　記録された遷移をたどり、途中の更新や終了結果を追跡できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Validate available history without synthesizing missing sequences.
 
@@ -1279,6 +1405,8 @@ inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple
 
 **得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Retain the highest bound Job State and distinguish stale delivery from replay.
 
 ~~~python
@@ -1296,6 +1424,8 @@ inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int,
 **使う場面 / When to use**　生成交換で参照されたプロジェクト資料を確認したい。
 
 **得られるもの / Outcome**　与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Inspect the ProjectArtifact descriptor from submit or candidate publication.
 
@@ -1315,6 +1445,8 @@ inspect_generation_project_artifact(descriptor: object, source: bytes | bytearra
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Correlate a polling reply to its actual request and the retained complete snapshot.
 
 ~~~python
@@ -1332,6 +1464,8 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 **使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
 
 **得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Correlate accepted, replayed or rejected Submission to the exact Submit.
 
@@ -1351,6 +1485,8 @@ inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int
 
 **得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Check frozen Submit bytes and the independently obtained request project.
 
 ~~~python
@@ -1368,6 +1504,8 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 **使う場面 / When to use**　AIへ現在の制作状態から楽曲部分を渡したい。
 
 **得られるもの / Outcome**　譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 MusicalSnapshotProjection
@@ -1389,6 +1527,8 @@ MusicalSnapshotProjection
 
 **得られるもの / Outcome**　譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Keep the Score and supported active musical owners, including assets also used by history.
 
 ~~~python
@@ -1407,6 +1547,8 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 **得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_bytes: int) -> DraftAdoptionCheckpoint | None
 ~~~
@@ -1422,6 +1564,8 @@ read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_byt
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Reply to a job control request using the authenticated host's requester scope.
 
@@ -1441,6 +1585,8 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 **得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Restore and recheck original messages and archives in a joint provider checkpoint.
 
 ~~~python
@@ -1458,6 +1604,8 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 **使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
 
 **得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Validate and atomically publish one complete provider checkpoint.
 
@@ -1477,6 +1625,8 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 **得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Validate the selected active context without requiring an exchange request.
 
 ~~~python
@@ -1494,6 +1644,8 @@ validate_baseline_active_generation_context(source: bytes | bytearray, limits: O
 **使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
 
 **得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Report local diagnostics while retaining the candidate and its original evidence.
 
@@ -1513,6 +1665,8 @@ validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[Gene
 
 **得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 Check independently supplied replacement bindings without admitting a Note-only candidate.
 
 ~~~python
@@ -1530,6 +1684,8 @@ verify_draft_candidate_render_replacement(source: bytes | bytearray, source_limi
 **使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
 
 **得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Check Score-only Note differences after exact outcome verification.
 
@@ -1549,6 +1705,8 @@ verify_draft_generation_note_scope(base: DraftGenerationArtifacts, output: Draft
 
 **得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Verify a received outcome without applying or adopting the candidate.
 
 ~~~python
@@ -1566,6 +1724,8 @@ verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 **使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
 
 **得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Verify a bounded package delta, including exact dependent digest updates.
 
@@ -1585,6 +1745,8 @@ verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: Dr
 
 **得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Verify an external generation request with the supplied context and ZIP.
 
 ~~~python
@@ -1603,6 +1765,8 @@ verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 **得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 Verify a single replacement Render package delta and the exact bound generation outcome.
 
 ~~~python
@@ -1620,6 +1784,8 @@ verify_draft_render_replacement_package_scope(base: DraftGenerationArtifacts, ou
 **使う場面 / When to use**　別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい。
 
 **得られるもの / Outcome**　明示したメンバーパスでRequestのバイトを照合できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Corroborate the exact Request bytes at a caller-selected package member path.
 

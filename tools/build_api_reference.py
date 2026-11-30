@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from api_reference_native import cpp, rust
 from api_reference_examples import INTRO
-from api_reference_editorial import IMAGES, METHODS, PURPOSES, TASKS, canonical
+from api_reference_editorial import API_AREAS, AREAS, IMAGES, METHODS, PURPOSES, TASKS, canonical
 from api_reference_music import figures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,6 +136,8 @@ def language_reference(language, rows):
         header += ["プレビューで公開している宣言とメンバーを掲載します。各機能の対応範囲はネイティブSDKのマニュアルで確認できます。", "", f"[{title} manual](../../{language}/README.md)", ""]
     else:
         header += ["関数・型・定数から宣言と使用例に進めます。 / Select a public name to see its contract and usage.", ""]
+    header += ["[OSTFの全体図 / Ecosystem map](../../../docs/OVERVIEW.md) · "
+               "[仕様分野から探す / By area](#by-area)", ""]
     header += INTRO[language].strip().splitlines() + ["", "## 目的から探す / By task", ""]
     alphabetical = []
     anchors = {}
@@ -167,6 +169,9 @@ def language_reference(language, rows):
             alphabetical.append((name, f"[{name}]({key}.md#{anchor}) — {intent}"))
             lines += [f"## {name}", "", "**使う場面 / When to use**　" + intent + "。", "",
                       "**得られるもの / Outcome**　" + outcome, ""]
+            areas = API_AREAS[canonical(name)]
+            lines += ["**仕様分野 / Area**　" + " · ".join(
+                f"[{AREAS[a]}]({BACK}/docs/OVERVIEW.md#{a})" for a in areas), ""]
             plate = IMAGES.get(canonical(name))
             if plate:
                 url, alt, caption = plate
@@ -215,6 +220,13 @@ def language_reference(language, rows):
                         f"[{r['name']}]({topic(r)}.md#{anchors[id(r)]})" for r in consumers[:5]), ""]
             lines += [" · ".join(filter(None, links)), ""]
         emit(f"{language}/{key}.md", "\n".join(lines))
+    header += ["", "## By area", "", "APIが扱う文書や相互運用契約で探せます。変換など複数の対象に関わる項目はそれぞれに掲載します。", ""]
+    for area, label in AREAS.items():
+        entries = [r for r in sorted_rows if area in API_AREAS[canonical(r["name"])]]
+        if entries:
+            header += [f"### {label}", "", f"[全体図での位置 / Role](../../../docs/OVERVIEW.md#{area})", ""]
+            header += [f"- [{r['name']}]({topic(r)}.md#{anchors[id(r)]})" for r in entries]
+            header.append("")
     header += ["", "## 公開名一覧 / A–Z", ""]
     header.extend("- " + entry for _, entry in sorted(alphabetical, key=lambda pair: pair[0].lower()))
     emit(f"{language}/README.md", "\n".join(header) + "\n")
@@ -237,6 +249,11 @@ def main():
             r["doc"] = doc_by_name.get(canonical(r["name"]), "")
     groups = dict(typescript=ts, javascript=[r for r in ts if r["runtime"]], python=py,
                   cpp=cpp(ROOT), rust=rust(ROOT))
+    overview = (ROOT / "docs/OVERVIEW.md").read_text("utf8")
+    area_targets = set(re.findall(r'<a id="([^"]+)"></a>', overview))
+    area_targets.update(slug(h) for h in re.findall(r"(?m)^### (.+)$", overview))
+    if missing_areas := AREAS.keys() - area_targets:
+        raise ValueError(f"Missing ecosystem guide section for {sorted(missing_areas)}")
     exported = {canonical(row["name"]) for rows in groups.values() for row in rows}
     missing, obsolete = exported - PURPOSES.keys(), PURPOSES.keys() - exported
     if missing or obsolete:

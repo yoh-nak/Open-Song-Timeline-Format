@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　副題を追加した譜面またはプロジェクトのバイト列を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Insert an original-language subtitle when the field is absent.
 
 ~~~typescript
@@ -27,6 +29,8 @@ addCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, subtit
 **使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
 
 **得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~typescript
 CoreInspection
@@ -50,6 +54,8 @@ CoreInspection
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~typescript
 CoreSubtitleEditPreview
 ~~~
@@ -72,6 +78,8 @@ CoreSubtitleEditPreview
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~typescript
 CoreSubtitlePresenceEditPreview
 ~~~
@@ -91,6 +99,8 @@ CoreSubtitlePresenceEditPreview
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~typescript
 CoreTakeGroupDiagnostic
 ~~~
@@ -109,6 +119,8 @@ CoreTakeGroupDiagnostic
 **使う場面 / When to use**　曲名変更を確定する前に、元データと変更後の影響を比較したい。
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~typescript
 CoreTitleEditPreview
@@ -132,6 +144,8 @@ CoreTitleEditPreview
 
 **得られるもの / Outcome**　Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 An authored note occurrence in one finite Visit. The source note keeps its full gate.
 
 ~~~typescript
@@ -154,6 +168,8 @@ CoreVisitNote
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
 
 **得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~typescript
 CoreWindowNote
@@ -181,6 +197,8 @@ CoreWindowNote
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~typescript
 DraftTimeCoordinate
 ~~~
@@ -200,6 +218,8 @@ DraftTimeCoordinate
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Evaluate a verified standalone draft Score's non-audio map.
 
 ~~~typescript
@@ -217,6 +237,8 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 **使う場面 / When to use**　草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。
 
 **得られるもの / Outcome**　保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Evaluate a map with the package's verified Production ownership context.
 
@@ -236,6 +258,8 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **得られるもの / Outcome**　対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect Core metadata and retain exact bytes. Throws on failure of the bounded checks.
 
 ~~~typescript
@@ -253,6 +277,8 @@ inspectCore(source: Uint8Array, maxByteLength: number): CoreInspection
 **使う場面 / When to use**　旧版Scoreを移行する前に何が引っかかるか知りたい。
 
 **得られるもの / Outcome**　原本、版、素材宣言、移行を妨げる項目を確認できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Preserve standalone Core bytes and inspect version, resources and supported references.
 
@@ -272,6 +298,8 @@ inspectCoreMigrationSource(source: Uint8Array, maxByteLength: number): Promise<R
 
 **得られるもの / Outcome**　6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect candidate Core metadata and Song references, retaining exact input bytes.
 
 ~~~typescript
@@ -289,6 +317,8 @@ inspectNativeCoreCandidate(source: Uint8Array, maxByteLength: number): CoreInspe
 **使う場面 / When to use**　初期の実験版Coreを開きたい。
 
 **得られるもの / Outcome**　草案の識別子に対応する読取経路で、原本と譜面概要を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Inspect draft Core metadata and Song references, retaining the exact input bytes.
 
@@ -308,6 +338,8 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **得られるもの / Outcome**　追加操作のプレビューを得て、元の識別情報と照合できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview insertion of a missing subtitle.
 
 ~~~typescript
@@ -325,6 +357,8 @@ previewCoreSubtitleAddition(source: Uint8Array, subtitle: string, maxByteLength:
 **使う場面 / When to use**　既存の副題の変更を確定前に見たい。
 
 **得られるもの / Outcome**　副題差し替えのプレビューで、原本と変更結果を比較できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Preview replacement of an existing standalone Core subtitle.
 
@@ -344,6 +378,8 @@ previewCoreSubtitleEdit(source: Uint8Array, subtitle: string, maxByteLength: num
 
 **得られるもの / Outcome**　副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview deletion of an existing subtitle.
 
 ~~~typescript
@@ -362,6 +398,8 @@ previewCoreSubtitleRemoval(source: Uint8Array, maxByteLength: number): Promise<R
 
 **得られるもの / Outcome**　変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Preview the exact standalone Core bytes that a title edit would produce.
 
 ~~~typescript
@@ -379,6 +417,8 @@ previewCoreTitleEdit(source: Uint8Array, title: string, maxByteLength: number): 
 **使う場面 / When to use**　ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい。
 
 **得られるもの / Outcome**　選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![ピアノロールの選択範囲に重なるメロディーと打楽器](../../../docs/images/workshop/core-note-window.svg)
 
@@ -402,6 +442,8 @@ readCoreNoteWindow(source: Uint8Array, startTick: number, endTick: number, maxIn
 
 **得られるもの / Outcome**　演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、カットを反映した演奏上の開始・終了tickを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ![2回の演奏で採用されるテイクと発音区間](../music/visit-notes.svg)
 
 同じ元位置のメロディーが、1回目はMIDI 67、2回目は60。横軸は演奏順で、2回目はVisit末尾で音を切ります。 The repeat selects a different take and ends its gate early.
@@ -424,6 +466,8 @@ readCoreVisitNoteWindow(source: Uint8Array, planId: string, startTick: number, e
 
 **得られるもの / Outcome**　副題のフィールドを削除した出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Delete an existing original-language subtitle.
 
 ~~~typescript
@@ -441,6 +485,8 @@ removeCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, max
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Produce a candidate Core revision with only the /song/title token changed.
 
@@ -460,6 +506,8 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **得られるもの / Outcome**　対象の副題を置き換えた出力を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Replace an existing original-language subtitle in standalone Core.
 
 ~~~typescript
@@ -477,6 +525,8 @@ replaceCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, su
 **使う場面 / When to use**　譜面の曲名を書き換えて保存したい。
 
 **得られるもの / Outcome**　対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Produce a standalone Core revision with only the /song/title token changed.
 
@@ -496,6 +546,8 @@ replaceCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>, title
 
 **得られるもの / Outcome**　対応する副題編集の結果を、元の入力と別の出力として取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Set the subtitle of a standalone candidate Core, or remove it with null.
 
 ~~~typescript
@@ -513,6 +565,8 @@ setCandidateCoreSubtitle(source: Uint8Array, expected: Readonly<ArtifactIdentity
 **使う場面 / When to use**　テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate inherited Take Group and Clip Choice semantics in a candidate Core Score.
 
@@ -532,6 +586,8 @@ validateCandidateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxCh
 
 **得られるもの / Outcome**　元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Interchange references and declared digests without opening source URIs.
 
 ~~~typescript
@@ -549,6 +605,8 @@ validateCoreInterchange(source: Uint8Array, maxByteLength: number): Readonly<{ c
 **使う場面 / When to use**　単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。
 
 **得られるもの / Outcome**　対象の資源行を検査し、構造の問題を診断位置からたどれる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Report structural findings for the pinned Core 5.4 resource rows.
 
@@ -568,6 +626,8 @@ validateCoreResourceStructure(source: Uint8Array, maxByteLength: number): Readon
 
 **得られるもの / Outcome**　検査対象のSong参照が解決するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core song-to-melody and song-to-lyric-document references.
 
 ~~~typescript
@@ -585,6 +645,8 @@ validateCoreSongReferences(source: Uint8Array, maxByteLength: number): Readonly<
 **使う場面 / When to use**　専用トラックを開く前に、その参照先を確かめたい。
 
 **得られるもの / Outcome**　専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate the local targets of Special Tracks declarations in a baseline Core.
 
@@ -604,6 +666,8 @@ validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): R
 
 **得られるもの / Outcome**　テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate group IDs, owner references, local Comp IDs and saved selections in an OSTF 5.4 Score.
 
 ~~~typescript
@@ -622,6 +686,8 @@ validateCoreTakeGroups(source: Uint8Array, maxByteLength: number, maxChecks: num
 
 **得られるもの / Outcome**　検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate Core lyric and voice references independently of Special Tracks.
 
 ~~~typescript
@@ -639,6 +705,8 @@ validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly
 **使う場面 / When to use**　パッケージに残された変更履歴を検査したい。
 
 **得られるもの / Outcome**　履歴項目と保存された対象との対応を追い、不整合を見つけられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Validate native history fields against bounded ZIP members and previously resolved active paths.
 

@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Retain the latest consistent status of the exact same transaction and proposal.
 
 ~~~typescript
@@ -27,6 +29,8 @@ advanceEfficientProposalStatus(previous: ReturnType<typeof inspectEfficientPropo
 **使う場面 / When to use**　分割転送した素材を受信側で復元したい。
 
 **得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Assemble inspected pieces only after exact coverage and whole-blob verification.
 
@@ -46,6 +50,8 @@ assembleEfficientBlob(blob: Readonly<{ sha256: string; byteLength: number }>, ch
 
 **得られるもの / Outcome**　提案に必要なリソースを照合し、取得すべき項目を特定できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Check local proposal resources and validate exact native members without publishing or staging state.
 
 ~~~typescript
@@ -64,6 +70,8 @@ checkEfficientProposalResources(source: Uint8Array, maxMessageBytes: number, max
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~typescript
 EfficientCheckpointRecord
 ~~~
@@ -80,6 +88,8 @@ EfficientCheckpointRecord
 **使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~typescript
 EfficientCheckpointStorage
@@ -100,6 +110,8 @@ EfficientCheckpointStorage
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~typescript
 type EfficientCheckpointWrite = | Readonly<{ state: "saved"; revision: string; reconciled: boolean }> | Readonly<{ state: "conflict" }> | Readonly<{ state: "unknown" }>
 ~~~
@@ -113,6 +125,8 @@ type EfficientCheckpointWrite = | Readonly<{ state: "saved"; revision: string; r
 **使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
 
 **得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 In-memory reference host for one project and one authenticated caller/service scope.
 
@@ -137,6 +151,8 @@ EfficientCommitHost
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~typescript
 type EfficientCommitReceipt = Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" | "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" | "stale-base" | "already-terminal"; }>
 ~~~
@@ -148,6 +164,8 @@ type EfficientCommitReceipt = Readonly<{ transactionId: string; proposalSha256: 
 **使う場面 / When to use**　共同制作の相手がどの目録を求めているか読みたい。
 
 **得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 ~~~typescript
 EfficientInventoryRequest
@@ -172,6 +190,8 @@ EfficientInventoryRequest
 
 **得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~typescript
 EfficientTransactionSnapshot
 ~~~
@@ -194,6 +214,8 @@ EfficientTransactionSnapshot
 **使う場面 / When to use**　複数の編集要求に対しホスト側で進捗と確定を管理したい。
 
 **得られるもの / Outcome**　トランザクションと確定結果を保持して、再送された要求を扱える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Local retention for one authenticated caller/service namespace supplied by the host.
 
@@ -223,6 +245,8 @@ EfficientTransactionStore
 
 **得られるもの / Outcome**　目録と指定した資料の対応を点検して、確認できた範囲を扱える。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify a BoundInventory record and inspect its declared file closure.
 
 ~~~typescript
@@ -240,6 +264,8 @@ inspectBoundInventory(source: Uint8Array, maxRecordBytes: number, maxInventoryBy
 **使う場面 / When to use**　分割して届いた素材の断片を点検したい。
 
 **得られるもの / Outcome**　チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a response against an already inspected request.
 
@@ -259,6 +285,8 @@ inspectEfficientBlobChunk(source: Uint8Array, maxMessageBytes: number, request: 
 
 **得られるもの / Outcome**　Blob要求に基づき、送信対象の範囲を決められる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect a bounded half-open request without obtaining any bytes.
 
 ~~~typescript
@@ -276,6 +304,8 @@ inspectEfficientBlobRequest(source: Uint8Array, maxMessageBytes: number, maxChun
 **使う場面 / When to use**　編集案を確定するよう要求されたホストで内容を点検したい。
 
 **得られるもの / Outcome**　コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a commit request without applying it.
 
@@ -295,6 +325,8 @@ inspectEfficientCommitRequest(source: Uint8Array, maxMessageBytes: number): Read
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Correlate a receipt with the requested transaction, proposal and exact proposed result.
 
 ~~~typescript
@@ -312,6 +344,8 @@ inspectEfficientCommitResult(source: Uint8Array, maxMessageBytes: number, reques
 **使う場面 / When to use**　譜面から相手が指定した部分だけを返したい。
 
 **得られるもの / Outcome**　断片を選ぶ条件と要求の対象を把握できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect selector syntax and bounds without resolving documents or entities.
 
@@ -331,6 +365,8 @@ inspectEfficientFragmentRequest(source: Uint8Array, maxMessageBytes: number, max
 
 **得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect response coverage and inventory bindings, retaining the original envelope.
 
 ~~~typescript
@@ -348,6 +384,8 @@ inspectEfficientFragmentResponse(source: Uint8Array, maxMessageBytes: number, re
 **使う場面 / When to use**　共同制作の相手がどの目録を求めているか読みたい。
 
 **得られるもの / Outcome**　受信した目録要求の内容を確認して応答の作成に使える。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a bounded inventory request and keep the original request bytes.
 
@@ -367,6 +405,8 @@ inspectEfficientInventoryRequest(source: Uint8Array, maxByteLength: number): Eff
 
 **得られるもの / Outcome**　応答に宣言された転送対象を取得し、素材の取得に進める。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect an inventory publication while retaining the complete envelope bytes.
 
 ~~~typescript
@@ -384,6 +424,8 @@ inspectEfficientInventoryResponse(source: Uint8Array, maxMessageBytes: number, m
 **使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
 
 **得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a propose message without staging or applying its proposal.
 
@@ -403,6 +445,8 @@ inspectEfficientProposal(source: Uint8Array, maxMessageBytes: number, maxProposa
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Inspect one wire status without changing the caller's retained view.
 
 ~~~typescript
@@ -420,6 +464,8 @@ inspectEfficientProposalStatus(source: Uint8Array, maxMessageBytes: number): Rea
 **使う場面 / When to use**　以前の編集トランザクションの状態を照会したい。
 
 **得られるもの / Outcome**　要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Inspect a read or discard request without changing the transaction store.
 
@@ -439,6 +485,8 @@ inspectEfficientTransactionRequest(source: Uint8Array, maxMessageBytes: number, 
 
 **得られるもの / Outcome**　メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Verify a standalone BoundInventory record and inspect its declared file closure.
 
 ~~~typescript
@@ -452,6 +500,8 @@ type InventoryMemberAvailability = "missing" | "verified" | "identity-mismatch" 
 **使う場面 / When to use**　大きな素材の必要箇所だけを送信したい。
 
 **得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Author a local blobChunk response from an exact, caller-supplied blob.
 
@@ -471,6 +521,8 @@ makeEfficientBlobChunk(request: ReturnType<typeof inspectEfficientBlobRequest>, 
 
 **得られるもの / Outcome**　応答の作成と読み取りにより、確定の結果や受領記録を共有できる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Serialize and validate an explicitly supplied outcome; does not apply the request.
 
 ~~~typescript
@@ -488,6 +540,8 @@ makeEfficientCommitResult(request: ReturnType<typeof inspectEfficientCommitReque
 **使う場面 / When to use**　曲への変更案を共同制作者と交換したい。
 
 **得られるもの / Outcome**　送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Bind declared write scopes to two complete fixed 5.4 musical snapshots.
 
@@ -507,6 +561,8 @@ makeEfficientProposal(baseSource: Uint8Array, resultSource: Uint8Array, intent: 
 
 **得られるもの / Outcome**　初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Serialize a retained wire state; host-pending evidence cannot be sent as a ProposalStatus.
 
 ~~~typescript
@@ -524,6 +580,8 @@ makeEfficientProposalStatus(snapshot: EfficientTransactionSnapshot, messageId: s
 **使う場面 / When to use**　転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。
 
 **得られるもの / Outcome**　パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Author a closed full-project Efficient Exchange inventory for a fixed 5.4 OSTFP.
 
@@ -543,6 +601,8 @@ makeFullProjectInventory(source: Uint8Array, limits: OstfpLimits, maxInventoryBy
 
 **得られるもの / Outcome**　対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Bind an already history-free 5.4 snapshot for an Efficient Exchange transaction.
 
 ~~~typescript
@@ -560,6 +620,8 @@ makeMusicalSnapshotInventory(source: Uint8Array, limits: OstfpLimits, maxInvento
 **使う場面 / When to use**　大きな素材の必要箇所だけを送信したい。
 
 **得られるもの / Outcome**　指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Serve one Efficient Exchange range through the host's authorized resolver.
 
@@ -579,6 +641,8 @@ readBlobRange(source: Uint8Array, messageId: string, resolve: (request: ReturnTy
 
 **得られるもの / Outcome**　断片の集合または再構成レシピから、検査した素材のバイト列を得られる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Reconstruct exact output bytes from a standalone BlobRecipe and explicitly supplied immutable sources.
 
 ~~~typescript
@@ -596,6 +660,8 @@ reconstructEfficientBlobRecipe(source: Uint8Array, maxRecipeBytes: number, maxOu
 **使う場面 / When to use**　断片要求に対し、手元の資料から該当部分を探したい。
 
 **得られるもの / Outcome**　セレクターで参照された部分を解決し、応答を用意する材料にできる。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Build bounded fragment payload bytes from explicitly supplied, identity-checked local documents.
 
@@ -615,6 +681,8 @@ resolveEfficientFragment(request: ReturnType<typeof inspectEfficientFragmentRequ
 
 **得られるもの / Outcome**　受け取った断片からデータを取り出して再構成に回せる。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 Restore a retained chunk by checking its original request and reply again.
 
 ~~~typescript
@@ -632,6 +700,8 @@ restoreEfficientBlobChunk(requestBytes: Uint8Array, replyBytes: Uint8Array, maxM
 **使う場面 / When to use**　編集を中断してもトランザクションを再開できるようにしたい。
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Never resubmits a write after an uncertain transport/storage failure.
 
@@ -651,6 +721,8 @@ saveEfficientCheckpoint(storage: EfficientCheckpointStorage, namespace: string, 
 
 **得られるもの / Outcome**　チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。
 
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
+
 ~~~typescript
 SqliteEfficientCheckpointStorage
 ~~~
@@ -669,6 +741,8 @@ SqliteEfficientCheckpointStorage
 **使う場面 / When to use**　受け取った断片を使う前に応答内容や値の対応を点検したい。
 
 **得られるもの / Outcome**　断片の応答を読める。値の照合には検証関数に比較元を渡す。
+
+**仕様分野 / Area**　[Efficient Exchange](../../../docs/OVERVIEW.md#exchange)
 
 Compare each returned value with its exact local document when that document is supplied.
 

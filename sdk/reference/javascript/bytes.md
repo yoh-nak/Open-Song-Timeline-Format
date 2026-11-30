@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　上限内で元バイトを保持し、必要な範囲を後から読み出せる。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 An owned byte snapshot, with an explicit per-capture resource bound.
 Accepts local-realm Uint8Array views over ordinary ArrayBuffer only.
 No source reference or mutable internal buffer is returned.
@@ -36,6 +38,8 @@ ByteSequence
 
 **得られるもの / Outcome**　SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 Copies the input before awaiting a digest, so later caller mutation is isolated.
 
 ~~~js
@@ -52,6 +56,8 @@ await identifyBytes(source, maxByteLength)
 
 **得られるもの / Outcome**　実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 SDK semantic version, also reported in this binding's Implementation Profile.
 
 ~~~js
@@ -65,6 +71,8 @@ SDK_VERSION: "0.4.0"
 **使う場面 / When to use**　読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。
 
 **得られるもの / Outcome**　安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
+
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
 
 ~~~js
 SdkError

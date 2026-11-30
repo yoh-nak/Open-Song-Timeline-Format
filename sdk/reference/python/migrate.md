@@ -10,6 +10,8 @@ Liteの譜面を読み、版や形式を変換する。
 
 **得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Append the input candidate ZIP itself as a named checkpoint.
 
 ~~~python
@@ -27,6 +29,8 @@ append_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimits
 **使う場面 / When to use**　5.4へ投影した資料の由来を第三者に示したい。
 
 **得られるもの / Outcome**　投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Author an external 5.4 exact-byte provenance report after replaying the projection.
 
@@ -46,6 +50,8 @@ author_baseline_projection_provenance(baseline_source: bytes | bytearray, baseli
 
 **得られるもの / Outcome**　過去のスナップショットと照合された新しいContextを作成できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 Migrate a verified historical musical snapshot and author a new external draft Context.
 
 ~~~python
@@ -63,6 +69,8 @@ author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimit
 **使う場面 / When to use**　移行後のContextに対応する生成依頼を発行したい。
 
 **得られるもの / Outcome**　新しいRequestと以前の依頼への系譜を区別して保持できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
 
 Author a new request from the verified migrated Context and return lineage separately.
 
@@ -82,6 +90,8 @@ author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimit
 
 **得られるもの / Outcome**　古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Preserve baseline observations in history and author an unknown assertion for the migrated subject.
 
 ~~~python
@@ -99,6 +109,8 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 **使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
 
 **得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 BaselineAudioRenderProjectionValidation
@@ -119,6 +131,8 @@ BaselineAudioRenderProjectionValidation
 **使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
 
 **得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 BaselineAudioRenderProjectionVerification
@@ -142,6 +156,8 @@ BaselineAudioRenderProjectionVerification
 
 **得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 ~~~python
 BaselinePreparedSessionProjection
 ~~~
@@ -160,6 +176,8 @@ BaselinePreparedSessionProjection
 **使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
 
 **得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 ~~~python
 BaselinePreparedSessionProjectionVerification
@@ -184,6 +202,8 @@ BaselinePreparedSessionProjectionVerification
 
 **得られるもの / Outcome**　投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~python
 BaselineProjectionProvenance
 ~~~
@@ -206,6 +226,8 @@ BaselineProjectionProvenance
 
 **得られるもの / Outcome**　履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 CandidateAudioRenderMigrationVerification
 ~~~
@@ -225,6 +247,8 @@ CandidateAudioRenderMigrationVerification
 **使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
 
 **得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 CandidateOstfpMigration
@@ -248,6 +272,8 @@ CandidateOstfpMigration
 
 **得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 Collapse a standalone Core JSON value only if re-expansion reproduces it completely.
 
 ~~~python
@@ -265,6 +291,8 @@ collapse_to_lite(value: object, max_events: int) -> dict[str, object]
 **使う場面 / When to use**　通常の譜面を小さなLiteファイルにして共有したい。
 
 **得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 Convert standalone Core bytes to Lite after exact logical round-trip validation.
 
@@ -284,6 +312,8 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 Serialize a Lite expansion and identify both exact artifacts.
 
 ~~~python
@@ -302,6 +332,8 @@ convert_lite_to_core(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **得られるもの / Outcome**　ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Pass None to retain the project identity, or explicitly identify a dispensable wrapper.
 
 ~~~python
@@ -319,6 +351,8 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 **使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 DraftAudioRenderMigrationDiagnostic
@@ -339,6 +373,8 @@ DraftAudioRenderMigrationDiagnostic
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftAudioRenderMigrationValidation
 ~~~
@@ -358,6 +394,8 @@ DraftAudioRenderMigrationValidation
 **使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 DraftAudioRenderMigrationVerification
@@ -382,6 +420,8 @@ DraftAudioRenderMigrationVerification
 
 **得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftAudioRenderProvenanceDiagnostic
 ~~~
@@ -399,6 +439,8 @@ DraftAudioRenderProvenanceDiagnostic
 
 **得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftAudioRenderProvenanceHop
 ~~~
@@ -414,6 +456,8 @@ DraftAudioRenderProvenanceHop
 **使う場面 / When to use**　移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。
 
 **得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 DraftAudioRenderProvenanceInspection
@@ -438,6 +482,8 @@ DraftAudioRenderProvenanceInspection
 
 **得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftAudioRenderProvenanceLimits
 ~~~
@@ -458,6 +504,8 @@ DraftAudioRenderProvenanceLimits
 **使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
 
 **得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 DraftCoreBaselineProjection
@@ -481,6 +529,8 @@ DraftCoreBaselineProjection
 
 **得られるもの / Outcome**　履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftHistoryProjectInspection
 ~~~
@@ -501,6 +551,8 @@ DraftHistoryProjectInspection
 
 **得られるもの / Outcome**　対象のスナップショットを指定して、内容を検査できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftHistorySnapshotInspection
 ~~~
@@ -519,6 +571,8 @@ DraftHistorySnapshotInspection
 **使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
 
 **得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 DraftOstfpBaselineCompanionBlocker
@@ -543,6 +597,8 @@ DraftOstfpBaselineCompanionBlocker
 
 **得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftOstfpBaselineCompanionInspection
 ~~~
@@ -563,6 +619,8 @@ DraftOstfpBaselineCompanionInspection
 **使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
 
 **得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 DraftOstfpBaselineProjection
@@ -589,6 +647,8 @@ DraftOstfpBaselineProjection
 
 **得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 DraftOstfpBlockedCompanion
 ~~~
@@ -606,6 +666,8 @@ DraftOstfpBlockedCompanion
 **使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
 
 **得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 DraftOstfpBlockedCompanionExtraction
@@ -629,6 +691,8 @@ DraftOstfpBlockedCompanionExtraction
 
 **得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 ![4小節のコード進行を譜面上のtickに配置したコード譜](../music/chord-chart.svg)
 
 Liteの4小節をCoreに展開した例です。Am・F・C・Gが各3840 tick続きます。区間の開始と長さを使ってコード名を表示できます。 Each chord in this Lite song occupies one bar of the expanded score.
@@ -651,6 +715,8 @@ expand_lite(value: object, max_events: int) -> dict[str, object]
 
 **得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 Expand bounded Lite UTF-8 bytes while retaining the exact original artifact.
 
 ~~~python
@@ -668,6 +734,8 @@ expand_lite_bytes(source: bytes | bytearray, max_byte_length: int, max_events: i
 **使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
 
 **得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preserve blocked companion bytes alongside their exact source ZIP identity.
 
@@ -687,6 +755,8 @@ extract_draft_ostfp_baseline_blocked_companions(source: bytes | bytearray, limit
 
 **得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Read exact baseline evidence members requiring explicit reissue for draft migration.
 
 ~~~python
@@ -705,6 +775,8 @@ extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits)
 
 **得られるもの / Outcome**　参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Extract exact baseline members that need review before draft rebinding.
 
 ~~~python
@@ -722,6 +794,8 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 **使う場面 / When to use**　過去のどの依頼・候補から今の生成Contextが派生したか知りたい。
 
 **得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 HistoricalGenerationCandidate
@@ -744,6 +818,8 @@ HistoricalGenerationCandidate
 
 **得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 HistoricalGenerationContext
 ~~~
@@ -765,6 +841,8 @@ HistoricalGenerationContext
 
 **得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 HistoricalGenerationRequest
 ~~~
@@ -784,6 +862,8 @@ HistoricalGenerationRequest
 
 **得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Follow one render's declared chain under independent and cumulative history limits.
 
 ~~~python
@@ -801,6 +881,8 @@ inspect_draft_audio_render_provenance(draft: OstfpInspection, render_id: str, li
 **使う場面 / When to use**　プロジェクト履歴に入っている5.4資料を開きたい。
 
 **得られるもの / Outcome**　履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Explicitly open one historical baseline project under independent ZIP limits.
 
@@ -820,6 +902,8 @@ inspect_draft_history_project(draft: OstfpInspection, history_id: str, limits: O
 
 **得られるもの / Outcome**　対象のスナップショットを指定して、内容を検査できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Explicitly open one recorded pre-edit draft project under independent ZIP limits.
 
 ~~~python
@@ -837,6 +921,8 @@ inspect_draft_history_snapshot(draft: OstfpInspection, history_id: str, limits: 
 **使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
 
 **得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect companion compatibility without constructing a baseline package.
 
@@ -856,6 +942,8 @@ inspect_draft_ostfp_baseline_companions(source: bytes | bytearray, limits: Ostfp
 
 **得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 Associate fresh draft Context evidence with one explicitly selected historical candidate.
 
 ~~~python
@@ -874,6 +962,8 @@ inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimi
 
 **得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
+
 ~~~python
 LiteCollapseError
 ~~~
@@ -889,6 +979,8 @@ LiteCollapseError
 **使う場面 / When to use**　Liteに変換できなかった譜面の箇所を作者に知らせたい。
 
 **得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
 
 ~~~python
 LiteCollapseIssue
@@ -908,6 +1000,8 @@ LiteCollapseIssue
 
 **得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
+
 ~~~python
 LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member', 'array-length', 'different-value']
 ~~~
@@ -919,6 +1013,8 @@ LiteCollapseReason = Literal['outside-subset', 'source-member', 'missing-member'
 **使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
 
 **得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 LiteConversionLocations
@@ -938,6 +1034,8 @@ LiteConversionLocations
 **使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
 
 **得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 LiteCoreConversion
@@ -961,6 +1059,8 @@ LiteCoreConversion
 
 **得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 LiteExpansion
 ~~~
@@ -980,6 +1080,8 @@ LiteExpansion
 
 **得られるもの / Outcome**　明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 ~~~python
 LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 ~~~
@@ -993,6 +1095,8 @@ LiteOmittedSongField = Literal['subtitle', 'description', 'languages']
 **使う場面 / When to use**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
 
 **得られるもの / Outcome**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
 
 ~~~python
 LiteWindowNote
@@ -1017,6 +1121,8 @@ LiteWindowNote
 
 **得られるもの / Outcome**　宣言された識別情報と実際のバイト列との一致を判定できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Compare an already bounded history member to its declared exact identity.
 
 ~~~python
@@ -1034,6 +1140,8 @@ matches_migration_history_member(member: ByteSequence, expected: ArtifactIdentit
 **使う場面 / When to use**　5.4の単体譜面を6.0草案の対応形式へ移したい。
 
 **得られるもの / Outcome**　移行後のCoreと元の5.4資料を識別して保管できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Migrate standalone 5.4 Core and return both exact artifacts.
 
@@ -1053,6 +1161,8 @@ migrate_core_to_native_draft(source: bytes | bytearray, max_byte_length: int) ->
 
 **得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Convert a standalone draft Core in the verified baseline-compatible subset.
 
 ~~~python
@@ -1070,6 +1180,8 @@ migrate_draft_core_to_candidate(source: bytes | bytearray, max_byte_length: int)
 **使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
 
 **得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes.
 
@@ -1089,6 +1201,8 @@ migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits,
 
 **得られるもの / Outcome**　対応する版へ移行したZIPを得て、後から移行元をたどれる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Write and re-open the draft-1 migration of an eligible baseline package.
 
 ~~~python
@@ -1106,6 +1220,8 @@ migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *,
 **使う場面 / When to use**　移行した曲を新しい生成依頼の入力にしたい。
 
 **得られるもの / Outcome**　過去のスナップショットと照合された新しいContextを作成できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~python
 MigratedGenerationContext
@@ -1128,6 +1244,8 @@ MigratedGenerationContext
 
 **得られるもの / Outcome**　新しいRequestと以前の依頼への系譜を区別して保持できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 MigratedGenerationRequest
 ~~~
@@ -1149,6 +1267,8 @@ MigratedGenerationRequest
 
 **得られるもの / Outcome**　古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~python
 MigratedReproducibilitySubject
 ~~~
@@ -1169,6 +1289,8 @@ MigratedReproducibilitySubject
 **使う場面 / When to use**　5.4の単体譜面を6.0草案の対応形式へ移したい。
 
 **得られるもの / Outcome**　移行後のCoreと元の5.4資料を識別して保管できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~python
 NativeCoreMigration
@@ -1192,6 +1314,8 @@ NativeCoreMigration
 
 **得られるもの / Outcome**　対応する版へ移行したZIPを得て、後から移行元をたどれる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~python
 NativeOstfpMigration
 ~~~
@@ -1212,6 +1336,8 @@ NativeOstfpMigration
 **使う場面 / When to use**　移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
 
 **得られるもの / Outcome**　元のZIPを変更せずに適格性や対応範囲を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 NativeOstfpMigrationPlan
@@ -1240,6 +1366,8 @@ NativeOstfpMigrationPlan
 
 **得られるもの / Outcome**　依頼履歴と対応する資料を確認し、再発行の対象を選べる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~python
 OstfpGenerationReissuePlan
 ~~~
@@ -1261,6 +1389,8 @@ OstfpGenerationReissuePlan
 
 **得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~python
 OstfpMigrationEvidence
 ~~~
@@ -1280,6 +1410,8 @@ OstfpMigrationEvidence
 
 **得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~python
 OstfpMigrationEvidenceBinding
 ~~~
@@ -1297,6 +1429,8 @@ OstfpMigrationEvidenceBinding
 **使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
 
 **得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 ~~~python
 OstfpMigrationEvidenceExtraction
@@ -1316,6 +1450,8 @@ OstfpMigrationEvidenceExtraction
 **使う場面 / When to use**　移行に伴い再発行すべき既存の根拠資料を特定したい。
 
 **得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 ~~~python
 OstfpMigrationEvidenceResource
@@ -1340,6 +1476,8 @@ OstfpMigrationEvidenceResource
 
 **得られるもの / Outcome**　元のZIPを変更せずに適格性や対応範囲を確認できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Determine eligibility for the package prototype without writing or rebinding it.
 
 ~~~python
@@ -1357,6 +1495,8 @@ plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_rende
 **使う場面 / When to use**　古い生成依頼やContextを移行先に結び直す準備をしたい。
 
 **得られるもの / Outcome**　依頼履歴と対応する資料を確認し、再発行の対象を選べる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
 
 Inspect historical Generation contexts before any draft evidence is reissued.
 
@@ -1376,6 +1516,8 @@ plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes.
 
 ~~~python
@@ -1393,6 +1535,8 @@ project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 **使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
 
 **得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Project a candidate package with supported active companions into fixed 5.4.
 
@@ -1412,6 +1556,8 @@ project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
 
 **得られるもの / Outcome**　明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 Project standalone Core to Lite with explicitly authorized Song metadata omissions.
 
 ~~~python
@@ -1429,6 +1575,8 @@ project_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 **使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
 
 **得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Project standalone draft Core when baseline migration reproduces the exact input.
 
@@ -1448,6 +1596,8 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 **得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Project active members into a newly bound 5.4 OSTFP.
 
 ~~~python
@@ -1466,6 +1616,8 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 **得られるもの / Outcome**　現在のScoreを取り出し、元のOSTFPを別に保持できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Project the existing Score and retain the original package separately.
 
 ~~~python
@@ -1483,6 +1635,8 @@ project_ostfp_to_score(package_view: OstfpInspection) -> ScoreProjection
 **使う場面 / When to use**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
 
 **得られるもの / Outcome**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
 
 ![Lite譜面で選択した範囲と、境界をまたぐメロディーのノート](../../../docs/images/workshop/lite-note-window.svg)
 
@@ -1506,6 +1660,8 @@ read_lite_note_window(source: bytes | bytearray, start_tick: int, end_tick: int,
 
 **得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Restore the exact bytes of a selected candidate project history member.
 
 ~~~python
@@ -1523,6 +1679,8 @@ restore_candidate_history_snapshot(source: bytes | bytearray, limits: OstfpLimit
 **使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
 
 **得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Return the exact baseline migration source from a candidate package.
 
@@ -1542,6 +1700,8 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Return a selected draft project history member without replaying or applying it.
 
 ~~~python
@@ -1560,6 +1720,8 @@ restore_draft_history_snapshot(source: bytes | bytearray, limits: OstfpLimits, h
 
 **得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Return the exact baseline migration source, independently bounded and re-inspected.
 
 ~~~python
@@ -1577,6 +1739,8 @@ restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, h
 **使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
 
 **得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 RestoredDraftMigrationSource
@@ -1598,6 +1762,8 @@ RestoredDraftMigrationSource
 **使う場面 / When to use**　素材を含むプロジェクトから譜面だけを別アプリへ渡したい。
 
 **得られるもの / Outcome**　現在のScoreを取り出し、元のOSTFPを別に保持できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~python
 ScoreProjection
@@ -1621,6 +1787,8 @@ ScoreProjection
 
 **得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Audit declared Render projections with one replay of the supplied draft.
 
 ~~~python
@@ -1638,6 +1806,8 @@ validate_baseline_audio_render_projections(baseline_source: bytes | bytearray, b
 **使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Audit all declared render migration claims with one bounded read of source history.
 
@@ -1657,6 +1827,8 @@ validate_draft_audio_render_migrations(source: bytes | bytearray, limits: OstfpL
 
 **得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Audit declared Score metadata render reissues with one bounded read of pre-edit history.
 
 ~~~python
@@ -1674,6 +1846,8 @@ validate_draft_audio_render_score_edits(source: bytes | bytearray, limits: Ostfp
 **使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
 
 **得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify a selected baseline Render and all members reproduced by projection.
 
@@ -1693,6 +1867,8 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 **得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 Reproduce a baseline prepared session using an independently supplied participant roster.
 
 ~~~python
@@ -1710,6 +1886,8 @@ verify_baseline_prepared_session_projection(baseline_source: bytes | bytearray, 
 **使う場面 / When to use**　候補形式に移行したレンダーの根拠を確認したい。
 
 **得られるもの / Outcome**　履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration.
 
@@ -1729,6 +1907,8 @@ verify_candidate_audio_render_migration(source: bytes | bytearray, limits: Ostfp
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify one reissue against the exact historical project and checked active bindings.
 
 ~~~python
@@ -1746,6 +1926,8 @@ verify_draft_audio_render_migration(draft: OstfpInspection, render_id: str, hist
 **使う場面 / When to use**　譜面メタデータ編集後に再発行したレンダー記録を確認したい。
 
 **得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify a Score metadata render reissue against its bounded pre-edit snapshot.
 

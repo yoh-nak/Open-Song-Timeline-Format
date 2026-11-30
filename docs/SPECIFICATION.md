@@ -1,5 +1,7 @@
 # Open Song Timeline Format — specification / 規格案内
 
+[図で見るOSTFの全体像 / Ecosystem map](OVERVIEW.md)
+
 **Current published edition / 最新正式版　[OSTF 6.0.0](../spec/6.0/SPECIFICATION.md)**
 
 Standalone score: Core 6.0.0 (`.ostf`). Project container: OSTFP Manifest 2.0.0 (`.ostfp`).

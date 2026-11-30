@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 In-memory host for one OSTFP document. The caller owns durable storage.
 
 ~~~js
@@ -33,6 +35,8 @@ DraftOstfpScaleHost
 **使う場面 / When to use**　ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい。
 
 **得られるもの / Outcome**　プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 In-memory host reference for one project instance and one editable Take.
 
@@ -58,6 +62,8 @@ DraftVelocityHost
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 ~~~js
 draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
 ~~~
@@ -69,6 +75,8 @@ draftVst3ToolDiscoveryId: "20fda269-4a56-44e5-9749-5ef691965433"
 **使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
 
 **得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Encode only the public revision 1 request fields for IScaleProposal.
 
@@ -86,6 +94,8 @@ encodeDraftScaleContext(context)
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Encode an agreed operation with the caller's original JSON input bytes.
 
 ~~~js
@@ -101,6 +111,8 @@ encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
 **使う場面 / When to use**　Compのどの出力ノートが元テイクのノートに由来するか追いたい。
 
 **得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Read the selected Comp's declared source-to-output Note links in order.
 
@@ -118,6 +130,8 @@ inspectDraftCoreCompNoteLinks(source, maxBytes, maxChecks, groupId, compId)
 
 **得られるもの / Outcome**　ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Select the shared contract and operations for the current host target.
 
 ~~~js
@@ -133,6 +147,8 @@ negotiateDraftTool(host, tool, target, features)
 **使う場面 / When to use**　長い1音を複数の打点に変える提案を受け取りたい。
 
 **得られるもの / Outcome**　元ノートに対応する分割片の開始・終了と強さを読み取れる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Check proposed strokes against the host's snapshot of selected Note intervals.
 
@@ -150,6 +166,8 @@ parseDraftNoteSplits(source, selectedNotes)
 
 **得られるもの / Outcome**　追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Decode additions for a host-owned half-open score tick range.
 
 ~~~js
@@ -165,6 +183,8 @@ parseDraftScaleAdditions(source, startTick, endTick)
 **使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
 
 **得られるもの / Outcome**　公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Decode the bounded UTF-8 descriptor before attempting negotiation.
 
@@ -182,6 +202,8 @@ parseDraftToolDescription(source)
 
 **得られるもの / Outcome**　合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Validate only the common request envelope. Operation adapters validate input.
 
 ~~~js
@@ -197,6 +219,8 @@ parseDraftToolProposalRequest(source)
 **使う場面 / When to use**　ツールの強弱案がどのノートを変えるか確認したい。
 
 **得られるもの / Outcome**　対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Decode only the proposed changes. Selection and project identity belong to the host.
 
@@ -214,6 +238,8 @@ parseDraftVelocityChanges(source)
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Bind validated host-owned candidates to explicit direct Score destinations.
 
 ~~~js
@@ -229,6 +255,8 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 **使う場面 / When to use**　選択した小節のコードとスケールをツールへ渡したい。
 
 **得られるもの / Outcome**　区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Read intersecting Core harmony placements in their authored order.
 
@@ -246,6 +274,8 @@ readDraftScaleContext(source, maxByteLength, startTick, endTick)
 
 **得られるもの / Outcome**　テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Locate explicitly selected Notes in the chosen Comp's authored output Clips.
 
 ~~~js
@@ -261,6 +291,8 @@ resolveDraftCoreCompOutputNotes(source, maxBytes, maxChecks, groupId, compId, no
 **使う場面 / When to use**　テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。
 
 **得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Validate Core Take Groups before looking up a host-selected Comp.
 
@@ -278,6 +310,8 @@ resolveDraftCoreVelocityCompSpans(source, maxBytes, maxChecks, groupId, compId, 
 
 **得られるもの / Outcome**　Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Project the host-selected Core Comp region list to editable ownership spans.
 
 ~~~js
@@ -293,6 +327,8 @@ resolveDraftVelocityCompSpans(trackId, regions, startTick, endTick)
 **使う場面 / When to use**　選択範囲をテイクやトラックの所有者ごとに分けて編集したい。
 
 **得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Resolve Note candidates for each adopted ownership interval.
 
@@ -310,6 +346,8 @@ resolveDraftVelocityOwnerNotes(startTick, endTick, spans, owners, defaultVelocit
 
 **得られるもの / Outcome**　所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Partition an edit range using the host's adopted Take/Clip ownership.
 
 ~~~js
@@ -325,6 +363,8 @@ resolveDraftVelocityOwnerSpans(startTick, endTick, spans)
 **使う場面 / When to use**　トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。
 
 **得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Resolve a host-supplied range in the active Take without materializing missing velocities.
 
@@ -342,6 +382,8 @@ resolveDraftVelocityScope(notes, startTick, endTick, defaultVelocity, selectedNo
 
 **得られるもの / Outcome**　指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Resolve a Core Chord or Section by ID in Score ticks.
 
 ~~~js
@@ -357,6 +399,8 @@ resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
 **使う場面 / When to use**　ノートの分割案にIDを割り当て、確定前に競合を確認したい。
 
 **得られるもの / Outcome**　元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
 
 Assign host-provided IDs to a proposal at the same project revision.
 
@@ -374,6 +418,8 @@ stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, r
 
 **得られるもの / Outcome**　改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
 Stage additions against the host's current revision and existing Scale placements.
 
 ~~~js
@@ -390,6 +436,8 @@ stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRe
 
 **得られるもの / Outcome**　対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Prepare a velocity-only edit to the explicitly selected Comp's authored outputs.
 
 ~~~js
@@ -405,6 +453,8 @@ await writeDraftCoreCompOutputVelocities(source, expected, maxBytes, maxChecks, 
 **使う場面 / When to use**　単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい。
 
 **得られるもの / Outcome**　指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![音高60の持続音を同じ高さの2音に分割したピアノロール](../music/note-split.svg)
 
@@ -426,6 +476,8 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **得られるもの / Outcome**　指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ![3音のベロシティの比較。選択した2音だけが変わる](../music/velocity.svg)
 
 1音目は60から70へ、強さが未指定の2音目には50を設定。選択外の音は55のままです。図は単体Coreへの書き込み例です。 Only the selected velocities change, including one previously unset value.
@@ -446,6 +498,8 @@ writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, cha
 
 **得られるもの / Outcome**　選択した区間のスケールを追加した譜面または対応パッケージを得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Build a standalone Score with only the selected Scale array extended.
 
 ~~~js
@@ -461,6 +515,8 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
 
 **得られるもの / Outcome**　所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Prepare one candidate for distinct direct Clip owners on a pinned Score.
 

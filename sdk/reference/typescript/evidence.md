@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Author a binding to an exact draft artifact without executing a request or making an observation.
 
 ~~~typescript
@@ -27,6 +29,8 @@ authorDraftEvidence(source: Uint8Array, limits: OstfpLimits, input: DraftEvidenc
 **使う場面 / When to use**　必要な操作と条件に合う実装を選びたい。
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Compare declared conditions for one explicitly named offer.
 
@@ -46,6 +50,8 @@ checkImplementationOffer(source: Uint8Array, maxByteLength: number, offerId: str
 
 **得られるもの / Outcome**　この言語実装が宣言する対応操作と条件をUTF-8で取得できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Return a fresh UTF-8 snapshot of this binding's bounded operation offers.
 
 ~~~typescript
@@ -63,6 +69,8 @@ describeCapabilities(): Uint8Array
 **使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 ~~~typescript
 DraftEvidenceInput
@@ -83,6 +91,8 @@ DraftEvidenceInput
 **使う場面 / When to use**　再現性レポートの一致判定を実データで追試したい。
 
 **得られるもの / Outcome**　検証した参照先を使い、対象の一致条件を評価できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 ~~~typescript
 EqualityObserver
@@ -106,6 +116,8 @@ EqualityObserver
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~typescript
 ImplementationOfferRequest
 ~~~
@@ -124,6 +136,8 @@ ImplementationOfferRequest
 **使う場面 / When to use**　必要な操作と条件に合う実装を選びたい。
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 ~~~typescript
 ImplementationOfferRequirement
@@ -146,6 +160,8 @@ ImplementationOfferRequirement
 
 **得られるもの / Outcome**　プロファイルとローカル参照を読んで、候補になる機能を調べられる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Inspect declaration references and retain the exact bytes without resolving evidence artifacts.
 
 ~~~typescript
@@ -163,6 +179,8 @@ inspectImplementationProfile(source: Uint8Array, maxByteLength: number): Readonl
 **使う場面 / When to use**　対応宣言を支える根拠の構造や参照を確認したい。
 
 **得られるもの / Outcome**　グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Verify a supplied evidence artifact and resolve only supported native report record types.
 
@@ -182,6 +200,8 @@ inspectImplementationProfileEvidence(source: Uint8Array, maxProfileBytes: number
 
 **得られるもの / Outcome**　観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Inspect only the selected observation's Manifest resource bindings.
 
 ~~~typescript
@@ -199,6 +219,8 @@ inspectPackagedObservationAvailability(source: Uint8Array, maxProfileBytes: numb
 **使う場面 / When to use**　パッケージ内の観測結果を、指定した根拠資料を使って追試したい。
 
 **得られるもの / Outcome**　パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Recompute a native equality criterion over verified direct resource bindings.
 
@@ -222,6 +244,8 @@ ObservationEvidenceOptions
 
 **得られるもの / Outcome**　パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~typescript
 PackagedObservationEvidenceOptions
 ~~~
@@ -240,6 +264,8 @@ PackagedObservationEvidenceOptions
 
 **得られるもの / Outcome**　指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~typescript
 type PackageEvidenceRole = "generation" | "reproducibility"
 ~~~
@@ -253,6 +279,8 @@ type PackageEvidenceRole = "generation" | "reproducibility"
 **使う場面 / When to use**　符号付き16ビットWAVEの観測を音声サンプルで照合したい。
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 A comparison mismatch after the evidence and both PCM operands were verified.
 
@@ -273,6 +301,8 @@ PcmComparisonUnavailableError
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 ~~~typescript
 pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 ~~~
@@ -284,6 +314,8 @@ pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 **使う場面 / When to use**　再現性レポートの一致判定を実データで追試したい。
 
 **得られるもの / Outcome**　検証した参照先を使い、対象の一致条件を評価できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Recompute a native equality criterion over verified resource bindings.
 
@@ -303,6 +335,8 @@ recomputeImplementationObservationEquality(source: Uint8Array, maxProfileBytes: 
 
 **得られるもの / Outcome**　対応デコーダーでPCMの比較指標を再計算できる。比較できない条件はエラーから識別する。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Recompute the native PCM metrics for the explicitly identified signed-16-bit WAVE decoder.
 
 ~~~typescript
@@ -320,6 +354,8 @@ recomputeImplementationObservationPcm(source: Uint8Array, maxProfileBytes: numbe
 **使う場面 / When to use**　パッケージ内の観測結果を、指定した根拠資料を使って追試したい。
 
 **得られるもの / Outcome**　パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Recompute a native comparison using package bindings and explicitly supplied external evidence.
 
@@ -339,6 +375,8 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 
 **得られるもの / Outcome**　固定版の対応条件について比較を実行し、その結果を記録できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Execute an unconditional fixed Reproducibility equality claim against its local Manifest bindings.
 
 ~~~typescript
@@ -356,6 +394,8 @@ recordPackagedEqualityObservation(project: OstfpInspection, claimId: string, act
 **使う場面 / When to use**　必要な操作と条件に合う実装を選びたい。
 
 **得られるもの / Outcome**　名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Choose the first fully matched declaration in document order.
 
@@ -375,6 +415,8 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **得られるもの / Outcome**　グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Validate document-local declarations without selecting or executing an observation.
 
 ~~~typescript
@@ -392,6 +434,8 @@ validateReproducibilityGraph(source: Uint8Array, maxBytes: number, maxFindings?:
 **使う場面 / When to use**　外部から渡された根拠が指定の資料と対応するか確かめたい。
 
 **得られるもの / Outcome**　資料の識別情報を照合して、その根拠が指す対象を確認できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Verify a bounded external JSON binding against the exact draft package it claims.
 
@@ -411,6 +455,8 @@ verifyDraftEvidence(source: Uint8Array, limits: OstfpLimits, evidence: Uint8Arra
 
 **得られるもの / Outcome**　観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Verify direct artifact bindings of an observation reported as met or unmet.
 
 ~~~typescript
@@ -428,6 +474,8 @@ verifyImplementationObservationBindings(source: Uint8Array, maxProfileBytes: num
 **使う場面 / When to use**　プロジェクトと一緒に渡されたPCM監査を点検したい。
 
 **得られるもの / Outcome**　対象パッケージで監査の記録や由来を検証できる。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify archive pins, provenance, and selected evidence bytes without rerunning the comparison.
 
@@ -447,6 +495,8 @@ verifyPackagedPcmAudit(audit: unknown, source: Uint8Array, maxProfileBytes: numb
 
 **得られるもの / Outcome**　対象パッケージで監査の記録や由来を検証できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recheck the saved package/external classification of the listed resources.
 
 ~~~typescript
@@ -465,6 +515,8 @@ verifyPackagedPcmAuditOrigins(audit: unknown, project: OstfpInspection, memberPa
 
 **得られるもの / Outcome**　記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Recheck the report and the resources explicitly listed in a version 1 local audit.
 
 ~~~typescript
@@ -482,6 +534,8 @@ verifyPcmAuditRecord(audit: unknown, reportSource: Uint8Array, maxReportBytes: n
 **使う場面 / When to use**　音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい。
 
 **得られるもの / Outcome**　記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。
+
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Recheck all evidence required by the caller's selected observation scope.
 

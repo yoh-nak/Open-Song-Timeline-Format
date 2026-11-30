@@ -1,5 +1,7 @@
 # OSTF SDK
 
+[OSTFの全体図と分野別API / OSTF ecosystem and API areas](../docs/OVERVIEW.md)
+
 演奏順にノートを取り出すときは、固定の有限Performance Planと区間を指定する。 [SDK 0.4.0の使用例](../docs/guides/ja/score.md#visit-note-window) · [English](../docs/guides/en/score.md#visit-note-window)
 
 [図解APIリファレンス / Illustrated API reference](reference/README.md)

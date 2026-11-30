@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　既知の版の組み合わせか、未対応かを判別できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Match an exact version pair supported by the SDK member verifier.
 
 ~~~cpp
@@ -25,6 +27,8 @@ OstfpVersionFamily classifyOstfpVersions(std::string_view packageVersion, std::s
 **使う場面 / When to use**　ZIP内のManifestからScoreや素材の所在を取り出したい。
 
 **得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Decode the supplied Manifest snapshot using the host's strict JSON parser.
 
@@ -42,6 +46,8 @@ using DecodeOstfpManifest = std::function<OstfpManifestProjection(const ByteSequ
 
 **得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Decode local Manifest declarations using the optional jsoncons backend.
 
 ~~~cpp
@@ -57,6 +63,8 @@ OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest)
 **使う場面 / When to use**　検査に使う読取器を選ぶため、最初に宣言された版を知りたい。
 
 **得られるもの / Outcome**　Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect the declared versions for host routing. Document and member validation is a separate step.
 
@@ -74,6 +82,8 @@ OstfpDeclaredVersions identifyOstfpDeclaredVersions(const OstfpStoredZipInspecti
 
 **得られるもの / Outcome**　Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Read the declared version of bounded standalone or embedded Score bytes.
 
 ~~~cpp
@@ -89,6 +99,8 @@ std::string identifyOstfScoreVersion(const ByteSequence& score)
 **使う場面 / When to use**　Deflate圧縮された音素材や文書をZIPから読むため展開器を用意したい。
 
 **得られるもの / Outcome**　メンバーの圧縮データを所定サイズのバッファーに展開する処理を読取器に渡せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inflate one raw stream. Return true only after consuming all input and filling exactly outputSize bytes.
 
@@ -106,6 +118,8 @@ using InflateOstfpMember = std::function<bool(const std::uint8_t* input, std::si
 
 **得られるもの / Outcome**　メンバーの圧縮データを所定サイズのバッファーに展開する処理を読取器に渡せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Optional zlib backend for inspectOstfpZip32.
 
 ~~~cpp
@@ -121,6 +135,8 @@ bool inflateOstfpWithZlib(const std::uint8_t* input, std::size_t inputSize, std:
 **使う場面 / When to use**　セッション準備時に、どの演奏経路を使うか知りたい。
 
 **得られるもの / Outcome**　保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 Verify candidate companion pins and return the selected session route, if present.
 
@@ -138,6 +154,8 @@ std::optional<OstfpPreparedSessionRoute> inspectCandidatePreparedSessionRoute( c
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Recognize the two leading local records without extracting any members.
 
 ~~~cpp
@@ -153,6 +171,8 @@ inline OstfpPrefixInspection inspectOstfpPrefix(const ByteSequence::Bytes& sourc
 **使う場面 / When to use**　ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい。
 
 **得られるもの / Outcome**　受け取った範囲をスナップショットとして読める。ホスト側のストリームには範囲読取のコールバックを使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect a bounded OSTFP with the built-in ZIP, Unicode and JSON adapters. An empty overview delegates the declared version pair to the host's reader.
 
@@ -170,6 +190,8 @@ OstfpReadOnlyInspection inspectOstfpReadOnly(const ByteSequence::Bytes& bytes, c
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Validate a stored ZIP32 archive with ordinary ASCII member paths.
 
 ~~~cpp
@@ -185,6 +207,8 @@ OstfpStoredZipInspection inspectOstfpStoredZip(const ByteSequence::Bytes& source
 **使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Validate single-disk ZIP32 or ZIP64 within the supplied in-memory limits.
 
@@ -202,6 +226,8 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Read with host-provided Unicode 15 path validation and collision keys.
 
 ~~~cpp
@@ -217,6 +243,8 @@ OstfpStoredZipInspection inspectOstfpZip(const ByteSequence::Bytes& source, std:
 **使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Validate stored or Deflate ZIP32 members while retaining the exact original archive.
 
@@ -234,6 +262,8 @@ OstfpStoredZipInspection inspectOstfpZip32(const ByteSequence::Bytes& source, st
 
 **得られるもの / Outcome**　曲名、PPQ、トラック、ノート、テンポに加え、保存されたコード・スケール・演奏計画を読み取り専用で参照できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Validate the fields needed for a read-only Score overview.
 
 ~~~cpp
@@ -249,6 +279,8 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score)
 **使う場面 / When to use**　同じコード名でも、実際に指定された音の積み方を鍵盤に表示したい。
 
 **得られるもの / Outcome**　MIDI音高列と、指定された場合は各音のベロシティを取り出せる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfChordVoicing final
@@ -266,6 +298,8 @@ struct OstfChordVoicing final
 **使う場面 / When to use**　アレンジ画面にクリップを配置し、中のノートを一覧にしたい。
 
 **得られるもの / Outcome**　クリップの識別子、開始位置、長さと格納ノートを参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfClipOverview final
@@ -288,6 +322,8 @@ struct OstfClipOverview final
 **使う場面 / When to use**　特定のトラックに書かれた演奏指示を時系列で表示したい。
 
 **得られるもの / Outcome**　指示の位置・種類と、音域、フレージング、即興など該当する詳細を読める。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfDirectionOverview final
@@ -315,6 +351,8 @@ struct OstfDirectionOverview final
 
 **得られるもの / Outcome**　その位置で一意に解決できた調の主音と音程列を使える。調が不明または解釈対象外なら関数は空を返す。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfEffectiveKeyScale final
 ~~~
@@ -334,6 +372,8 @@ struct OstfEffectiveKeyScale final
 
 **得られるもの / Outcome**　その位置で一意に解決できた調の主音と音程列を使える。調が不明または解釈対象外なら関数は空を返す。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Resolve a canonical effective Key scale at a Score tick. An ambiguous, absent or unsupported key returns nullopt.
 
 ~~~cpp
@@ -350,6 +390,8 @@ std::optional<OstfEffectiveKeyScale> ostfEffectiveKeyScale(const OstfScoreOvervi
 
 **得られるもの / Outcome**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Return elapsed sample frames as a reduced exact fraction, subject to uint64 arithmetic limits.
 
 ~~~cpp
@@ -365,6 +407,8 @@ OstfSampleFrameFraction ostfElapsedSampleFrames(const OstfScoreOverview& score, 
 **使う場面 / When to use**　選択した小節が再生時間にして何秒か、タイムラインに表示したい。
 
 **得られるもの / Outcome**　譜面のPPQと区間内のテンポ変更を使い、開始tickから終了tickの手前までに経過する秒数を返す。480 PPQで前半1拍が120 BPM、後半1拍が60 BPMなら、2拍の長さは1.5秒。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![同じ480 tickの2区間をテンポ変更前後の秒数と比較](../music/tempo.svg)
 
@@ -385,6 +429,8 @@ double ostfElapsedScoreSeconds(const OstfScoreOverview& score, std::uint64_t sta
 **使う場面 / When to use**　コード譜にコード名やスケールを有効な長さで表示したい。
 
 **得られるもの / Outcome**　[inspectOstfScoreOverview](#inspectostfscoreoverview) で得た譜面概要の `chords` または `scales` の1区間。開始tickと長さで横幅を決め、保存されているラベル・構成音・対象を表示できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ![4小節のコード進行を譜面上のtickに配置したコード譜](../music/chord-chart.svg)
 
@@ -415,6 +461,8 @@ struct OstfHarmonySpan final
 
 **得られるもの / Outcome**　[OstfHarmonySpan](#ostfharmonyspan) の `targets` に含まれる、対象の種類とIDの組。たとえばtypeがchordなら、同じIDのコード区間にスケールを関連付けて表示する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfHarmonyTarget final
 ~~~
@@ -431,6 +479,8 @@ struct OstfHarmonyTarget final
 **使う場面 / When to use**　アドリブ候補を作る前に、そのパートで使ってよい音を知りたい。
 
 **得られるもの / Outcome**　[inspectOstfScoreOverview](#inspectostfscoreoverview) が返すトラックの演奏指示から、即興で使う音の出典と厳守・推奨の別を読める。スケールIDや明示された主音・音程は音選びの材料になり、フレーズの生成は呼び出し側が行う。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfImprovisationOverview final
@@ -453,6 +503,8 @@ struct OstfImprovisationOverview final
 
 **得られるもの / Outcome**　変更位置とそこで有効になる調を追える。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfKeyChangeOverview final
 ~~~
@@ -471,6 +523,8 @@ struct OstfKeyChangeOverview final
 **使う場面 / When to use**　曲の調の情報が確定しているかを確認したい。
 
 **得られるもの / Outcome**　明示された状態を区別して、与えられている主音やモードを使える。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfKeyOverview final
@@ -491,6 +545,8 @@ struct OstfKeyOverview final
 
 **得られるもの / Outcome**　適用位置と拍子の分子・分母を知ることができる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfMeterOverview final
 ~~~
@@ -509,6 +565,8 @@ struct OstfMeterOverview final
 **使う場面 / When to use**　ピアノロールと打楽器レーンに保存済みのノートを描き分けたい。
 
 **得られるもの / Outcome**　ノートの位置・長さと発音先を読める。音高付きの音と、サウンドスロットを指定した音を区別できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfNoteOverview final
@@ -533,6 +591,8 @@ struct OstfNoteOverview final
 
 **得られるもの / Outcome**　Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~cpp
 struct OstfpDeclaredVersions final
 ~~~
@@ -552,6 +612,8 @@ struct OstfpDeclaredVersions final
 
 **得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfPerformancePlanOverview final
 ~~~
@@ -569,6 +631,8 @@ struct OstfPerformancePlanOverview final
 **使う場面 / When to use**　メロディー候補を作る前にフレーズのまとまり方を読みたい。
 
 **得られるもの / Outcome**　長さ、発音の密度、輪郭やモチーフなど、作者が指定した条件を確認できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfPhrasingOverview final
@@ -592,6 +656,8 @@ struct OstfPhrasingOverview final
 
 **得られるもの / Outcome**　指定された最低音・最高音と制約の種類を取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfPitchRangeDirectionOverview final
 ~~~
@@ -609,6 +675,8 @@ struct OstfPitchRangeDirectionOverview final
 **使う場面 / When to use**　ZIP内のManifestからScoreや素材の所在を取り出したい。
 
 **得られるもの / Outcome**　厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~cpp
 struct OstfpManifestProjection final
@@ -636,6 +704,8 @@ struct OstfpManifestProjection final
 
 **得られるもの / Outcome**　対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~cpp
 struct OstfpMemberDeclaration final
 ~~~
@@ -660,6 +730,8 @@ struct OstfpMemberDeclaration final
 
 **得られるもの / Outcome**　先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~cpp
 struct OstfpPrefixInspection final
 ~~~
@@ -678,6 +750,8 @@ struct OstfpPrefixInspection final
 **使う場面 / When to use**　セッション準備時に、どの演奏経路を使うか知りたい。
 
 **得られるもの / Outcome**　保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 ~~~cpp
 struct OstfpPreparedSessionRoute final
@@ -698,6 +772,8 @@ struct OstfpPreparedSessionRoute final
 
 **得られるもの / Outcome**　受け取った範囲をスナップショットとして読める。ホスト側のストリームには範囲読取のコールバックを使える。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~cpp
 struct OstfpReadOnlyInspection final
 ~~~
@@ -716,6 +792,8 @@ struct OstfpReadOnlyInspection final
 **使う場面 / When to use**　大きすぎるプロジェクトを開く際のメモリ使用を制限したい。
 
 **得られるもの / Outcome**　アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~cpp
 struct OstfpReadOnlyLimits final
@@ -739,6 +817,8 @@ struct OstfpReadOnlyLimits final
 
 **得られるもの / Outcome**　メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~cpp
 struct OstfpReadOnlyScore final
 ~~~
@@ -757,6 +837,8 @@ struct OstfpReadOnlyScore final
 **使う場面 / When to use**　文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。
 
 **得られるもの / Outcome**　所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~cpp
 struct OstfpResourceBinding final
@@ -777,6 +859,8 @@ struct OstfpResourceBinding final
 
 **得られるもの / Outcome**　対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~cpp
 struct OstfpStoredMember final
 ~~~
@@ -795,6 +879,8 @@ struct OstfpStoredMember final
 **使う場面 / When to use**　ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい。
 
 **得られるもの / Outcome**　検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~cpp
 struct OstfpStoredZipInspection final
@@ -818,6 +904,8 @@ struct OstfpStoredZipInspection final
 
 **得られるもの / Outcome**　許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Unicode 15 NFC validator and collision key for the OSTFP reader.
 
 ~~~cpp
@@ -834,6 +922,8 @@ std::string ostfpUnicode15PathKey(std::string_view path)
 
 **得られるもの / Outcome**　許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Validate Unicode 15 repertoire and NFC, then return the Unicode 15 full case-folded collision key. Reject invalid names with ByteError. The original UTF-8 bytes remain the member's lookup name.
 
 ~~~cpp
@@ -849,6 +939,8 @@ using OstfpUnicodePathKey = std::function<std::string(std::string_view)>
 **使う場面 / When to use**　宣言された譜面とパッケージの版に対応する読取処理を選びたい。
 
 **得られるもの / Outcome**　既知の版の組み合わせか、未対応かを判別できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 ~~~cpp
 enum class OstfpVersionFamily
@@ -870,6 +962,8 @@ enum class OstfpVersionFamily
 
 **得られるもの / Outcome**　指定サンプルレートでの経過フレーム数を既約分数で扱える。端数の丸め方をホストで決められる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfSampleFrameFraction final
 ~~~
@@ -888,6 +982,8 @@ struct OstfSampleFrameFraction final
 **使う場面 / When to use**　C++ホストで譜面を開き、タイムラインとコード譜の初期画面を作りたい。
 
 **得られるもの / Outcome**　曲名、PPQ、トラック、ノート、テンポに加え、保存されたコード・スケール・演奏計画を読み取り専用で参照できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfScoreOverview final
@@ -918,6 +1014,8 @@ struct OstfScoreOverview final
 
 **得られるもの / Outcome**　セクションのID・名前・開始位置・長さで、見出しとその範囲を決められる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfSectionOverview final
 ~~~
@@ -938,6 +1036,8 @@ struct OstfSectionOverview final
 
 **得られるもの / Outcome**　ID、主音と音程列、指定されていれば表示名を読める。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfSongScaleOverview final
 ~~~
@@ -956,6 +1056,8 @@ struct OstfSongScaleOverview final
 **使う場面 / When to use**　歌詞・声部などへの専用トラックを通常の音符トラックと区別したい。
 
 **得られるもの / Outcome**　専用トラックの種類と、対応する文書・声部・トラックの参照先を特定できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfSpecialTrackOverview final
@@ -980,6 +1082,8 @@ struct OstfSpecialTrackOverview final
 
 **得られるもの / Outcome**　音名と変化量を保持するので、たとえばC♯とD♭の表記を区別できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfSpelledPitchClass final
 ~~~
@@ -997,6 +1101,8 @@ struct OstfSpelledPitchClass final
 
 **得られるもの / Outcome**　変更が始まるtickと、その位置からのBPMを読める。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfTempoOverview final
 ~~~
@@ -1013,6 +1119,8 @@ struct OstfTempoOverview final
 **使う場面 / When to use**　曲の時間軸を画面に組み立てたい。
 
 **得られるもの / Outcome**　テンポと拍子の変化、セクション、調の変更を同じScoreのtickで配置できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfTimelineOverview final
@@ -1036,6 +1144,8 @@ struct OstfTimelineOverview final
 
 **得られるもの / Outcome**　トラックのID・名前と所属クリップをまとめて参照できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfTrackOverview final
 ~~~
@@ -1056,6 +1166,8 @@ struct OstfTrackOverview final
 
 **得られるもの / Outcome**　名前空間・名前・任意の版で指示を識別できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfVendorDirectionOverview final
 ~~~
@@ -1074,6 +1186,8 @@ struct OstfVendorDirectionOverview final
 
 **得られるもの / Outcome**　VisitのIDを手掛かりに、演奏順のどの通過を扱っているか判断できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfVisitOverview final
 ~~~
@@ -1091,6 +1205,8 @@ struct OstfVisitOverview final
 **使う場面 / When to use**　繰り返しの2回目だけ違う演奏指示を使うパートを確認したい。
 
 **得られるもの / Outcome**　そのVisitで対象となるトラックと演奏方法、指定された役割や置き換える指示が分かる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfVisitPartOverview final
@@ -1111,6 +1227,8 @@ struct OstfVisitPartOverview final
 
 **得られるもの / Outcome**　区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 ~~~cpp
 struct OstfVisitSegmentOverview final
 ~~~
@@ -1128,6 +1246,8 @@ struct OstfVisitSegmentOverview final
 **使う場面 / When to use**　歌い回しを変えるとき、どの声部で歌詞や旋律を変えてよいか判断したい。
 
 **得られるもの / Outcome**　声部IDと歌詞・旋律に関する方針、候補フレーズ集合など、保存された許容条件を読める。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 ~~~cpp
 struct OstfVocalFreedomOverview final
@@ -1150,6 +1270,8 @@ struct OstfVocalFreedomOverview final
 
 **得られるもの / Outcome**　メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify the package members and Score header before handing exact Score bytes to a read-only host view.
 
 ~~~cpp
@@ -1165,6 +1287,8 @@ OstfpReadOnlyScore prepareOstfpReadOnlyScore(const OstfpStoredZipInspection& arc
 **使う場面 / When to use**　文書中のローカル資源IDから実際の素材バイトを渡したい。
 
 **得られるもの / Outcome**　文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Resolve an explicit Manifest binding. The caller supplies the resource identity from its document parser.
 
@@ -1182,6 +1306,8 @@ ByteSequence readOstfpBoundResource(const OstfpStoredZipInspection& archive, std
 
 **得られるもの / Outcome**　文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify the bound source declaration in Score, Production Session or Portable DSP.
 
 ~~~cpp
@@ -1197,6 +1323,8 @@ ByteSequence readOstfpDeclaredResource(const OstfpStoredZipInspection& archive, 
 **使う場面 / When to use**　Manifestにある素材IDを使って、収録済みの音声などを取り出したい。
 
 **得られるもの / Outcome**　ローカルメンバーの宣言を確認したうえで、指定した素材のバイト列を取得できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Read an embedded asset by its Manifest ID after verifying all local member claims.
 
@@ -1214,6 +1342,8 @@ ByteSequence readOstfpEmbeddedAsset(const OstfpStoredZipInspection& archive, std
 
 **得られるもの / Outcome**　受け取った範囲をスナップショットとして読める。ホスト側のストリームには範囲読取のコールバックを使える。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Copy an exact byte range into destination, returning false on a short read or an I/O error.
 
 ~~~cpp
@@ -1229,6 +1359,8 @@ using ReadOstfpRange = std::function<bool(std::uint64_t offset, std::uint8_t* de
 **使う場面 / When to use**　ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい。
 
 **得られるもの / Outcome**　受け取った範囲をスナップショットとして読める。ホスト側のストリームには範囲読取のコールバックを使える。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Read a bounded snapshot from a host stream, without transferring ownership of the stream.
 
@@ -1246,6 +1378,8 @@ OstfpReadOnlyInspection readOstfpReadOnly(std::uint64_t byteLength, const ReadOs
 
 **得られるもの / Outcome**　対応するProduction、Expression、DSP、Prepared SessionのScore参照を照合できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify candidate Production, Expression, DSP and Prepared Distributed Session Score pins.
 
 ~~~cpp
@@ -1261,6 +1395,8 @@ void verifyCandidateCompanionScorePins(const OstfpStoredZipInspection& archive, 
 **使う場面 / When to use**　抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい。
 
 **得られるもの / Outcome**　保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Check completeness and byte identity of the host-decoded local declarations.
 

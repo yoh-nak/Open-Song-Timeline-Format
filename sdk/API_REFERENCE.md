@@ -1,5 +1,7 @@
 # OSTF SDK API reference
 
+[全体図と仕様分野別API索引 / Ecosystem map and API areas](../docs/OVERVIEW.md)
+
 ## Read a finite Visit note window
 
 **Since SDK 0.4.0.** Use this query to populate a performance-order piano roll, including a repeated section that uses another saved Comp. Use the existing source-window API to show notes in their written order. [Illustrated example](../examples/sdk/visit-note-window/repeat.ostf) · [演奏順の図](reference/music/visit-notes.svg)

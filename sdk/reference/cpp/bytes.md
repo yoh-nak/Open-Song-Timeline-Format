@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 ~~~cpp
 struct ArtifactIdentity final
 ~~~
@@ -27,6 +29,8 @@ struct ArtifactIdentity final
 
 **得られるもの / Outcome**　安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
 
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
+
 ~~~cpp
 class ByteError final : public std::runtime_error
 ~~~
@@ -43,6 +47,8 @@ class ByteError final : public std::runtime_error
 **使う場面 / When to use**　編集で入力バッファーが変わっても、読込時の原本を再利用したい。
 
 **得られるもの / Outcome**　上限内で元バイトを保持し、必要な範囲を後から読み出せる。
+
+**仕様分野 / Area**　[SDK utilities](../../../docs/OVERVIEW.md#sdk)
 
 An owned original-byte snapshot for control-thread readers and editors.
 

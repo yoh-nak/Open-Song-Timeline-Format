@@ -1,42 +1,43 @@
-openProject | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
-packageScore | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
-inspectOstfp OstfpInspection | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
-inspectEditionOstfp | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
-inspectNativeOstfpCandidate inspectNativeOstfpDraft | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
-inspectOstfpPrefix OstfpPrefixInspection | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
-OstfpLimits OstfpReadOnlyLimits | 大きすぎるプロジェクトを開く際のメモリ使用を制限したい | アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
-inspectOstfpHostInventory | 読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい | 受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
-inspectOstfpMigrationSource OstfpMigrationSource | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
-inspectSuppliedOstfpExternalAsset | 別途入手した音素材がプロジェクトの求めるファイルか確認したい | ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
-readOstfpDocumentBytes OstfpDocumentBytes | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。
-extractOstfpInterchangeOriginal OstfpInterchangeOriginal | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
-inspectOstfpProductionHostExtension OstfpProductionHostExtension | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
-addCandidateProductionHostExtension | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。
-removeCandidateProductionHostExtension | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。
-replaceCandidateProductionHostExtension transferReviewedProductionHostExtension | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
-replaceCandidatePackageTitleAndReissueEvidence replaceDraftPackageTitleAndReissueEvidence | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
-replaceDraftScoreTitleAndReissueEvidence setDraftScoreSubtitleAndReissueEvidence DraftScoreMetadataEditOptions | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
-validateOstfp OstfpValidationReport | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
-validateOstfpCoreResourceStructure OstfpCoreResourceStructureDiagnostic OstfpCoreResourceStructureInspection | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。
-validateOstfpResourceStructure OstfpResourceStructureInspection | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
-validateOstfpManifestAssetStructure OstfpManifestAssetStructureInspection | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
-validateOstfpManifestStructure OstfpManifestStructureInspection | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
-classifyOstfpVersions OstfpVersionFamily | 宣言された譜面とパッケージの版に対応する読取処理を選びたい | 既知の版の組み合わせか、未対応かを判別できる。
-identifyOstfpDeclaredVersions OstfpDeclaredVersions identifyOstfScoreVersion | 検査に使う読取器を選ぶため、最初に宣言された版を知りたい | Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。
-decodeOstfpManifestJson DecodeOstfpManifest OstfpManifestProjection | ZIP内のManifestからScoreや素材の所在を取り出したい | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
-OstfpMemberDeclaration OstfpStoredMember | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
-OstfpResourceBinding UnboundOstfpResource | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
-inflateOstfpWithZlib InflateOstfpMember | Deflate圧縮された音素材や文書をZIPから読むため展開器を用意したい | メンバーの圧縮データを所定サイズのバッファーに展開する処理を読取器に渡せる。
-inspectOstfpStoredZip inspectOstfpZip32 inspectOstfpZip OstfpStoredZipInspection | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
-ostfpUnicode15PathKey OstfpUnicodePathKey | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。
-prepareOstfpReadOnlyScore OstfpReadOnlyScore | 内包譜面を読み取り専用の表示器に渡したい | メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。
-inspectOstfpReadOnly OstfpReadOnlyInspection readOstfpReadOnly ReadOstfpRange | ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい | 受け取った範囲をスナップショットとして読める。ホスト側のストリームには範囲読取のコールバックを使える。
-readOstfpBoundResource readOstfpDeclaredResource | 文書中のローカル資源IDから実際の素材バイトを渡したい | 文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。
-readOstfpEmbeddedAsset | Manifestにある素材IDを使って、収録済みの音声などを取り出したい | ローカルメンバーの宣言を確認したうえで、指定した素材のバイト列を取得できる。
-verifyCandidateCompanionScorePins | 付属文書が別版の譜面に結び付いたままになっていないか確認したい | 対応するProduction、Expression、DSP、Prepared SessionのScore参照を照合できる。
-verifyOstfpManifestMembers inspect_ostfp_manifest_bindings OstfpVerifiedBindings | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
-ByteSequence | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。
-identifyBytes ArtifactIdentity | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。
-Diagnostic DiagnosticCode SdkError ByteError | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
-SDK_VERSION | 配布パッケージを正しく導入できたか確認したい | 実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。
-sha256 | 素材の原本をRustで照合するため、ダイジェストだけを計算したい | 指定したバイト列のSHA-256を32バイトで得る。既知のダイジェストと比較して、素材が一致するかを判定できる。
+openProject | core project | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。
+packageScore | core project | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
+inspectOstfp OstfpInspection | project | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
+inspectEditionOstfp | project | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
+inspectNativeOstfpCandidate inspectNativeOstfpDraft | project | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
+inspectOstfpPrefix OstfpPrefixInspection | project | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
+OstfpLimits OstfpReadOnlyLimits | project | 大きすぎるプロジェクトを開く際のメモリ使用を制限したい | アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。
+inspectOstfpHostInventory | project | 読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい | 受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。
+inspectOstfpMigrationSource OstfpMigrationSource | project | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。
+inspectSuppliedOstfpExternalAsset | project | 別途入手した音素材がプロジェクトの求めるファイルか確認したい | ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。
+readOstfpDocumentBytes OstfpDocumentBytes | project | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。
+extractOstfpInterchangeOriginal OstfpInterchangeOriginal | project | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
+inspectOstfpProductionHostExtension OstfpProductionHostExtension | project production | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
+addCandidateProductionHostExtension | project production | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。
+removeCandidateProductionHostExtension | project production | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。
+replaceCandidateProductionHostExtension transferReviewedProductionHostExtension | project production | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。
+replaceCandidatePackageTitleAndReissueEvidence replaceDraftPackageTitleAndReissueEvidence | project assurance | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。
+replaceDraftScoreTitleAndReissueEvidence setDraftScoreSubtitleAndReissueEvidence DraftScoreMetadataEditOptions | core project assurance | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。
+validateOstfp OstfpValidationReport | project | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。
+validateOstfpCoreResourceStructure OstfpCoreResourceStructureDiagnostic OstfpCoreResourceStructureInspection | core project | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。
+validateOstfpResourceStructure OstfpResourceStructureInspection | project | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。
+validateOstfpManifestAssetStructure OstfpManifestAssetStructureInspection | project | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。
+validateOstfpManifestStructure OstfpManifestStructureInspection | project | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。
+classifyOstfpVersions OstfpVersionFamily | project | 宣言された譜面とパッケージの版に対応する読取処理を選びたい | 既知の版の組み合わせか、未対応かを判別できる。
+identifyOstfpDeclaredVersions OstfpDeclaredVersions | project | 検査に使う読取器を選ぶため、最初に宣言された版を知りたい | Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。
+identifyOstfScoreVersion | core | 検査に使う読取器を選ぶため、最初に宣言された版を知りたい | Scoreの版、パッケージの場合はManifestの版も読み取れる。後段の内容検査は別途行う。
+decodeOstfpManifestJson DecodeOstfpManifest OstfpManifestProjection | project | ZIP内のManifestからScoreや素材の所在を取り出したい | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。
+OstfpMemberDeclaration OstfpStoredMember | project | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。
+OstfpResourceBinding UnboundOstfpResource | project | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。
+inflateOstfpWithZlib InflateOstfpMember | project | Deflate圧縮された音素材や文書をZIPから読むため展開器を用意したい | メンバーの圧縮データを所定サイズのバッファーに展開する処理を読取器に渡せる。
+inspectOstfpStoredZip inspectOstfpZip32 inspectOstfpZip OstfpStoredZipInspection | project | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。
+ostfpUnicode15PathKey OstfpUnicodePathKey | project | Unicode表記の違いで同じパスに見えるメンバーの衝突を検出したい | 許容されるパス表記を検査し、比較用のキーを作れる。読出しには元のパスを使う。
+prepareOstfpReadOnlyScore OstfpReadOnlyScore | core project | 内包譜面を読み取り専用の表示器に渡したい | メンバーとScoreヘッダーの照合を経て、元のScoreバイトと版の系列を取得できる。
+inspectOstfpReadOnly OstfpReadOnlyInspection readOstfpReadOnly ReadOstfpRange | project | ネイティブホストが持つファイルやストリームから、安全な上限内でプロジェクトを表示したい | 受け取った範囲をスナップショットとして読める。ホスト側のストリームには範囲読取のコールバックを使える。
+readOstfpBoundResource readOstfpDeclaredResource | project | 文書中のローカル資源IDから実際の素材バイトを渡したい | 文書パス・資源種別・IDから束縛先をたどる。Declared版では対応する元文書の資源宣言も検査する。
+readOstfpEmbeddedAsset | project | Manifestにある素材IDを使って、収録済みの音声などを取り出したい | ローカルメンバーの宣言を確認したうえで、指定した素材のバイト列を取得できる。
+verifyCandidateCompanionScorePins | core project | 付属文書が別版の譜面に結び付いたままになっていないか確認したい | 対応するProduction、Expression、DSP、Prepared SessionのScore参照を照合できる。
+verifyOstfpManifestMembers inspect_ostfp_manifest_bindings OstfpVerifiedBindings | project | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。
+ByteSequence | sdk | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。
+identifyBytes ArtifactIdentity | sdk | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。
+Diagnostic DiagnosticCode SdkError ByteError | sdk | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
+SDK_VERSION | sdk | 配布パッケージを正しく導入できたか確認したい | 実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。
+sha256 | sdk | 素材の原本をRustで照合するため、ダイジェストだけを計算したい | 指定したバイト列のSHA-256を32バイトで得る。既知のダイジェストと比較して、素材が一致するかを判定できる。

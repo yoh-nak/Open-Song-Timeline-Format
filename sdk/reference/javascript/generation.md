@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　代替素材とその結び付きを確認して、対応する採用処理を進められる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Expression & DSP](../../../docs/OVERVIEW.md#sound)
+
 Atomically adopt a verified Portable DSP fallback replacement and record its receipt.
 
 ~~~js
@@ -26,6 +28,8 @@ await adoptDraftDspFallbackReplacement(storage, namespace, maxBytes, adoptionId,
 
 **得られるもの / Outcome**　採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 ~~~js
 await adoptDraftGenerationCandidate(storage, namespace, maxBytes, adoptionId, base, output, limits, request, outcome, maxDocumentBytes)
 ~~~
@@ -39,6 +43,8 @@ await adoptDraftGenerationCandidate(storage, namespace, maxBytes, adoptionId, ba
 **使う場面 / When to use**　古いレンダーを検査済み候補に差し替えたい。
 
 **得られるもの / Outcome**　対応するレンダー交換の採用状態を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
 
 Explicit adoption for a package with a verified single-Render replacement.
 
@@ -56,6 +62,8 @@ await adoptDraftRenderReplacementCandidate(storage, namespace, maxBytes, adoptio
 
 **得られるもの / Outcome**　指定Contextを含むパッケージを得て、他のアプリで読み直せる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Bind a newly authored context and an independent snapshot ZIP to a 5.4 parent.
 
 ~~~js
@@ -71,6 +79,8 @@ await attachBaselineGenerationContext(parentSource, parentLimits, snapshotSource
 **使う場面 / When to use**　5.4の生成サービスに、今回の入力曲を明示したい。
 
 **得られるもの / Outcome**　指定した楽曲スナップショットに結び付くContext文書を作成できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Author a fresh standalone Generative Music context for a closed 5.4 musical snapshot.
 
@@ -88,6 +98,8 @@ await authorBaselineGenerationContext(source, limits, input)
 
 **得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Package a proposed Score and verify its Note scope before returning the candidate.
 
 ~~~js
@@ -103,6 +115,8 @@ await authorDraftGenerationCandidate(base, limits, request, proposedScore, input
 **使う場面 / When to use**　生成依頼の結果としてどの候補が返ったか記録したい。
 
 **得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Bind a verified request to a distinct output project and context.
 
@@ -120,6 +134,8 @@ await authorDraftGenerationOutcome(base, output, limits, request, maxDocumentByt
 
 **得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Bind a single Track and Score Tick interval to exact context bytes.
 
 ~~~js
@@ -135,6 +151,8 @@ await authorDraftGenerationRequest(source, limits, context, maxDocumentBytes, in
 **使う場面 / When to use**　サービスから返す生成候補をジョブに記録したい。
 
 **得られるもの / Outcome**　確定結果を取得し、依頼と結び付いた候補として受け渡せる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Commit a verified candidate and its next running Job State as one revision.
 
@@ -152,6 +170,8 @@ await commitGenerationProviderCandidate(storage, storageKey, expectedRevision, s
 
 **得られるもの / Outcome**　状態更新の確定結果を取得し、後続の照会に利用できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Commit a trusted worker update. Publication and cancellation flags use their dedicated operations.
 
 ~~~js
@@ -167,6 +187,8 @@ await commitGenerationProviderJobState(storage, storageKey, expectedRevision, se
 **使う場面 / When to use**　生成サービス側で受け付けた依頼を記録したい。
 
 **得られるもの / Outcome**　受付の確定結果を取得し、その後のジョブ照会に引き継げる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Commit an approved Submit before exposing its acceptance or replay response.
 
@@ -184,6 +206,8 @@ await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serv
 
 **得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Compare a range in the bound PCM source's own frame clock with a literal Offer limit.
 
 ~~~js
@@ -199,6 +223,8 @@ await compareCandidateFrameDurationLimit(archive, limits, offer, maxDocumentByte
 **使う場面 / When to use**　長さ制限のある生成依頼に演奏区間が収まるか調べたい。
 
 **得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Compare a candidate Score's Source Tick range to the literal decimal Offer limit.
 
@@ -216,6 +242,8 @@ compareCandidateSourceDurationLimit(score, offer, maxDocumentBytes, selection)
 
 **得られるもの / Outcome**　対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Compare a draft finite Visit range to an Offer's literal decimal duration limit.
 
 ~~~js
@@ -231,6 +259,8 @@ compareDraftVisitDurationLimit(score, offer, maxDocumentBytes, selection)
 **使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
 
 **得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Corroborate delivery against a retained job without inventing a missing snapshot.
 
@@ -248,6 +278,8 @@ correlateGenerationCandidate(candidate, job, prior)
 
 **得られるもの / Outcome**　依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Corroborate the exact selected capability and one offer against discovery evidence.
 
 ~~~js
@@ -263,6 +295,8 @@ correlateGenerationOffer(discovery, submit)
 **使う場面 / When to use**　差し替えた候補のレポートを再発行できない原因を調べたい。
 
 **得られるもの / Outcome**　再発行を妨げたエラーを呼び出し側で区別して扱える。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 ~~~js
 DraftCandidateReportReissueError
@@ -281,6 +315,8 @@ DraftCandidateReportReissueError
 **使う場面 / When to use**　同じ生成依頼が再送された場合に受付の扱いを決めたい。
 
 **得られるもの / Outcome**　受付履歴と判定から、新規の送信と以前の送信を対応付けられる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Local ledger for authoritatively approved submissions in one durable service namespace.
 
@@ -310,6 +346,8 @@ GenerationSubmissionLedger
 
 **得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~js
 await initializeDraftAdoption(storage, namespace, project, limits, maxBytes)
 ~~~
@@ -323,6 +361,8 @@ await initializeDraftAdoption(storage, namespace, project, limits, maxBytes)
 **使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
 
 **得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Inspect the active candidate Generation context and pin the exact package examined.
 
@@ -340,6 +380,8 @@ await inspectCandidateGenerationInput(source, limits, contextId, expectedArchive
 
 **得られるもの / Outcome**　候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 Inspect saved Render dependencies of a proposed Score without packaging a candidate.
 
 ~~~js
@@ -355,6 +397,8 @@ await inspectDraftCandidateRenderDependencies(source, limits, proposedScore)
 **使う場面 / When to use**　生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。
 
 **得られるもの / Outcome**　指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Check the exact history-free musical snapshot declared by a full edition Generation document.
 
@@ -372,6 +416,8 @@ await inspectEditionGenerationContext(project, snapshotLimits)
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Correlate a cancellation acknowledgement without projecting a terminal outcome.
 
 ~~~js
@@ -387,6 +433,8 @@ inspectGenerationCancellationReply(cancelRequest, reply, maxMessageBytes, submit
 **使う場面 / When to use**　受け取った編曲候補が、依頼していたジョブから来たものか知りたい。
 
 **得られるもの / Outcome**　候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Correlate a candidate notification and resolve its stored context resources.
 
@@ -404,6 +452,8 @@ await inspectGenerationCandidateBinding(message, maxMessageBytes, submit, expect
 
 **得られるもの / Outcome**　プロバイダーが宣言した機能と対応条件を読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Read one explicit discovery exchange and retain its exact request and response.
 
 ~~~js
@@ -419,6 +469,8 @@ inspectGenerationCapabilities(request, reply, maxMessageBytes)
 **使う場面 / When to use**　クライアントまたは生成サービスでジョブを追跡したい。
 
 **得られるもの / Outcome**　依頼とジョブの対応を保ち、状態や返信を一貫して扱える。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Reconcile locally supplied job evidence and keep diagnostic notifications outside the state transition path.
 
@@ -436,6 +488,8 @@ inspectGenerationClientJob(submit, snapshots, publications, diagnosticMessages, 
 
 **得られるもの / Outcome**　通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Read a wire diagnostic, and bind every identity the sender actually supplied.
 
 ~~~js
@@ -451,6 +505,8 @@ inspectGenerationDiagnostic(message, maxMessageBytes, submit, expectedJobId, exp
 **使う場面 / When to use**　ジョブでいつどの状態に移ったかを調べたい。
 
 **得られるもの / Outcome**　記録された遷移をたどり、途中の更新や終了結果を追跡できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Validate available history without synthesizing missing sequences.
 
@@ -468,6 +524,8 @@ inspectGenerationJobHistory(submit, snapshots, publications)
 
 **得られるもの / Outcome**　ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Retain the highest bound Job State and distinguish stale delivery from replay.
 
 ~~~js
@@ -483,6 +541,8 @@ inspectGenerationJobState(message, maxMessageBytes, submit, previous)
 **使う場面 / When to use**　生成交換で参照されたプロジェクト資料を確認したい。
 
 **得られるもの / Outcome**　与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Inspect the ProjectArtifact descriptor from submit or candidate publication.
 
@@ -500,6 +560,8 @@ await inspectGenerationProjectArtifact(descriptor, source, limits)
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Correlate a polling reply to its actual request and the retained complete snapshot.
 
 ~~~js
@@ -515,6 +577,8 @@ inspectGenerationStatusReply(statusRequest, reply, maxMessageBytes, submit, prev
 **使う場面 / When to use**　送信済みの生成依頼が何を参照しているか確認したい。
 
 **得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Correlate accepted, replayed or rejected Submission to the exact Submit.
 
@@ -532,6 +596,8 @@ inspectGenerationSubmission(message, maxMessageBytes, submit)
 
 **得られるもの / Outcome**　提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Check frozen Submit bytes and the independently obtained request project.
 
 ~~~js
@@ -547,6 +613,8 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 **使う場面 / When to use**　AIへ現在の制作状態から楽曲部分を渡したい。
 
 **得られるもの / Outcome**　譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Project a fixed 5.4 OSTFP to an independent history-free Score and its musical dependencies.
 
@@ -564,6 +632,8 @@ await projectOstfpMusicalSnapshot(source, limits)
 
 **得られるもの / Outcome**　採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 ~~~js
 await readDraftAdoption(storage, namespace, maxBytes)
 ~~~
@@ -577,6 +647,8 @@ await readDraftAdoption(storage, namespace, maxBytes)
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
 
 **得られるもの / Outcome**　サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Reply to a job control request using the authenticated host's requester scope.
 
@@ -594,6 +666,8 @@ await respondGenerationProviderJob(storage, storageKey, expectedRevision, servic
 
 **得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Restore and recheck the original messages and archives in a joint provider checkpoint.
 
 ~~~js
@@ -609,6 +683,8 @@ await restoreGenerationProviderCheckpoint(serviceNamespace, source, maxBytes, ma
 **使う場面 / When to use**　生成サービスの停止後に受付状態やジョブを引き継ぎたい。
 
 **得られるもの / Outcome**　チェックポイントを保存し、再開時にサービスの記録を復元できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Validate and atomically publish one complete provider checkpoint through revisioned storage.
 
@@ -626,6 +702,8 @@ await saveGenerationProviderCheckpoint(storage, storageKey, expectedRevision, le
 
 **得られるもの / Outcome**　有効なContextの照合結果と、問題が見つかった箇所を確認できる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Validate the selected active context without requiring an exchange request.
 
 ~~~js
@@ -641,6 +719,8 @@ await validateBaselineActiveGenerationContext(source, limits, snapshotLimits)
 **使う場面 / When to use**　AIが出した編曲案を、比較や採用のための候補として渡したい。
 
 **得られるもの / Outcome**　候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Report local diagnostics from an inspected candidate while retaining its original evidence.
 
@@ -658,6 +738,8 @@ validateGenerationCandidate(binding)
 
 **得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 Check independently supplied replacement Render bindings without admitting a Note-only candidate.
 
 ~~~js
@@ -673,6 +755,8 @@ await verifyDraftCandidateRenderReplacement(source, sourceLimits, candidate, can
 **使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
 
 **得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Check Score-only Note differences after binding the outcome to the exact artifacts.
 
@@ -690,6 +774,8 @@ await verifyDraftGenerationNoteScope(base, output, limits, request, outcome, max
 
 **得られるもの / Outcome**　Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Verify a received outcome without applying or adopting the candidate.
 
 ~~~js
@@ -705,6 +791,8 @@ await verifyDraftGenerationOutcome(base, output, limits, request, outcome, maxDo
 **使う場面 / When to use**　部分アレンジが許可した範囲だけを変更したか採用前に確認したい。
 
 **得られるもの / Outcome**　ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Verify the bounded package delta, including exact dependent digest updates.
 
@@ -722,6 +810,8 @@ await verifyDraftGenerationPackageScope(base, output, limits, request, outcome, 
 
 **得られるもの / Outcome**　作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
 Verify an external generation request with the supplied context and ZIP.
 
 ~~~js
@@ -738,6 +828,8 @@ await verifyDraftGenerationRequest(source, limits, context, request, maxDocument
 
 **得られるもの / Outcome**　対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。
 
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Production](../../../docs/OVERVIEW.md#production)
+
 Verify a single replacement Render package delta and the exact bound generation outcome.
 
 ~~~js
@@ -753,6 +845,8 @@ await verifyDraftRenderReplacementPackageScope(base, output, limits, request, ou
 **使う場面 / When to use**　別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい。
 
 **得られるもの / Outcome**　明示したメンバーパスでRequestのバイトを照合できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
 
 Corroborate the exact Request bytes at a caller-selected package member path.
 

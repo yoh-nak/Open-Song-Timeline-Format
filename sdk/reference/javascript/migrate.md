@@ -10,6 +10,8 @@ Liteの譜面を読み、版や形式を変換する。
 
 **得られるもの / Outcome**　入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Append the input candidate ZIP itself as a named checkpoint.
 
 ~~~js
@@ -25,6 +27,8 @@ await appendCandidateHistorySnapshot(source, limits, historyId, path)
 **使う場面 / When to use**　5.4へ投影した資料の由来を第三者に示したい。
 
 **得られるもの / Outcome**　投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
 Author an external 5.4 exact-byte provenance report after replaying the projection.
 
@@ -42,6 +46,8 @@ await authorBaselineProjectionProvenance(baselineSource, baselineLimits, draftSo
 
 **得られるもの / Outcome**　過去のスナップショットと照合された新しいContextを作成できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 Migrate a verified historical musical snapshot and author a new external draft Context.
 
 ~~~js
@@ -57,6 +63,8 @@ await authorMigratedGenerationContext(source, limits, snapshotLimits, input)
 **使う場面 / When to use**　移行後のContextに対応する生成依頼を発行したい。
 
 **得られるもの / Outcome**　新しいRequestと以前の依頼への系譜を区別して保持できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
 
 Author a new request from the verified migrated Context and return lineage separately.
 
@@ -74,6 +82,8 @@ await authorMigratedGenerationRequest(source, limits, draft, draftLimits, contex
 
 **得られるもの / Outcome**　古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。
 
+**仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Preserve baseline observations in history and author an unknown assertion for the migrated subject.
 
 ~~~js
@@ -89,6 +99,8 @@ await authorMigratedReproducibilitySubject(source, limits, input)
 **使う場面 / When to use**　通常の譜面を小さなLiteファイルにして共有したい。
 
 **得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 Collapse a standalone Core JSON value only if re-expansion reproduces it completely.
 
@@ -106,6 +118,8 @@ collapseToLite(value, maxEvents)
 
 **得られるもの / Outcome**　再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 Convert standalone Core bytes to Lite only after exact logical round-trip validation.
 
 ~~~js
@@ -121,6 +135,8 @@ await convertCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 **使う場面 / When to use**　Liteの曲をCoreファイルとして他のDAWへ渡したい。
 
 **得られるもの / Outcome**　変換元と変換結果を識別し、Coreの出力バイトを保存できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 Serialize a Lite expansion and identify both exact artifacts.
 
@@ -138,6 +154,8 @@ await convertLiteToCore(source, maxInputBytes, maxOutputBytes, maxEvents, locati
 
 **得られるもの / Outcome**　ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Pass null to retain the project identity, or explicitly identify a dispensable wrapper.
 
 ~~~js
@@ -153,6 +171,8 @@ await convertOstfpToLite(source, limits, wrapperProjectId, maxOutputBytes, maxEv
 **使う場面 / When to use**　小節数やコード名で書いたLite曲を通常の譜面として扱いたい。
 
 **得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 ![4小節のコード進行を譜面上のtickに配置したコード譜](../music/chord-chart.svg)
 
@@ -174,6 +194,8 @@ expandLite(value, maxEvents)
 
 **得られるもの / Outcome**　小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。
 
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
+
 Expand bounded Lite UTF-8 bytes while retaining the exact original artifact.
 
 ~~~js
@@ -189,6 +211,8 @@ expandLiteBytes(source, maxByteLength, maxEvents)
 **使う場面 / When to use**　5.4に戻せない付随文書も元の状態で保管したい。
 
 **得られるもの / Outcome**　投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Preserve blocked companion bytes alongside their exact source ZIP identity.
 
@@ -206,6 +230,8 @@ await extractDraftOstfpBaselineBlockedCompanions(source, limits, maxExtractedByt
 
 **得られるもの / Outcome**　元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
+
 Read exact baseline evidence members requiring explicit reissue for draft migration.
 
 ~~~js
@@ -221,6 +247,8 @@ await extractOstfpMigrationEvidence(source, limits)
 **使う場面 / When to use**　移行後に人のレビューが必要な付随資料を保管したい。
 
 **得られるもの / Outcome**　参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Extract exact baseline members that need review before draft rebinding.
 
@@ -238,6 +266,8 @@ await extractOstfpMigrationReviewCompanions(source, limits, maxExtractedBytes)
 
 **得られるもの / Outcome**　指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Follow one render's declared chain under independent and cumulative history limits.
 
 ~~~js
@@ -253,6 +283,8 @@ await inspectDraftAudioRenderProvenance(draft, renderId, limits)
 **使う場面 / When to use**　プロジェクト履歴に入っている5.4資料を開きたい。
 
 **得られるもの / Outcome**　履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Explicitly open one historical baseline project under independent ZIP limits.
 
@@ -270,6 +302,8 @@ await inspectDraftHistoryProject(draft, historyId, limits)
 
 **得られるもの / Outcome**　対象のスナップショットを指定して、内容を検査できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Explicitly open one recorded pre-edit draft project under independent ZIP limits.
 
 ~~~js
@@ -285,6 +319,8 @@ await inspectDraftHistorySnapshot(draft, historyId, limits)
 **使う場面 / When to use**　5.4に戻す前に、一緒に移せる付随文書を確認したい。
 
 **得られるもの / Outcome**　互換性を点検し、投影を妨げる文書とその理由を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Inspect companion compatibility without constructing a baseline package.
 
@@ -302,6 +338,8 @@ await inspectDraftOstfpBaselineCompanions(source, limits)
 
 **得られるもの / Outcome**　選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 Associate fresh draft Context evidence with one explicitly selected historical candidate.
 
 ~~~js
@@ -317,6 +355,8 @@ await inspectMigratedGenerationLineage(source, limits, draft, draftLimits, conte
 **使う場面 / When to use**　Liteに変換できなかった譜面の箇所を作者に知らせたい。
 
 **得られるもの / Outcome**　表現できない要素と理由をたどり、Coreのまま渡すか判断できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
 
 ~~~js
 LiteCollapseError
@@ -336,6 +376,8 @@ LiteCollapseError
 
 **得られるもの / Outcome**　宣言された識別情報と実際のバイト列との一致を判定できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Compare an already bounded history member to its declared exact identity.
 
 ~~~js
@@ -351,6 +393,8 @@ await matchesMigrationHistoryMember(member, expected)
 **使う場面 / When to use**　5.4の単体譜面を6.0草案の対応形式へ移したい。
 
 **得られるもの / Outcome**　移行後のCoreと元の5.4資料を識別して保管できる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Migrate standalone 5.4 Core and return both exact artifacts.
 
@@ -368,6 +412,8 @@ await migrateCoreToNativeDraft(source, maxByteLength)
 
 **得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Convert a standalone draft Core in the verified baseline-compatible subset.
 
 ~~~js
@@ -383,6 +429,8 @@ await migrateDraftCoreToCandidate(source, maxByteLength)
 **使う場面 / When to use**　草案形式の譜面やパッケージを後続の候補形式へ移したい。
 
 **得られるもの / Outcome**　対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Convert a scoped draft OSTFP, retaining its original ZIP and unchanged member bytes.
 
@@ -400,6 +448,8 @@ await migrateDraftOstfpToCandidate(source, limits, options)
 
 **得られるもの / Outcome**　対応する版へ移行したZIPを得て、後から移行元をたどれる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Write and re-open the draft-1 migration of an eligible baseline package.
 
 ~~~js
@@ -415,6 +465,8 @@ await migrateOstfpToNativeDraft(source, limits, options)
 **使う場面 / When to use**　移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。
 
 **得られるもの / Outcome**　元のZIPを変更せずに適格性や対応範囲を確認できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Determine eligibility for the package prototype without writing or rebinding it.
 
@@ -432,6 +484,8 @@ planNativeOstfpMigration(source, options)
 
 **得られるもの / Outcome**　依頼履歴と対応する資料を確認し、再発行の対象を選べる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Generation](../../../docs/OVERVIEW.md#generation)
+
 Inspect historical Generation contexts before any draft evidence is reissued.
 
 ~~~js
@@ -447,6 +501,8 @@ await planOstfpGenerationReissue(source, limits, snapshotLimits)
 **使う場面 / When to use**　古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。
 
 **得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
 
 Project a candidate Core to 5.4 when version-only replay reproduces the exact candidate bytes.
 
@@ -464,6 +520,8 @@ await projectCandidateCoreToBaseline(source, maxByteLength)
 
 **得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Project a candidate package with supported active companions into fixed 5.4.
 
 ~~~js
@@ -479,6 +537,8 @@ await projectCandidateOstfpToBaseline(source, limits, options)
 **使う場面 / When to use**　曲情報の一部を省略してLiteで交換したい。
 
 **得られるもの / Outcome**　明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite) · [Core](../../../docs/OVERVIEW.md#core)
 
 Project standalone Core to Lite with explicitly authorized Song metadata omissions.
 
@@ -496,6 +556,8 @@ await projectCoreToLite(source, maxInputBytes, maxOutputBytes, maxEvents, omitSo
 
 **得られるもの / Outcome**　再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Project standalone draft Core when the baseline migration reproduces the exact input.
 
 ~~~js
@@ -511,6 +573,8 @@ await projectDraftCoreToBaseline(source, maxByteLength)
 **使う場面 / When to use**　対応する制作プロジェクトを5.4アプリで開ける形にしたい。
 
 **得られるもの / Outcome**　有効なメンバーの参照を結び直した5.4パッケージを作成できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Project current active draft members into a 5.4 package with newly bound companions.
 
@@ -528,6 +592,8 @@ await projectDraftOstfpToBaseline(source, limits, options)
 
 **得られるもの / Outcome**　現在のScoreを取り出し、元のOSTFPを別に保持できる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Explicitly project a package to its existing Score; retain the package separately.
 
 ~~~js
@@ -543,6 +609,8 @@ projectOstfpToScore(packageView)
 **使う場面 / When to use**　小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい。
 
 **得られるもの / Outcome**　960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。
+
+**仕様分野 / Area**　[Lite](../../../docs/OVERVIEW.md#lite)
 
 ![Lite譜面で選択した範囲と、境界をまたぐメロディーのノート](../../../docs/images/workshop/lite-note-window.svg)
 
@@ -564,6 +632,8 @@ readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)
 
 **得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Restore the exact bytes of a selected candidate project history member.
 
 ~~~js
@@ -579,6 +649,8 @@ await restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)
 **使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
 
 **得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Return the exact baseline migration source from a candidate package.
 
@@ -596,6 +668,8 @@ await restoreCandidateMigrationSource(source, limits, historyLimits)
 
 **得られるもの / Outcome**　指定した履歴メンバーの元のZIPバイトを取得できる。
 
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
+
 Return a selected draft project history member without replaying or applying it.
 
 ~~~js
@@ -611,6 +685,8 @@ await restoreDraftHistorySnapshot(source, limits, historyId, historyLimits)
 **使う場面 / When to use**　変換結果から移行前の5.4プロジェクトを回収したい。
 
 **得られるもの / Outcome**　移行時に保存した原本を取り出し、移行前のファイルを復元できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project)
 
 Return the exact baseline migration source, independently bounded and re-inspected.
 
@@ -628,6 +704,8 @@ await restoreDraftMigrationSource(source, limits, historyLimits)
 
 **得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Audit declared baseline Render projections with one replay of the supplied draft.
 
 ~~~js
@@ -643,6 +721,8 @@ await validateBaselineAudioRenderProjections(baselineSource, baselineLimits, dra
 **使う場面 / When to use**　5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Audit all declared render migration claims with a single bounded read of the source history.
 
@@ -660,6 +740,8 @@ await validateDraftAudioRenderMigrations(source, limits, historyLimits)
 
 **得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Audit declared Score metadata render reissues with one bounded read of pre-edit history.
 
 ~~~js
@@ -675,6 +757,8 @@ await validateDraftAudioRenderScoreEdits(source, limits, historyLimits)
 **使う場面 / When to use**　5.4に投影したレンダーを再現して照合したい。
 
 **得られるもの / Outcome**　投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify a selected baseline Render and all members reproduced by the projection.
 
@@ -692,6 +776,8 @@ await verifyBaselineAudioRenderProjection(baselineSource, baselineLimits, render
 
 **得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 Reproduce a baseline prepared session using an independently supplied participant roster.
 
 ~~~js
@@ -707,6 +793,8 @@ await verifyBaselinePreparedSessionProjection(baselineSource, baselineLimits, dr
 **使う場面 / When to use**　候補形式に移行したレンダーの根拠を確認したい。
 
 **得られるもの / Outcome**　履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify exact candidate ZIP bytes by replaying a selected archived draft Render migration.
 
@@ -724,6 +812,8 @@ await verifyCandidateAudioRenderMigration(source, limits, historyId, historyLimi
 
 **得られるもの / Outcome**　全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。
 
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
+
 Verify one reissue using the checked bindings of both archives and the exact migration transform.
 
 ~~~js
@@ -739,6 +829,8 @@ await verifyDraftAudioRenderMigration(draft, renderId, historyLimits)
 **使う場面 / When to use**　譜面メタデータ編集後に再発行したレンダー記録を確認したい。
 
 **得られるもの / Outcome**　編集前スナップショットとの結び付きを全件または対象ごとに検査できる。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production) · [OSTFP](../../../docs/OVERVIEW.md#project)
 
 Verify a Score metadata render reissue against its bounded pre-edit snapshot.
 

@@ -2,6 +2,8 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
+[OSTF at a glance · Lite, Core, OSTFP and Tools](docs/OVERVIEW.md)
+
 **[Illustrated API reference by language](sdk/reference/README.md)** · TypeScript / JavaScript / Python / C++ / Rust
 
 Follow each pass of a repeated phrase, including its selected take and performed note lengths. [See the piano roll](docs/guides/en/score.md#visit-note-window)

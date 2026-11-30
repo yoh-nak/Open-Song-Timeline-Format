@@ -10,6 +10,8 @@
 
 **得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 Attach one prepared snapshot while preserving other package members.
 
 ~~~python
@@ -27,6 +29,8 @@ attach_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, sn
 **使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
 
 **得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 Author a positionless 0.7 prepared snapshot pinned to the projected Score.
 
@@ -46,6 +50,8 @@ author_baseline_prepared_session(source: bytes | bytearray, limits: OstfpLimits,
 
 **得られるもの / Outcome**　準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 ~~~python
 author_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, max_document_bytes: int, *, session_id: str, authority_participant_id: str, performance_plan_id: str, visit_id: str, participants: Sequence[dict[str, object]] | None=None) -> dict[str, object]
 ~~~
@@ -61,6 +67,8 @@ author_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, ma
 **使う場面 / When to use**　5.4の参加者に共通の譜面でセッションを準備したい。
 
 **得られるもの / Outcome**　参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 ~~~python
 BaselinePreparedSession
@@ -86,6 +94,8 @@ BaselinePreparedSession
 
 **得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 ~~~python
 commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits, max_document_bytes, authenticated_participant_id)
 ~~~
@@ -99,6 +109,8 @@ commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits
 **使う場面 / When to use**　演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
 
 **得られるもの / Outcome**　渡された資料との結び付きを照合できる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 ~~~python
 DraftSessionSnapshotVerification
@@ -122,6 +134,8 @@ DraftSessionSnapshotVerification
 
 **得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 ~~~python
 initialize_baseline_session_history(storage, namespace, max_bytes, score, snapshot, limits, max_document_bytes, authenticated_participant_id)
 ~~~
@@ -135,6 +149,8 @@ initialize_baseline_session_history(storage, namespace, max_bytes, score, snapsh
 **使う場面 / When to use**　参加者から届いた状態変更を受理できるか判断したい。
 
 **得られるもの / Outcome**　ホストが保持するリビジョンと0.7版のイベントを照合できる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 Check the fixed 0.7 state-event envelope against the host's current revision.
 
@@ -154,6 +170,8 @@ inspect_baseline_session_state_event(baseline_score: bytes | bytearray, snapshot
 
 **得られるもの / Outcome**　有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。
 
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
 Inspect finite Visit timing without a prepared session.
 
 ~~~python
@@ -171,6 +189,8 @@ inspect_score_performance_plan_route(source: bytes | bytearray, max_bytes: int, 
 **使う場面 / When to use**　5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。
 
 **得られるもの / Outcome**　状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 Reissue an authenticated draft lifecycle as a distinct 0.7 session.
 
@@ -190,6 +210,8 @@ project_draft_session_lifecycle_to_baseline(source: bytes | bytearray, limits: O
 
 **得られるもの / Outcome**　開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 ~~~python
 read_baseline_session_history(storage, namespace, max_bytes, limits, max_document_bytes, authenticated_participant_id)
 ~~~
@@ -203,6 +225,8 @@ read_baseline_session_history(storage, namespace, max_bytes, limits, max_documen
 **使う場面 / When to use**　セッション開始・停止の記録から現在の状態を検証したい。
 
 **得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 Derive state from a trusted positionless prepared snapshot and received events.
 
@@ -222,6 +246,8 @@ verify_baseline_session_state_history(baseline_score: bytes | bytearray, snapsho
 
 **得られるもの / Outcome**　0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。
 
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
+
 Verify start/stop records using the authority identity authenticated by the caller.
 
 ~~~python
@@ -239,6 +265,8 @@ verify_draft_session_lifecycle(source: bytes | bytearray, limits: OstfpLimits, s
 **使う場面 / When to use**　演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。
 
 **得られるもの / Outcome**　渡された資料との結び付きを照合できる。
+
+**仕様分野 / Area**　[Distributed Session](../../../docs/OVERVIEW.md#session)
 
 ~~~python
 verify_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, snapshot: bytes | bytearray, max_document_bytes: int) -> DraftSessionSnapshotVerification

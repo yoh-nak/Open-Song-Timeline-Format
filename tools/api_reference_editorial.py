@@ -22,7 +22,19 @@ def load_notes(paths, columns):
 
 
 HERE = Path(__file__).resolve().parent
-PURPOSES = load_notes(sorted((HERE / "api_purposes").glob("*.txt")), 2)
+# Reading areas name the subject of an API, independently of its implementation module.
+AREAS = {
+    "lite": "Lite", "core": "Core", "project": "OSTFP", "production": "Production",
+    "sound": "Expression & DSP", "session": "Distributed Session", "exchange": "Efficient Exchange",
+    "generation": "Generation", "tools": "OSTF Tools", "assurance": "Profiles & Evidence",
+    "sdk": "SDK utilities",
+}
+_entries = load_notes(sorted((HERE / "api_purposes").glob("*.txt")), 3)
+PURPOSES = {key: (intent, outcome) for key, (_, intent, outcome) in _entries.items()}
+API_AREAS = {key: tuple(areas.split()) for key, (areas, _, _) in _entries.items()}
+for key, areas in API_AREAS.items():
+    if not areas or len(set(areas)) != len(areas) or set(areas) - AREAS.keys():
+        raise ValueError(f"Invalid reference areas for {key}: {areas}")
 METHODS = load_notes([HERE / "api_reference_methods.txt"], 1)
 
 # Each plate supports the specific claim in its caption. Other entries are text only.

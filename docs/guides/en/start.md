@@ -1,5 +1,7 @@
 # Install the OSTF SDK
 
+[Choose between Lite, Core, OSTFP and OSTF Tools](../../OVERVIEW.md)
+
 [![English](../../images/nav/lang-en.svg)](../en/start.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/start.md) [![Español](../../images/nav/lang-es.svg)](../es/start.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/start.md)
 
 Choose Node.js (JavaScript or TypeScript) or Python, install SDK 0.4.0, then check the version of the installed package.
