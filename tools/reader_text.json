@@ -7852,5 +7852,35 @@
     "ja": "JavaScriptとPythonで music/rehearsal.ostf に置いたスコアから4つのコードを書き出し、許可した省略項目を1件ずつ記録した。言語一覧の省略が未許可の場合、プロジェクトIDが違う場合、付随文書がある場合の拒否を確認した。出力のSHA-256は各SDKが実際に生成したバイトから求める。TypeScriptの厳密な型検査でも成功レポートの省略項目を読めるようにした。",
     "es": "JavaScript y Python exportaron los cuatro acordes del score en music/rehearsal.ostf y registraron cada omisión autorizada. Las pruebas rechazaron omitir idiomas sin permiso, un ID de proyecto distinto y un documento adicional. Cada implementación calcula la huella sobre sus propios bytes de salida. Los tipos de TypeScript permiten consultar las omisiones del informe en modo estricto.",
     "zh": "JavaScript 和 Python 从 music/rehearsal.ostf 中导出四个和弦，逐项记录允许省略的字段。测试覆盖语言列表未经授权、项目 ID 不符和存在附属文档三种拒绝情形。输出指纹按各 SDK 实际生成的字节计算。TypeScript 严格类型检查下可以访问完成报告中的省略项。"
+  },
+  "Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.": {
+    "en": "Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.",
+    "ja": "書き出し操作を表示する前に、導入済みSDKの対応宣言を読みます。単体スコアを開いたときはCore用、プロジェクトを開いたときはOSTFP用の宣言を選びます。どちらも入力条件があります。実際のファイルを変換して、レポートを確認してからコード進行を共有できます。",
+    "es": "Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK instalado. Elige la oferta Core para un score independiente y la oferta OSTFP para un proyecto. Ambas tienen un alcance limitado. Comprueba la entrada seleccionada y el informe de conversión antes de compartir los acordes.",
+    "zh": "显示导出操作前，先读取已安装 SDK 的能力声明。独立 Score 使用 Core 对应的声明，项目使用 OSTFP 对应的声明。两者均有输入条件。实际转换文件并检查报告后，再分享和弦进行。"
+  },
+  "Choose an export by its input file": {
+    "en": "Choose an export by its input file",
+    "ja": "開いたファイルから書き出し操作を選ぶ",
+    "es": "Elegir la exportación según el archivo abierto",
+    "zh": "根据打开的文件选择导出操作"
+  },
+  "書き出し操作を表示する前に、導入済みSDKの対応宣言を読みます。単体スコアを開いたときはCore用、プロジェクトを開いたときはOSTFP用の宣言を選びます。どちらも入力条件があります。実際のファイルを変換して、レポートを確認してからコード進行を共有できます。": {
+    "en": "Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.",
+    "ja": "書き出し操作を表示する前に、導入済みSDKの対応宣言を読みます。単体スコアを開いたときはCore用、プロジェクトを開いたときはOSTFP用の宣言を選びます。どちらも入力条件があります。実際のファイルを変換して、レポートを確認してからコード進行を共有できます。",
+    "es": "Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK instalado. Elige la oferta Core para un score independiente y la oferta OSTFP para un proyecto. Ambas tienen un alcance limitado. Comprueba la entrada seleccionada y el informe de conversión antes de compartir los acordes.",
+    "zh": "显示导出操作前，先读取已安装 SDK 的能力声明。独立 Score 使用 Core 对应的声明，项目使用 OSTFP 对应的声明。两者均有输入条件。实际转换文件并检查报告后，再分享和弦进行。"
+  },
+  "開いたファイルから書き出し操作を選ぶ": {
+    "en": "Choose an export by its input file",
+    "ja": "開いたファイルから書き出し操作を選ぶ",
+    "es": "Elegir la exportación según el archivo abierto",
+    "zh": "根据打开的文件选择导出操作"
+  },
+  "単体スコアとスコアだけのプロジェクトを区別する対応宣言を両SDKに追加した。宣言と選択を確認する試験は各言語2件とも合格した。前工程で時間切れになったCLI試験は同じ配布物を使った再実行で合格した。別のJavaScript試験で、書き出し中にファイル選択を変えると、元のスコアの識別情報に変更後のURIが付くことを確認した。次は呼び出した時点の入出力URIを保持する。": {
+    "en": "Each binding now declares separate bounded conversion offers for a standalone score and a score-only project. Both affected profile tests passed in each language. The previously timed-out CLI suite passed when repeated with the same installed packages. A separate JavaScript check found that changing the selected file while an export was pending could put the new URI beside the old score fingerprint. The next change will capture the locations at invocation.",
+    "ja": "単体スコアとスコアだけのプロジェクトを区別する対応宣言を両SDKに追加した。宣言と選択を確認する試験は各言語2件とも合格した。前工程で時間切れになったCLI試験は同じ配布物を使った再実行で合格した。別のJavaScript試験で、書き出し中にファイル選択を変えると、元のスコアの識別情報に変更後のURIが付くことを確認した。次は呼び出した時点の入出力URIを保持する。",
+    "es": "Los dos SDK declaran ofertas limitadas distintas para un score independiente y para un proyecto que solo contiene el score. Las dos pruebas de declaración y selección pasaron en cada lenguaje. Las pruebas de CLI que habían agotado el tiempo pasaron con los mismos paquetes instalados. Una comprobación de JavaScript mostró que cambiar de archivo durante la exportación podía asociar el URI nuevo con la huella del score anterior. El siguiente cambio conservará los URI del momento de la llamada.",
+    "zh": "两个 SDK 现在分别声明独立 Score 和仅含 Score 项目的有限转换能力。两种语言各通过两项能力声明与选择测试。先前超时的 CLI 测试使用相同的安装包重新运行后通过。另一项 JavaScript 检查发现，导出期间切换文件会把新 URI 与原 Score 指纹关联起来。下一步将保存调用时的输入和输出 URI。"
   }
 }

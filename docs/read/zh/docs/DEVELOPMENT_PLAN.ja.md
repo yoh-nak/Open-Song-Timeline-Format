@@ -7,6 +7,16 @@
 
 
 
+<a id="開いたファイルから書き出し操作を選ぶ"></a>
+## 根据打开的文件选择导出操作
+
+显示导出操作前，先读取已安装 SDK 的能力声明。独立 Score 使用 Core 对应的声明，项目使用 OSTFP 对应的声明。两者均有输入条件。实际转换文件并检查报告后，再分享和弦进行。
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
 ## 从仅含 Score 的项目导出四个和弦
 

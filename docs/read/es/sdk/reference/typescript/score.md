@@ -377,7 +377,7 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 
 **Devuelve** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3972)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3974)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -399,7 +399,7 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **Devuelve** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4012)
+[Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4014)
 
 ## inspectCore
 
@@ -487,7 +487,7 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **Devuelve** `CoreInspection<"6.0.0-draft.1">`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3929)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L159) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3931)
 
 ## inspectSuppliedCoreResource
 
@@ -951,7 +951,7 @@ validateCoreSpecialTrackReferences(source: Uint8Array, maxByteLength: number): R
 
 **Devuelve** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2155)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L69) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2157)
 
 ## validateCoreTakeGroups
 
@@ -995,7 +995,7 @@ validateCoreVocalReferences(source: Uint8Array, maxByteLength: number): Readonly
 
 **Devuelve** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2133)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L55) · [Contrato de la operación](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2135)
 
 ## validateNativeOstfpHistory
 
@@ -1017,4 +1017,4 @@ validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteS
 
 **Devuelve** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4063)
+[Declaración](../../../../../../sdk/typescript/src/native-history.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4065)

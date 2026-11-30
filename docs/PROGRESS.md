@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開いたファイルから書き出し操作を選ぶ
+
+単体スコアとスコアだけのプロジェクトを区別する対応宣言を両SDKに追加した。宣言と選択を確認する試験は各言語2件とも合格した。前工程で時間切れになったCLI試験は同じ配布物を使った再実行で合格した。別のJavaScript試験で、書き出し中にファイル選択を変えると、元のスコアの識別情報に変更後のURIが付くことを確認した。次は呼び出した時点の入出力URIを保持する。
+
+`develop` · `b536d10f874b7bba55a964ae67b3ff1cef4998c7` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46454156801)
+
 ## スコアだけのプロジェクトから4つのコードを渡す
 
 JavaScriptとPythonで music/rehearsal.ostf に置いたスコアから4つのコードを書き出し、許可した省略項目を1件ずつ記録した。言語一覧の省略が未許可の場合、プロジェクトIDが違う場合、付随文書がある場合の拒否を確認した。出力のSHA-256は各SDKが実際に生成したバイトから求める。TypeScriptの厳密な型検査でも成功レポートの省略項目を読めるようにした。

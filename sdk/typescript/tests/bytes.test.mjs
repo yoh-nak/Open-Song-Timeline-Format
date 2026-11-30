@@ -1160,6 +1160,8 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
   assert.equal(check("5.4.0").status, "unknown");
   assert.equal(check("6.0.0").status, "unsupported");
   const expected = [
+    ["core-song-metadata-to-lite", "lite", "convert", "OSTF", ["5.4.0"]],
+    ["project-song-metadata-to-lite", "lite", "convert", "OSTFP", ["1.4.0"]],
     ["expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
     ["expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"]],
     ["serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],

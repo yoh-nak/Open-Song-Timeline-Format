@@ -6,6 +6,15 @@
 
 
 
+## 開いたファイルから書き出し操作を選ぶ
+
+書き出し操作を表示する前に、導入済みSDKの対応宣言を読みます。単体スコアを開いたときはCore用、プロジェクトを開いたときはOSTFP用の宣言を選びます。どちらも入力条件があります。実際のファイルを変換して、レポートを確認してからコード進行を共有できます。
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 ## スコアだけのプロジェクトから4つのコードを渡す
 
 `projectOstfpToLite` · `project_ostfp_to_lite`

@@ -25,6 +25,16 @@ C++とRustの開発プレビューでは単体Core 5.4.0と6.0.0の素材を照�
 
 JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設定tanhサチュレーションに対応した。両文書版で基準11ケースを検証し、入出力曲線、左右独立処理、ドライ・ウェット混合、途中終了時の完了フレームを確認した。オートメーションとオーバーサンプリングはこの操作の対象外。 [PCM](../../../guides/ja/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+<a id="choose-an-export-by-its-input-file"></a>
+## 開いたファイルから書き出し操作を選ぶ
+
+書き出し操作を表示する前に、導入済みSDKの対応宣言を読みます。単体スコアを開いたときはCore用、プロジェクトを開いたときはOSTFP用の宣言を選びます。どちらも入力条件があります。実際のファイルを変換して、レポートを確認してからコード進行を共有できます。
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="export-four-chords-from-a-score-only-project"></a>
 ## スコアだけのプロジェクトから4つのコードを渡す
 

@@ -175,6 +175,13 @@ The band needs the four chords stored in the project. Open the example and autho
 
 [rehearsal.ostfp](../../../examples/sdk/lite-projection/rehearsal.ostfp) · [TypeScript](../../../examples/sdk/lite-projection/list-omissions.mts) · [JavaScript](../../../examples/sdk/lite-projection/project.mjs) · [Python](../../../examples/sdk/lite-projection/project.py)
 
+Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a name="harmony"></a>
 
 ## Share the harmony between guitar and piano

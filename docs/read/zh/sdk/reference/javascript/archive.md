@@ -89,7 +89,7 @@ await attachDraftPackageEvidence(source, limits, role, id, path, maxDocumentByte
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3088) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3315)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3088) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3317)
 
 ## AudioModelPlaybackError
 
@@ -269,7 +269,7 @@ await inspectOstfpHostInventory(project)
 
 **返回值** `Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2419)
+[声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2421)
 
 ## inspectOstfpMigrationSource
 
@@ -649,7 +649,7 @@ await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3108) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3641)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3108) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 
@@ -669,7 +669,7 @@ await replaceDraftScoreTitleAndReissueEvidence(source, limits, title, newIds, ma
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3115) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3317)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3115) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3319)
 
 ## replaceMinimalOstfpScoreTitle
 
@@ -769,7 +769,7 @@ await setDraftScoreSubtitleAndReissueEvidence(source, limits, subtitle, newIds, 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3155) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3322)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3155) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3324)
 
 ## transferReviewedProductionHostExtension
 
@@ -809,7 +809,7 @@ await validateCandidateAudioModel(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3059) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2792)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3059) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2794)
 
 ## validateCandidateAudioTakeGroups
 
@@ -849,7 +849,7 @@ await validateDraftAudioModel(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3054) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2565)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3054) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2567)
 
 ## validateOstfp
 
@@ -889,7 +889,7 @@ await validateOstfpAudioModel(source, limits)
 
 **返回值** `Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3064) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3347)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3064) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3349)
 
 ## validateOstfpAudioTakeGroups
 

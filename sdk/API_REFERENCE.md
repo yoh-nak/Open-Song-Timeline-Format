@@ -471,6 +471,13 @@ Supply the project bytes, archive limits, the dispensable wrapper ID, output byt
 
 [rehearsal.ostfp](../examples/sdk/lite-projection/rehearsal.ostfp)
 
+Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 ## Efficient Exchange request inspection
 
 `projectOstfpMusicalSnapshot(source, limits)` and `project_ostfp_musical_snapshot(source, limits)` return the immutable parent `original`, the inspected `snapshot` OSTFP, and the omitted member paths. The fixed 5.4 projection removes generation and reproducibility records, stored exchange messages, their bindings, and assets bound exclusively to these records. A musical binding retains the asset even when history uses the same asset ID. The SDK checks the resulting package and all musical bindings before returning it. An already closed, supported history-free input keeps its exact ZIP bytes. Unowned assets, external assets and additional companion roles require review. Nonempty Manifest metadata or unknown musical extensions require review before stripping history.

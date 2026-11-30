@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1301–1305
+[全部记录](PROGRESS.md) · 1301–1306
+
+<a id="開いたファイルから書き出し操作を選ぶ"></a>
+## 根据打开的文件选择导出操作
+
+两个 SDK 现在分别声明独立 Score 和仅含 Score 项目的有限转换能力。两种语言各通过两项能力声明与选择测试。先前超时的 CLI 测试使用相同的安装包重新运行后通过。另一项 JavaScript 检查发现，导出期间切换文件会把新 URI 与原 Score 指纹关联起来。下一步将保存调用时的输入和输出 URI。
+
+`develop` · `b536d10f874b7bba55a964ae67b3ff1cef4998c7` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46454156801)
 
 <a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
 ## 从仅含 Score 的项目导出四个和弦

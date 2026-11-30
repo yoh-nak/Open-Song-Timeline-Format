@@ -1686,7 +1686,7 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 **戻り値** `MusicalSnapshotProjection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3633)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3635)
 
 ## read_draft_adoption
 

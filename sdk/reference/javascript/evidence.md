@@ -40,7 +40,7 @@ checkImplementationOffer(source, maxByteLength, offerId, request)
 
 **戻り値 / Returns** `Readonly<{ scope: "implementation-offer-conditions"; original: ByteSequence; offer: Readonly<{ effectiveLimits: Readonly<Record<string, number | readonly number[]>>; emptyLimitIntersections: readonly string[]; ... 4 more ...; requiredDependencies: readonly Readonly<...>[]; }>; status: "unavailable" | ... 2 more ... ...`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1303) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1158)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1307) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1158)
 
 ## describeCapabilities
 
@@ -76,7 +76,7 @@ inspectImplementationProfile(source, maxByteLength)
 
 **戻り値 / Returns** `Readonly<{ scope: "implementation-profile-declarations"; original: ByteSequence; profileId: string; implementationId: string; implementationVersion: string; claims: readonly Readonly<{ id: string; ... 11 more ...; limits: Readonly<...>; }>[]; offers: readonly Readonly<...>[]; dependencies: readonly Readonly<...>[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L189) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1153)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1153)
 
 ## inspectImplementationProfileEvidence
 
@@ -94,7 +94,7 @@ await inspectImplementationProfileEvidence(source, maxProfileBytes, claimId, evi
 
 **戻り値 / Returns** `Promise<Readonly<{ status: "artifact-only"; original: ByteSequence; report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; reference: Readonly<...>; }> | Readonly<...> | Readonly<...>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L264) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1392)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L268) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1394)
 
 ## inspectPackagedObservationAvailability
 
@@ -112,7 +112,7 @@ await inspectPackagedObservationAvailability(source, maxProfileBytes, claimId, e
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "packaged-observation-availability"; memberPath: string; criterionKind: unknown; resources: readonly (Readonly<{ resourceId: string; status: "bound"; }> | Readonly<{ resourceId: string; status: "unbound"; }>)[]; ... 16 more ...; reference: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L352) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1445)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L356) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1447)
 
 ## PcmComparisonUnavailableError
 
@@ -133,7 +133,7 @@ PcmComparisonUnavailableError
 - `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)`
 - `instance.toAuditRecord({ includePackageIdentity = true })` — 音声比較を実行できなかった条件を監査記録に残す。 Describe this local check without embedding original report or resource bytes.
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L940) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L944) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -147,7 +147,7 @@ PcmComparisonUnavailableError
 pcmWaveS16leDecoder: "ostf-sdk-riff-wave-s16le-v1"
 ~~~
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L924) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L928) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS24leDecoder
 
@@ -163,7 +163,7 @@ Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream.
 pcmWaveS24leDecoder: "ostf-sdk-riff-wave-s24le-v1"
 ~~~
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L926) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L930) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recomputeImplementationObservationEquality
 
@@ -181,7 +181,7 @@ await recomputeImplementationObservationEquality(source, maxProfileBytes, claimI
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; matchesReportedStatus: boolean; ... 18 more ...; reference: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L813) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1485)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L817) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1487)
 
 ## recomputeImplementationObservationPcm
 
@@ -203,7 +203,7 @@ await recomputeImplementationObservationPcm(source, maxProfileBytes, claimId, ev
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "implementation-observation-pcm"; criterion: "pcm-max-absolute-error" | "pcm-root-mean-square-error"; computedValue: number; unit: "normalized-linear-amplitude"; ... 23 more ...; reference: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1155) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1159) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare.mjs#L9)
 
 ## recomputePackagedObservation
 
@@ -221,7 +221,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 
 **戻り値 / Returns** `Promise<Readonly<{ externallySuppliedResourceIds: readonly string[]; scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; ... 19 more ...; reference: Readonly<...>; } | { ...; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L750) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare-project.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L754) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../examples/sdk/pcm-depth/compare-project.mjs#L10)
 
 ## recordPackagedEqualityObservation
 
@@ -239,7 +239,7 @@ await recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourc
 
 **戻り値 / Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; reportSha256: string; path: string; environment: { id: string; software: { id: string; name: string; version: "0.12.0-dev.0"; }[]; platform: { ...; }; limitations: never[]; }; observation: { ...; }; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L849) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し / Example](../../../examples/sdk/observe_equality.mjs#L6)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L853) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#record-a-packaged-equality-observation) · [実際の呼び出し / Example](../../../examples/sdk/observe_equality.mjs#L6)
 
 ## selectOffer
 
@@ -257,7 +257,7 @@ selectOffer(source, maxByteLength, request)
 
 **戻り値 / Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1312) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1188)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 
@@ -275,7 +275,7 @@ validateReproducibilityGraph(source, maxBytes, maxFindings)
 
 **戻り値 / Returns** `Readonly<{ original: ByteSequence; provenance: readonly Readonly<{ processId: string; environmentId: string; softwareId: string; streamIds: readonly string[]; dependencies: string[]; resourceIds: readonly string[]; }>[] | undefined; ... 5 more ...; truncated: false; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L505) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1285)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L509) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1287)
 
 ## verifyDraftEvidence
 
@@ -311,7 +311,7 @@ await verifyImplementationObservationBindings(source, maxProfileBytes, claimId, 
 
 **戻り値 / Returns** `Promise<Readonly<{ bindings: readonly Readonly<{ dependencies?: readonly string[]; resourceId: string; original: ByteSequence; identity: Readonly<ArtifactIdentity>; }>[]; ... 17 more ...; reference: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L310) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1418)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L314) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1420)
 
 ## verifyPackagedPcmAudit
 
@@ -329,7 +329,7 @@ await verifyPackagedPcmAudit(audit, source, maxProfileBytes, claimId, evidenceIn
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "pcm-audit-package-evidence"; origins: Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; ... 4 more ...; claimId: string; }>; ... 4 more ...; verifiedResources: readonly Readonly<...>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1090) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1815)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1094) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1817)
 
 ## verifyPackagedPcmAuditOrigins
 
@@ -347,7 +347,7 @@ await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)
 
 **戻り値 / Returns** `Promise<Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; scope: "pcm-audit-package-origins"; memberPath: string; reportIdentity: Readonly<...>; observationId: string; claimId: string; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1053) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1809)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1057) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1811)
 
 ## verifyPcmAuditRecord
 
@@ -365,7 +365,7 @@ await verifyPcmAuditRecord(audit, reportSource, maxReportBytes, suppliedResource
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "pcm-audit-listed-identities"; reportIdentity: Readonly<ArtifactIdentity>; observationId: string; claimId: string; verifiedResources: readonly Readonly<{ ...; }>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1025) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1741)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1029) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1743)
 
 ## verifyPcmAuditScope
 
@@ -383,4 +383,4 @@ await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1108) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1744)
+[宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L1112) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L1746)

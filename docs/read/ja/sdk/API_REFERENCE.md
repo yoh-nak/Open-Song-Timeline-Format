@@ -509,6 +509,13 @@ OSTFP拒否の問題は、それぞれ文書の道を運ぶことができます
 
 [rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp)
 
+書き出し操作を表示する前に、導入済みSDKの対応宣言を読みます。単体スコアを開いたときはCore用、プロジェクトを開いたときはOSTFP用の宣言を選びます。どちらも入力条件があります。実際のファイルを変換して、レポートを確認してからコード進行を共有できます。
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 効率的な交換要請検査
 

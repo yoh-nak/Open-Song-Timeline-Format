@@ -7,6 +7,16 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="開いたファイルから書き出し操作を選ぶ"></a>
+## Choose an export by its input file
+
+Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
 ## Export four chords from a score-only project
 

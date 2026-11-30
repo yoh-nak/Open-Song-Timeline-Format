@@ -2,6 +2,15 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## Choose an export by its input file
+
+Before showing an export action, read the local SDK capability profile. Choose the Core offer for a standalone score and the OSTFP offer for a project. Both offers are bounded. Inspect the selected input and the converter report before treating a chart as shareable.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 ## Keep the original song when a Lite export is refused
 
 The JavaScript and Python bindings exported the four chords from a score stored under music/rehearsal.ostf, with a loss entry for each authorized omission. Tests rejected an unapproved language list, a different project ID and an extra companion. Each binding uses its own emitted bytes for the output fingerprint. The TypeScript declaration now exposes the completed report to consumers using strict type checking.

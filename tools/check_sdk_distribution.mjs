@@ -226,6 +226,17 @@ for (const [binding, bytes] of [["typescript", describeCapabilities()], ["python
   assert.equal(profile.implementation.id, "org.ostf.sdk." + binding);
   assert.equal(profile.implementation.version, metadata.version);
   assert.ok(profile.claims.some(claim => claim.id === "wave-pcm-comparison"), "Missing signed 16/24-bit WAVE comparison declaration");
+  for (const [id, family, version] of [
+    ["core-song-metadata-to-lite", "OSTF", "5.4.0"],
+    ["project-song-metadata-to-lite", "OSTFP", "1.4.0"],
+  ]) {
+    const declaration = profile.claims.find(claim => claim.id === id);
+    assert.deepEqual(declaration.families, [{ family, versions: [version] }]);
+    assert.deepEqual(declaration.featureIds, ["org.ostf.sdk." + id + ".v1"]);
+    assert.deepEqual(declaration.actions, ["convert"]);
+    assert.equal(declaration.scope, "bounded");
+    assert.deepEqual(profile.offers.find(offer => offer.id === id).claimIds, [id]);
+  }
   installedDeclarations.push({claims: profile.claims, offers: profile.offers, dependencies: profile.dependencies});
   const filename = binding + "-implementation-profile.json";
   const path = join(work, filename);

@@ -7,6 +7,16 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="開いたファイルから書き出し操作を選ぶ"></a>
+## Elegir la exportación según el archivo abierto
+
+Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK instalado. Elige la oferta Core para un score independiente y la oferta OSTFP para un proyecto. Ambas tienen un alcance limitado. Comprueba la entrada seleccionada y el informe de conversión antes de compartir los acordes.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
 ## Exportar cuatro acordes desde un proyecto que solo contiene el score
 

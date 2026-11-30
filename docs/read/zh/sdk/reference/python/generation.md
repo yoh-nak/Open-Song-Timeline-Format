@@ -1686,7 +1686,7 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 **返回值** `MusicalSnapshotProjection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3633)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3635)
 
 ## read_draft_adoption
 

@@ -9,7 +9,7 @@
     "implemented": "Standalone structural refusals now attach an allow-loss report with original bytes identity, remaining nonrepresentable pointers and no output.",
     "verification": "Earlier JS and Python both returned /song/languages with no report for the same requested omission. Focused JS (3) and Python (3) success/strict/refusal regressions passed after correction.",
     "example": "examples/sdk/lite-projection/rehearsal.ostf",
-    "next": "Record bounded projection support separately from the standalone strict offer in the implementation profiles; verify the input family/version and limitations in both SDKs.",
+    "next": "Snapshot Lite conversion source/output URIs before awaiting SHA or package reads. Regress the observed reassignment and prototype-provided locations.",
     "localDistribution": "artifacts/sdk-distribution-M8ZTg6/verification.json",
     "schemaChecks": "Pinned Core 5.4.0 and Lite 1.0 ConversionReport schemas passed (Ajv 2020, format assertions disabled).",
     "installedChecks": "Windows isolated npm and wheel passed the distribution suite and emitted the same rejection report. API index, 500 reader pages, 5164 localized API entries and 624 manuals/examples passed.",
@@ -20,9 +20,8 @@
       "observation": "Installed JS and wheel strict reports agreed on archive identity and the two pointers /song/subtitle and /song/languages. Explicit metadata projection from a package remains pending."
     },
     "nextFiles": [
-      "sdk/typescript/src/implementation-profile.ts",
-      "sdk/python/src/ostf_sdk/_implementation_profile.py",
-      "tools/check_sdk_distribution.mjs"
+      "sdk/typescript/src/lite.ts",
+      "sdk/typescript/tests/bytes.test.mjs"
     ],
     "wrapperImplementation": {
       "parent": "2729f05d02fe1c08832d94bfa01b1fd300c4d8b7",
@@ -38,13 +37,30 @@
         "reportSchema": "Both the actual Lite output and completed report passed the pinned Lite and ConversionReport schemas in each binding. Format assertions disabled.",
         "cli": "Isolated package examples and consumer type checking passed. On this busy Windows run the outer CLI subprocess timed out later in the full suite.",
         "editions": "500 reader pages, 5176 localized API entries, 624 manuals/examples, 1335 local destinations.",
-        "nextPreflight": "Both public capability snapshots currently declare only standalone conversion and note reading for Lite. No package metadata projection offer is present."
+        "nextPreflight": "Both public capability snapshots currently declare only standalone conversion and note reading for Lite. No package metadata projection offer is present.",
+        "cliRetry": "Same 9V3141 npm and Python installations: standalone CLI rerun passed both bindings, validation, extraction, migration and peer audits.",
+        "commit": "b536d10f874b7bba55a964ae67b3ff1cef4998c7",
+        "ci": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46454156801"
       }
     },
     "standaloneCi": {
       "commit": "2729f05d02fe1c08832d94bfa01b1fd300c4d8b7",
       "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46450204100",
       "distribution": "Windows, macOS and Ubuntu passed. Native Ubuntu passed; native macOS was cancelled."
+    },
+    "capabilities": {
+      "newOffers": [
+        "core-song-metadata-to-lite",
+        "project-song-metadata-to-lite"
+      ],
+      "scope": "Self-declared, bounded. Separate input-family/version for each offer. The actual converter decides file eligibility. No new normative feature identifier.",
+      "verification": "SDK profile and coherent offer tests passed in both bindings."
+    },
+    "asyncLocationWitness": {
+      "sourceUri": "different.ostf",
+      "outputUri": "different.ostfl.json",
+      "firstLossDocumentPath": "rehearsal.ostf",
+      "inheritedLocations": "SDK.INVALID_ARGUMENT in projectOstfpToLite despite valid inherited URI strings."
     }
   },
   "sdk0110Candidate": {

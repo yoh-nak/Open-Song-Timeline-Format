@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1305
+[All entries](PROGRESS.md) · 1301–1306
+
+<a id="開いたファイルから書き出し操作を選ぶ"></a>
+## Choose an export by its input file
+
+Each binding now declares separate bounded conversion offers for a standalone score and a score-only project. Both affected profile tests passed in each language. The previously timed-out CLI suite passed when repeated with the same installed packages. A separate JavaScript check found that changing the selected file while an export was pending could put the new URI beside the old score fingerprint. The next change will capture the locations at invocation.
+
+`develop` · `b536d10f874b7bba55a964ae67b3ff1cef4998c7` · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46454156801)
 
 <a id="スコアだけのプロジェクトから4つのコードを渡す"></a>
 ## Export four chords from a score-only project

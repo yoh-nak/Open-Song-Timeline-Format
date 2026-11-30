@@ -509,6 +509,13 @@ OSTFP拒绝问题,每一个可以携带文件路径。该报告可以列出来�
 
 [rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp)
 
+显示导出操作前，先读取已安装 SDK 的能力声明。独立 Score 使用 Core 对应的声明，项目使用 OSTFP 对应的声明。两者均有输入条件。实际转换文件并检查报告后，再分享和弦进行。
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="efficient-exchange-request-inspection"></a>
 ## 有效的交换请求检查
 

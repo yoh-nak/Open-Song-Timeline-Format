@@ -7,6 +7,16 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="choose-an-export-by-its-input-file"></a>
+## Elegir la exportación según el archivo abierto
+
+Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK instalado. Elige la oferta Core para un score independiente y la oferta OSTFP para un proyecto. Ambas tienen un alcance limitado. Comprueba la entrada seleccionada y el informe de conversión antes de compartir los acordes.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="keep-the-original-song-when-a-lite-export-is-refused"></a>
 ## Conservar la canción original si se rechaza la exportación Lite
 

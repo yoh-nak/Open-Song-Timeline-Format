@@ -1569,6 +1569,8 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(result["status"], expected)
         self.assertEqual(original, describe_capabilities())
         expected = (
+            ("core-song-metadata-to-lite", "lite", "convert", "OSTF", ("5.4.0",)),
+            ("project-song-metadata-to-lite", "lite", "convert", "OSTFP", ("1.4.0",)),
             ("expression-source", "expression", "read", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
             ("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ("1.0.0", "1.1.0")),
             ("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),

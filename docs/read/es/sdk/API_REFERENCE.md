@@ -509,6 +509,13 @@ Proporciona los bytes del proyecto, los límites del archivo, el ID de la envolt
 
 [rehearsal.ostfp](../../../../examples/sdk/lite-projection/rehearsal.ostfp)
 
+Antes de mostrar la opción de exportar, lee el perfil de capacidades del SDK instalado. Elige la oferta Core para un score independiente y la oferta OSTFP para un proyecto. Ambas tienen un alcance limitado. Comprueba la entrada seleccionada y el informe de conversión antes de compartir los acordes.
+
+| | `offer.id` | `module / action` |
+| --- | --- | --- |
+| `.ostf` | `core-song-metadata-to-lite` | `lite / convert` |
+| `.ostfp` | `project-song-metadata-to-lite` | `lite / convert` |
+
 <a id="efficient-exchange-request-inspection"></a>
 ## Eficiente inspección de solicitudes de intercambio
 
