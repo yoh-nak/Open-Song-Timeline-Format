@@ -2,7 +2,7 @@
   "sdk060": {
     "version": "0.6.0",
     "specification": "6.0.0",
-    "state": "candidate",
+    "state": "published-github-releases",
     "baseRelease": "sdk-v0.5.0",
     "baseCommit": "706fd8395183b200f1551cae15e13e27e636ff02",
     "scope": "Source-clock notes and complete authored lyric alignments on a selected Core track",
@@ -19,7 +19,19 @@
     "example": "examples/sdk/lyric-window/chorus.ostf",
     "figure": "sdk/reference/music/lyric-window.svg",
     "crossBindingCases": 16,
-    "next": "Read explicitly authored phoneme events with their original clock and unit references."
+    "next": "Read explicitly authored phoneme events with their original clock and unit references.",
+    "sourceCommit": "0258b7f5c0b54965588183e8330a7696a8a4578c",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278",
+    "publishedAt": "2026-11-30T08:19:27Z",
+    "receipt": "docs/releases/receipts/SDK-0.6.0.json",
+    "referenceChecks": {
+      "pages": 45,
+      "entries": 1268,
+      "localLinks": 8114,
+      "musicalFigures": 11
+    },
+    "nativePreview": "C++ and Rust previews unchanged",
+    "distribution": "GitHub Releases"
   },
   "sdk050": {
     "version": "0.5.0",
@@ -513,8 +525,8 @@
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
-    "version": "0.5.0",
-    "pythonPackageVersion": "0.5.0",
+    "version": "0.6.0",
+    "pythonPackageVersion": "0.6.0",
     "state": "published-github-releases",
     "authoredPrimitives": [
       "bounded-byte-capture",
@@ -786,7 +798,7 @@
     "formalOstf6ReleaseIssued": true,
     "formalSdkReleaseIssued": true,
     "officialBranch": "main",
-    "latestSdkRelease": "docs/releases/receipts/SDK-0.5.0.json",
+    "latestSdkRelease": "docs/releases/receipts/SDK-0.6.0.json",
     "githubRelease": {
       "id": 462708391,
       "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0",
@@ -968,7 +980,7 @@
     "draftToolNoteSplitStaging": "Both SDKs stage note split proposals with host revision checks, source ID retention and validated fresh IDs for additional strokes.",
     "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
     "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0 (device-free Track, Bus and Master with validated output and send routes), preserving local asset bytes and refreshing Score and Production digest links. Every stroke inherits explicit release velocity, probability 0 or 1, and a valid relative velocity deviation. Fractional probability requires a separate contract.",
-    "nextAction": "OSTF 6.0.0 and SDK 0.5.0 are published on GitHub Releases. Next evaluate source-tick handoff of authored Core lyrics and linked notes for singing applications. Package registry publication is a separate step."
+    "nextAction": "OSTF 6.0.0 and SDK 0.6.0 are published on GitHub Releases. Next evaluate a bounded handoff of authored phoneme events, their clocks and unit references. Package registry publication is a separate step."
   },
   "documentationReaderEditions": {
     "languages": [
@@ -989,9 +1001,9 @@
     ],
     "policy": "Reading editions of the repository documentation. Published specifications and release records retain their original authority.",
     "validation": "python tools/check_reader_editions.py",
-    "verifiedPages": 472,
-    "publicApiEntriesPerLanguage": 1261,
-    "verifiedLocalLinks": 58424,
+    "verifiedPages": 476,
+    "publicApiEntriesPerLanguage": 1268,
+    "verifiedLocalLinks": 58820,
     "overviewMaps": 4,
     "structureAndRuntimeViews": "docs/OVERVIEW.md#file-structure",
     "structureAndRuntimeFigures": 20,
@@ -1000,6 +1012,6 @@
     "standaloneMediaExample": "examples/sdk/workshop/daybreak-with-audio.ostf",
     "editionAndFileVersions": "docs/OVERVIEW.md#edition-and-file-versions",
     "chooseSdkByApplication": "docs/OVERVIEW.md#choose-sdk",
-    "translatedApiAndGuideFigures": 102
+    "translatedApiAndGuideFigures": 105
   }
 }

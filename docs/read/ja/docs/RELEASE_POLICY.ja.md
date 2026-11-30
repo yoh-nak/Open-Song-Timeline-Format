@@ -19,6 +19,8 @@ SDK 0.2.0はLite 1.0.0の区間検索を追加するSDK単独の版。規格・�
 
 規格、SDK、SDKの実行記録、独立実装の統合状態は、それぞれ独立して管理します。この方針は新たな対話承認の関門を設けるものではありません。作業時点の利用者の指示と、環境の権限・公開方針に従います。
 
+[SDK 0.6.0](releases/SDK-0.6.0.md) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278)
+
 ## 1. 現在の状態
 
 GitHub Releasesで正式発行した対象はOSTF Core 6.0.0、OSTFP Manifest 2.0.0、TypeScript・Python SDK 0.1.0。規格は19系列の継承と差分を固定し、配布目録版7で18スキーマと全フィールドの参照先を提供する。SDKの対象は両言語のAPI、Validator、Converter、ローカル導入用npmアーカイブとwheel。対応する操作・制限は、公開したSDKの能力宣言と対応表に記録している。[変更履歴](../CHANGELOG.md)・[対応範囲](../../../../sdk/SCOPE.json)

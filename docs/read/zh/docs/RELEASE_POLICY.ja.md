@@ -19,6 +19,8 @@ SDK 0.2.0 是 SDK 单一版本,添加了 Lite 1.0.0 的区域搜索。標準和�
 
 標準、SDK、SDK的執行記錄和獨立實施的整合狀態,各自由獨立管理。这项政策不构成新的对话批准的关节。遵循工作时的用户指示和环境权限和公开政策。
 
+[SDK 0.6.0](releases/SDK-0.6.0.md) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278)
+
 <a id="1-現在の状態"></a>
 ## 1、现状
 

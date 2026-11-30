@@ -2,6 +2,16 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　SDK 0.6.0 正式公開
+
+Windows・macOS・Ubuntuで、インストール済みの両SDKが歌詞の共通16ケースに合格した。ネイティブプレビュー2ジョブも成功した。Windowsで配布物を別途オフライン導入し、掲載サンプルの出力とTypeScriptのstrict型検査を確認した。公開ファイル5点を再取得し、検証済み成果物と全バイトおよびSHA-256が一致した。
+
+発行コミット `0258b7f5c0b54965588183e8330a7696a8a4578c`
+
+[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278) · [SHA-256](releases/receipts/SDK-0.6.0.json)
+
+次の候補は、明示的に記録された音素イベントの単位・時間軸・参照を歌唱エディターに渡す操作とする。
+
 ## 2026-11-30　SDK 0.6.0 歌唱ガイドと公開API
 
 公開シンボルから索引を生成し、TypeScript 386、JavaScript 274、Python 482、C++ 89、Rust 37項目を照合した。サビの実データを使って選択範囲と歌詞の図を作り、4言語の歌唱ガイドに読み取り例を追加した。Core 6.0.0の正式スキーマでサンプルを検証した。次は配布物の検証と公開。

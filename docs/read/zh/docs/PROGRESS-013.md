@@ -5,7 +5,18 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1271
+[全部记录](PROGRESS.md) · 1201–1272
+
+<a id="2026-11-30sdk-060-正式公開"></a>
+## 2026-11-30 SDK 0.6.0 正式发布
+
+安装后的两个 SDK 在 Windows、macOS 和 Ubuntu 上均通过 16 个共享歌词用例。两项原生预览测试也通过。另在 Windows 上离线安装复现了示例输出，并通过 TypeScript 严格类型检查。重新下载的五个公开文件在字节内容及 SHA-256 上均与验证产物一致。
+
+发布提交 `0258b7f5c0b54965588183e8330a7696a8a4578c`
+
+[GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json)
+
+下一步考虑向歌唱编辑器交付已编写的音素事件及其单位、时间轴和引用。
 
 <a id="2026-11-30sdk-060-歌唱ガイドと公開api"></a>
 ## 2026-11-30 SDK 0.6.0 歌唱指南和公共 API
@@ -107,7 +118,7 @@ Core 6.0.0 的有限播放计划添加了一些例子,每个 Visit 部分可以�
 <a id="2026-11-30sdk-030-正式公開と図解リファレンスの検証"></a>
 ## 2026-11-30 SDK 0.3.0 正式发布和图形参考验证
 
-发行委员会 `34e9873cfacbd09ce21e701a5977a63fda7b70a5`标签 `sdk-v0.3.0`是的。TypeScript 381 宣言、JavaScript 272 运行时出口、Python 477 公开名称、C++ 预览89 宣言(包括超载)、Rust 预览37 公开项目。42页的链接5994个和参考SVG1142点被检查。与宣言进行再生比较,在三个环境分布CI进行。C++ 类型相同的字符的函数也分配了另一个图像和节点。 [语言与参考](../../../../sdk/reference/README.zh.md)
+发布提交 `34e9873cfacbd09ce21e701a5977a63fda7b70a5`标签 `sdk-v0.3.0`是的。TypeScript 381 宣言、JavaScript 272 运行时出口、Python 477 公开名称、C++ 预览89 宣言(包括超载)、Rust 预览37 公开项目。42页的链接5994个和参考SVG1142点被检查。与宣言进行再生比较,在三个环境分布CI进行。C++ 类型相同的字符的函数也分配了另一个图像和节点。 [语言与参考](../../../../sdk/reference/README.zh.md)
 
 Windows、Ubuntu、macOS的分布和Ubuntu、macOS的原始验证总计5个工作成功。Windows 也推出了新的 npm 轮子,并发布了 TypeScript、JavaScript、Python 的入门例,Core 的 24 个案例和 13 个案例的 Lite 在两种实施中确认。区域图的重生结果与委托相同。C++17 和 Rust 1.85.1 的输入例子也被编译和运行。GitHub 发布的所有 5 个文件都从公开 URL 获取,并与分发前长度、SHA-256 和全位相匹配。 [验证记录](../../../releases/receipts/SDK-0.3.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232)
 
@@ -121,7 +132,7 @@ Windows、Ubuntu、macOS的分布和Ubuntu、macOS的原始验证总计5个工�
 <a id="2026-11-30sdk-020-正式公開と規格楽曲ライブラリ"></a>
 ## 2026-11-30 SDK 0.2.0 正式发布和标准音乐图书馆
 
-发行委员会 `0b35ca83e6264ce060f213eda53320a97cf42434`标签 `sdk-v0.2.0`是的。在Windows、Ubuntu、macOS中,检查了两种语言的分布包和方案,并成功了所有CI五个工作,包括Ubuntu、macOS的原始预览。Lite区间搜索以各语言检查共13个输入案例和能力列表。在Windows上发布的针对npm 轮子新引入,阅读例子的 pitch 列 `[60, 67, 64]` 并确认重建图的工作一致性。该标准文本继承了6.0.0。
+发布提交 `0b35ca83e6264ce060f213eda53320a97cf42434`标签 `sdk-v0.2.0`是的。在Windows、Ubuntu、macOS中,检查了两种语言的分布包和方案,并成功了所有CI五个工作,包括Ubuntu、macOS的原始预览。Lite区间搜索以各语言检查共13个输入案例和能力列表。在Windows上发布的针对npm 轮子新引入,阅读例子的 pitch 列 `[60, 67, 64]` 并确认重建图的工作一致性。该标准文本继承了6.0.0。
 
 源 ZIP 包含标准指南、图解、 5.4 的原例 13 分、 6.0 的得分项目、Daybreak 的听音源。5.4 的 13 点与旧官方记录的 Git blob 相匹配。从公开URL获取了所有5个文件,并确认了与已验证的文件的比特兼容、长度、SHA-256。接下来,创建多个Core的轨道和有效Take的区域搜索合同和共同输入。 [公开版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46331487998) · [公开文件的记录](../../../releases/receipts/SDK-0.2.0.json)
 

@@ -7,12 +7,17 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="sdk-060公開後の開発計画"></a>
+## After SDK 0.6.0: authored phonemes
+
+For the next SDK, evaluate reading the phoneme events already written for a vocal unit. First check each clock and its conversion rules against the specification. Use the same examples in both bindings for a clipped interval, a missing reference and a unit with no phonemes. Pronunciation inference and audio rendering remain separate work.
+
+[SDK 0.6.0](../../../releases/receipts/SDK-0.6.0.json)
+
 <a id="sdk-060-の開発範囲"></a>
 ## Development scope for SDK 0.6.0
 
 Read saved notes and their lyric alignments on one track over a source-tick window. Keep complete note durations, many-to-many groups and notes without lyrics. Reuse note, reference and limit checks and compare both bindings with one score and diagram. Pronunciation, synthesis and Visit order are outside this milestone.
-
-Next, consider handing authored phoneme events to vocal editors with their units, clocks and references.
 
 <a id="sdk-050-公開後の次期開発"></a>
 ## SDK 0.5.0 Next development after publication

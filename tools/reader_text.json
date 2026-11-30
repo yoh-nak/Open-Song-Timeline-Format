@@ -6142,5 +6142,47 @@
     "ja": "選んだ歌唱区間を歌詞付きで別のエディターに渡したい。",
     "es": "Enviar un pasaje vocal con su letra a otro editor.",
     "zh": "将所选唱段连同歌词发送给另一个编辑器。"
+  },
+  "2026-11-30　SDK 0.6.0 正式公開": {
+    "en": "2026-11-30 SDK 0.6.0 published",
+    "ja": "2026-11-30　SDK 0.6.0 正式公開",
+    "es": "2026-11-30 Publicación del SDK 0.6.0",
+    "zh": "2026-11-30 SDK 0.6.0 正式发布"
+  },
+  "Windows・macOS・Ubuntuで、インストール済みの両SDKが歌詞の共通16ケースに合格した。ネイティブプレビュー2ジョブも成功した。Windowsで配布物を別途オフライン導入し、掲載サンプルの出力とTypeScriptのstrict型検査を確認した。公開ファイル5点を再取得し、検証済み成果物と全バイトおよびSHA-256が一致した。": {
+    "en": "The installed JavaScript and Python packages passed all 16 shared lyric cases on Windows, macOS and Ubuntu. Both native preview jobs passed. A separate offline Windows installation reproduced the illustrated chorus and compiled a strict TypeScript consumer. All five public downloads matched the verified artifacts byte for byte and by SHA-256.",
+    "ja": "Windows・macOS・Ubuntuで、インストール済みの両SDKが歌詞の共通16ケースに合格した。ネイティブプレビュー2ジョブも成功した。Windowsで配布物を別途オフライン導入し、掲載サンプルの出力とTypeScriptのstrict型検査を確認した。公開ファイル5点を再取得し、検証済み成果物と全バイトおよびSHA-256が一致した。",
+    "es": "Los paquetes instalados pasaron los 16 casos de letra compartidos en Windows, macOS y Ubuntu. Pasaron las dos pruebas nativas. Una instalación sin conexión en Windows reprodujo el estribillo y compiló un consumidor TypeScript en modo estricto. Las cinco descargas públicas coincidieron byte por byte y en SHA-256 con los archivos verificados.",
+    "zh": "安装后的两个 SDK 在 Windows、macOS 和 Ubuntu 上均通过 16 个共享歌词用例。两项原生预览测试也通过。另在 Windows 上离线安装复现了示例输出，并通过 TypeScript 严格类型检查。重新下载的五个公开文件在字节内容及 SHA-256 上均与验证产物一致。"
+  },
+  "発行コミット": {
+    "en": "Release source commit",
+    "ja": "発行コミット",
+    "es": "Commit publicado",
+    "zh": "发布提交"
+  },
+  "[Read the lyrics for a selected vocal passage](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window) · [選んだ区間のノートと歌詞を読む](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/ja/score.md#lyric-window) · [Leer la letra de un pasaje vocal](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/es/score.md#lyric-window) · [读取所选唱段的音符和歌词](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/zh/score.md#lyric-window)": {
+    "en": "[English](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window) · [日本語](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/ja/score.md#lyric-window) · [Español](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/es/score.md#lyric-window) · [简体中文](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/zh/score.md#lyric-window)",
+    "ja": "[English](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window) · [日本語](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/ja/score.md#lyric-window) · [Español](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/es/score.md#lyric-window) · [简体中文](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/zh/score.md#lyric-window)",
+    "es": "[English](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window) · [日本語](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/ja/score.md#lyric-window) · [Español](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/es/score.md#lyric-window) · [简体中文](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/zh/score.md#lyric-window)",
+    "zh": "[English](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window) · [日本語](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/ja/score.md#lyric-window) · [Español](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/es/score.md#lyric-window) · [简体中文](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/zh/score.md#lyric-window)"
+  },
+  "[API](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [TypeScript / JavaScript](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.mjs) · [Python](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.py)": {
+    "en": "[API](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [TypeScript / JavaScript](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.mjs) · [Python](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.py)",
+    "ja": "[API](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [TypeScript / JavaScript](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.mjs) · [Python](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.py)",
+    "es": "[API](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [TypeScript / JavaScript](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.mjs) · [Python](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.py)",
+    "zh": "[API](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [TypeScript / JavaScript](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.mjs) · [Python](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/examples/sdk/lyric-window/read.py)"
+  },
+  "SDK 0.6.0公開後の開発計画": {
+    "en": "After SDK 0.6.0: authored phonemes",
+    "ja": "SDK 0.6.0公開後の開発計画",
+    "es": "Tras el SDK 0.6.0: fonemas escritos",
+    "zh": "SDK 0.6.0 发布后的开发计划"
+  },
+  "次期SDKでは、歌詞ユニットに記録済みの音素イベントを歌唱エディターへ渡す操作を検討する。最初に各時間軸と変換規則を規格で確認する。境界をまたぐイベント、参照先がない場合、音素が未入力の場合を共通サンプルにし、両言語で照合する。発音の推定と音声レンダリングは別工程とする。": {
+    "en": "For the next SDK, evaluate reading the phoneme events already written for a vocal unit. First check each clock and its conversion rules against the specification. Use the same examples in both bindings for a clipped interval, a missing reference and a unit with no phonemes. Pronunciation inference and audio rendering remain separate work.",
+    "ja": "次期SDKでは、歌詞ユニットに記録済みの音素イベントを歌唱エディターへ渡す操作を検討する。最初に各時間軸と変換規則を規格で確認する。境界をまたぐイベント、参照先がない場合、音素が未入力の場合を共通サンプルにし、両言語で照合する。発音の推定と音声レンダリングは別工程とする。",
+    "es": "Para la próxima versión, se estudiará la lectura de eventos fonéticos ya escritos para una unidad de letra. Primero se comprobarán los relojes y sus conversiones en la especificación. Ambos lenguajes compartirán ejemplos de límites, referencias ausentes y unidades sin fonemas. La inferencia y la síntesis quedarán para otra etapa.",
+    "zh": "下一版将研究如何把歌词单元中已记录的音素事件传给歌唱编辑器。先按规范核对各时间轴及换算规则，再用同一组样例验证跨边界事件、缺失引用以及未填写音素的情况。发音推断和音频渲染另行开发。"
   }
 }

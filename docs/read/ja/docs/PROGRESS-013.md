@@ -5,7 +5,17 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1201–1271
+[記録一覧](PROGRESS.md) · 1201–1272
+
+## 2026-11-30　SDK 0.6.0 正式公開
+
+Windows・macOS・Ubuntuで、インストール済みの両SDKが歌詞の共通16ケースに合格した。ネイティブプレビュー2ジョブも成功した。Windowsで配布物を別途オフライン導入し、掲載サンプルの出力とTypeScriptのstrict型検査を確認した。公開ファイル5点を再取得し、検証済み成果物と全バイトおよびSHA-256が一致した。
+
+発行コミット `0258b7f5c0b54965588183e8330a7696a8a4578c`
+
+[GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json)
+
+次の候補は、明示的に記録された音素イベントの単位・時間軸・参照を歌唱エディターに渡す操作とする。
 
 ## 2026-11-30　SDK 0.6.0 歌唱ガイドと公開API
 

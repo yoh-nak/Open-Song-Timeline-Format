@@ -19,6 +19,8 @@ SDK 0.2.0 is a single version of SDK that adds Lite 1.0.0 area search. Standard 
 
 Standard, SDK, SDK’s execution records, and integrated implementation states are managed independently. This policy does not establish a new hub of dialogue approval. Follow the instructions of the user at the time of work and the authorities of the environment and public policy.
 
+[SDK 0.6.0](releases/SDK-0.6.0.md) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278)
+
 <a id="1-現在の状態"></a>
 ## 1 The current state.
 

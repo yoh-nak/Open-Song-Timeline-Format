@@ -5,7 +5,18 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1271
+[Todos los registros](PROGRESS.md) · 1201–1272
+
+<a id="2026-11-30sdk-060-正式公開"></a>
+## 2026-11-30 Publicación del SDK 0.6.0
+
+Los paquetes instalados pasaron los 16 casos de letra compartidos en Windows, macOS y Ubuntu. Pasaron las dos pruebas nativas. Una instalación sin conexión en Windows reprodujo el estribillo y compiló un consumidor TypeScript en modo estricto. Las cinco descargas públicas coincidieron byte por byte y en SHA-256 con los archivos verificados.
+
+Commit publicado `0258b7f5c0b54965588183e8330a7696a8a4578c`
+
+[GitHub se lanza](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json)
+
+La siguiente propuesta es entregar a editores de canto eventos fonéticos escritos, con sus unidades, relojes y referencias.
 
 <a id="2026-11-30sdk-060-歌唱ガイドと公開api"></a>
 ## 2026-11-30 Guía vocal y API pública del SDK 0.6.0
@@ -107,7 +118,7 @@ La comparación de reproducción con la Declaración Pública, las páginas 42 d
 <a id="2026-11-30sdk-030-正式公開と図解リファレンスの検証"></a>
 ## 2026-11-30 SDK 0.3.0 Publicidad oficial y verificación de referencias
 
-emitir comité `34e9873cfacbd09ce21e701a5977a63fda7b70a5`Y el tag `sdk-v0.3.0`y Publicado la Declaración de TypeScript 381, la Exportación de JavaScript 272, el nombre público de Python 477 y la Declaración de Previsión C++ 89 (incluida la sobrecarga) y la Rust Previsión 37. En 42 páginas se analizaron 5.994 enlaces y 1.142 referencias SVG. La comparación de la regeneración con la declaración se realiza en tres ambientes de distribución CI. También se ha atribuido otra imagen y secciones a las funciones que incluyen la misma letra del tipo C++. [El lenguaje de referencias.](../../../../sdk/reference/README.es.md)
+Commit publicado `34e9873cfacbd09ce21e701a5977a63fda7b70a5`Y el tag `sdk-v0.3.0`y Publicado la Declaración de TypeScript 381, la Exportación de JavaScript 272, el nombre público de Python 477 y la Declaración de Previsión C++ 89 (incluida la sobrecarga) y la Rust Previsión 37. En 42 páginas se analizaron 5.994 enlaces y 1.142 referencias SVG. La comparación de la regeneración con la declaración se realiza en tres ambientes de distribución CI. También se ha atribuido otra imagen y secciones a las funciones que incluyen la misma letra del tipo C++. [El lenguaje de referencias.](../../../../sdk/reference/README.es.md)
 
 La distribución de Windows, Ubuntu y macOS y la verificación nativa de Ubuntu y macOS han logrado cinco puestos de trabajo. También Windows ha introducido la nueva npm y el círculo para la publicación, y ha publicado los ejemplos de introducción de TypeScript, JavaScript y Python, así como los 13 casos de 24 casos de Core y Lite en ambas implementaciones. El resultado de la reproducción del mapa de la zona es el mismo que el comité. C++17 y Rust 1.85.1 también se compilaron y ejecutaron. Los cinco archivos de GitHub Releases se han recuperado desde la URL pública y se han conformado con la longitud pre-distribución, SHA-256 y todos los bytes. [Los registros de verificación](../../../releases/receipts/SDK-0.3.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232)
 
@@ -121,7 +132,7 @@ La búsqueda de un solo core se realiza en ambos idiomas y se verifica la fronte
 <a id="2026-11-30sdk-020-正式公開と規格楽曲ライブラリ"></a>
 ## 2026-11-30 SDK 0.2.0 Publicación oficial y Biblioteca de Estándares y Música
 
-emitir comité `0b35ca83e6264ce060f213eda53320a97cf42434`Y el tag `sdk-v0.2.0`y El Windows, Ubuntu y macOS han verificado los paquetes de distribución y los esquemas en ambos idiomas y han logrado todos los cinco empleos de CI, incluyendo la previsión nativa de Ubuntu y macOS. La búsqueda de la zona Lite verifica 13 casos de entrada y las listas de capacidades en cada lengua. Introducir la nueva npm y la roda para Windows, una columna de pitch para el ejemplo de lectura. `[60, 67, 64]` Se ha confirmado la coherencia de los trabajos de reproducción. El texto estándar es 6.0.0.
+Commit publicado `0b35ca83e6264ce060f213eda53320a97cf42434`Y el tag `sdk-v0.2.0`y El Windows, Ubuntu y macOS han verificado los paquetes de distribución y los esquemas en ambos idiomas y han logrado todos los cinco empleos de CI, incluyendo la previsión nativa de Ubuntu y macOS. La búsqueda de la zona Lite verifica 13 casos de entrada y las listas de capacidades en cada lengua. Introducir la nueva npm y la roda para Windows, una columna de pitch para el ejemplo de lectura. `[60, 67, 64]` Se ha confirmado la coherencia de los trabajos de reproducción. El texto estándar es 6.0.0.
 
 En el ZIP de la fuente se incluyen las direcciones estándar, los dibujos, los 13 puntos originales de 5.4, el proyecto de puntuación de 6.0 y la fuente de audio audible de Daybreak. 5.4 de 13 puntos coincidió con el antiguo registro oficial de Git blob. Recupero todos los cinco archivos de la URL pública y comprobó la coherencia de bajos, longitud y SHA-256 con los archivos verificados. A continuación, se crean contratos de búsqueda intergénero y entradas comunes con varios track de Core y Take válidos. [Edición pública](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46331487998) · [El registro de los archivos públicos.](../../../releases/receipts/SDK-0.2.0.json)
 

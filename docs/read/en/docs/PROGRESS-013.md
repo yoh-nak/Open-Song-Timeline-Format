@@ -5,7 +5,18 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1271
+[All entries](PROGRESS.md) · 1201–1272
+
+<a id="2026-11-30sdk-060-正式公開"></a>
+## 2026-11-30 SDK 0.6.0 published
+
+The installed JavaScript and Python packages passed all 16 shared lyric cases on Windows, macOS and Ubuntu. Both native preview jobs passed. A separate offline Windows installation reproduced the illustrated chorus and compiled a strict TypeScript consumer. All five public downloads matched the verified artifacts byte for byte and by SHA-256.
+
+Release source commit `0258b7f5c0b54965588183e8330a7696a8a4578c`
+
+[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46379308278) · [SHA-256](../../../releases/receipts/SDK-0.6.0.json)
+
+Next, consider handing authored phoneme events to vocal editors with their units, clocks and references.
 
 <a id="2026-11-30sdk-060-歌唱ガイドと公開api"></a>
 ## 2026-11-30 SDK 0.6.0 vocal guide and public API
@@ -107,7 +118,7 @@ The reproduction comparison with the public declaration, 42 pages in five langua
 <a id="2026-11-30sdk-030-正式公開と図解リファレンスの検証"></a>
 ## 2026-11-30 SDK 0.3.0 Official Publication and Imaging Reference Verification
 
-issued committee. `34e9873cfacbd09ce21e701a5977a63fda7b70a5`and tag `sdk-v0.3.0`and TypeScript 381 Declaration, JavaScript 272 Runtime Export, Python 477 Public Name, C++ Preview 89 Declaration (including Overload), and Rust Preview 37 Public Items. 42 pages link 5,994 and reference SVG 1,142 points were tested. Recycling comparison with the Declaration is carried out in 3 environmental distribution CI. A different image and sections were also assigned to the function including the same writing as the C++ type. [Language Reference.](../../../../sdk/reference/README.md)
+Release source commit `34e9873cfacbd09ce21e701a5977a63fda7b70a5`and tag `sdk-v0.3.0`and TypeScript 381 Declaration, JavaScript 272 Runtime Export, Python 477 Public Name, C++ Preview 89 Declaration (including Overload), and Rust Preview 37 Public Items. 42 pages link 5,994 and reference SVG 1,142 points were tested. Recycling comparison with the Declaration is carried out in 3 environmental distribution CI. A different image and sections were also assigned to the function including the same writing as the C++ type. [Language Reference.](../../../../sdk/reference/README.md)
 
 Windows, Ubuntu, macOS and native verification of Ubuntu and macOS have successfully reached five jobs. Windows also introduced new npm and wheel for release and published TypeScript, JavaScript and Python introduction examples, Core’s 24 case and Lite’s 13 cases are confirmed in both implementations. The re-generation result of the area chart is the same as commits. C++17 and Rust 1.85.1 were also compiled and executed. All five files of GitHub Releases were recovered from the public URL and matched the length before distribution, SHA-256 and full byte. [Verification records.](../../../releases/receipts/SDK-0.3.0.json) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46335619232)
 
@@ -121,7 +132,7 @@ Single Core area search is implemented in both languages and the limit, scope, u
 <a id="2026-11-30sdk-020-正式公開と規格楽曲ライブラリ"></a>
 ## 2026-11-30 SDK 0.2.0 Official Publication and Standard Music Library
 
-issued committee. `0b35ca83e6264ce060f213eda53320a97cf42434`and tag `sdk-v0.2.0`and Windows, Ubuntu and macOS have verified both language distribution packages and schemes, and all five CI jobs, including the native preview of Ubuntu and macOS, have succeeded. The Lite area search verifies 13 common input cases and capability lists in each language. New implementation of the npm wheel for Windows releases and the pitch column for reading spacecraft `[60, 67, 64]` I have confirmed that the work of the rebuilding map is consistent. The standard text inherits 6.0.0.
+Release source commit `0b35ca83e6264ce060f213eda53320a97cf42434`and tag `sdk-v0.2.0`and Windows, Ubuntu and macOS have verified both language distribution packages and schemes, and all five CI jobs, including the native preview of Ubuntu and macOS, have succeeded. The Lite area search verifies 13 common input cases and capability lists in each language. New implementation of the npm wheel for Windows releases and the pitch column for reading spacecraft `[60, 67, 64]` I have confirmed that the work of the rebuilding map is consistent. The standard text inherits 6.0.0.
 
 Source ZIP records standard guidelines, drawings, 5.4 original 13 points, 6.0 score and project, and Daybreak listening audio sources. 5.4 out of 13 points coincided with the old official recording Git blob. Recovered all 5 files from the public URL and verified byte consistency, length and SHA-256 with verified files. Next, you will create a multi-track of Core and active Take for the interregional search contracts and common entries. [Public version.](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46331487998) · [Public file recording.](../../../releases/receipts/SDK-0.2.0.json)
 
