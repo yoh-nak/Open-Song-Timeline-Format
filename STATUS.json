@@ -2,7 +2,7 @@
   "sdk050": {
     "version": "0.5.0",
     "specification": "6.0.0",
-    "state": "candidate",
+    "state": "published-github-releases",
     "baseRelease": "sdk-v0.4.0",
     "baseCommit": "27406862435321d80d97d9f3b847c02f3689f005",
     "scope": "Effective fixed and silent track Parts in standalone orderedFinite Core Visit note windows",
@@ -23,7 +23,11 @@
       "localLinks": 7902,
       "musicalFigures": 10
     },
-    "next": "Evaluate a bounded, source-tick handoff of authored Core lyrics and linked notes for singing applications."
+    "next": "Evaluate a bounded, source-tick handoff of authored Core lyrics and linked notes for singing applications.",
+    "sourceCommit": "706fd8395183b200f1551cae15e13e27e636ff02",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46349240209",
+    "publishedAt": "2026-11-30T03:56:10Z",
+    "receipt": "docs/releases/receipts/SDK-0.5.0.json"
   },
   "sdk040": {
     "version": "0.4.0", "specification": "6.0.0", "state": "published-github-releases",
@@ -487,8 +491,8 @@
     "draftVersionAudit": "19 baseline families, 89 exact extracted members, generated Core/OSTFP and six active companion roles verified; an Expression version mismatch was rejected."
   },
   "sdk": {
-    "version": "0.4.0",
-    "pythonPackageVersion": "0.4.0",
+    "version": "0.5.0",
+    "pythonPackageVersion": "0.5.0",
     "state": "published-github-releases",
     "authoredPrimitives": [
       "bounded-byte-capture",
@@ -760,7 +764,7 @@
     "formalOstf6ReleaseIssued": true,
     "formalSdkReleaseIssued": true,
     "officialBranch": "main",
-    "latestSdkRelease": "docs/releases/receipts/SDK-0.4.0.json",
+    "latestSdkRelease": "docs/releases/receipts/SDK-0.5.0.json",
     "githubRelease": {
       "id": 462708391,
       "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0",
@@ -942,6 +946,6 @@
     "draftToolNoteSplitStaging": "Both SDKs stage note split proposals with host revision checks, source ID retention and validated fresh IDs for additional strokes.",
     "draftToolCoreNoteSplitSave": "Both SDKs prepare pinned standalone Core 5.4.0 Note split candidates for a basic direct-Clip subset and preserve all unedited Score bytes.",
     "draftToolOstfpNoteSplitSave": "Both SDKs save basic Note splits in OSTFP 1.4 with no companions or routing-only Production Session 0.7.0 (device-free Track, Bus and Master with validated output and send routes), preserving local asset bytes and refreshing Score and Production digest links. Every stroke inherits explicit release velocity, probability 0 or 1, and a valid relative velocity deviation. Fractional probability requires a separate contract.",
-    "nextAction": "OSTF 6.0.0 and SDK 0.4.0 are published on GitHub Releases. Next extend fixed finite Visit note windows to per-track fixed and silent realization and document open-part diagnostics. Package registry publication is a separate step."
+    "nextAction": "OSTF 6.0.0 and SDK 0.5.0 are published on GitHub Releases. Next evaluate source-tick handoff of authored Core lyrics and linked notes for singing applications. Package registry publication is a separate step."
   }
 }

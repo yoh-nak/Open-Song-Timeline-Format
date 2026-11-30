@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-11-30　SDK 0.5.0 正式公開
+
+タグ `sdk-v0.5.0` の発行コミットは `706fd8395183b200f1551cae15e13e27e636ff02`。Windows、Ubuntu、macOSの配布試験と、Ubuntu・macOSのネイティブプレビューの計5ジョブが成功した。各配布環境のインストール済みパッケージで演奏順43ケース、譜面位置24ケース、Lite 13ケースが両言語で通過した。Windowsの新規導入先でも、従来の反復譜は5音、2回目の伴奏を休ませた譜面は4音という掲載例をJavaScriptとPythonで確認し、TypeScriptの公開型をstrict設定でコンパイルした。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46349240209) · [再現用の譜面とプログラム](../examples/sdk/visit-note-window/)
+
+GitHub Releasesの全5ファイルを公開URLから取得し、配布前のファイルと全バイト・長さ・SHA-256を照合した。タグの日本語・英語マニュアル、演奏図、サンプル譜、全体図、API総合索引とPython索引も公開URLで発行コミットと一致した。次回は歌唱ソフト向けに、保存済みの歌詞とノートを譜面の指定区間で引き渡す要件を整理する。 [公開照合記録](releases/receipts/SDK-0.5.0.json) · [図解](guides/ja/score.md#visit-parts)
+
 ## 2026-11-30　SDK 0.5.0 発行候補
 
 Core 6.0.0 の有限演奏プランで、各 Visit の Part がトラックの固定演奏・無音を切り替える例を追加した。演奏順検索のシグネチャを維持し、TypeScript／JavaScript と Python の両方で同じ43ケース、従来の譜面位置検索24ケースを確認。外部演奏が必要な場合と未指定のトラックが残る場合は、範囲外の Visit も含めて診断する。 [変更したAPI](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [共通ケース](../sdk/fixtures/core-visit-note-window.json)

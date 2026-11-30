@@ -1,5 +1,7 @@
 # OSTF 6.0以降の成果物と公開状態
 
+SDK 0.5.0はCore 6.0.0の有限演奏プランのトラック別Partに対応する。発行対象コミット、CI、公開配布物5点の照合結果を記録した。 [公開結果](releases/receipts/SDK-0.5.0.json) · [リリースノート](releases/SDK-0.5.0.md)
+
 SDK 0.4.0はOSTF 6.0.0の既存の有限演奏プランを対象にしたSDK単独のリリース。GitHub Releasesから取得した5ファイルの長さとSHA-256、発行コミット、各OSの検証結果を記録した。 [公開結果](releases/receipts/SDK-0.4.0.json) · [リリースノート](releases/SDK-0.4.0.md)
 
 SDK 0.3.0はCore区間検索と全言語の図解APIリファレンスを収録する。検証コミット・CI実行・公開ファイル識別情報を記録した。 [公開結果](releases/receipts/SDK-0.3.0.json)
