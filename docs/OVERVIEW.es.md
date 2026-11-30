@@ -101,6 +101,15 @@ La toma original devuelve `match`. La alternativa devuelve `mismatch` y el códi
 
 [JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
 
+Para cambiar el título y conservar la misma grabación, guarda un nuevo archivo Core junto al original. Ejecuta uno de estos comandos y repite la comprobación anterior con `night.ostf`. El resultado sigue siendo `match`. Solo cambia el título. Si ya existe el archivo de destino, el ejemplo da un error.
+
+```sh
+node rename-score.mjs daybreak-with-audio.ostf "Night take" night.ostf
+python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
+```
+
+[JavaScript](../examples/sdk/workshop/rename-score.mjs) · [Python](../examples/sdk/workshop/rename-score.py)
+
 ### Archivos y carpetas dentro de un OSTFP
 
 ![Archivos y carpetas dentro de un OSTFP](images/structure/es/project-members.svg)

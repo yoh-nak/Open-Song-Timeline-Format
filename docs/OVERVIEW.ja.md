@@ -101,6 +101,15 @@ python check-recording.py daybreak-with-audio.ostf daybreak.preview song/base.wa
 
 [JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
 
+曲名を変えて同じ録音を使うには、元のスコアと同じフォルダに別名で保存します。次のどちらかを実行し、先ほどの照合コマンドの入力を `night.ostf` に替えると、引き続き `match` になります。書き換わるのは曲名だけです。同名の出力が既にある場合、サンプルはエラーを返します。
+
+```sh
+node rename-score.mjs daybreak-with-audio.ostf "Night take" night.ostf
+python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
+```
+
+[JavaScript](../examples/sdk/workshop/rename-score.mjs) · [Python](../examples/sdk/workshop/rename-score.py)
+
 ### OSTFPの中のファイルとフォルダ
 
 ![OSTFPの中のファイルとフォルダ](images/structure/ja/project-members.svg)

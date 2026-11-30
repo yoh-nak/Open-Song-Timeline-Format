@@ -389,7 +389,7 @@ await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L193) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L193) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/rename-score.mjs#L14)
 
 ## replaceCoreSubtitle
 

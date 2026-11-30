@@ -748,7 +748,7 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/workshop/rename-score.mjs#L14)
 
 ## replaceCoreSubtitle
 

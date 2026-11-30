@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1278
+[全部记录](PROGRESS.md) · 1201–1279
+
+<a id="曲名を変えたスコアから同じ録音を開く"></a>
+## 修改曲名后重新打开同一录音
+
+JavaScript 与 Python 生成的 Core 文件逐字节相同，只有曲名改变。原始 Core 和 WAV 的字节均保留。重新打开时，相对 URI 仍指向原录音。再次保存到同名文件会报错并保留该文件。上一示例的 CI 检出生成的 API 参考链接过期，现已重新生成相关条目。
+
+`develop @ 8fd9e43f373dbcec48792d5c36afe6cc2d39b7e6` · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
 
 <a id="単体coreと一緒に届いた録音を照合"></a>
 ## 核对随独立 Core 文件交付的录音

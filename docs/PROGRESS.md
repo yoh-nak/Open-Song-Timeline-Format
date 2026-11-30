@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 曲名を変えたスコアから同じ録音を開く
+
+JavaScriptとPythonの保存結果はバイト単位で一致し、曲名以外のバイト、元のスコア、WAVを保持した。保存したスコアの相対URIから元のWAVを開いて照合できた。同名で再保存するとエラーになり、既存ファイルも保持した。先行例のCIで自動生成APIリファレンスのリンクの更新漏れを検出し、該当項目を再生成した。
+
+`develop @ 8fd9e43f373dbcec48792d5c36afe6cc2d39b7e6` · [Daybreak](OVERVIEW.ja.md#standalone-media)
+
 ## 単体Coreと一緒に届いた録音を照合
 
 同じ長さの元テイクと別テイクを導入済みの両SDKで区別した。ハッシュ省略、ファイル欠落、存在しない素材IDを含む各5ケースを確認した。図解とサンプルは既存のバイト照合APIを使う。次はスコアだけを編集して保存したときのURIとハッシュの保持を確認する。

@@ -19,11 +19,24 @@ python_runner = ("import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
 with TemporaryDirectory(dir=npm_consumer) as directory:
     tmp = Path(directory)
     js = shutil.copy(workshop / "check-recording.mjs", tmp)
+    rename_js = shutil.copy(workshop / "rename-score.mjs", tmp)
+    python = [sys.executable, "-I", "-c", python_runner, python_site]
+    local_score = tmp / original.name
+    shutil.copyfile(original, local_score)
+    (tmp / "song").mkdir()
+    local_audio = tmp / "song/base.wav"
+    shutil.copyfile(base, local_audio)
+    source = local_score.read_bytes()
+    old_title = b'"title": "Daybreak"'
+    assert source.count(old_title) == 1
+    expected_revision = source.replace(old_title, b'"title": "Night take"')
     unpinned = tmp / "no-pin.ostf"
     del pinned["resources"][0]["sha256"]
     unpinned.write_text(json.dumps(pinned), encoding="utf-8")
-    for program in ([node, js], [sys.executable, "-I", "-c", python_runner, python_site,
-                                 str(workshop / "check-recording.py")]):
+    for program, editor, name in (
+        ([node, js], [node, rename_js], "JS.ostf"),
+        ([*python, workshop / "check-recording.py"], [*python, workshop / "rename-score.py"], "PY.ostf"),
+    ):
         for score, recording, expected in ((original, base, "match"), (original, variation, "mismatch"),
                                             (unpinned, base, "unpinned")):
             result = subprocess.run([*program, score, "daybreak.preview", recording], capture_output=True, text=True)
@@ -36,4 +49,18 @@ with TemporaryDirectory(dir=npm_consumer) as directory:
         missing_file = subprocess.run([*program, original, "daybreak.preview", tmp / "absent.wav"],
                                       capture_output=True, text=True)
         assert missing_file.returncode and "absent.wav" in missing_file.stderr, missing_file
-print("Daybreak recording identity: five cases passed in each installed SDK.")
+
+        edit = [*editor, local_score, "Night take", name]
+        subprocess.run(edit, check=True)
+        saved = tmp / name
+        assert saved.read_bytes() == expected_revision
+        assert local_score.read_bytes() == source
+        resource = json.loads(saved.read_bytes())["resources"][0]
+        assert resource["uri"] == "song/base.wav" and resource["sha256"] == pin
+        reopened = subprocess.run([*program, saved, resource["id"], saved.parent / resource["uri"]],
+                                  capture_output=True, text=True, check=True)
+        assert json.loads(reopened.stdout)["status"] == "match"
+        retry = subprocess.run([*editor, local_score, "Another title", name], capture_output=True)
+        assert retry.returncode and saved.read_bytes() == expected_revision
+        assert local_audio.read_bytes() == base.read_bytes()
+print("Daybreak recording: five identity cases, byte-exact title edit, reopen and no overwrite in each SDK.")

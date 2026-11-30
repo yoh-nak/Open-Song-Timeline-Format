@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/DEVELOPMENT_PLAN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/DEVELOPMENT_PLAN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/DEVELOPMENT_PLAN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
+## 単体Coreと録音の受け渡し
+
+ホストで選択したバイト列と素材の任意のハッシュを照合し、曲名を変更した後も宣言を保持する。同じ元テイクと別テイクを両SDKで検証する。続いて、複数素材の中からホストがIDで1件を指定する場合を確認する。未指定のハッシュ、未知のID、重複IDを含める。
+
+[Daybreak](OVERVIEW.ja.md#standalone-media)
+
 ## クリップに記録されたMIDIメッセージを読む
 
 指定のトラックとクリップから6種類のメッセージを読む。D4を伸ばした例で、CC・プレッシャー・プログラム・14ビットベンドの値、クリップ開始前のイベント、半開区間、チャンネルと順序指定を両SDKで検証する。

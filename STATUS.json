@@ -13,16 +13,21 @@
     "guide": "docs/OVERVIEW.ja.md#standalone-media",
     "checks": "Five cases in each installed binding: match, equal-length alternate, unpinned, absent WAV and unknown ID. Both WAVs contain 180000 mono 12 kHz PCM frames; 20089 frames differ. Original files remained intact.",
     "scope": "Caller supplies the selected WAV. No playback, network access or automatic URI resolution.",
-    "next": "Verify preservation of the Core URI and digest during a scoped title edit in both installed SDKs.",
+    "next": "Check selection among multiple declared Core resources, unknown and duplicate IDs, malformed declarations and unpinned bytes.",
     "release": "Development sample. Public SDK release remains 0.6.0.",
     "documentationChecks": {
       "languagePages": 480,
       "apiEntries": 5112,
-      "links": 59452,
+      "links": 59480,
       "figures": 114,
       "manuals": 600,
-      "destinations": 1253
-    }
+      "destinations": 1258
+    },
+    "previousSource": "8fd9e43f373dbcec48792d5c36afe6cc2d39b7e6",
+    "previousCI": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46401521188",
+    "previousCIFinding": "Generated API entries changed when examples were added. Regenerated the affected bytes and score reference pages.",
+    "scopedSave": "Both installed SDKs reproduced the expected file byte-for-byte with only the title token replaced. Reopened the original WAV via the unchanged relative URI. Repeat save did not overwrite.",
+    "check": "python -I tools/check_standalone_recording.py NODE NPM_CONSUMER PYTHON_SITE"
   },
   "resourceBindingConformance": {
     "branch": "develop",
@@ -1111,9 +1116,9 @@
     ],
     "policy": "Reading editions of the repository documentation. Published specifications and release records retain their original authority.",
     "validation": "python tools/check_reader_editions.py",
-    "verifiedPages": 476,
-    "publicApiEntriesPerLanguage": 1268,
-    "verifiedLocalLinks": 58820,
+    "verifiedPages": 480,
+    "publicApiEntriesPerLanguage": 1278,
+    "verifiedLocalLinks": 59480,
     "overviewMaps": 4,
     "structureAndRuntimeViews": "docs/OVERVIEW.md#file-structure",
     "structureAndRuntimeFigures": 20,
@@ -1122,6 +1127,6 @@
     "standaloneMediaExample": "examples/sdk/workshop/daybreak-with-audio.ostf",
     "editionAndFileVersions": "docs/OVERVIEW.md#edition-and-file-versions",
     "chooseSdkByApplication": "docs/OVERVIEW.md#choose-sdk",
-    "translatedApiAndGuideFigures": 105
+    "translatedApiAndGuideFigures": 114
   }
 }

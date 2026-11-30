@@ -112,7 +112,7 @@ identify_bytes(source: bytes | bytearray, max_byte_length: int) -> ArtifactIdent
 
 **Returns** `ArtifactIdentity`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L161) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3112)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L161) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.py#L21)
 
 ## SDK_VERSION
 

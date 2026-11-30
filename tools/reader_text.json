@@ -6610,5 +6610,29 @@
     "ja": "ホストで選んだWAVのバイト列からSHA-256を取得し、スコアで選択した音声素材のハッシュと照合します。スコアのハッシュが省略されているときは照合先が未指定になります。Daybreakの例では、サイズが同じで音の異なる2つの録音を確認できます。",
     "es": "Calcula la identidad de los bytes del WAV elegido por el anfitrión y compara su SHA-256 con el del recurso de audio seleccionado en el archivo Core. Si falta el hash declarado, no hay identidad de referencia. El ejemplo de Daybreak compara dos grabaciones del mismo tamaño cuyo audio es diferente.",
     "zh": "对宿主选定的 WAV 字节计算 SHA-256，并与 Core 中选定音频资源的哈希比较。未声明哈希时没有可用于核对的基准。Daybreak 示例展示了文件大小相同但音频不同的两段录音。"
+  },
+  "曲名を変えたスコアから同じ録音を開く": {
+    "en": "Reopen the recording after saving a title edit",
+    "ja": "曲名を変えたスコアから同じ録音を開く",
+    "es": "Abrir la misma grabación después de editar el título",
+    "zh": "修改曲名后重新打开同一录音"
+  },
+  "JavaScriptとPythonの保存結果はバイト単位で一致し、曲名以外のバイト、元のスコア、WAVを保持した。保存したスコアの相対URIから元のWAVを開いて照合できた。同名で再保存するとエラーになり、既存ファイルも保持した。先行例のCIで自動生成APIリファレンスのリンクの更新漏れを検出し、該当項目を再生成した。": {
+    "en": "JavaScript and Python produced identical score files. Only the title token changed. The original and WAV kept their bytes, and the declared relative URI led to the same WAV after reopening. A second save to an existing name failed without changing that file. CI for the preceding example found stale generated API links. The affected entries were regenerated.",
+    "ja": "JavaScriptとPythonの保存結果はバイト単位で一致し、曲名以外のバイト、元のスコア、WAVを保持した。保存したスコアの相対URIから元のWAVを開いて照合できた。同名で再保存するとエラーになり、既存ファイルも保持した。先行例のCIで自動生成APIリファレンスのリンクの更新漏れを検出し、該当項目を再生成した。",
+    "es": "JavaScript y Python produjeron archivos Core idénticos. Solo cambió el título. Se conservaron los bytes del original y del WAV. La URI relativa abrió el mismo WAV, y un segundo intento de guardar con el mismo nombre dejó intacto el archivo. La CI del ejemplo anterior detectó enlaces desactualizados en la referencia de API. Se regeneraron las entradas.",
+    "zh": "JavaScript 与 Python 生成的 Core 文件逐字节相同，只有曲名改变。原始 Core 和 WAV 的字节均保留。重新打开时，相对 URI 仍指向原录音。再次保存到同名文件会报错并保留该文件。上一示例的 CI 检出生成的 API 参考链接过期，现已重新生成相关条目。"
+  },
+  "単体Coreと録音の受け渡し": {
+    "en": "Standalone Core media handoff",
+    "ja": "単体Coreと録音の受け渡し",
+    "es": "Entregar un archivo Core junto con su grabación",
+    "zh": "传递独立 Core 和录音文件"
+  },
+  "ホストで選択したバイト列と素材の任意のハッシュを照合し、曲名を変更した後も宣言を保持する。同じ元テイクと別テイクを両SDKで検証する。続いて、複数素材の中からホストがIDで1件を指定する場合を確認する。未指定のハッシュ、未知のID、重複IDを含める。": {
+    "en": "Compare caller-selected bytes with the optional resource digest and preserve the declaration through a title edit. Verify both SDKs with the same original and alternate recordings. Next, review how a host can request one resource by ID when several are declared, including missing and duplicate IDs and unpinned content.",
+    "ja": "ホストで選択したバイト列と素材の任意のハッシュを照合し、曲名を変更した後も宣言を保持する。同じ元テイクと別テイクを両SDKで検証する。続いて、複数素材の中からホストがIDで1件を指定する場合を確認する。未指定のハッシュ、未知のID、重複IDを含める。",
+    "es": "Comparar los bytes elegidos por el anfitrión con el hash opcional y conservar la declaración al cambiar el título. Probar ambas bibliotecas con la misma grabación original y alternativa. A continuación, revisar la selección de un recurso entre varios por ID, los identificadores ausentes o duplicados y los contenidos sin hash.",
+    "zh": "将宿主选定的字节与可选的资源哈希比较，并在修改曲名后保留声明。两个 SDK 使用相同的原始及替代录音测试。下一步检查宿主如何通过 ID 从多个资源中选择一个，包括无哈希、未知 ID 和重复 ID。"
   }
 }

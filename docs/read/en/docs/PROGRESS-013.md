@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1278
+[All entries](PROGRESS.md) · 1201–1279
+
+<a id="曲名を変えたスコアから同じ録音を開く"></a>
+## Reopen the recording after saving a title edit
+
+JavaScript and Python produced identical score files. Only the title token changed. The original and WAV kept their bytes, and the declared relative URI led to the same WAV after reopening. A second save to an existing name failed without changing that file. CI for the preceding example found stale generated API links. The affected entries were regenerated.
+
+`develop @ 8fd9e43f373dbcec48792d5c36afe6cc2d39b7e6` · [Daybreak](../../../OVERVIEW.md#standalone-media)
 
 <a id="単体coreと一緒に届いた録音を照合"></a>
 ## Verify a recording delivered alongside a standalone Core file

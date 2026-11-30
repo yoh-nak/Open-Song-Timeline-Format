@@ -101,6 +101,15 @@ The original yields `match`. The alternate yields `mismatch` and exit code 1. If
 
 [JavaScript](../examples/sdk/workshop/check-recording.mjs) · [Python](../examples/sdk/workshop/check-recording.py)
 
+To change the title and keep using the same recording, write a new Core file beside the original. Both commands below edit only the title. Run either command, then use the recording check above on `night.ostf`. It still returns `match`. The example creates a new file and reports an error if that name already exists.
+
+```sh
+node rename-score.mjs daybreak-with-audio.ostf "Night take" night.ostf
+python rename-score.py daybreak-with-audio.ostf "Night take" night.ostf
+```
+
+[JavaScript](../examples/sdk/workshop/rename-score.mjs) · [Python](../examples/sdk/workshop/rename-score.py)
+
 ### The project directory inside an OSTFP
 
 ![The project directory inside an OSTFP](images/structure/project-members.svg)

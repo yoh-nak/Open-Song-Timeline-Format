@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="単体coreと録音の受け渡し"></a>
+## Standalone Core media handoff
+
+Compare caller-selected bytes with the optional resource digest and preserve the declaration through a title edit. Verify both SDKs with the same original and alternate recordings. Next, review how a host can request one resource by ID when several are declared, including missing and duplicate IDs and unpinned content.
+
+[Daybreak](../../../OVERVIEW.md#standalone-media)
+
 <a id="クリップに記録されたmidiメッセージを読む"></a>
 ## Read authored MIDI messages in one clip
 

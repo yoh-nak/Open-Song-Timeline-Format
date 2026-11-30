@@ -129,7 +129,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **戻り値** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L114) · [操作の契約](../../API_REFERENCE.md#byte-and-identity-apis) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L227)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L114) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

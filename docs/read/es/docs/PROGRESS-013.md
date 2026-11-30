@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1278
+[Todos los registros](PROGRESS.md) · 1201–1279
+
+<a id="曲名を変えたスコアから同じ録音を開く"></a>
+## Abrir la misma grabación después de editar el título
+
+JavaScript y Python produjeron archivos Core idénticos. Solo cambió el título. Se conservaron los bytes del original y del WAV. La URI relativa abrió el mismo WAV, y un segundo intento de guardar con el mismo nombre dejó intacto el archivo. La CI del ejemplo anterior detectó enlaces desactualizados en la referencia de API. Se regeneraron las entradas.
+
+`develop @ 8fd9e43f373dbcec48792d5c36afe6cc2d39b7e6` · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
 
 <a id="単体coreと一緒に届いた録音を照合"></a>
 ## Verificar una grabación entregada con un archivo Core

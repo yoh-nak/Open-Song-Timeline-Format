@@ -678,7 +678,7 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 **戻り値** `CoreInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L2839)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し](../../../../../../examples/sdk/workshop/check-recording.py#L14)
 
 ## inspect_native_core_draft
 
@@ -1010,7 +1010,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/workshop/rename-score.py#L16)
 
 ## replace_core_subtitle
 

@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="単体coreと録音の受け渡し"></a>
+## Entregar un archivo Core junto con su grabación
+
+Comparar los bytes elegidos por el anfitrión con el hash opcional y conservar la declaración al cambiar el título. Probar ambas bibliotecas con la misma grabación original y alternativa. A continuación, revisar la selección de un recurso entre varios por ID, los identificadores ausentes o duplicados y los contenidos sin hash.
+
+[Daybreak](../../../OVERVIEW.es.md#standalone-media)
+
 <a id="クリップに記録されたmidiメッセージを読む"></a>
 ## Leer los mensajes MIDI escritos en un clip
 

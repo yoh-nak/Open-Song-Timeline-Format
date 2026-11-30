@@ -50,7 +50,7 @@ await identifyBytes(source, maxByteLength)
 
 **戻り値 / Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言 / Source](../../../sdk/typescript/src/index.ts#L114) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L227)
+[宣言 / Source](../../../sdk/typescript/src/index.ts#L114) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し / Example](../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

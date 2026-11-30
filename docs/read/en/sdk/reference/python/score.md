@@ -677,7 +677,7 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 **Returns** `CoreInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2839)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [Operation contract](../../API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.py#L14)
 
 ## inspect_native_core_draft
 
@@ -1009,7 +1009,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/workshop/rename-score.py#L16)
 
 ## replace_core_subtitle
 
