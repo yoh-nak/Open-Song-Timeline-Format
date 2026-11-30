@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.10.0候補版の配布物を検証する
+
+候補版のパッケージ番号を確定した。npmアーカイブとwheelを導入して実行時の版とDSPの対応宣言を照合し、ステレオの精度を再測定する。ソースZIPを再度開いてサンプル、試験値、マニュアル、API索引の収録も確かめる。比較の基準となる公開版はSDK 0.6.0。
+
+`develop` · `4bfceefc92678d64d3ff5d63944cbddd0231dbc0` · [SDK 0.10.0](releases/SDK-0.10.0.md) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
+
 ## SDKの案内から公開済みのインストーラーを開く
 
 SDKの案内に未公開タグへのリンクと古い版の表示があった。GitHub ReleasesでSDK 0.6.0のnpmアーカイブとwheelを確認し、案内の配布先を修正した。開発版の対応範囲表にはその版の検証記録を結び、ガイドでもどのブランチの範囲表を開くか明記した。

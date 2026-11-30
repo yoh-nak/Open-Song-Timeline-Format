@@ -7342,5 +7342,41 @@
     "ja": "3つのCI環境で同じ4,098サンプルを照合し、両SDKが許容誤差を満たした。JavaScriptとPythonの出力バイトはUbuntuで一致し、WindowsとmacOSではハッシュが異なった。CI全5ジョブが成功した。次は候補版の配布物を対象コミットと照合する。",
     "es": "En los tres sistemas de CI, ambos SDK cumplieron la tolerancia con las mismas 4098 muestras. Los bytes de JavaScript y Python coincidieron en Ubuntu; en Windows y macOS los hashes difirieron. Pasaron los cinco trabajos. El próximo paso es verificar los paquetes candidatos con su commit de origen.",
     "zh": "三个 CI 系统使用相同的 4,098 个样本验证了两个 SDK 的精度。JavaScript 和 Python 的输出字节在 Ubuntu 上一致，在 Windows 和 macOS 上哈希值不同。五项 CI 作业均已通过。下一步将对照源提交验证候选分发包。"
+  },
+  "SDK 0.10.0 release candidate": {
+    "en": "SDK 0.10.0 release candidate",
+    "ja": "SDK 0.10.0 リリース候補",
+    "es": "Versión candidata del SDK 0.10.0",
+    "zh": "SDK 0.10.0 候选版本"
+  },
+  "Use soft saturation to round transients in decoded mono or stereo audio. A host can check the serial-dsp-tanh offer and render its existing Portable DSP graph. With drive, ceiling and mix set to one, input amplitudes of +1 and −1 produce approximately +0.761594 and −0.761594.": {
+    "en": "Use soft saturation to round transients in decoded mono or stereo audio. A host can check the serial-dsp-tanh offer and render its existing Portable DSP graph. With drive, ceiling and mix set to one, input amplitudes of +1 and −1 produce approximately +0.761594 and −0.761594.",
+    "ja": "デコードしたモノラル・ステレオの音声のピークを緩やかに丸められます。ホストはserial-dsp-tanhの対応を確認して既存のPortable DSPグラフを処理します。drive・ceiling・mixがすべて1なら、入力振幅+1と−1に対する出力は約+0.761594と−0.761594です。",
+    "es": "Aplica saturación suave para redondear los transitorios de audio mono o estéreo ya decodificado. El host puede consultar la capacidad serial-dsp-tanh y procesar su grafo Portable DSP. Con drive, ceiling y mix en uno, las amplitudes +1 y −1 producen aproximadamente +0,761594 y −0,761594.",
+    "zh": "可对已解码的单声道或立体声音频应用软饱和，使峰值平滑过渡。宿主可查询 serial-dsp-tanh 能力并处理现有的 Portable DSP 图。drive、ceiling 和 mix 均为 1 时，输入振幅 +1 和 −1 分别产生约 +0.761594 和 −0.761594 的输出。"
+  },
+  "The existing renderer accepts static settings for both supported Portable DSP editions. The error bound for tanh is absolute. For byte-for-byte reproduction, retain the rendered samples or identify and check the actual runtime. Automation and real-time device performance remain outside this capability. The C++ and Rust previews can verify a host-selected recording referenced in a standalone score.": {
+    "en": "The existing renderer accepts static settings for both supported Portable DSP editions. The error bound for tanh is absolute. For byte-for-byte reproduction, retain the rendered samples or identify and check the actual runtime. Automation and real-time device performance remain outside this capability. The C++ and Rust previews can verify a host-selected recording referenced in a standalone score.",
+    "ja": "既存のレンダラーで両方の対応DSP文書版の固定設定を処理します。tanhの精度は絶対誤差で判定します。バイト単位で再現するには出力サンプルを保持するか、実行環境を特定して照合してください。オートメーションと実機のリアルタイム性能はこの対応範囲外です。C++・Rustプレビューでは単体スコアが参照する録音をホストが選択して照合できます。",
+    "es": "El procesador existente acepta ajustes fijos para ambas ediciones compatibles de Portable DSP. La tolerancia de tanh es absoluta. Para reproducir los bytes, conserva las muestras renderizadas o identifica y comprueba el entorno real. La automatización y el rendimiento del dispositivo en tiempo real quedan fuera de esta capacidad. Las versiones preliminares de C++ y Rust permiten verificar una grabación referenciada por un archivo de canción independiente y seleccionada por el host.",
+    "zh": "现有渲染器可处理两个受支持的 Portable DSP 文档版本中的固定设置。tanh 精度按绝对误差判断。如需逐字节复现，可保留渲染样本，或记录并核对实际运行环境。此能力不涵盖自动化和设备实时性能。C++ 和 Rust 预览版可验证宿主选择的录音是否与独立歌曲文件中的引用相符。"
+  },
+  "SDK 0.10.0候補版の配布物を検証する": {
+    "en": "Verify the SDK 0.10.0 candidate packages",
+    "ja": "SDK 0.10.0候補版の配布物を検証する",
+    "es": "Verificación de los paquetes candidatos del SDK 0.10.0",
+    "zh": "验证 SDK 0.10.0 候选分发包"
+  },
+  "候補版のパッケージ番号を確定した。npmアーカイブとwheelを導入して実行時の版とDSPの対応宣言を照合し、ステレオの精度を再測定する。ソースZIPを再度開いてサンプル、試験値、マニュアル、API索引の収録も確かめる。比較の基準となる公開版はSDK 0.6.0。": {
+    "en": "The package metadata now identifies the candidate. Install the npm archive and wheel, check the runtime versions and DSP offers, repeat the stereo measurement and reopen the source ZIP with its examples, fixtures, manuals and API index. The published baseline is SDK 0.6.0.",
+    "ja": "候補版のパッケージ番号を確定した。npmアーカイブとwheelを導入して実行時の版とDSPの対応宣言を照合し、ステレオの精度を再測定する。ソースZIPを再度開いてサンプル、試験値、マニュアル、API索引の収録も確かめる。比較の基準となる公開版はSDK 0.6.0。",
+    "es": "Los metadatos identifican la versión candidata. Se instalarán el archivo npm y el wheel para comprobar las versiones y capacidades DSP, repetir la medición estéreo y abrir el ZIP del código con ejemplos, datos de prueba, manuales e índice de API. La referencia publicada es el SDK 0.6.0.",
+    "zh": "包元数据现已标记候选版本。安装 npm 包和 wheel，核对运行版本与 DSP 能力并重新测量立体声精度。重新打开源代码 ZIP，检查示例、测试数据、手册和 API 索引。已发布的基准版为 SDK 0.6.0。"
+  },
+  "If you are testing a 0.10.0 candidate archive from this checkout, use the filename of that archive in the install command. The installed SDK reports 0.10.0 and advertises serial-dsp-tanh. The download link above opens the published SDK 0.6.0.": {
+    "en": "If you are testing a 0.10.0 candidate archive from this checkout, use the filename of that archive in the install command. The installed SDK reports 0.10.0 and advertises serial-dsp-tanh. The download link above opens the published SDK 0.6.0.",
+    "ja": "このブランチから作成した0.10.0候補版を試す場合は、インストールコマンドに手元の候補版ファイル名を指定してください。導入したSDKは0.10.0と表示され、serial-dsp-tanhの対応を確認できます。上のダウンロード先は公開版のSDK 0.6.0です。",
+    "es": "Si pruebas un archivo candidato 0.10.0 creado desde esta rama, usa su nombre en el comando de instalación. El SDK instalado indica 0.10.0 y anuncia serial-dsp-tanh. El enlace de descarga anterior abre el SDK 0.6.0 publicado.",
+    "zh": "测试此分支构建的 0.10.0 候选包时，请在安装命令中使用实际候选包的文件名。安装后的 SDK 显示 0.10.0，并声明支持 serial-dsp-tanh。上方下载链接指向已发布的 SDK 0.6.0。"
   }
 }

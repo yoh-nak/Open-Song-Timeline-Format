@@ -7,6 +7,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+<a id="sdk-0100候補版の配布物を検証する"></a>
+## Verificación de los paquetes candidatos del SDK 0.10.0
+
+Los metadatos identifican la versión candidata. Se instalarán el archivo npm y el wheel para comprobar las versiones y capacidades DSP, repetir la medición estéreo y abrir el ZIP del código con ejemplos, datos de prueba, manuales e índice de API. La referencia publicada es el SDK 0.6.0.
+
+[SDK 0.10.0](releases/SDK-0.10.0.md)
+
 <a id="固定設定のソフトサチュレーションを検証する"></a>
 ## Medir una curva de saturación suave estática
 

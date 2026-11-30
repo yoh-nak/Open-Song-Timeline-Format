@@ -5,7 +5,14 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 1201–1296
+[全部记录](PROGRESS.md) · 1201–1297
+
+<a id="sdk-0100候補版の配布物を検証する"></a>
+## 验证 SDK 0.10.0 候选分发包
+
+包元数据现已标记候选版本。安装 npm 包和 wheel，核对运行版本与 DSP 能力并重新测量立体声精度。重新打开源代码 ZIP，检查示例、测试数据、手册和 API 索引。已发布的基准版为 SDK 0.6.0。
+
+`develop` · `4bfceefc92678d64d3ff5d63944cbddd0231dbc0` · [SDK 0.10.0](releases/SDK-0.10.0.md) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
 
 <a id="sdkの案内から公開済みのインストーラーを開く"></a>
 ## 从 SDK 概览找到已发布的安装包

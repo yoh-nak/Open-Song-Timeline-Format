@@ -20,6 +20,8 @@ Use a project virtual environment with Python 3.11 or later. Install the downloa
 python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
+If you are testing a 0.10.0 candidate archive from this checkout, use the filename of that archive in the install command. The installed SDK reports 0.10.0 and advertises serial-dsp-tanh. The download link above opens the published SDK 0.6.0.
+
 The following example lists the offers declared by the installed binding.
 
 ```python

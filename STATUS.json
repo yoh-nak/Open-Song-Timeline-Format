@@ -1,4 +1,27 @@
 {
+  "sdk0100Candidate": {
+    "branch": "develop",
+    "baseCommit": "4bfceefc92678d64d3ff5d63944cbddd0231dbc0",
+    "sdkVersion": "0.10.0",
+    "specification": "6.0.0",
+    "state": "Unpublished; final package versions awaiting clean candidate CI.",
+    "scope": "Static serial tanh in TypeScript/JavaScript and Python; C++ and Rust resource verification remains preview.",
+    "developmentEvidence": "#/sdk0100Development",
+    "acceptance": "Install matching npm and wheel in all three CI environments, inspect offers and independent PCM measurements, verify the clean source archive includes example graphs, both runnable examples and illustrated documentation.",
+    "next": "Read the per-platform verification.json and edition source receipt for the pushed candidate commit.",
+    "preflight": {
+      "packageVersions": "npm metadata, lockfile, SCOPE, Python project and semantic version matched.",
+      "apiIndex": {
+        "typescript": 392,
+        "javascript": 278,
+        "python": 488,
+        "cppPreview": 91,
+        "rustPreview": 39
+      },
+      "docs": "492 localized reader pages; 5152 API entries; 123 illustrated translations; 615 manuals and example pages, 1303 local destinations.",
+      "oracle": "11 independent fixture cases passed."
+    }
+  },
   "sdk0100Development": {
     "branch": "develop",
     "baseCommit": "671934f0f2e8406e6236d7d289f3a1038bf2fc56",

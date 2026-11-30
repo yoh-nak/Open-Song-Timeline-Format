@@ -7,6 +7,13 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+<a id="sdk-0100候補版の配布物を検証する"></a>
+## Verify the SDK 0.10.0 candidate packages
+
+The package metadata now identifies the candidate. Install the npm archive and wheel, check the runtime versions and DSP offers, repeat the stereo measurement and reopen the source ZIP with its examples, fixtures, manuals and API index. The published baseline is SDK 0.6.0.
+
+[SDK 0.10.0](releases/SDK-0.10.0.md)
+
 <a id="固定設定のソフトサチュレーションを検証する"></a>
 ## Measure a static soft-saturation curve
 

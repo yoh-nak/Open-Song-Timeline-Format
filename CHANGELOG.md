@@ -2,9 +2,9 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
-## Static soft saturation in the development SDK
+## SDK 0.10.0 release candidate
 
-`0.10.0-dev.0` · `0.10.0.dev0`
+[SDK 0.10.0](docs/releases/SDK-0.10.0.md)
 
 TypeScript/JavaScript and Python hosts can select the serial-dsp-tanh offer to process a mono or stereo signal. With drive, ceiling and mix set to one, a stereo frame of +1 and −1 yields approximately +0.761594 and −0.761594. The existing call and Portable DSP document formats are unchanged.
 

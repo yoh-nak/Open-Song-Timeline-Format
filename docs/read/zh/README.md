@@ -85,6 +85,7 @@
 - [模式与文档的维护](docs/SCHEMA_AND_DOCUMENTATION.md)
 - [OSTF 6 初始开发套件报告](docs/STARTER_REPORT.md)
 - [OSTF 6.0.0 · OSTF SDK 0.1.0](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+- [SDK 0.10.0 候选版本](docs/releases/SDK-0.10.0.md)
 - [OSTF SDK 0.2.0](docs/releases/SDK-0.2.0.md)
 - [OSTF SDK 0.3.0](docs/releases/SDK-0.3.0.md)
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)

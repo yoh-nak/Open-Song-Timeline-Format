@@ -85,6 +85,7 @@
 - [スキーマと資料の保守](docs/SCHEMA_AND_DOCUMENTATION.md)
 - [OSTF 6 開始セットの作成報告](docs/STARTER_REPORT.md)
 - [OSTF 6.0.0 · OSTF SDK 0.1.0](docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+- [SDK 0.10.0 リリース候補](docs/releases/SDK-0.10.0.md)
 - [OSTF SDK 0.2.0](docs/releases/SDK-0.2.0.md)
 - [OSTF SDK 0.3.0](docs/releases/SDK-0.3.0.md)
 - [OSTF SDK 0.4.0](docs/releases/SDK-0.4.0.md)

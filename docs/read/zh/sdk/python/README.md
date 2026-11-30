@@ -26,6 +26,8 @@ Python SDK 编辑 **0.6.0** 它在 GitHub 发布中作为一个轮子。它阅�
 python -m pip install --no-index ./ostf_sdk_development-0.6.0-py3-none-any.whl
 ```
 
+测试此分支构建的 0.10.0 候选包时，请在安装命令中使用实际候选包的文件名。安装后的 SDK 显示 0.10.0，并声明支持 serial-dsp-tanh。上方下载链接指向已发布的 SDK 0.6.0。
+
 下面的例子列出了由安装的连接所宣布的报价。
 
 ```python

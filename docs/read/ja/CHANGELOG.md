@@ -7,10 +7,10 @@
 
 
 
-<a id="static-soft-saturation-in-the-development-sdk"></a>
-## 開発版SDKで固定設定のソフトサチュレーションに対応
+<a id="sdk-0100-release-candidate"></a>
+## SDK 0.10.0 リリース候補
 
-`0.10.0-dev.0` · `0.10.0.dev0`
+[SDK 0.10.0](docs/releases/SDK-0.10.0.md)
 
 TypeScript／JavaScriptとPythonのホストでserial-dsp-tanhを選び、モノラル・ステレオ信号を処理できます。drive・ceiling・mixを1にした場合、左右の+1と−1から約+0.761594と−0.761594が得られます。既存の呼び出し方とPortable DSP文書形式を引き継ぎます。
 

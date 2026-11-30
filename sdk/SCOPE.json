@@ -2,8 +2,8 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "0.10.0-dev.0",
-  "pythonPackageVersion": "0.10.0.dev0",
+  "sdkVersion": "0.10.0",
+  "pythonPackageVersion": "0.10.0",
   "coreSuppliedResourceMigration": {
     "typescript": "migrateCoreWithSuppliedResources", "python": "migrate_core_with_supplied_resources",
     "input": "Core 5.4.0 plus every declared file by resource ID",
@@ -450,6 +450,6 @@
   "boundedConversions": [
     "OSTFP 1.4.0 with Core 5.4.0 to exact existing Core 5.4.0 bytes, with omitted member paths"
   ],
-  "releaseEvidence": "../STATUS.json#/sdk0100Development",
+  "releaseEvidence": "../STATUS.json#/sdk0100Candidate",
   "releaseReady": false
 }

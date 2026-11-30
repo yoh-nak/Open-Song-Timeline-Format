@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1296
+[Todos los registros](PROGRESS.md) · 1201–1297
+
+<a id="sdk-0100候補版の配布物を検証する"></a>
+## Verificación de los paquetes candidatos del SDK 0.10.0
+
+Los metadatos identifican la versión candidata. Se instalarán el archivo npm y el wheel para comprobar las versiones y capacidades DSP, repetir la medición estéreo y abrir el ZIP del código con ejemplos, datos de prueba, manuales e índice de API. La referencia publicada es el SDK 0.6.0.
+
+`develop` · `4bfceefc92678d64d3ff5d63944cbddd0231dbc0` · [SDK 0.10.0](releases/SDK-0.10.0.md) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/46429663098)
 
 <a id="sdkの案内から公開済みのインストーラーを開く"></a>
 ## Acceso al instalador publicado desde la guía del SDK
