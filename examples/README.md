@@ -1,0 +1,27 @@
+# Songs and example files / デモ曲とサンプルファイル
+
+Open a score (`.ostf`) to read its notes and chords, or a project (`.ostfp`) to inspect the manifest and its embedded score. To save a file from its GitHub page, choose **Download raw file**. The WAV previews play in an ordinary audio player.
+
+譜面を読みたいときは **OSTF**、プロジェクトの中身を確かめたいときは **OSTFP** を選んでください。WAVはSDKを導入せずに試聴できます。 [OSTF 6.0.0規格本文](../spec/6.0/SPECIFICATION.md)
+
+## OSTF 6.0.0 · OSTFP Manifest 2.0.0
+
+| Song / 曲 | Score | Project | What to try / 見どころ |
+|---|---|---|---|
+| **A path into the chorus** | [OSTF](6.0/a-path-into-the-chorus.ostf) | [OSTFP](6.0/a-path-into-the-chorus.ostfp) | VerseとChorus各8小節のコード進行・旋律・日本語歌詞。単体譜面とパッケージ内の譜面は同じバイト列です。Compare either form with the [5.4 score](5.4/02-expanded-song.ostf). |
+| **Daybreak** | [元の演奏 A · OSTF](sdk/workshop/song/base.ostf) | [ベースを変えた演奏 B · OSTFP](sdk/workshop/song/variation.ostfp) | 6/8拍子、6小節。第4小節でベースが変わります。Compare [A · WAV](sdk/workshop/song/base.wav) and [B · WAV](sdk/workshop/song/variation.wav) from 7.5 seconds. |
+
+Daybreakの[コード譜（Lite 1.0.0）](sdk/workshop/daybreak.ostfl.json)も開けます。譜面・音声を再現する手順と図はこちらです。 [日本語の実習](../docs/guides/ja/workshop.md#song) · [English walkthrough](../docs/guides/en/workshop.md#song)
+
+## OSTF 5.4.0 · Original examples / 旧版の実例
+
+The 13 files below retain the bytes and filenames from the [5.4.0 distribution](../baseline/OSTF_5.4.0_GitHub_Release.zip). Its projects use Manifest 1.4.0. The catalogs contain authored scenarios. [Original example guide](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/bf01f60a42b16bfe9e5de73fc987dacc7ac054b8/docs/EXAMPLES_GUIDE.md) · [Original license policy](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/bf01f60a42b16bfe9e5de73fc987dacc7ac054b8/LICENSE-POLICY.md) · [Notices](https://github.com/yoh-nak/Open-Song-Timeline-Format-5.4/blob/bf01f60a42b16bfe9e5de73fc987dacc7ac054b8/NOTICE.md)
+
+| 関心のある項目 / Subject | Files |
+|---|---|
+| コード・旋律・歌詞 / Song | [01 · Lite](5.4/01-song.ostfl.json) · [02 · Core score](5.4/02-expanded-song.ostf) |
+| 演奏表現 / Musical expression | [03 · Expression project](5.4/03-musical-expression.ostfp) |
+| 音響処理と代替音源 / Portable processing | [04 · Portable DSP](5.4/04-portable-dsp.ostfp) · [05 · Retained-audio alternative](5.4/05-dsp-fallback.ostfp) |
+| 変換損失・能力宣言・交換 / Conversion and exchange | [06 · Lite loss report](5.4/06-lite-loss-report.json) · [07 · Implementation profile](5.4/07-implementation-profile.json) · [08 · Efficient exchange](5.4/08-efficient-exchange.json) |
+| 再現性 / Reproducibility | [09 · Reproducibility project](5.4/09-reproducibility.ostfp) |
+| 生成要求と候補の受け渡し / Generation | [10 · Portable project](5.4/10-generative-portable-project.ostfp) · [11 · Submission](5.4/11-generation-submit.json) · [12 · Candidate project](5.4/12-generation-candidate.ostfp) · [13 · Generation exchange](5.4/13-generation-exchange.json) |

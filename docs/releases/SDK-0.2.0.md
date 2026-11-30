@@ -6,7 +6,7 @@ Lite 1.0.0の選択区間に重なるノートを両言語で取得できます�
 
 - Node.js 22+ — download `ostf-sdk-development-0.2.0.tgz` and run `npm install --offline ./ostf-sdk-development-0.2.0.tgz`.
 - Python 3.11+ — download `ostf_sdk_development-0.2.0-py3-none-any.whl` and install using `python -m pip install --no-index ./ostf_sdk_development-0.2.0-py3-none-any.whl` in your virtual environment.
-- The commit-named source ZIP includes illustrated manuals, the MIDI example, figure generator, tests and both SDKs. Compare the downloaded files with `SHA256SUMS.txt`.
+- The commit-named source ZIP includes illustrated manuals, the Lite melody example, figure generator, tests, both SDKs, and the [song library](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.2.0/examples/README.md) with Core scores, OSTFP projects and listening previews. Compare the downloaded files with `SHA256SUMS.txt`.
 - The OSTF 6.0.0 specification ZIP and complete offline field reference remain available in the [specification release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0).
 
 [Illustrated note selection](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.2.0/docs/guides/en/score.md#note-window) · [日本語の図解](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.2.0/docs/guides/ja/score.md#note-window)

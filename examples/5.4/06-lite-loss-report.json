@@ -1,0 +1,39 @@
+{
+  "format": "OSTF-Lite-Conversion-Report",
+  "version": "1.0.0",
+  "direction": "collapse",
+  "policy": "strict",
+  "basis": "authored-fixture",
+  "status": "rejected",
+  "source": {
+    "uri": "03-musical-expression.ostfp",
+    "sha256": "61736b1d4599b92235adf739dd3d16661430e9ae1b71b8be6dcb060bc6c17dfe",
+    "byteLength": 3017,
+    "mediaType": "application/vnd.ostf-project+zip"
+  },
+  "losses": [
+    {
+      "code": "unsupported-field",
+      "documentPath": "score.ostf",
+      "pointer": "/tracks/0/directions",
+      "severity": "information-loss",
+      "description": "Lite1.0 cannot preserve the authored Core phrasing direction."
+    },
+    {
+      "code": "unsupported-companion",
+      "documentPath": "expression.json",
+      "pointer": "",
+      "severity": "information-loss",
+      "description": "Lite1.0 cannot preserve the native Expression companion, intent lanes, interpretation plans and reports."
+    },
+    {
+      "code": "identity-change",
+      "documentPath": "manifest.json",
+      "pointer": "",
+      "severity": "identity-loss",
+      "description": "A standalone Lite document cannot retain the source package projectId, authored package title and complete native document/byte-binding manifest."
+    }
+  ],
+  "identityMappings": [],
+  "details": "An authored expected strict-collapse rejection. No converter was executed and no Lite output was produced. Keep the complete OSTFP as the authoritative source."
+}

@@ -2,6 +2,12 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
+## 正式規格とデモ曲
+
+**[OSTF 6.0.0 規格本文](spec/6.0/SPECIFICATION.md)** · [規格の読み方](docs/SPECIFICATION.md) · [規格書一式（ZIP）](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [楽曲・プロジェクトの一覧](examples/README.md) · [Daybreakを試聴](examples/sdk/workshop/song/base.wav)
+
+[.ostf · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostfp)
+
 **OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.2.0を正式公開しました。**
 
 [![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/releases/SDK-0.2.0.md)

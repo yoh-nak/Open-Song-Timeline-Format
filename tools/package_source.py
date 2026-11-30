@@ -90,7 +90,7 @@ def package_edition() -> int:
     index = [f"# Open Song Timeline Format {edition}", "", f"Source commit `{commit}`.",
              f"TypeScript SDK `{npm_version}`. Python SDK `{wheel_version}`.", "",
              f"[Specification]({specification}) · [SDK manual](sdk/DEVELOPER_GUIDE.ja.md) · "
-             "[Examples](examples/sdk/) · [License scopes](LICENSE-POLICY.md)", "",
+             "[Songs and projects](examples/README.md) · [SDK examples](examples/sdk/) · [License scopes](LICENSE-POLICY.md)", "",
              "Run `python tools/bootstrap_baseline.py` to open links into the pinned 5.4 edition.", "",
              *[f"- [{name}]({quote(name)})" for name in names]]
     members["FILE_INDEX.md"] = ("\n".join(index) + "\n").encode("utf-8")

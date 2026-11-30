@@ -2,6 +2,12 @@
 
 [![English](../images/nav/lang-en.svg)](../../README.md) [![日本語](../images/nav/lang-ja.svg)](../../README.ja.md) [![Español](../images/nav/lang-es.svg)](es.md) [![简体中文](../images/nav/lang-zh.svg)](zh.md)
 
+## 正式规范与示范曲
+
+**[阅读 OSTF 6.0.0 规范](../../spec/6.0/SPECIFICATION.md)** · [规范阅读指南](../../docs/SPECIFICATION.md) · [规范文档（ZIP）](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [示例乐曲与工程](../../examples/README.md) · [试听 Daybreak](../../examples/sdk/workshop/song/base.wav)
+
+[.ostf · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](../../examples/6.0/a-path-into-the-chorus.ostfp)
+
 **OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 0.2.0 已在 GitHub Releases 正式发布。**
 
 [![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![发行说明](../images/nav/notes-zh.svg)](../releases/SDK-0.2.0.md)

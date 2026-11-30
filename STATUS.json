@@ -1,4 +1,5 @@
 {
+  "specificationLibrary": {"edition": "6.0.0", "entry": "docs/SPECIFICATION.md", "songs": "examples/README.md", "inheritedExampleFiles": 13},
   "sdk020": {
     "version": "0.2.0", "specification": "6.0.0", "state": "awaiting-distribution-verification",
     "baseCommit": "fd938ea428444fc7b024800ae4cb32c70afd91de",

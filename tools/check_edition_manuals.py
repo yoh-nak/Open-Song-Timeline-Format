@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 
 def check(root: Path) -> None:
-    guides = ["spec/6.0/SPECIFICATION.md", "sdk/README.md", "sdk/API_REFERENCE.md",
+    guides = ["docs/SPECIFICATION.md", "examples/README.md", "spec/6.0/SPECIFICATION.md", "sdk/README.md", "sdk/API_REFERENCE.md",
               "sdk/DEVELOPER_GUIDE.ja.md", "docs/AI_DEVELOPMENT_GUIDE.ja.md",
               "reference/ostf-5.4.0/docs/SPECIFICATION.md"]
     pending = [root / path for path in guides] + list((root / "examples/sdk").glob("*.md"))

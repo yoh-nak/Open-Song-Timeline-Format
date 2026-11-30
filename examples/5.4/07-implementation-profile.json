@@ -1,0 +1,50 @@
+{
+  "profile": "OSTF-Implementation-Profile",
+  "profileVersion": "1.0.0",
+  "id": "impl-basic-fixture",
+  "implementation": {
+    "id": "org.ostf.examples.basic-reader",
+    "name": "Illustrative Basic Reader",
+    "version": "1.0.0"
+  },
+  "claims": [
+    {
+      "id": "basic-read-preserve",
+      "module": "basic",
+      "moduleVersion": "1.0.0",
+      "actions": [
+        "read",
+        "preserve"
+      ],
+      "families": [
+        {
+          "family": "OSTF",
+          "versions": [
+            "5.4.0"
+          ]
+        }
+      ],
+      "scope": "complete",
+      "limitations": [],
+      "featureIds": [],
+      "limits": {
+        "maxProjectBytes": 10485760,
+        "maxJsonDepth": 64
+      },
+      "dependencyIds": [],
+      "basis": "authored-fixture",
+      "evidence": []
+    }
+  ],
+  "offers": [
+    {
+      "id": "basic-reader-offer",
+      "claimIds": [
+        "basic-read-preserve"
+      ],
+      "dependencyIds": [],
+      "description": "A small illustrative reader; no writing, rendering, generation or exchange capability is asserted."
+    }
+  ],
+  "dependencies": []
+}

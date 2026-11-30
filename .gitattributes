@@ -10,6 +10,8 @@
 *.zip binary
 *.ostfp binary
 *.wav binary
+examples/5.4/* -text
+examples/6.0/*.ostf text eol=lf
 examples/sdk/workshop/**/*.ostf text eol=lf
 
 # SHA256SUMS.txt describes the delivered source ZIP's bytes.

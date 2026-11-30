@@ -2,6 +2,12 @@
 
 [![English](docs/images/nav/lang-en.svg)](README.md) [![日本語](docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](docs/images/nav/lang-es.svg)](docs/locales/es.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/locales/zh.md)
 
+## Specification and demo songs
+
+**[Read OSTF 6.0.0](spec/6.0/SPECIFICATION.md)** · [Reading guide](docs/SPECIFICATION.md) · [Specification ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/ostf-v6.0.0/OSTF-6.0.0-specification.zip) · [Songs & projects](examples/README.md) · [Listen to Daybreak](examples/sdk/workshop/song/base.wav)
+
+[.ostf · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostf) · [.ostfp · A path into the chorus](examples/6.0/a-path-into-the-chorus.ostfp)
+
 **OSTF 6.0.0 and the TypeScript/JavaScript and Python SDKs 0.2.0 are available on GitHub Releases.**
 
 [![Download](docs/images/nav/download-en.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.2.0) [![Release notes](docs/images/nav/notes-en.svg)](docs/releases/SDK-0.2.0.md)

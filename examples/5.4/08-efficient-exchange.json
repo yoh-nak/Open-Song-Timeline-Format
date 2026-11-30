@@ -1,0 +1,803 @@
+{
+  "format": "OSTF-Authored-Exchange-Catalog",
+  "version": "1.0.0",
+  "release": "5.4.0",
+  "description": "Illustrative wrapper containing complete Efficient Exchange envelopes and real bound fixture bytes; not itself a native protocol envelope or native OSTFP.",
+  "execution": {
+    "kind": "authored-fixture",
+    "serviceExecuted": false,
+    "verificationPerformed": false
+  },
+  "setup": {
+    "baseProjectId": "project-efficient",
+    "baseMusicDescription": "A minimal Score with no audio or generation dependencies.",
+    "expectedEdit": "Only song.title and document.revisionId change. Musical content remains identical.",
+    "hostCacheBeforePropose": [
+      "base-score",
+      "base-manifest",
+      "base-inventory"
+    ],
+    "expectedRecipe": "Three copy segments and two literal segments reconstruct the independently authored expected Score bytes; this recipe was not executed.",
+    "manifestPolicy": "Project-level manifest title is unchanged; only the Score digest changes.",
+    "profileExample": {
+      "path": "07-implementation-profile.json",
+      "sha256": "a2eec71b522b0ca32258c168ca427ac5d2af1f0404e4ad83eff53ab50e47f27c",
+      "byteLength": 1105,
+      "note": "Independent authored Basic reader example. It does not assert implementation of this exchange scenario."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "base-score",
+      "mediaType": "application/json",
+      "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+      "byteLength": 746,
+      "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURiIsCiAgInZlcnNpb24iOiAiNS40LjAiLAogICJwcHEiOiA0ODAsCiAgInNvbmciOiB7CiAgICAidGl0bGUiOiAiQmVmb3JlIHNjb3BlZCB0aXRsZSBlZGl0IgogIH0sCiAgInRpbWVsaW5lIjogewogICAgInNlY3Rpb25zIjogWwogICAgICB7CiAgICAgICAgImlkIjogIkEiLAogICAgICAgICJuYW1lIjogIkEiLAogICAgICAgICJzdGFydCI6IDAsCiAgICAgICAgImR1cmF0aW9uIjogOTYwCiAgICAgIH0KICAgIF0sCiAgICAidGVtcG9DaGFuZ2VzIjogWwogICAgICB7CiAgICAgICAgImF0IjogMCwKICAgICAgICAiYnBtIjogMTIwCiAgICAgIH0KICAgIF0sCiAgICAibWV0ZXJDaGFuZ2VzIjogWwogICAgICB7CiAgICAgICAgImF0IjogMCwKICAgICAgICAibnVtZXJhdG9yIjogMiwKICAgICAgICAiZGVub21pbmF0b3IiOiA0CiAgICAgIH0KICAgIF0KICB9LAogICJoYXJtb255IjogewogICAgImNob3JkcyI6IFtdLAogICAgInNjYWxlcyI6IFtdCiAgfSwKICAidHJhY2tzIjogW10sCiAgInNvdW5kU2xvdHMiOiBbXSwKICAibHlyaWNzIjogewogICAgImRvY3VtZW50cyI6IFtdLAogICAgInBocmFzZXMiOiBbXSwKICAgICJ1bml0cyI6IFtdLAogICAgImFsaWdubWVudHMiOiBbXQogIH0sCiAgInJlc291cmNlcyI6IFtdLAogICJkb2N1bWVudCI6IHsKICAgICJpZCI6ICJkb2MtZWZmaWNpZW50LWV4Y2hhbmdlIiwKICAgICJyZXZpc2lvbklkIjogImJhc2UtMDAxIgogIH0KfQo="
+    },
+    {
+      "id": "result-score",
+      "mediaType": "application/json",
+      "sha256": "38f7ac87f63f721085081868a659c6063f51fa8255ac428eba3ec0b9eb825872",
+      "byteLength": 747,
+      "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURiIsCiAgInZlcnNpb24iOiAiNS40LjAiLAogICJwcHEiOiA0ODAsCiAgInNvbmciOiB7CiAgICAidGl0bGUiOiAiQWZ0ZXIgc2NvcGVkIHRpdGxlIGVkaXQiCiAgfSwKICAidGltZWxpbmUiOiB7CiAgICAic2VjdGlvbnMiOiBbCiAgICAgIHsKICAgICAgICAiaWQiOiAiQSIsCiAgICAgICAgIm5hbWUiOiAiQSIsCiAgICAgICAgInN0YXJ0IjogMCwKICAgICAgICAiZHVyYXRpb24iOiA5NjAKICAgICAgfQogICAgXSwKICAgICJ0ZW1wb0NoYW5nZXMiOiBbCiAgICAgIHsKICAgICAgICAiYXQiOiAwLAogICAgICAgICJicG0iOiAxMjAKICAgICAgfQogICAgXSwKICAgICJtZXRlckNoYW5nZXMiOiBbCiAgICAgIHsKICAgICAgICAiYXQiOiAwLAogICAgICAgICJudW1lcmF0b3IiOiAyLAogICAgICAgICJkZW5vbWluYXRvciI6IDQKICAgICAgfQogICAgXQogIH0sCiAgImhhcm1vbnkiOiB7CiAgICAiY2hvcmRzIjogW10sCiAgICAic2NhbGVzIjogW10KICB9LAogICJ0cmFja3MiOiBbXSwKICAic291bmRTbG90cyI6IFtdLAogICJseXJpY3MiOiB7CiAgICAiZG9jdW1lbnRzIjogW10sCiAgICAicGhyYXNlcyI6IFtdLAogICAgInVuaXRzIjogW10sCiAgICAiYWxpZ25tZW50cyI6IFtdCiAgfSwKICAicmVzb3VyY2VzIjogW10sCiAgImRvY3VtZW50IjogewogICAgImlkIjogImRvYy1lZmZpY2llbnQtZXhjaGFuZ2UiLAogICAgInJldmlzaW9uSWQiOiAicmVzdWx0LTAwMSIKICB9Cn0K"
+    },
+    {
+      "id": "base-manifest",
+      "mediaType": "application/json",
+      "sha256": "0817ab8e414f4c7b59badb3d1790cd92a5c5b5a50ce8a4725882478e19135191",
+      "byteLength": 370,
+      "dataBase64": "ewogICJwYWNrYWdlRm9ybWF0IjogIk9TVEZQIiwKICAicGFja2FnZVZlcnNpb24iOiAiMS40LjAiLAogICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICJ0aXRsZSI6ICJFZmZpY2llbnQgRXhjaGFuZ2UgYXV0aG9yZWQgZml4dHVyZSIsCiAgInNjb3JlIjogewogICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAiZm9ybWF0IjogIk9TVEYiLAogICAgInZlcnNpb24iOiAiNS40LjAiLAogICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIgogIH0sCiAgImRvY3VtZW50cyI6IFtdLAogICJhc3NldHMiOiBbXSwKICAiYmluZGluZ3MiOiBbXQp9Cg=="
+    },
+    {
+      "id": "result-manifest",
+      "mediaType": "application/json",
+      "sha256": "36fdc92148b275fadf18ca6326c9876329513294ea66e7913a2d78e0b819a787",
+      "byteLength": 370,
+      "dataBase64": "ewogICJwYWNrYWdlRm9ybWF0IjogIk9TVEZQIiwKICAicGFja2FnZVZlcnNpb24iOiAiMS40LjAiLAogICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICJ0aXRsZSI6ICJFZmZpY2llbnQgRXhjaGFuZ2UgYXV0aG9yZWQgZml4dHVyZSIsCiAgInNjb3JlIjogewogICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAiZm9ybWF0IjogIk9TVEYiLAogICAgInZlcnNpb24iOiAiNS40LjAiLAogICAgInNoYTI1NiI6ICIzOGY3YWM4N2Y2M2Y3MjEwODUwODE4NjhhNjU5YzYwNjNmNTFmYTgyNTVhYzQyOGViYTNlYzBiOWViODI1ODcyIgogIH0sCiAgImRvY3VtZW50cyI6IFtdLAogICJhc3NldHMiOiBbXSwKICAiYmluZGluZ3MiOiBbXQp9Cg=="
+    },
+    {
+      "id": "base-inventory",
+      "mediaType": "application/json",
+      "sha256": "b9ff9fc0c9708471688df938a2893956b84cafd0e2df7da990d465502ead713d",
+      "byteLength": 1055,
+      "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURi1UcmFuc2Zlci1JbnZlbnRvcnkiLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAicHJvamVjdElkIjogInByb2plY3QtZWZmaWNpZW50IiwKICAia2luZCI6ICJtdXNpY2FsLXNuYXBzaG90IiwKICAiY2xvc3VyZSI6ICJjbG9zZWQiLAogICJtYW5pZmVzdFBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgIm1hbmlmZXN0IjogewogICAgInBhY2thZ2VGb3JtYXQiOiAiT1NURlAiLAogICAgInBhY2thZ2VWZXJzaW9uIjogIjEuNC4wIiwKICAgICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICAgInRpdGxlIjogIkVmZmljaWVudCBFeGNoYW5nZSBhdXRob3JlZCBmaXh0dXJlIiwKICAgICJzY29yZSI6IHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJmb3JtYXQiOiAiT1NURiIsCiAgICAgICJ2ZXJzaW9uIjogIjUuNC4wIiwKICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIgogICAgfSwKICAgICJkb2N1bWVudHMiOiBbXSwKICAgICJhc3NldHMiOiBbXSwKICAgICJiaW5kaW5ncyI6IFtdCiAgfSwKICAibWVtYmVycyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMDgxN2FiOGU0MTRmNGM3YjU5YmFkYjNkMTc5MGNkOTJhNWM1YjVhNTBjZThhNDcyNTg4MjQ3OGUxOTEzNTE5MSIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiAzNzAKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfQogIF0KfQo="
+    },
+    {
+      "id": "result-inventory",
+      "mediaType": "application/json",
+      "sha256": "fa8b843eac4f632a410183c1a0efc25b1d9f03e09b6843db1cf0ab60261cbe3e",
+      "byteLength": 1055,
+      "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURi1UcmFuc2Zlci1JbnZlbnRvcnkiLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAicHJvamVjdElkIjogInByb2plY3QtZWZmaWNpZW50IiwKICAia2luZCI6ICJtdXNpY2FsLXNuYXBzaG90IiwKICAiY2xvc3VyZSI6ICJjbG9zZWQiLAogICJtYW5pZmVzdFBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgIm1hbmlmZXN0IjogewogICAgInBhY2thZ2VGb3JtYXQiOiAiT1NURlAiLAogICAgInBhY2thZ2VWZXJzaW9uIjogIjEuNC4wIiwKICAgICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICAgInRpdGxlIjogIkVmZmljaWVudCBFeGNoYW5nZSBhdXRob3JlZCBmaXh0dXJlIiwKICAgICJzY29yZSI6IHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJmb3JtYXQiOiAiT1NURiIsCiAgICAgICJ2ZXJzaW9uIjogIjUuNC4wIiwKICAgICAgInNoYTI1NiI6ICIzOGY3YWM4N2Y2M2Y3MjEwODUwODE4NjhhNjU5YzYwNjNmNTFmYTgyNTVhYzQyOGViYTNlYzBiOWViODI1ODcyIgogICAgfSwKICAgICJkb2N1bWVudHMiOiBbXSwKICAgICJhc3NldHMiOiBbXSwKICAgICJiaW5kaW5ncyI6IFtdCiAgfSwKICAibWVtYmVycyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMzZmZGM5MjE0OGIyNzVmYWRmMThjYTYzMjZjOTg3NjMyOTUxMzI5NGVhNjZlNzkxM2EyZDc4ZTBiODE5YTc4NyIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiAzNzAKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMzhmN2FjODdmNjNmNzIxMDg1MDgxODY4YTY1OWM2MDYzZjUxZmE4MjU1YWM0MjhlYmEzZWMwYjllYjgyNTg3MiIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDcKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfQogIF0KfQo="
+    },
+    {
+      "id": "proposal",
+      "mediaType": "application/json",
+      "sha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+      "byteLength": 2418,
+      "dataBase64": "ewogICJpZCI6ICJwcm9wb3NhbC10aXRsZS0wMDEiLAogICJiYXNlSW52ZW50b3J5IjogewogICAgInNoYTI1NiI6ICJiOWZmOWZjMGM5NzA4NDcxNjg4ZGY5MzhhMjg5Mzk1NmI4NGNhZmQwZTJkZjdkYTk5MGQ0NjU1MDJlYWQ3MTNkIiwKICAgICJieXRlTGVuZ3RoIjogMTA1NQogIH0sCiAgInJlc3VsdEludmVudG9yeSI6IHsKICAgICJzaGEyNTYiOiAiZmE4Yjg0M2VhYzRmNjMyYTQxMDE4M2MxYTBlZmMyNWIxZDlmMDNlMDliNjg0M2RiMWNmMGFiNjAyNjFjYmUzZSIsCiAgICAiYnl0ZUxlbmd0aCI6IDEwNTUKICB9LAogICJkb2N1bWVudHMiOiBbCiAgICB7CiAgICAgICJwYXRoIjogInNjb3JlLm9zdGYiLAogICAgICAib3BlcmF0aW9uIjogInJlcGxhY2UiLAogICAgICAiZXhwZWN0ZWRTaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICJyZXN1bHRTaGEyNTYiOiAiMzhmN2FjODdmNjNmNzIxMDg1MDgxODY4YTY1OWM2MDYzZjUxZmE4MjU1YWM0MjhlYmEzZWMwYjllYjgyNTg3MiIsCiAgICAgICJhbGxvd2VkUG9pbnRlcnMiOiBbCiAgICAgICAgIi9zb25nL3RpdGxlIiwKICAgICAgICAiL2RvY3VtZW50L3JldmlzaW9uSWQiCiAgICAgIF0sCiAgICAgICJwcm90ZWN0ZWRQb2ludGVycyI6IFsKICAgICAgICAiL2RvY3VtZW50L2lkIiwKICAgICAgICAiL3RpbWVsaW5lIiwKICAgICAgICAiL2hhcm1vbnkiLAogICAgICAgICIvdHJhY2tzIiwKICAgICAgICAiL2x5cmljcyIsCiAgICAgICAgIi9yZXNvdXJjZXMiLAogICAgICAgICIvc291bmRTbG90cyIKICAgICAgXQogICAgfQogIF0sCiAgImFzc2V0cyI6IFtdLAogICJyZWNpcGVzIjogWwogICAgewogICAgICAib3V0cHV0IjogewogICAgICAgICJzaGEyNTYiOiAiMzhmN2FjODdmNjNmNzIxMDg1MDgxODY4YTY1OWM2MDYzZjUxZmE4MjU1YWM0MjhlYmEzZWMwYjllYjgyNTg3MiIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDcKICAgICAgfSwKICAgICAgInNlZ21lbnRzIjogWwogICAgICAgIHsKICAgICAgICAgICJraW5kIjogImNvcHkiLAogICAgICAgICAgInNvdXJjZSI6IHsKICAgICAgICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIiwKICAgICAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgICAgIH0sCiAgICAgICAgICAib2Zmc2V0IjogMCwKICAgICAgICAgICJieXRlTGVuZ3RoIjogODMKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJraW5kIjogImxpdGVyYWwiLAogICAgICAgICAgImJ5dGVMZW5ndGgiOiAyNSwKICAgICAgICAgICJzaGEyNTYiOiAiMTcyMDNhMGQyMDhlMDA0MTY5NWQ1ZWQxMTYxMzI1YTM2YWEzZjU5YmU0MDM5NmVmNTVmZGQ0NjgxZjdhYTU5YyIsCiAgICAgICAgICAiZGF0YUJhc2U2NCI6ICJJa0ZtZEdWeUlITmpiM0JsWkNCMGFYUnNaU0JsWkdsMElnPT0iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAia2luZCI6ICJjb3B5IiwKICAgICAgICAgICJzb3VyY2UiOiB7CiAgICAgICAgICAgICJzaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICAgICAgICJieXRlTGVuZ3RoIjogNzQ2CiAgICAgICAgICB9LAogICAgICAgICAgIm9mZnNldCI6IDEwOSwKICAgICAgICAgICJieXRlTGVuZ3RoIjogNjIwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAia2luZCI6ICJsaXRlcmFsIiwKICAgICAgICAgICJieXRlTGVuZ3RoIjogMTIsCiAgICAgICAgICAic2hhMjU2IjogIjk4MGRlZTA4YTI2YzYyODI4MjllNDEzNTM4NTMzZjhjNmU0MjI3YjgxYjY4NGZjZDRhMzNlYTMwOGZjYzdkZWEiLAogICAgICAgICAgImRhdGFCYXNlNjQiOiAiSW5KbGMzVnNkQzB3TURFaSIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJraW5kIjogImNvcHkiLAogICAgICAgICAgInNvdXJjZSI6IHsKICAgICAgICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIiwKICAgICAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgICAgIH0sCiAgICAgICAgICAib2Zmc2V0IjogNzM5LAogICAgICAgICAgImJ5dGVMZW5ndGgiOiA3CiAgICAgICAgfQogICAgICBdCiAgICB9CiAgXSwKICAiZGVzY3JpcHRpb24iOiAiQ2hhbmdlIG9ubHkgdGhlIFNjb3JlIHRpdGxlIGFuZCByZXZpc2lvbiB3aGlsZSBrZWVwaW5nIHRoZSBtdXNpY2FsIHRpbWVsaW5lIGFuZCBhbGwgb3RoZXIgY29udGVudCB1bmNoYW5nZWQuIiwKICAib3JpZ2luIjogImF1dGhvcmVkLWZpeHR1cmUiCn0K"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "normal-stage-commit-replay",
+      "description": "Expected normal path from inventory/fragment reads through staged delta, application and idempotent replay. The host owns the complete base; the short source chunk is a read example, not the entire base transfer.",
+      "messages": [
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-001",
+          "operation": "inventoryRequest",
+          "payload": {
+            "projectId": "project-efficient",
+            "limits": {
+              "maxInventoryBytes": 65536,
+              "maxChunkBytes": 4096,
+              "maxFragmentBytes": 4096
+            }
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-002",
+          "operation": "inventory",
+          "payload": {
+            "record": {
+              "sha256": "b9ff9fc0c9708471688df938a2893956b84cafd0e2df7da990d465502ead713d",
+              "byteLength": 1055,
+              "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURi1UcmFuc2Zlci1JbnZlbnRvcnkiLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAicHJvamVjdElkIjogInByb2plY3QtZWZmaWNpZW50IiwKICAia2luZCI6ICJtdXNpY2FsLXNuYXBzaG90IiwKICAiY2xvc3VyZSI6ICJjbG9zZWQiLAogICJtYW5pZmVzdFBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgIm1hbmlmZXN0IjogewogICAgInBhY2thZ2VGb3JtYXQiOiAiT1NURlAiLAogICAgInBhY2thZ2VWZXJzaW9uIjogIjEuNC4wIiwKICAgICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICAgInRpdGxlIjogIkVmZmljaWVudCBFeGNoYW5nZSBhdXRob3JlZCBmaXh0dXJlIiwKICAgICJzY29yZSI6IHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJmb3JtYXQiOiAiT1NURiIsCiAgICAgICJ2ZXJzaW9uIjogIjUuNC4wIiwKICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIgogICAgfSwKICAgICJkb2N1bWVudHMiOiBbXSwKICAgICJhc3NldHMiOiBbXSwKICAgICJiaW5kaW5ncyI6IFtdCiAgfSwKICAibWVtYmVycyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMDgxN2FiOGU0MTRmNGM3YjU5YmFkYjNkMTc5MGNkOTJhNWM1YjVhNTBjZThhNDcyNTg4MjQ3OGUxOTEzNTE5MSIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiAzNzAKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfQogIF0KfQo=",
+              "value": {
+                "format": "OSTF-Transfer-Inventory",
+                "version": "1.0.0",
+                "projectId": "project-efficient",
+                "kind": "musical-snapshot",
+                "closure": "closed",
+                "manifestPath": "manifest.json",
+                "manifest": {
+                  "packageFormat": "OSTFP",
+                  "packageVersion": "1.4.0",
+                  "projectId": "project-efficient",
+                  "title": "Efficient Exchange authored fixture",
+                  "score": {
+                    "path": "score.ostf",
+                    "format": "OSTF",
+                    "version": "5.4.0",
+                    "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860"
+                  },
+                  "documents": [],
+                  "assets": [],
+                  "bindings": []
+                },
+                "members": [
+                  {
+                    "path": "manifest.json",
+                    "blob": {
+                      "sha256": "0817ab8e414f4c7b59badb3d1790cd92a5c5b5a50ce8a4725882478e19135191",
+                      "byteLength": 370
+                    },
+                    "mediaType": "application/json"
+                  },
+                  {
+                    "path": "score.ostf",
+                    "blob": {
+                      "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                      "byteLength": 746
+                    },
+                    "mediaType": "application/json"
+                  }
+                ]
+              }
+            }
+          },
+          "inReplyTo": "ex-001"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-003",
+          "operation": "blobRequest",
+          "payload": {
+            "blob": {
+              "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+              "byteLength": 746
+            },
+            "offset": 0,
+            "byteLength": 160
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-004",
+          "operation": "blobChunk",
+          "payload": {
+            "blob": {
+              "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+              "byteLength": 746
+            },
+            "offset": 0,
+            "byteLength": 160,
+            "chunkSha256": "2979db2c89de276d8ea50bc735392f786881de7b6c3bfaa6243ea117db108e4a",
+            "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURiIsCiAgInZlcnNpb24iOiAiNS40LjAiLAogICJwcHEiOiA0ODAsCiAgInNvbmciOiB7CiAgICAidGl0bGUiOiAiQmVmb3JlIHNjb3BlZCB0aXRsZSBlZGl0IgogIH0sCiAgInRpbWVsaW5lIjogewogICAgInNlY3Rpb25zIjogWwogICAgICB7CiAgIA=="
+          },
+          "inReplyTo": "ex-003"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-005",
+          "operation": "fragmentRequest",
+          "payload": {
+            "inventory": {
+              "sha256": "b9ff9fc0c9708471688df938a2893956b84cafd0e2df7da990d465502ead713d",
+              "byteLength": 1055
+            },
+            "selectors": [
+              {
+                "id": "select-title",
+                "documentPath": "score.ostf",
+                "pointer": "/song/title",
+                "purpose": "target"
+              },
+              {
+                "id": "select-revision",
+                "documentPath": "score.ostf",
+                "pointer": "/document/revisionId",
+                "purpose": "context"
+              }
+            ],
+            "includeDeclaredDependencies": true,
+            "maxBytes": 4096
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-006",
+          "operation": "fragment",
+          "payload": {
+            "inventory": {
+              "sha256": "b9ff9fc0c9708471688df938a2893956b84cafd0e2df7da990d465502ead713d",
+              "byteLength": 1055
+            },
+            "entries": [
+              {
+                "selectorId": "select-title",
+                "documentPath": "score.ostf",
+                "documentSha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                "pointer": "/song/title",
+                "purpose": "target",
+                "value": "Before scoped title edit"
+              },
+              {
+                "selectorId": "select-revision",
+                "documentPath": "score.ostf",
+                "documentSha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                "pointer": "/document/revisionId",
+                "purpose": "context",
+                "value": "base-001"
+              }
+            ],
+            "omissions": [],
+            "selectionComplete": true,
+            "dependencyClosure": "complete",
+            "dependencyMembers": []
+          },
+          "inReplyTo": "ex-005"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-007",
+          "operation": "propose",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "idempotencyKey": "propose-title-001",
+            "proposal": {
+              "sha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+              "byteLength": 2418,
+              "dataBase64": "ewogICJpZCI6ICJwcm9wb3NhbC10aXRsZS0wMDEiLAogICJiYXNlSW52ZW50b3J5IjogewogICAgInNoYTI1NiI6ICJiOWZmOWZjMGM5NzA4NDcxNjg4ZGY5MzhhMjg5Mzk1NmI4NGNhZmQwZTJkZjdkYTk5MGQ0NjU1MDJlYWQ3MTNkIiwKICAgICJieXRlTGVuZ3RoIjogMTA1NQogIH0sCiAgInJlc3VsdEludmVudG9yeSI6IHsKICAgICJzaGEyNTYiOiAiZmE4Yjg0M2VhYzRmNjMyYTQxMDE4M2MxYTBlZmMyNWIxZDlmMDNlMDliNjg0M2RiMWNmMGFiNjAyNjFjYmUzZSIsCiAgICAiYnl0ZUxlbmd0aCI6IDEwNTUKICB9LAogICJkb2N1bWVudHMiOiBbCiAgICB7CiAgICAgICJwYXRoIjogInNjb3JlLm9zdGYiLAogICAgICAib3BlcmF0aW9uIjogInJlcGxhY2UiLAogICAgICAiZXhwZWN0ZWRTaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICJyZXN1bHRTaGEyNTYiOiAiMzhmN2FjODdmNjNmNzIxMDg1MDgxODY4YTY1OWM2MDYzZjUxZmE4MjU1YWM0MjhlYmEzZWMwYjllYjgyNTg3MiIsCiAgICAgICJhbGxvd2VkUG9pbnRlcnMiOiBbCiAgICAgICAgIi9zb25nL3RpdGxlIiwKICAgICAgICAiL2RvY3VtZW50L3JldmlzaW9uSWQiCiAgICAgIF0sCiAgICAgICJwcm90ZWN0ZWRQb2ludGVycyI6IFsKICAgICAgICAiL2RvY3VtZW50L2lkIiwKICAgICAgICAiL3RpbWVsaW5lIiwKICAgICAgICAiL2hhcm1vbnkiLAogICAgICAgICIvdHJhY2tzIiwKICAgICAgICAiL2x5cmljcyIsCiAgICAgICAgIi9yZXNvdXJjZXMiLAogICAgICAgICIvc291bmRTbG90cyIKICAgICAgXQogICAgfQogIF0sCiAgImFzc2V0cyI6IFtdLAogICJyZWNpcGVzIjogWwogICAgewogICAgICAib3V0cHV0IjogewogICAgICAgICJzaGEyNTYiOiAiMzhmN2FjODdmNjNmNzIxMDg1MDgxODY4YTY1OWM2MDYzZjUxZmE4MjU1YWM0MjhlYmEzZWMwYjllYjgyNTg3MiIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDcKICAgICAgfSwKICAgICAgInNlZ21lbnRzIjogWwogICAgICAgIHsKICAgICAgICAgICJraW5kIjogImNvcHkiLAogICAgICAgICAgInNvdXJjZSI6IHsKICAgICAgICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIiwKICAgICAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgICAgIH0sCiAgICAgICAgICAib2Zmc2V0IjogMCwKICAgICAgICAgICJieXRlTGVuZ3RoIjogODMKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJraW5kIjogImxpdGVyYWwiLAogICAgICAgICAgImJ5dGVMZW5ndGgiOiAyNSwKICAgICAgICAgICJzaGEyNTYiOiAiMTcyMDNhMGQyMDhlMDA0MTY5NWQ1ZWQxMTYxMzI1YTM2YWEzZjU5YmU0MDM5NmVmNTVmZGQ0NjgxZjdhYTU5YyIsCiAgICAgICAgICAiZGF0YUJhc2U2NCI6ICJJa0ZtZEdWeUlITmpiM0JsWkNCMGFYUnNaU0JsWkdsMElnPT0iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAia2luZCI6ICJjb3B5IiwKICAgICAgICAgICJzb3VyY2UiOiB7CiAgICAgICAgICAgICJzaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICAgICAgICJieXRlTGVuZ3RoIjogNzQ2CiAgICAgICAgICB9LAogICAgICAgICAgIm9mZnNldCI6IDEwOSwKICAgICAgICAgICJieXRlTGVuZ3RoIjogNjIwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAia2luZCI6ICJsaXRlcmFsIiwKICAgICAgICAgICJieXRlTGVuZ3RoIjogMTIsCiAgICAgICAgICAic2hhMjU2IjogIjk4MGRlZTA4YTI2YzYyODI4MjllNDEzNTM4NTMzZjhjNmU0MjI3YjgxYjY4NGZjZDRhMzNlYTMwOGZjYzdkZWEiLAogICAgICAgICAgImRhdGFCYXNlNjQiOiAiSW5KbGMzVnNkQzB3TURFaSIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJraW5kIjogImNvcHkiLAogICAgICAgICAgInNvdXJjZSI6IHsKICAgICAgICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIiwKICAgICAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgICAgIH0sCiAgICAgICAgICAib2Zmc2V0IjogNzM5LAogICAgICAgICAgImJ5dGVMZW5ndGgiOiA3CiAgICAgICAgfQogICAgICBdCiAgICB9CiAgXSwKICAiZGVzY3JpcHRpb24iOiAiQ2hhbmdlIG9ubHkgdGhlIFNjb3JlIHRpdGxlIGFuZCByZXZpc2lvbiB3aGlsZSBrZWVwaW5nIHRoZSBtdXNpY2FsIHRpbWVsaW5lIGFuZCBhbGwgb3RoZXIgY29udGVudCB1bmNoYW5nZWQuIiwKICAib3JpZ2luIjogImF1dGhvcmVkLWZpeHR1cmUiCn0K",
+              "value": {
+                "id": "proposal-title-001",
+                "baseInventory": {
+                  "sha256": "b9ff9fc0c9708471688df938a2893956b84cafd0e2df7da990d465502ead713d",
+                  "byteLength": 1055
+                },
+                "resultInventory": {
+                  "sha256": "fa8b843eac4f632a410183c1a0efc25b1d9f03e09b6843db1cf0ab60261cbe3e",
+                  "byteLength": 1055
+                },
+                "documents": [
+                  {
+                    "path": "score.ostf",
+                    "operation": "replace",
+                    "expectedSha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                    "resultSha256": "38f7ac87f63f721085081868a659c6063f51fa8255ac428eba3ec0b9eb825872",
+                    "allowedPointers": [
+                      "/song/title",
+                      "/document/revisionId"
+                    ],
+                    "protectedPointers": [
+                      "/document/id",
+                      "/timeline",
+                      "/harmony",
+                      "/tracks",
+                      "/lyrics",
+                      "/resources",
+                      "/soundSlots"
+                    ]
+                  }
+                ],
+                "assets": [],
+                "recipes": [
+                  {
+                    "output": {
+                      "sha256": "38f7ac87f63f721085081868a659c6063f51fa8255ac428eba3ec0b9eb825872",
+                      "byteLength": 747
+                    },
+                    "segments": [
+                      {
+                        "kind": "copy",
+                        "source": {
+                          "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                          "byteLength": 746
+                        },
+                        "offset": 0,
+                        "byteLength": 83
+                      },
+                      {
+                        "kind": "literal",
+                        "byteLength": 25,
+                        "sha256": "17203a0d208e0041695d5ed1161325a36aa3f59be40396ef55fdd4681f7aa59c",
+                        "dataBase64": "IkFmdGVyIHNjb3BlZCB0aXRsZSBlZGl0Ig=="
+                      },
+                      {
+                        "kind": "copy",
+                        "source": {
+                          "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                          "byteLength": 746
+                        },
+                        "offset": 109,
+                        "byteLength": 620
+                      },
+                      {
+                        "kind": "literal",
+                        "byteLength": 12,
+                        "sha256": "980dee08a26c6282829e413538533f8c6e4227b81b684fcd4a33ea308fcc7dea",
+                        "dataBase64": "InJlc3VsdC0wMDEi"
+                      },
+                      {
+                        "kind": "copy",
+                        "source": {
+                          "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                          "byteLength": 746
+                        },
+                        "offset": 739,
+                        "byteLength": 7
+                      }
+                    ]
+                  }
+                ],
+                "description": "Change only the Score title and revision while keeping the musical timeline and all other content unchanged.",
+                "origin": "authored-fixture"
+              }
+            },
+            "inventories": [
+              {
+                "sha256": "b9ff9fc0c9708471688df938a2893956b84cafd0e2df7da990d465502ead713d",
+                "byteLength": 1055,
+                "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURi1UcmFuc2Zlci1JbnZlbnRvcnkiLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAicHJvamVjdElkIjogInByb2plY3QtZWZmaWNpZW50IiwKICAia2luZCI6ICJtdXNpY2FsLXNuYXBzaG90IiwKICAiY2xvc3VyZSI6ICJjbG9zZWQiLAogICJtYW5pZmVzdFBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgIm1hbmlmZXN0IjogewogICAgInBhY2thZ2VGb3JtYXQiOiAiT1NURlAiLAogICAgInBhY2thZ2VWZXJzaW9uIjogIjEuNC4wIiwKICAgICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICAgInRpdGxlIjogIkVmZmljaWVudCBFeGNoYW5nZSBhdXRob3JlZCBmaXh0dXJlIiwKICAgICJzY29yZSI6IHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJmb3JtYXQiOiAiT1NURiIsCiAgICAgICJ2ZXJzaW9uIjogIjUuNC4wIiwKICAgICAgInNoYTI1NiI6ICI3OTVmMDQ0OWJjNzI4Yjc0YTNjN2EzMjQzODQ1Y2Y5NzhhZGJiNWUzYjZjM2VjNzEwM2ZmMmRmOWM0NjY4ODYwIgogICAgfSwKICAgICJkb2N1bWVudHMiOiBbXSwKICAgICJhc3NldHMiOiBbXSwKICAgICJiaW5kaW5ncyI6IFtdCiAgfSwKICAibWVtYmVycyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMDgxN2FiOGU0MTRmNGM3YjU5YmFkYjNkMTc5MGNkOTJhNWM1YjVhNTBjZThhNDcyNTg4MjQ3OGUxOTEzNTE5MSIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiAzNzAKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiNzk1ZjA0NDliYzcyOGI3NGEzYzdhMzI0Mzg0NWNmOTc4YWRiYjVlM2I2YzNlYzcxMDNmZjJkZjljNDY2ODg2MCIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDYKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfQogIF0KfQo=",
+                "value": {
+                  "format": "OSTF-Transfer-Inventory",
+                  "version": "1.0.0",
+                  "projectId": "project-efficient",
+                  "kind": "musical-snapshot",
+                  "closure": "closed",
+                  "manifestPath": "manifest.json",
+                  "manifest": {
+                    "packageFormat": "OSTFP",
+                    "packageVersion": "1.4.0",
+                    "projectId": "project-efficient",
+                    "title": "Efficient Exchange authored fixture",
+                    "score": {
+                      "path": "score.ostf",
+                      "format": "OSTF",
+                      "version": "5.4.0",
+                      "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860"
+                    },
+                    "documents": [],
+                    "assets": [],
+                    "bindings": []
+                  },
+                  "members": [
+                    {
+                      "path": "manifest.json",
+                      "blob": {
+                        "sha256": "0817ab8e414f4c7b59badb3d1790cd92a5c5b5a50ce8a4725882478e19135191",
+                        "byteLength": 370
+                      },
+                      "mediaType": "application/json"
+                    },
+                    {
+                      "path": "score.ostf",
+                      "blob": {
+                        "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+                        "byteLength": 746
+                      },
+                      "mediaType": "application/json"
+                    }
+                  ]
+                }
+              },
+              {
+                "sha256": "fa8b843eac4f632a410183c1a0efc25b1d9f03e09b6843db1cf0ab60261cbe3e",
+                "byteLength": 1055,
+                "dataBase64": "ewogICJmb3JtYXQiOiAiT1NURi1UcmFuc2Zlci1JbnZlbnRvcnkiLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAicHJvamVjdElkIjogInByb2plY3QtZWZmaWNpZW50IiwKICAia2luZCI6ICJtdXNpY2FsLXNuYXBzaG90IiwKICAiY2xvc3VyZSI6ICJjbG9zZWQiLAogICJtYW5pZmVzdFBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgIm1hbmlmZXN0IjogewogICAgInBhY2thZ2VGb3JtYXQiOiAiT1NURlAiLAogICAgInBhY2thZ2VWZXJzaW9uIjogIjEuNC4wIiwKICAgICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICAgInRpdGxlIjogIkVmZmljaWVudCBFeGNoYW5nZSBhdXRob3JlZCBmaXh0dXJlIiwKICAgICJzY29yZSI6IHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJmb3JtYXQiOiAiT1NURiIsCiAgICAgICJ2ZXJzaW9uIjogIjUuNC4wIiwKICAgICAgInNoYTI1NiI6ICIzOGY3YWM4N2Y2M2Y3MjEwODUwODE4NjhhNjU5YzYwNjNmNTFmYTgyNTVhYzQyOGViYTNlYzBiOWViODI1ODcyIgogICAgfSwKICAgICJkb2N1bWVudHMiOiBbXSwKICAgICJhc3NldHMiOiBbXSwKICAgICJiaW5kaW5ncyI6IFtdCiAgfSwKICAibWVtYmVycyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAibWFuaWZlc3QuanNvbiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMzZmZGM5MjE0OGIyNzVmYWRmMThjYTYzMjZjOTg3NjMyOTUxMzI5NGVhNjZlNzkxM2EyZDc4ZTBiODE5YTc4NyIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiAzNzAKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAgICJibG9iIjogewogICAgICAgICJzaGEyNTYiOiAiMzhmN2FjODdmNjNmNzIxMDg1MDgxODY4YTY1OWM2MDYzZjUxZmE4MjU1YWM0MjhlYmEzZWMwYjllYjgyNTg3MiIsCiAgICAgICAgImJ5dGVMZW5ndGgiOiA3NDcKICAgICAgfSwKICAgICAgIm1lZGlhVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIgogICAgfQogIF0KfQo=",
+                "value": {
+                  "format": "OSTF-Transfer-Inventory",
+                  "version": "1.0.0",
+                  "projectId": "project-efficient",
+                  "kind": "musical-snapshot",
+                  "closure": "closed",
+                  "manifestPath": "manifest.json",
+                  "manifest": {
+                    "packageFormat": "OSTFP",
+                    "packageVersion": "1.4.0",
+                    "projectId": "project-efficient",
+                    "title": "Efficient Exchange authored fixture",
+                    "score": {
+                      "path": "score.ostf",
+                      "format": "OSTF",
+                      "version": "5.4.0",
+                      "sha256": "38f7ac87f63f721085081868a659c6063f51fa8255ac428eba3ec0b9eb825872"
+                    },
+                    "documents": [],
+                    "assets": [],
+                    "bindings": []
+                  },
+                  "members": [
+                    {
+                      "path": "manifest.json",
+                      "blob": {
+                        "sha256": "36fdc92148b275fadf18ca6326c9876329513294ea66e7913a2d78e0b819a787",
+                        "byteLength": 370
+                      },
+                      "mediaType": "application/json"
+                    },
+                    {
+                      "path": "score.ostf",
+                      "blob": {
+                        "sha256": "38f7ac87f63f721085081868a659c6063f51fa8255ac428eba3ec0b9eb825872",
+                        "byteLength": 747
+                      },
+                      "mediaType": "application/json"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-008",
+          "operation": "proposalStatus",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "sequence": 0,
+            "state": "waiting-resources",
+            "missingBlobs": [
+              {
+                "sha256": "36fdc92148b275fadf18ca6326c9876329513294ea66e7913a2d78e0b819a787",
+                "byteLength": 370
+              }
+            ],
+            "diagnostics": []
+          },
+          "inReplyTo": "ex-007"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-009",
+          "operation": "blobRequest",
+          "payload": {
+            "blob": {
+              "sha256": "36fdc92148b275fadf18ca6326c9876329513294ea66e7913a2d78e0b819a787",
+              "byteLength": 370
+            },
+            "offset": 0,
+            "byteLength": 370
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-010",
+          "operation": "blobChunk",
+          "payload": {
+            "blob": {
+              "sha256": "36fdc92148b275fadf18ca6326c9876329513294ea66e7913a2d78e0b819a787",
+              "byteLength": 370
+            },
+            "offset": 0,
+            "byteLength": 370,
+            "chunkSha256": "36fdc92148b275fadf18ca6326c9876329513294ea66e7913a2d78e0b819a787",
+            "dataBase64": "ewogICJwYWNrYWdlRm9ybWF0IjogIk9TVEZQIiwKICAicGFja2FnZVZlcnNpb24iOiAiMS40LjAiLAogICJwcm9qZWN0SWQiOiAicHJvamVjdC1lZmZpY2llbnQiLAogICJ0aXRsZSI6ICJFZmZpY2llbnQgRXhjaGFuZ2UgYXV0aG9yZWQgZml4dHVyZSIsCiAgInNjb3JlIjogewogICAgInBhdGgiOiAic2NvcmUub3N0ZiIsCiAgICAiZm9ybWF0IjogIk9TVEYiLAogICAgInZlcnNpb24iOiAiNS40LjAiLAogICAgInNoYTI1NiI6ICIzOGY3YWM4N2Y2M2Y3MjEwODUwODE4NjhhNjU5YzYwNjNmNTFmYTgyNTVhYzQyOGViYTNlYzBiOWViODI1ODcyIgogIH0sCiAgImRvY3VtZW50cyI6IFtdLAogICJhc3NldHMiOiBbXSwKICAiYmluZGluZ3MiOiBbXQp9Cg=="
+          },
+          "inReplyTo": "ex-009"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-011",
+          "operation": "statusRequest",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-012",
+          "operation": "proposalStatus",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "sequence": 1,
+            "state": "ready",
+            "missingBlobs": [],
+            "diagnostics": []
+          },
+          "inReplyTo": "ex-011"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-013",
+          "operation": "commit",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-014",
+          "operation": "commitResult",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001",
+            "outcome": "applied",
+            "diagnostics": [],
+            "resultInventorySha256": "fa8b843eac4f632a410183c1a0efc25b1d9f03e09b6843db1cf0ab60261cbe3e"
+          },
+          "inReplyTo": "ex-013"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-015",
+          "operation": "commit",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-016",
+          "operation": "commitResult",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001",
+            "outcome": "applied",
+            "diagnostics": [],
+            "resultInventorySha256": "fa8b843eac4f632a410183c1a0efc25b1d9f03e09b6843db1cf0ab60261cbe3e"
+          },
+          "inReplyTo": "ex-015"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-017",
+          "operation": "statusRequest",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-018",
+          "operation": "proposalStatus",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "sequence": 2,
+            "state": "applied",
+            "missingBlobs": [],
+            "diagnostics": []
+          },
+          "inReplyTo": "ex-017"
+        }
+      ]
+    },
+    {
+      "id": "alternative-stale-base",
+      "description": "Alternative continuation from ready, before normal commit. The user changed active music. This is not a later event after the applied normal path.",
+      "messages": [
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-019",
+          "operation": "commit",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-020",
+          "operation": "commitResult",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001",
+            "outcome": "not-applied",
+            "diagnostics": [
+              {
+                "code": "stale-base",
+                "message": "The active music state changed after staging; preserve this proposal and reconcile under a new identity."
+              }
+            ]
+          },
+          "inReplyTo": "ex-019"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-021",
+          "operation": "proposalStatus",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "sequence": 2,
+            "state": "rejected",
+            "missingBlobs": [],
+            "diagnostics": [
+              {
+                "code": "stale-base",
+                "message": "The active music state changed after staging; preserve this proposal and reconcile under a new identity."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "alternative-discard",
+      "description": "Alternative continuation from ready. Discard wins before commit; a later commit is not applied.",
+      "messages": [
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-022",
+          "operation": "discard",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-023",
+          "operation": "proposalStatus",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "sequence": 2,
+            "state": "discarded",
+            "missingBlobs": [],
+            "diagnostics": []
+          },
+          "inReplyTo": "ex-022"
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-024",
+          "operation": "commit",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-025",
+          "operation": "commitResult",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001",
+            "outcome": "not-applied",
+            "diagnostics": [
+              {
+                "code": "already-terminal",
+                "message": "Uncommitted staging was discarded before this commit."
+              }
+            ]
+          },
+          "inReplyTo": "ex-024"
+        }
+      ]
+    },
+    {
+      "id": "bounded-transfer-rejection",
+      "description": "Independent deliberately invalid/out-of-bounds request and its expected diagnostic. It illustrates rejection, not a valid requested range.",
+      "messages": [
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-026",
+          "operation": "blobRequest",
+          "payload": {
+            "blob": {
+              "sha256": "795f0449bc728b74a3c7a3243845cf978adbb5e3b6c3ec7103ff2df9c4668860",
+              "byteLength": 746
+            },
+            "offset": 0,
+            "byteLength": 2147483648
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-027",
+          "operation": "diagnostic",
+          "payload": {
+            "diagnostics": [
+              {
+                "code": "limit-exceeded",
+                "message": "Requested range exceeds both the complete blob length and the allowed chunk bound."
+              }
+            ]
+          },
+          "inReplyTo": "ex-026"
+        }
+      ]
+    },
+    {
+      "id": "alternative-unknown-outcome",
+      "description": "Alternative commit-recovery case when actual application cannot be established. No automatic new-key resubmission is shown.",
+      "messages": [
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-028",
+          "operation": "commit",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001"
+          }
+        },
+        {
+          "protocol": "OSTF-Efficient-Exchange",
+          "protocolVersion": "1.0.0",
+          "messageId": "ex-029",
+          "operation": "commitResult",
+          "payload": {
+            "transactionId": "tx-title-001",
+            "proposalSha256": "689930c16435dd56b49d734ecb8873ea2a645381c7a71ba363b87c0e87b22909",
+            "idempotencyKey": "commit-title-001",
+            "outcome": "unknown",
+            "diagnostics": [
+              {
+                "code": "outcome-unknown",
+                "message": "The retained application outcome is unavailable. Reconcile exact current state; do not automatically retry under a new key."
+              }
+            ]
+          },
+          "inReplyTo": "ex-028"
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "scenarioCount": 5,
+    "messageCount": 29,
+    "operations": [
+      "inventoryRequest",
+      "inventory",
+      "blobRequest",
+      "blobChunk",
+      "fragmentRequest",
+      "fragment",
+      "propose",
+      "proposalStatus",
+      "statusRequest",
+      "commit",
+      "commitResult",
+      "discard",
+      "diagnostic"
+    ]
+  }
+}

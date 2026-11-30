@@ -1,0 +1,72 @@
+{
+  "format": "OSTF-Lite",
+  "version": "1.0.0",
+  "title": "A path into the chorus",
+  "tempo": 128,
+  "meter": "4/4",
+  "key": "Am",
+  "melodyName": "Lead melody",
+  "lyrics": "夜の向こうへ\n声をつないで",
+  "lyricLanguage": "ja",
+  "sections": [
+    {
+      "name": "Verse",
+      "bars": 8,
+      "chords": [
+        "Am",
+        "F",
+        "C",
+        "G"
+      ],
+      "notes": [
+        {
+          "at": 0,
+          "duration": 1,
+          "pitch": 69,
+          "velocity": 80
+        },
+        {
+          "at": [
+            4,
+            3
+          ],
+          "duration": [
+            2,
+            3
+          ],
+          "pitch": 72,
+          "velocity": 84
+        },
+        {
+          "at": 2,
+          "duration": 2,
+          "pitch": 76
+        }
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "chords": [
+        "F",
+        "G",
+        "Am",
+        "Am"
+      ],
+      "notes": [
+        {
+          "at": 0,
+          "duration": 2,
+          "pitch": 77,
+          "velocity": 100
+        },
+        {
+          "at": 2,
+          "duration": 2,
+          "pitch": 76,
+          "velocity": 96
+        }
+      ]
+    }
+  ]
+}

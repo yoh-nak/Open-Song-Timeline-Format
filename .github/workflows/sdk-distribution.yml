@@ -97,6 +97,7 @@ jobs:
           sha256sum --quiet -c SHA256SUMS.txt
           python tools/bootstrap_baseline.py
           python tools/check_edition_manuals.py .
+          python tools/check_song_library.py
           printf 'directory=%s\n' "$directory" >> "$GITHUB_OUTPUT"
 
       - name: Retain the edition source and receipt
