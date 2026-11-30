@@ -6,7 +6,7 @@
 <text x="22" y="62" class="sub" text-anchor="start">別々のサンプルから、実際のJSONフィールドを抜粋</text>
 <rect x="20" y="82" width="394" height="365" rx="7" fill="#f7ecd1" />
 <rect x="426" y="82" width="434" height="365" rx="7" fill="#e0efe8" />
-<text x="37" y="113" class="label" text-anchor="start">コード進行とメロディー（OSTF Lite）</text>
+<text x="37" y="113" class="label" text-anchor="start">OSTF Liteのスコア（コード進行・メロディー）</text>
 <text x="37" y="139" class="mono" text-anchor="start">four-bars.ostfl.json</text>
 <text x="444" y="113" class="label" text-anchor="start">ノート・歌詞・トラック（OSTF Core）</text>
 <text x="444" y="139" class="mono" text-anchor="start">a-path-into-the-chorus.ostf</text>

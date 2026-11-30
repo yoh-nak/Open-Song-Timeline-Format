@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](OVERVIEW.md) [![日本語](images/nav/lang-ja.svg)](OVERVIEW.ja.md) [![Español](images/nav/lang-es.svg)](OVERVIEW.es.md) [![简体中文](images/nav/lang-zh.svg)](OVERVIEW.zh.md)
 
-To send four bars of chords to a bandmate, start with **Lite**. To exchange the exact position of each note and lyric, use a **Core** score. To reopen the song with its recordings and mixer settings in another DAW, send an **OSTFP** project. **OSTF Tools** lets a compatible host discover an editor and negotiate changes to a selection.
+To send four bars of chords to a bandmate, start with **Lite**. To exchange the exact position of each note and lyric, use a **Core** score. A standalone **Core (.ostf)** file can travel with a recording folder. The score records the relative path. An **OSTFP** project can bundle the score, production documents and media into one file. **OSTF Tools** lets a compatible host discover an editor and negotiate changes to a selection.
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
@@ -14,38 +14,15 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 |---|---|
 | [Send Am–F–C–G](guides/en/score.md#lite) | Lite carries the chord names and their positions. |
 | [Hear a different take on the repeat](guides/en/score.md#visit-note-window) | Core associates each visit to a bar with its playback position and the selected take. |
-| [Open a vocal recording in another DAW](read/en/examples/README.md) | OSTFP carries the score, companion documents and declared assets. Look up their locations in the manifest. |
+| [Share a score and a recording](#standalone-media) | Link the WAV folder from Core by relative path and copy both with the same layout. |
 | [Change the accents in a chorus](read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | A tool proposes a change. The host checks the target and current state, commits it and saves the edited score. |
 | [Ask AI for a bass fill in one section](guides/en/sessions.md#arrange) | Send the allowed range, compare the returned candidates and adopt one. The selected generation engine produces the music. |
+
+[Using older scores and media folders](#edition-and-file-versions)
 
 <a id="file-structure"></a>
 
 ## Files, runtime and SDKs
-
-<a id="edition-and-file-versions"></a>
-
-### What does “OSTF 6.0” refer to?
-
-**OSTF 6.0 names the whole edition.** When sharing music, choose Lite, Core or OSTFP according to what the recipient needs. The individual version fields matter when implementing a reader or writer, or exchanging files with older software.
-
-- **Added or revised in OSTF 6.0** — For example, the project rules specify when two filenames resolve to conflicting paths inside a package (D6-111). Changes adopted in this edition belong here.
-- **Inherited from OSTF 5.4** — For example, you can still share a chord progression in Lite. Its earlier meaning carries forward. An older application may support that operation while being unable to open an entire 6.0 project.
-
-Proposals awaiting adoption, including OSTF Tools, carry a draft label.
-
-<details>
-<summary>For reader and writer developers: file identifiers and migration</summary>
-
-| File or task | Values to read from the file | What the reader decides |
-|---|---|---|
-| Lite chord chart | `format: "OSTF-Lite"`, `version: "1.0.0"` | How to read the chart |
-| Standalone Core score | `format: "OSTF"`, `version: "6.0.0"` | Which score structure and semantics apply |
-| OSTFP project for 6.0 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | How to read the packing list and the score it declares |
-| Opening a legacy 5.4 project | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | How to open an existing package under its original rules |
-
-Separate identifiers let the packing list evolve while the score keeps its own interpretation. To take a Lite 1.0.0 chart into a 6.0 project, expand it to Core 5.4.0, then explicitly migrate the score to Core 6.0.0. Editing a version string alone would label the contents with the wrong reading rules. The SDK release number identifies the software library. [Published specification](read/en/spec/6.0/SPECIFICATION.md) · [Document compatibility table](read/en/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
-
-</details>
 
 ### Two JSON documents
 
@@ -55,9 +32,28 @@ The Lite chart and the Core score are separate JSON roots. In the Lite example, 
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
+<a id="standalone-media"></a>
+
+### Share a standalone .ostf with a media folder
+
+Here `resources[0].uri` in the Core file is `"song/base.wav"`. An app can open the Daybreak preview by following that path from the folder containing the score. Copy both items to another computer with this layout.
+
+```text
+workshop/
+├── daybreak-with-audio.ostf
+└── song/
+    └── base.wav
+```
+
+The WAV stays in its folder. The reference gives its location. Playback timing is specified separately.
+
+[Standalone score](../examples/sdk/workshop/daybreak-with-audio.ostf) · [Referenced WAV](../examples/sdk/workshop/song/base.wav)
+
 ### The project directory inside an OSTFP
 
 ![The project directory inside an OSTFP](images/structure/project-members.svg)
+
+The two archives contain different material. A standalone .ostf can also reference an external media folder.
 
 In the score-only example, `manifest.json` points to `score.ostf` through `score.path` and records its SHA-256. In the larger legacy example, `documents[]` lists the production and DSP documents, `assets[]` lists the WAV and filter coefficients, and `bindings[]` connects a document’s resource ID to a declared asset. Follow those declarations when opening another project.
 
@@ -214,3 +210,39 @@ Check which document versions and operations an implementation advertises. Evide
 Capture original bytes, compute hashes and inspect diagnostics. Consult each operation for its version, limits and errors. [Guide](read/en/sdk/reference/python/bytes.md)
 
 [OSTF 6.0.0](read/en/spec/6.0/SPECIFICATION.md) · [Format families and migration](read/en/spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+<a id="edition-and-file-versions"></a>
+
+## Compatibility with older files
+
+**OSTF 6.0 names the whole edition.** When sharing music, choose Lite, Core or OSTFP according to what the recipient needs. The individual version fields matter when implementing a reader or writer, or exchanging files with older software.
+
+- **Added or revised in OSTF 6.0** — For example, the project rules specify when two filenames resolve to conflicting paths inside a package (D6-111). Changes adopted in this edition belong here.
+- **Inherited from OSTF 5.4** — For example, you can still share a chord progression in Lite. Its earlier meaning carries forward. An older application may support that operation while being unable to open an entire 6.0 project.
+
+Proposals awaiting adoption, including OSTF Tools, carry a draft label.
+
+OSTF 5.4 introduced Lite and 6.0 retains it. Core is the longstanding .ostf format, already documented in 5.3.
+
+Core 5.3, 5.4 and 6.0 all have this resource field. For standalone migration, the Python SDK reports 5.3 as an unsupported source and blocks a 5.4 conversion with unverified external resources. The original score and its media folder remain available.
+
+<details>
+<summary>For reader and writer developers: file identifiers and migration</summary>
+
+| File or task | Values to read from the file | What the reader decides |
+|---|---|---|
+| Lite chord chart | `format: "OSTF-Lite"`, `version: "1.0.0"` | How to read the chart |
+| Standalone Core score | `format: "OSTF"`, `version: "6.0.0"` | Which score structure and semantics apply |
+| OSTFP project for 6.0 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | How to read the packing list and the score it declares |
+| Opening a legacy 5.4 project | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | How to open an existing package under its original rules |
+
+Separate identifiers let the packing list evolve while the score keeps its own interpretation. To take a Lite 1.0.0 chart into a 6.0 project, expand it to Core 5.4.0, then explicitly migrate the score to Core 6.0.0. Editing a version string alone would label the contents with the wrong reading rules. The SDK release number identifies the software library. [Published specification](read/en/spec/6.0/SPECIFICATION.md) · [Document compatibility table](read/en/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
+<details>
+<summary>Versions of these two samples</summary>
+
+`a-path-into-the-chorus.ostfp` uses Core 6.0.0 and Manifest 2.0.0. `04-portable-dsp.ostfp` uses Core 5.4.0 and Manifest 1.4.0.
+
+</details>

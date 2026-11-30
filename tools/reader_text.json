@@ -5872,5 +5872,23 @@
     "ja": "制作手順を見る",
     "es": "Ver el tutorial",
     "zh": "查看制作步骤"
+  },
+  "In reader guides, label files and diagrams by purpose and extension. Give version numbers where they determine compatibility, migration, installation requirements or the identity of a specific release. In Japanese, call a song file a スコア and reserve 楽譜 for notation.": {
+    "en": "In reader guides, label files and diagrams by purpose and extension. Give version numbers where they determine compatibility, migration, installation requirements or the identity of a specific release. In Japanese, call a song file a スコア and reserve 楽譜 for notation.",
+    "ja": "入門資料や図では用途と拡張子を示す。版番号は互換性、移行、インストール要件、特定のリリースの識別に必要な箇所に記す。日本語では楽曲ファイルを「スコア」と呼び、「楽譜」は記譜の説明で使う。",
+    "es": "En las guías, identifica archivos y diagramas por su finalidad y extensión. Indica versiones cuando afecten a la compatibilidad, la migración, la instalación o la identificación de una publicación. En japonés, usa スコア para el archivo musical y 楽譜 para la notación.",
+    "zh": "阅读指南按用途和扩展名标注文件与图示。仅在兼容性、迁移、安装要求或特定发行版的识别需要时列出版本。日语中的歌曲文件称为「スコア」，「楽譜」用于记谱。"
+  },
+  "2026-11-30　単体スコアと素材フォルダの保存例": {
+    "en": "2026-11-30 · Standalone scores with a media folder",
+    "ja": "2026-11-30　単体スコアと素材フォルダの保存例",
+    "es": "2026-11-30 · Archivos Core con una carpeta de audio",
+    "zh": "2026-11-30 · 独立歌曲文件及配套素材文件夹"
+  },
+  "全体図とZIPの図を修正し、単体のCoreが相対パスでWAVを参照する例を追加した。正式スキーマで5.3、5.4、6.0の例を検査し、6.0のサンプルが指定するWAVのSHA-256を照合した。入門図は用途中心とし、旧版の素材参照とSDK移行の制限は互換性の節に記録した。": {
+    "en": "Revised the overview and ZIP diagrams. A standalone Core example links to its WAV by relative path. Sample scores passed the published schemas for 5.3, 5.4 and 6.0, and the WAV matched the digest in the 6.0 score. Introductory figures focus on use cases. The compatibility section covers older references and SDK migration limits.",
+    "ja": "全体図とZIPの図を修正し、単体のCoreが相対パスでWAVを参照する例を追加した。正式スキーマで5.3、5.4、6.0の例を検査し、6.0のサンプルが指定するWAVのSHA-256を照合した。入門図は用途中心とし、旧版の素材参照とSDK移行の制限は互換性の節に記録した。",
+    "es": "Se revisaron el mapa general y el diagrama ZIP. Un ejemplo Core independiente referencia un WAV mediante una ruta relativa. Se verificaron ejemplos con los esquemas publicados de 5.3, 5.4 y 6.0 y se comprobó el SHA-256 del WAV de 6.0. Las figuras explican los usos. El apartado de compatibilidad recoge las referencias antiguas y los límites de migración del SDK.",
+    "zh": "更新了总览和 ZIP 结构图，并新增可通过相对路径引用 WAV 的独立 Core 示例。已使用 5.3、5.4 和 6.0 的正式模式验证示例，并核对 6.0 示例所引用 WAV 的 SHA-256。入门图说明用途，兼容性部分说明旧文件的素材引用和 SDK 迁移限制。"
   }
 }

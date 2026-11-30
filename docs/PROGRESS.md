@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2026-11-30　単体スコアと素材フォルダの保存例
+
+全体図とZIPの図を修正し、単体のCoreが相対パスでWAVを参照する例を追加した。正式スキーマで5.3、5.4、6.0の例を検査し、6.0のサンプルが指定するWAVのSHA-256を照合した。入門図は用途中心とし、旧版の素材参照とSDK移行の制限は互換性の節に記録した。
+
 ## 2026-11-30　日本語ガイドでのファイル名と用途の表記
 
 日本語のダウンロードボタンに形式名と拡張子を併記した。OSTF Liteはコード進行・メロディー・セクションを扱う形式として紹介し、入門図、SDKガイド、サンプル一覧の用語をそろえた。

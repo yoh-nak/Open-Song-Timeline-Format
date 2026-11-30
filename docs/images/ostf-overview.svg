@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="581" viewBox="0 0 880 581" role="img" aria-labelledby="title desc">
   <title id="title">OSTFの全体図 / OSTF ecosystem</title>
-  <desc id="desc">LiteファイルをCoreに展開し、必要なときはScoreと素材をOSTFPにまとめる。制作・表情・DSPは任意。ホストはOSTF Toolsや分散・交換・生成の契約を用途ごとに選び、SDKで対応する操作を実装する。</desc>
+  <desc id="desc">単体のCoreは素材フォルダを相対参照でき、OSTFPは制作文書と素材を1ファイルに梱包できます。</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
   <style>text{font-family:system-ui,'Yu Gothic',Meiryo,sans-serif;fill:#153547}.band{font-size:19px;font-weight:700}.card{font-size:19px;font-weight:650}.sub{font-size:15px}.small{font-size:14px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
   <rect width="880" height="581" rx="12" fill="#f5f9f9"/>
@@ -12,7 +12,7 @@
   <rect x="326" y="54" width="224" height="88" rx="9" fill="#cce8dc"/>
   <text x="342" y="80" class="card">OSTF Core</text>
   <text x="342" y="104" class="sub">ノート・歌詞・演奏順</text>
-  <text x="342" y="126" class="small">.ostf</text>
+  <text x="342" y="126" class="small">.ostf ＋ 素材への相対パス</text>
   <rect x="630" y="54" width="228" height="88" rx="9" fill="#d6e6f6"/>
   <text x="646" y="80" class="card">OSTFP</text>
   <text x="646" y="104" class="sub">Core・付随文書・素材</text>
@@ -21,7 +21,9 @@
   <path d="M553 98 H625" class="edge"/>
   <text x="286" y="85" text-anchor="middle" class="small">展開</text>
   <text x="591" y="85" text-anchor="middle" class="small">梱包</text>
-  <text x="22" y="169" class="small">Liteでコード進行やメロディーを渡し、Coreに展開し、必要に応じて素材と一緒にOSTFPにまとめます。</text>
+  <path d="M438 142 V151" class="edge" />
+  <rect x="22" y="153" width="836" height="29" rx="5" fill="#e4f1eb" />
+  <text x="38" y="173" class="small">単体の .ostf  →  resources[0].uri = "song/base.wav"  →  隣にある song フォルダのWAV</text>
   <path d="M22 189 H858" stroke="#c4d4d9"/>
   <text x="22" y="219" class="band">曲に加える情報　/　Optional production documents</text>
   <rect x="22" y="235" width="398" height="88" rx="9" fill="#e2edf4"/>

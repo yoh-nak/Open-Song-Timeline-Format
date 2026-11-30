@@ -81,4 +81,6 @@ Para los cambios de API públicos, clasifique cada entrada por los documentos o 
 
 En las guías japonesas, conserva los nombres públicos de los formatos y las API en inglés y explica en japonés qué intercambian los músicos. Presenta OSTF Lite con progresiones de acordes, melodías y secciones. Reserva los términos de notación para la notación que se muestra en pantalla.
 
+En las guías, identifica archivos y diagramas por su finalidad y extensión. Indica versiones cuando afecten a la compatibilidad, la migración, la instalación o la identificación de una publicación. En japonés, usa スコア para el archivo musical y 楽譜 para la notación.
+
 Mantén juntas las ediciones en inglés, japonés, español y chino simplificado. El selector debe abrir el mismo documento y cada nombre de API debe apuntar a la misma declaración en todos los idiomas. Identifica las traducciones como ayudas de lectura, conserva los bytes publicados de la especificación e indica cuándo se ha empleado traducción automática. Al cambiar el original, comprueba enlaces, diagramas, ejemplos y anclas de la API.

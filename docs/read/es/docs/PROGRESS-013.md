@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1267
+[Todos los registros](PROGRESS.md) · 1201–1268
+
+<a id="2026-11-30単体スコアと素材フォルダの保存例"></a>
+## 2026-11-30 · Archivos Core con una carpeta de audio
+
+Se revisaron el mapa general y el diagrama ZIP. Un ejemplo Core independiente referencia un WAV mediante una ruta relativa. Se verificaron ejemplos con los esquemas publicados de 5.3, 5.4 y 6.0 y se comprobó el SHA-256 del WAV de 6.0. Las figuras explican los usos. El apartado de compatibilidad recoge las referencias antiguas y los límites de migración del SDK.
 
 <a id="2026-11-30日本語ガイドでのファイル名と用途の表記"></a>
 ## 2026-11-30　Nombres de archivos y contenido musical en japonés

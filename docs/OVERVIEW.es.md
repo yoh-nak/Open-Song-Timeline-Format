@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](OVERVIEW.md) [![日本語](images/nav/lang-ja.svg)](OVERVIEW.ja.md) [![Español](images/nav/lang-es.svg)](OVERVIEW.es.md) [![简体中文](images/nav/lang-zh.svg)](OVERVIEW.zh.md)
 
-Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambiar la posición exacta de cada nota y sílaba, usa una partitura **Core**. Para abrir la canción con sus grabaciones y ajustes de mezcla en otro DAW, comparte un proyecto **OSTFP**. Con **OSTF Tools**, un anfitrión compatible puede descubrir un editor y acordar cambios en una selección.
+Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambiar la posición exacta de cada nota y sílaba, usa una partitura **Core**. Puedes compartir un archivo **Core (.ostf)** con una carpeta de grabaciones. Core guarda la ruta relativa. Un proyecto **OSTFP** permite reunir la canción, los documentos de producción y los archivos de audio en un solo archivo. Con **OSTF Tools**, un anfitrión compatible puede descubrir un editor y acordar cambios en una selección.
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
@@ -14,38 +14,15 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 |---|---|
 | [Compartir Am–F–C–G](guides/es/score.md#lite) | Lite conserva los nombres y las posiciones de los acordes. |
 | [Usar otra toma en la repetición](guides/es/score.md#visit-note-window) | Core vincula cada visita a un compás con su posición de reproducción y la toma elegida. |
-| [Abrir una grabación vocal en otro DAW](read/es/examples/README.md) | OSTFP reúne la partitura, los documentos de producción y los recursos declarados. El manifiesto indica dónde encontrarlos. |
+| [Compartir la canción y una grabación](#standalone-media) | Indica en Core la ruta relativa al audio y copia ambos con la misma estructura. |
 | [Cambiar los acentos del estribillo](read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | La herramienta propone el cambio. El anfitrión comprueba el destino y su estado, confirma la edición y guarda la partitura. |
 | [Pedir un arreglo de bajo para un pasaje](guides/es/sessions.md#arrange) | Envía el intervalo editable, compara las propuestas del motor de generación y adopta una. |
+
+[Usar archivos anteriores y sus carpetas de audio](#edition-and-file-versions)
 
 <a id="file-structure"></a>
 
 ## Archivos, ejecución y SDK
-
-<a id="edition-and-file-versions"></a>
-
-### ¿A qué se refiere «OSTF 6.0»?
-
-**OSTF 6.0 es el nombre de la edición completa.** Para compartir música, elige Lite, Core u OSTFP según lo que necesite el destinatario. Los números de cada documento sirven al implementar la lectura o escritura y al intercambiar archivos con aplicaciones anteriores.
-
-- **Añadido o ampliado en OSTF 6.0** — Por ejemplo, la edición define cuándo dos nombres de archivo entran en conflicto al resolver sus rutas dentro del proyecto (D6-111). Aquí se agrupan los cambios adoptados en 6.0.
-- **Heredado de OSTF 5.4** — Por ejemplo, se puede seguir enviando una progresión de acordes con Lite. Se conserva su significado anterior. Una aplicación antigua puede realizar esa operación y aun así carecer de soporte para un proyecto 6.0 completo.
-
-Las propuestas pendientes de adopción, como OSTF Tools, se indican como borradores.
-
-<details>
-<summary>Para implementar la lectura y escritura: identificadores y migración</summary>
-
-| Archivo o tarea | Valores que se leen del archivo | Qué decide el lector |
-|---|---|---|
-| Acordes en Lite | `format: "OSTF-Lite"`, `version: "1.0.0"` | Cómo leer la hoja de acordes |
-| Partitura Core independiente | `format: "OSTF"`, `version: "6.0.0"` | Qué estructura y significado aplicar a la partitura |
-| Proyecto OSTFP de 6.0 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | Cómo leer la lista de archivos y la partitura declarada |
-| Abrir un proyecto antiguo de 5.4 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | Cómo leer un proyecto existente con sus reglas originales |
-
-Los identificadores independientes permiten que la lista de archivos evolucione sin cambiar cómo se interpreta la partitura. Para llevar una hoja Lite 1.0.0 a un proyecto 6.0, expándela a Core 5.4.0 y migra después la partitura a Core 6.0.0. Cambiar solo el número haría que se aplicaran reglas equivocadas al contenido. La versión del SDK identifica la biblioteca. [Norma publicada](read/es/spec/6.0/SPECIFICATION.md) · [Tabla de compatibilidad](read/es/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
-
-</details>
 
 ### Dos documentos JSON
 
@@ -55,9 +32,28 @@ La hoja Lite y la partitura Core son documentos JSON independientes. En el ejemp
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
+<a id="standalone-media"></a>
+
+### Compartir un .ostf con una carpeta de audio
+
+En este ejemplo, `resources[0].uri` contiene `"song/base.wav"`. La aplicación abre el audio de Daybreak siguiendo esa ruta desde la carpeta que contiene el archivo Core. Para enviarlo a otro equipo, copia ambos elementos con esta estructura.
+
+```text
+workshop/
+├── daybreak-with-audio.ostf
+└── song/
+    └── base.wav
+```
+
+El WAV permanece en su carpeta. La referencia indica la ubicación. El momento de reproducción se define por separado.
+
+[Archivo Core](../examples/sdk/workshop/daybreak-with-audio.ostf) · [WAV de referencia](../examples/sdk/workshop/song/base.wav)
+
 ### Archivos y carpetas dentro de un OSTFP
 
 ![Archivos y carpetas dentro de un OSTFP](images/structure/es/project-members.svg)
+
+Los dos archivos ZIP tienen contenidos distintos. Un .ostf independiente también puede referenciar audio externo.
 
 En el ejemplo que solo contiene la partitura, `score.path` en `manifest.json` apunta a `score.ostf`, y `score.sha256` permite cotejar su contenido. En el ejemplo histórico con recursos, `documents[]` enumera los documentos de producción y DSP, `assets[]` el WAV y los coeficientes, y `bindings[]` vincula el ID de un recurso del documento con el archivo declarado. Sigue esas declaraciones al abrir otro proyecto.
 
@@ -214,3 +210,39 @@ Consulta las versiones y operaciones que declara una implementación. Las eviden
 Conserva los bytes originales, calcula hashes y consulta diagnósticos. Cada operación indica sus versiones, límites y errores. [Ver guía](read/es/sdk/reference/python/bytes.md)
 
 [OSTF 6.0.0](read/es/spec/6.0/SPECIFICATION.md) · [Familias de formatos y migración](read/es/spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+<a id="edition-and-file-versions"></a>
+
+## Compatibilidad con versiones anteriores
+
+**OSTF 6.0 es el nombre de la edición completa.** Para compartir música, elige Lite, Core u OSTFP según lo que necesite el destinatario. Los números de cada documento sirven al implementar la lectura o escritura y al intercambiar archivos con aplicaciones anteriores.
+
+- **Añadido o ampliado en OSTF 6.0** — Por ejemplo, la edición define cuándo dos nombres de archivo entran en conflicto al resolver sus rutas dentro del proyecto (D6-111). Aquí se agrupan los cambios adoptados en 6.0.
+- **Heredado de OSTF 5.4** — Por ejemplo, se puede seguir enviando una progresión de acordes con Lite. Se conserva su significado anterior. Una aplicación antigua puede realizar esa operación y aun así carecer de soporte para un proyecto 6.0 completo.
+
+Las propuestas pendientes de adopción, como OSTF Tools, se indican como borradores.
+
+OSTF 5.4 introdujo Lite y 6.0 lo conserva. Core es el formato .ostf que ya estaba documentado en 5.3.
+
+Core 5.3, 5.4 y 6.0 incluyen este campo. Para migrar un archivo Core independiente, el SDK de Python indica que 5.3 no es una versión de origen admitida y detiene la conversión desde 5.4 si hay recursos externos sin verificar. Se conservan el archivo original y su carpeta de audio.
+
+<details>
+<summary>Para implementar la lectura y escritura: identificadores y migración</summary>
+
+| Archivo o tarea | Valores que se leen del archivo | Qué decide el lector |
+|---|---|---|
+| Acordes en Lite | `format: "OSTF-Lite"`, `version: "1.0.0"` | Cómo leer la hoja de acordes |
+| Partitura Core independiente | `format: "OSTF"`, `version: "6.0.0"` | Qué estructura y significado aplicar a la partitura |
+| Proyecto OSTFP de 6.0 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | Cómo leer la lista de archivos y la partitura declarada |
+| Abrir un proyecto antiguo de 5.4 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | Cómo leer un proyecto existente con sus reglas originales |
+
+Los identificadores independientes permiten que la lista de archivos evolucione sin cambiar cómo se interpreta la partitura. Para llevar una hoja Lite 1.0.0 a un proyecto 6.0, expándela a Core 5.4.0 y migra después la partitura a Core 6.0.0. Cambiar solo el número haría que se aplicaran reglas equivocadas al contenido. La versión del SDK identifica la biblioteca. [Norma publicada](read/es/spec/6.0/SPECIFICATION.md) · [Tabla de compatibilidad](read/es/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
+<details>
+<summary>Versiones de estos dos ejemplos</summary>
+
+`a-path-into-the-chorus.ostfp` usa Core 6.0.0 y Manifest 2.0.0. `04-portable-dsp.ostfp` usa Core 5.4.0 y Manifest 1.4.0.
+
+</details>

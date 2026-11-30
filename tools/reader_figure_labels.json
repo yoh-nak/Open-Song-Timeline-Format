@@ -679,25 +679,10 @@
     "es": "Rutas reales en dos proyectos distribuidos",
     "zh": "两个已分发项目中的实际成员路径"
   },
-  "6.0 score package": {
-    "ja": "6.0の楽譜パッケージ",
-    "es": "Proyecto con partitura 6.0",
-    "zh": "6.0 乐谱包"
-  },
-  "5.4 project with audio and DSP": {
-    "ja": "音声素材とDSPを含む5.4プロジェクト",
-    "es": "Proyecto 5.4 con audio y DSP",
-    "zh": "带音频素材和 DSP 的 5.4 项目"
-  },
   "Follow the manifest to resolve documents and assets. The directory names shown belong to these examples.": {
     "ja": "文書・素材の場所はManifestから解決します。図のディレクトリ名はこの例での配置です。",
     "es": "El Manifest indica dónde están los documentos y recursos. Las carpetas mostradas son las de estos ejemplos.",
     "zh": "根据 Manifest 定位文档和素材。图中的目录名取自这些示例。"
-  },
-  "The 6.0 example has three ZIP members. The 5.4 example also contains production and DSP documents, a WAV and filter coefficients.": {
-    "ja": "6.0の例は3メンバーです。5.4の例には制作・DSP文書、WAV、フィルター係数も入っています。",
-    "es": "El ejemplo 6.0 tiene tres miembros. El de 5.4 incluye documentos de producción y DSP, audio WAV y coeficientes de filtro.",
-    "zh": "6.0 示例包含三个成员。5.4 示例还包含制作与 DSP 文档、WAV 和滤波系数。"
   },
   "What runs, and what gets saved?": {
     "ja": "どこで動き、何が保存される？",
@@ -960,7 +945,7 @@
     "zh": "Node.js 编辑器和 Python 脚本可读取同一片段的音符。C++ 工作站和 Rust 曲库都可读取同一首歌的曲名和轨道名。"
   },
   "Chord chart · OSTF Lite": {
-    "ja": "コード進行とメロディー（OSTF Lite）",
+    "ja": "OSTF Liteのスコア（コード進行・メロディー）",
     "es": "Hoja de acordes · OSTF Lite",
     "zh": "传递和弦表 · OSTF Lite"
   },
@@ -970,13 +955,18 @@
     "zh": "传递音符和歌词 · OSTF Core"
   },
   "Score-only project": {
-    "ja": "Coreだけを含むプロジェクト",
+    "ja": "スコア（.ostf）を収めたプロジェクト",
     "es": "Proyecto con la partitura",
     "zh": "仅含乐谱的项目"
   },
-  "Legacy example with audio and DSP": {
-    "ja": "音声素材とDSPを含む旧版サンプル",
-    "es": "Ejemplo anterior con audio y DSP",
-    "zh": "含音频与 DSP 的旧版示例"
+  "Project with audio and DSP": {
+    "ja": "音声素材とDSPも含むプロジェクト",
+    "es": "Proyecto con audio y DSP",
+    "zh": "含音频素材和 DSP 的项目"
+  },
+  "The two archives contain different material. A standalone .ostf can also reference an external media folder.": {
+    "ja": "左右の違いは、梱包した内容です。単体の .ostf でも外部の素材フォルダを参照できます。",
+    "es": "Los dos archivos ZIP tienen contenidos distintos. Un .ostf independiente también puede referenciar audio externo.",
+    "zh": "两个 ZIP 打包的内容不同。独立 .ostf 也可以通过相对路径引用外部素材文件夹。"
   }
 }

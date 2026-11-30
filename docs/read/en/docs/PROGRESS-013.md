@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1267
+[All entries](PROGRESS.md) · 1201–1268
+
+<a id="2026-11-30単体スコアと素材フォルダの保存例"></a>
+## 2026-11-30 · Standalone scores with a media folder
+
+Revised the overview and ZIP diagrams. A standalone Core example links to its WAV by relative path. Sample scores passed the published schemas for 5.3, 5.4 and 6.0, and the WAV matched the digest in the 6.0 score. Introductory figures focus on use cases. The compatibility section covers older references and SDK migration limits.
 
 <a id="2026-11-30日本語ガイドでのファイル名と用途の表記"></a>
 ## 2026-11-30　Japanese names for files and musical content

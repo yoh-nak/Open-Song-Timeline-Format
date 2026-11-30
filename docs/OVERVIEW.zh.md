@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](OVERVIEW.md) [![日本語](images/nav/lang-ja.svg)](OVERVIEW.ja.md) [![Español](images/nav/lang-es.svg)](OVERVIEW.es.md) [![简体中文](images/nav/lang-zh.svg)](OVERVIEW.zh.md)
 
-把四小节的和弦进行发给乐队成员，可以从 **Lite** 开始。要交换每个音符和歌词的准确位置，请使用 **Core** 乐谱。若要在另一款 DAW 中连同录音和混音设置一起打开歌曲，请发送 **OSTFP** 工程。通过 **OSTF Tools**，兼容的宿主可以发现外部编辑器，并就选区内的编辑操作达成一致。
+把四小节的和弦进行发给乐队成员，可以从 **Lite** 开始。要交换每个音符和歌词的准确位置，请使用 **Core** 乐谱。独立的 **Core（.ostf）** 文件可以和录音文件夹一起传递。Core 记录音频的相对路径。要把歌曲、制作文档和素材打成一个文件，可以使用 **OSTFP**。 通过 **OSTF Tools**，兼容的宿主可以发现外部编辑器，并就选区内的编辑操作达成一致。
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
@@ -14,38 +14,15 @@
 |---|---|
 | [分享 Am–F–C–G](guides/zh/score.md#lite) | Lite 保存和弦名称及位置。 |
 | [反复时选用另一条录制片段](guides/zh/score.md#visit-note-window) | Core 将对同一小节的每次访问与演奏位置及选中的录制片段关联起来。 |
-| [在另一款 DAW 中打开人声录音](read/zh/examples/README.md) | OSTFP 封装乐谱、制作文档和已声明的素材，接收方可从清单中查找其位置。 |
+| [一起传递歌曲和录音](#standalone-media) | 在 Core 中用相对路径引用录音，再将文件和录音文件夹按原有结构一起复制。 |
 | [修改副歌的重音](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | 工具提交编辑建议，宿主检查目标与当前状态，确认编辑并保存乐谱。 |
 | [让 AI 只改编一个段落的贝斯](guides/zh/sessions.md#arrange) | 发送允许编辑的区间，比较生成引擎返回的候选结果，并选择一个采用。 |
+
+[使用旧版歌曲文件和素材文件夹](#edition-and-file-versions)
 
 <a id="file-structure"></a>
 
 ## 文件结构、运行时与 SDK
-
-<a id="edition-and-file-versions"></a>
-
-### “OSTF 6.0”指哪个版本？
-
-**OSTF 6.0 是整套规范的版本。** 交换音乐时，按对方需要的内容选择 Lite、Core 或 OSTFP。编写读写程序或与旧软件交换文件时，才需要查看各个文档的版本字段。
-
-- **OSTF 6.0 新增或扩展** — 例如，本版规定如何判定项目中两个文件名解析后是否发生路径冲突（D6-111）。6.0 正式采纳的变更归入这一类。
-- **继承自 OSTF 5.4** — 例如，在 6.0 中仍可用 Lite 传递和弦进行，并保留原有含义。旧应用可能支持这一操作，但不能因此推定它能打开整个 6.0 项目。
-
-OSTF Tools 等尚待正式采纳的提案标记为“草案”。
-
-<details>
-<summary>供读写程序开发者查阅：文件标识和迁移步骤</summary>
-
-| 文件或用途 | 从文件读取的值 | 读取程序据此决定什么 |
-|---|---|---|
-| Lite 和弦表 | `format: "OSTF-Lite"`, `version: "1.0.0"` | 如何读取和弦表 |
-| 独立 Core 乐谱 | `format: "OSTF"`, `version: "6.0.0"` | 采用哪套乐谱结构与语义 |
-| 6.0 的 OSTFP 项目 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 如何分别读取打包清单及其声明的乐谱 |
-| 打开旧版 5.4 项目 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 按原有规则读取既有项目 |
-
-使用独立标识后，打包清单可以更新，而乐谱本身的解释方式仍能保留。要把 Lite 1.0.0 和弦表放入 6.0 项目，先展开为 Core 5.4.0，再显式迁移到 Core 6.0.0。只改版本字符串会让读取规则与实际内容不符。SDK 的版本号标识软件库的发行版。 [正式规范](read/zh/spec/6.0/SPECIFICATION.md) · [文档兼容性对照表](read/zh/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
-
-</details>
 
 ### 两种 JSON 文档
 
@@ -55,9 +32,28 @@ Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
 
+<a id="standalone-media"></a>
+
+### 一起传递独立 .ostf 文件和音频文件夹
+
+本例中 Core 的 `resources[0].uri` 为 `"song/base.wav"`。应用从 .ostf 所在的文件夹沿这条路径即可打开 Daybreak 的试听录音。复制到另一台电脑时，请保持以下目录结构。
+
+```text
+workshop/
+├── daybreak-with-audio.ostf
+└── song/
+    └── base.wav
+```
+
+WAV 文件保存在文件夹中。引用给出文件位置，播放时机另行指定。
+
+[独立 Core 文件](../examples/sdk/workshop/daybreak-with-audio.ostf) · [引用的 WAV](../examples/sdk/workshop/song/base.wav)
+
 ### OSTFP 包内的文件与文件夹
 
 ![OSTFP 包内的文件与文件夹](images/structure/zh/project-members.svg)
+
+这两个 ZIP 的内容不同。独立 .ostf 也可以通过相对路径引用外部素材文件夹。
 
 在仅含乐谱的示例中，`manifest.json` 的 `score.path` 指向 `score.ostf`，可用 `score.sha256` 核对内容。在包含素材的旧版示例中，`documents[]` 列出制作及 DSP 文档，`assets[]` 列出 WAV 和滤波系数，`bindings[]` 将文档内的资源 ID 与声明的素材关联起来。打开其他项目时，也应按清单中的声明定位文件。
 
@@ -69,7 +65,7 @@ Lite 和弦表与 Core 乐谱各有独立的 JSON 根对象。在 Lite 示例中
 
 假设工具将一个音符的力度从 80 调为 96。试听只改变播放事件。保存编辑时，宿主核对项目、选区和修订版本，以可撤销的事务接受提案，将 96 写入乐谱。接收方即使没有安装该工具，也可以按保存的力度播放。
 
-*恢复工具链*时，可选的 Tools 草案复用 Production Session 可表达的设备顺序、实例 ID、旁通和设置。宿主保留缺失设备的状态，并报告无法执行的环节。对于乐器之前的附加音符处理链，部分表示方式仍在讨论中。在 5.4 DSP 示例中，`devices[0].portableDspGraphId` 指向 `dsp.json` 中的图。图中保存的是处理步骤。兼容的渲染器接收 PCM 并输出采样，可按需将结果保存为音频素材。
+*恢复工具链*时，可选的 Tools 草案复用 Production Session 可表达的设备顺序、实例 ID、旁通和设置。宿主保留缺失设备的状态，并报告无法执行的环节。对于乐器之前的附加音符处理链，部分表示方式仍在讨论中。在 DSP 示例中，`devices[0].portableDspGraphId` 指向 `dsp.json` 中的图。图中保存的是处理步骤。兼容的渲染器接收 PCM 并输出采样，可按需将结果保存为音频素材。
 
 [Tools 契约（草案）](read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/zh/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
@@ -214,3 +210,39 @@ A path into the chorus
 保留原始字节、计算哈希并读取诊断。各项操作的支持版本、限制和错误条件见对应参考条目。 [查看指南](read/zh/sdk/reference/python/bytes.md)
 
 [OSTF 6.0.0](read/zh/spec/6.0/SPECIFICATION.md) · [格式系列与迁移](read/zh/spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+<a id="edition-and-file-versions"></a>
+
+## 与旧文件的兼容性
+
+**OSTF 6.0 是整套规范的版本。** 交换音乐时，按对方需要的内容选择 Lite、Core 或 OSTFP。编写读写程序或与旧软件交换文件时，才需要查看各个文档的版本字段。
+
+- **OSTF 6.0 新增或扩展** — 例如，本版规定如何判定项目中两个文件名解析后是否发生路径冲突（D6-111）。6.0 正式采纳的变更归入这一类。
+- **继承自 OSTF 5.4** — 例如，在 6.0 中仍可用 Lite 传递和弦进行，并保留原有含义。旧应用可能支持这一操作，但不能因此推定它能打开整个 6.0 项目。
+
+OSTF Tools 等尚待正式采纳的提案标记为“草案”。
+
+OSTF 5.4 加入了 Lite，6.0 继续沿用。Core 是原有的 .ostf 格式，5.3 的正式规范已对它作出说明。
+
+Core 5.3、5.4 和 6.0 都有这个引用字段。 在迁移独立 Core 文件时，Python SDK 会提示不支持以 5.3 为源版本；对于 5.4，若外部素材未经验证，也会停止转换。原文件和素材文件夹仍可使用。
+
+<details>
+<summary>供读写程序开发者查阅：文件标识和迁移步骤</summary>
+
+| 文件或用途 | 从文件读取的值 | 读取程序据此决定什么 |
+|---|---|---|
+| Lite 和弦表 | `format: "OSTF-Lite"`, `version: "1.0.0"` | 如何读取和弦表 |
+| 独立 Core 乐谱 | `format: "OSTF"`, `version: "6.0.0"` | 采用哪套乐谱结构与语义 |
+| 6.0 的 OSTFP 项目 | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 如何分别读取打包清单及其声明的乐谱 |
+| 打开旧版 5.4 项目 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 按原有规则读取既有项目 |
+
+使用独立标识后，打包清单可以更新，而乐谱本身的解释方式仍能保留。要把 Lite 1.0.0 和弦表放入 6.0 项目，先展开为 Core 5.4.0，再显式迁移到 Core 6.0.0。只改版本字符串会让读取规则与实际内容不符。SDK 的版本号标识软件库的发行版。 [正式规范](read/zh/spec/6.0/SPECIFICATION.md) · [文档兼容性对照表](read/zh/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
+<details>
+<summary>查看这两个示例的版本</summary>
+
+`a-path-into-the-chorus.ostfp` 使用 Core 6.0.0 和 Manifest 2.0.0。`04-portable-dsp.ostfp` 使用 Core 5.4.0 和 Manifest 1.4.0。
+
+</details>

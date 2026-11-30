@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="880" height="483" viewBox="0 0 880 483" role="img" aria-labelledby="title desc">
-<title id="title">Open the project as a ZIP</title><desc id="desc">The 6.0 example has three ZIP members. The 5.4 example also contains production and DSP documents, a WAV and filter coefficients.</desc>
+<title id="title">Open the project as a ZIP</title><desc id="desc">The two archives contain different material. A standalone .ostf can also reference an external media folder.</desc>
 <style>text{font-family:Arial,'Yu Gothic','Microsoft YaHei',sans-serif;fill:#153c46}.head{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#385863}.label{font-size:16px;font-weight:700}.body{font-size:15px}.small{font-size:13px}.mono{font:14px Consolas,monospace}.code{font:600 15px Consolas,monospace;fill:#134e4a}.white{font-size:16px;font-weight:700;fill:#fff}</style>
 <rect x="0" y="0" width="880" height="483" rx="14" fill="#f8faf7"/>
 <text x="22" y="36" class="head" text-anchor="start">Open the project as a ZIP</text>
@@ -8,7 +8,7 @@
 <rect x="427" y="82" width="433" height="363" rx="7" fill="#e0efe8"/>
 <text x="38" y="113" class="label" text-anchor="start">Score-only project</text>
 <text x="38" y="139" class="mono" text-anchor="start">a-path-into-the-chorus.ostfp</text>
-<text x="446" y="113" class="label" text-anchor="start">Legacy example with audio and DSP</text>
+<text x="446" y="113" class="label" text-anchor="start">Project with audio and DSP</text>
 <text x="446" y="139" class="mono" text-anchor="start">04-portable-dsp.ostfp</text>
 <path d="M36 152 L397 152" stroke="#9caeab" stroke-width="1.5" fill="none"/>
 <path d="M444 152 L842 152" stroke="#9caeab" stroke-width="1.5" fill="none"/>
@@ -48,5 +48,5 @@
 <path d="M482 391 L495 391" stroke="#9caeab" stroke-width="1.5" fill="none"/>
 <text x="503" y="396" class="mono" text-anchor="start">two-tap.f64le</text>
 <text x="446" y="426" class="small" text-anchor="start">manifest.json → documents[], assets[], bindings[]</text>
-<text x="22" y="468" class="small" text-anchor="start">Follow the manifest to resolve documents and assets. The directory names shown belong to these examples.</text>
+<text x="22" y="468" class="small" text-anchor="start">The two archives contain different material. A standalone .ostf can also reference an external media folder.</text>
 </svg>

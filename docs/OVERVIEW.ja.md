@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](OVERVIEW.md) [![日本語](images/nav/lang-ja.svg)](OVERVIEW.ja.md) [![Español](images/nav/lang-es.svg)](OVERVIEW.es.md) [![简体中文](images/nav/lang-zh.svg)](OVERVIEW.zh.md)
 
-バンドに4小節のコード進行を渡すなら **OSTF Lite**、音符や歌詞の正確な位置を渡すなら **Core** を使います。同じ曲を別のDAWで録音やミキサー設定と一緒に開くには **OSTFP** を渡します。**OSTF Tools** は、ホストが外部エディターを発見し、選択範囲の編集を提案・確定するための任意の契約です。
+バンドに4小節のコード進行を渡すなら **OSTF Lite**、音符や歌詞の正確な位置を渡すなら **Core** を使います。単体の **Core（.ostf）** と録音フォルダを一緒に渡せます。Coreには録音への相対パスを記録します。制作文書も含めて1ファイルにまとめる方法が **OSTFP** です。 **OSTF Tools** は、ホストが外部エディターを発見し、選択範囲の編集を提案・確定するための任意の契約です。
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
@@ -14,52 +14,48 @@
 |---|---|
 | [Am・F・C・Gを渡す](guides/ja/score.md#lite) | Liteでコード名と位置を渡します。 |
 | [反復の2回目に別テイクを選ぶ](guides/ja/score.md#visit-note-window) | Coreでは同じ小節への各Visitに演奏位置と採用テイクが対応します。 |
-| [別のDAWで歌の録音と伴奏を開く](read/ja/examples/README.md) | OSTFPでScore、制作文書、宣言済みの素材を渡します。受け手はManifestで素材の場所を調べます。 |
+| [スコアを録音と一緒に渡す](#standalone-media) | Coreと録音フォルダを相対パスで結び付け、同じ配置でコピーします。 |
 | [サビのアクセントを変える](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) | ツールが変更を提案し、ホストが対象と現在状態を確認して確定し、編集済みのScoreを保存します。 |
 | [サビのベースだけAIに編曲してもらう](guides/ja/sessions.md#arrange) | 編集を許す範囲を送信し、生成エンジンが返した候補を比較して採用します。 |
+
+[旧版の .ostf や素材フォルダを使う場合](#edition-and-file-versions)
 
 <a id="file-structure"></a>
 
 ## ファイル構造・実行時の処理・SDK
 
-<a id="edition-and-file-versions"></a>
-
-### 「OSTF 6.0」はどの版を指す？
-
-**OSTF 6.0は規格一式の名前です。** 楽曲を作る人は、渡したい内容に合わせてLite、Core、OSTFPを選べます。版番号を意識するのは、主に読み書きするソフトを実装するときや、古いソフトと交換するときです。
-
-- **OSTF 6.0で追加・拡張** — たとえば、プロジェクト内のファイル名を照合し、同じパスとして衝突する組み合わせを検出する規則を定めました（D6-111）。6.0で採用した変更はこの区分に掲載します。
-- **OSTF 5.4から継承** — たとえば、Liteでコード進行を渡す方法は6.0でも使えます。旧版で定めた意味を保つ項目です。これだけで5.4のアプリが6.0のプロジェクト全体を開ける保証にはなりません。
-
-OSTF Toolsのように正式採用前の提案には「草案」と表示します。
-
-<details>
-<summary>ファイルを読み書きする人向け：実ファイルに入る番号と移行手順</summary>
-
-| ファイル／用途 | 実ファイルで照合する値 | 何を判断するか |
-|---|---|---|
-| OSTF Lite（.ostfl.json） | `format: "OSTF-Lite"`, `version: "1.0.0"` | Liteの読み取り規則を選ぶ |
-| 単体のOSTF Coreファイル | `format: "OSTF"`, `version: "6.0.0"` | Coreの構造と意味を選ぶ |
-| 6.0のOSTFPプロジェクト | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 梱包目録と、中に入るCoreファイルの読み取り規則をそれぞれ選ぶ |
-| 旧5.4のOSTFPを開く場合 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 既存プロジェクトを従来の規則で読む |
-
-番号を分けているのは、たとえば梱包目録だけが変わったときにも、ノートやコードの解釈や以前のファイルとの交換を保つためです。6.0のプロジェクトへ書き出す場合は、SDKでLite 1.0.0を展開してCore 5.4.0を得たあと、Core 6.0.0へ明示的に移行します。JSONの数字だけを変えると、内容と読み取り規則が食い違います。SDKのリリース番号はライブラリの配布版を表します。 [正式規格](read/ja/spec/6.0/SPECIFICATION.md) · [文書ごとの対応表](read/ja/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
-
-</details>
-
 ### 2種類のJSON文書
 
 ![2種類のJSON文書](images/structure/ja/song-json.svg)
 
-LiteとCoreはそれぞれ独立したJSON文書です。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。
+OSTF Liteのスコア（.ostfl.json）とCoreのスコア（.ostf）は、それぞれ単独で保存できるJSONファイルです。Liteの例では1小節目のコードを `sections[0].chords[0]`（`"Am"`）で読めます。Coreの例では `harmony.chords[0]` にコードの開始位置と長さがtickで入り、メロディーの最初の音は `tracks[0].clips[0].notes[0]` にあります。
 
 [four-bars.ostfl.json](../examples/sdk/four-bars.ostfl.json) · [a-path-into-the-chorus.ostf](../examples/6.0/a-path-into-the-chorus.ostf)
+
+<a id="standalone-media"></a>
+
+### 単体の .ostf と素材フォルダを渡す
+
+この例では、Coreの `resources[0].uri` に `"song/base.wav"` が入っています。アプリが `.ostf` のあるフォルダを起点にこのパスをたどると、Daybreakの試聴用WAVを開けます。別のPCに渡すときは、次の配置のまま両方をコピーします。
+
+```text
+workshop/
+├── daybreak-with-audio.ostf
+└── song/
+    └── base.wav
+```
+
+WAV本体はフォルダに残ります。参照が示すのはファイルの場所で、再生タイミングは別に指定します。
+
+[単体のCore](../examples/sdk/workshop/daybreak-with-audio.ostf) · [参照先のWAV](../examples/sdk/workshop/song/base.wav)
 
 ### OSTFPの中のファイルとフォルダ
 
 ![OSTFPの中のファイルとフォルダ](images/structure/ja/project-members.svg)
 
-Coreファイルだけを梱包した例では `manifest.json` の `score.path` が `score.ostf` を指し、`score.sha256` で中身を照合できます。右の旧版サンプルでは `documents[]` に制作・DSP文書、`assets[]` にWAVとフィルター係数が載ります。`bindings[]` は文書内の資源IDを素材のIDに結び付けます。別のプロジェクトを開くときも、ファイル名を決め打ちせずManifestの宣言をたどります。
+この2例で素材の有無が違うのは、梱包した内容が異なるためです。単体の .ostf でも外部素材を参照できます。
+
+左の例では、スコア（.ostf）をプロジェクトに収めています。 `manifest.json` の `score.path` が `score.ostf` を指し、`score.sha256` で中身を照合できます。右の音声素材入りの例では `documents[]` に制作・DSP文書、`assets[]` にWAVとフィルター係数が載ります。`bindings[]` は文書内の資源IDを素材のIDに結び付けます。別のプロジェクトを開くときも、ファイル名を決め打ちせずManifestの宣言をたどります。
 
 [a-path-into-the-chorus.ostfp](../examples/6.0/a-path-into-the-chorus.ostfp) · [04-portable-dsp.ostfp](../examples/5.4/04-portable-dsp.ostfp)
 
@@ -69,7 +65,7 @@ Coreファイルだけを梱包した例では `manifest.json` の `score.path` 
 
 ツールでノートの強さを80から96にする例です。試聴では再生イベントだけが変わります。保存するには、ホストがプロジェクト・選択範囲・改訂を照合し、提案をUndo可能な編集として確定して、Coreのノートに96を書き込みます。受け手は同じツールを持っていなくても、保存済みの強さで演奏できます。
 
-*ツール構成を再現する*場合は、任意のOSTF Tools草案に従い、Production Sessionで表せるデバイスの順序、インスタンスID、バイパス、設定を保存します。ホストは未設置の機器の状態を保持し、実行できない段を知らせます。音源より前の追加ノート処理チェーンには、表現方法が引き続き検討中の部分があります。DSPの5.4の例では `devices[0].portableDspGraphId` が `dsp.json` のグラフを指定します。ここに保存するのは処理手順です。対応レンダラーにPCMを入力するとサンプルが得られ、必要なら音声素材として保存できます。
+*ツール構成を再現する*場合は、任意のOSTF Tools草案に従い、Production Sessionで表せるデバイスの順序、インスタンスID、バイパス、設定を保存します。ホストは未設置の機器の状態を保持し、実行できない段を知らせます。音源より前の追加ノート処理チェーンには、表現方法が引き続き検討中の部分があります。DSPの例では `devices[0].portableDspGraphId` が `dsp.json` のグラフを指定します。ここに保存するのは処理手順です。対応レンダラーにPCMを入力するとサンプルが得られ、必要なら音声素材として保存できます。
 
 [Toolsの契約（草案）](read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [renderPortableDspSerial](read/ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [render_portable_dsp_serial](read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
@@ -214,3 +210,39 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 原本のバイトを保持し、ハッシュや診断を取得します。対象バージョン、上限、エラー条件は操作別のリファレンスを参照してください。 [詳しく読む](read/ja/sdk/reference/python/bytes.md)
 
 [OSTF 6.0.0](read/ja/spec/6.0/SPECIFICATION.md) · [形式系列と移行](read/ja/spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
+
+<a id="edition-and-file-versions"></a>
+
+## 旧版ファイルとの互換性
+
+**OSTF 6.0は規格一式の名前です。** 楽曲を作る人は、渡したい内容に合わせてLite、Core、OSTFPを選べます。版番号を意識するのは、主に読み書きするソフトを実装するときや、古いソフトと交換するときです。
+
+- **OSTF 6.0で追加・拡張** — たとえば、プロジェクト内のファイル名を照合し、同じパスとして衝突する組み合わせを検出する規則を定めました（D6-111）。6.0で採用した変更はこの区分に掲載します。
+- **OSTF 5.4から継承** — たとえば、Liteでコード進行を渡す方法は6.0でも使えます。旧版で定めた意味を保つ項目です。これだけで5.4のアプリが6.0のプロジェクト全体を開ける保証にはなりません。
+
+OSTF Toolsのように正式採用前の提案には「草案」と表示します。
+
+5.4で追加されたLiteは6.0にも継承されています。Coreは5.3の正式規格にも登場する、従来の .ostf です。
+
+5.3・5.4・6.0の各Coreスキーマに、この参照を記録する欄があります。Python SDKの単体Core移行では、5.3は入力版が対応外、5.4も外部素材が未検証なら変換を保留します。いずれの場合も、元ファイルと素材フォルダはそのまま利用できます。
+
+<details>
+<summary>ファイルを読み書きする人向け：実ファイルに入る番号と移行手順</summary>
+
+| ファイル／用途 | 実ファイルで照合する値 | 何を判断するか |
+|---|---|---|
+| OSTF Lite（.ostfl.json） | `format: "OSTF-Lite"`, `version: "1.0.0"` | Liteの読み取り規則を選ぶ |
+| 単体のOSTF Coreファイル | `format: "OSTF"`, `version: "6.0.0"` | Coreの構造と意味を選ぶ |
+| 6.0のOSTFPプロジェクト | `packageVersion: "2.0.0"`, `score.version: "6.0.0"` | 梱包目録と、中に入るCoreファイルの読み取り規則をそれぞれ選ぶ |
+| 旧5.4のOSTFPを開く場合 | `packageVersion: "1.4.0"`, `score.version: "5.4.0"` | 既存プロジェクトを従来の規則で読む |
+
+番号を分けているのは、たとえば梱包目録だけが変わったときにも、ノートやコードの解釈や以前のファイルとの交換を保つためです。6.0のプロジェクトへ書き出す場合は、SDKでLite 1.0.0を展開してCore 5.4.0を得たあと、Core 6.0.0へ明示的に移行します。JSONの数字だけを変えると、内容と読み取り規則が食い違います。SDKのリリース番号はライブラリの配布版を表します。 [正式規格](read/ja/spec/6.0/SPECIFICATION.md) · [文書ごとの対応表](read/ja/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
+
+</details>
+
+<details>
+<summary>サンプルの版を確認する</summary>
+
+`a-path-into-the-chorus.ostfp` はCore 6.0.0／Manifest 2.0.0、`04-portable-dsp.ostfp` はCore 5.4.0／Manifest 1.4.0を使っています。
+
+</details>
