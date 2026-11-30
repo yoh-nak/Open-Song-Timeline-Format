@@ -5,7 +5,16 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 1201–1294
+[Todos los registros](PROGRESS.md) · 1201–1295
+
+<a id="インストールしたsdkでソフトサチュレーションの精度を測定"></a>
+## Medición de la curva de saturación suave en los SDK instalados
+
+En Windows se procesaron 2049 cuadros estéreo. Frente a una referencia decimal de 100 dígitos, los errores absolutos máximos fueron 1,39 × 10⁻¹⁶ en JavaScript y 7,04 × 10⁻¹⁷ en Python. Ambos cumplieron el límite de 2⁻⁴⁸ aunque los hashes PCM difirieron.
+
+La verificación de paquetes registra los hashes de entrada y salida, el entorno de ejecución, el canal y el cuadro con mayor error. Hay que contrastar los informes de los tres sistemas de CI antes de fijar la versión candidata.
+
+`develop` · `762fb2dcb04b6c434873627989e8f4861346d65c` · [PCM](../../../guides/es/audio.md#soft-saturation) · [Python](../../../../tools/measure_serial_tanh.py)
 
 <a id="インストールした両sdkでtanhサチュレーションを検証"></a>
 ## Verificar la saturación tanh en los dos SDK instalados

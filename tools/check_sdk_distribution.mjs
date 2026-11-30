@@ -141,6 +141,10 @@ const tanhExamples = {
 };
 for (const output of Object.values(tanhExamples)) assert.equal(output, "0.761594 -0.761594");
 console.log("PASS static tanh PCM examples in both installed SDKs");
+const tanhMeasurement = JSON.parse(run(python, ["-I", join(root, "tools", "measure_serial_tanh.py"),
+  process.execPath, join(installed, "dist", "index.js"), pythonTarget]));
+console.log("PASS measured tanh transfer curve (maximum absolute errors):",
+  tanhMeasurement.javascript.maxAbsoluteError, tanhMeasurement.python.maxAbsoluteError);
 const standaloneResources = {
   migrationJavascript: run(process.execPath, [join(root, "tools", "check_supplied_core_migration.mjs"), join(installed, "dist", "index.js")]),
   migrationPython: run(python, ["-I", join(root, "tools", "check_supplied_core_migration.py"), pythonTarget]),
@@ -445,7 +449,7 @@ const verification = {
   sourceCheckout: { started: sourceCheckoutStarted, finished: observeSourceCheckout() },
   nodeVersion: process.version, typescriptVersion, pythonVersion, setuptoolsVersion,
   npmArchive: await identify(tarball), pythonWheel: await identify(wheel), installedCliSmoke: "passed",
-  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples,
+  standaloneResources, installedExchangePeers: exchangePeers, installedHardClip, tanhExamples, tanhMeasurement,
   installedCliLog: { filename: cliLogName, ...await identify(cliLogPath) },
   installedPreparedSessionRouteCli: "passed",
   nativeToolInputs,

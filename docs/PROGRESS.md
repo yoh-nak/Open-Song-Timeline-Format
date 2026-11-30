@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストールしたSDKでソフトサチュレーションの精度を測定
+
+Windowsで2,049ステレオフレームを処理し、100桁の十進演算で求めた基準値と照合した。最大絶対誤差はJavaScriptで1.39 × 10⁻¹⁶、Pythonで7.04 × 10⁻¹⁷。両者のPCMハッシュは異なり、どちらも許容誤差2⁻⁴⁸を満たした。
+
+配布検証で入力と出力のハッシュ、実行環境、誤差が最大になったチャンネルとフレームを記録する。候補版を確定する前に3つのOSのCI記録を照合する。
+
+`develop` · `762fb2dcb04b6c434873627989e8f4861346d65c` · [PCM](guides/ja/audio.md#soft-saturation) · [Python](../tools/measure_serial_tanh.py)
+
 ## インストールした両SDKでtanhサチュレーションを検証
 
 Windowsで開発版npmとwheelを隔離導入し、両SDKでDSPの2つの文書版それぞれについて独立計算した基準11ケースに合格した。サンプルが表示する左右の値は小数点以下6桁で一致した。検証済みの0.9.0配布物では同じグラフに対して未対応の診断を確認した。規格と公開版は従来どおり。

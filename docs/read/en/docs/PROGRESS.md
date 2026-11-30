@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [1201–1294](PROGRESS-013.md) | 2026-11-30 | Verify static tanh saturation in the installed SDKs |
+| [1201–1295](PROGRESS-013.md) | 2026-11-30 | Measure the soft saturation curve in installed SDKs |
 | [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |
 | [1001–1100](PROGRESS-011.md) | — | Distinguish Render re-publishing and unknown extensions reviews |
 | [901–1000](PROGRESS-010.md) | — | C++ Direction Summary to get the vocalFreedom settings and candidates |

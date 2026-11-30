@@ -61,6 +61,8 @@ The example sets drive, ceiling and mix to 1. Select the soft graph and pass dec
 
 [OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
 
+To check a port of this effect, sweep the left input from −8 to +8 in steps of 1/128 and reverse the sign on the right. Compare each output sample with tanh of its input. In the Windows test the largest error across all 4,098 samples was about 1.39 × 10⁻¹⁶ in JavaScript and 7.04 × 10⁻¹⁷ in Python. Both satisfied the absolute tolerance of 2⁻⁴⁸. A different PCM hash can therefore be consistent with the same curve.
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

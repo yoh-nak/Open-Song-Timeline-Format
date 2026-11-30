@@ -7300,5 +7300,23 @@
     "ja": "次は入力範囲を広げて入出力曲線の最大絶対誤差を実測し、実行環境とともに記録する。先行のC++工程はLinux・macOSの録音照合を含むCI全5ジョブが成功した。",
     "es": "A continuación se medirá el error absoluto máximo de la curva en un intervalo de entrada más amplio y se registrará el entorno de ejecución. El hito anterior de C++ superó los cinco trabajos de CI, incluidas las pruebas nativas de grabaciones en Linux y macOS.",
     "zh": "下一步扩大输入范围，实测传输曲线的最大绝对误差并一并记录运行环境。先前的 C++ 里程碑已通过全部五项 CI，包括 Linux 和 macOS 的原生录音核对测试。"
+  },
+  "インストールしたSDKでソフトサチュレーションの精度を測定": {
+    "en": "Measure the soft saturation curve in installed SDKs",
+    "ja": "インストールしたSDKでソフトサチュレーションの精度を測定",
+    "es": "Medición de la curva de saturación suave en los SDK instalados",
+    "zh": "测量已安装 SDK 的软饱和曲线"
+  },
+  "Windowsで2,049ステレオフレームを処理し、100桁の十進演算で求めた基準値と照合した。最大絶対誤差はJavaScriptで1.39 × 10⁻¹⁶、Pythonで7.04 × 10⁻¹⁷。両者のPCMハッシュは異なり、どちらも許容誤差2⁻⁴⁸を満たした。": {
+    "en": "The Windows run rendered 2,049 stereo frames. Against a 100-digit decimal reference, the maximum absolute errors were 1.39 × 10⁻¹⁶ in JavaScript and 7.04 × 10⁻¹⁷ in Python. Both met the 2⁻⁴⁸ limit even though their PCM hashes differed.",
+    "ja": "Windowsで2,049ステレオフレームを処理し、100桁の十進演算で求めた基準値と照合した。最大絶対誤差はJavaScriptで1.39 × 10⁻¹⁶、Pythonで7.04 × 10⁻¹⁷。両者のPCMハッシュは異なり、どちらも許容誤差2⁻⁴⁸を満たした。",
+    "es": "En Windows se procesaron 2049 cuadros estéreo. Frente a una referencia decimal de 100 dígitos, los errores absolutos máximos fueron 1,39 × 10⁻¹⁶ en JavaScript y 7,04 × 10⁻¹⁷ en Python. Ambos cumplieron el límite de 2⁻⁴⁸ aunque los hashes PCM difirieron.",
+    "zh": "Windows 上渲染了 2,049 个立体声帧。与 100 位十进制参考值相比，JavaScript 和 Python 的最大绝对误差分别为 1.39 × 10⁻¹⁶ 和 7.04 × 10⁻¹⁷。两者均满足 2⁻⁴⁸ 的容差，PCM 哈希值不同。"
+  },
+  "配布検証で入力と出力のハッシュ、実行環境、誤差が最大になったチャンネルとフレームを記録する。候補版を確定する前に3つのOSのCI記録を照合する。": {
+    "en": "The distribution check now records the input and output hashes, runtime versions and the channel and frame with the largest error. Compare the reports from all three CI operating systems before freezing this SDK candidate.",
+    "ja": "配布検証で入力と出力のハッシュ、実行環境、誤差が最大になったチャンネルとフレームを記録する。候補版を確定する前に3つのOSのCI記録を照合する。",
+    "es": "La verificación de paquetes registra los hashes de entrada y salida, el entorno de ejecución, el canal y el cuadro con mayor error. Hay que contrastar los informes de los tres sistemas de CI antes de fijar la versión candidata.",
+    "zh": "分发验证会记录输入和输出的哈希值、运行环境以及出现最大误差的声道和帧。确定候选版本前，需核对三个操作系统的 CI 报告。"
   }
 }

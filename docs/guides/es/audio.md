@@ -61,6 +61,8 @@ El ejemplo usa drive, ceiling y mix iguales a 1. Elige el grafo soft y pasa mues
 
 [OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
 
+Para comprobar otra implementación, recorre la entrada izquierda de −8 a +8 en pasos de 1/128 e invierte el signo en la derecha. Compara cada muestra de salida con la tanh de su entrada. En Windows, el error máximo entre las 4098 muestras fue de aproximadamente 1,39 × 10⁻¹⁶ en JavaScript y 7,04 × 10⁻¹⁷ en Python. Ambos resultados reprodujeron la curva dentro de la tolerancia absoluta de 2⁻⁴⁸, con hashes PCM diferentes.
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

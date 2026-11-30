@@ -25,9 +25,32 @@
       "exampleOutputs": {
         "javascript": "0.761594 -0.761594",
         "python": "0.761594 -0.761594"
+      },
+      "windowsTanhSweep": {
+        "sourceCommit": "762fb2dcb04b6c434873627989e8f4861346d65c",
+        "reference": "100 significant decimal digits; 2049 stereo frames at 48000 Hz, inputs -8 to 8 by 1/128, inverted right channel",
+        "maxAbsoluteTolerance": "2^-48",
+        "jsMaxAbsoluteError": "1.391203941985E-16",
+        "pyMaxAbsoluteError": "7.040437860590E-17",
+        "jsWorstFrameChannel": [
+          908,
+          0
+        ],
+        "pyWorstFrameChannel": [
+          898,
+          0
+        ],
+        "node": "24.19.0",
+        "python": "3.13.9",
+        "samePcmBytes": false,
+        "inputSha256": "3e5ccf8fce2da09cf0d3b058e2a851e7aaa8bfe0c7e34331aacf27e077cae63b",
+        "projectSha256": "9429b6d63eb366581ee3ebc82168e3baf6145eba6af709063910a3983e947f4d",
+        "jsPcmSha256": "2c4f71a6371b4b5e63bb1cabb739bf671f08816059562d98ac2a4f7e67a83a47",
+        "pyPcmSha256": "e18f6e4a397258dedda03454f653407277f4d0bb53d8887275fb0f12ddaa04e9",
+        "probe": "tools/measure_serial_tanh.py"
       }
     },
-    "next": "Use examples/sdk/serial-tanh.ostfp to measure peak absolute error across a dense signal sweep, identify the runtime and check CI on Linux and macOS.",
+    "next": "Inspect tanhMeasurement from the three installed-distribution CI jobs. Record observed runtime, platform, hashes and errors for the same input before fixing a candidate.",
     "release": "Development only. SDK 0.7.0–0.9.0 release candidates remain separately pinned pending publication authorization.",
     "reference": "Four reader editions validated: 488 pages, 5152 API entries, 123 localized illustrations; 610 manual and example pages with 1297 unique linked destinations."
   },

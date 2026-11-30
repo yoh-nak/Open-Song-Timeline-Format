@@ -23,10 +23,17 @@ def reference_tanh(value):
         return value
     if abs(value) >= 20:
         return math.copysign(1.0, value)
+    return float(decimal_tanh(value))
+
+
+def decimal_tanh(value):
+    """Evaluate on a bounded interval for the PCM sweep, retaining 100-digit precision."""
     with localcontext() as context:
         context.prec = 100
         exp = (2 * Decimal.from_float(abs(value))).exp()
-        return math.copysign(float((exp - 1) / (exp + 1)), value)
+        result = (exp - 1) / (exp + 1)
+        return -result if value < 0 else result
+
 
 
 def evaluate(case, defaults):

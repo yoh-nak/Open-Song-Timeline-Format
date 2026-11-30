@@ -61,6 +61,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-tanh.ostfp) · [JSON](../../../examples/sdk/serial-tanh.dsp.json) · [JavaScript](../../../examples/sdk/render-tanh.mjs) · [Python](../../../examples/sdk/render-tanh.py)
 
+要验证另一种实现，可将左声道输入从 −8 到 +8 每次增加 1/128，并在右声道使用相反的符号。逐样本比较输出与输入的 tanh 值。在 Windows 上测量 4,098 个样本，JavaScript 的最大误差约为 1.39 × 10⁻¹⁶，Python 约为 7.04 × 10⁻¹⁷。两者的 PCM 哈希值不同，但都在 2⁻⁴⁸ 的绝对容差内复现了同一曲线。
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

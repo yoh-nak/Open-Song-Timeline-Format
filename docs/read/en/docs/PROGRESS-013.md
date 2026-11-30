@@ -5,7 +5,16 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1201–1294
+[All entries](PROGRESS.md) · 1201–1295
+
+<a id="インストールしたsdkでソフトサチュレーションの精度を測定"></a>
+## Measure the soft saturation curve in installed SDKs
+
+The Windows run rendered 2,049 stereo frames. Against a 100-digit decimal reference, the maximum absolute errors were 1.39 × 10⁻¹⁶ in JavaScript and 7.04 × 10⁻¹⁷ in Python. Both met the 2⁻⁴⁸ limit even though their PCM hashes differed.
+
+The distribution check now records the input and output hashes, runtime versions and the channel and frame with the largest error. Compare the reports from all three CI operating systems before freezing this SDK candidate.
+
+`develop` · `762fb2dcb04b6c434873627989e8f4861346d65c` · [PCM](../../../guides/en/audio.md#soft-saturation) · [Python](../../../../tools/measure_serial_tanh.py)
 
 <a id="インストールした両sdkでtanhサチュレーションを検証"></a>
 ## Verify static tanh saturation in the installed SDKs
