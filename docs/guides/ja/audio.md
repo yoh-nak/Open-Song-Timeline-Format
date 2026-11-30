@@ -61,6 +61,10 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
 
+![同じ時点でステレオに2つ、モノラルに1つの値がある](../../images/workshop/ja/pcm-channel-mismatch.svg)
+
+テイクがステレオで、基準音がモノラルの場合はどうでしょうか。図の2つの音声は同じクロックで、数値は各ビット深度での保存値です。モノラルの1つの値から左右それぞれの値は決まりません。SDKはチャンネル数の違いを返し、ピーク差の計算前に終了します。共同制作者が同じプロジェクト・レポート・録音を照合できるように、比較できなかった理由を監査記録に保存できます。
+
 <a name="soft-saturation"></a>
 
 ## ソフトサチュレーションでピークが丸くなる仕組み

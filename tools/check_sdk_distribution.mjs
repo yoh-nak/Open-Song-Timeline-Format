@@ -204,6 +204,7 @@ console.log("Checking isolated npm and wheel CLI entry points...");
 const result = run(process.execPath, [join(root, "tools", "check_installed_sdk_clis.mjs"), installed, python, pythonTarget]);
 assert.deepEqual(await identifyNativeInputs(), nativeToolInputs, "Native tool test inputs changed during verification");
 for (const label of ["npm", "Python"]) {
+  assert.ok(result.split(/\r?\n/u).includes(label + ": verified peer mixed-depth PCM audit (stereo versus mono)"));
   assert.ok(result.split(/\r?\n/u).includes(label + ": prepared session route, absence and invalid snapshot verified"),
     "Missing installed prepared session CLI evidence for " + label);
 }

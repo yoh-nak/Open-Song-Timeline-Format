@@ -250,7 +250,7 @@ await recomputePackagedObservation(source, maxProfileBytes, claimId, evidenceInd
 
 **戻り値** `Promise<Readonly<{ externallySuppliedResourceIds: readonly string[]; scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; ... 19 more ...; reference: Readonly<...>; } | { ...; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L750) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1454)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L750) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し](../../../../../../examples/sdk/pcm-depth/compare-project.mjs#L10)
 
 ## recordPackagedEqualityObservation
 

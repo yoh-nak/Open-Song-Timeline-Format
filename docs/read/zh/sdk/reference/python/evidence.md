@@ -292,7 +292,7 @@ recompute_packaged_observation(source: bytes | bytearray, max_profile_bytes: int
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L395) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1888)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L395) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations) · [调用示例](../../../../../../examples/sdk/pcm-depth/compare-project.py#L10)
 
 ## record_packaged_equality_observation
 

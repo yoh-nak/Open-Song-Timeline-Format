@@ -7636,5 +7636,23 @@
     "ja": "f255e85fのCIは全5ジョブに合格した。Windows・Ubuntu・macOSの各配布記録で、検証開始・終了時のクリーンなコミット、単体サンプルの出力、両SDKのwave-pcm-comparison対応宣言を確認した。",
     "es": "Los cinco trabajos de CI pasaron en f255e85f. Los registros de Windows, Ubuntu y macOS confirman el mismo código limpio al inicio y al final, el resultado del ejemplo independiente y la declaración wave-pcm-comparison en los dos SDK instalados.",
     "zh": "提交 f255e85f 的五项 CI 任务全部通过。Windows、Ubuntu 和 macOS 的分发记录均证实运行前后使用同一干净提交、独立示例结果一致，且两种已安装的 SDK 均声明 wave-pcm-comparison。"
+  },
+  "チャンネル数が違う録音の監査記録をSDK間で交換": {
+    "en": "Exchange a channel-mismatch audit between SDKs",
+    "ja": "チャンネル数が違う録音の監査記録をSDK間で交換",
+    "es": "Intercambiar una auditoría de canales incompatibles",
+    "zh": "跨 SDK 交换声道数不匹配的审计记录"
+  },
+  "WindowsにインストールしたJavaScript・Python SDKで、24ビットのステレオと16ビットのモノラルを使うテスト用プロジェクトからそれぞれ監査記録を出力した。各Validatorは相手が保存した記録を読み、プロジェクトと両録音の識別情報を照合し、入力に問題のある6ケースも正しく拒否した。ピーク差・RMSの計算結果は生成していない。4言語のガイドに、2フレームの値から比較を中止する理由を読み取れる図を追加した。": {
+    "en": "The installed Windows JavaScript and Python SDKs each produced an audit for a synthetic project with a 24-bit stereo take and a 16-bit mono reference. Each Validator checked the other SDK’s saved record, including the project pin and both recordings, and rejected six invalid input cases. No peak or RMS value was produced. The four illustrated guides now show the two frames and why a channel comparison stops.",
+    "ja": "WindowsにインストールしたJavaScript・Python SDKで、24ビットのステレオと16ビットのモノラルを使うテスト用プロジェクトからそれぞれ監査記録を出力した。各Validatorは相手が保存した記録を読み、プロジェクトと両録音の識別情報を照合し、入力に問題のある6ケースも正しく拒否した。ピーク差・RMSの計算結果は生成していない。4言語のガイドに、2フレームの値から比較を中止する理由を読み取れる図を追加した。",
+    "es": "En Windows, cada SDK instalado emitió una auditoría de un proyecto de prueba con una toma estéreo de 24 bits y una referencia mono de 16 bits. Cada validador comprobó el registro del otro SDK, incluidas las identidades del proyecto y de las dos grabaciones, y rechazó seis entradas inválidas. No se calculó un pico ni un RMS. Las guías en cuatro idiomas ilustran por qué el recuento de canales impide comparar los dos cuadros.",
+    "zh": "Windows 上安装的 JavaScript 和 Python SDK 分别为含 24 位立体声录音和 16 位单声道参考的测试项目生成了审计记录。两个验证器均核对了对方保存的记录、项目和两份录音的标识，并拒绝六种无效输入。未计算峰值差或均方根。四种语言的指南通过两个帧的样本解释了停止比较的原因。"
+  },
+  "dedc7a76の配布CIでは、新しい実行例を追加した3つの言語別APIページが以前のテストを指していたため、生成物の一致確認で停止した。APIページと各言語版を再生成した。次は修正後の配布CIを確認し、録音比較の範囲で候補版を固定する。": {
+    "en": "CI for dedc7a76 caught three generated API pages pointing to the older test instead of the new runnable example. Regenerated the pages and their language editions. Next verify the clean distribution jobs and freeze the candidate with the existing recording-comparison scope.",
+    "ja": "dedc7a76の配布CIでは、新しい実行例を追加した3つの言語別APIページが以前のテストを指していたため、生成物の一致確認で停止した。APIページと各言語版を再生成した。次は修正後の配布CIを確認し、録音比較の範囲で候補版を固定する。",
+    "es": "La CI de dedc7a76 detectó tres páginas de API generadas que aún enlazaban con la prueba anterior en vez del nuevo ejemplo ejecutable. Se regeneraron las páginas y sus traducciones. Sigue comprobar la distribución desde el código limpio y fijar el candidato con el alcance actual.",
+    "zh": "dedc7a76 的分发 CI 发现三个生成的 API 页面仍指向旧测试，未指向新的可运行示例。已重新生成这些页面及各语言版本。下一步验证干净提交的分发任务，并按既定录音比较范围固定候选版。"
   }
 }

@@ -431,7 +431,7 @@ recomputePackagedObservation(source: Uint8Array, maxProfileBytes: number, claimI
 
 **Returns** `Promise<Readonly<{ externallySuppliedResourceIds: readonly string[]; scope: "implementation-observation-equality"; criterion: "bytes-equal" | "json-value-equal"; equal: boolean; computedStatus: "met" | "unmet"; ... 19 more ...; reference: Readonly<...>; } | { ...; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L750) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1454)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L750) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../examples/sdk/pcm-depth/compare-project.mjs#L10)
 
 ## recordPackagedEqualityObservation
 

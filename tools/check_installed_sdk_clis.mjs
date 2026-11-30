@@ -20,7 +20,7 @@ const packageDirectory = resolve(npmDirectory);
 const metadata = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
 assert.equal(metadata.bin["ostf-validate"], "./bin/ostf-validate.mjs");
 assert.equal(metadata.bin["ostf-convert"], "./bin/ostf-convert.mjs");
-const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder,
+const { ByteSequence, DraftOstfpScaleHost, compareDraftVisitDurationLimit, inspectNativeOstfpDraft, inspectOstfp, inspectOstfpVelocityEditScope, PcmComparisonUnavailableError, pcmWaveS16leDecoder, pcmWaveS24leDecoder,
   encodeDraftToolProposalRequest, inspectCore, negotiateDraftTool, parseDraftNoteSplits, parseDraftToolDescription, parseDraftVelocityChanges, recomputePackagedObservation, writeDraftCoreNoteVelocities,
   encodeDraftScaleContext, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions,
   writeOstfpNoteSplits, writeOstfpNoteVelocities, migrateOstfpToNativeDraft, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline,
@@ -237,7 +237,7 @@ async function createAuditFixture(referencePackage) {
   const pcm = JSON.parse(await readFile(new URL("../sdk/fixtures/pcm-observation-comparison.json", import.meta.url)));
   const { localResourceId, externalResourceId, frameCount, offsetRms } = pcm.mixedPackage;
   const alternate = offsetRms.incompatibleReferences[1];
-  const local = bytes(wave(pcm.subjectSamples, pcm.sampleRateHz, pcm.audioChannels));
+  const local = bytes(await readFile(new URL("../examples/sdk/pcm-depth/take-24.wav", import.meta.url)));
   const external = bytes(wave(alternate.samples, alternate.sampleRateHz, alternate.audioChannels));
   const project = await inspectOstfp(referencePackage, limits);
   const manifestValue = parse(project.readMember("manifest.json"));
@@ -250,13 +250,13 @@ async function createAuditFixture(referencePackage) {
   const observedClaim = report.claims.find(row => row.id === observation.claimId);
   observedClaim.reference = { resourceId: externalResourceId };
   observedClaim.criterion = { kind: "pcm-max-absolute-error", alignment: "none", tolerance: 0.5 };
-  for (const [id, artifact, sampleRateHz, audioChannels] of [
-    [localResourceId, local, pcm.sampleRateHz, pcm.audioChannels],
-    [externalResourceId, external, alternate.sampleRateHz, alternate.audioChannels],
+  for (const [id, artifact, sampleRateHz, audioChannels, decoderDescription] of [
+    [localResourceId, local, pcm.sampleRateHz, pcm.audioChannels, pcmWaveS24leDecoder],
+    [externalResourceId, external, alternate.sampleRateHz, alternate.audioChannels, pcmWaveS16leDecoder],
   ]) {
     Object.assign(report.resources.find(row => row.id === id), await artifact.identify(), { mediaType: "audio/wav",
       decodedAudio: { sampleRateHz, audioChannels, frameCount, sampleConvention: "normalized-linear-amplitude",
-        decoderDescription: pcmWaveS16leDecoder } });
+        decoderDescription } });
   }
   const binding = id => manifestValue.bindings.find(row => row.resourceKind === "reproducibilityResource" && row.resourceId === id);
   const localAsset = manifestValue.assets.find(row => row.id === binding(localResourceId).assetId);
@@ -997,9 +997,18 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
   const auditPath = await store("audit.json", JSON.stringify(pcmAudit.audit));
   const profilePath = await store("profile.json", pcmAudit.profileBytes);
   const pcmPackagePath = await store("pcm-audit.ostfp", pcmAudit.archive.copyBytes());
-  const auditArgs = ["--pcm-audit", auditPath, profilePath, pcmAudit.claimId, "0", pcmPackagePath, pcmAudit.path];
+  const auditSelection = [profilePath, pcmAudit.claimId, "0", pcmPackagePath, pcmAudit.path];
   const externalPairs = [];
   for (const [id, data] of pcmAudit.externalResources) externalPairs.push(id, await store(`audit-${id}.bin`, data));
+  let pythonAuditPath;
+  if (python) {
+    const exportScript = fileURLToPath(new URL("./export_test_pcm_audit.py", import.meta.url));
+    const emitted = spawnSync(resolve(python), ["-I", exportScript, pythonSite ? resolve(pythonSite) : "",
+      ...auditSelection, ...externalPairs], { encoding: "utf8", timeout: 30000 });
+    assert.equal(emitted.status, 0, emitted.error?.message ?? emitted.stderr);
+    assert.deepEqual(JSON.parse(emitted.stdout), pcmAudit.audit);
+    pythonAuditPath = await store("python-audit.json", emitted.stdout);
+  }
   const editExample = fileURLToPath(new URL("../examples/sdk/edit_candidate_subtitle_with_local_asset.mjs", import.meta.url));
   const runHostEdit = digest => spawnSync(process.execPath, [
     editExample, boundPath, digest, "unbound-memo", "Host saved subtitle", candidateCliOutput,
@@ -1604,13 +1613,16 @@ assert reopened.inspect_production_device_chain("track")[0].state_bytes.copy_byt
     assert.deepEqual(new Uint8Array(await readFile(projectedCandidatePath)), expectedSessionProjection.output.copyBytes());
     await unlink(projectedCandidatePath);
     await unlink(candidateCliOutput);
-    const runAudit = pairs => run("ostf-validate", ...auditArgs, ...pairs);
+    // Each installed CLI consumes the record emitted by the other binding when both are present.
+    const peerAuditPath = label === "npm" && pythonAuditPath ? pythonAuditPath : auditPath;
+    const runAudit = pairs => run("ostf-validate", "--pcm-audit", peerAuditPath, ...auditSelection, ...pairs);
     const verifiedAudit = runAudit(externalPairs);
     assert.equal(verifiedAudit.status, 0, verifiedAudit.error?.message ?? (verifiedAudit.stderr || verifiedAudit.stdout));
     const verification = JSON.parse(verifiedAudit.stdout).auditVerification;
     assert.equal(verification.scope, "pcm-audit-package-evidence");
     assert.deepEqual(verification.verifiedResources, pcmAudit.audit.verifiedResources);
     assert.deepEqual(verification.origins.packageIdentity, pcmAudit.audit.packageIdentity);
+    if (pythonAuditPath) console.log(`${label}: verified peer mixed-depth PCM audit (stereo versus mono)`);
     await checkPcmAuditCliCases({ directory, store, runAudit, externalPairs, externalResources: pcmAudit.externalResources });
     const converted = run("ostf-convert", "extract-original", source, "import", output);
     assert.equal(converted.status, 0, converted.error?.message ?? converted.stderr);

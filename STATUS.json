@@ -2,11 +2,11 @@
   "pcm24Conformance": {
     "branch": "develop",
     "baseCommit": "99f62ce7979d5e2dae3bdc07cd1462c9fcbe5983",
-    "state": "Development package and PCM operation verified on Windows, Ubuntu and macOS; packaged mixed-origin example verified locally.",
+    "state": "Mixed-depth audit exchange verified with both installed Windows bindings. Clean cross-platform candidate verification follows.",
     "criterion": "Inherited Reproducibility sections 6.3 and 6.4. Normalized signed 24-bit PCM is integer / 8388608. Preserve each operand’s frame clock and exact stored bytes.",
     "fixture": "sdk/fixtures/pcm-depth-comparison.json",
     "checks": "Five exact rational peak and squared-RMS expectations. Seven fixture cases × both native PCM criteria rejected by both 0.10.0 source bindings as SDK.UNSUPPORTED_FORMAT. Existing signed-16-bit reference checks passed.",
-    "next": "Verify the packaged reference example from the clean develop checkout in the three distribution CI jobs. Then exercise persisted PCM audit records for this mixed-depth comparison.",
+    "next": "Check the clean three-OS package receipts and cross-language audit lines, then assemble the SDK 0.11.0 candidate from the pinned build.",
     "sdkVersion": "0.11.0-dev.0",
     "pythonPackageVersion": "0.11.0.dev0",
     "implementationBase": "31cc1a6fbdb6e44dc307cbf114674b1eb22d887f",
@@ -64,6 +64,23 @@
           },
           "declaration": "wave-pcm-comparison"
         }
+      }
+    },
+    "auditExchange": {
+      "baseCommit": "dedc7a76b634dabfc701859163acb0b722b08ff0",
+      "fixture": "tools/check_installed_sdk_clis.mjs · createAuditFixture",
+      "claimSource": "Synthetic CLI test observation, not a measured musical claim.",
+      "input": "48 kHz, two frames; packaged signed 24-bit stereo and externally supplied signed 16-bit mono.",
+      "measured": "Installed JavaScript and Python produced equivalent audit objects and each Validator verified the serialized record from the other. Both declined to compute a numeric result for the channel mismatch. Six existing CLI rejection cases in each language passed.",
+      "diagram": "docs/images/workshop/pcm-channel-mismatch.svg",
+      "ciCorrection": "Run 46440432406 at dedc7a76 stopped before the new examples because the generated API links still pointed to a test after a public example had been added. Regenerated TypeScript, JavaScript and Python evidence references and all localized editions.",
+      "next": "Run the package CI on the corrected commit; when accepted, freeze 0.11.0 metadata for the verified 16/24-bit comparison scope.",
+      "referenceVerification": {
+        "readerPages": 496,
+        "translatedApiEntries": 5164,
+        "translatedFigures": 129,
+        "manualPages": 619,
+        "localDestinations": 1322
       }
     }
   },

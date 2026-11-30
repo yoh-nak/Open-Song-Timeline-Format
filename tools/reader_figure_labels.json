@@ -1183,5 +1183,40 @@
     "ja": "最初のフレームは無音。次のフレームでは左が256で一致し、右だけが−256から−255へ1段階異なります。",
     "es": "El primer cuadro contiene silencio. En el segundo, las muestras izquierdas coinciden en 256. Las derechas difieren en un paso, de −256 a −255.",
     "zh": "第一帧为静音。第二帧的左声道样本均为 256，右声道相差一步，由 −256 变为 −255。"
+  },
+  "Stereo take and mono reference": {
+    "ja": "ステレオのテイクとモノラルの基準音",
+    "es": "Toma estéreo y referencia mono",
+    "zh": "立体声录音与单声道参考"
+  },
+  "The take has left and right samples at each instant. The reference has one sample at each instant. The comparison stops before calculating a peak.": {
+    "ja": "テイクには各時点の左右の値があり、基準音には各時点に1個の値があります。ピーク差の計算前に比較を終了します。",
+    "es": "La toma tiene dos muestras por instante, izquierda y derecha. La referencia tiene una sola. La comparación se detiene antes de calcular el pico.",
+    "zh": "录音在每个时刻都有左右两个样本，而参考音频只有一个。比较会在计算峰值前停止。"
+  },
+  "Frame 0": {
+    "ja": "フレーム0",
+    "es": "Cuadro 0",
+    "zh": "第 0 帧"
+  },
+  "Frame 1": {
+    "ja": "フレーム1",
+    "es": "Cuadro 1",
+    "zh": "第 1 帧"
+  },
+  "24-bit stereo": {
+    "ja": "24ビット・ステレオ",
+    "es": "Estéreo de 24 bits",
+    "zh": "24 位立体声"
+  },
+  "16-bit mono": {
+    "ja": "16ビット・モノラル",
+    "es": "Mono de 16 bits",
+    "zh": "16 位单声道"
+  },
+  "Channel count differs: 2 / 1": {
+    "ja": "チャンネル数が異なる（2 / 1）",
+    "es": "Canales distintos (2 / 1)",
+    "zh": "声道数不同（2 / 1）"
   }
 }

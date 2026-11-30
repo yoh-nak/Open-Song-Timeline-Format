@@ -61,6 +61,10 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
 
+![每个立体声帧有两个样本，每个单声道帧只有一个](../../images/workshop/zh/pcm-channel-mismatch.svg)
+
+如果录音是立体声，而参考文件是单声道呢？图中两段音频使用相同的时钟，数字是各自位深下存储的样本值。单声道样本不能分别确定左右声道的值。SDK 会报告两个声道数，并在测量峰值差之前停止。若合作者需要核对同一项目、报告和录音，可将诊断保存为审计记录，保留无法比较的原因。
+
 <a name="soft-saturation"></a>
 
 ## 软饱和如何平滑峰值

@@ -7,6 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
+| [1301–1301](PROGRESS-014.md) | — | Intercambiar una auditoría de canales incompatibles |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Comparar una toma con el audio de referencia del proyecto |
 | [1101–1200](PROGRESS-012.md) | — | MIDI toma informado antes de la transición. |
 | [1001–1100](PROGRESS-011.md) | — | Distinguir la revisión de Render de almacenamiento y la extensión desconocida |

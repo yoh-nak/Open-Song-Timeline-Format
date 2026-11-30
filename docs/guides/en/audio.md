@@ -61,6 +61,10 @@ To check a take against a reference stored in a project, open reference-project.
 
 [reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
 
+![Two samples per stereo frame, one per mono frame](../../images/workshop/pcm-channel-mismatch.svg)
+
+What if the take is stereo and the reference is mono? The two files below use the same clock. The numbers are stored sample values at their respective bit depths. A mono sample describes neither left nor right separately. The SDK reports the channel counts and stops before measuring the peak. Save the diagnostic as an audit if a collaborator needs to check the exact project, report and recordings. The audit records why comparison was unavailable.
+
 <a name="soft-saturation"></a>
 
 ## See how soft saturation rounds a peak

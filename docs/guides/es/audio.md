@@ -61,6 +61,10 @@ Para comparar una toma con la referencia guardada en el proyecto, abre reference
 
 [reference-project.ostfp](../../../examples/sdk/pcm-depth/reference-project.ostfp) · [JavaScript](../../../examples/sdk/pcm-depth/compare-project.mjs) · [Python](../../../examples/sdk/pcm-depth/compare-project.py)
 
+![Dos muestras por cuadro estéreo, una por cuadro mono](../../images/workshop/es/pcm-channel-mismatch.svg)
+
+¿Y si la toma es estéreo y la referencia mono? Los archivos de la figura usan el mismo reloj. Los números son muestras en sus respectivas profundidades. Una muestra mono no define los canales izquierdo y derecho por separado. El SDK informa de los dos recuentos y se detiene antes de medir el pico. Guarda el diagnóstico como auditoría si otro músico necesita comprobar el proyecto, el informe y las grabaciones exactos. El registro conserva el motivo por el que no se pudo comparar.
+
 <a name="soft-saturation"></a>
 
 ## Cómo redondea un pico la saturación suave
